@@ -1,16 +1,36 @@
 """Tests for data platform IO connectors."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
 import tempfile
 from pathlib import Path
+from urllib.error import HTTPError
+
+import pytest
 
 from di_effect_data.io_runtime import IOManager
-from di_effect_dataeng.io_connectors import read_ftp_object
-from di_effect_dataeng.io_connectors import read_rdbms_source
-from di_effect_dataeng.io_connectors import register_dolphindb_io
-from di_effect_dataeng.io_connectors import register_file_io
-from di_effect_dataeng.io_connectors import register_object_store_io
-from di_effect_dataeng.io_connectors import register_rdbms_io
-from di_effect_dataeng.io_connectors import register_redis_snapshot_io
+from di_effect_dataeng.io_connectors.api import read_api_source
+from di_effect_dataeng.io_connectors.binlog import read_binlog_source
+from di_effect_dataeng.io_connectors.dolphindb import read_dolphindb_source
+from di_effect_dataeng.io_connectors.duckdb import read_duckdb_source
+from di_effect_dataeng.io_connectors.duckdb import write_duckdb_sink
+from di_effect_dataeng.io_connectors.files import read_file_source
+from di_effect_dataeng.io_connectors.files import write_file_sink
+from di_effect_dataeng.io_connectors.ftp import read_ftp_object
+from di_effect_dataeng.io_connectors.rdbms import read_rdbms_source
+from di_effect_dataeng.io_connectors.rdbms import write_rdbms_sink
+from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_dataeng.io_connectors.registry import register_file_io
+from di_effect_dataeng.io_connectors.registry import register_object_store_io
+from di_effect_dataeng.io_connectors.registry import register_rdbms_io
+from di_effect_dataeng.io_connectors.registry import register_redis_snapshot_io
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class _FakeBody:
@@ -25,10 +45,10 @@ class _FakeS3Client:
     def __init__(self, store):
         self.store = store
 
-    def get_object(self, *, Bucket, Key):
+    def get_object(self, *, Bucket, Key):  # noqa: N803
         return {'Body': _FakeBody(self.store[(Bucket, Key)])}
 
-    def put_object(self, *, Bucket, Key, Body):
+    def put_object(self, *, Bucket, Key, Body):  # noqa: N803
         self.store[(Bucket, Key)] = Body
 
 
@@ -76,6 +96,20 @@ class _FakeFTP:
 
     def quit(self):
         return None
+
+
+class _StubDdbClient:
+    def __init__(self) -> None:
+        self.calls = []
+
+    def run_script(self, script_path, params):
+        self.calls.append((script_path, dict(params)))
+        return {'ok': True}
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_object_store_io_roundtrip():
@@ -155,12 +189,15 @@ def test_register_rdbms_io_sqlite():
         import sqlite3
 
         conn = sqlite3.connect(str(db_path))
+        cursor = None
         try:
             cursor = conn.cursor()
             cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
             cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
             conn.commit()
         finally:
+            if cursor is not None:
+                cursor.close()
             conn.close()
 
         manager = IOManager()
@@ -192,12 +229,15 @@ def test_read_rdbms_source_sql_file():
         import sqlite3
 
         conn = sqlite3.connect(str(db_path))
+        cursor = None
         try:
             cursor = conn.cursor()
             cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
             cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
             conn.commit()
         finally:
+            if cursor is not None:
+                cursor.close()
             conn.close()
         sql_path.write_text('SELECT * FROM orders WHERE order_id > :min_id', encoding='utf-8')
 
@@ -291,3 +331,412 @@ def test_register_dolphindb_io_fallback_path():
         assert written == 1
         payload = path.read_text(encoding='utf-8')
         assert '"orders"' in payload
+
+
+def test_read_dolphindb_source_merges_table_intent():
+    client = _StubDdbClient()
+    meta = {
+        'ddb.script.path': 'ddb/read_orders.dos',
+        'ddb.target.table': 'orders',
+        'ddb.database': 'dfs://warehouse',
+        'ddb.table.type': 'tsdb',
+        'ddb.table.partition': {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
+        'ddb.table.options': {'compression': 'lz4'},
+        'ddb.plugin.name': 'textdb',
+        'ddb.params': {'limit': 10},
+    }
+    result = read_dolphindb_source(meta, client=client)
+    assert result == {'ok': True}
+    assert client.calls
+    script_path, params = client.calls[0]
+    assert script_path == 'ddb/read_orders.dos'
+    assert params['limit'] == 10
+    assert params['ddb.target.table'] == 'orders'
+    assert params['ddb.table.type'] == 'tsdb'
+    assert params['ddb.table.partition']['buckets'] == 8
+    assert params['ddb.table.options']['compression'] == 'lz4'
+    assert params['ddb.plugin.name'] == 'textdb'
+
+
+def test_read_dolphindb_source_preserves_explicit_params():
+    client = _StubDdbClient()
+    meta = {
+        'ddb.script.path': 'ddb/read_orders.dos',
+        'ddb.target.table': 'orders',
+        'ddb.database': 'dfs://warehouse',
+        'ddb.table.type': 'tsdb',
+        'ddb.params': {
+            'ddb.target.table': 'orders_override',
+            'ddb.table.type': 'olap',
+        },
+    }
+    read_dolphindb_source(meta, client=client)
+    assert client.calls
+    _, params = client.calls[0]
+    assert params['ddb.target.table'] == 'orders_override'
+    assert params['ddb.table.type'] == 'olap'
+    assert params['ddb.database'] == 'dfs://warehouse'
+
+
+def test_register_dolphindb_io_merges_table_intent():
+    client = _StubDdbClient()
+    manager = IOManager()
+    register_dolphindb_io(manager, client=client)
+    manager.write(
+        {
+            'sink.type': 'dolphindb',
+            'sink.table': 'orders',
+            'ddb.script.path': 'ddb/write_orders.dos',
+            'ddb.target.table': 'orders',
+            'ddb.table.type': 'tsdb',
+            'ddb.table.partition': {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
+            'ddb.params': {'mode': 'append'},
+        },
+        [{'order_id': 1}],
+    )
+    assert client.calls
+    script_path, params = client.calls[0]
+    assert script_path == 'ddb/write_orders.dos'
+    assert params['mode'] == 'append'
+    assert params['ddb.target.table'] == 'orders'
+    assert params['ddb.table.type'] == 'tsdb'
+
+
+def test_read_api_source_json_retry_and_query(monkeypatch):
+    class _FakeResponse:
+        def __init__(self, payload: bytes) -> None:
+            self._payload = payload
+
+        def read(self) -> bytes:
+            return self._payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    class _ApiStub:
+        def __init__(self) -> None:
+            self.calls = []
+            self.attempt = 0
+
+        def __call__(self, request, timeout=None):
+            self.calls.append((request, timeout))
+            self.attempt += 1
+            if self.attempt == 1:
+                raise HTTPError(request.full_url, 500, 'boom', {}, None)
+            return _FakeResponse(b'{"ok": true}')
+
+    stub = _ApiStub()
+    monkeypatch.setattr('di_effect_dataeng.io_connectors.api.urlopen', stub)
+
+    meta = {
+        'source.url': 'https://api.example.com/orders',
+        'source.format': 'json',
+        'source.retry.attempts': 2,
+        'source.retry.on_status': [500],
+        'source.params': {
+            'method': 'POST',
+            'query': {'limit': 5},
+            'json': {'payload': 'ok'},
+            'headers': {'X-Trace': '1'},
+        },
+    }
+    payload = read_api_source(meta)
+    assert payload == {'ok': True}
+    assert len(stub.calls) == 2
+    request, timeout = stub.calls[-1]
+    assert request.get_method() == 'POST'
+    assert 'limit=5' in request.full_url
+    headers = {key.lower(): value for key, value in request.headers.items()}
+    assert headers['content-type'] == 'application/json'
+    assert timeout is None
+    assert request.data == json.dumps({'payload': 'ok'}).encode('utf-8')
+
+
+def test_read_api_source_form_body_and_text(monkeypatch):
+    class _FakeResponse:
+        def __init__(self, payload: bytes) -> None:
+            self._payload = payload
+
+        def read(self) -> bytes:
+            return self._payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    class _ApiStub:
+        def __init__(self) -> None:
+            self.calls = []
+
+        def __call__(self, request, timeout=None):
+            self.calls.append((request, timeout))
+            return _FakeResponse(b'hello')
+
+    stub = _ApiStub()
+    monkeypatch.setattr('di_effect_dataeng.io_connectors.api.urlopen', stub)
+
+    meta = {
+        'source.url': 'https://api.example.com/data',
+        'source.format': 'text',
+        'source.params': {
+            'method': 'PUT',
+            'query': 'a=1',
+            'body': {'x': 'y'},
+        },
+    }
+    payload = read_api_source(meta)
+    assert payload == 'hello'
+    request, _ = stub.calls[-1]
+    assert request.get_method() == 'PUT'
+    assert 'a=1' in request.full_url
+    headers = {key.lower(): value for key, value in request.headers.items()}
+    assert headers['content-type'] == 'application/x-www-form-urlencoded'
+    assert request.data == b'x=y'
+
+
+def test_read_file_source_json_jsonl_and_binlog(tmp_path):
+    json_path = tmp_path / 'orders.json'
+    json_path.write_text(json.dumps([{'order_id': 1}, {'order_id': 2}]), encoding='utf-8')
+    json_rows = read_file_source({'source.path': str(json_path), 'source.format': 'json'})
+    assert json_rows[0]['order_id'] == 1
+
+    jsonl_path = tmp_path / 'orders.jsonl'
+    jsonl_path.write_text('{"order_id": 1}\n\n{"order_id": 2}\n', encoding='utf-8')
+    jsonl_rows = read_file_source({'source.path': str(jsonl_path), 'source.format': 'jsonl'})
+    assert len(jsonl_rows) == 2
+    assert jsonl_rows[1]['order_id'] == 2
+
+    binlog_rows = read_file_source(
+        {'source.path': str(jsonl_path), 'source.format': 'binlog-jsonl'}
+    )
+    assert len(binlog_rows) == 2
+
+    with pytest.raises(ValueError):
+        read_file_source({'source.path': str(json_path), 'source.format': 'yaml'})
+
+
+def test_write_file_sink_bytes_and_jsonl(tmp_path):
+    raw_path = tmp_path / 'payload.bin'
+    written = write_file_sink(
+        {
+            'sink.path': str(raw_path),
+            'sink.format': 'json',
+        },
+        b'bytes',
+    )
+    assert written == 5
+    assert raw_path.read_bytes() == b'bytes'
+
+    jsonl_path = tmp_path / 'orders.jsonl'
+    rows = [{'order_id': 1}, {'order_id': 2}]
+    written = write_file_sink(
+        {
+            'sink.path': str(jsonl_path),
+            'sink.format': 'jsonl',
+        },
+        rows,
+    )
+    assert written == 2
+    assert len(jsonl_path.read_text(encoding='utf-8').splitlines()) == 2
+
+    with pytest.raises(ValueError):
+        write_file_sink(
+            {
+                'sink.path': str(jsonl_path),
+                'sink.format': 'jsonl',
+            },
+            [1, 2],
+        )
+
+
+def test_read_binlog_source_basic(tmp_path):
+    binlog_path = tmp_path / 'binlog.jsonl'
+    event = {
+        'event': 'write_rows',
+        'table': 'orders',
+        'ts': '2026-01-01T00:00:00',
+        'rows': [{'after': {'order_id': 1, 'amount': 10.0}}],
+        'binlog_file': 'mysql-bin.000001',
+        'log_pos': 100,
+    }
+    binlog_path.write_text(json.dumps(event) + '\n', encoding='utf-8')
+    events = read_binlog_source(
+        {
+            'source.path': str(binlog_path),
+            'source.format': 'jsonl',
+            'source.pk': 'order_id',
+        }
+    )
+    assert len(events) == 1
+    assert events[0]['pk'] == '1'
+    assert events[0]['op'] == 'c'
+
+
+def test_read_rdbms_source_uses_fetch_sql():
+    class _Row:
+        def __init__(self, payload):
+            self._mapping = payload
+
+    class _Executor:
+        def __init__(self):
+            self.calls = []
+
+        def fetch_sql(self, sql, params):
+            self.calls.append((sql, dict(params)))
+            return [_Row({'order_id': 1})]
+
+    executor = _Executor()
+    rows = read_rdbms_source(
+        {
+            'source.type': 'rdbms',
+            'source.table': 'orders',
+        },
+        executor=executor,
+    )
+    assert rows == [{'order_id': 1}]
+    assert 'SELECT * FROM "orders"' in executor.calls[0][0]
+
+
+def test_read_rdbms_source_uses_execute_sql():
+    class _Executor:
+        def __init__(self):
+            self.calls = []
+
+        def execute_sql(self, sql, params):
+            self.calls.append((sql, dict(params)))
+            return [{'order_id': 2}]
+
+    executor = _Executor()
+    rows = read_rdbms_source(
+        {
+            'source.type': 'rdbms',
+            'source.table': 'orders',
+        },
+        executor=executor,
+    )
+    assert rows == [{'order_id': 2}]
+
+
+def test_read_rdbms_source_with_sql_path_executor(tmp_path):
+    sql_path = tmp_path / 'orders.sql'
+    sql_path.write_text('SELECT 1 AS order_id', encoding='utf-8')
+
+    class _Executor:
+        def __init__(self):
+            self.calls = []
+
+        def execute_path(self, path, params):
+            self.calls.append((path, dict(params)))
+            return 1
+
+        def fetch_path(self, path, params):
+            self.calls.append((path, dict(params)))
+            return [{'order_id': 1}]
+
+    executor = _Executor()
+    result = read_rdbms_source(
+        {
+            'source.type': 'rdbms',
+            'sql.path': str(sql_path),
+            'sql.mode': 'execute',
+        },
+        executor=executor,
+    )
+    assert result == 1
+    assert executor.calls
+
+
+def test_write_rdbms_sink_executor_inserts_rows():
+    class _Executor:
+        def __init__(self):
+            self.calls = []
+
+        def execute_sql(self, sql, params=None):
+            self.calls.append((sql, params))
+
+    executor = _Executor()
+    written = write_rdbms_sink(
+        {
+            'sink.type': 'rdbms',
+            'sink.table': 'orders',
+            'sink.mode': 'overwrite',
+        },
+        [{'order_id': 1, 'amount': 10.0}],
+        executor=executor,
+    )
+    assert written == 1
+    assert any('DELETE FROM "orders"' in call[0] for call in executor.calls)
+    assert any('INSERT INTO "orders"' in call[0] for call in executor.calls)
+
+
+def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):
+    import sqlite3
+
+    def _fake_duckdb_connection(path, module=None, **_kwargs):
+        return sqlite3.connect(path, isolation_level=None)
+
+    monkeypatch.setattr(
+        'di_effect_dataeng.io_connectors.duckdb.create_duckdb_connection', _fake_duckdb_connection
+    )
+    db_path = tmp_path / 'duck.db'
+    rows = [{'order_id': 1, 'amount': 10.0}, {'order_id': 2, 'amount': 12.5}]
+
+    written = write_duckdb_sink(
+        {
+            'sink.type': 'duckdb',
+            'sink.table': 'orders',
+            'sink.database': str(db_path),
+            'sink.mode': 'overwrite',
+        },
+        rows,
+    )
+    assert written == 2
+
+    result = read_duckdb_source(
+        {
+            'source.type': 'duckdb',
+            'source.table': 'orders',
+            'source.params': {'database': str(db_path)},
+        }
+    )
+    assert result[0]['order_id'] == 1
+
+
+def test_register_object_store_io_jsonl_roundtrip():
+    s3_store = {('bucket', 'orders.jsonl'): b'{"order_id": 1}\n{"order_id": 2}\n'}
+    manager = IOManager()
+    register_object_store_io(
+        manager,
+        s3_client=_FakeS3Client(s3_store),
+    )
+    rows = manager.read(
+        {
+            'source.type': 's3',
+            'source.uri': 's3://bucket/orders.jsonl',
+            'source.format': 'jsonl',
+        }
+    )
+    assert rows[1]['order_id'] == 2
+
+    written = manager.write(
+        {
+            'sink.type': 's3',
+            'sink.uri': 's3://bucket/orders_out.jsonl',
+            'sink.format': 'jsonl',
+        },
+        rows,
+    )
+    assert written == 2
+    assert ('bucket', 'orders_out.jsonl') in s3_store
+    payload = s3_store[('bucket', 'orders_out.jsonl')]
+    assert payload.count(b'\n') == 1
+
+
+def test_read_ftp_object_rejects_non_ftp():
+    with pytest.raises(ValueError, match='ftp uri must start with ftp://'):
+        read_ftp_object('http://example.com/file.txt', ftp_class=_FakeFTP)

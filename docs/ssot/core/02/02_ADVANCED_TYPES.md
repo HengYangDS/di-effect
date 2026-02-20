@@ -1,9 +1,12 @@
 # 02.02 - Type Constraints and Generics
 
-**Document Series**: 02 Type System (Part 2/2)<br>
-**Previous**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)<br>
-**Next**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)<br>
-**Reading Time**: 15 minutes<br>
+- **Document Series**: 02 Type System (Part 2/2)
+- **Previous**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
+- **Next**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **Reading Time**: 15 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -34,8 +37,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 ### 5.1 Generic constraints - auto-accepted ADR items
 
-**Type variable definitions**:<br>
-
+**Type variable definitions**:
 | Type var | Constraint  | Usage                              |
 | -------- | ----------- | ---------------------------------- |
 | `R`      | invariant   | Effect/Computation dependency type |
@@ -51,17 +53,14 @@ from di_effect_core.types import R, E, T
 TypeVars = (R, E, T)
 ```
 
----
-
 ### 5.1.1 Centralized type variable management
 
 > **Design standard**: This section defines the type variable management standard for implementation.
 
 #### Single source principle
 
-**Requirement**: All modules must import type variables from the single source; do not redefine locally.<br>
-
-**Allowed usage**:<br>
+**Requirement**: All modules must import type variables from the single source; do not redefine locally.
+**Allowed usage**:
 ```python
 # All framework modules import from a single source
 from typing import Callable, Generic, TypeVar
@@ -72,10 +71,10 @@ U = TypeVar('U')
 
 class Effect(Generic[R, E, T]):
     def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
-        raise NotImplementedError('Implementation lives in di_effect_core.effect')
+        raise NotImplementedError('Implementation lives in di_effect_core.runtime.effect')
 ```
 
-**Forbidden patterns**:<br>
+**Forbidden patterns**:
 ```python
 # Local redefinition (causes type mismatches)
 from typing import TypeVar
@@ -84,8 +83,6 @@ R = TypeVar('R')
 # Changing variance (breaks the type system)
 R = TypeVar('R', covariant=True) # incorrect variance
 ```
-
----
 
 #### Type variable registry
 
@@ -100,8 +97,6 @@ R = TypeVar('R', covariant=True) # incorrect variance
 | `T_contra` | contravariant | none        | value callback input               | 02.02 Section 5.2 |
 
 **Note**: A/B are only used for theory and law explanation; they do not appear in public API or the registry (ADR-009).
-
----
 
 #### types.py design standard
 
@@ -185,8 +180,6 @@ Doc reference: 02.02 Section 5.2
 
 **Export strategy (SSOT)**: Do not re-export type variables in `__init__.py`. Always import via `di_effect_core.types` to avoid dual entry points and type drift.
 
----
-
 #### Naming rules summary
 
 | Suffix    | Meaning       | Example                | Use case                                     |
@@ -194,8 +187,6 @@ Doc reference: 02.02 Section 5.2
 | `_co`     | covariant     | `T_co`                 | only return types (not used by default here) |
 | `_contra` | contravariant | `E_contra`, `T_contra` | parameter-only types (callbacks)             |
 | none      | invariant     | `R`, `E`, `T`          | default for public type params               |
-
----
 
 #### Variance selection decision tree
 
@@ -212,8 +203,6 @@ flowchart LR
  class Start,Q1,Q2 layer1
  class Covariant,Contravariant,Invariant layer2
 ```
-
----
 
 #### Conservative strategy
 
@@ -246,21 +235,16 @@ DataConsumer = Callable[[T_contra], None]
 EventListener = Callable[[T_contra], None]
 ```
 
----
-
 #### Implementation checks
 
 **Automated checks** (configure during implementation):
 
 ```bash
-# pre-commit hook for duplicate definitions
-ruff check src/ --select F811 # detect duplicate TypeVar definitions
+# TypeVar import gate (duplicate definitions)
+SSOT-13 # TypeVar import gate (see runbook registry)
 
 # mypy strict checking
-mypy src/di_effect_core/ --strict
-
-# Custom check script (see 05 Appendix B.5)
-python scripts/check_typevar_imports.py src/di_effect_core
+RUN-90
 ```
 
 **Checklist**:
@@ -269,12 +253,11 @@ python scripts/check_typevar_imports.py src/di_effect_core
 - [ ] No local `TypeVar('R')` definitions
 - [ ] `types.py` exists and contains all core types
 - [ ] Do not re-export type vars in `__init__.py` (use `di_effect_core.types` only)
-- [ ] mypy --strict passes
+- [ ] RUN-90 passes
 
 ### 5.2 Variance rules - ADR-017 no HKT
 
-**Variance rules**:<br>
-
+**Variance rules**:
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
@@ -288,8 +271,7 @@ flowchart LR
  class C1,C2 layer2
 ```
 
-**Rule summary**:<br>
-
+**Rule summary**:
 | Type                   | Variance  | Rule                                               |
 | ---------------------- | --------- | -------------------------------------------------- |
 | `Effect[R, E, T]`      | invariant | Effect[Cat] != Effect[Animal]                      |
@@ -302,8 +284,7 @@ flowchart LR
 
 > **Section Goal**: Summarize the type system and ADR application.
 
-**Five-layer architecture**:<br>
-
+**Five-layer architecture**:
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
@@ -323,18 +304,16 @@ flowchart LR
  class L4,T,A layer3
 ```
 
-**Core features**:<br>
-
+**Core features**:
 | Feature                 | Implementation                                    | ADR                       |
 | ----------------------- | ------------------------------------------------- | ------------------------- |
 | Five-layer architecture | Result/Effect/Computation/Registry/Scope/Injector | ADR-002                   |
-| Immutability            | di_effect_compat.patches.frozen + pyrsistent        | ADR-001                   |
+| Immutability            | di_effect_compat.attrs.frozen + pyrsistent        | ADR-001                   |
 | Error handling          | run() returns Result, Error-based exceptions      | ADR-004, ADR-007          |
 | Concurrency support     | single-threaded/multi-threaded/async                  | ADR-012, ADR-010          |
 | Performance             | compilation + cache + backports                   | ADR-013, ADR-016, ADR-008 |
 
-**Type system**:<br>
-
+**Type system**:
 - **Core types**: Effect[R, E, T], Computation[R, E, T], Injector
 - **Supporting types**: Scope, Registration, DependencyGraph, DIConfig
 - **Generic constraints**: R (invariant), E (Exception)
@@ -346,8 +325,6 @@ flowchart LR
 
 Read [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) for implementation details.
 
----
-
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

@@ -1,4 +1,13 @@
-"""Optional adapters for AI providers."""
+"""Optional adapters for AI providers.
+
+Responsibility: Adapt optional adapters for AI providers.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import importlib
 from typing import Any
@@ -7,21 +16,35 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_ai.tools import ToolRegistry
-from di_effect_core.exceptions import DependencyError
-from di_effect_core.optional import optional
-from di_effect_core.optional import require_optional
+from di_effect_core.exceptions.optional import DependencyError
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_optional
 
-OPENAI = optional('openai')
-LANGCHAIN = optional('langchain')
-LLAMA_INDEX = optional('llama-index', import_path='llama_index')
-MCP = optional('mcp')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
 
+_OPENAI = optional('openai')
+_LANGCHAIN = optional('langchain')
+_LLAMA_INDEX = optional('llama-index', import_path='llama_index')
+_MCP = optional('mcp')
 
-def _resolve_openai_client(module: object) -> object:
-    factory = getattr(module, 'OpenAI', None)
-    if callable(factory):
-        return factory()
-    return module
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'langchain_invoke',
+    'llama_index_chat',
+    'llama_index_query',
+    'mcp_register_tools',
+    'mcp_server_from_registry',
+    'openai_chat_completion',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def openai_chat_completion(
@@ -33,7 +56,7 @@ def openai_chat_completion(
     **kwargs: Any,
 ) -> Any:
     """Create a chat completion using OpenAI client/module."""
-    module = openai_module or OPENAI.require('openai')
+    module = openai_module or _OPENAI.require('openai')
     active_client = client or _resolve_openai_client(module)
     chat = getattr(active_client, 'chat', None)
     completions = getattr(chat, 'completions', None) if chat is not None else None
@@ -52,7 +75,7 @@ def langchain_invoke(
     **kwargs: Any,
 ) -> Any:
     """Invoke a LangChain runnable with a minimal interface contract."""
-    _ = langchain_module or LANGCHAIN.require('langchain')
+    _ = langchain_module or _LANGCHAIN.require('langchain')
     invoke = getattr(runnable, 'invoke', None)
     if callable(invoke):
         if config is None:
@@ -74,7 +97,7 @@ def llama_index_query(
     **kwargs: Any,
 ) -> Any:
     """Execute a LlamaIndex query against a query engine."""
-    _ = llama_index_module or LLAMA_INDEX.require('llama_index')
+    _ = llama_index_module or _LLAMA_INDEX.require('llama_index')
     method = getattr(engine, 'query', None)
     if callable(method):
         return method(query, **kwargs)
@@ -89,33 +112,11 @@ def llama_index_chat(
     **kwargs: Any,
 ) -> Any:
     """Execute a LlamaIndex chat call against a chat engine."""
-    _ = llama_index_module or LLAMA_INDEX.require('llama_index')
+    _ = llama_index_module or _LLAMA_INDEX.require('llama_index')
     method = getattr(engine, 'chat', None)
     if callable(method):
         return method(message, **kwargs)
     raise AttributeError('llama-index chat interface not found')
-
-
-def _ensure_mcp() -> object:
-    return require_optional(MCP, feature='mcp', label='mcp')
-
-
-def _wrap_tool(tool: object) -> Any:
-    name = getattr(tool, 'name', 'tool')
-    handler = getattr(tool, 'handler', None)
-    description = getattr(tool, 'description', None)
-
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
-        if handler is None:
-            raise AttributeError('tool handler not found')
-        return handler(*args, **kwargs)
-
-    wrapper.__name__ = str(name)
-    if description:
-        wrapper.__doc__ = str(description)
-    if handler is not None:
-        wrapper.__annotations__ = getattr(handler, '__annotations__', {})
-    return wrapper
 
 
 def mcp_register_tools(
@@ -128,7 +129,7 @@ def mcp_register_tools(
     _ = mcp_module or _ensure_mcp()
     tool_factory = getattr(server, 'tool', None)
     if not callable(tool_factory):
-        raise AttributeError('mcp server tool interface not found')
+        raise AttributeError('mcp server tool interface not callable')  # noqa: TRY004
 
     for tool in registry.list_tools():
         decorator = None
@@ -157,20 +158,47 @@ def mcp_server_from_registry(
     _ = mcp_module or _ensure_mcp()
     try:
         module = importlib.import_module('mcp.server.fastmcp')
-    except Exception as exc:
+    except ImportError as exc:
         raise DependencyError(f'Failed to import mcp.server.fastmcp: {exc}') from exc
     factory = getattr(module, 'FastMCP', None)
     if not callable(factory):
-        raise AttributeError('mcp FastMCP class not found')
+        raise AttributeError('mcp FastMCP class not callable')  # noqa: TRY004
     server = factory(name=name, **kwargs)
     return mcp_register_tools(server, registry, mcp_module=mcp_module)
 
 
-__all__ = [
-    'langchain_invoke',
-    'llama_index_chat',
-    'llama_index_query',
-    'mcp_register_tools',
-    'mcp_server_from_registry',
-    'openai_chat_completion',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _resolve_openai_client(module: object) -> object:
+    """Resolve openai client."""
+    factory = getattr(module, 'OpenAI', None)
+    if callable(factory):
+        return factory()
+    return module
+
+
+def _ensure_mcp() -> object:
+    """Ensure mcp."""
+    return require_optional(_MCP, feature='mcp', label='mcp')
+
+
+def _wrap_tool(tool: object) -> Any:
+    """Wrap tool."""
+    name = getattr(tool, 'name', 'tool')
+    handler = getattr(tool, 'handler', None)
+    description = getattr(tool, 'description', None)
+
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        if handler is None:
+            raise AttributeError('tool handler not found')
+        return handler(*args, **kwargs)
+
+    wrapper.__name__ = str(name)
+    if description:
+        wrapper.__doc__ = str(description)
+    if handler is not None:
+        wrapper.__annotations__ = getattr(handler, '__annotations__', {})
+    return wrapper

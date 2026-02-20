@@ -2,25 +2,39 @@
 
 Governance helpers for di-effect.
 
-Focus:
-- Data asset catalog entries
-- Lineage graph primitives
-- Ownership metadata normalization
-- Access control + redaction helpers
-- Audit event payloads
-- Optional DataHub/OpenLineage adapters
+---
 
-Public API notes:
-- `di_effect_governance.assets.DataAssetRef`
-- `di_effect_governance.catalog.Catalog`
-- `di_effect_governance.lineage.LineageGraph`
-- `di_effect_governance.access.AccessPolicy`
-- `di_effect_governance.redaction.redact_from_metadata`
-- `di_effect_governance.audit.build_audit_event`
-- `di_effect_governance.data_map.build_data_map_view`
-- `di_effect_governance.data_map.diff_data_map_snapshots`
-- `di_effect_governance.data_map.compute_data_map_impact`
-- `di_effect_governance.datahub.build_datahub_catalog_payload`
-- `di_effect_governance.datahub.emit_datahub_catalog`
-- `di_effect_governance.openlineage.openlineage_run_event`
-- `di_effect_governance.openlineage.emit_openlineage_event`
+## Modules
+- `di_effect_governance.access`
+- `di_effect_governance.assets`
+- `di_effect_governance.audit`
+- `di_effect_governance.catalog`
+- `di_effect_governance.data_map`
+- `di_effect_governance.datahub`
+- `di_effect_governance.lineage`
+- `di_effect_governance.openlineage`
+- `di_effect_governance.redaction`
+
+---
+
+## Usage
+```python
+import di_effect_governance.access
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- `datahub`
+- `openlineage`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

@@ -1,13 +1,14 @@
 # ADR-015: Optional OpenTelemetry Integration
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.3<br>
-**Scope**: di-effect-observability / Module / observability extensions<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.3
+- **Scope**: di-effect-observability / Module / observability extensions
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines optional OpenTelemetry integration as an extension plugin; API/SDK dependencies are not core and remain opt-in.
 >
@@ -48,8 +49,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 
 ## Problem Statement
 
-**Core Question**: How can the framework support OpenTelemetry without imposing mandatory usage or configuration?<br>
-
+**Core Question**: How can the framework support OpenTelemetry without imposing mandatory usage or configuration?
 ### First-Principles Requirements - Invariants
 
 - **Zero mandatory overhead**: Core must run without OpenTelemetry configured or enabled.
@@ -77,7 +77,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -89,7 +89,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 - **Extension index**: Official extensions are listed in ADR-020.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency reuse**: Use opentelemetry-api/sdk from `pyproject.toml`; avoid custom tracing stacks.
@@ -128,12 +128,12 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 - Enable the OpenTelemetry plugin only when tracing is required.
 - Keep core observability hooks stable and versioned.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Zero mandatory overhead -> plugin via registration.
 2. Pluggability -> hook-based integration.
+
+---
 
 ## Architecture Boundary
 
@@ -156,6 +156,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Core emits hooks only; OpenTelemetry lives entirely in optional plugins.
+
+---
 
 ## Impact Assessment
 

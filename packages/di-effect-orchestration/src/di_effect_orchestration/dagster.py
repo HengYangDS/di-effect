@@ -1,54 +1,47 @@
-"""Minimal Dagster adapter for di-effect orchestration exports."""
+"""Minimal Dagster adapter for di-effect orchestration exports.
 
+Responsibility: Adapt minimal Dagster adapter for di-effect orchestration exports.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Dict
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
-import di_effect_compat.patches as attrs
-from di_effect_core.policy import PolicyEngine
-from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata import MetadataRegistry
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
+from di_effect_compat import attrs
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.registry import MetadataRegistry
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.runtime import AdapterContext
+from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
+from di_effect_orchestration.adapters import CAP_ASSETS
+from di_effect_orchestration.adapters import CAP_EXPORT
+from di_effect_orchestration.adapters import CAP_POLICY_MAPPING
+from di_effect_orchestration.adapters import CAP_RUNTIME_CONTEXT
+from di_effect_orchestration.adapters import CAP_VALIDATE
+from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'DagsterAdapter',
 ]
 
-
-def _partition_tag(metadata: Mapping[str, object]) -> Optional[str]:
-    key = metadata.get('partition.key')
-    granularity = metadata.get('partition.granularity')
-    if key and granularity:
-        return f'{key}:{granularity}'
-    if key:
-        return str(key)
-    if granularity:
-        return str(granularity)
-    return None
-
-
-def _map_dagster_policy(metadata: Mapping[str, object]) -> dict:
-    mapped = {}
-    tags = {}
-    if 'resource.queue' in metadata:
-        tags['resource.queue'] = metadata['resource.queue']
-    if 'release.version' in metadata:
-        tags['release.version'] = metadata['release.version']
-    partition = _partition_tag(metadata)
-    if partition:
-        tags['partition'] = partition
-    if tags:
-        mapped['run_tags'] = tags
-    if 'resource.concurrency' in metadata:
-        mapped['max_concurrency'] = metadata['resource.concurrency']
-    if 'sla.max_duration_s' in metadata:
-        mapped['sla_s'] = metadata['sla.max_duration_s']
-    if 'backfill.max_runs' in metadata and 'resource.concurrency' not in metadata:
-        mapped['max_concurrency'] = metadata['backfill.max_runs']
-    return mapped
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.define(slots=True)
@@ -74,6 +67,20 @@ class DagsterAdapter:
             policy_engine=policy_engine,
         )
 
+    def manifest(self) -> AdapterManifest:
+        return AdapterManifest(
+            name='dagster',
+            adapter_type=ADAPTER_KIND_ORCHESTRATION,
+            export_formats=('dict',),
+            capabilities=(
+                CAP_EXPORT,
+                CAP_VALIDATE,
+                CAP_POLICY_MAPPING,
+                CAP_RUNTIME_CONTEXT,
+                CAP_ASSETS,
+            ),
+        )
+
     def export(
         self,
         spec: PipelineSpec,
@@ -97,7 +104,8 @@ class DagsterAdapter:
             )
         )
 
-        pipeline_policy = _map_dagster_policy(payload['pipeline_metadata'])
+        pipeline_metadata = cast(Mapping[str, object], payload['pipeline_metadata'])
+        pipeline_policy = _map_dagster_policy(pipeline_metadata)
         if pipeline_policy:
             payload['pipeline_policy'] = pipeline_policy
 
@@ -107,7 +115,48 @@ class DagsterAdapter:
         return payload
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _partition_tag(metadata: Mapping[str, object]) -> Optional[str]:
+    """Return partition tag."""
+    key = metadata.get('partition.key')
+    granularity = metadata.get('partition.granularity')
+    if key and granularity:
+        return f'{key}:{granularity}'
+    if key:
+        return str(key)
+    if granularity:
+        return str(granularity)
+    return None
+
+
+def _map_dagster_policy(metadata: Mapping[str, object]) -> dict:
+    """Map dagster policy."""
+    mapped: Dict[str, object] = {}
+    tags: Dict[str, object] = {}
+    if 'resource.queue' in metadata:
+        tags['resource.queue'] = metadata['resource.queue']
+    if 'release.version' in metadata:
+        tags['release.version'] = metadata['release.version']
+    partition = _partition_tag(metadata)
+    if partition:
+        tags['partition'] = partition
+    if tags:
+        mapped['run_tags'] = tags
+    if 'resource.concurrency' in metadata:
+        mapped['max_concurrency'] = metadata['resource.concurrency']
+    if 'sla.max_duration_s' in metadata:
+        mapped['sla_s'] = metadata['sla.max_duration_s']
+    if 'backfill.max_runs' in metadata and 'resource.concurrency' not in metadata:
+        mapped['max_concurrency'] = metadata['backfill.max_runs']
+    return mapped
+
+
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
+    """Return export step."""
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_dagster_policy(metadata)
     payload['assets'] = {

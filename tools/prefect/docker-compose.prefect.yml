@@ -1,0 +1,65 @@
+services:
+  prefect-server:
+    image: prefecthq/prefect:2-latest
+    container_name: di-effect-prefect-server
+    restart: unless-stopped
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      PREFECT_UI_URL: http://localhost:4200
+      PREFECT_SERVER_API_AUTH_STRING: admin:DI_Effect_666!
+      PREFECT_API_AUTH_STRING: admin:DI_Effect_666!
+      PREFECT_SERVER_ANALYTICS_ENABLED: "False"
+      PREFECT_HOME: /opt/prefect/var
+      PYTHONPYCACHEPREFIX: /opt/prefect/di-effect/var/cache/pycache
+    ports:
+      - "4200:4200"
+    volumes:
+      - ../../:/opt/prefect/di-effect
+      - ../../var/tools/prefect:/opt/prefect/var
+    command:
+      - /bin/bash
+      - -c
+      - |
+        pip install --no-cache-dir attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions
+        prefect server start --host 0.0.0.0 --port 4200
+    networks:
+      - tools_default
+
+  prefect-worker:
+    image: prefecthq/prefect:2-latest
+    container_name: di-effect-prefect-worker
+    restart: unless-stopped
+    depends_on:
+      - prefect-server
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      PREFECT_API_AUTH_STRING: admin:DI_Effect_666!
+      DI_EFFECT_E2E_USE_DOLPHINDB: "0"
+      DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
+      DI_EFFECT_IT_MYSQL_HOST: mysql
+      DI_EFFECT_IT_MYSQL_USER: admin
+      DI_EFFECT_IT_MYSQL_PASSWORD: DI_Effect_666!
+      DI_EFFECT_IT_MYSQL_DATABASE: app_db
+      DI_EFFECT_IT_MYSQL_PORT: "3306"
+      DI_EFFECT_IT_DOLPHINDB_URL: dolphindb:8848
+      DI_EFFECT_IT_DOLPHINDB_USER: admin
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "DI_Effect_666!"
+      PREFECT_HOME: /opt/prefect/var
+      PYTHONPYCACHEPREFIX: /opt/prefect/di-effect/var/cache/pycache
+    volumes:
+      - ../../:/opt/prefect/di-effect
+      - ../../var/tools/prefect:/opt/prefect/var
+    command:
+      - /bin/bash
+      - -c
+      - |
+        sleep 10
+        pip install --no-cache-dir attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions
+        prefect work-pool create --type process default || true
+        prefect worker start -p default
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

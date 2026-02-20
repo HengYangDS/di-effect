@@ -1,13 +1,14 @@
 # ADR-023: Result Type Definition
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 4.8<br>
-**Scope**: Core (di-effect-core)<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 4.8
+- **Scope**: Core (di-effect-core)
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR governs the Result algebra, explicit error boundaries, and observability semantics; user code and plugins are out of scope.
 >
@@ -48,8 +49,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 
 ## Problem Statement
 
-**Core Question**: How do we define a Result type that is mathematically sound, logically composable, and operationally safe while keeping exception boundaries explicit and performance stable?<br>
-
+**Core Question**: How do we define a Result type that is mathematically sound, logically composable, and operationally safe while keeping exception boundaries explicit and performance stable?
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Result is a disjoint, tagged sum type with exactly one active branch (success or failure).
@@ -97,7 +97,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -105,7 +105,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use di_effect_compat.patches.frozen with slots; no dataclasses; follow [guidelines.md](../../../rules/guidelines.md).
+- **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow [guidelines.md](../../rules/guidelines.md).
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an explicit subset only.
 - **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
 - **Safe Encoder**: Safe encoding contract and adapters are SSOT in ADR-026; Result logging uses `di_effect_core.serde.safe_encode`.
@@ -300,7 +300,7 @@ flowchart LR
 
 ### Performance Conclusion
 
-No benchmarks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
@@ -342,7 +342,7 @@ No benchmarks yet. Targets are defined in "Performance and Stability Targets" an
 #### A1. Core sum type - exact combinators
 
 ```python
-from di_effect_compat.patches import frozen, field, evolve
+from di_effect_compat.attrs import frozen, field, evolve
 from abc import ABC, abstractmethod
 from typing import Any, ClassVar, Generic, TypeVar
 from typing_extensions import final
@@ -407,7 +407,7 @@ Continued (combinators):
 
 ```python
 from typing import Callable, Iterable, List, TypeVar, cast
-from di_effect_compat.patches import evolve
+from di_effect_compat.attrs import evolve
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 from di_effect_core.types import E, T
@@ -488,7 +488,7 @@ def traverse(items: Iterable[U], f: Callable[[U], Result[E, T]]) -> Result[E, Li
 #### A2. Safe boundary - Exception capture
 
 ```python
-from di_effect_compat.patches import evolve
+from di_effect_compat.attrs import evolve
 from typing import Any, Callable, Tuple, Type, TypeVar, cast
 from pyrsistent.typing import PMap
 
@@ -565,7 +565,7 @@ def flat_map_safe(
 
 ```python
 from typing import Dict, Mapping, Set
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 from di_effect_core.types import E, T
 from di_effect_core.result.core import Result, Success
 

@@ -1,9 +1,12 @@
 # 06.02 - Policy Engine
 
-**Document Series**: 06 Optimization Strategy (Part 2/2)<br>
-**Previous**: [../06/01_OPTIMIZATION_STRATEGY.md](../06/01_OPTIMIZATION_STRATEGY.md)<br>
-**Next**: [../README.md](../README.md)<br>
-**Reading Time**: 15 minutes<br>
+- **Document Series**: 06 Optimization Strategy (Part 2/2)
+- **Previous**: [../06/01_OPTIMIZATION_STRATEGY.md](../06/01_OPTIMIZATION_STRATEGY.md)
+- **Next**: [../README.md](../README.md)
+- **Reading Time**: 15 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -13,7 +16,7 @@ This document defines the **policy engine** used to unify semantic validation un
 
 - **One rule engine** for all policy checks.
 - **Injectable context** to avoid hidden state.
-- **Shared issue model** (`di_effect_core.validation`) across core and extensions.
+- **Shared issue model** (`di_effect_core.diagnostics.validation`) across core and extensions.
 
 ---
 
@@ -90,10 +93,10 @@ flowchart LR
 3. Pass the engine explicitly to validation entry points.
 
 ```python
-from di_effect_core.policy import PolicyContext
-from di_effect_core.policy import PolicyEngine
-from di_effect_core.policy import PolicyRule
-from di_effect_core.validation import issue
+from di_effect_core.policy.context import PolicyContext
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_core.policy.rule import PolicyRule
+from di_effect_core.diagnostics.validation import issue
 
 def rule(ctx: PolicyContext):
     if ctx.data.get('feature.enabled') is True and not ctx.data.get('feature.owner'):

@@ -1,26 +1,111 @@
+"""Tests for di_effect_data.memmap helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_core.exceptions import DependencyError
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.exceptions.optional import DependencyError
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from di_effect_data.io_runtime import IOManager
-from di_effect_data.memmap import MemmapSpec
-from di_effect_data.memmap import format_memmap_shape
-from di_effect_data.memmap import memmap_metadata
-from di_effect_data.memmap import memmap_spec_from_metadata
-from di_effect_data.memmap import open_memmap
-from di_effect_data.memmap import register_memmap_io
-from di_effect_data.memmap import read_memmap_source
-from di_effect_data.memmap import memmap_sink_step
-from di_effect_data.memmap import memmap_source_step
-from di_effect_data.memmap import write_memmap_sink
+from di_effect_data.memmap.io import open_memmap
+from di_effect_data.memmap.io import open_memmap_dir
+from di_effect_data.memmap.io import read_memmap_source
+from di_effect_data.memmap.io import register_memmap_io
+from di_effect_data.memmap.io import write_memmap_sink
+from di_effect_data.memmap.spec import MemmapDir
+from di_effect_data.memmap.spec import MemmapDirSpec
+from di_effect_data.memmap.spec import MemmapSpec
+from di_effect_data.memmap.spec import format_memmap_shape
+from di_effect_data.memmap.spec import memmap_dir_spec_from_metadata
+from di_effect_data.memmap.spec import memmap_metadata
+from di_effect_data.memmap.spec import memmap_spec_from_metadata
+from di_effect_data.memmap.steps import memmap_sink_step
+from di_effect_data.memmap.steps import memmap_source_step
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+class _FakeArray:
+    def __init__(self, data, shape):
+        self._data = list(data)
+        self.shape = tuple(shape)
+
+    def reshape(self, shape):
+        return _FakeArray(self._data, shape)
+
+    def flatten(self):
+        return list(self._data)
+
+
+class _FakeMemmap:
+    def __init__(self, shape):
+        self.shape = tuple(shape)
+        size = 1
+        for dim in self.shape:
+            size *= dim
+        self._data = [0.0 for _ in range(size)]
+
+    def __setitem__(self, _key, value):
+        self._data = _flatten_value(value)
+
+    def flush(self):
+        return None
+
+
+class _FakeNumpy:
+    def __init__(self):
+        self._store = {}
+
+    def dtype(self, value):
+        return value
+
+    def arange(self, count, dtype=None):
+        _ = dtype
+        values = [float(i) for i in range(int(count))]
+        return _FakeArray(values, (int(count),))
+
+    def sum(self, value):
+        return sum(_flatten_value(value))
+
+    def memmap(self, path, *, mode, dtype, shape, order, offset):
+        _ = dtype
+        _ = order
+        _ = offset
+        if mode in ('w+', 'r+') or path not in self._store:
+            self._store[path] = _FakeMemmap(shape)
+        return self._store[path]
+
+
+def _flatten_value(value):
+    """Return flatten value."""
+    if isinstance(value, _FakeArray):
+        return value.flatten()
+    if isinstance(value, _FakeMemmap):
+        return list(value._data)
+    if isinstance(value, (list, tuple)):
+        flat = []
+        for item in value:
+            flat.append(float(item))
+        return flat
+    return [float(value)]
 
 
 def _require_numpy():
+    """Require numpy."""
     numpy = optional('numpy')
-    if not optional_available(numpy):
-        pytest.skip('optional dependency missing: numpy')
-    return numpy.require('numpy')
+    if optional_available(numpy):
+        return numpy.require('numpy')
+    return _FakeNumpy()
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_format_memmap_shape():
@@ -41,6 +126,21 @@ def test_memmap_metadata_payload():
     assert payload['memmap.mode'] == 'r'
     assert payload['memmap.order'] == 'C'
     assert payload['memmap.offset'] == 0
+
+
+def test_memmap_metadata_dir_layout_payload():
+    payload = memmap_metadata(
+        dtype='float32',
+        shape=(2, 3),
+        layout='dir',
+        manifest='manifest.json',
+        shard_rows=2,
+        files=('part-0000.dat', 'part-0001.dat'),
+    )
+    assert payload['memmap.layout'] == 'dir'
+    assert payload['memmap.manifest'] == 'manifest.json'
+    assert payload['memmap.shard.rows'] == 2
+    assert payload['memmap.files'] == ['part-0000.dat', 'part-0001.dat']
 
 
 def test_memmap_metadata_without_optional_fields():
@@ -69,6 +169,24 @@ def test_memmap_spec_from_metadata():
     assert spec.offset == 0
 
 
+def test_memmap_dir_spec_from_metadata():
+    meta = {
+        'source.path': '/tmp/demo_dir',
+        'memmap.dtype': 'float32',
+        'memmap.shape': [2, 3],
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+        'memmap.shard.rows': 2,
+        'memmap.files': ['part-0000.dat', 'part-0001.dat'],
+    }
+    spec = memmap_dir_spec_from_metadata(meta, path_key='source.path', default_mode='r')
+    assert isinstance(spec, MemmapDirSpec)
+    assert spec.path == '/tmp/demo_dir'
+    assert spec.manifest == 'manifest.json'
+    assert spec.shard_rows == 2
+    assert spec.files == ('part-0000.dat', 'part-0001.dat')
+
+
 def test_memmap_spec_from_metadata_shape_string():
     meta = {
         'source.path': '/tmp/demo.dat',
@@ -83,7 +201,9 @@ def test_memmap_spec_from_metadata_missing_fields():
     with pytest.raises(ValueError):
         memmap_spec_from_metadata({}, path_key='source.path', default_mode='r')
     with pytest.raises(ValueError):
-        memmap_spec_from_metadata({'source.path': '/tmp/x'}, path_key='source.path', default_mode='r')
+        memmap_spec_from_metadata(
+            {'source.path': '/tmp/x'}, path_key='source.path', default_mode='r'
+        )
     with pytest.raises(ValueError):
         memmap_spec_from_metadata(
             {'source.path': '/tmp/x', 'memmap.dtype': 'float32'},
@@ -224,6 +344,153 @@ def test_memmap_helpers_end_to_end(tmp_path):
     assert float(np.sum(loaded)) == pytest.approx(float(np.sum(data)))
 
 
+def test_memmap_dir_roundtrip(tmp_path):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    shape = (2, 3)
+    dtype = 'float32'
+    chunk_a = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
+    chunk_b = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
+
+    sink_meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': dtype,
+        'memmap.shape': '2,3',
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+        'memmap.files': ['part-0000.dat', 'part-0001.dat'],
+    }
+    rows = write_memmap_sink(sink_meta, [chunk_a, chunk_b], module=np)
+    assert rows == 4
+    assert (base_dir / 'manifest.json').exists()
+
+    source_meta = {
+        'source.type': 'memmap',
+        'source.path': str(base_dir),
+        'memmap.dtype': dtype,
+        'memmap.shape': '2,3',
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+    }
+    loaded = read_memmap_source(source_meta, module=np)
+    assert isinstance(loaded, MemmapDir)
+    assert loaded.files == ('part-0000.dat', 'part-0001.dat')
+    assert loaded.arrays[0].shape == shape
+    assert loaded.manifest['rows_total'] == 4
+    assert loaded.manifest['shard_rows'] == 2
+
+
+def test_memmap_dir_manifest_loads_when_files_missing(tmp_path):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    shape = (2, 2)
+    dtype = 'float32'
+    data = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
+
+    sink_meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': dtype,
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+    }
+    rows = write_memmap_sink(sink_meta, data, module=np)
+    assert rows == 2
+
+    source_meta = {
+        'source.type': 'memmap',
+        'source.path': str(base_dir),
+        'memmap.dtype': dtype,
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+        'memmap.manifest': 'manifest.json',
+    }
+    loaded = read_memmap_source(source_meta, module=np)
+    assert loaded.files == ('part-0000.dat',)
+    assert loaded.manifest['files'] == ['part-0000.dat']
+
+
+def test_memmap_dir_missing_manifest_raises(tmp_path):
+    np = _require_numpy()
+    meta = {
+        'source.path': str(tmp_path / 'memmap_dir'),
+        'memmap.dtype': 'float32',
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+    }
+    spec = memmap_dir_spec_from_metadata(meta, path_key='source.path', default_mode='r')
+    with pytest.raises(FileNotFoundError):
+        open_memmap_dir(spec, module=np)
+
+
+def test_memmap_dir_spec_rejects_non_dir_layout():
+    meta = {
+        'source.path': '/tmp/demo_dir',
+        'memmap.dtype': 'float32',
+        'memmap.shape': [2, 2],
+        'memmap.layout': 'file',
+    }
+    with pytest.raises(ValueError):
+        memmap_dir_spec_from_metadata(meta, path_key='source.path', default_mode='r')
+
+
+@pytest.mark.parametrize(
+    ('shape', 'shard_rows', 'data_shape', 'message'),
+    [
+        ((2, 2), 3, (6, 2), r'memmap.shape\[0\] must equal memmap.shard.rows for dir layout'),
+        ((2, 2), 2, (5, 2), 'memmap shard_rows must divide total rows'),
+    ],
+)
+def test_memmap_dir_shard_rows_validation(tmp_path, shape, shard_rows, data_shape, message):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    data = np.arange(data_shape[0] * data_shape[1], dtype='float32').reshape(data_shape)
+    meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': 'float32',
+        'memmap.shape': '{},{}'.format(*shape),
+        'memmap.layout': 'dir',
+        'memmap.shard.rows': shard_rows,
+    }
+    with pytest.raises(ValueError, match=message):
+        write_memmap_sink(meta, data, module=np)
+
+
+def test_memmap_dir_files_length_mismatch(tmp_path):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    data = np.arange(4, dtype='float32').reshape((2, 2))
+    meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': 'float32',
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+        'memmap.files': ['part-0000.dat', 'part-0001.dat'],
+    }
+    with pytest.raises(ValueError, match='memmap.files length must match chunk count'):
+        write_memmap_sink(meta, data, module=np)
+
+
+def test_memmap_dir_chunk_shape_mismatch(tmp_path):
+    np = _require_numpy()
+    base_dir = tmp_path / 'memmap_dir'
+    chunk_a = np.arange(4, dtype='float32').reshape((2, 2))
+    chunk_b = np.arange(6, dtype='float32').reshape((3, 2))
+    meta = {
+        'sink.type': 'memmap',
+        'sink.path': str(base_dir),
+        'memmap.dtype': 'float32',
+        'memmap.shape': '2,2',
+        'memmap.layout': 'dir',
+    }
+    with pytest.raises(ValueError, match='memmap chunk shape must match memmap.shape'):
+        write_memmap_sink(meta, [chunk_a, chunk_b], module=np)
+
+
 def test_memmap_steps_with_extra_metadata():
     source = memmap_source_step(
         name='source',
@@ -255,12 +522,12 @@ def test_register_memmap_io_requires_manager():
 
 
 def test_require_numpy_missing_raises(tmp_path, monkeypatch):
-    import di_effect_data.memmap as memmap_module
+    from di_effect_data.memmap import runtime as memmap_runtime
 
     def _raise(*args, **kwargs):
         raise RuntimeError('missing')
 
-    monkeypatch.setattr(memmap_module.NUMPY, 'require', _raise)
+    monkeypatch.setattr(memmap_runtime._NUMPY, 'require', _raise)
     spec = MemmapSpec(path=str(tmp_path / 'x.dat'), dtype='float32', shape=(1,))
     with pytest.raises(DependencyError):
         open_memmap(spec, module=None)

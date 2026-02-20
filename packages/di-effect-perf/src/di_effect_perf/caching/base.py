@@ -1,4 +1,13 @@
-"""Shared cache base classes."""
+"""Shared cache base classes.
+
+Responsibility: Define cache base contracts and shared behaviors.
+Usage: Subclass when implementing new cache backends.
+Boundary: No backend-specific logic.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Callable
@@ -8,12 +17,27 @@ from di_effect_perf.caching.kernel import _resolve_cached_checker
 from di_effect_perf.caching.kernel import build_async_cache_decorator
 from di_effect_perf.caching.kernel import is_cache_hit_not_none
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'AsyncCacheBase',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 class AsyncCacheBase:
     """Async cache base with a shared cached() implementation."""
 
     cache_feature: str = 'perf.cached_async'
-    cache_is_cached: Callable[[Any], bool] = staticmethod(is_cache_hit_not_none)
+
+    @staticmethod
+    def cache_is_cached(value: Any) -> bool:
+        return is_cache_hit_not_none(value)
 
     async def get(self, key: str) -> Optional[Any]:
         raise NotImplementedError
@@ -30,6 +54,7 @@ class AsyncCacheBase:
         is_cached: Optional[Callable[[Any], bool]] = None,
     ) -> Callable:
         """Cache decorator using this cache backend."""
+
         def decorator(func: Callable) -> Callable:
             async def _set(cache_key: str, value: Any) -> None:
                 await self.set(cache_key, value, ttl)
@@ -45,8 +70,3 @@ class AsyncCacheBase:
             )
 
         return decorator
-
-
-__all__ = [
-    'AsyncCacheBase',
-]

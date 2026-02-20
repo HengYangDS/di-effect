@@ -1,9 +1,11 @@
-# 01.01 Monad Decision Guide
+# Monad Decision Guide
 
-**Version**: 0.1<br>
-**Date**: 2026-02-03<br>
-**Scope**: di-effect-core / di-effect-fp / monad selection<br>
-**Audience**: architects, library designers, advanced users<br>
+- **Version**: 0.1
+- **Last Updated**: 2026-02-03
+- **Scope**: di-effect-core / di-effect-fp / monad selection
+- **Audience**: architects, library designers, advanced users
+- **Status**: Active
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core Result/Effect, and where they live.
 
@@ -29,17 +31,17 @@
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
- Start([Need composition?]) --> Q1{Need error channel?}
+ Start([Need compose?]) --> Q1{Error channel?}
  Q1 -->|Yes| R0[Result]
  Q1 -->|No| Q2{Need DI context?}
  Q2 -->|Yes| R1[Effect]
  Q2 -->|No| Q3{Need side effects?}
  Q3 -->|Yes| R2[IO]
- Q3 -->|No| Q4{Need explicit state?}
+ Q3 -->|No| Q4{Explicit state?}
  Q4 -->|Yes| R3[State]
  Q4 -->|No| Q5{Need env only?}
  Q5 -->|Yes| R4[Reader]
- Q5 -->|No| Q6{Need log accumulation?}
+ Q5 -->|No| Q6{Log accumulation?}
  Q6 -->|Yes| R5[Writer]
  Q6 -->|No| R6[Plain functions]
  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a

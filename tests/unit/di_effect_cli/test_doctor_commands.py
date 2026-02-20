@@ -1,0 +1,614 @@
+"""Tests for doctor command wrappers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+
+from typer.testing import CliRunner
+
+from di_effect_cli.doctor import app as doctor_app
+from di_effect_cli.doctor import scaffold
+from di_effect_cli.doctor import scripts
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def _clear_test_env(monkeypatch):
+    for key in list(os.environ):
+        if key.startswith('DI_EFFECT_TEST_'):
+            monkeypatch.delenv(key, raising=False)
+
+
+def test_config_command_mutually_exclusive():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'config', '--script', 'foo.py', '--env-prefix', 'BAR_'],
+    )
+    assert result.exit_code != 0
+    assert 'mutually exclusive' in result.output
+
+
+def test_config_command_template_set_error():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'config', '--template', '--set', 'foo=1'])
+    assert result.exit_code != 0
+    assert '--set is not supported' in result.output
+
+
+def test_config_command_invalid_formats():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'config', '--template', '--template-format', 'bad', '--key', 'foo'],
+    )
+    assert result.exit_code != 0
+    assert 'Invalid template format' in result.output
+
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'config', '--export', '--export-format', 'bad', '--key', 'foo'],
+    )
+    assert result.exit_code != 0
+    assert 'Invalid export format' in result.output
+
+
+def test_init_requires_action():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['init'])
+    assert result.exit_code != 0
+    assert 'Select at least one init action' in result.output
+
+
+def test_init_invalid_template_format():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['init', '--template-format', 'bad', '--key', 'foo'])
+    assert result.exit_code != 0
+    assert 'Invalid template format' in result.output
+
+
+def test_init_reserved_plugin_name():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['init', '--plugin-name', 'doctor'])
+    assert result.exit_code != 0
+    assert 'reserved' in result.output.lower()
+
+
+def test_init_completions_dry_run(monkeypatch, tmp_path):
+    app = doctor_app.build_app()
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: tmp_path)
+    result = CliRunner().invoke(
+        app,
+        ['init', '--completions', '--dry-run', '--shell', 'zsh'],
+    )
+    assert result.exit_code == 0
+    assert 'Would run:' in result.output
+
+
+def test_config_command_template_and_export_are_mutually_exclusive():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'config', '--template', '--export', '--key', 'foo'],
+    )
+    assert result.exit_code != 0
+    assert 'mutually exclusive' in result.output
+
+
+def test_config_command_template_rejects_json_and_strict():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'config', '--template', '--json', '--key', 'foo'],
+    )
+    assert result.exit_code != 0
+    assert '--json cannot be used with --template' in result.output
+
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'config', '--template', '--strict', '--key', 'foo'],
+    )
+    assert result.exit_code != 0
+    assert '--check is not supported with --template' in result.output
+
+
+def test_config_command_export_rejects_json():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'config', '--export', '--json', '--key', 'foo'],
+    )
+    assert result.exit_code != 0
+    assert '--json cannot be used with --export' in result.output
+
+
+def test_config_command_template_success():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--template',
+            '--key',
+            'alpha',
+            '--template-format',
+            'toml',
+            '--template-output',
+            '-',
+        ],
+    )
+    assert result.exit_code == 0
+    assert 'Config template generated' in result.output
+
+
+def test_config_command_export_success_and_strict_failure():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--export',
+            '--key',
+            'alpha',
+            '--export-format',
+            'toml',
+            '--export-output',
+            '-',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code == 0
+    assert 'alpha' in result.output
+
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--strict',
+            '--key',
+            'alpha',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code != 0
+    assert 'Config check failed' in result.output
+
+
+def test_config_command_strict_no_keys(monkeypatch):
+    _clear_test_env(monkeypatch)
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--strict',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code != 0
+    assert 'Config check failed.' in result.output
+
+
+def test_config_command_strict_success(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_TEST_ALPHA', 'ok')
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--strict',
+            '--key',
+            'alpha',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code == 0
+    assert 'alpha="ok" (env)' in result.output
+
+
+def test_config_command_strict_json_output(monkeypatch):
+    _clear_test_env(monkeypatch)
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--strict',
+            '--json',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code != 0
+    assert result.output.lstrip().startswith('{')
+
+
+def test_config_command_template_requires_script_or_key():
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'config', '--template'])
+    assert result.exit_code != 0
+    assert 'Template requires --script or --key.' in result.output
+
+
+def test_config_command_template_load_error(tmp_path, monkeypatch):
+    def _raise(_path):
+        raise ValueError('boom')
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', _raise)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app, ['doctor', 'config', '--template', '--script', str(script_path)]
+    )
+    assert result.exit_code != 0
+    assert 'boom' in result.output
+
+
+def test_config_command_template_key_subset(tmp_path, monkeypatch):
+    import typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def run(alpha: str = 'one', beta: str = 'two') -> None:
+        _ = (alpha, beta)
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
+
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(
+        cli,
+        [
+            'doctor',
+            'config',
+            '--template',
+            '--script',
+            str(script_path),
+            '--key',
+            'alpha',
+        ],
+    )
+    assert result.exit_code == 0
+    assert 'alpha = "one"' in result.output
+    assert 'beta = "two"' not in result.output
+
+
+def test_config_command_config_file_error(tmp_path):
+    app = doctor_app.build_app()
+    config_path = tmp_path / 'config.txt'
+    config_path.write_text('oops', encoding='utf-8')
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--config',
+            str(config_path),
+            '--key',
+            'alpha',
+            '--env-prefix',
+            'DI_EFFECT_TEST_',
+        ],
+    )
+    assert result.exit_code != 0
+    assert 'Config file must be .toml or .json' in result.output
+
+
+def test_config_command_export_script_error(tmp_path, monkeypatch):
+    def _raise(_path):
+        raise ValueError('boom')
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', _raise)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--export',
+            '--export-format',
+            'json',
+            '--script',
+            str(script_path),
+        ],
+    )
+    assert result.exit_code != 0
+    assert 'boom' in result.output
+
+
+def test_init_requires_config_when_no_script(tmp_path):
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['init', '--key', 'alpha'])
+    assert result.exit_code != 0
+    assert '--config is required when --script is not provided.' in result.output
+
+
+def test_init_existing_config_rejected(tmp_path, monkeypatch):
+    import typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def run(alpha: str = 'one') -> None:
+        _ = alpha
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    config_path = tmp_path / 'config.toml'
+    config_path.write_text('alpha = "x"\n', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
+
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(
+        cli,
+        [
+            'init',
+            '--script',
+            str(script_path),
+            '--config',
+            str(config_path),
+        ],
+    )
+    assert result.exit_code != 0
+    assert 'Config output already exists' in result.output
+
+
+def test_init_existing_config_dry_run(tmp_path, monkeypatch):
+    import typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def run(alpha: str = 'one') -> None:
+        _ = alpha
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    config_path = tmp_path / 'config.toml'
+    config_path.write_text('alpha = "x"\n', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
+
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(
+        cli,
+        [
+            'init',
+            '--script',
+            str(script_path),
+            '--config',
+            str(config_path),
+            '--dry-run',
+        ],
+    )
+    assert result.exit_code == 0
+    assert 'Would overwrite existing config' in result.output
+
+
+def test_init_plugin_dry_run_existing_dir(tmp_path, monkeypatch):
+    plugin_dir = tmp_path / 'plugins'
+    plugin_dir.mkdir()
+    calls = {}
+
+    def _fake_scaffold(path, name, *, force, dry_run):
+        calls['path'] = path
+        calls['name'] = name
+        calls['force'] = force
+        calls['dry_run'] = dry_run
+        return [path / 'pyproject.toml']
+
+    monkeypatch.setattr(scaffold, 'scaffold_plugin', _fake_scaffold)
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(
+        cli,
+        [
+            'init',
+            '--plugin-name',
+            'demo',
+            '--plugin-dir',
+            str(plugin_dir),
+            '--dry-run',
+        ],
+    )
+    assert result.exit_code == 0
+    assert 'Would overwrite existing plugin directory' in result.output
+    assert calls['force'] is True
+    assert calls['dry_run'] is True
+
+
+def test_init_completions_repo_root_missing(monkeypatch):
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: None)
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(cli, ['init', '--completions'])
+    assert result.exit_code != 0
+    assert 'Repo root not found' in result.output
+
+
+def test_init_completions_subprocess_failure(tmp_path, monkeypatch):
+    class Result:
+        def __init__(self, returncode):
+            self.returncode = returncode
+
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: tmp_path)
+    monkeypatch.setattr(
+        'di_effect_cli.doctor.commands.init_command.subprocess.run',
+        lambda *_args, **_kwargs: Result(5),
+    )
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(cli, ['init', '--completions'])
+    assert result.exit_code == 5
+
+
+def test_init_script_load_error(tmp_path, monkeypatch):
+    def _raise(_path):
+        raise ValueError('boom')
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', _raise)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['init', '--script', str(script_path), '--config', '-'],
+    )
+    assert result.exit_code != 0
+    assert 'boom' in result.output
+
+
+def test_init_template_requires_script_or_key(tmp_path):
+    config_path = tmp_path / 'config.toml'
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['init', '--config', str(config_path)])
+    assert result.exit_code != 0
+    assert 'Template requires --script or --key.' in result.output
+
+
+def test_init_template_key_subset(tmp_path, monkeypatch):
+    import typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def run(alpha: str = 'one', beta: str = 'two') -> None:
+        _ = (alpha, beta)
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
+
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(
+        cli,
+        [
+            'init',
+            '--script',
+            str(script_path),
+            '--config',
+            '-',
+            '--key',
+            'alpha',
+            '--dry-run',
+        ],
+    )
+    assert result.exit_code == 0
+    assert 'alpha = "one"' in result.output
+    assert 'beta = "two"' not in result.output
+
+
+def test_init_default_output_path_dry_run(tmp_path, monkeypatch):
+    import typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def run(alpha: str = 'one') -> None:
+        _ = alpha
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
+    monkeypatch.chdir(tmp_path)
+
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(cli, ['init', '--script', str(script_path), '--dry-run'])
+    assert result.exit_code == 0
+    assert 'Planned:' in result.output
+    assert 'var' in result.output
+
+
+def test_init_writes_config_file(tmp_path, monkeypatch):
+    import typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def run(alpha: str = 'one') -> None:
+        _ = alpha
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    output_path = tmp_path / 'config.toml'
+    monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
+
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(
+        cli,
+        ['init', '--script', str(script_path), '--config', str(output_path)],
+    )
+    assert result.exit_code == 0
+    assert output_path.exists()
+    assert 'Created:' in result.output
+
+
+def test_init_writes_config_to_stdout(tmp_path, monkeypatch):
+    import typer
+
+    app = typer.Typer()
+
+    @app.command()
+    def run(alpha: str = 'one') -> None:
+        _ = alpha
+
+    script_path = tmp_path / 'dummy.py'
+    script_path.write_text('app = None', encoding='utf-8')
+    monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
+
+    cli = doctor_app.build_app()
+    result = CliRunner().invoke(
+        cli,
+        ['init', '--script', str(script_path), '--config', '-'],
+    )
+    assert result.exit_code == 0
+    assert 'Config template generated' in result.output
+
+
+def test_init_plugin_creates_files(tmp_path):
+    plugin_dir = tmp_path / 'plugin'
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['init', '--plugin-name', 'demo', '--plugin-dir', str(plugin_dir)],
+    )
+    assert result.exit_code == 0
+    assert (plugin_dir / 'pyproject.toml').exists()
+    assert 'Created:' in result.output
+
+
+def test_init_completions_success(tmp_path, monkeypatch):
+    class Result:
+        def __init__(self, returncode):
+            self.returncode = returncode
+
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: tmp_path)
+    monkeypatch.setattr(
+        'di_effect_cli.doctor.commands.init_command.subprocess.run',
+        lambda *_args, **_kwargs: Result(0),
+    )
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['init', '--completions', '--completions-output', str(tmp_path / 'out')],
+    )
+    assert result.exit_code == 0
+    assert 'Completions written to' in result.output

@@ -1,4 +1,13 @@
-"""Schema checkpoint helpers."""
+"""Schema checkpoint helpers.
+
+Responsibility: Build and validate schema checkpoints from column lists.
+Usage: Use to detect schema drift in data workflows.
+Boundary: Does not manage schema registries.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import hashlib
 from typing import Any
@@ -6,23 +15,18 @@ from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
+# ============================================================================
+# Exports
+# ============================================================================
 
-def _columns(data: Any) -> Tuple[str, ...]:
-    if isinstance(data, Mapping):
-        return tuple(str(item) for item in data.keys())
-    columns = getattr(data, 'columns', None)
-    if columns is not None:
-        return tuple(str(item) for item in columns)
-    schema = getattr(data, 'schema', None)
-    names = getattr(schema, 'names', None) if schema is not None else None
-    if names is not None:
-        return tuple(str(item) for item in names)
-    raise TypeError('schema checkpoint requires mapping or columns-like object')
+__all__ = [
+    'build_schema_checkpoint',
+    'validate_schema_checkpoint',
+]
 
-
-def _hash_columns(columns: Sequence[str]) -> str:
-    payload = ','.join(columns).encode('utf-8')
-    return hashlib.sha256(payload).hexdigest()
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def build_schema_checkpoint(
@@ -51,7 +55,7 @@ def validate_schema_checkpoint(
     expected = checkpoint.get('columns')
     if not isinstance(expected, (list, tuple)):
         raise TypeError('checkpoint columns must be a list')
-    expected_set = set(str(item) for item in expected)
+    expected_set = {str(item) for item in expected}
     actual = _columns(data)
     actual_set = set(actual)
     missing = sorted(expected_set - actual_set)
@@ -66,7 +70,26 @@ def validate_schema_checkpoint(
     return True
 
 
-__all__ = [
-    'build_schema_checkpoint',
-    'validate_schema_checkpoint',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _columns(data: Any) -> Tuple[str, ...]:
+    """Return columns."""
+    if isinstance(data, Mapping):
+        return tuple(str(item) for item in data)
+    columns = getattr(data, 'columns', None)
+    if columns is not None:
+        return tuple(str(item) for item in columns)
+    schema = getattr(data, 'schema', None)
+    names = getattr(schema, 'names', None) if schema is not None else None
+    if names is not None:
+        return tuple(str(item) for item in names)
+    raise TypeError('schema checkpoint requires mapping or columns-like object')
+
+
+def _hash_columns(columns: Sequence[str]) -> str:
+    """Return hash columns."""
+    payload = ','.join(columns).encode('utf-8')
+    return hashlib.sha256(payload).hexdigest()

@@ -1,5 +1,18 @@
-"""Testing utilities for di-effect."""
+"""Testing utilities package.
 
-pytest_plugins = ['di_effect_test.fixtures']
+Responsibility: Expose testing helpers and fixtures.
+Usage: Import when writing di-effect tests.
+Boundary: No runtime dependencies.
+"""
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = []
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+pytest_plugins = ['di_effect_test.fixtures']

@@ -1,15 +1,20 @@
 # Data Platform - PIT and CDC - CDC Merge and Checkpointing
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## Contents
 
 - [CDC Merge and Checkpointing](#cdc-merge-and-checkpointing)
+
+---
 
 ## CDC Merge and Checkpointing
 
@@ -27,12 +32,12 @@ Minimal usage (Python):
 ```python
 from di_effect_data.cdc import build_checkpoint
 from di_effect_data.cdc import build_watermark
-from di_effect_data.cdc import merge_cdc_events
+from di_effect_data.cdc import apply_cdc_events
 from di_effect_data.cdc import normalize_cdc_events
 from di_effect_data.checkpoints import FileCheckpointStore
 
 events = normalize_cdc_events(raw_events)
-zipper_rows = merge_cdc_events(events)
+zipper_rows = apply_cdc_events(existing_zipper_rows, events)
 checkpoint = build_checkpoint(events, table='orders')
 watermark = build_watermark(events, job='ods_zipper', table_name='orders')
 
@@ -44,7 +49,10 @@ Notes:
 
 - Use file stores only for PoC/local runs.
 - Production checkpoint/watermark storage is adapter-owned (e.g., Redis/PostgreSQL).
+- Redis store types include Redis-protocol engines (for example, Dragonfly);
+  keep `checkpoint.store.type` as `redis` for portability.
 - If you need a local resolver, inject factories into `resolve_checkpoint_store` and keep `checkpoint.store.uri` in metadata.
+- For bootstraps, set `existing_zipper_rows = []` and the first batch will create version 1 rows.
 
 ### Zipper Merge Rules - CDC
 
@@ -57,11 +65,11 @@ Ordering:
 
 1) If no current row exists, insert with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`.
 2) If current row exists and payload changes:
- - close current row: `valid_to_ts = source_ts`, `is_current = false`
- - insert new version with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
+- close current row: `valid_to_ts = source_ts`, `is_current = false`
+- insert new version with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
 3) For deletes:
- - close current row: `valid_to_ts = source_ts`, `is_current = false`
- - insert tombstone with `op` = `d`, `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
+- close current row: `valid_to_ts = source_ts`, `is_current = false`
+- insert tombstone with `op` = `d`, `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
 
 ### CDC Merge Skeleton - DolphinDB
 

@@ -1,13 +1,16 @@
 # ADR-XXX: [English Title]
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0 | P1 | P2<br>
-**Status**: Draft | Accepted | Superseded<br>
-**Decision Date**: YYYY-MM-DD<br>
-**Updated**: YYYY-MM-DD<br>
-**Latest Version**: X.Y<br>
-**Scope**: [System] / [Core | Module | Global] / [Subsystem]<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0 | P1 | P2
+- **Status**: Draft
+- **Status Options**: Draft | Accepted | Superseded
+- **Decision Date**: YYYY-MM-DD
+- **Updated**: YYYY-MM-DD
+- **Latest Version**: X.Y
+- **Scope**: [System] / [Core | Module | Global] / [Subsystem]
+- **Constraints**: See [Constraints](#constraints)
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: [One sentence describing the boundary (avoid duplication with "Scope"; explicitly exclude legacy systems if relevant)]
 >
@@ -34,7 +37,7 @@ Non-goals:
 SSOT owner and references:
 Compatibility impact:
 Migration + rollback plan:
-Acceptance gates (tests/benchmarks):
+Acceptance gates (performance checks):
 ```
 
 Trigger checklist (create an ADR if any apply):
@@ -76,8 +79,7 @@ Trigger checklist (create an ADR if any apply):
 
 ## Problem Statement
 
-**Core Question**: [One sentence that precisely states the problem]<br>
-
+**Core Question**: [One sentence that precisely states the problem]
 ### First-Principles Requirements - Invariants
 
 > Only the design's intrinsic properties belong here. Environment, dependencies, and version limits go to "Constraints".
@@ -103,13 +105,15 @@ Trigger checklist (create an ADR if any apply):
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply; do not duplicate target values here.
+**Budget note**: Targets are centralized in the SSOT performance targets. This ADR defines which budgets apply; do not duplicate target values here.
+
+---
 
 ## Constraints
 
 - **Compatibility**: [Python version range; CI matrix is the SSOT in `tox.ini` `envlist`]
 - **Backports**: [Allowed/not allowed, e.g., `typing_extensions`]
-- **Project Standard**: [e.g., di_effect_compat.patches.frozen, no dataclasses; see [guidelines.md](../../../rules/guidelines.md)]
+- **Project Standard**: [e.g., di_effect_compat.attrs.frozen, no dataclasses; see [guidelines.md](../../rules/guidelines.md)]
 - **Dependency Versions**: [Minimums + key dependencies; pins/ranges are SSOT in `pyproject.toml` and lock files]
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
 - **SSOT**: [Dependencies/compatibility/versions/CI only referenced here, not duplicated]
@@ -160,7 +164,7 @@ Trigger checklist (create an ADR if any apply):
 
 ### Decision Tree
 
-Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use `<br>` in labels.
+Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use HTML line breaks in labels.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -188,7 +192,7 @@ flowchart LR
 
 ## Architecture Boundary
 
-Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use `<br>` in labels.
+Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use HTML line breaks in labels.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -241,9 +245,9 @@ flowchart LR
 
 ### Performance Conclusion
 
-System and microbenchmark results are in [B. Performance and Test Results](#b-performance-and-test-results).
-If there are no performance targets or benchmarks, remove this section and "Acceptance".
-If only partial benchmarks exist, state coverage and gaps; keep targets as SSOT here.
+System and performance check results are in [B. Performance and Test Results](#b-performance-and-test-results).
+If there are no performance targets or checks, remove this section and "Acceptance".
+If only partial performance checks exist, state coverage and gaps; keep targets as SSOT here.
 If you use estimates, label them explicitly and describe the method; prefer measured data.
 
 **Acceptance**: Implementation stage only.
@@ -303,7 +307,7 @@ Remove this section if scoring is not needed.
 **Scoring prerequisites (design stage)**:
 
 - [Compatibility strategy and consistency constraints defined]
-- [Benchmark process and regression gates defined]
+- [Performance check process and regression gates defined]
 - [Ops acceptance checklist defined]
 - [Each score item maps to "Key Properties Coverage" or test evidence]
 
@@ -311,8 +315,7 @@ Remove this section if scoring is not needed.
 
 - [If acceptance is not met, the score is reduced or re-evaluated]
 
-**Primary deductions**:<br>
-
+**Primary deductions**:
 - [Supply chain/ops risk]
 - [Acceptance not met in implementation]
 
@@ -330,13 +333,13 @@ Remove this section if scoring is not needed.
 ## References
 
 - **ADR-XXX**: [Relation/Dependency note]
-- [Official documentation](#)
+- **Official documentation**: TBD
 
 ---
 
 ## Appendix
 
-> Keep the main body concise. Put prototypes, benchmarks, and proofs here.
+> Keep the main body concise. Put prototypes, performance checks, and proofs here.
 
 ### A. Design Prototypes
 
@@ -346,35 +349,31 @@ Remove this section if scoring is not needed.
 
 ### B. Performance and Test Results
 
-**Test Environment**:<br>
-
+**Test Environment**:
 - [System/OS/arch]
 - [CPU/Memory/Storage (if applicable)]
 - [Python version/virtual environment]
 
-**Reproduction Steps**:<br>
-
+**Reproduction Steps**:
 - [Install dependencies]
-- [Run benchmark script/command]
+- [Run performance check script/command]
 
-**Statistics**:<br>
-
+**Statistics**:
 - [Sample size/repeats/metrics (e.g., median/p95)]
 
-**Measured Results**:<br>
+**Measured Results**:
 
-| Benchmark | Measured | Status    |
-| --------- | -------: | --------- |
-| [Item A]  | [Result] | PASS/FAIL |
+| Performance check | Measured | Status    |
+| ----------------- | -------: | --------- |
+| [Item A]          | [Result] | PASS/FAIL |
 
-**Microbenchmark** (unit: us/op):<br>
+**Micro performance check** (unit: us/op):
 
 | Operation     | Time (us/op) | Notes   |
 | ------------- | -----------: | ------- |
 | [Operation A] | [Value]      | [Notes] |
 
-**Notes**: [Numbers vary by hardware and environment; re-run locally]<br>
-
+**Notes**: [Numbers vary by hardware and environment; re-run locally]
 ### C. Other Notes
 
 [Migration details/proofs/extensions]

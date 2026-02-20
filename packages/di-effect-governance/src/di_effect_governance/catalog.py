@@ -1,4 +1,13 @@
-"""Catalog primitives for governance workflows."""
+"""Catalog primitives.
+
+Responsibility: Define catalog entries and metadata shapes.
+Usage: Use to model data catalog records.
+Boundary: Does not implement catalog storage.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Dict
@@ -6,10 +15,22 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
-
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
 from di_effect_governance.assets import DataAssetRef
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'Catalog',
+    'CatalogEntry',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -43,9 +64,3 @@ class Catalog:
 
     def list_entries(self) -> Tuple[CatalogEntry, ...]:
         return tuple(self._entries.values())
-
-
-__all__ = [
-    'Catalog',
-    'CatalogEntry',
-]

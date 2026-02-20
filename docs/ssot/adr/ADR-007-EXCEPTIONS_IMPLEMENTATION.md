@@ -1,13 +1,14 @@
 # ADR-007: Framework Exceptions Taxonomy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 3.1<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 3.1
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the framework exception base class and implementation policy; domain errors are out of scope; it applies to di-effect-core.
 >
@@ -46,8 +47,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 ## Problem Statement
 
-**Core Question**: Should di-effect-core implement its own exception hierarchy or depend on an external implementation?<br>
-
+**Core Question**: Should di-effect-core implement its own exception hierarchy or depend on an external implementation?
 ### First-Principles Requirements - Invariants
 
 - **Consistency**: Framework errors share a common base and metadata shape.
@@ -81,7 +81,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -91,9 +91,9 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 - **Observability**: Exceptions support structured output and hooks (ADR-011).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Implementation locality**: Exceptions are implemented in `di_effect_core.exceptions`, not reused from other packages.
-- **Dependency Policy**: Use di_effect_compat.patches (attrs wrapper) and pyrsistent for immutable context; avoid unnecessary heavy dependencies in the error path.
+- **Dependency Policy**: Use `di_effect_compat.attrs` (attrs wrapper) and pyrsistent for immutable context; avoid unnecessary heavy dependencies in the error path.
 
 **Continued**:
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
@@ -120,7 +120,7 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 | ---------------- | ---------------------------------- | --------------------------------------------- |
 | Base error       | `di_effect_core.exceptions.Error`  | Immutable context + structured logging        |
 | Framework errors | Flat subclasses                    | Predictable taxonomy without deep inheritance |
-| Hook emission    | `di_effect_core.hooks.HookManager` | Pluggable observability events                |
+| Hook emission    | `di_effect_core.hooks.core.HookManager` | Pluggable observability events                |
 
 **Notes**:
 
@@ -174,6 +174,8 @@ flowchart LR
 1. Separation invariant -> business failures remain in Result, framework failures become exceptions.
 2. Ownership and consistency -> define a core `Error` base in `di_effect_core.exceptions`.
 3. Observability requirements -> add stable error codes, immutable context, and hook emission.
+
+---
 
 ## Architecture Boundary
 
@@ -245,7 +247,7 @@ flowchart LR
 #### A1. Base Error Example - Illustrative Only
 
 ```python
-from di_effect_core.exceptions import ConfigError
+from di_effect_core.exceptions.config import ConfigError
 
 def validate_config(config: dict) -> None:
     if 'dsn' not in config:

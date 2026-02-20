@@ -1,8 +1,11 @@
 # Data Platform - Metadata Policy
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-11
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -17,8 +20,12 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
 
 Notes:
 
-- Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
+- Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
+- When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required; `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
+- `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB database paths (for example `ddb.database`).
 - `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
+
+---
 
 ## Signals vs Metadata Keys (Canonical)
 
@@ -31,6 +38,8 @@ Key takeaways:
 - `script.hash` is a script registry/audit field, not a policy metadata key.
 - Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`, `data.freshness.s`).
 - The signal dictionary lives in Appendix Q.1; keep names stable and adapter-emitted.
+
+---
 
 ## Script Parameter Contract and Binding
 
@@ -94,7 +103,7 @@ Order:
 
 1) Authentication (principal resolution).
 2) RBAC check (role -> action -> resource).
-3) ABAC check (env, catalog.owner, catalog.tier, governance.classification).
+3) ABAC check (env, catalog.owner, catalog.tier, governance.classification, governance.region).
 4) Governance checks (redaction, allowlist).
 5) Resource limits (pool, concurrency, SLA).
 
@@ -120,12 +129,36 @@ Policy mapping:
 | Policy     | Keys                                     | Notes                                                                                                                                                                 |
 | ---------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cache      | `cache.*`                                | Keys include partition + schema version. Stores are injected via DI and live outside core.                                                                            |
-| Resources  | `resource.*`                             | In `StepSpec.metadata`. Map to Airflow pools/priority;<br>Dagster resources/run tags;<br>Prefect work pools/concurrency;<br>DolphinScheduler queues/worker groups. |
+| Resources  | `resource.*`                             | In `StepSpec.metadata`. Map to Airflow pools/priority; Dagster resources/run tags; Prefect work pools/concurrency; DolphinScheduler queues/worker groups. |
+| Workload   | `workload.class`                         | Scheduling class; map to queue policies and throttles.                                                                                                               |
 | SLA        | `sla.max_duration_s` (+ notify/severity) | In pipeline/step metadata. Map to Airflow SLA callbacks and Dagster/Prefect alerts.                                                                                   |
 | Schema     | `schema.*`                               | Use Pandera or PyArrow objects externally; compatibility is stored for audit.                                                                                         |
+| BI         | `bi.*`                                   | Semantic model/metrics metadata for BI consumption; adapters publish to catalog/semantic layers.                                                                      |
 | Retention  | `lifecycle.*`                            | Applies to `outputs`. Archive before delete when `archive_uri` is set; enforce via storage/catalog adapters.                                                          |
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.*` | Ordered fallback + bounded degradation; adapter-owned and auditable.                                                                                                  |
 | Governance | `governance.*`                           | Classification and redaction. Never log raw PII; use safe encoding + redaction on outputs/logs.                                                                       |
+
+Notes:
+
+- Redis cache/checkpoint backends are protocol-based; keep metadata as `redis`
+  for Redis-compatible engines (for example, Dragonfly).
+
+Minimal governance and workload keys (minimal):
+
+| Key | Purpose | Notes |
+| --- | --- | --- |
+| `workload.class` | scheduling class | `hot`, `interactive`, `batch` |
+| `governance.classification` | data classification | drives redaction + export rules |
+| `governance.redact_keys` | field-level redaction | applied by adapters |
+| `governance.legal_hold` | legal hold flag | blocks purge and deletion |
+| `governance.region` | data residency | used for cross-region sync |
+| `lifecycle.retention_days` | retention policy | archive before delete |
+| `lifecycle.archive_uri` | archive destination | required for long-term retention |
+
+Notes:
+
+- Use `workload.class` with `resource.queue` and `resource.concurrency`.
+- Keep legal hold decisions in audit logs.
 
 ---
 
@@ -158,12 +191,12 @@ pipeline:
  trigger.source: dataset
  trigger.event: ds://orders_raw
 steps:
- - name: extract_orders
+- name: extract_orders
  source:
  type: rdbms
  sql.path: sql/orders_extract.sql
  sql.dialect: postgres
- - name: load_orders
+- name: load_orders
  sink:
  type: duckdb
  database: /data/warehouse.duckdb
@@ -175,13 +208,13 @@ Multi-source override (YAML, minimal):
 
 ```yaml
 steps:
- - name: extract_orders
+- name: extract_orders
    source:
      type: rdbms
      sql.path: sql/orders_primary.sql
      sql.dialect: postgres
      source.candidates:
-       - s3://raw/orders_backup
+    - s3://raw/orders_backup
      source.failover.mode: auto
      source.degrade.policy: last_success
      source.degrade.max_staleness_s: 86400
@@ -206,5 +239,3 @@ Notes:
 - Secrets should be injected via providers and never stored in `PipelineSpec.metadata` or logs.
 - Rotate credentials and audit access outside the pipeline.
 - Source resilience patterns: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
-
----

@@ -1,7 +1,9 @@
 # DI + Effect Framework - Project Status Report
 
-**Last Updated**: 2026-02-03<br>
-**Status**: Implementation complete; core + extension packages shipped; SSOT sync automated; tests green (1081 passed, 8 skipped), 99.97-100.00% line coverage (matrix py36-py313; local 100%)<br>
+- **Last Updated**: 2026-02-14
+- **Status**: Complete
+- **Project Status**: Implementation complete; core + extension packages shipped; SSOT checks automated; tests green (1437 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -9,13 +11,12 @@
 
 The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs (34 Accepted / 0 Draft / 1 Superseded, see adr/README). Core runtime, extensions, tests, and documentation are aligned with SSOT.
 
-**Key achievements**:<br>
-
+**Key achievements**:
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
 - 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
-- 1081 passed, 8 skipped; 99.97-100.00% line coverage (matrix py36-py313; local 100%)
+- 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 - Progressive compilation + shared plan cache + metrics implemented
-- SSOT sync automated in test workflow; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
+- SSOT checks automated via policy gates; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
 
 ---
@@ -24,20 +25,20 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 ### Core design documents
 
-| Document                                                                                                                                           | Status   | Content                                            |
+| Document                                                                                                                                           | Lines | Content                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------- |
-| [../00/01_QUICK_START.md](../00/01_QUICK_START.md) | 748 | Quick start, core concepts, API reference |
-| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 593 | Examples, performance, FAQ |
+| [../00/01_QUICK_START.md](../00/01_QUICK_START.md) | 776 | Quick start, core concepts, API reference |
+| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 610 | Examples, performance, FAQ |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) | 1249 | Architecture, concurrency model, data flow |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) | 1265 | Type system, five-layer architecture, generics |
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1955 | **Full implementation code (core modules)** |
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md) | 999 | Plugin system, testing standards |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) | 1126 | Advanced feature implementation |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 1776 | 4-phase implementation roadmap + type system guide |
-| [adr/README.md](../../adr/README.md) | 145 | 35 ADR decisions |
-| [../../planning/README.md](../../planning/README.md) | 21 | Planning overview (landing summary) |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) | 166 | 4-phase implementation roadmap + type system guide |
+| [adr/README.md](../../adr/README.md) | 147 | 35 ADR decisions |
+| [../../planning/README.md](../../planning/README.md) | 23 | Planning overview (landing summary) |
 
-**Counts**: see [../README.md](../README.md) Document Statistics<br>
+**Counts**: see [../README.md](../README.md) Document Statistics
 
 ---
 
@@ -45,14 +46,12 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 SSOT: [adr/ADR_INDEX.md](../../adr/ADR_INDEX.md) (README is a reading guide)
 
-**Overview**:<br>
-
+**Overview**:
 - **P0**: ADR-001, ADR-002, ADR-004, ADR-005, ADR-009, ADR-023, ADR-028, ADR-029, ADR-030, ADR-032, ADR-033
 - **P1**: ADR-003, ADR-006, ADR-007, ADR-008, ADR-010, ADR-011, ADR-012, ADR-013, ADR-020, ADR-025, ADR-027, ADR-031, ADR-034
 - **P2**: ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-021, ADR-022, ADR-024, ADR-026, ADR-035
 
-**Status notes**:<br>
-
+**Status notes**:
 - **Accepted**: Core decisions finalized and implemented in codebase
 - **Draft**: None (all extension contracts accepted)
 - **Superseded**: Merged or replaced, kept as historical record
@@ -83,8 +82,8 @@ src/di_effect_core/
 |-- normalize.py # canonicalization helpers
 |-- pmap_utils.py # pyrsistent pmap helper
 |-- injector.py # base injector
-|-- thread_safe_injector.py # ADR-012: lock-free reads, locked Scope writes
-|-- async_injector.py # ADR-010: asyncio.gather + to_thread shim
+|-- injector/threading.py # ADR-012: lock-free reads, locked Scope writes
+|-- injector/asyncio.py # ADR-010: asyncio.gather + to_thread shim
 |-- compiler.py # ADR-013: ExecutionPlan compilation
 |-- lazy.py # B-3: cycle breaking
 |-- hooks.py # ADR-027: hook system
@@ -129,7 +128,7 @@ flowchart LR
 
 | Layer         | Technology                                 | Purpose                             |
 | ------------- | ------------------------------------------ | ----------------------------------- |
-| Core          | di_effect_compat.patches (attrs wrapper)     | Immutable data classes              |
+| Core          | di_effect_compat.attrs (attrs wrapper)       | Immutable data classes              |
 | Core          | pyrsistent                                 | Persistent data structures          |
 | Core          | graphlib (networkx optional)               | Dependency graph algorithms         |
 | Compatibility | contextvars                                | Request/Session scope isolation     |
@@ -159,8 +158,8 @@ Phase 1: MVP (completed)
 Phase 2: Core features (completed)
 |-- effect.py (2 days)
 |-- computation.py (3 days)
-|-- thread_safe_injector.py (2 days)
-|-- async_injector.py (3 days)
+|-- injector/threading.py (2 days)
+|-- injector/asyncio.py (3 days)
 |-- scope.py (2 days)
 +-- Tests + docs (3 days)
 
@@ -201,54 +200,35 @@ Total: 38 days (code implementation, completed)
 
 ```text
 tests/
-|-- unit/ # Unit tests
-| |-- test_exceptions.py
-| |-- test_result.py
-| |-- test_effect.py
-| |-- test_computation.py
-| |-- test_graph.py
-| +-- test_injector.py
-|-- integration/ # Integration tests
-| |-- test_di_flow.py
-| |-- test_async_flow.py
-| +-- test_compilation.py
-|-- concurrency/ # Concurrency tests
-| |-- test_thread_safety.py
-| +-- test_async_concurrency.py
-+-- advanced/ # Advanced feature tests
-|-- test_lazy.py
-|-- test_lifecycle.py
-+-- test_opentelemetry.py # extension-only
+|-- unit/
+| |-- di_effect_core/ # core injector/graph/policy/async unit tests
+|-- integration/
+| |-- di_effect_core/ # DI flow + async flow integration
+| |-- di_effect_db/ # connector smoke (DB)
+| |-- di_effect_stream/ # connector smoke (stream)
+| |-- examples/ # examples smoke
+|-- property/
+| |-- di_effect_core/ # opt-in property tests
+| |-- di_effect_data/ # opt-in property tests
++-- e2e/
+  +-- data_platform/ # opt-in quant daily e2e
 ```
 
-**Coverage targets**: Line >= 95%, Branch >= 90%<br>
-**Current results**: 1081 passed, 8 skipped, 99.97-100.00% line coverage (matrix py36-py313; local 100%)
-
-### Performance benchmarks
-
-| Scenario                        | Target                                            | Design target                            |
-| ------------------------------- | ------------------------------------------------- | ---------------------------------------- |
-| Basic resolve                   | Baseline                                          | Measured against Python version baseline |
-| Resolve after compilation       | Targeted speedup (see `guides/perf/01_BENCHMARK_SPEC.md`) | Relative to basic resolve                |
-| 100-thread concurrency          | No races                                          | Lock-free reads + locked Scope writes    |
-| Async 10-dependency concurrency | Targeted speedup (see `guides/perf/01_BENCHMARK_SPEC.md`) | I/O overlap scenario                     |
-| Signature cache                 | Targeted speedup (see `guides/perf/01_BENCHMARK_SPEC.md`) | Depends on signature complexity          |
-
-**Latest benchmark note (2026-02-01)**: Python 3.12.12 baseline reports `compilation_speedup ~= 4.57x`, above the 2.8x target in BENCHMARK_SPEC after hook short-circuit optimization for no-listener scenarios.
+- **Coverage targets**: Line >= 95%, Branch >= 90%
+- **Current results**: 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 
 ### Code quality
 
 ```bash
 # Type checking
-mypy --strict src/di_effect_core/
+RUN-90
 
 # Code style / static analysis
-ruff check src/di_effect_core/ # Python 3.7+
-flake8 src/di_effect_core/ # Python 3.6
-black --check src/di_effect_core/
+RUN-91 # Ruff check (Python 3.7+)
+RUN-92 # Ruff format check (Python 3.7+)
 
 # Test coverage
-pytest --cov=src --cov-report=html
+RUN-94
 ```
 
 ---
@@ -310,21 +290,14 @@ pytest --cov=src --cov-report=html
 
 ### Immediate actions - release readiness
 
-1. **Benchmark validation**
-
-   ```bash
-   # Run benchmark suite (if enabled)
-   pytest -m benchmark
-   ```
-
-2. **ADR gate follow-ups**
+1. **ADR gate follow-ups**
 
   - ADR-034: determinism tests + policy registry lint
   - ADR-035: parity tests + deterministic export ordering + policy registry lint
-3. **Release prep**
+2. **Release prep**
 
- - [OK] Update version + changelog (2026-01-31, v0.3.0)
- - [ ] Publish packages
+- [OK] Update version + changelog (2026-01-31, v0.3.0)
+- [ ] Publish packages
 
 ### Short-term goals - 2 weeks
 
@@ -381,18 +354,47 @@ pytest --cov=src --cov-report=html
 - [networkx Documentation](https://networkx.org/documentation/stable/)
 - [graphlib Documentation](https://docs.python.org/3/library/graphlib.html)
 
----
-
-**Project Contact**: [Your Team]<br>
-**Last Review**: 2026-02-02 (Matrix logs refreshed; checkpoint consistency rules)<br>
-**Next Review**: Release readiness review<br>
+- **Project Contact**: [Your Team]
+- **Last Review**: 2026-02-08 (Matrix smoke logs refreshed; fast run)
+- **Next Review**: Release readiness review
 
 ---
 
 ## Change Log (Minor)
 
+Note: Some entries mention skipped tests from the legacy env-gated regime; zero-skip policy is now enforced (stubs default).
+
 | Version | Date | Summary |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.64 | 2026-02-08 | Add data-platform evidence snapshots, dataset identity validation, and artifact hygiene smoke. |
+| 7.63 | 2026-02-08 | Refresh progress next actions (data-platform gate + artifact hygiene) |
+| 7.62 | 2026-02-08 | Fix SSOT path references in spec/plan/runner and ecosystem plan |
+| 7.61 | 2026-02-08 | Align planning checklists, registry statuses, and SSOT references |
+| 7.60 | 2026-02-08 | Add cross-scenario asset identity contract + runbook gate guidance |
+| 7.59 | 2026-02-08 | Enforce Status + Last Updated/Date in SSOT metadata (SSOT-26) + style guide v1.24 |
+| 7.58 | 2026-02-08 | Expand data-platform overview + add package build target sync/check (RUN-08/RUN-67) |
+| 7.57 | 2026-02-08 | Add SSOT metadata lint (Reference map required) + style guide v1.23 |
+| 7.56 | 2026-02-08 | Add markdown structure lint (table consistency + heading hierarchy) + style guide v1.22 |
+| 7.55 | 2026-02-08 | Matrix smoke run py36-py313 green (1437 passed, 1 deselected) + thematic break lint expanded |
+| 7.54 | 2026-02-05 | Add RunContext contract + run.context.required policy key; propagate to pipeline/export and update data-platform docs |
+| 7.53 | 2026-02-05 | Add universe construction + constraint automation and reference services validation rules |
+| 7.52 | 2026-02-05 | Extend domain modeling with unified instrument schema, FX/crypto, and primary/secondary frequency coverage |
+| 7.51 | 2026-02-05 | Add reference services SSOT (calendar/symbology/universe/derivatives chains) |
+| 7.50 | 2026-02-05 | Add CSVOptions SSOT doc and RunContext references in DSL/Spec/Runner |
+| 7.49 | 2026-02-05 | Extend domain modeling with derivatives, ETF, and intraday session semantics |
+| 7.48 | 2026-02-05 | Add data-platform domain modeling SSOT (RunContext, PIT semantics, calendar/symbology/universe, CSV options baseline) |
+| 7.47 | 2026-02-05 | Centralize CSV char normalization in core; reuse optional string normalization in stdlib headers; standardize Allure suite hierarchy (layer/component/module) |
+| 7.46 | 2026-02-05 | Normalize delimiter validation across core/stdlib, remove unused attrs slot flag, refresh matrix logs (1354 passed) |
+| 7.45 | 2026-02-05 | Add Stage 5 feature store PoC + ML guide evidence; fix pytest fixtures rewrite warning and timezone-aware timestamps |
+| 7.44 | 2026-02-05 | Extend Stage 4 compliance PoC with audit events (access/redaction/budget); update governance evidence |
+| 7.43 | 2026-02-05 | Refresh matrix logs (py36-py313) + Allure single-file report; maintain zero-skip policy |
+| 7.42 | 2026-02-05 | Add streaming backpressure ratio signal + Stage 3 PoC evidence; extend monitoring helper and tests |
+| 7.41 | 2026-02-04 | Add data API contract helper + extend Stage 2 governance PoC with BI/data API contracts, DataHub payloads, data map view |
+| 7.40 | 2026-02-04 | Add BI contract helper + register `bi.*` metadata keys; extend Stage 2 governance PoC/test; sync policy appendix |
+| 7.39 | 2026-02-04 | Add binlog IO connector + binlog CDC helper; enforce source.pk for binlog; update binlog docs |
+| 7.38 | 2026-02-04 | Normalize observability metric labels (dependency/computation) + performance compile/cache metadata |
+| 7.37 | 2026-02-04 | Matrix run py36-py313 green (zero skips) + Allure single-file report generated via py313 |
+| 7.36 | 2026-02-04 | Enforce zero-skip policy in status/docs; integration tests default to stubs (`DI_EFFECT_IT_REAL=1` enables real connectors) |
 | 7.35 | 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC |
 | 7.34 | 2026-02-03 | Default orchestration exports to strict validation; add pipeline spec lint for redundant edges |
 | 7.33 | 2026-02-03 | Remove `etl`/`io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges; update tests |
@@ -417,7 +419,7 @@ pytest --cov=src --cov-report=html
 | 7.14 | 2026-02-01 | Add fan-out via shared outputs + `run_pipeline_with_io` support; refresh multi-sink PoC; tests (1066 passed, 10 skipped) |
 | 7.13 | 2026-02-01 | Add `run_pipeline_with_io` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped) |
 | 7.12 | 2026-02-01 | Extend `etl` shorthand with builder options; tests (1060 passed, 10 skipped) |
-| 7.11 | 2026-02-01 | Add `etl` shorthand + DSL doc sync; restore module docstrings; tests (1059 passed, 10 skipped) |
+| 7.11 | 2026-02-01 | Add `etl` shorthand + DSL doc alignment; restore module docstrings; tests (1059 passed, 10 skipped) |
 | 7.10 | 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped) |
 | 7.9 | 2026-02-01 | Add multi-sink fan-out PoC + example + tests (1047 passed, 10 skipped) |
 | 7.8 | 2026-02-01 | Close remaining branch gaps; 100% coverage achieved (1046 passed, 10 skipped) |
@@ -430,10 +432,10 @@ pytest --cov=src --cov-report=html
 | 7.1 | 2026-02-01 | Add governance (DataHub/OpenLineage) + event (Kafka/Postgres) adapters; refresh tests (870 passed), maintain 100% coverage |
 | 7.0 | 2026-02-01 | Add data quality check catalog (row_count/schema/drift); refresh tests (836 passed), maintain 100% coverage |
 | 6.9 | 2026-01-31 | Consolidate compat shims into patches; add ContextBuilder for scope bindings; reuse core normalize in stdlib casting/typeguards; add compat import lint |
-| 6.8 | 2026-01-31 | Remove legacy alias + re-exports; OpenAI adapter new interface only; version bump to 0.3.0; Allure + benchmarks refreshed |
+| 6.8 | 2026-01-31 | Remove legacy alias + re-exports; OpenAI adapter new interface only; version bump to 0.3.0; Allure + performance checks refreshed |
 | 6.7 | 2026-01-31 | Fast-path hook suppression when no listeners; plan resolver pre-splitting; tests 822 passed; compilation speedup back above target |
 | 6.6 | 2026-01-31 | Add lazy override plan coverage; reduce redundant override dict copies; matrix green (763 passed) |
 | 6.5 | 2026-01-31 | Refresh matrix logs (py36-py313) after compatibility updates |
-| 6.4 | 2026-01-28 | Status sync: update package count, test counts, matrix coverage, and SSOT alignment markers |
+| 6.4 | 2026-01-28 | Status update: update package count, test counts, matrix coverage, and SSOT alignment markers |
 | 6.3 | 2026-01-27 | Implementation complete: progressive compilation, shared plan cache, plan cache metrics; extensions (data, orchestration, perf, observability) implemented; tests green, 100% coverage, Allure report generated |
 | 6.2 | 2026-01-22 | P0 fixes: core docs (`../02/01_CORE_TYPES_SPEC.md`, `../03/01_CORE_TYPES_IMPLEMENTATION.md`, `../03/02_DI_SYSTEM.md`, `../00/00_STATUS.md`) updated; simplify Computation.from_function; rewrite Result types; add Registry thread-safety; status set to design complete |

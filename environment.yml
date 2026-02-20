@@ -1,0 +1,13 @@
+name: di-effect
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12 # SSOT: tool.di_effect.python.default
+  - pip
+  - pip:
+      - -r requirements-dev.txt
+# Optional:
+# install requirements-optional-pydantic1.txt or
+# requirements-optional-pydantic2.txt after creation.
+# requirements*.txt files are generated from pyproject.toml (not SSOT).

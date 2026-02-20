@@ -1,9 +1,12 @@
 # 04.02 - Lifecycle and Diagnostics
 
-**Document Series**: 04 Advanced Features (Part 2/2)<br>
-**Previous**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)<br>
-**Next**: [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)<br>
-**Reading Time**: 25 minutes<br>
+- **Document Series**: 04 Advanced Features (Part 2/2)
+- **Previous**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
+- **Next**: [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)
+- **Reading Time**: 25 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-12
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -12,7 +15,7 @@
 - Section 3. Constructor injection
 - Section 4. Lazy[T] cycle handling
 - Section 5. Lifecycle protocol
-- Section 6. Enhanced error diagnostics
+- Section 6. Enhanced diagnostics (errors, marker validation, plan cache)
 - Sections 7-9. Completeness checks and health monitoring
 
 ---
@@ -28,10 +31,7 @@ Developers who need advanced DI features and production-readiness capabilities.
 - Read [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
 - Understand DI fundamentals
 
----
-
-**Version**: 6.2 Final (based on 35 ADRs, including extension contracts)<br>
-**Date**: 2026-01-25<br>
+- **Version**: 6.2 Final (based on 35 ADRs, including extension contracts)
 
 ---
 
@@ -39,13 +39,12 @@ Developers who need advanced DI features and production-readiness capabilities.
 
 > **Section Goal**: Automatically resolve constructor dependencies via decorators and avoid manual registration.
 
-**ADR-006**: @di.register class decorator<br>
-
+**ADR-006**: @di.register class decorator
 ### 3.1 Motivation
 
 ```python
 # Manual registration example
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -124,7 +123,7 @@ flowchart LR
 import inspect
 from typing import Callable, Type, get_type_hints, Any
 
-from di_effect_core.scope import Scope
+from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
 class Injector:
@@ -174,8 +173,9 @@ class Injector:
 
 ```python
 # Automatic constructor injection
-from di_effect_core.injector import Injector
-from di_effect_core.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject
 
 class Database:
     pass
@@ -184,10 +184,11 @@ class Cache:
     pass
 
 injector = Injector()
+di = di.use(injector)
 
 @di.register
 class UserService:
-    def __init__(self, db: Database, cache: Cache) -> None:
+    def __init__(self, db: Inject[Database], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
 
@@ -207,19 +208,21 @@ user_service = injector.resolve(UserService) # db and cache injected automatical
 
 ```python
 # Circular dependency
-from di_effect_core.injector import Injector
-from di_effect_core.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject
 
 injector = Injector()
+di = di.use(injector)
 
 @di.register
 class UserService:
-    def __init__(self, order_service: 'OrderService') -> None: # depends on Order
+    def __init__(self, order_service: Inject['OrderService']) -> None: # depends on Order
         self.order_service = order_service
 
 @di.register
 class OrderService:
-    def __init__(self, user_service: UserService) -> None: # depends on User
+    def __init__(self, user_service: Inject[UserService]) -> None: # depends on User
         self.user_service = user_service
 
 # Resolution fails
@@ -306,20 +309,21 @@ class Lazy(Generic[T]):
 ```python
 # Break cycles
 from typing import Any
-from di_effect_core.injector import Injector
-from di_effect_core.lazy import Lazy
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
 class UserService:
-    def __init__(self, order_service: Lazy['OrderService']) -> None:
+    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
         self.order_service = order_service
 
     def get_orders(self, user_id: int) -> Any:
         return self.order_service.get().find_by_user(user_id)
 
 class OrderService:
-    def __init__(self, user_service: UserService) -> None:
+    def __init__(self, user_service: Inject[UserService]) -> None:
         self.user_service = user_service
 
 # Cycle detection
@@ -409,8 +413,9 @@ class Lifecycle(Protocol):
 """Lifecycle protocol implementation (B-5)."""
 from typing import Type, TypeVar, Any
 
-from di_effect_core.exceptions import ResolutionError
-from di_effect_core.scope import Scope
+from di_effect_core.exceptions.injection import InjectionError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.registry.scope import Scope
 T = TypeVar('T')
 
 class Injector:
@@ -418,14 +423,14 @@ class Injector:
         """Resolve + lifecycle."""
         reg = self._registry.get(dep_type)
         if reg is None:
-            raise ResolutionError(f"Dependency not registered: {dep_type}")
+            raise DependencyNotFoundError(f"Dependency not registered: {dep_type}")
         instance = reg.factory()
 
         if hasattr(instance, '__post_init__'):
             try:
                 instance.__post_init__()
             except Exception as e:
-                raise ResolutionError(
+                raise InjectionError(
                     f"__post_init__ failed for {dep_type.__name__}",
                     original_error=str(e),
                 )
@@ -444,7 +449,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 injector = Injector()
 
@@ -488,6 +493,12 @@ injector.shutdown() # triggers __pre_destroy__
 > **Section Goal**: Provide intelligent diagnostics including spell checks, dependency path tracing, and fix suggestions.
 
 **B-6 decision**: spelling + full path + fix guidance
+
+Diagnostics in v0.3.x are structured and composable:
+
+- `DiagnosticsReport` carries a code/message/payload alongside errors and validation.
+- `Injector.diagnostics()` emits a snapshot of graph, plan cache, config, and unresolved edges.
+- `Injector.plan_cache_snapshot()` captures plan compatibility details for `doctor plan`.
 
 ### 6.1 Diagnostics flow
 
@@ -537,8 +548,8 @@ flowchart LR
 
 ```python
 # Example error
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.injector import Injector
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.injector.core import Injector
 
 class Databas:
     pass
@@ -563,11 +574,11 @@ Did you mean one of these?
  DataCache
 
 Registered types (5):
- - Database
- - Cache
- - DataCache
- - UserService
- - OrderService
+- Database
+- Cache
+- DataCache
+- UserService
+- OrderService
 
 Fix suggestions:
  1. Register Database (if the type name is intentional):
@@ -584,6 +595,35 @@ Fix suggestions:
 | Dependency path | full call chain      | `A -> B -> C`            |
 | Fix suggestions | registration snippet | `injector.register(Database, lambda: Database("postgres://"))` |
 | Cycle detection | Mermaid diagram      | visualize cycles         |
+| DiagnosticsReport | structured payload attached to errors | `error.diagnostics.to_dict()` |
+| Plan cache snapshot | plan compatibility + cache stats | `injector.plan_cache_snapshot()` |
+
+### 6.4 DiagnosticsReport payloads
+
+`DiagnosticsReport` turns diagnostics into a first-class data object.
+
+```python
+from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.exceptions.contract import ContractError
+
+report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payload={'coverage': 0.75})
+raise ContractError('Marker validation failed', diagnostics=report)
+```
+
+### 6.5 Injector diagnostics and plan cache snapshots
+
+```python
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
+
+injector = Injector(config=DIConfig(diagnostics_level='debug', plan_cache_auto_prune=True))
+diagnostics = injector.diagnostics()
+plan_snapshot = injector.plan_cache_snapshot()
+```
+
+- `diagnostics` includes graph stats, config, plan cache stats, unresolved edges.
+- `plan_cache_snapshot()` includes plan compatibility and auto-prune results.
+- `di-effect doctor plan --check` fails on incompatible plans; `--prune` applies the policy.
 
 ---
 
@@ -658,8 +698,7 @@ flowchart LR
 3. **Recoverability**: both degraded and unhealthy can return to healthy.
 4. **Color semantics**: green healthy, yellow warning, red failure.
 
-**Key takeaway**: staged health states support graceful degradation.<br>
-
+**Key takeaway**: staged health states support graceful degradation.
 ### 8.2 Core implementation
 
 ```python
@@ -702,8 +741,6 @@ class HealthCheck:
 
 Read [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) for the phased implementation plan.
 
----
-
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

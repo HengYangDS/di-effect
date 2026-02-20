@@ -1,4 +1,13 @@
-"""gRPC integration helpers."""
+"""gRPC integration helpers.
+
+Responsibility: Adapt gRPC integration helpers.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from contextlib import contextmanager
 from typing import Any
@@ -8,33 +17,39 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.optional import optional
-from di_effect_core.scope import ScopeManager
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import optional
+from di_effect_core.scope.manager import ScopeManager
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_GRPC = optional('grpcio', import_path='grpc')
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DEFAULT_GRPC_CONTEXT_KEY',
+    'GrpcContext',
+    'create_grpc_channel',
+    'grpc_context_from_call',
+    'grpc_context_scope',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 DEFAULT_GRPC_CONTEXT_KEY = 'grpc.context'
 
-GRPC = optional('grpcio', import_path='grpc')
-
-
-def _as_metadata(value: Any) -> Dict[str, str]:
-    if value is None:
-        return {}
-    if isinstance(value, Mapping):
-        return {str(k): str(v) for k, v in value.items()}
-    if isinstance(value, (str, bytes)):
-        raise TypeError('metadata must be a mapping or iterable of pairs')
-    if isinstance(value, Iterable):
-        return {str(k): str(v) for k, v in value}
-    raise TypeError('metadata must be a mapping or iterable of pairs')
-
-
-def _maybe_call(value: Any) -> Any:
-    if callable(value):
-        return value()
-    return value
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -87,24 +102,40 @@ def create_grpc_channel(
     **kwargs: Any,
 ) -> Any:
     """Create a gRPC channel using optional grpcio."""
-    module = grpc_module or GRPC.require('grpcio')
+    module = grpc_module or _GRPC.require('grpcio')
     if secure:
         if credentials is None:
             raise ValueError('credentials required for secure channel')
         factory = getattr(module, 'secure_channel', None)
         if not callable(factory):
-            raise AttributeError('grpc secure_channel not found')
+            raise AttributeError('grpc secure_channel not callable')
         return factory(target, credentials, **kwargs)
     factory = getattr(module, 'insecure_channel', None)
     if not callable(factory):
-        raise AttributeError('grpc insecure_channel not found')
+        raise AttributeError('grpc insecure_channel not callable')  # noqa: TRY004
     return factory(target, **kwargs)
 
 
-__all__ = [
-    'DEFAULT_GRPC_CONTEXT_KEY',
-    'GrpcContext',
-    'create_grpc_channel',
-    'grpc_context_from_call',
-    'grpc_context_scope',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _as_metadata(value: Any) -> Dict[str, str]:
+    """Return as metadata."""
+    if value is None:
+        return {}
+    if isinstance(value, Mapping):
+        return {str(k): str(v) for k, v in value.items()}
+    if isinstance(value, (str, bytes)):
+        raise TypeError('metadata must be a mapping or iterable of pairs')
+    if isinstance(value, Iterable):
+        return {str(k): str(v) for k, v in value}
+    raise TypeError('metadata must be a mapping or iterable of pairs')
+
+
+def _maybe_call(value: Any) -> Any:
+    """Return maybe call."""
+    if callable(value):
+        return value()
+    return value

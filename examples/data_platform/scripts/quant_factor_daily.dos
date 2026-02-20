@@ -1,10 +1,14 @@
 // Quant daily factor example (DolphinDB).
-// Defines a cross-sectional factor from daily open/close returns.
+// Defines a cross-sectional factor from daily open/close returns (as-of filtered).
 // Assumes dfs://factor target table exists (see Python E2E demo).
 
-def calc_daily_factor(td, source_table, target_table) {
+def calc_daily_factor_asof(td, source_table, target_table, as_of_ts) {
+    as_of = as_of_ts
+    if (as_of == "") {
+        as_of = td + "T16:00:00"
+    }
     t = select * from loadTable("dfs://ods", source_table)
-        where is_current = true and trade_date = td and op != `d
+        where trade_date = td and op != `d and valid_from_ts <= as_of and valid_to_ts > as_of
     if (rows(t) == 0) {
         return table(1:0, `trade_date`symbol`ret`zscore, [STRING, STRING, DOUBLE, DOUBLE])
     }
@@ -18,4 +22,8 @@ def calc_daily_factor(td, source_table, target_table) {
     t = select trade_date, symbol, ret, (ret - mu) / sigma as zscore from t
     tableInsert(loadTable("dfs://factor", target_table), t)
     return t
+}
+
+def calc_daily_factor(td, source_table, target_table) {
+    return calc_daily_factor_asof(td, source_table, target_table, td + "T16:00:00")
 }

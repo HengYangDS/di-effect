@@ -1,9 +1,12 @@
 # Data Platform - PIT and CDC - Operations and Recovery
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -11,6 +14,8 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 
 - [PIT Operations and Risk Management](#pit-operations-and-risk-management)
 - [PIT Recovery Workflow](#pit-recovery-workflow)
+
+---
 
 ## PIT Operations and Risk Management
 
@@ -177,6 +182,8 @@ Notes:
 
 - Use the same `backfill.window` and `backfill.event_window` across systems.
 - Always tag runs with `release.version` and `ownership.team`.
+
+---
 
 ## PIT Recovery Workflow
 

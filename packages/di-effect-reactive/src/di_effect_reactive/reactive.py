@@ -1,4 +1,13 @@
-"""Reactive stream helpers and backpressure strategies."""
+"""Reactive stream helpers.
+
+Responsibility: Provide stream composition and backpressure utilities.
+Usage: Use to build reactive pipelines.
+Boundary: No transport or broker integration.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from enum import Enum
 from typing import Any
@@ -6,10 +15,31 @@ from typing import Deque
 from typing import Iterable
 from typing import Optional
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
-RX = optional('rx', import_path='rx')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_RX = optional('rx', import_path='rx')
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'BackpressureStrategy',
+    'apply_backpressure',
+    'SimpleObservable',
+    'to_observable',
+    'collect_observable',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class BackpressureStrategy(str, Enum):
@@ -56,7 +86,7 @@ class SimpleObservable:
         try:
             for item in self._iterable:
                 on_next(item)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             if on_error is None:
                 raise
             on_error(exc)
@@ -68,8 +98,8 @@ class SimpleObservable:
 def to_observable(iterable: Iterable[Any], *, rx_module: Optional[object] = None) -> Any:
     """Create an observable from an iterable."""
     module = rx_module
-    if module is None and optional_available(RX):
-        module = RX.require('rx')
+    if module is None and optional_available(_RX):
+        module = _RX.require('rx')
     if module is not None:
         factory = getattr(module, 'from_iterable', None)
         if not callable(factory):
@@ -93,15 +123,6 @@ def collect_observable(observable: Any) -> list:
 
     subscribe = getattr(observable, 'subscribe', None)
     if not callable(subscribe):
-        raise AttributeError('observable subscribe method not found')
+        raise AttributeError('observable subscribe method not callable')  # noqa: TRY004
     subscribe(_on_next, _on_error, _on_completed)
     return items
-
-
-__all__ = [
-    'BackpressureStrategy',
-    'apply_backpressure',
-    'SimpleObservable',
-    'to_observable',
-    'collect_observable',
-]

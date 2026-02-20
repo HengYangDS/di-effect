@@ -1,20 +1,37 @@
-"""MCP client helpers."""
+"""MCP client helpers.
+
+Responsibility: Adapt MCP client helpers.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Optional
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import require_optional
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_optional
 
-MCP = optional('mcp')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_MCP = optional('mcp')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'mcp_client_session',
 ]
 
-
-def _ensure_mcp() -> object:
-    return require_optional(MCP, feature='mcp', label='mcp')
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def mcp_client_session(
@@ -27,5 +44,15 @@ def mcp_client_session(
     module = mcp_module or _ensure_mcp()
     session_cls = getattr(module, 'ClientSession', None)
     if not callable(session_cls):
-        raise AttributeError('mcp ClientSession not found')
+        raise AttributeError('mcp ClientSession not callable')  # noqa: TRY004
     return session_cls(read_stream, write_stream)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _ensure_mcp() -> object:
+    """Ensure mcp."""
+    return require_optional(_MCP, feature='mcp', label='mcp')

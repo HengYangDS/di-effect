@@ -1,10 +1,18 @@
 """Tests for governance redaction helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_governance.redaction import normalize_redact_keys
 from di_effect_governance.redaction import redact_from_metadata
 from di_effect_governance.redaction import redact_record
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_normalize_redact_keys():

@@ -1,15 +1,23 @@
 """Tests for observability resources."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import types
 
 import di_effect_observability.resources as resources_module
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_resources_without_psutil(monkeypatch):
     class Missing:
         available = False
 
-    monkeypatch.setattr(resources_module, 'PSUTIL', Missing())
+    monkeypatch.setattr(resources_module, '_PSUTIL', Missing())
     assert isinstance(resources_module.cpu_count(), int)
     assert resources_module.memory_rss() is None
     snapshot = resources_module.resource_snapshot()
@@ -35,9 +43,9 @@ def test_resources_with_psutil(monkeypatch):
             return 8
 
     dummy = DummyPsutil()
-    dummy.Process = lambda pid: DummyProcess(pid)
+    dummy.Process = DummyProcess
 
-    monkeypatch.setattr(resources_module, 'PSUTIL', dummy)
+    monkeypatch.setattr(resources_module, '_PSUTIL', dummy)
     assert resources_module.cpu_count() == 8
     assert resources_module.memory_rss() == 1234
     snapshot = resources_module.resource_snapshot()
@@ -61,7 +69,7 @@ def test_resources_psutil_fallbacks(monkeypatch):
     dummy = DummyPsutil()
     dummy.Process = process
 
-    monkeypatch.setattr(resources_module, 'PSUTIL', dummy)
+    monkeypatch.setattr(resources_module, '_PSUTIL', dummy)
     assert isinstance(resources_module.cpu_count(), int)
     assert resources_module.memory_rss() is None
 
@@ -77,5 +85,5 @@ def test_resources_psutil_exception(monkeypatch):
         def cpu_count():
             raise RuntimeError('boom')
 
-    monkeypatch.setattr(resources_module, 'PSUTIL', DummyPsutil())
+    monkeypatch.setattr(resources_module, '_PSUTIL', DummyPsutil())
     assert isinstance(resources_module.cpu_count(), int)

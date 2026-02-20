@@ -1,26 +1,72 @@
+# ==============================================================================
+# Build System Configuration
+# ==============================================================================
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# ==============================================================================
+# Project Metadata
+# ==============================================================================
 [project]
 name = "di-effect-dataeng"
 version = "0.3.0"
 description = "Data engineering helpers for di-effect"
-readme = "README.md"
-requires-python = ">=3.6"
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
 authors = [
   { name = "di-effect contributors" }
 ]
+
+# ==============================================================================
+# Runtime Dependencies
+# ==============================================================================
 dependencies = [
-  "di-effect-core>=0.3.0",
+  # ---------------------------------------------------------------------------
+  # Internal Dependencies
+  # ---------------------------------------------------------------------------
   "di-effect-compat>=0.3.0",
+  "di-effect-core>=0.3.0",
   "di-effect-data>=0.3.0",
   "di-effect-db>=0.3.0",
   "di-effect-cloud>=0.3.0",
   "di-effect-dataframe>=0.3.0",
 ]
 
+# ==============================================================================
+# Optional Dependencies - Capability Groups
+# ==============================================================================
+[project.optional-dependencies]
+
+# ---------------------------------------------------------------------------
+# Capability Extras
+# ---------------------------------------------------------------------------
+great_expectations = [
+  "great-expectations>=0.15.0,<1.0; python_version >= '3.8'",
+]
+
+pandas = [
+  "pandas>=1.1; python_full_version >= '3.6.1' and python_version < '3.8'",
+  "pandas>=1.5; python_version >= '3.8'",
+]
+
+soda = [
+  "soda-core-pandas>=3.5.0; python_version >= '3.8'",
+]
+
+# ---------------------------------------------------------------------------
+# Combined Installation Profiles
+# ---------------------------------------------------------------------------
+all = [
+  "di-effect-dataeng[great_expectations]",
+  "di-effect-dataeng[pandas]",
+  "di-effect-dataeng[soda]",
+]
+
+# ==============================================================================
+# Build Tool Configuration
+# ==============================================================================
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_dataeng"]
 sources = ["src"]

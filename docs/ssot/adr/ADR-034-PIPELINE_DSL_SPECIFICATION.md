@@ -1,13 +1,14 @@
 # ADR-034: Pipeline DSL Extension Contract
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-02-03<br>
-**Latest Version**: 1.1<br>
-**Scope**: di-effect-data / Module / pipeline DSL<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-02-11
+- **Latest Version**: 1.2
+- **Scope**: di-effect-data / Module / pipeline DSL
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the extension-level PipelineSpec and StepSpec contract only; core runtime semantics are unchanged and no orchestration runtime is added to core.
 >
@@ -44,8 +45,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ## Problem Statement
 
-**Core Question**: What is the minimal, deterministic PipelineSpec contract that supports local execution and orchestrator export without changing core runtime semantics?<br>
-
+**Core Question**: What is the minimal, deterministic PipelineSpec contract that supports local execution and orchestrator export without changing core runtime semantics?
 ### First-Principles Requirements - Invariants
 
 - **Graph separation**: Pipeline edges are not DI dependencies; the two graphs remain distinct.
@@ -63,7 +63,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ### Assumptions
 
-- Steps are plain functions with DI dependencies in type annotations.
+- Steps are callables or Computation/Effect wrappers with DI dependencies declared via explicit markers in type annotations.
 - Orchestrators map pipeline edges; DI resolution remains inside step execution.
 
 ### Non-Goals
@@ -74,7 +74,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -82,7 +82,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics defined in ADR-002/ADR-023/ADR-028 remain unchanged.
 - **Config boundary**: Config adapters are defined in ADR-021; no custom parser in core.
@@ -110,8 +110,8 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 | Component    | Data Structure                | Rationale                                |
 | ------------ | ----------------------------- | ---------------------------------------- |
-| StepSpec     | di_effect_compat.patches.frozen | Immutable step definition                |
-| PipelineSpec | di_effect_compat.patches.frozen | Immutable pipeline definition            |
+| StepSpec     | di_effect_compat.attrs.frozen | Immutable step definition                |
+| PipelineSpec | di_effect_compat.attrs.frozen | Immutable pipeline definition            |
 | Metadata     | PMap[str, object]             | Policy and integration hooks (immutable) |
 | Edges        | Tuple[Tuple[str, str], ...]   | Pipeline graph, not DI graph             |
 
@@ -122,6 +122,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 - Spec builders normalize steps/edges into tuples and metadata into PMap for hash stability.
 - PipelineSpec/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, builders fall back to linear chaining.
 - Builder edge helpers accept step references (callables or StepSpec) and will register referenced steps to avoid duplication.
+- StepSpec `fn` may be a callable, Computation, or Effect; builders normalize to Computation for local execution.
 - Metadata validation is strict in CI; runtime warns and preserves unknown keys.
 
 ### Contract Clarifications - PipelineSpec
@@ -180,10 +181,9 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 ### Performance Conclusion
 
-No benchmarks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
 
-**Acceptance**: Implementation stage only.<br>
-
+**Acceptance**: Implementation stage only.
 See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
@@ -217,15 +217,18 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 ### A. Spec Sketch - Illustrative Only
 
 ```python
-from di_effect_compat.patches import frozen, field
-from typing import Callable, Tuple
+from di_effect_compat.attrs import frozen, field
+from typing import Callable, Tuple, Union
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
+
+from di_effect_core.computation.core import Computation
+from di_effect_core.runtime.effect import Effect
 
 @frozen
 class StepSpec:
     name: str
-    fn: Callable[..., object]
+    fn: Union[Callable[..., object], Computation, Effect]
     inputs: Tuple[str, ...] = ()
     outputs: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
@@ -244,5 +247,6 @@ class PipelineSpec:
 
 | Version | Date | Change |
 | ------- | ---------- | -------------------------------------------------------------------------------------- |
+| 1.2 | 2026-02-11 | Allow StepSpec fn to accept Computation/Effect wrappers |
 | 1.1 | 2026-02-03 | Allow edge inference from inputs/outputs and step references in builder edges |
 | 1.0 | 2026-01-26 | Initial version |

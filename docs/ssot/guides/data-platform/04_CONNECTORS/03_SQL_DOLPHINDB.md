@@ -1,9 +1,12 @@
 # Data Platform - Connectors and IO - SQL and DolphinDB
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-12
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -11,6 +14,8 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 
 - [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 - [DolphinDB In-Database Transform](#dolphindb-in-database-transform)
+
+---
 
 ## SQL-First Extraction and Loading
 
@@ -23,7 +28,7 @@ Key takeaways:
 - Outputs are resolved by IO managers, not step code.
 
 ```python
-from di_effect_data.pipeline import pipeline, sql_step
+from di_effect_data.pipeline.steps import pipeline, sql_step
 
 etl = (
     pipeline('orders_etl')
@@ -74,18 +79,19 @@ Notes:
 ### Adapter Execution and Parameter Binding
 
 ```python
-from di_effect_compat.patches import frozen
-from di_effect_core.di import di
+from di_effect_compat.attrs import frozen
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject
 from di_effect_db.sql import SqlExecutor
-from di_effect_db.sqlalchemy import SqlAlchemyExecutor
-from di_effect_db.sqlalchemy import create_sqlalchemy_engine
+from di_effect_db.sqlalchemy.executor import SqlAlchemyExecutor
+from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
 
 @frozen(slots=True)
 class DbConfig:
     dsn: str
 
-@di.injectable
-def sql_executor(configuration: DbConfig) -> SqlExecutor:
+@di.pure
+def sql_executor(configuration: Inject[DbConfig]) -> SqlExecutor:
     engine = create_sqlalchemy_engine(configuration.dsn)
     return SqlAlchemyExecutor(engine)
 ```
@@ -93,18 +99,18 @@ def sql_executor(configuration: DbConfig) -> SqlExecutor:
 Pooling (optional):
 
 ```python
-from di_effect_db.sqlalchemy import create_sqlalchemy_engine
-from di_effect_db.sqlalchemy import create_sqlalchemy_session_factory
-from di_effect_db.sqlalchemy import SqlAlchemyEngineConfig
-from di_effect_db.sqlalchemy import SqlAlchemySessionConfig
-from di_effect_db.sqlalchemy import sqlalchemy_session_factory
+from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
+from di_effect_db.sqlalchemy.engine import create_sqlalchemy_session_factory
+from di_effect_db.sqlalchemy.config import SqlAlchemyEngineConfig
+from di_effect_db.sqlalchemy.config import SqlAlchemySessionConfig
+from di_effect_db.sqlalchemy.providers import sqlalchemy_session_factory
 from di_effect_db.postgres import create_postgres_pool
-from di_effect_db.sessions import connection_scope
+from di_effect_db.sessions.scope import connection_scope
 
-engine = create_sqlalchemy_engine('postgresql://user:pass@localhost/db')
+engine = create_sqlalchemy_engine('postgresql://admin:DI_Effect_666!@localhost/db')
 session_factory = create_sqlalchemy_session_factory(engine, autoflush=False, expire_on_commit=False)
 
-pool = create_postgres_pool('postgres://user:pass@localhost/db', min_size=1, max_size=10)
+pool = create_postgres_pool('postgres://admin:DI_Effect_666!@localhost/db', min_size=1, max_size=10)
 
 with connection_scope(pool) as conn:
     # run SQL with conn
@@ -112,7 +118,7 @@ with connection_scope(pool) as conn:
 
 # DI provider wiring (optional)
 session_factory = sqlalchemy_session_factory(
-    SqlAlchemyEngineConfig(url='postgresql://user:pass@localhost/db'),
+    SqlAlchemyEngineConfig(url='postgresql://admin:DI_Effect_666!@localhost/db'),
     SqlAlchemySessionConfig(session_kwargs={'autoflush': False}),
 )
 ```
@@ -139,8 +145,6 @@ Notes:
 - Credentials stay in config loaders or secret managers.
 - Parameter binding stays outside core for flexibility.
 
----
-
 ### SQL Output Mapping - IO Managers
 
 | Dataset           | Sink           | Format  | Example                          |
@@ -149,20 +153,23 @@ Notes:
 | `orders_raw`      | local fs       | csv     | `/data/orders_raw.csv`           |
 
 ```python
-from di_effect_data.pipeline import pipeline, step, extract_step, load_step
+from di_effect_data.io_spec.duckdb import duckdb_sink
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.pipeline.steps import pipeline, step, extract_step, load_step
 
-SRC = {
-    'type': 'rdbms',
-    'sql.path': 'sql/orders_extract.sql',
-    'sql.dialect': 'postgres',
-    'sql.params': {'ds': '2024-01-01'},
-}
-SINK = {
-    'type': 'duckdb',
-    'database': '/data/warehouse.duckdb',
-    'table': 'orders',
-    'mode': 'append',
-}
+SRC = rdbms_source(table='orders')
+SRC.update(
+    {
+        'sql.path': 'sql/orders_extract.sql',
+        'sql.dialect': 'postgres',
+        'sql.params': {'ds': '2024-01-01'},
+    }
+)
+SINK = duckdb_sink(
+    table='orders',
+    database='/data/warehouse.duckdb',
+    mode='append',
+)
 
 @step
 def transform(rows: object) -> object:
@@ -182,8 +189,6 @@ Notes:
 
 - The dataset registry lives in config, not pipeline code.
 - IO managers resolve dataset ids to locations and formats.
-
----
 
 ### Extract and Load Skeleton - Code-as-Config
 
@@ -209,17 +214,17 @@ Notes:
 - For SQL-only, remove `transform`.
 - For in-db ELT, replace `transform` + `load_step` with `dolphindb_step`.
 
----
-
 ### Connector Type Matrix
 
 | Type        | Role   | Required Keys                | Optional Keys                | Notes               |
 | ----------- | ------ | ---------------------------- | ---------------------------- | ------------------- |
 | `rdbms`     | source | `sql.path` or `source.table` | `sql.params`                 | Uses `sql.dialect`  |
+| `duckdb`    | source | `sql.path` or `source.table` | `source.params`              | DuckDB local DB     |
 | `file`      | source | `source.path`                | `source.format`              | csv/parquet/feather |
 | `ftp`       | source | `source.uri`                 | `source.format`              | ftp(s)              |
 | `s3`        | source | `source.uri`                 | `source.format`              | s3, s3a, or oss     |
 | `api`       | source | `source.url`                 | `source.params`              | GET or POST         |
+| `dolphindb` | source | `ddb.script.path`, `ddb.target.table` | `ddb.database`, `ddb.params` | script-driven       |
 | `file`      | sink   | `sink.path`, `sink.format`   | -                            | csv/parquet/feather |
 | `s3`        | sink   | `sink.uri`, `sink.format`    | -                            | object storage      |
 | `duckdb`    | sink   | `sink.table`                 | `sink.database`, `sink.mode` | append/overwrite    |
@@ -230,8 +235,54 @@ Notes:
 - Use `sink.mode` for append, overwrite, or merge behavior.
 - For RDBMS, prefer `sql.path` to keep SQL in files.
 - For any source type, `source.candidates` and `source.degrade.*` enable failover and bounded degradation.
+- When `ddb.script.path` is present, `ddb.target.table` is required (source or sink).
 
----
+### DolphinDB Warehouse Metadata (SSOT)
+
+> **Goal**: Express DolphinDB table intent (TSDB/OLAP/stream/text/vector/plugin) as metadata.
+
+Key metadata:
+
+- `ddb.table.type`: `olap` / `tsdb` / `memory` / `stream` / `textdb` / `vectordb` / `plugin`
+- `ddb.table.partition`: partition spec (engine-specific)
+- `ddb.table.options`: engine options (compression, sort cols, cache, etc.)
+- `ddb.plugin.name`: plugin name when `ddb.table.type=plugin`
+
+Example (TSDB target):
+
+```python
+from di_effect_data.io_spec.dolphindb import dolphindb_sink
+
+sink = dolphindb_sink(
+    database='dfs://warehouse',
+    table='a_share_daily',
+    table_type='tsdb',
+    table_partition={'type': 'hash', 'columns': ['symbol'], 'buckets': 32},
+    table_options={'compression': 'lz4', 'sort_cols': ['symbol', 'trade_date']},
+)
+```
+
+Notes:
+
+- These keys are passed to the DolphinDB scripts; table creation remains script-driven.
+- Use `ddb.table.type` to select TSDB/OLAP/stream/TextDB/VectorDB behavior inside the script.
+- `ddb.table.partition` and `ddb.table.options` are intentionally generic to keep SSOT stable.
+- Runtime merges `ddb.*` table intent keys into `ddb.params` when invoking scripts; explicit `ddb.params` keys take precedence.
+
+### DolphinDB Ecosystem Constraints (SSOT)
+
+> **Goal**: Keep connectors and plugins aligned with server baselines.
+
+Key constraints:
+
+- Plugin version branches must match the DolphinDB server version; load only aligned plugins.
+- Prefer the Grafana backend data source; the front-end plugin is not maintained.
+- Evidence bundles for DolphinDB pipelines should include plugin inventory and connector versions.
+
+Notes:
+
+- Connector and plugin baselines are tracked in research and promoted when validated.
+- Record plugin inventory and connector versions in PoC and E2E evidence packs.
 
 ### ETL Recipes - Minimal DSL
 
@@ -242,6 +293,7 @@ Notes:
 | File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table` |
 | API -> S3/File        | `source.type=api`                | `sink.type` in {s3, file} | `source.url`, `sink.uri` or `sink.path`, `sink.format`       |
 | S3/File -> DolphinDB  | `source.type` in {s3, file}      | `sink.type=dolphindb`     | `source.uri` or `source.path`, `source.format`, `sink.table` |
+| DolphinDB -> File     | `source.type=dolphindb`          | `sink.type=file`          | `ddb.script.path`, `ddb.target.table`, `sink.path`, `sink.format` |
 
 Notes:
 
@@ -250,12 +302,44 @@ Notes:
 - `sink.database` and `sink.mode` are optional for DuckDB/DolphinDB.
 - IO managers can map JSON to parquet.
 
----
+### API Reliability (HTTP Source)
+
+> **Goal**: Provide deterministic, bounded retries for API ingestion.
+
+Supported retry keys:
+
+- `source.retry.attempts` (int, default: 1)
+- `source.retry.wait_s` (float, base wait seconds)
+- `source.retry.backoff` (float, multiplier)
+- `source.retry.max_wait_s` (float, cap for exponential backoff)
+- `source.retry.jitter_s` (float, random jitter)
+- `source.retry.on_status` (str, comma-separated HTTP status codes; default: `429,500,502,503,504`)
+
+Example:
+
+```python
+extract_step(
+    name='extract_api',
+    source={
+        'type': 'api',
+        'url': 'https://api.example.com/orders',
+        'params': {'timeout_s': 10},
+    },
+    metadata={
+        'source.retry.attempts': 3,
+        'source.retry.wait_s': 1.0,
+        'source.retry.backoff': 2.0,
+        'source.retry.max_wait_s': 8.0,
+        'source.retry.on_status': '429,500,502,503,504',
+    },
+    outputs=('orders_raw',),
+)
+```
 
 ### Connector Contract - Minimal
 
 ```python
-from di_effect_data.pipeline import pipeline, sql_step, dolphindb_step
+from di_effect_data.pipeline.steps import pipeline, sql_step, dolphindb_step
 
 sql_to_ddb = (
     pipeline('orders_elt')
@@ -284,8 +368,6 @@ Notes:
 - Connectors live in extensions (for example `di-effect-db`, `di-effect-cloud`, `di-effect-api`).
 - Use `sql_step` + `dolphindb_step` for RDBMS -> DolphinDB ELT.
 
----
-
 ### SQL-to-DolphinDB - ELT Pattern
 
 ```python
@@ -303,8 +385,6 @@ Notes:
 - `orders_stage` must be in a staging location readable by DolphinDB.
 - Use `sql.mode='execute'` for DDL or merge operations when needed.
 
----
-
 ### Multi-source Fusion - Minimal DSL
 
 > **Goal**: Combine primary/backup sources with deterministic merge and explicit degradation.
@@ -318,23 +398,23 @@ Key takeaways:
 Example (primary + backup + merge):
 
 ```python
-from di_effect_data.pipeline import pipeline, extract_step, sql_step
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.io_spec.object_store import s3_source
+from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
-PRIMARY = {
-    'type': 'rdbms',
-    'sql.path': 'sql/orders_primary.sql',
-    'sql.dialect': 'postgres',
-    'source.candidates': ['s3://raw/orders_backup'],
-    'source.failover.mode': 'auto',
-    'source.degrade.policy': 'last_success',
-    'source.degrade.max_staleness_s': 86400,
-}
+PRIMARY = rdbms_source(table='orders')
+PRIMARY.update(
+    {
+        'sql.path': 'sql/orders_primary.sql',
+        'sql.dialect': 'postgres',
+        'source.candidates': ['s3://raw/orders_backup'],
+        'source.failover.mode': 'auto',
+        'source.degrade.policy': 'last_success',
+        'source.degrade.max_staleness_s': 86400,
+    }
+)
 
-BACKUP = {
-    'type': 's3',
-    'source.uri': 's3://raw/orders_backup',
-    'source.format': 'parquet',
-}
+BACKUP = s3_source(uri='s3://raw/orders_backup', fmt='parquet')
 
 fusion = (
     pipeline('orders_fusion')
@@ -371,7 +451,7 @@ Minimal merge SQL (portable pattern):
 
 PostgreSQL:
 
-```sql
+```text
 -- merge_orders.sql (postgres)
 with unified as (
   select *, 'orders_a' as source_id from {{dataset('orders_a')}}
@@ -393,7 +473,7 @@ select * from ranked where rn = 1;
 
 DuckDB:
 
-```sql
+```text
 -- merge_orders.sql (duckdb)
 with unified as (
   select *, 'orders_a' as source_id from {{dataset('orders_a')}}
@@ -415,7 +495,7 @@ select * from ranked where rn = 1;
 
 MySQL 8+:
 
-```sql
+```text
 -- merge_orders.sql (mysql 8+)
 with unified as (
   select *, 'orders_a' as source_id from {{dataset('orders_a')}}
@@ -437,7 +517,7 @@ select * from ranked where rn = 1;
 
 SQL Server (MSSQL):
 
-```sql
+```text
 -- merge_orders.sql (mssql)
 with unified as (
   select *, 'orders_a' as source_id from {{dataset('orders_a')}}
@@ -461,8 +541,6 @@ Notes:
 
 - `{{dataset(...)}}` is adapter-templated to a physical table/view.
 - Use `merge_key` and `merge_ts` names consistent with `source.params`.
-
----
 
 ### Multi-Source Merge and Conflict Policy
 
@@ -526,7 +604,7 @@ WHERE rn = 1;
 DSL example (multi-source merge):
 
 ```python
-from di_effect_data.pipeline import pipeline, merge_step
+from di_effect_data.pipeline.steps import pipeline, merge_step
 
 merge_orders = (
     pipeline('orders_merge')
@@ -579,7 +657,7 @@ Key takeaways:
 - Connection and pooling are owned by platform providers.
 
 ```python
-from di_effect_data.pipeline import pipeline, dolphindb_step
+from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
 ddb = (
     pipeline('orders_dwd')
@@ -612,8 +690,9 @@ Minimal DSL:
 
 ```python
 from typing import Mapping
-from di_effect_compat.patches import frozen
-from di_effect_core.di import di
+from di_effect_compat.attrs import frozen
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject
 
 class DolphinDbClient:
     def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
@@ -638,8 +717,8 @@ class DdbConfig:
     user: str
     password: str
 
-@di.injectable
-def dolphindb_client(configuration: DdbConfig) -> DolphinDbClient:
+@di.pure
+def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
     return DolphinDbSession(configuration.url, configuration.user, configuration.password)
 ```
 
@@ -655,8 +734,8 @@ Notes:
 Pooling (optional):
 
 ```python
-from di_effect_db.dolphindb import DolphinDbSessionPool
-from di_effect_db.dolphindb import DolphinDbPooledClient
+from di_effect_db.dolphindb.pool import DolphinDbSessionPool
+from di_effect_db.dolphindb.pool import DolphinDbPooledClient
 
 @frozen(slots=True)
 class DdbPoolConfig:
@@ -666,8 +745,8 @@ class DdbPoolConfig:
     pool_size: int = 5
     keepalive_s: float = 0.0
 
-@di.injectable
-def dolphindb_pool(configuration: DdbPoolConfig) -> DolphinDbSessionPool:
+@di.pure
+def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
     return DolphinDbSessionPool(
         configuration.url,
         configuration.user,
@@ -676,8 +755,8 @@ def dolphindb_pool(configuration: DdbPoolConfig) -> DolphinDbSessionPool:
         keepalive_s=configuration.keepalive_s,
     )
 
-@di.injectable
-def dolphindb_pooled_client(pool: DolphinDbSessionPool) -> DolphinDbClient:
+@di.pure
+def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
     return DolphinDbPooledClient(pool)
 ```
 
@@ -693,7 +772,7 @@ def dolphindb_pooled_client(pool: DolphinDbSessionPool) -> DolphinDbClient:
 ### Adapter and Provider Wiring - DolphinDB
 
 ```python
-from di_effect_data.pipeline import pipeline, dolphindb_step
+from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
 layered = (
     pipeline('orders_layers')
@@ -721,8 +800,6 @@ Notes:
 - `DolphinDbSession` comes from `di-effect-db` (dolphindb adapter module).
 - Load secrets via config or env, never inline in code.
 
----
-
 ### DolphinDB Layered Transform - ODS to DWD to DM
 
 ```python
@@ -742,5 +819,3 @@ Notes:
 - Each step is a script artifact, so pipeline code stays minimal.
 - Script hashes live in the script registry and are audited via `script.hash`.
 - `inputs/outputs` document lineage across layers.
-
----

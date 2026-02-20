@@ -1,5 +1,9 @@
 """Tests for di-effect-async helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 import pytest
@@ -9,8 +13,12 @@ from di_effect_async.concurrency import map_async
 from di_effect_async.scopes import request_scope
 from di_effect_async.scopes import session_scope
 from di_effect_async.scopes import tenant_scope
-from di_effect_core.keys import NameKey
-from di_effect_core.scope import ScopeManager
+from di_effect_core.keys.core import NameKey
+from di_effect_core.scope.manager import ScopeManager
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 @pytest.mark.asyncio

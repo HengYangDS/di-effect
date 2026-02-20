@@ -1,12 +1,20 @@
 """Tests for MCP helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import types
 
 import pytest
 
 import di_effect_api.mcp as mcp_module
-from di_effect_core.exceptions import DependencyError
 from di_effect_api.mcp import mcp_client_session
+from di_effect_core.exceptions.optional import DependencyError
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_mcp_client_session_uses_module():
@@ -33,7 +41,7 @@ def test_mcp_client_session_missing_dependency(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('missing')
 
-    monkeypatch.setattr(mcp_module, 'MCP', FakeOptional())
+    monkeypatch.setattr(mcp_module, '_MCP', FakeOptional())
     with pytest.raises(DependencyError):
         mcp_client_session('read', 'write')
 
@@ -43,6 +51,6 @@ def test_mcp_client_session_dependency_error(monkeypatch):
         def require(self, _feature=''):
             raise DependencyError('missing')
 
-    monkeypatch.setattr(mcp_module, 'MCP', FakeOptional())
+    monkeypatch.setattr(mcp_module, '_MCP', FakeOptional())
     with pytest.raises(DependencyError):
         mcp_client_session('read', 'write')

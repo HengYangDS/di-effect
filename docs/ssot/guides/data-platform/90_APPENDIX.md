@@ -1,17 +1,20 @@
 # Data Platform - Appendix
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-12
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 ## Contents
 
-- [Appendix A: Policy DSL - Metadata Keys](#appendix-a-policy-dsl-metadata-keys)
-- [Appendix B: Policy Validation - Metadata Lint](#appendix-b-policy-validation-metadata-lint)
+- [Appendix A: Policy DSL - Metadata Keys](#appendix-a-policy-dsl---metadata-keys)
+- [Appendix B: Policy Validation - Metadata Lint](#appendix-b-policy-validation---metadata-lint)
 - [Appendix C: Policy Compatibility Matrix](#appendix-c-policy-compatibility-matrix)
 - [Appendix D: Adapter Policy Implementation](#appendix-d-adapter-policy-implementation)
-- [Appendix E: Metadata Example - Full ETL](#appendix-e-metadata-example-full-etl)
+- [Appendix E: Metadata Example - Full ETL](#appendix-e-metadata-example---full-etl)
 - [Appendix F: Policy Enforcement Flow](#appendix-f-policy-enforcement-flow)
 - [Appendix G: Adapter Policy Snippets](#appendix-g-adapter-policy-snippets)
 
@@ -26,6 +29,7 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
 
 **Continued**:
 - [Appendix N.1: Data Map Snapshot Schema (Minimal)](#appendix-n1-data-map-snapshot-schema-minimal)
+- [Appendix N.2: Data Map Health Extension (Optional)](#appendix-n2-data-map-health-extension-optional)
 - [Appendix O: Access Review Template (Minimal)](#appendix-o-access-review-template-minimal)
 - [Appendix P: Ops Report Template (Minimal)](#appendix-p-ops-report-template-minimal)
 - [Appendix Q: Integration Acceptance Checklist (Minimum)](#appendix-q-integration-acceptance-checklist-minimum)
@@ -38,6 +42,10 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
 - [Appendix R: Canary and Rollback Template (Minimal)](#appendix-r-canary-and-rollback-template-minimal)
 - [Appendix S: Source Failover Audit Payload (Minimal)](#appendix-s-source-failover-audit-payload-minimal)
 - [Appendix T: CSV Params (File/Object Store)](#appendix-t-csv-params-fileobject-store)
+- [Appendix U: Unified Substrate Matrix](#appendix-u-unified-substrate-matrix)
+- [Appendix V: Evolution Path Matrix](#appendix-v-evolution-path-matrix)
+
+---
 
 ## Appendix A: Policy DSL - Metadata Keys
 
@@ -82,8 +90,16 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Pipeline | `catalog.name` | str | Catalog name. | `orders_core` |
 | Pipeline | `catalog.owner` | str | Data product/catalog owner (not the pipeline ops owner). | `data-platform` |
 | Pipeline | `catalog.tier` | str | Data tier. | `gold` |
+| Pipeline | `dataset.id` | str | Canonical dataset identifier. | `ds://gold/orders_detail` |
+| Pipeline | `dataset.owner` | str | Dataset owner (data product owner). | `data-platform` |
+| Pipeline | `dataset.tier` | str | Dataset tier. | `gold` |
+| Pipeline | `dataset.classification` | str | Dataset classification. | `pii` |
+| Pipeline | `bi.model` | str | BI semantic model identifier. | `a_share_factor_mart` |
+| Pipeline | `bi.metrics` | list[str] | BI metric identifiers. | `['ret', 'zscore']` |
+| Pipeline | `bi.workspace` | str | BI workspace or domain. | `quant-research` |
 | Pipeline | `lineage.emit` | bool | Emit lineage events. | `true` |
 | Pipeline | `quality.profile` | str | Quality profile name. | `standard` |
+| Pipeline | `run.context.required` | bool | Require RunContext for PIT or multi-market runs. | `true` |
 | Pipeline | `trigger.type` | enum | Trigger type. | `event` |
 | Pipeline | `trigger.source` | enum | Trigger source. | `dataset` |
 | Pipeline | `trigger.event` | str | Trigger event identifier. | `ds://orders_raw` |
@@ -98,9 +114,16 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Pipeline | `partition.strategy` | enum | Partition strategy. | `time` |
 | Pipeline | `partition.timezone` | str | Partition timezone. | `UTC` |
 | Pipeline | `governance.classification` | str | Data classification (for example, pii). | `pii` |
+| Pipeline | `governance.legal_hold` | bool | Legal hold flag to block purge/deletion. | `false` |
+| Pipeline | `governance.region` | str | Primary data residency region. | `cn-hk` |
 | Pipeline | `lifecycle.retention_days` | int | Retention days. | `90` |
 | Pipeline | `lifecycle.archive_uri` | str | Archive URI. | `s3://archive/orders` |
 | Pipeline | `release.version` | str | Release version. | `2.1.0` |
+| Pipeline | `canary.percent` | float | Canary traffic share percentage (0-100). | `10.0` |
+| Pipeline | `canary.window` | str | Canary evaluation window (trading days or time window). | `2d` |
+| Pipeline | `rollback.trigger` | str | Rollback trigger condition. | `p99_latency_regression` |
+| Pipeline | `rollback.target` | str | Rollback target or version. | `2.0.1` |
+| Pipeline | `workload.class` | enum | Workload class for scheduling. | `hot` |
 | Pipeline | `sla.max_duration_s` | int | Pipeline SLA max duration in seconds. | `3600` |
 | Step | `quality.checks` | list[str] | Quality checks list. | `['row_count', 'schema']` |
 | Step | `quality.severity` | str | Quality severity (for example, fail or warn). | `fail` |
@@ -123,7 +146,17 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `memmap.mode` | enum | Memmap open mode. | `r` |
 | Step | `memmap.order` | enum | Memmap storage order. | `C` |
 | Step | `memmap.offset` | int | Memmap byte offset. | `0` |
+| Step | `memmap.layout` | enum | Memmap layout (single file or directory of shards). | `file` |
+| Step | `memmap.manifest` | str | Memmap directory manifest filename. | `memmap.manifest.json` |
+| Step | `memmap.shard.rows` | int | Rows per memmap shard when layout is dir. | `2048` |
+| Step | `memmap.files` | list[str] | Memmap shard filenames for dir layout. | `['part-0000.dat', 'part-0001.dat']` |
 | Step | `source.params` | dict | Source params. | `{'limit': 1000}` |
+| Step | `source.retry.attempts` | int | API retry attempts. | `3` |
+| Step | `source.retry.wait_s` | float | Base wait (seconds) between API retries. | `1.0` |
+| Step | `source.retry.backoff` | float | Retry backoff multiplier. | `2.0` |
+| Step | `source.retry.max_wait_s` | float | Max wait (seconds) between API retries. | `10.0` |
+| Step | `source.retry.jitter_s` | float | Jitter (seconds) added to retry sleeps. | `0.2` |
+| Step | `source.retry.on_status` | str | Comma-separated HTTP status codes to retry. | `429,500,502,503,504` |
 | Step | `source.pk` | dict | Source primary key mapping (table -> pk field). | `{'customers': 'customer_id', 'orders': 'order_id'}` |
 | Step | `sql.path` | str | SQL script path. | `sql/orders_extract.sql` |
 | Step | `sql.dialect` | enum | SQL dialect. | `postgres` |
@@ -136,11 +169,16 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `sink.table` | str | Sink table. | `orders_detail` |
 | Step | `sink.database` | str | Sink database. | `analytics.duckdb` |
 | Step | `sink.mode` | enum | Sink write mode. | `append` |
+| Step | `sink.params` | dict | Sink params. | `{'batch_size': 1000}` |
 | Step | `sink.schema` | str | Sink schema hint for adapter-specific routing. | `zipper` |
 | Step | `ddb.script.path` | str | DolphinDB script path. | `ddb/derive_orders.dos` |
 | Step | `ddb.database` | str | DolphinDB database. | `dfs://dwd` |
 | Step | `ddb.target.table` | str | DolphinDB target table. | `orders_detail` |
 | Step | `ddb.params` | dict | DolphinDB params. | `{'src_table': 'orders'}` |
+| Step | `ddb.table.type` | enum | DolphinDB table type. | `tsdb` |
+| Step | `ddb.table.partition` | dict | DolphinDB partition spec. | `{'buckets': 32, 'columns': ['symbol'], 'type': 'hash'}` |
+| Step | `ddb.table.options` | dict | DolphinDB engine/table options. | `{'compression': 'lz4', 'sort_cols': ['symbol', 'trade_date']}` |
+| Step | `ddb.plugin.name` | str | DolphinDB plugin name (for plugin-backed tables). | `textdb` |
 | Step | `obs.volume.min` | int | Minimum volume. | `1000` |
 | Step | `obs.volume.max` | int | Maximum volume. | `1000000` |
 | Step | `obs.drift.method` | enum | Drift method. | `psi` |
@@ -156,6 +194,54 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 | Step | `schema.format` | enum | Schema format. | `arrow` |
 | Step | `schema.registry` | str | Schema registry. | `datahub` |
 | Step | `governance.redact_keys` | list[str] | PII keys to redact. | `['ssn', 'email']` |
+| Pipeline | `policy.capacity.headroom_pct` | float | Capacity forecast headroom percentage (0-100). | `20.0` |
+| Pipeline | `policy.drift.psi_threshold` | float | PSI drift threshold. | `0.2` |
+| Pipeline | `policy.drift.ks_threshold` | float | KS drift threshold. | `0.1` |
+| Pipeline | `policy.drift.quantile_multiplier` | float | Quantile drift multiplier threshold. | `2.0` |
+| Pipeline | `policy.drill.delta_s` | int | Chaos drill latency delta in seconds. | `2` |
+| Pipeline | `policy.drill.rto_s_target` | int | Chaos drill RTO target in seconds. | `60` |
+| Pipeline | `policy.feature.parity_diff_threshold_gold` | float | Feature parity diff threshold for gold tier (0-100). | `1.0` |
+| Pipeline | `policy.feature.ttl_default` | str | Default feature TTL window. | `30d` |
+| Pipeline | `policy.feature.window_default` | str | Default feature window size. | `1m` |
+| Pipeline | `policy.job.retry_default` | int | Default job retry count. | `2` |
+| Pipeline | `policy.job.timeout_s_default` | int | Default job timeout in seconds. | `3600` |
+| Pipeline | `policy.kpi.target.gold_sla_pass_pct` | float | Gold tier SLA pass rate target (0-100). | `99.0` |
+| Pipeline | `policy.kpi.target.quality_pass_pct` | float | Quality gate pass rate target (0-100). | `98.0` |
+| Pipeline | `policy.kpi.target.replay_success_pct` | float | Replay success rate target (0-100). | `95.0` |
+| Pipeline | `policy.kpi.target.incident_mttr` | int | Incident MTTR target in minutes. | `30` |
+| Pipeline | `policy.metric.window.default` | str | Default metric aggregation window. | `1m` |
+| Pipeline | `policy.metric.window.fast` | str | Fast metric aggregation window. | `5m` |
+| Pipeline | `policy.metric.window.hourly` | str | Hourly metric aggregation window. | `1h` |
+| Pipeline | `policy.metric.window.daily` | str | Daily metric aggregation window. | `1d` |
+| Pipeline | `policy.roll.days_before_expiry` | int | Contract roll days before expiry. | `5` |
+| Pipeline | `policy.roll.volume_share_pct` | float | Contract roll volume share threshold (0-100). | `60.0` |
+| Pipeline | `policy.sla.availability_pct` | float | Availability SLA target percentage (0-100). | `99.9` |
+| Pipeline | `policy.sla.l1.budget.ingest_pct` | float | L1 SLA budget share for ingest/backhaul (0-100). | `30.0` |
+| Pipeline | `policy.sla.l1.budget.normalize_pct` | float | L1 SLA budget share for normalize/dedupe (0-100). | `15.0` |
+| Pipeline | `policy.sla.l1.budget.aggregate_pct` | float | L1 SLA budget share for aggregate/write (0-100). | `40.0` |
+| Pipeline | `policy.sla.l1.budget.publish_pct` | float | L1 SLA budget share for publish (0-100). | `15.0` |
+| Pipeline | `policy.sla.l1.baseline_s` | int | L1 SLA baseline in seconds. | `5` |
+| Pipeline | `policy.sla.l1.baseline_ms` | int | L1 SLA baseline in milliseconds. | `5000` |
+| Pipeline | `policy.sla.l2.baseline_s` | int | L2 SLA baseline in seconds. | `900` |
+| Pipeline | `policy.sla.l3.baseline_s` | int | L3 SLA baseline in seconds. | `86400` |
+| Pipeline | `policy.tier.l1.api.burst_qps` | float | L1 tier API burst QPS. | `400.0` |
+| Pipeline | `policy.tier.l1.api.concurrency` | int | L1 tier API concurrency limit. | `50` |
+| Pipeline | `policy.tier.l1.api.qps` | float | L1 tier API sustained QPS. | `200.0` |
+| Pipeline | `policy.tier.l1.query.concurrency` | int | L1 tier query concurrency limit. | `20` |
+| Pipeline | `policy.tier.l1.query.scan_gb` | float | L1 tier query max scan in GB. | `2.0` |
+| Pipeline | `policy.tier.l1.query.timeout_s` | int | L1 tier query timeout in seconds. | `5` |
+| Pipeline | `policy.tier.l2.api.burst_qps` | float | L2 tier API burst QPS. | `100.0` |
+| Pipeline | `policy.tier.l2.api.concurrency` | int | L2 tier API concurrency limit. | `20` |
+| Pipeline | `policy.tier.l2.api.qps` | float | L2 tier API sustained QPS. | `50.0` |
+| Pipeline | `policy.tier.l2.query.concurrency` | int | L2 tier query concurrency limit. | `10` |
+| Pipeline | `policy.tier.l2.query.scan_gb` | float | L2 tier query max scan in GB. | `20.0` |
+| Pipeline | `policy.tier.l2.query.timeout_s` | int | L2 tier query timeout in seconds. | `60` |
+| Pipeline | `policy.tier.external.api.burst_qps` | float | External tier API burst QPS. | `40.0` |
+| Pipeline | `policy.tier.external.api.concurrency` | int | External tier API concurrency limit. | `10` |
+| Pipeline | `policy.tier.external.api.qps` | float | External tier API sustained QPS. | `20.0` |
+| Pipeline | `policy.tier.external.query.concurrency` | int | External tier query concurrency limit. | `5` |
+| Pipeline | `policy.tier.external.query.scan_gb` | float | External tier query max scan in GB. | `1.0` |
+| Pipeline | `policy.tier.external.query.timeout_s` | int | External tier query timeout in seconds. | `10` |
 <!-- REGISTRY:END -->
 
 Notes:
@@ -165,10 +251,9 @@ Notes:
 
 ### A.3 Mapping and Key Rules
 
-Core mappings: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.<br>
-Also mapped: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`, `ddb.*`.<br>
-Additional mappings: `trigger.*`, `lifecycle.*`, `cache.*`, `release.version`, `obs.*`.<br>
-
+- **Core mappings**: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.
+- **Also mapped**: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`, `ddb.*`.
+- **Additional mappings**: `trigger.*`, `lifecycle.*`, `cache.*`, `release.version`, `obs.*`.
 Reserved key rules:
 
 - Keys are dot-separated and lower-case.
@@ -181,18 +266,20 @@ Key enums and constraints:
 | Category      | Keys                                                                                                      | Allowed/Notes                                                                                                                                                                                   |
 | ------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Partition     | `partition.strategy`, `partition.granularity`                                                             | `time`/`hash`; `hour`/`day`/`week`/`month`                                                                                                                                                      |
-| Storage       | `checkpoint.store.type`, `schema.format`, `schema.compatibility`                                          | `redis`/`postgres`/`object`/`file`;<br>`arrow`/`pandas`/`json`;<br>`backward`/`forward`/`full`                                                                                                       |
-| Runtime       | `trigger.type`, `trigger.source`, `cache.ttl_s`, `lifecycle.retention_days`                               | `schedule`/`event`/`manual`;<br>`dataset`/`kafka`/`http`/`custom`;<br>ttl positive int or omitted;<br>retention positive int                                                                 |
-| Observability | `obs.freshness_sla_s`, `obs.volume.min` / `obs.volume.max`, `obs.drift.method`, `obs.drift.threshold`     | SLA seconds;<br>row bounds;<br>`psi`/`ks` + numeric threshold                                                                                                                                 |
-| Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range;<br>max replays;<br>dedup field;<br>`drop`/`reprocess`/`quarantine`                                                                                               |
-| SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path;<br>`postgres`/`mysql`/`mssql`;<br>`extract`/`execute`;<br>params mapping                                                                                                        |
-| DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path;<br>database path;<br>target table;<br>params mapping                                                                                                                            |
-| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`file`/`ftp`/`s3`/`oss`/`api`/`redis`/`binlog`/`kafka`/`memmap`;<br>`csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`;<br>params for API/Kafka;<br>`file`/`s3`/`oss`/`ftp`/`duckdb`/`dolphindb`/`rdbms`/`memmap`;<br>`append`/`overwrite`/`merge`;<br>database path |
-| Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list;<br>`none`/`auto`/`manual`;<br>`stop`/`last_success`;<br>positive int |
+| Storage       | `checkpoint.store.type`, `schema.format`, `schema.compatibility`                                          | `redis`/`postgres`/`object`/`file`; `arrow`/`pandas`/`json`; `backward`/`forward`/`full`                                                                                                       |
+| Runtime       | `trigger.type`, `trigger.source`, `cache.ttl_s`, `lifecycle.retention_days`                               | `schedule`/`event`/`manual`; `dataset`/`kafka`/`http`/`custom`; ttl positive int or omitted; retention positive int                                                                 |
+| Observability | `obs.freshness_sla_s`, `obs.volume.min` / `obs.volume.max`, `obs.drift.method`, `obs.drift.threshold`     | SLA seconds; row bounds; `psi`/`ks` + numeric threshold                                                                                                                                 |
+| Backfill      | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range; max replays; dedup field; `drop`/`reprocess`/`quarantine`                                                                                               |
+| SQL           | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path; `postgres`/`mysql`/`mssql`; `extract`/`execute`; params mapping                                                                                                        |
+| DolphinDB     | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path; database path; target table; params mapping                                                                                                                            |
+| Source/Sink   | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`duckdb`/`file`/`ftp`/`s3`/`oss`/`api`/`redis`/`binlog`/`kafka`/`memmap`/`dolphindb`; `csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`; params for API/Kafka; `file`/`s3`/`oss`/`ftp`/`duckdb`/`dolphindb`/`rdbms`/`memmap`; `append`/`overwrite`/`merge`; database path |
+| Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s` | ordered list; `none`/`auto`/`manual`; `stop`/`last_success`; positive int |
 
 Notes:
 
 - `s3` URIs cover S3-compatible object stores (including Aliyun OSS).
+- `redis` store types cover Redis protocol-compatible engines (for example, Dragonfly);
+  keep `checkpoint.store.type` and `cache.store` as `redis` for portability.
 
 ---
 
@@ -222,10 +309,8 @@ Notes:
 - Use strict mode in CI for fast feedback; runtime warns and preserves unknown keys for availability.
 - `validate_policy_semantics` follows B.2.
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
-- CI should lint the policy registry (scripts/validate_policy_registry.py).
-- Verify Appendix A mirror sync. Optional JSON export generation uses scripts/export_policy_registry_json.py.
-
----
+- CI should lint the policy registry (SSOT-11 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md)).
+- Verify Appendix A mirror alignment. Optional JSON export generation uses SSOT-12 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
 
 ### B.2 Semantic Validation Rules - Summary
 
@@ -243,8 +328,6 @@ Notes:
 - Run semantic checks in CI or at pipeline registration time.
 - Keep semantic lint in adapters to avoid core coupling.
 - Validate `source.*` and `sink.*` completeness for connector steps.
-
----
 
 ### B.2.1 Semantic Validation Rules - Detail
 
@@ -273,10 +356,11 @@ Notes:
 #### `ddb.*`
 
 - `ddb.script.path` and `ddb.target.table` required together.
+- `ddb.table.type`/`ddb.table.partition`/`ddb.table.options` are optional descriptors for table intent.
 
 #### `source.*`
 
-- `source.type` in {rdbms,file,ftp,s3,oss,api,redis,binlog,kafka,memmap}.
+- `source.type` in {rdbms,duckdb,file,ftp,s3,oss,api,redis,binlog,kafka,memmap,dolphindb}.
   - `rdbms` requires `sql.path` or `source.table`.
   - `file` requires `source.path`.
   - `ftp`/`s3`/`oss` require `source.uri`.
@@ -284,13 +368,14 @@ Notes:
   - `kafka` requires `source.params` or `source.uri`.
   - `api` requires `source.url`.
   - `memmap` requires `source.path` + `memmap.dtype` + `memmap.shape`.
+  - `dolphindb` requires `ddb.script.path` and `ddb.target.table`.
+  - `duckdb` requires `source.table` or `sql.path` (database via `source.params.database` or `source.path`).
 
 **Continued**:
 - `source.candidates` must be a list of URIs/paths compatible with `source.type`.
 - `source.failover.mode` in {none,auto,manual}.
 - `source.degrade.policy` in {stop,last_success}.
 - If `source.degrade.policy` is set, require `source.degrade.max_staleness_s`.
-
 
 #### `sink.*`
 
@@ -395,8 +480,8 @@ Key takeaways:
 ```python
 from typing import Dict, List, Any
 
-from di_effect_data.pipeline import pipeline, step
-from di_effect_core.injector import Injector
+from di_effect_data.pipeline.steps import pipeline, step
+from di_effect_core.injector.core import Injector
 
 class AppConfig:
     pass
@@ -512,8 +597,8 @@ Key takeaways:
 ```python
 from typing import Dict, List, Any
 
-from di_effect_data.pipeline import pipeline, step
-from di_effect_core.injector import Injector
+from di_effect_data.pipeline.steps import pipeline, step
+from di_effect_core.injector.core import Injector
 
 class AppConfig:
     pass
@@ -646,7 +731,7 @@ Reader guide: Use these as the canonical reference for contract examples; other 
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline import pipeline, step
+from di_effect_data.pipeline.steps import pipeline, step
 
 class Config:
     def __init__(self, source: str = 'orders.csv') -> None:
@@ -735,6 +820,7 @@ Example: JSON data map snapshot (minimal)
       "id": "ds://gold/orders_detail",
       "owner": "data-platform",
       "tier": "gold",
+      "region": "cn-hk",
       "classification": "pii",
       "schema": {"name": "orders_v2", "version": "2.1.0"},
       "inputs": ["ds://raw/orders"],
@@ -829,8 +915,6 @@ Notes:
 - `impact_score` thresholds align with the governance section in 06_GOVERNANCE_OBSERVABILITY.md.
 - Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin reproducibility.
 
----
-
 ### Appendix N.1: Data Map Snapshot Schema (Minimal)
 
 > **Goal**: Provide a minimal JSON schema for data map snapshots.
@@ -853,6 +937,7 @@ Notes:
           "id": {"type": "string"},
           "owner": {"type": "string"},
           "tier": {"type": "string"},
+          "region": {"type": "string"},
           "classification": {"type": "string"},
           "schema": {
             "type": "object",
@@ -888,6 +973,63 @@ Notes:
 Notes:
 
 - Schema is intentionally minimal; extensions add fields without breaking compatibility.
+
+Recommended dataset fields (minimal):
+
+- `region` (data residency, for example, `cn-hk`)
+- `partition` (for example, `date+sym`)
+- `sla.freshness_s` (mirrors `obs.freshness_sla_s`)
+- `lifecycle.retention_days`
+- `lineage.inputs`/`lineage.outputs`
+
+Notes:
+
+- Missing required fields in production should block promotion.
+- `health.*` fields are computed and should not be manually edited.
+
+---
+
+## Appendix N.2: Data Map Health Extension (Optional)
+
+> **Goal**: Provide an optional health extension for hot path datasets.
+
+Key takeaways:
+
+- This extension lives in data map snapshots, not the policy registry.
+- Use it for the latest status only; time series remain in monitoring.
+- Align with the hot path SLA runbook scoring model.
+
+Extension schema (dataset fields):
+
+```json
+{
+  "health_score": {"type": "integer", "minimum": 0, "maximum": 100},
+  "health_status": {"type": "string", "enum": ["green", "yellow", "red"]},
+  "health_components": {
+    "type": "object",
+    "properties": {
+      "latency": {"type": "number", "minimum": 0, "maximum": 1},
+      "freshness": {"type": "number", "minimum": 0, "maximum": 1},
+      "quality": {"type": "number", "minimum": 0, "maximum": 1},
+      "backlog": {"type": "number", "minimum": 0, "maximum": 1},
+      "coverage": {"type": "number", "minimum": 0, "maximum": 1}
+    }
+  },
+  "hot_e2e_latency_p99_ms": {"type": "integer", "minimum": 0},
+  "minute_publish_delay_p99_ms": {"type": "integer", "minimum": 0},
+  "patch_backlog_rows": {"type": "integer", "minimum": 0},
+  "backlog_limit_rows": {"type": "integer", "minimum": 0},
+  "freshness_sla_s": {"type": "integer", "minimum": 0},
+  "last_degradation_step": {"type": "string"},
+  "last_backfill_window": {"type": "string"}
+}
+```
+
+Notes:
+
+- `freshness_sla_s` mirrors `obs.freshness_sla_s` for convenience in the data map UI.
+- `backlog_limit_rows` should be defined in catalog config or data map settings, not metadata keys.
+- For hot path guidance, see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
 ---
 
@@ -955,6 +1097,50 @@ Notes:
 - Use signals and audit logs as the data source.
 - Keep report access scoped by role.
 
+### Data Map Health Panel (Minimal)
+
+> **Goal**: Summarize health status in the weekly ops report.
+
+Minimum fields:
+
+- `health_status`, `health_score`, `hot_e2e_latency_p99_ms`, `patch_backlog_rows`
+
+Example panel snippet (Grafana-style, illustrative):
+
+```json
+{
+  "title": "Data Map Health Status",
+  "type": "table",
+  "targets": [
+    {
+      "expr": "latest_by(dataset_id, health_status, health_score, hot_e2e_latency_p99_ms, patch_backlog_rows)"
+    }
+  ]
+}
+```
+
+Notes:
+
+- Align thresholds with the hot path runbook.
+- Use the data map snapshot as the source of truth.
+
+### Governance KPIs (Minimal)
+
+> **Goal**: Track platform health with a small, stable KPI set.
+
+| KPI | Meaning | Target |
+| --- | --- | --- |
+| `gold_sla_pass_rate` | gold datasets meeting SLA | >= 99% |
+| `quality_gate_pass` | quality gate pass rate | >= 98% |
+| `replay_success_rate` | replay/patch success rate | >= 95% |
+| `cost_per_dataset` | monthly unit cost | decreasing trend |
+| `incident_mttr` | mean time to recover | <= 30 min |
+
+Notes:
+
+- KPIs should be derived from audit + data map snapshots.
+- Leadership views stay aggregated; ops views retain drill-down.
+
 ---
 
 ## Appendix Q: Integration Acceptance Checklist (Minimum)
@@ -978,6 +1164,8 @@ Notes:
 - Use the same dataset ids across catalog, lineage, BI, and APIs.
 - Source resilience evidence is required only when `source.candidates` is configured.
 
+---
+
 ## Appendix Q.1: Signal Dictionary (Minimal)
 
 > **Goal**: Standardize canary and acceptance signals with minimal scope.
@@ -999,6 +1187,8 @@ Notes:
 - Signals are emitted metrics, not metadata keys.
 - Thresholds live in metadata (`obs.*`, `sla.*`) and in runbooks.
 
+---
+
 ## Appendix Q.2: Default Thresholds (Minimal)
 
 > **Goal**: Provide a minimal default threshold map for common signals.
@@ -1019,6 +1209,26 @@ Notes:
 - These defaults are intentionally conservative.
 - Use `catalog.tier` to override thresholds by tier.
 - Treat any `source.failover.count > 0` as warn in dev/test and page in prod for gold tier datasets.
+
+### Data-Type Quality Thresholds (Minimal)
+
+> **Goal**: Provide starting thresholds by data type.
+
+| Data type | Primary check | Suggested threshold | Failure action |
+| --- | --- | --- | --- |
+| tick/snapshot | dedupe ratio | <= 0.5% | block publish |
+| tick/snapshot | time order | <= 0.1% out-of-order | replay window |
+| minute | gap rate | <= 0.2% | patch backfill |
+| daily | row count drift | <= 2% | quarantine window |
+| fundamentals | null ratio (key fields) | <= 0.5% | block publish |
+| news | dedupe ratio | <= 2% | warn or quarantine |
+
+Notes:
+
+- Apply via `quality.profile`; avoid ad-hoc, per-pipeline overrides.
+- Tighten thresholds for gold datasets; relax only with approval.
+
+---
 
 ## Appendix Q.3: Tier-to-Threshold Matrix (Minimal)
 
@@ -1057,6 +1267,24 @@ Notes:
 
 - This mapping is minimal; expand per org policy.
 - Use Q.1 signals as the verification mechanism.
+
+### Operational Evidence Mapping (Minimal)
+
+> **Goal**: Tie acceptance artifacts to Appendix Q checks.
+
+| Evidence artifact | Acceptance item (Appendix Q) |
+| --- | --- |
+| `sla_metrics.csv` | Data quality + freshness |
+| `quality_report.json` | Data quality |
+| `lineage_snapshot.json` | Lineage |
+| `diff_report.md` | Consistency |
+| `runbook.md` | Operations |
+| `release_notes.md` | Releases |
+
+Notes:
+
+- Store artifacts in the audit sink or CI evidence bucket.
+- Keep dataset ids and `release.version` in filenames where possible.
 
 ---
 
@@ -1166,7 +1394,7 @@ Common params:
 | `csv.doublequote` | bool | `true` | Only used when quoting is enabled |
 | `csv.skipinitialspace` | bool | `false` | Skip spaces after delimiter |
 | `csv.strict` | bool | `false` | Reader strict mode |
-| `csv.lineterminator` | str | `\r\n` | Writer line terminator |
+| `csv.lineterminator` | str | `\n` | Writer line terminator |
 | `csv.extrasaction` | enum | `raise` | Writer behavior for extra keys |
 | `csv.restval` | any | `''` | Writer fill value for missing keys |
 | `csv.fieldnames` | list | auto | Provide explicit field order |
@@ -1175,3 +1403,40 @@ Notes:
 
 - `csv.fieldnames` overrides header inference; when provided and rows are empty, the header is still emitted.
 - If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit `csv.escapechar` unless required.
+
+---
+
+## Appendix U: Unified Substrate Matrix
+
+> **Goal**: Show the shared contracts across data, ML, research, BI, and AI.
+
+Key takeaways:
+
+- All scenarios share the same spec/plan/runtime substrate.
+- Scenario-specific keys are additive (for example, `feature.*`, `bi.*`, `rag.*`).
+
+| Contract | Data platform | ML platform | Strategy research | BI/analytics | AI integration |
+| --- | --- | --- | --- | --- | --- |
+| Spec/Plan (PipelineSpec/StepSpec) | Shared | Shared | Shared | Shared | Shared |
+| Metadata policy registry | Shared | Shared | Shared | Shared | Shared |
+| Runtime context (run_id, schedule_time, attempt) | Shared | Shared | Shared | Shared | Shared |
+| Dataset identity + lineage | Shared | Shared (features/labels) | Shared (backtests) | Shared (semantic models) | Shared (RAG datasets) |
+| Adapter parity + Result boundary | Shared | Shared | Shared | Shared | Shared |
+
+Notes:
+
+- Use `feature.*` and `training.*` for ML, `universe.*`/`signal.*` for research, `bi.*` for BI, and `rag.*`/`prompt.*` for AI.
+
+---
+
+## Appendix V: Evolution Path Matrix
+
+> **Goal**: Summarize the phased evolution from data platform baseline to multi-scenario fabric.
+
+| Phase | Focus | Anchor |
+| --- | --- | --- |
+| 1 | Kernel stabilization (core + policy registry) | core docs + ADR-034/035 |
+| 2 | Data platform baseline (ingestion + PIT/CDC + deterministic export) | 00_INTRO/02_OVERVIEW.md + 05_PIT_CDC/ |
+| 3 | Governance hardening (lineage + catalog + audit sinks) | 06_GOVERNANCE_OBSERVABILITY.md |
+| 4 | Scenario expansion (ML/BI/AI/research overlays) | 10_FEATURE_STORE_ML.md + 08_BI_CONSUMPTION.md + 11_DATA_APIS_SHARING.md |
+| 5 | Fabric convergence (cross-domain workflows) | 12_INTEGRATION_RECOMMENDATIONS.md + 13_SPEC_PLAN_RUNNER.md |

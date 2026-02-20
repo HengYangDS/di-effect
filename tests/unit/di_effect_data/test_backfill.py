@@ -1,10 +1,18 @@
 """Tests for backfill helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.backfill import parse_backfill_window
 from di_effect_data.backfill import parse_event_window
 from di_effect_data.backfill import split_backfill_window
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_parse_backfill_window():
@@ -47,7 +55,9 @@ def test_split_backfill_window_day():
 
 
 def test_split_backfill_window_hour_week_month():
-    hour_windows = split_backfill_window('2026-01-01T00:00:00/2026-01-01T02:00:00', granularity='hour')
+    hour_windows = split_backfill_window(
+        '2026-01-01T00:00:00/2026-01-01T02:00:00', granularity='hour'
+    )
     assert len(hour_windows) == 2
     week_windows = split_backfill_window('2026-01-01/2026-01-15', granularity='week')
     assert len(week_windows) == 2

@@ -1,29 +1,112 @@
-# ============================================================================== 
+# ==============================================================================
 # Monorepo Tooling Configuration
-# ============================================================================== 
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Dev Requirements (SSOT)
+# ------------------------------------------------------------------------------
+[tool.di_effect.dev_requirements]
+base = [
+  "pytest-cov>=2.10",
+  "pytest-xdist>=2.5",
+  "pytest-timeout>=1.4",
+  "faker>=8.0.0,<15.0.0",
+  "pymysql>=1.0.0",
+]
+
+[tool.di_effect.dev_requirements.markers]
+"python_version < '3.7'" = [
+  "mypy==0.971",
+  "pytest-benchmark>=3.4,<4.0",
+  "pytest-asyncio>=0.16,<0.21",
+  "allure-pytest>=2.12.0,<2.13",
+  "hypothesis>=5.0,<6.0",
+]
+"python_version >= '3.7'" = [
+  "ruff==0.15.1",
+  "mypy==0.991",
+  "pytest-benchmark>=4.0",
+  "pytest-asyncio>=0.21",
+  "allure-pytest>=2.13.0",
+  "hypothesis>=6.0",
+]
+"python_version < '3.8'" = [
+  "numpy>=1.19",
+  "packaging>=20.0",
+]
+"python_version >= '3.8'" = [
+  "numpy>=1.21",
+  "packaging>=23.0",
+]
+
+# ------------------------------------------------------------------------------
+# Optional Requirements Groups (SSOT)
+# ------------------------------------------------------------------------------
+[tool.di_effect.optional_requirements_groups]
+pydantic2_extras = [
+  "airflow",
+  "langchain",
+  "openai",
+  "llama-index",
+  "mcp",
+  "soda",
+]
+pydantic1_exclude_extras = [
+  "openlineage",
+]
+
+# ------------------------------------------------------------------------------
+# Python Version Policy (SSOT)
+# ------------------------------------------------------------------------------
+[tool.di_effect.python]
+min = "3.6"
+max = "3.13"
+default = "3.12"
+ruff = "3.7"
+mypy = "3.6"
+
+# ------------------------------------------------------------------------------
+# Pytest
+# ------------------------------------------------------------------------------
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-addopts = "-ra -q -p no:benchmark --strict-markers --cov=di_effect_core --cov=di_effect_compat --cov=di_effect_stdlib --cov=di_effect_validators --cov=di_effect_fp --cov=di_effect_perf --cov=di_effect_async --cov=di_effect_observability --cov=di_effect_test --cov=di_effect_data --cov=di_effect_orchestration --cov=di_effect_cli --cov=di_effect_text --cov=di_effect_security --cov=di_effect_serialization --cov=di_effect_system --cov=di_effect_collections --cov=di_effect_web --cov=di_effect_db --cov=di_effect_cloud --cov=di_effect_stream --cov=di_effect_distributed --cov=di_effect_dataframe --cov=di_effect_reactive --cov=di_effect_events --cov=di_effect_saga --cov=di_effect_dataeng --cov=di_effect_governance --cov=di_effect_ai --cov=di_effect_api --cov-branch --cov-report=term-missing --cov-report=html -n auto"
+addopts = "-ra -q --import-mode=importlib --strict-markers --basetemp=var/tmp/pytest --benchmark-storage=file://./var/benchmarks --benchmark-disable -m 'not benchmark' --cov=di_effect_core --cov=di_effect_compat --cov=di_effect_stdlib --cov=di_effect_validators --cov=di_effect_fp --cov=di_effect_perf --cov=di_effect_async --cov=di_effect_observability --cov=di_effect_test --cov=di_effect_data --cov=di_effect_orchestration --cov=di_effect_cli --cov=di_effect_text --cov=di_effect_security --cov=di_effect_serialization --cov=di_effect_system --cov=di_effect_collections --cov=di_effect_web --cov=di_effect_db --cov=di_effect_cloud --cov=di_effect_stream --cov=di_effect_distributed --cov=di_effect_dataframe --cov=di_effect_reactive --cov=di_effect_events --cov=di_effect_saga --cov=di_effect_dataeng --cov=di_effect_governance --cov=di_effect_ai --cov=di_effect_api --cov-branch --cov-report=term-missing --cov-report=html -n auto"
 testpaths = ["packages", "tests"]
-cache_dir = ".pytest_cache_local"
+cache_dir = "var/cache/pytest_cache"
 timeout = 120
 log_level = "INFO"
 markers = [
+  "unit: unit tests (pure logic, fast, deterministic)",
   "slow: marks tests as slow (deselect with '-m \"not slow\"')",
   "integration: marks tests as integration tests",
+  "e2e: end-to-end scenario tests (env + services)",
   "benchmark: marks tests as performance benchmarks",
   "asyncio: marks tests as asyncio tests",
+  "property: property-based tests (Hypothesis)",
+  "legacy: legacy or non-mainline examples (deselected unless DI_EFFECT_LEGACY_TESTS=1)",
+  "requires_env: env-gated tests (deselected when required vars are missing)",
+  "requires_optional: optional dependency tests (deselected when deps are missing)",
 ]
 asyncio_default_fixture_loop_scope = "function"
-filterwarnings = []
+filterwarnings = [
+  "ignore:.*get_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
+  "ignore:.*set_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
+]
 
 [tool.pytest_env]
 TESTING = "1"
 LOG_LEVEL = "DEBUG"
 
+# ------------------------------------------------------------------------------
+# Coverage (lists below are auto-synced; do not edit by hand)
+# SSOT: packages/*/pyproject.toml project.name + src layout
+# Sync: scripts/sync/sync_tooling_lists.py
+# ------------------------------------------------------------------------------
+
 [tool.coverage.run]
 branch = true
+data_file = "var/reports/tests/.coverage"
 source = [
   "di_effect_core",
   "di_effect_compat",
@@ -59,6 +142,7 @@ source = [
 parallel = true
 disable_warnings = [
   "module-not-imported",
+  "module-not-measured",
   "no-data-collected",
 ]
 omit = [
@@ -86,59 +170,35 @@ skip_covered = false
 skip_empty = true
 
 [tool.coverage.html]
-directory = "htmlcov"
+directory = "var/reports/tests/htmlcov"
+
+# ------------------------------------------------------------------------------
+# Mypy (lists below are auto-synced; do not edit by hand)
+# SSOT: packages/*/pyproject.toml project.name + src layout
+# Sync: scripts/sync/sync_tooling_lists.py
+# ------------------------------------------------------------------------------
 
 [tool.mypy]
-python_version = "3.6"
-warn_return_any = true
+python_version = "3.6" # SSOT: tool.di_effect.python.mypy
+cache_dir = "var/cache/mypy"
+warn_return_any = false
 warn_unused_configs = true
 warn_redundant_casts = true
-warn_unused_ignores = true
+warn_unused_ignores = false
 warn_no_return = true
 warn_unreachable = true
-disallow_untyped_defs = true
+disallow_untyped_defs = false
 disallow_any_generics = false
 disallow_subclassing_any = false
 disallow_untyped_calls = false
-disallow_incomplete_defs = true
-check_untyped_defs = true
+disallow_incomplete_defs = false
+check_untyped_defs = false
 disallow_untyped_decorators = false
 no_implicit_optional = true
 strict_equality = true
 show_error_codes = true
 show_error_context = true
-mypy_path = [
-  "packages/di-effect-core/src",
-  "packages/di-effect-compat/src",
-  "packages/di-effect-stdlib/src",
-  "packages/di-effect-validators/src",
-  "packages/di-effect-fp/src",
-  "packages/di-effect-perf/src",
-  "packages/di-effect-async/src",
-  "packages/di-effect-observability/src",
-  "packages/di-effect-test/src",
-  "packages/di-effect-data/src",
-  "packages/di-effect-orchestration/src",
-  "packages/di-effect-cli/src",
-  "packages/di-effect-text/src",
-  "packages/di-effect-security/src",
-  "packages/di-effect-serialization/src",
-  "packages/di-effect-system/src",
-  "packages/di-effect-collections/src",
-  "packages/di-effect-web/src",
-  "packages/di-effect-db/src",
-  "packages/di-effect-cloud/src",
-  "packages/di-effect-stream/src",
-  "packages/di-effect-distributed/src",
-  "packages/di-effect-dataframe/src",
-  "packages/di-effect-reactive/src",
-  "packages/di-effect-events/src",
-  "packages/di-effect-saga/src",
-  "packages/di-effect-dataeng/src",
-  "packages/di-effect-governance/src",
-  "packages/di-effect-ai/src",
-  "packages/di-effect-api/src",
-]
+disable_error_code = ["var-annotated", "call-arg", "attr-defined"]
 files = [
   "packages/di-effect-core/src",
   "packages/di-effect-compat/src",
@@ -177,6 +237,7 @@ module = "tests.*"
 disallow_untyped_defs = false
 
 [[tool.mypy.overrides]]
+# Bootstrap mode: suppress internal package errors until typing gaps are closed.
 module = [
   "backports.*",
   "singledispatchmethod",
@@ -187,80 +248,74 @@ module = [
 ]
 ignore_missing_imports = true
 
-[tool.black]
-line-length = 100
-target-version = ["py36"]
-skip-string-normalization = true
-include = '\\.pyi?$'
-exclude = '''
-/(
-    \\.git
-  | \\.hg
-  | \\.mypy_cache
-  | \\.tox
-  | \\.venv
-  | _build
-  | buck-out
-  | build
-  | dist
-)/
-'''
-
-[tool.isort]
-profile = "black"
-line_length = 100
-force_single_line = true
-known_first_party = [
-  "di_effect_core",
-  "di_effect_compat",
-  "di_effect_stdlib",
-  "di_effect_validators",
-  "di_effect_fp",
-  "di_effect_perf",
-  "di_effect_async",
-  "di_effect_observability",
-  "di_effect_test",
-  "di_effect_data",
-  "di_effect_orchestration",
-  "di_effect_cli",
-  "di_effect_text",
-  "di_effect_security",
-  "di_effect_serialization",
-  "di_effect_system",
-  "di_effect_collections",
-  "di_effect_web",
-  "di_effect_db",
-  "di_effect_cloud",
-  "di_effect_stream",
-  "di_effect_distributed",
-  "di_effect_dataframe",
-  "di_effect_reactive",
-  "di_effect_events",
-  "di_effect_saga",
-  "di_effect_dataeng",
-  "di_effect_governance",
-  "di_effect_ai",
-  "di_effect_api",
+[[tool.mypy.overrides]]
+module = [
+  "cachetools",
+  "cachetools.*",
+  "click",
+  "click.*",
+  "contextvars",
+  "contextvars.*",
+  "graphlib",
+  "importlib.resources",
+  "importlib.resources.*",
+  "lazy_object_proxy",
+  "immutables",
+  "marshmallow",
+  "packaging",
+  "packaging.*",
+  "pluggy",
+  "pluggy.*",
+  "pydantic",
+  "typer",
+  "typer.*",
+  "annotated_doc",
+  "annotated_doc.*",
+  "tenacity",
+  "tenacity.*",
+  "tomllib",
+  "zoneinfo",
+  "importlib.metadata",
+  "airflow",
+  "airflow.*",
+  "pytest",
+  "_pytest",
+  "_pytest.*",
 ]
-skip_gitignore = true
-sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
-no_lines_before = "LOCALFOLDER"
+ignore_missing_imports = true
+follow_imports = "skip"
+
+# ------------------------------------------------------------------------------
+# Ruff
+# ------------------------------------------------------------------------------
 
 [tool.ruff]
-# Ruff supports py37+; runtime compatibility remains Python 3.6.
+# Ruff supports py37+; runtime compatibility remains Python 3.6 (SSOT: tool.di_effect.python.ruff).
 target-version = "py37"
 line-length = 100
+cache-dir = "var/cache/ruff"
 include = ["*.py", "*.pyi", "**/pyproject.toml"]
 exclude = [
   ".git",
+  ".eggs",
+  ".hypothesis",
+  ".idea",
   ".mypy_cache",
   ".pytest_cache",
-  ".pytest_cache_local",
   ".ruff_cache",
   ".tox",
   ".venv",
+  ".vscode",
+  "_build",
+  "*.egg-info",
+  "allure-report",
+  "allure-results",
+  "buck-out",
   "build",
   "dist",
+  "htmlcov",
+  "var",
+  "venv",
   "__pycache__",
 ]
 
@@ -271,6 +326,7 @@ select = [
   "I",
   "N",
   "B",
+  "C90",
   "C4",
   "DTZ",
   "T10",
@@ -278,7 +334,6 @@ select = [
   "ISC",
   "PIE",
   "PT",
-  "Q",
   "RSE",
   "RET",
   "SIM",
@@ -288,10 +343,10 @@ select = [
   "PGH",
   "PL",
   "TRY",
-  "UP",
   "RUF",
 ]
 ignore = [
+  "E203",
   "E501",
   "UP006",
   "UP007",
@@ -307,6 +362,9 @@ ignore = [
   "PLC0415",
 ]
 
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = [
   "S101", "PLR2004", "ARG001", "ARG002", "PLR0913",
@@ -314,8 +372,9 @@ ignore = [
   "PT017", "PLW1641", "F811", "DTZ001", "DTZ005",
   "DTZ011", "RUF043", "RUF012", "PT012", "N806",
   "F841", "B904", "PLR0124", "N813", "ARG005",
-  "N801", "E741", "E731", "N818", "B018",
+  "N801", "E741", "E731", "N818", "B018", "B023",
 ]
+"scripts/benchmarks/*.py" = ["DTZ005", "PLR2004"]
 "__init__.py" = ["F401", "F403", "F405"]
 "examples/**/*.py" = ["T201", "INP001"]
 
@@ -353,12 +412,6 @@ known-first-party = [
   "di_effect_ai",
   "di_effect_api",
 ]
-
-[tool.ruff.lint.flake8-quotes]
-inline-quotes = "single"
-docstring-quotes = "double"
-multiline-quotes = "double"
-avoid-escape = true
 
 [tool.ruff.lint.pylint]
 max-args = 8

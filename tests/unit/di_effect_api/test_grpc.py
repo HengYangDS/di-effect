@@ -1,5 +1,9 @@
 """Tests for di_effect_api.grpc."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 import di_effect_api.grpc as grpc_module
@@ -7,8 +11,12 @@ from di_effect_api.grpc import DEFAULT_GRPC_CONTEXT_KEY
 from di_effect_api.grpc import create_grpc_channel
 from di_effect_api.grpc import grpc_context_from_call
 from di_effect_api.grpc import grpc_context_scope
-from di_effect_core.keys import NameKey
-from di_effect_core.scope import ScopeManager
+from di_effect_core.keys.core import NameKey
+from di_effect_core.scope.manager import ScopeManager
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_grpc_context_from_call_methods():
@@ -81,7 +89,10 @@ def test_create_grpc_channel_insecure_and_secure():
             return 'secure'
 
     assert create_grpc_channel('localhost', grpc_module=FakeGrpc) == 'insecure'
-    assert create_grpc_channel('localhost', secure=True, credentials='creds', grpc_module=FakeGrpc) == 'secure'
+    assert (
+        create_grpc_channel('localhost', secure=True, credentials='creds', grpc_module=FakeGrpc)
+        == 'secure'
+    )
     assert calls == [
         ('insecure', 'localhost', {}),
         ('secure', 'localhost', 'creds', {}),
@@ -119,6 +130,6 @@ def test_create_grpc_channel_missing_dependency(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('missing')
 
-    monkeypatch.setattr(grpc_module, 'GRPC', FakeOptional())
+    monkeypatch.setattr(grpc_module, '_GRPC', FakeOptional())
     with pytest.raises(RuntimeError):
         create_grpc_channel('localhost')

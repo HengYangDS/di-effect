@@ -1,19 +1,40 @@
-"""MySQL adapter helpers for di-effect."""
+"""MySQL adapter helpers for di-effect.
+
+Responsibility: Adapt mySQL adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
-from di_effect_core.optional import optional
-from di_effect_db.sessions import ResourcePool
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_core.optional.core import optional
+from di_effect_db.sessions.pool import ResourcePool
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_MYSQL = optional('pymysql')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'create_mysql_connection',
     'create_mysql_pool',
 ]
 
-MYSQL = optional('pymysql')
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_mysql_connection(
@@ -33,10 +54,10 @@ def create_mysql_connection(
     database = normalize_optional_str(database, field='database')
     if not isinstance(port, int) or port <= 0:
         raise ValueError('port must be a positive integer')
-    driver = module or MYSQL.require('mysql')
+    driver = module or _MYSQL.require('mysql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('pymysql connect function not found')
+        raise TypeError('pymysql connect function not found')
     return connect(
         host=host,
         user=user,
@@ -60,6 +81,7 @@ def create_mysql_pool(
     **kwargs: Any,
 ) -> ResourcePool:
     """Create a simple MySQL connection pool."""
+
     def factory() -> Any:
         return create_mysql_connection(
             host,
@@ -70,4 +92,5 @@ def create_mysql_pool(
             module=module,
             **kwargs,
         )
+
     return ResourcePool(factory, max_size=max_size, keepalive_s=keepalive_s)

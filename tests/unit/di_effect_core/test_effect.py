@@ -1,7 +1,15 @@
 """Tests for Effect."""
 
-from di_effect_core.effect import Effect
-from di_effect_core.result.core import Result
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.result.base import Result
+from di_effect_core.runtime.effect import Effect
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_effect_map_and_flat_map():
@@ -31,4 +39,3 @@ def test_effect_operators():
     failure = Effect(lambda _ctx: Result.failure(ValueError('boom')))
     alted = failure | Effect.pure(10)
     assert alted.run({}).unwrap() == 10
-

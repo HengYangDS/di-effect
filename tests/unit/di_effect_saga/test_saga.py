@@ -1,10 +1,18 @@
 """Tests for di_effect_saga.saga."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_saga.saga import SagaOutcome
 from di_effect_saga.saga import SagaStep
 from di_effect_saga.saga import run_saga
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_run_saga_success():
@@ -73,7 +81,7 @@ def test_run_saga_compensation_errors_are_captured():
 def test_run_saga_skips_missing_compensate():
     steps = [
         SagaStep('one', lambda state: (state or 0) + 1),
-        SagaStep('two', lambda _state: (_state / 0)),
+        SagaStep('two', lambda _state: _state / 0),
     ]
 
     outcome = run_saga(steps, initial=0)

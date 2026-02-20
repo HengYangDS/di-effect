@@ -1,24 +1,34 @@
 """Bulkhead pattern for resource isolation.
 
-Limit concurrent executions using semaphores to prevent resource exhaustion.
-
-Example:
-    >>> @bulkhead(max_concurrent=10)
-    ... @fx.effect
-    ... async def fetch_data(url: str, *, http_client):
-    ...     return await http_client.get(url)
+Responsibility: Limit concurrent executions via bulkhead pattern.
+Usage: Use to bound concurrent access to shared resources.
+Boundary: No retry or timeout logic.
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 import threading
 import weakref
 from typing import Callable
 
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_perf.async_utils import get_loop_resource
 
-# ==============================================================================
-# Bulkhead Decorator
-# ==============================================================================
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'bulkhead',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 def bulkhead(max_concurrent: int) -> Callable:
     """Limit concurrent executions (bulkhead pattern).
@@ -31,7 +41,6 @@ def bulkhead(max_concurrent: int) -> Callable:
 
     Example:
         @bulkhead(max_concurrent=10)
-        @fx.effect
         async def fetch_data(url: str, *, http_client):
             return await http_client.get(url)
     """
@@ -55,6 +64,7 @@ def bulkhead(max_concurrent: int) -> Callable:
         def sync_handler(*args, **kwargs):
             with sync_semaphore:
                 return func(*args, **kwargs)
+
         return wraps_async_or_sync(
             func,
             async_handler=async_handler,
@@ -63,12 +73,3 @@ def bulkhead(max_concurrent: int) -> Callable:
         )
 
     return decorator
-
-
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'bulkhead',
-]

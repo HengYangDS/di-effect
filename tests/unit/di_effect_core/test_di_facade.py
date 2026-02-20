@@ -1,39 +1,53 @@
 """Tests for di facade helpers."""
 
-from di_effect_core.di import di
-from di_effect_core.global_cache import clear_global_cache
-from di_effect_core.injector import DIConfig
-from di_effect_core.injector import Injector
-from di_effect_core.keys import NameKey
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
+from di_effect_core.injector.global_cache import clear_global_cache
+from di_effect_core.keys.core import NameKey
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.base import Result
+from di_effect_core.runtime.di import di
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class Service:
     pass
 
 
-def test_di_facade_creates_default_injector_and_registers():
-    di._default_injector = None
+# ============================================================================
+# Tests
+# ============================================================================
 
-    @di.register
+
+def test_di_facade_registers_with_explicit_injector():
+    injector = Injector()
+    di_ctx = di.use(injector)
+
+    @di_ctx.register
     class Foo:
         pass
 
-    assert isinstance(di.resolve(Foo), Foo)
+    assert isinstance(di_ctx.resolve(Foo), Foo)
 
-    def compute(foo: Foo) -> int:
-        return 1 if isinstance(foo, Foo) else 0
+    def compute(foo: Inject[Foo]) -> Result[Exception, int]:
+        return Result.success(1 if isinstance(foo, Foo) else 0)
 
     computation = di.injectable(compute)
-    assert di.run(computation).unwrap() == 1
-    di._default_injector = None
+    assert di_ctx.run(computation).unwrap() == 1
 
 
 def test_di_facade_register_cached_and_alias():
     clear_global_cache()
     config = DIConfig(use_global_cache=True, cache_maxsize=4, cache_ttl=30)
     injector = Injector(config=config)
-    di.use(injector)
-    di._default_injector = injector
+    di_ctx = di.use(injector)
 
     created = []
 
@@ -41,15 +55,28 @@ def test_di_facade_register_cached_and_alias():
         created.append(True)
         return Service()
 
-    di.register_cached(Service, factory)
-    first = di.resolve(Service)
-    second = di.resolve(Service)
+    di_ctx.register_cached(Service, factory)
+    first = di_ctx.resolve(Service)
+    second = di_ctx.resolve(Service)
     assert first is second
     assert len(created) == 1
 
     alias_key = NameKey('service.alias')
-    di.alias(alias_key, Service)
-    assert isinstance(di.resolve(alias_key), Service)
-    di._default_injector = None
+    di_ctx.alias(alias_key, Service)
+    assert isinstance(di_ctx.resolve(alias_key), Service)
     clear_global_cache()
 
+
+def test_di_facade_use_returns_context():
+    injector = Injector()
+    di_ctx = di.use(injector)
+    assert di_ctx.injector is injector
+
+
+def test_di_facade_value_helper():
+    injector = Injector()
+    di_ctx = di.use(injector)
+
+    comp = di.value(lambda: 3)
+    result = di_ctx.run(comp)
+    assert result.unwrap() == 3

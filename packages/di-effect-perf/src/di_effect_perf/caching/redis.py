@@ -1,28 +1,39 @@
 """Redis-based distributed caching.
 
-Requires redis-py package (optional dependency).
-
-Example:
-    >>> from di_effect_perf.caching.redis import RedisCache
-    >>> cache = RedisCache(host='localhost', port=6379)
-    >>> @cache.cached(ttl=300)
-    ... @fx.effect
-    ... async def fetch_user(user_id: int, *, db):
-    ...     return await db.query("SELECT * FROM users WHERE id = ?", user_id)
+Responsibility: Implement Redis-backed cache adapter.
+Usage: Use for distributed cache when Redis protocol is available.
+Boundary: No in-memory caching or persistence beyond Redis.
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pickle
 from typing import Any
 from typing import Optional
 
-from di_effect_core.optional import optional
+from di_effect_core.optional.core import optional
 from di_effect_perf.caching.base import AsyncCacheBase
 
-AIREDIS = optional('redis', import_path='redis.asyncio')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
 
+_AIREDIS = optional('redis', import_path='redis.asyncio')
 
-# ==============================================================================
-# Redis Cache
-# ==============================================================================
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'RedisCache',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 class RedisCache(AsyncCacheBase):
     """Redis-based distributed cache.
@@ -43,7 +54,7 @@ class RedisCache(AsyncCacheBase):
             db: Redis database number
             **kwargs: Additional redis connection parameters
         """
-        redis = AIREDIS.require('RedisCache')
+        redis = _AIREDIS.require('RedisCache')
         self.redis = redis.Redis(host=host, port=port, db=db, **kwargs)
 
     cache_feature = 'perf.cached_redis'
@@ -87,11 +98,3 @@ class RedisCache(AsyncCacheBase):
     async def clear(self) -> None:
         """Clear all keys in current database."""
         await self.redis.flushdb()
-
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'RedisCache',
-]

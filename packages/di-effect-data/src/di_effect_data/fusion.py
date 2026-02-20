@@ -1,14 +1,35 @@
-"""Multi-source fusion helpers."""
+"""Multi-source fusion helpers.
+
+Responsibility: Align and merge datasets from multiple sources.
+Usage: Use when composing fused datasets in pipeline specs.
+Boundary: Does not perform ingestion or storage.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Mapping
+from typing import Optional
+from typing import Sequence
 
-from di_effect_data.cdc import normalize_cdc_events
+from di_effect_data.cdc.events import normalize_cdc_events
 
-Row = Dict[str, object]
-Event = Dict[str, object]
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'build_multi_source_cdc_payload',
+    'merge_latest_rows',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def merge_latest_rows(
@@ -19,9 +40,9 @@ def merge_latest_rows(
     merged: Dict[str, Mapping[str, object]] = {}
     for row in [item for source in sources for item in list(source)]:
         key = str(row[key_field])
-        ts_value = int(row[ts_field])
+        ts_value = _coerce_int(row[ts_field])
         existing = merged.get(key)
-        if existing is None or ts_value >= int(existing[ts_field]):
+        if existing is None or ts_value >= _coerce_int(existing[ts_field]):
             merged[key] = row
     return list(merged.values())
 
@@ -33,6 +54,7 @@ def build_multi_source_cdc_payload(
     key_field: str = 'order_id',
     ts_field: str = 'updated_at',
     source_field: str = 'source',
+    after_fields: Optional[Sequence[str]] = None,
 ) -> Dict[str, object]:
     rdbms_list = list(rdbms_rows)
     csv_list = list(csv_rows)
@@ -42,14 +64,21 @@ def build_multi_source_cdc_payload(
     latest_source: Dict[str, str] = {}
 
     combined = rdbms_list + csv_list
-    combined_sorted = sorted(combined, key=lambda item: int(item[ts_field]))
+    combined_sorted = sorted(combined, key=lambda item: _coerce_int(item[ts_field]))
+    excluded_fields = {source_field, ts_field}
     for row in combined_sorted:
         pk = str(row[key_field])
         source = str(row[source_field])
         sources_by_pk.setdefault(pk, set()).add(source)
         seq_by_pk[pk] = seq_by_pk.get(pk, 0) + 1
         latest_source[pk] = source
-        ts_value = int(row[ts_field])
+        ts_value = _coerce_int(row[ts_field])
+        if after_fields is None:
+            after = {key: row[key] for key in row if key not in excluded_fields}
+        else:
+            after = {key: row.get(key) for key in after_fields if key in row}
+            if key_field in row and key_field not in after:
+                after[key_field] = row[key_field]
         events.append(
             {
                 'pk': pk,
@@ -57,12 +86,7 @@ def build_multi_source_cdc_payload(
                 'source_ts': _to_ts(ts_value),
                 'source_seq': seq_by_pk[pk],
                 'ingest_ts': _to_ts(ts_value + 1),
-                'after': {
-                    key_field: row[key_field],
-                    'amount': row.get('amount'),
-                    'status': row.get('status'),
-                    'customer': row.get('customer'),
-                },
+                'after': after,
             }
         )
 
@@ -82,13 +106,39 @@ def build_multi_source_cdc_payload(
     return {'events': normalized_events, 'metrics': metrics}
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _to_ts(value: int) -> str:
+    """Convert to ts."""
     hour = value // 60
     minute = value % 60
     return f'2026-01-01T{hour:02d}:{minute:02d}:00'
 
 
-__all__ = [
-    'build_multi_source_cdc_payload',
-    'merge_latest_rows',
-]
+def _coerce_int(value: object, default: int = 0) -> int:
+    """Coerce int."""
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return default
+    return default
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+Row = Dict[str, object]
+Event = Dict[str, object]

@@ -1,20 +1,29 @@
 """Tests for DolphinDB adapter helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Mapping
 from typing import Optional
 
 import pytest
 
-import di_effect_db.sessions as sessions_module
-from di_effect_db.dolphindb import DdbConfig
-from di_effect_db.dolphindb import DdbPoolConfig
-from di_effect_db.dolphindb import DolphinDbPooledClient
-from di_effect_db.dolphindb import DolphinDbSession
-from di_effect_db.dolphindb import DolphinDbSessionPool
-from di_effect_db.dolphindb import create_dolphindb_session
-from di_effect_db.dolphindb import dolphindb_pooled_client
-from di_effect_db.dolphindb import run_dolphindb_script
+from di_effect_db.dolphindb import client as client_module
+from di_effect_db.dolphindb.client import DolphinDbSession
+from di_effect_db.dolphindb.client import create_dolphindb_session
+from di_effect_db.dolphindb.client import run_dolphindb_script
+from di_effect_db.dolphindb.config import DdbConfig
+from di_effect_db.dolphindb.config import DdbPoolConfig
+from di_effect_db.dolphindb.pool import DolphinDbPooledClient
+from di_effect_db.dolphindb.pool import DolphinDbSessionPool
+from di_effect_db.dolphindb.providers import dolphindb_pooled_client
+from di_effect_db.sessions import pool as pool_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class _DummySession:
@@ -50,7 +59,7 @@ class _RunFileSession:
     def __init__(self) -> None:
         self.calls = []
 
-    def runFile(self, path: str, params: Optional[Mapping[str, object]] = None) -> str:
+    def runFile(self, path: str, params: Optional[Mapping[str, object]] = None) -> str:  # noqa: N802
         self.calls.append(('runFile', path, params))
         return 'ok'
 
@@ -59,7 +68,7 @@ class _RunFileNoParamsSession:
     def __init__(self) -> None:
         self.calls = []
 
-    def runFile(self, path: str) -> str:
+    def runFile(self, path: str) -> str:  # noqa: N802
         self.calls.append(('runFile', path))
         return 'ok'
 
@@ -94,6 +103,11 @@ class _UrlCredSession:
 
     def connect(self, url: str, user: str, password: str) -> None:
         self.connected = (url, user, password)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_create_dolphindb_session_connects_with_credentials():
@@ -219,6 +233,30 @@ def test_run_dolphindb_script_requires_run_handler(tmp_path):
         run_dolphindb_script(session, str(script_path))
 
 
+def test_run_dolphindb_script_requires_result(tmp_path):
+    class _RunFileNone:
+        def runFile(self, _path, _params=None):  # noqa: N802
+            return None
+
+    session = _RunFileNone()
+    script_path = tmp_path / 'derive.dos'
+    script_path.write_text('1 + 1', encoding='utf-8')
+    with pytest.raises(RuntimeError, match='did not return a result'):
+        run_dolphindb_script(session, str(script_path), {'k': 1})
+
+
+def test_run_dolphindb_script_inline_requires_result(tmp_path):
+    class _RunInlineNone:
+        def run(self, _script, _params=None):
+            return None
+
+    session = _RunInlineNone()
+    script_path = tmp_path / 'derive.dos'
+    script_path.write_text('1 + 1', encoding='utf-8')
+    with pytest.raises(RuntimeError, match='did not return a result'):
+        run_dolphindb_script(session, str(script_path), {'k': 1})
+
+
 def test_dolphindb_pool_reuses_sessions():
     created = []
 
@@ -238,7 +276,7 @@ def test_dolphindb_pool_reuses_sessions():
 
 def test_dolphindb_pool_refreshes_after_keepalive(monkeypatch):
     now = [0.0]
-    monkeypatch.setattr(sessions_module, '_now', lambda: now[0])
+    monkeypatch.setattr(pool_module, '_now', lambda: now[0])
 
     created = []
 
@@ -283,11 +321,44 @@ def test_dolphindb_session_wrapper_runs_script():
     assert session.calls == [('runFile', 'ddb/derive_orders.dos', {'k': 1})]
 
 
+def test_dolphindb_session_wrapper_run_inline_requires_result():
+    class _RunNone:
+        def run(self, _script, _params=None):
+            return None
+
+    wrapper = DolphinDbSession('ddb://localhost', session=_RunNone())
+    with pytest.raises(RuntimeError, match='did not return a result'):
+        wrapper.run_inline('1 + 1')
+
+
+def test_dolphindb_session_wrapper_run_inline():
+    class _RunOk:
+        def run(self, _script, _params=None):
+            return 'ok'
+
+    wrapper = DolphinDbSession('ddb://localhost', session=_RunOk())
+    assert wrapper.run_inline('1 + 1') == 'ok'
+
+
+def test_split_host_port_strips_scheme():
+    host, port = client_module._split_host_port('ddb://localhost:8848')
+    assert host == 'localhost'
+    assert port == 8848
+
+
+def test_split_host_port_no_port():
+    host, port = client_module._split_host_port('localhost')
+    assert host == 'localhost'
+    assert port is None
+
+
 def test_dolphindb_pool_properties_and_session_scope():
     def factory():
         return _DummySession()
 
-    pool = DolphinDbSessionPool('ddb://localhost', session_factory=factory, max_size=2, keepalive_s=0.5)
+    pool = DolphinDbSessionPool(
+        'ddb://localhost', session_factory=factory, max_size=2, keepalive_s=0.5
+    )
     assert pool.max_size == 2
     assert pool.keepalive_s == 0.5
     with pool.session_scope() as session:
@@ -317,7 +388,7 @@ def test_dolphindb_configs_normalize():
 
 def test_dolphindb_pooled_client_provider():
     pool = DolphinDbSessionPool('ddb://localhost', session_factory=_DummySession, max_size=1)
-    from di_effect_core.injector import Injector
+    from di_effect_core.injector.core import Injector
 
     injector = Injector()
     result = injector.run(dolphindb_pooled_client, pool=pool)

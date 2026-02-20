@@ -1,13 +1,31 @@
-"""System resource helpers for observability."""
+"""System resource snapshots.
+
+Responsibility: Collect CPU, memory, and disk snapshots for telemetry.
+Usage: Use to enrich observability events.
+Boundary: Does not emit telemetry.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import os
 import threading
 from typing import Optional
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.exceptions.optional import DependencyError
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 
-PSUTIL = optional('psutil')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_PSUTIL = optional('psutil')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'cpu_count',
@@ -16,28 +34,32 @@ __all__ = [
     'resource_snapshot',
 ]
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 def cpu_count() -> int:
     """Return logical CPU count, using psutil when available."""
-    if optional_available(PSUTIL):
+    if optional_available(_PSUTIL):
         try:
-            psutil = PSUTIL.require('cpu_count')
+            psutil = _PSUTIL.require('cpu_count')
             count = psutil.cpu_count()
             if isinstance(count, int):
                 return count
-        except Exception:
+        except (AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError):
             pass
     return os.cpu_count() or 0
 
 
 def memory_rss() -> Optional[int]:
     """Return process RSS in bytes if available."""
-    if optional_available(PSUTIL):
+    if optional_available(_PSUTIL):
         try:
-            psutil = PSUTIL.require('memory_rss')
+            psutil = _PSUTIL.require('memory_rss')
             process = psutil.Process(os.getpid())
             return process.memory_info().rss
-        except Exception:
+        except (AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError):
             return None
     return None
 

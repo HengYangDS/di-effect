@@ -1,19 +1,38 @@
-"""Adapters for third-party validation libraries."""
+"""Adapters for third-party validation libraries.
+
+Responsibility: Adapt adapters for third-party validation libraries.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Iterable
 from typing import Mapping
 from typing import Sequence
+from typing import Type
+from typing import cast
 
-from di_effect_core.optional import optional
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
-from di_effect_core.validation import ValidationReport
-from di_effect_core.validation import issue
+from di_effect_core.diagnostics.validation import ValidationReport
+from di_effect_core.diagnostics.validation import issue
+from di_effect_core.optional.core import optional
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
 
-PYDANTIC = optional('pydantic', '<2')
-MARSHMALLOW = optional('marshmallow')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_PYDANTIC = optional('pydantic', '<2')
+_MARSHMALLOW = optional('marshmallow')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'validate_pydantic',
@@ -21,6 +40,10 @@ __all__ = [
     'report_from_pydantic_error',
     'report_from_marshmallow_error',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def report_from_pydantic_error(error: Exception) -> ValidationReport:
@@ -30,7 +53,7 @@ def report_from_pydantic_error(error: Exception) -> ValidationReport:
     if hasattr(error, 'errors'):
         try:
             errors = list(error.errors())
-        except Exception:
+        except (AttributeError, RuntimeError, TypeError, ValueError):
             errors = []
     if not errors:
         return ValidationReport((issue(str(error), code=error.__class__.__name__),))
@@ -77,19 +100,23 @@ def report_from_marshmallow_error(error: Exception) -> ValidationReport:
 
 def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
     """Validate input mapping using pydantic v1."""
-    PYDANTIC.require('di_effect_validators.pydantic')
+    pydantic = _PYDANTIC.require('di_effect_validators.pydantic')
+    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+
     try:
         model = model_cls.parse_obj(dict(data))
-    except Exception as exc:
+    except (pydantic_error, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_pydantic_error(exc))
     return Success(model)
 
 
 def validate_marshmallow(schema: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
     """Validate input mapping using marshmallow schema."""
-    MARSHMALLOW.require('di_effect_validators.marshmallow')
+    marshmallow = _MARSHMALLOW.require('di_effect_validators.marshmallow')
+    marshmallow_error = cast(Type[Exception], getattr(marshmallow, 'ValidationError', ValueError))
+
     try:
         loaded = schema.load(dict(data))
-    except Exception as exc:
+    except (marshmallow_error, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_marshmallow_error(exc))
     return Success(loaded)

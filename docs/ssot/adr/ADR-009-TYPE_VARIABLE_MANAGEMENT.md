@@ -1,13 +1,14 @@
 # ADR-009: Type Variable Management
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 3.5<br>
-**Scope**: di-effect-core / Core / type system<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 3.5
+- **Scope**: di-effect-core / Core / type system
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR governs di-effect-core core TypeVar definitions and naming rules; user code and plugins are out of scope.
 >
@@ -48,8 +49,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 ## Problem Statement
 
-**Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct, composable, and stable across modules under Python 3.6-3.13?<br>
-
+**Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct, composable, and stable across modules under Python 3.6-3.13?
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: The same conceptual parameter must map to the same TypeVar binding across all core modules (parametricity and representation independence).
@@ -81,7 +81,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -89,7 +89,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are handled in ADR-008.
-- **Project Standard**: Follow [guidelines.md](../../../rules/guidelines.md); no PEP 695 syntax; use classic TypeVar.
+- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); no PEP 695 syntax; use classic TypeVar.
 - **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing libraries in core.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files; older versions may be pinned while newer versions use compatible ranges.

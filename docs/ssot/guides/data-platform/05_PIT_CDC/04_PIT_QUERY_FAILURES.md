@@ -1,9 +1,12 @@
 # Data Platform - PIT and CDC - Query and Failure Handling
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -11,6 +14,8 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 
 - [PIT Query and Serving](#pit-query-and-serving)
 - [CDC Failure Handling and Controls](#cdc-failure-handling-and-controls)
+
+---
 
 ## PIT Query and Serving
 
@@ -79,6 +84,8 @@ Notes:
 - Prefer PIT keysets when joining many dimensions.
 - Treat PIT keysets as derived artifacts with lineage.
 - If you use a composite database, partition `pit_keys` by `dim_id` + `as_of_ts`.
+
+---
 
 ## CDC Failure Handling and Controls
 
@@ -287,5 +294,3 @@ Notes:
 - Store CDC checkpoints in `checkpoint.*` (external store).
 - Use `backfill.*` windows to manage repair runs.
 - Keep PIT logic in adapters/ODS pipelines, not core.
-
----

@@ -1,0 +1,92 @@
+"""SQLAlchemy executor helpers for di-effect.
+
+Responsibility: Provide SQL execution utilities backed by SQLAlchemy engines.
+Usage: Use to execute or fetch SQL via a SQLAlchemy engine.
+Boundary: No engine/session factory creation logic.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Any
+from typing import Mapping
+from typing import Optional
+
+from di_effect_compat.attrs import frozen
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_db.sql import read_sql_file
+from di_effect_db.sqlalchemy._shared import _SQLALCHEMY
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'SqlAlchemyExecutor',
+    'create_sqlalchemy_executor',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@frozen
+class SqlAlchemyExecutor:
+    """SQL executor backed by a SQLAlchemy engine."""
+
+    engine: Any
+    module: Optional[object] = None
+
+    def _resolve_text(self):
+        """Resolve text."""
+        driver = self.module or _SQLALCHEMY.require('sqlalchemy')
+        text = getattr(driver, 'text', None)
+        if not callable(text):
+            raise AttributeError('sqlalchemy text not found')  # noqa: TRY004
+        return text
+
+    @staticmethod
+    def _normalize_params(params: Optional[Mapping[str, object]]) -> Mapping[str, object]:
+        """Normalize params."""
+        if params is None:
+            return {}
+        if not isinstance(params, Mapping):
+            raise TypeError('params must be a mapping')
+        return dict(params)
+
+    def execute_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+        sql = normalize_non_empty_str(sql, field='sql')
+        params = self._normalize_params(params)
+        text = self._resolve_text()
+        with self.engine.begin() as connection:
+            result = connection.execute(text(sql), params)
+        return getattr(result, 'rowcount', None)
+
+    def fetch_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+        sql = normalize_non_empty_str(sql, field='sql')
+        params = self._normalize_params(params)
+        text = self._resolve_text()
+        with self.engine.connect() as connection:
+            result = connection.execute(text(sql), params)
+            fetchall = getattr(result, 'fetchall', None)
+            if callable(fetchall):
+                return fetchall()
+            all_rows = getattr(result, 'all', None)
+            if callable(all_rows):
+                return all_rows()
+        raise AttributeError('sqlalchemy result fetch method not found')
+
+    def execute_path(self, path: str, params: Mapping[str, object]) -> object:
+        return self.execute_sql(read_sql_file(path), params)
+
+    def fetch_path(self, path: str, params: Mapping[str, object]) -> object:
+        return self.fetch_sql(read_sql_file(path), params)
+
+
+def create_sqlalchemy_executor(
+    engine: Any, *, module: Optional[object] = None
+) -> SqlAlchemyExecutor:
+    """Create a SQLAlchemy-backed SqlExecutor."""
+    return SqlAlchemyExecutor(engine=engine, module=module)

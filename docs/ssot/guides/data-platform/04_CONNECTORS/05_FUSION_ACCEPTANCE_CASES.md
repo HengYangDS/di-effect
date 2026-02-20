@@ -1,18 +1,23 @@
 # Data Platform - Fusion Acceptance Use Cases (Minimal)
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## Contents
 
 - [Purpose](#purpose)
-- [Case 1: RDBMS Primary + S3 Backup](#case-1-rdbms-primary-s3-backup)
+- [Case 1: RDBMS Primary + S3 Backup](#case-1-rdbms-primary--s3-backup)
 - [Case 2: Dual Vendor Feeds](#case-2-dual-vendor-feeds)
 - [Quick Evidence Bundle (Minimal)](#quick-evidence-bundle-minimal)
+
+---
 
 ## Purpose
 
@@ -22,6 +27,8 @@ Use when:
 
 - Primary + backup sources are fused.
 - You need evidence for acceptance gates.
+
+---
 
 ## Case 1: RDBMS Primary + S3 Backup
 
@@ -42,7 +49,7 @@ Acceptance checks:
 
 Sample diff SQL (portable):
 
-```sql
+```text
 -- counts by partition
 select
   ds,
@@ -59,7 +66,7 @@ group by ds;
 
 Checksum example (portable):
 
-```sql
+```text
 -- checksum by partition (example hash)
 select
   ds,
@@ -72,6 +79,8 @@ Notes:
 
 - Use the same merge key and timestamp as in `source.params`.
 - Store diff outputs in audit sink.
+
+---
 
 ## Case 2: Dual Vendor Feeds
 
@@ -91,7 +100,7 @@ Acceptance checks:
 
 Minimal normalization step:
 
-```sql
+```text
 -- normalize_vendor.sql
 select
   order_id,

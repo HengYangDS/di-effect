@@ -1,25 +1,43 @@
-"""Event sourcing primitives."""
+"""Event sourcing primitives.
+
+Responsibility: Define event records, aggregates, and snapshot helpers.
+Usage: Use to model event-sourced workflows.
+Boundary: Does not provide persistence backends.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import datetime
 import uuid
 from typing import Any
-from typing import Mapping
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
+from di_effect_core.collections.pmap import to_pmap
+from di_effect_core.normalize.strings import normalize_non_empty_str
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.pmap_utils import to_pmap
+# ============================================================================
+# Exports
+# ============================================================================
 
+__all__ = [
+    'Event',
+    'new_event',
+    'InMemoryEventStore',
+]
 
-def _utc_now_naive() -> datetime.datetime:
-    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -30,7 +48,9 @@ class Event:
     event_type: str
     payload: Mapping[str, Any]
     metadata: PMap[str, object] = field(factory=pmap, converter=to_pmap)
-    occurred_at: datetime.datetime = field(factory=_utc_now_naive)
+    occurred_at: datetime.datetime = field(
+        factory=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
+    )
 
     def __attrs_post_init__(self) -> None:
         event_id = normalize_non_empty_str(self.event_id, field='event_id')
@@ -53,7 +73,7 @@ def new_event(
 ) -> Event:
     """Create a new normalized event."""
     identifier = event_id or uuid.uuid4().hex
-    timestamp = occurred_at or _utc_now_naive()
+    timestamp = occurred_at or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
     return Event(
         event_id=identifier,
         event_type=event_type,
@@ -87,10 +107,3 @@ class InMemoryEventStore:
 
     def replay(self, event_type: Optional[str] = None) -> Sequence[Event]:
         return self.list_events(event_type=event_type)
-
-
-__all__ = [
-    'Event',
-    'new_event',
-    'InMemoryEventStore',
-]

@@ -1,9 +1,22 @@
-"""Cost estimation helpers for data platform operations."""
+"""Cost estimation helpers.
+
+Responsibility: Estimate resource and runtime costs for data operations.
+Usage: Use to annotate pipeline steps with cost hints.
+Boundary: Does not perform billing or metering.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'BudgetDecision',
@@ -12,6 +25,10 @@ __all__ = [
     'estimate_run_cost',
     'evaluate_budget',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen

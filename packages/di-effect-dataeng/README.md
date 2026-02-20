@@ -2,32 +2,41 @@
 
 Data engineering helpers for di-effect.
 
-Focus:
-- Data asset wrappers and metadata
-- Transform step orchestration
-- Data quality checks + built-in catalog
-- Cost estimation and budget guardrails
-- Platform IO connector helpers (RDBMS/Redis/object store)
+---
 
-Public API notes:
-- `di_effect_dataeng.assets.DataAsset`
-- `di_effect_dataeng.transforms.TransformStep`
-- `di_effect_dataeng.transforms.run_transforms`
-- `di_effect_dataeng.quality.DataQualityCheck`
-- `di_effect_dataeng.quality.run_quality_checks`
-- `di_effect_dataeng.checks.check_row_count`
-- `di_effect_dataeng.checks.check_schema_columns`
-- `di_effect_dataeng.checks.check_drift_psi`
-- `di_effect_dataeng.checks.check_drift_ks`
-- `di_effect_dataeng.checks.resolve_quality_checks`
-- `di_effect_dataeng.dataframes.asset_to_polars`
-- `di_effect_dataeng.cost.CostProfile`
-- `di_effect_dataeng.cost.estimate_run_cost`
-- `di_effect_dataeng.cost.evaluate_budget`
-- `di_effect_dataeng.io_connectors.register_dolphindb_io`
-- `di_effect_dataeng.io_connectors.register_file_io`
-- `di_effect_dataeng.io_connectors.read_file_source`
-- `di_effect_dataeng.io_connectors.register_object_store_io`
-- `di_effect_dataeng.io_connectors.register_rdbms_io`
-- `di_effect_dataeng.io_connectors.register_redis_snapshot_io`
-- `di_effect_dataeng.io_connectors.write_file_sink`
+## Modules
+- `di_effect_dataeng.assets`
+- `di_effect_dataeng.binlog`
+- `di_effect_dataeng.checks`
+- `di_effect_dataeng.cost`
+- `di_effect_dataeng.csv_utils`
+- `di_effect_dataeng.dataframes`
+- `di_effect_dataeng.io_connectors`
+- `di_effect_dataeng.quality`
+- `di_effect_dataeng.schema_checkpoint`
+- `di_effect_dataeng.transforms`
+
+---
+
+## Usage
+```python
+import di_effect_dataeng.assets
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- `great_expectations`
+- `pandas`
+- `soda`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

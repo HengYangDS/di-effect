@@ -1,26 +1,33 @@
 # Data Platform - Operations Runbook - Platform Baseline
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 ## Contents
 
 - [Platform KPIs and SLOs](#platform-kpis-and-slos)
+- [SLI/SLA Dashboard Template (Minimal)](#slisla-dashboard-template-minimal)
 - [Tier-Based Overrides (Minimal)](#tier-based-overrides-minimal)
 - [Data Map SLA and Refresh Cadence](#data-map-sla-and-refresh-cadence)
 - [Data Map SLA Exceptions](#data-map-sla-exceptions)
-- [Unified Resource Policy - Compute + IO](#unified-resource-policy-compute-io)
+- [Unified Resource Policy - Compute + IO](#unified-resource-policy---compute--io)
+- [Workload Classification and Scheduling (Minimal)](#workload-classification-and-scheduling-minimal)
 - [Tenant Migration and Merge](#tenant-migration-and-merge)
 - [Script Registry and Promotion](#script-registry-and-promotion)
 
 **Continued**:
 - [Script Hash Pinning and Rollback](#script-hash-pinning-and-rollback)
-- [Script Registry Contract - Minimal](#script-registry-contract-minimal)
+- [Script Registry Contract - Minimal](#script-registry-contract---minimal)
 - [Integration Rollout Runbook (Minimal)](#integration-rollout-runbook-minimal)
-- [RACI - Registry, Orchestration, Runtime](#raci-registry-orchestration-runtime)
+- [RACI - Registry, Orchestration, Runtime](#raci---registry-orchestration-runtime)
+
+---
 
 ## Platform KPIs and SLOs
 
@@ -48,6 +55,30 @@ Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
 - Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+
+---
+
+## SLI/SLA Dashboard Template (Minimal)
+
+> **Goal**: Provide a shared dashboard layout for platform SLI/SLA review.
+
+Panels (minimum):
+
+| Panel | Signals | Notes |
+| --- | --- | --- |
+| Freshness SLA | `data.freshness.s` vs `obs.freshness_sla_s` | tier overlay |
+| Quality gate | `quality.pass` | block on false |
+| Latency | `hot.e2e_latency_ms` p95/p99 | hot path only |
+| Lineage | `lineage.coverage_pct`, `lineage.refresh.lag_s` | gold gated |
+| Data map | `data.map.index.lag_s`, `data.map.ui.p95_ms` | ops visibility |
+| Audit health | `audit.degraded` | must be 0 in prod |
+
+Notes:
+
+- Use [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
+- Keep panels tagged by `catalog.tier` and `ownership.team`.
+
+---
 
 ## Tier-Based Overrides (Minimal)
 
@@ -231,6 +262,29 @@ Notes:
 
 ---
 
+## Workload Classification and Scheduling (Minimal)
+
+> **Goal**: Separate batch, interactive, and hot-path workloads with stable policies.
+
+Key takeaways:
+
+- Workload type is declared in metadata and drives scheduling.
+- Hot path stays isolated from backfills and ad-hoc queries.
+- Queue policy maps to `resource.queue` and concurrency caps.
+
+| Workload | Tag | Queue | Default policy |
+| --- | --- | --- | --- |
+| Hot path | `workload.class=hot` | `queue.l1` | preempt + strict SLA |
+| Interactive | `workload.class=interactive` | `queue.l2` | burstable + capped |
+| Batch/backfill | `workload.class=batch` | `queue.l3` | best-effort + throttle |
+
+Notes:
+
+- Set `resource.queue` and `resource.concurrency` via policy, not inline overrides.
+- Backfill runs must not consume hot path pools.
+
+---
+
 ## Tenant Migration and Merge
 
 > **Goal**: Allow tenant restructuring with minimal risk.
@@ -401,10 +455,10 @@ Key takeaways:
 ```python
 from typing import List, Mapping, Optional, Tuple
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing_extensions import Protocol
 
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
 
 @frozen(slots=True)
 class AdapterContext:
@@ -506,5 +560,3 @@ Notes:
 - R = Responsible.
 - A = Accountable.
 - C = Consulted.
-
----

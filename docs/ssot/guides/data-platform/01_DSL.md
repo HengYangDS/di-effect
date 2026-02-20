@@ -1,17 +1,22 @@
 # Data Platform - DSL Core
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-12
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## Contents
 
-- [Contract Clarifications - DSL + Adapter](#contract-clarifications-dsl-adapter)
+- [Contract Clarifications - DSL + Adapter](#contract-clarifications---dsl--adapter)
 - [Canonical Pipeline Model](#canonical-pipeline-model)
 - [Minimal DSL and Execution](#minimal-dsl-and-execution)
 - [Result Handling Policy](#result-handling-policy)
+
+---
 
 ## Contract Clarifications - DSL + Adapter
 
@@ -20,6 +25,9 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no deep-merge).
 - **Conflict rules**: Conflict resolution is deterministic; see Appendix I (Policy Conflict Resolution) in [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
+- **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or `.require_run_context()`; see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
+
+---
 
 ## Canonical Pipeline Model
 
@@ -42,7 +50,7 @@ Why both `steps` and `edges` (MECE boundary):
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline import pipeline, step
+from di_effect_data.pipeline.steps import pipeline, step
 
 class Config:
     def __init__(self, source: str = 'orders.csv') -> None:
@@ -92,16 +100,19 @@ etl = (
 
 Notes:
 
-- `StepSpec.fn` is typically `@di.injectable` and can be wrapped as Computation.
+- `StepSpec.fn` is typically `@di.injectable` (Result-returning) or `@di.pure` (pure) and can be wrapped as Computation.
 - DI dependencies are inferred from `fn` (Computation.dep); `edges` is the pipeline graph.
 - `inputs/outputs` are dataset ids for lineage and scheduling.
+- When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and `metadata.release.version`.
 - `metadata` holds extension policies.
+- `run_context` is required for PIT and multi-market determinism (calendar/symbology/universe).
+- `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference services are enabled.
 - Spec/Plan/Runner execution protocol: see [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md).
 - `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, the spec auto-chains steps in order (linear ETL).
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid repeating string names.
 - Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
-- Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
+- Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
 ---
@@ -115,13 +126,14 @@ Key takeaways:
 - Steps are plain functions with DI; metadata carries policy.
 - The same PipelineSpec powers local, orchestrated, and distributed runs.
 - Lineage is declared explicitly via `inputs/outputs`.
+- Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO shapes).
 - Canonical DSL examples live in Appendix L (see [90_APPENDIX.md](90_APPENDIX.md#appendix-l-canonical-examples)); snippets here are illustrative.
 
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 
 class Config:
     def __init__(self, source: str = 'orders.csv') -> None:
@@ -138,7 +150,7 @@ spec = pipeline('orders_etl').steps(extract).build()
 
 Rules:
 
-- Steps are plain functions with DI type annotations. Keep them small and composable, and isolate side effects in providers.
+- Steps are plain functions with explicit DI markers in type annotations. Keep them small and composable, and isolate side effects in providers.
 - Pipeline metadata is attached in code and exported to adapters. External config is optional and mapped into typed models (ADR-021).
 - Step metadata maps to StepSpec fields. Tags should be stable identifiers; use `metadata` for quality, catalog, or backfill policies.
 - Use `inputs/outputs` for lineage and scheduling.
@@ -146,7 +158,7 @@ Rules:
 Example step metadata:
 
 ```python
-from di_effect_data.pipeline import pipeline, sql_step
+from di_effect_data.pipeline.steps import pipeline, sql_step
 
 etl = (
     pipeline('orders_sql')
@@ -181,6 +193,7 @@ Data passing modes:
 Notes:
 
 - `inputs/outputs` are dataset ids for lineage and scheduling.
+- When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and `metadata.release.version`.
 - Task arguments express edges in the execution graph.
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.
@@ -190,15 +203,24 @@ Minimal IO runner shortcut:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_data.pipeline import extract_step, load_step, pipeline
-from di_effect_dataeng.io_connectors import register_file_io
+from di_effect_data.io_spec.files import file_sink, file_source
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
+from di_effect_dataeng.io_connectors.registry import register_file_io
 
 io_manager = IOManager()
 register_file_io(io_manager)
 
 spec = pipeline('orders_etl').steps(
-    extract_step(name='extract', source={'type': 'file', 'path': '/tmp/orders.csv'}, outputs=('raw',)),
-    load_step(name='load', inputs=('raw',), sink={'type': 'file', 'path': '/tmp/orders_out.csv'}),
+    extract_step(
+        name='extract',
+        source=file_source(path='/tmp/orders.csv', fmt='csv'),
+        outputs=('raw',),
+    ),
+    load_step(
+        name='load',
+        inputs=('raw',),
+        sink=file_sink(path='/tmp/orders_out.csv', fmt='csv'),
+    ),
 ).build()
 spec_result = run_pipeline_with_io(spec, io_manager)
 ```
@@ -212,14 +234,16 @@ CSV params (file/object store):
 Example:
 
 ```python
+from di_effect_data.io_spec.files import file_source
+from di_effect_data.pipeline.steps import extract_step
+
 extract_step(
     name='extract',
-    source={
-        'type': 'file',
-        'path': '/tmp/orders.csv',
-        'format': 'csv',
-        'params': {'csv.quoting': 'none', 'csv.escapechar': '\\'},
-    },
+    source=file_source(
+        path='/tmp/orders.csv',
+        fmt='csv',
+        params={'csv.quoting': 'none', 'csv.escapechar': '\\'},
+    ),
     outputs=('raw',),
 )
 ```
@@ -245,7 +269,7 @@ Key takeaways:
 Minimal in-db ELT (DolphinDB):
 
 ```python
-from di_effect_data.pipeline import pipeline, dolphindb_step
+from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
 ddb = (
     pipeline('orders_elt')
@@ -264,23 +288,23 @@ ddb = (
 Minimal multi-source fusion:
 
 ```python
-from di_effect_data.pipeline import pipeline, extract_step, sql_step
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.io_spec.object_store import s3_source
+from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
-PRIMARY = {
-    'type': 'rdbms',
-    'sql.path': 'sql/orders_primary.sql',
-    'sql.dialect': 'postgres',
-    'source.candidates': ['s3://raw/orders_backup'],
-    'source.failover.mode': 'auto',
-    'source.degrade.policy': 'last_success',
-    'source.degrade.max_staleness_s': 86400,
-}
+PRIMARY = rdbms_source(table='orders')
+PRIMARY.update(
+    {
+        'sql.path': 'sql/orders_primary.sql',
+        'sql.dialect': 'postgres',
+        'source.candidates': ['s3://raw/orders_backup'],
+        'source.failover.mode': 'auto',
+        'source.degrade.policy': 'last_success',
+        'source.degrade.max_staleness_s': 86400,
+    }
+)
 
-BACKUP = {
-    'type': 's3',
-    'source.uri': 's3://raw/orders_backup',
-    'source.format': 'parquet',
-}
+BACKUP = s3_source(uri='s3://raw/orders_backup', fmt='parquet')
 
 fusion = (
     pipeline('orders_fusion')
@@ -313,7 +337,7 @@ Minimal TriggerSpec (shape):
 ```python
 from typing import Optional
 
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
@@ -346,8 +370,8 @@ Example policy wrapper:
 ```python
 from typing import Dict, Optional
 
-from di_effect_core.injector import Injector
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_core.injector.core import Injector
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.validation import validate_spec
 
 def run_pipeline_locally(
@@ -369,5 +393,3 @@ Notes:
 - Keep `unwrap_result` in a shared helper (for example `di_effect_data.runtime`).
 - Adapters should call the helper before returning to the orchestrator.
 - Use the wrapper when the orchestrator expects exceptions for failure.
-
----

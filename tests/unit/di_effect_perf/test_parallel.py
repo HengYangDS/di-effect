@@ -1,6 +1,14 @@
 """Tests for optional joblib parallel helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_perf.parallel as parallel_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -31,7 +39,13 @@ class DummyJoblib:
     def delayed(func):
         def wrapper(*args, **kwargs):
             return lambda: func(*args, **kwargs)
+
         return wrapper
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_parallel_map_fallback(monkeypatch):

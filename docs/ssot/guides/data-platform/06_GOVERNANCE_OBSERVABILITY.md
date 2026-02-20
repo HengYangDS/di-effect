@@ -1,29 +1,39 @@
 # Data Platform - Governance and Observability
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## Contents
 
-- [Observability Metric Names - Minimal](#observability-metric-names-minimal)
-- [Signals Registry and Naming - Minimal](#signals-registry-and-naming-minimal)
-- [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation-minimal)
+- [Observability Metric Names - Minimal](#observability-metric-names---minimal)
+- [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
+- [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
+- [Data Quality Profiling and Drift Monitoring - Minimal](#data-quality-profiling-and-drift-monitoring---minimal)
+- [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
 - [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
-- [Access Control and Visibility - RBAC](#access-control-and-visibility-rbac)
-- [Access Control Model - RBAC + ABAC](#access-control-model-rbac-abac)
-- [Audit and Compliance - Events, Schema, Retention](#audit-and-compliance-events-schema-retention)
+- [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
+- [Access Control Model - RBAC + ABAC](#access-control-model---rbac--abac)
+- [Audit and Compliance - Events, Schema, Retention](#audit-and-compliance---events-schema-retention)
 
 **Continued**:
-- [Data Access Control - Dataset-Level](#data-access-control-dataset-level)
+- [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
+- [Field-Level Masking Template (Minimal)](#field-level-masking-template-minimal)
+- [Access Request and Policy Lifecycle (Minimal)](#access-request-and-policy-lifecycle-minimal)
 - [Audit Failure Handling](#audit-failure-handling)
-- [Audit Query Keys - Minimal Indexes](#audit-query-keys-minimal-indexes)
+- [Audit Query Keys - Minimal Indexes](#audit-query-keys---minimal-indexes)
 - [Data Quality, Observability, Catalog, Lineage](#data-quality-observability-catalog-lineage)
 - [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
-- [Data Map Quality Checks - Minimal](#data-map-quality-checks-minimal)
+- [Data Map Quality Checks - Minimal](#data-map-quality-checks---minimal)
+- [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
 - [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
+
+---
 
 ## Observability Metric Names - Minimal
 
@@ -34,6 +44,7 @@ Key takeaways:
 - Metric names are stable across systems.
 - High-cardinality tags are intentionally limited.
 - Hooks emit metrics; adapters map to local systems.
+- Governance and observability stay anchored to the same reference substrate.
 
 | Metric               | Source          | Notes                       |
 | -------------------- | --------------- | --------------------------- |
@@ -61,7 +72,7 @@ Notes:
 
 Key takeaways:
 
-- Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`); signals are emitted by hooks/adapters. Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror.
+- Metadata keys are validated by the policy registry (`di_effect_data/policy/registry.toml`); signals are emitted by hooks/adapters. Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror.
 - Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
 - A lightweight signal registry is recommended as documentation only (no runtime enforcement).
 
@@ -80,6 +91,62 @@ Rules:
 - Signals are not metadata keys; do not add them to the policy registry (`di_effect_data/policy/registry.toml`).
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.
+
+---
+
+## Hot Path Signal Names - Minimal
+
+> **Goal**: Keep hot path signals aligned with the SLA runbook.
+
+Key takeaways:
+
+- Use the same signal names across dashboards and audits.
+- Thresholds are driven by the hot path runbook.
+
+| Signal | Meaning | Notes |
+| --- | --- | --- |
+| `hot.e2e_latency_ms` | end-to-end latency (p95/p99) | event_time -> publish |
+| `hot.minute_publish_delay_ms` | minute publish delay | minute_end -> publish |
+| `patch.backlog_rows` | patch backlog size | align to tier thresholds |
+| `stream.watermark_lag_ms` | stream watermark lag | short-term buffer |
+| `quality.pass` | quality gate result | false blocks publish |
+| `pit.gap.count` | PIT gap count | must be 0 |
+
+Notes:
+
+- Signals are emitted, not metadata keys.
+- Keep thresholds consistent with [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+
+---
+
+## Data Quality Profiling and Drift Monitoring - Minimal
+
+> **Goal**: Track distribution changes beyond rule-based checks.
+
+Key takeaways:
+
+- Profile completeness, consistency, latency, and distribution drift.
+- Drift checks are attached via `obs.drift.method` and `obs.drift.threshold`.
+
+Profile signals (minimum):
+
+- completeness: `null_ratio`, `missing_rate`
+- consistency: `key_uniqueness`, `referential_integrity`
+- timeliness: `data.freshness.s`, `hot.e2e_latency_ms`
+- distribution: mean/std/quantiles + `psi`/`ks`
+
+Drift triggers (example):
+
+| Metric | Threshold | Action |
+| --- | --- | --- |
+| PSI | > 0.2 | alert + observe |
+| KS | > 0.1 | replay comparison |
+| key quantile shift | > 2x baseline | quarantine window |
+
+Notes:
+
+- Compute drift by trading day or session.
+- Gold datasets route drift breaches into the hot path runbook.
 
 ---
 
@@ -206,7 +273,7 @@ Policy fields:
 - `principal` (examples: `user:alice`, `role:analyst`)
 - `action` (examples: `read`, `write`, `execute`, `approve`)
 - `resource` (examples: `script:*`, `pipeline:orders_etl`)
-- `condition` (examples: `env=prod`, `catalog.owner=self`)
+- `condition` (examples: `env=prod`, `catalog.owner=self`, `governance.region=cn-hk`)
 
 Minimum policies:
 
@@ -226,7 +293,7 @@ Enforcement points:
 
 Notes:
 
-- ABAC conditions should include `env`, `catalog.owner`, `catalog.tier`, and `governance.classification`.
+- ABAC conditions should include `env`, `catalog.owner`, `catalog.tier`, `governance.classification`, and `governance.region`.
 - Break-glass access is logged with approval metadata.
 
 ---
@@ -288,21 +355,82 @@ Notes:
 
 Key takeaways:
 
-- `governance.classification` and `catalog.tier` drive access.
+- `governance.classification`, `governance.region`, and `catalog.tier` drive access.
 - Dev access is scoped and read-only by default.
 - Unknown `governance.classification` denies by default.
 
-| Rule           | Condition                          | Decision                             | Notes                   |
-| -------------- | ---------------------------------- | ------------------------------------ | ----------------------- |
-| Tier gate      | `catalog.tier=gold` and `env=prod` | only `role:platform`                 | Protect critical assets |
-| PII gate       | `governance.classification=pii`    | `role:platform` or `role:governance` | Require approval        |
-| Dev access     | `env=dev`                          | allow `role:developer`               | Read-only by default    |
-| Analyst access | `catalog.owner=self`               | allow `role:analyst`                 | Own datasets only       |
+| Rule           | Condition                              | Decision                             | Notes                   |
+| -------------- | -------------------------------------- | ------------------------------------ | ----------------------- |
+| Tier gate      | `catalog.tier=gold` and `env=prod`      | only `role:platform`                 | Protect critical assets |
+| PII gate       | `governance.classification=pii`         | `role:platform` or `role:governance` | Require approval        |
+| Residency gate | `governance.region=cn-hk` and `env=prod` | only `role:platform`                 | Keep data in-region     |
+| Dev access     | `env=dev`                               | allow `role:developer`               | Read-only by default    |
+| Analyst access | `catalog.owner=self`                    | allow `role:analyst`                 | Own datasets only       |
 
 Notes:
 
-- Use `governance.classification` and `catalog.tier`.
+- Use `governance.classification`, `governance.region`, and `catalog.tier`.
 - Enforce at IO manager and registry; deny by default when unknown.
+
+---
+
+## Field-Level Masking Template (Minimal)
+
+> **Goal**: Define field-level redaction without exposing raw tables.
+
+Key takeaways:
+
+- Apply masking at view/API layers.
+- Audit field-level access and policy versions.
+
+| Role | allow_fields | mask_fields | Notes |
+| --- | --- | --- | --- |
+| `role:research` | `*` | - | internal research |
+| `role:trading` | `ts,sym,price,volume` | - | read-only |
+| `role:external` | `ts,sym,close` | `close:round_2` | external access |
+
+Example policy (minimal):
+
+```json
+{
+  "dataset_id": "ds://market/minute_rt",
+  "rules": [
+    {"role": "role:research", "allow": ["*"], "mask": []},
+    {"role": "role:external", "allow": ["ts", "sym", "close"], "mask": ["close:round_2"]}
+  ]
+}
+```
+
+Notes:
+
+- Masking policies are stored in governance services, not in pipeline metadata.
+- Audit must record `principal`, `dataset_id`, `fields`, and policy version.
+
+---
+
+## Access Request and Policy Lifecycle (Minimal)
+
+> **Goal**: Make permission changes explicit and auditable.
+
+Lifecycle (minimum):
+
+1) Request access with `tenant_id`, `role`, and `dataset_id`.
+2) Approve and emit a policy version.
+3) Enforce in view/API layer with allow/mask rules.
+4) Review periodically and revoke when expired.
+
+Audit events (minimum):
+
+| Event | Required fields |
+| --- | --- |
+| `access.requested` | `tenant_id`, `role`, `dataset_id`, `principal` |
+| `access.granted` | `tenant_id`, `role`, `dataset_id`, `policy_version` |
+| `access.revoked` | `tenant_id`, `role`, `dataset_id`, `policy_version` |
+
+Notes:
+
+- Avoid writing field-level policies into raw tables.
+- Use the same audit sink as other governance events.
 
 ---
 
@@ -370,10 +498,28 @@ Recommended integrations:
 
 | Area       | Options                           | Notes             |
 | ---------- | --------------------------------- | ----------------- |
-| Validation | Great Expectations, Soda, Pandera | adapter-owned     |
+| Validation | Great Expectations, Soda Core | adapter-owned |
 | Contracts  | Pydantic v1, marshmallow          | schema validation |
 | Catalog    | DataHub, OpenMetadata, Amundsen   | metadata registry |
 | Lineage    | OpenLineage                       | dataset lineage   |
+
+PoC (data map + lineage + quality engines):
+
+- Script: `examples/data_platform/governance/data_map_quality_lineage_poc.py`
+- Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
+- Engines:
+  - Built-in checks: `di_effect_dataeng.quality`
+  - Optional adapters: Great Expectations + Soda Core (`di_effect_dataeng.quality.engines`)
+  - Optional engines are only executed when installed; the PoC reports availability.
+  - Install extras (ENV-05, ENV-06).
+
+DataHub emit PoC (catalog payloads):
+
+- Script: `examples/data_platform/governance/datahub_emit_poc.py`
+- Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
+- Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
+- Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
+- Install adapter (ENV-07).
 
 Quality + SLI policy keys:
 
@@ -437,6 +583,35 @@ snapshot = build_data_map_snapshot([pipeline_spec], release_version='v1')
 
 ---
 
+## Reference Services (Local)
+
+> **Goal**: Provide runnable stacks for lineage, data map, and monitoring.
+
+Key takeaways:
+
+- Lineage + data map services are optional and decoupled.
+- Monitoring is adapter-driven; these stacks are demo defaults.
+
+| Capability | Service | Compose | URL | Default |
+| --- | --- | --- | --- | --- |
+| Lineage API | Marquez | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:5000` | no auth (local) |
+| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:3001` | no auth (local) |
+| Catalog API | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:8086` | no auth (local) |
+| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:9002` | `admin/DI_Effect_666!` |
+| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33) | `http://localhost:8000` | no auth (local) |
+| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:9090` | no auth (local) |
+| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:3003` | `admin/DI_Effect_666!` |
+
+Notes:
+
+- Most compose files share the external network `tools_default`.
+- Create the network once if missing (RUN-27).
+- DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch with port offsets.
+- DataHub images default to the Huawei mirror; override `DATAHUB_*_IMAGE` vars to use upstream registries.
+- UI credentials are sourced from `tools/datahub/user.props`.
+
+---
+
 ## Data Map Quality Checks - Minimal
 
 > **Goal**: Keep the data map accurate with lightweight, policy-aligned checks.
@@ -459,6 +634,101 @@ Notes:
 
 - Signal names are metrics/events, not metadata keys.
 - Use the same thresholds as the data map SLOs in the runbook.
+
+---
+
+## Data Map Health Extensions - Hot Path
+
+> **Goal**: Add hot path SLA health signals to the data map without changing policy keys.
+
+Key takeaways:
+
+- These fields extend the data map snapshot and do not belong to the policy registry.
+- `health_score` and `health_status` are derived from the hot path runbook.
+- The data map stores the latest snapshot only; raw time-series live in monitoring.
+
+Suggested extension fields:
+
+| Field | Meaning | Source |
+| --- | --- | --- |
+| `health_score` | 0-100 composite score | runbook calculation |
+| `health_status` | green/yellow/red | tier thresholds |
+| `health_components` | component scores (latency/freshness/quality/backlog/coverage) | runbook calculation |
+| `hot_e2e_latency_p99_ms` | p99 end-to-end latency | monitoring |
+| `minute_publish_delay_p99_ms` | p99 minute publish delay | monitoring |
+| `patch_backlog_rows` | patch backlog size | monitoring |
+| `backlog_limit_rows` | dataset backlog cap | catalog config |
+| `freshness_sla_s` | dataset SLA | metadata (`obs.freshness_sla_s`) |
+| `last_degradation_step` | last applied degrade step | audit events |
+| `last_backfill_window` | most recent backfill window | audit events |
+
+Example (data map snapshot extension):
+
+```json
+{
+  "id": "ds://market/minute_rt",
+  "tier": "gold",
+  "health_score": 92,
+  "health_status": "green",
+  "health_components": {
+    "latency": 0.96,
+    "freshness": 0.94,
+    "quality": 1.0,
+    "backlog": 0.88,
+    "coverage": 0.98
+  },
+  "hot_e2e_latency_p99_ms": 3800,
+  "minute_publish_delay_p99_ms": 4200,
+  "patch_backlog_rows": 12000,
+  "backlog_limit_rows": 100000,
+  "freshness_sla_s": 5,
+  "last_degradation_step": "watermark_increase",
+  "last_backfill_window": "2026-02-10T03:00:00Z/2026-02-10T03:10:00Z"
+}
+```
+
+Update rules (minimum):
+
+- Update on P1/P2 incidents, degradation changes, backfill completion, and daily close.
+- Keep `health_status` aligned with `catalog.status` in the data map.
+- Store raw time-series in monitoring; keep only the latest snapshot in the data map.
+
+### Catalog/Data Map Config Example (Minimal)
+
+> **Goal**: Show where `backlog_limit_rows` and optional health weight overrides live.
+
+Example (data map settings store):
+
+```json
+{
+  "datasets": {
+    "ds://market/minute_rt": {
+      "backlog_limit_rows": 100000,
+      "health_weights": {
+        "latency": 0.30,
+        "freshness": 0.25,
+        "quality": 0.25,
+        "backlog": 0.10,
+        "coverage": 0.10
+      }
+    },
+    "ds://market/minute_enriched": {
+      "backlog_limit_rows": 300000
+    }
+  }
+}
+```
+
+Notes:
+
+- If `health_weights` is omitted, use the runbook defaults.
+- Changes are owned by platform/governance and audited like SLO overrides.
+- Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` in `tools/data_map/scripts/generate_snapshot.py`.
+- Sample overrides: `examples/data_platform/governance/data_map_health_overrides.sample.json`.
+- Generator: `tools/data_map/scripts/generate_health_overrides.py`.
+
+Operational anchor: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+Schema reference: [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 
 ---
 
@@ -513,8 +783,11 @@ Notes:
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/stage1_monitoring_poc.py`
-- Example file: `examples/data_platform/stage2_governance_poc.py`
-- Example file: `examples/data_platform/stage4_compliance_cost_poc.py`
-- Smoke test (stage2): `tests/integration/test_examples_smoke.py::test_stage2_governance_example`
-- Smoke test (stage4): `tests/integration/test_examples_smoke.py::test_stage4_compliance_example`
+- Example file: `examples/data_platform/stages/stage1_monitoring_poc.py`
+- Example file: `examples/data_platform/stages/stage2_governance_poc.py`
+- Example file: `examples/data_platform/governance/data_map_hot_path_health_poc.py`
+- Example file: `examples/data_platform/stages/stage4_compliance_cost_poc.py`
+  - Stage 4 emits audit events for access checks, redaction, and budget decisions.
+- Smoke test (stage2): `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`
+- Smoke test (hot path health): `tests/integration/data_platform/test_data_platform_examples.py::test_data_map_hot_path_health_example`
+- Smoke test (stage4): `tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`

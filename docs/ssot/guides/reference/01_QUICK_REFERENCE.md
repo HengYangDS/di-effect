@@ -1,6 +1,29 @@
 # DI+Effect Framework - Quick Reference
 
+- **Status**: Active
+- **Last Updated**: 2026-02-16
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 **5-minute overview** | [Full document](../../core/00/00_STATUS.md)
+
+---
+
+## CLI Config
+
+- Precedence: CLI options > env vars > config file > defaults.
+- Details: [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md).
+- Template: `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`.
+- Scaffold: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
+- Export: `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
+
+---
+
+## CLI Completions
+
+- Generate: see RUN-37 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+- Check: see SSOT-10D in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+- Scaffold: `di-effect init --completions --shell powershell`.
+- Preview: add `--dry-run` to `di-effect init` before writing.
 
 ---
 
@@ -9,14 +32,15 @@
 ### 1. Five-Layer Effect Architecture
 
 ```python
-from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
-from di_effect_core.keys import TypeKey
-from di_effect_core.registry import Registry
-from di_effect_core.scope import Scope
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.injector.core import Injector
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
-from di_effect_core.scope import ScopeManager
-from di_effect_core.di import di
+from di_effect_core.scope.manager import ScopeManager
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject, Param
 
 class Database:
     def get_user(self, user_id: int) -> 'User':
@@ -39,8 +63,8 @@ effect_message = effect_result.fold(
 
 # Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
 @di.injectable
-def handler(db: Database, user_id: int) -> User:
-    return db.get_user(user_id)
+def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
+    return Result.success(db.get_user(user_id))
 
 # Layer 3: Dependency management (Registry/Scope) - inside Injector
 registry = Registry()
@@ -61,6 +85,8 @@ user_message = result.fold(
 )
 ```
 
+**Note**: For pure functions that return a plain value, use `di.pure` or `Computation.from_pure` to wrap into a Result.
+
 ### 2. Result Monad
 
 ```python
@@ -80,9 +106,8 @@ result = Result.success('bad').flat_map(parse_int)
 # Failure(error=ValueError('Not a number'))
 ```
 
-Result core combinators: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).<br>
-Result extensions: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*).<br>
-
+- **Result core combinators**: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).
+- **Result extensions**: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*).
 ### Result vs Exception Boundaries
 
 | Boundary                 | Use Result                                                 | Use Exceptions                                                    | Notes                                 |
@@ -95,9 +120,11 @@ Result extensions: `di_effect_core.result.extensions` (map_or/map_or_else, apply
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
-from di_effect_core.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.result.core import Result
+from di_effect_core.registry.scope import Scope
+from di_effect_core.runtime.di import di
 
 class Database:
     def __init__(self, dsn: str) -> None:
@@ -127,11 +154,15 @@ db = injector.resolve(Database)
 
 # Auto-inject
 @di.injectable
-def create_order(db: Database, cache: Cache, data: dict) -> Any:
+def create_order(
+    db: Inject[Database],
+    cache: Inject[Cache],
+    data: Param[dict],
+) -> Result[Exception, Order]:
     order = Order(**data)
     db.save(order)
     cache.invalidate(f"order:{order.id}")
-    return order
+    return Result.success(order)
 
 result = injector.run(create_order, data={'order_id': 1})
 order_message = result.fold(
@@ -141,6 +172,15 @@ order_message = result.fold(
 ```
 
 **Note**: Bare Python types are shorthand for `TypeKey`. Use `NameKey` for named/config dependencies; no implicit type/name conversion.
+**Note**: `@di.register` uses a bound facade; bind first with `di = di.use(Injector())`.
+
+---
+
+## Example Scripts
+
+- `examples/core/basic_di.py` (run: RUN-80 `examples.core.basic_di`)
+- `examples/core/async_di.py` (run: RUN-80 `examples.core.async_di`)
+- Full list: `examples/README.md`
 
 ---
 
@@ -157,8 +197,9 @@ order_message = result.fold(
 
 ```python
 # ADR-007: inherit from Error
-from di_effect_core.injector import Injector
-from di_effect_core.exceptions import Error, DependencyNotFoundError
+from di_effect_core.injector.core import Injector
+from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 class Databas:
     pass
@@ -178,7 +219,7 @@ except DependencyNotFoundError as e:
 # ADR-008: backports
 from typing import Any
 import inspect
-from di_effect_compat.patches import cache, cached_property
+from di_effect_compat.cache import cache, cached_property
 
 @cache # target: see BENCHMARK_SPEC
 def _cached_signature(fn: Any) -> Any:
@@ -193,19 +234,79 @@ class Computation:
         return analyze(self._fn)
 ```
 
+### Registry Utilities
+
+```python
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.registry.registry import RegistryBuilder, Scope
+
+builder = RegistryBuilder()
+builder.register(TypeKey(Database), lambda: Database(), scope=Scope.SINGLETON)
+registry = builder.freeze()  # prevent further mutation
+```
+
+### Diagnostics and Plan Cache
+
+```python
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
+
+config = DIConfig(plan_cache_policy='compatible', plan_cache_auto_prune=True)
+injector = Injector(config=config)
+stats = injector.plan_cache_stats()
+pruned = injector.plan_cache_prune()
+injector.plan_cache_clear()
+snapshot = injector.diagnostics()
+plan_snapshot = injector.plan_cache_snapshot()
+```
+
+```text
+di-effect doctor graph --factory module:build_injector
+di-effect doctor graph --mermaid -
+di-effect doctor graph --graph-json var/artifacts/graph.json --strong-only
+di-effect doctor graph --edges-summary
+di-effect doctor plan
+di-effect doctor plan --json
+di-effect doctor plan --check
+di-effect doctor plan --prune
+di-effect doctor plan --prune-strict
+di-effect doctor plan --filter incompatible
+di-effect doctor plan --export var/artifacts/plan_cache.json
+di-effect doctor plan --import var/artifacts/plan_cache.json
+```
+
+### Dependency Annotation Validation
+
+```python
+from di_effect_core.computation.core import Computation
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.result.core import Result
+
+class Repo:
+    pass
+
+def handler(repo: Inject[Repo], limit: Param[int], missing) -> Result[Exception, str]:
+    _ = missing
+    return Result.success('ok')
+
+report = Computation.from_function(handler, strict=False).validate_dependencies()
+assert report.ok is False
+```
+
 ### Circular Dependencies
 
 ```python
 # B-3: Lazy[T]
 from typing import Any
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.markers.injection import Inject
 
 class OrderService:
     def find_by_user(self, user_id: int) -> Any:
         return []
 
 class UserService:
-    def __init__(self, order_service: Lazy['OrderService']) -> None:
+    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
         self.order_service = order_service # deferred resolution
 
     def get_orders(self, user_id: Any) -> Any:
@@ -239,7 +340,7 @@ class Database:
 ### Visualization
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class TextFormatter:
     def format(self, stats) -> str:
@@ -253,8 +354,8 @@ class TextFormatter:
 injector = Injector()
 
 # ADR-018: Mermaid/JSON
-mermaid = injector.dependency_graph.to_mermaid()
-graph_json = injector.dependency_graph.to_json()
+mermaid = injector.dependency_graph.to_mermaid(include_lazy=False)
+graph_json = injector.dependency_graph.to_json(include_lazy=True)
 
 # ADR-018: Graph statistics (Return, Don't Print)
 stats = injector.dependency_graph.get_statistics()
@@ -266,7 +367,7 @@ formatted = TextFormatter().format(stats)
 
 ```python
 # ADR-015: OpenTelemetry (extension-only)
-from di_effect_core.hooks import get_global_hooks
+from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 plugin = OpenTelemetryPlugin(service_name='my-app')
@@ -281,7 +382,7 @@ get_global_hooks().register(plugin)
 ### Single-threaded - default
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 injector = Injector() # no locks, fastest
 ```
@@ -289,7 +390,7 @@ injector = Injector() # no locks, fastest
 ### Multi-threaded
 
 ```python
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 
 injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
 ```
@@ -298,9 +399,11 @@ injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
 
 ```python
 from typing import Any
-from di_effect_core.async_injector import AsyncInjector
-from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.core import Result
+from di_effect_core.registry.scope import Scope
 class Database:
     pass
 
@@ -312,9 +415,9 @@ async_injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
 @di.injectable
-async def handler(db: Database, cache: Cache) -> Any:
+async def handler(db: Inject[Database], cache: Inject[Cache]) -> Result[Exception, str]:
     _ = cache
-    return f"ready:{db.__class__.__name__}"
+    return Result.success(f"ready:{db.__class__.__name__}")
 
 async def run_async() -> Any:
     result = await async_injector.run(handler)
@@ -328,9 +431,7 @@ async def run_async() -> Any:
 
 ---
 
-## Performance Benchmarks
-
-Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Speedups are workload-dependent.
+## Performance Notes
 
 | Optimization            | Notes                                         |
 | ----------------------- | --------------------------------------------- |
@@ -338,6 +439,16 @@ Benchmarks and targets live in guides/perf/01_BENCHMARK_SPEC.md. Speedups are wo
 | Progressive compilation | Plan reuse (ADR-013)                          |
 | GlobalCache (optional)  | Cross-injector reuse (ADR-016)                |
 | Async concurrency       | I/O-bound overlap via AsyncInjector (ADR-010) |
+
+---
+
+## Policy Gates (SSOT)
+
+- Full policy gate: RUN-01 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+- Preview gate list: `python -m scripts.run.run_policy --list` (`--json` for machine output).
+- Build target gate: RUN-08 (Hatch wheel include/sources).
+- Metadata sync: RUN-66 (package metadata) and RUN-67 (build targets).
+- Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
 
 ---
 
@@ -364,17 +475,14 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 | Implementation      | [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md) |
 | Advanced features   | [01_COMPILATION_CACHE.md](../../core/04/01_COMPILATION_CACHE.md)                 |
 | Implementation plan | [01_IMPLEMENTATION_GUIDE.md](../../core/05/01_IMPLEMENTATION_GUIDE.md)             |
+| Package metadata    | [07_PACKAGE_METADATA_POLICY.md](07_PACKAGE_METADATA_POLICY.md)                   |
 | ADR decisions       | [adr/README.md](../../adr/README.md)                                            |
 | Project status      | [00_STATUS.md](../../core/00/00_STATUS.md)                         |
 
----
-
-**App-layer minimization**: see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.<br>
-
-**Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).<br>
-**SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).<br>
-**SpecIssue**: recommended diagnostics shape, not required by core runtime.<br>
-**SpecIssue code**: must be stable for CI parsing; additional fields are allowed.<br>
-**Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).<br>
-
-**Next step**: Read [01_QUICK_START.md](../../core/00/01_QUICK_START.md) to go deeper.<br>
+- **App-layer minimization**: see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
+- **Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).
+**SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).
+- **SpecIssue**: recommended diagnostics shape, not required by core runtime.
+- **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
+- **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).
+- **Next step**: Read [01_QUICK_START.md](../../core/00/01_QUICK_START.md) to go deeper.

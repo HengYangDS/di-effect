@@ -1,11 +1,12 @@
 # 01.01 - Architecture Layers and DSL
 
-**Document Series**: 01 Architecture (Part 1/2)<br>
-**Previous**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)<br>
-**Next**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)<br>
-**Reading Time**: 25 minutes<br>
-**Last Updated**: 2026-01-31<br>
-**Status**: Complete<br>
+- **Document Series**: 01 Architecture (Part 1/2)
+- **Previous**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
+- **Next**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
+- **Reading Time**: 25 minutes
+- **Last Updated**: 2026-02-20
+- **Status**: Complete
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -30,11 +31,8 @@ Developers who have finished the quick start and want a deeper understanding of 
 - Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md) and [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
 - Understand basic Monad and DI concepts
 
----
-
-**Version**: 6.1 Final (ADR-aligned)<br>
-**Date**: 2026-01-26<br>
-**Status**: Implementation Ready<br>
+- **Version**: 6.1 Final (ADR-aligned)
+- **Status**: Implementation Ready
 
 ---
 
@@ -42,8 +40,7 @@ Developers who have finished the quick start and want a deeper understanding of 
 
 This document defines the complete DI + Effect framework architecture based on all ADR decisions.
 
-**Key ADRs applied**:<br>
-
+**Key ADRs applied**:
 - ADR-002: Five-Layer Effect Architecture
 - ADR-010 + ADR-012: Concurrency model (Injector -> ThreadSafeInjector -> AsyncInjector)
 - ADR-013: Progressive Execution Plan Compilation
@@ -127,7 +124,7 @@ flowchart LR
 - **DSL Layer** - user-friendly API, hides internals
 - **Five layers** - Layer 0 Result -> Layer 1 Effect -> Layer 2 Computation -> Layer 3 Dependency management -> Layer 4 Injector
 - **Concurrency** - single-threaded -> multi-threaded (lock-free reads, locked Scope writes) -> async (`asyncio.gather`)
-- **Foundation** - pyrsistent/graphlib/di_effect_compat.patches (networkx optional) and other base dependencies
+- **Foundation** - pyrsistent/graphlib/di_effect_compat modules (networkx optional) and other base dependencies
 
 ### 1.2 Layer responsibilities
 
@@ -185,7 +182,7 @@ Injector.run(Computation[R, E, T]) # Layer 4: runtime orchestration -> Result[E,
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -223,27 +220,37 @@ Computation is a policy wrapper over Effect, not an FP abstraction; it carries d
 
 ```python
 import inspect
-from typing import Any, Callable, Generic, Tuple
+from typing import Any, Callable, Generic, Tuple, get_type_hints
 
-from di_effect_compat.patches import frozen, field
-from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_compat.patches import cached_property
-from di_effect_core.effect import Effect
+from di_effect_compat.attrs import frozen, field
+from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
+from di_effect_compat.cache import cached_property
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
+from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.types import R, E, T
 
-def analyze_signature(fn: Callable[..., Any]) -> MapBackend:
+def analyze_signature(fn: Callable[..., Any], selection: MapBackendSelection) -> MapBackend:
     sig = inspect.signature(fn)
-    deps = {
-        name: param.annotation
-        for name, param in sig.parameters.items()
-        if param.annotation is not inspect._empty
-    }
-    return map_backend(deps)
+    hints = get_type_hints(fn)
+    deps = map_backend(selection=selection)
+    for name, param in sig.parameters.items():
+        if name not in hints:
+            continue
+        spec = parse_param_annotation(name, hints[name])
+        if spec.kind in (KIND_INJECT, KIND_VALUE, KIND_CONFIG) and spec.target is not None:
+            deps = deps.set(name, spec.target)
+    return deps
 
 @frozen
 class Computation(Generic[R, E, T]):
     _fn: Callable[..., Any]
     effect: Effect[R, E, T]
+    map_backend_selection: MapBackendSelection = field(
+        factory=lambda: select_map_backend('auto'),
+        kw_only=True,
+        repr=False,
+    )
     metadata: MapBackend = field(factory=map_backend)
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
@@ -251,7 +258,7 @@ class Computation(Generic[R, E, T]):
     @cached_property # ADR-008: compat cache
     def dep(self) -> MapBackend:
         # Lazy analysis of self._fn signature
-        return analyze_signature(self._fn)
+        return analyze_signature(self._fn, self.map_backend_selection)
 ```
 
 ### 2.5 Layer 3: Dependency management
@@ -274,7 +281,7 @@ class Computation(Generic[R, E, T]):
 **Implementation**:
 
 ```python
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -295,11 +302,13 @@ class Injector:
 **User code**:
 
 ```python
-from di_effect_core.injector import Injector
-from di_effect_core.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.di import di
 from di_effect_core.result.core import Result
+from di_effect_core.markers.injection import Inject, Param
 
 injector = Injector()
+di = di.use(injector)
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -317,7 +326,7 @@ def handle_success(user: User) -> None:
     _ = user
 
 @di.injectable
-def handler(db: Database, user_id: int) -> Result[Exception, User]:
+def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.fetch_user(user_id))
 
 result = injector.run(handler, user_id=1)
@@ -386,7 +395,7 @@ result.fold(handle_error, handle_success)
 ```python
 from typing import Type, TypeVar
 
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 T = TypeVar('T')
 
@@ -413,8 +422,8 @@ class Injector:
 ```python
 import threading
 
-from di_effect_core.injector import Injector
-from di_effect_core.scope import ScopeManager
+from di_effect_core.injector.core import Injector
+from di_effect_core.scope.manager import ScopeManager
 
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
@@ -443,10 +452,10 @@ class ThreadSafeInjector(Injector):
 import asyncio
 from typing import Any, Callable, Dict, Mapping, Type, TypeVar
 
-from di_effect_core.async_utils import to_thread # local shim
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.registry import Registry
-from di_effect_core.scope import ScopeManager
+from di_effect_core.concurrency.asyncio import to_thread # local shim
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.registry.registry import Registry
+from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar('T')
 
@@ -478,7 +487,7 @@ class AsyncInjector:
 **Characteristics**:
 
 - Full async support
-- `asyncio.gather` concurrent resolution (speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`)
+- `asyncio.gather` concurrent resolution (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 - local shim for `asyncio.to_thread` (not in compat modules)
 - Non-blocking event loop
 
@@ -518,7 +527,7 @@ class AsyncInjector:
 ```python
 # DepKey = Union[TypeKey, NameKey] (ADR-030)
 from pyrsistent.typing import PMap, PSet
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 
 class DependencyGraph:
     # Immutable, persistent structures (ADR-001)
@@ -536,8 +545,8 @@ class DependencyGraph:
 from typing import List
 from graphlib import TopologicalSorter, CycleError
 
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.keys.core import DepKey
 
 def topological_sort(self) -> List[DepKey]:
     """O(V + E) topological sort."""
@@ -558,7 +567,7 @@ def topological_sort(self) -> List[DepKey]:
 ```python
 from typing import List
 from graphlib import TopologicalSorter, CycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 
 def detect_cycles(self) -> List[List[DepKey]]:
     """O(V + E) cycle detection."""
@@ -610,8 +619,8 @@ def to_mermaid(self) -> str:
 ```python
 # Process-wide singleton
 # Created once, cached until process ends
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class Database:
     pass
 
@@ -628,8 +637,8 @@ injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 ```python
 # New instance per resolve
 # No caching
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class Request:
     pass
 
@@ -644,19 +653,40 @@ injector.register(Request, lambda: Request(), Scope.TRANSIENT)
 # Request-level singleton (isolated by contextvars)
 # Reused within a request, isolated across requests
 
-from typing import Any
+from typing import Any, Optional
+from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import Lock
+
+from di_effect_compat import attrs
 from di_effect_compat.map_backend import map_backend
-from di_effect_core.exceptions import ContractError
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.scope.context import ScopeContext
+
+@attrs.frozen
+class SessionToken:
+    _state: '_SessionState' = attrs.field(alias='_state')
+
+    @property
+    def scope(self) -> ScopeContext:
+        return self._state.scope
+
+@attrs.mutable
+class _SessionState:
+    scope: ScopeContext
+
+_current_request_scope: ContextVar[Optional[ScopeContext]] = ContextVar(
+    'request_scope', default=None
+)
+_current_session_scope: ContextVar[Optional[_SessionState]] = ContextVar(
+    'session_scope', default=None
+)
 
 class ScopeManager:
     def __init__(self, version_id: int, lock: Lock = None) -> None:
         self._version_id = version_id
         self._singletons = map_backend()
         self._lock = lock or Lock()
-        self._request_var = ContextVar('request_scope', default=map_backend())
-        self._session_var = ContextVar('session_scope', default=map_backend())
 
     def assert_version(self, version_id: int) -> None:
         if version_id != self._version_id:
@@ -673,31 +703,69 @@ class ScopeManager:
             return instance
 
     def get_request(self, dep_type: Any, factory: Any) -> Any:
-        current = self._request_var.get()
-        if dep_type in current:
-            return current[dep_type]
+        current = _current_request_scope.get()
+        if current is None:
+            raise RuntimeError('No active request scope. Use enter_scope().')
+        instance = current.get(dep_type)
+        if instance is not None:
+            return instance
         instance = factory()
-        self._request_var.set(current.set(dep_type, instance))
+        _current_request_scope.set(current.set(dep_type, instance))
         return instance
 
     def get_session(self, dep_type: Any, factory: Any) -> Any:
-        current = self._session_var.get()
-        if dep_type in current:
-            return current[dep_type]
+        state = _current_session_scope.get()
+        if state is None:
+            raise RuntimeError('No active session scope. Use bind_session().')
+        current = state.scope
+        instance = current.get(dep_type)
+        if instance is not None:
+            return instance
         instance = factory()
-        self._session_var.set(current.set(dep_type, instance))
+        state.scope = current.set(dep_type, instance)
         return instance
 
-    def clear_session(self) -> Any:
-        self._session_var.set(map_backend())
+    @contextmanager
+    def enter_scope(self, **bindings: Any) -> Any:
+        parent = _current_request_scope.get()
+        scope_context = ScopeContext(_parent=parent)
+        for key, value in bindings.items():
+            scope_context = scope_context.set(key, value)
+        token = _current_request_scope.set(scope_context)
+        try:
+            yield scope_context
+        finally:
+            _current_request_scope.reset(token)
+
+    def new_session(self, **bindings: Any) -> SessionToken:
+        parent_state = _current_session_scope.get()
+        parent_scope = parent_state.scope if parent_state is not None else None
+        scope_context = ScopeContext(_parent=parent_scope)
+        for key, value in bindings.items():
+            scope_context = scope_context.set(key, value)
+        return SessionToken(_SessionState(scope=scope_context))
+
+    @contextmanager
+    def bind_session(self, token: SessionToken) -> Any:
+        token_var = _current_session_scope.set(token._state)
+        try:
+            yield token._state.scope
+        finally:
+            _current_session_scope.reset(token_var)
+
+    def clear_session(self, token: Optional[SessionToken] = None) -> Any:
+        state = token._state if token is not None else _current_session_scope.get()
+        if state is None:
+            return
+        state.scope = ScopeContext()
 ```
 
 4. **SESSION** (session/tenant scope):
 
 ```python
 # Session-level singleton (reused across requests, supports explicit clear_session)
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class TenantState:
     pass
 
@@ -717,11 +785,11 @@ from typing import Callable, Dict, Optional
 
 from cachetools import LRUCache
 
-from di_effect_core.computation import Computation
-from di_effect_core.compiler import compile_execution_plan
+from di_effect_core.computation.core import Computation
+from di_effect_core.compiler.core import compile_execution_plan
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen(slots=True)
 class PlanCacheEntry:
@@ -768,7 +836,7 @@ class Injector:
 2. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
 3. Plan normalization (stable ordering, avoid dict order effects)
 
-**Performance target**: reduce reflection overhead (see `guides/perf/01_BENCHMARK_SPEC.md`)
+**Performance target**: reduce reflection overhead (see `guides/perf/01_BENCHMARKS.md`)
 
 ### 4.4 Exception system - ADR-007
 
@@ -778,7 +846,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.exceptions import Error
+from di_effect_core.exceptions.base import Error
 
 class DependencyNotFoundError(Error):
     """Dependency not registered."""
@@ -807,8 +875,8 @@ class InvalidScopeError(Error):
 # Fluent API
 import logging
 
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.registry import Registry
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.registry.registry import Registry
 
 logger = logging.getLogger(__name__)
 
@@ -861,12 +929,10 @@ flowchart LR
 2. **Version management**: increment on each registration for plan invalidation
 3. **Graph sync**: registration updates the dependency graph immediately
 
-**Key takeaway**: Registration takes effect immediately.<br>
-
+**Key takeaway**: Registration takes effect immediately.
 ### 5.2 Execution flow - not compiled
 
-**User call**: `result = injector.run(handler, user_id=1)`<br>
-
+**User call**: `result = injector.run(handler, user_id=1)`
 1. **Computation.dep** (lazy)
 
 - `inspect.signature(handler)`
@@ -881,10 +947,12 @@ flowchart LR
 3. **Execute**: `handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
 4. **Return**: `Result[Exception, User]` (ADR-004)
 
+Note: `RedisCache` is illustrative; any Redis-protocol engine (for example, Dragonfly)
+works when you stay within core Redis commands.
+
 ### 5.3 Execution flow - compiled, ADR-013
 
-**User call**: `result = injector.run(handler, user_id=1)` (3rd+ call)<br>
-
+**User call**: `result = injector.run(handler, user_id=1)` (3rd+ call)
 1. **Check compiled cache**
 
 - `comp_key = _comp_key(handler)`
@@ -898,18 +966,17 @@ flowchart LR
 - Resolve dynamic deps via normal Injector path
 - Apply overrides and run the computation
 
-3. **Return**: `Result[Exception, User]` - avoid reflection; speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`
+3. **Return**: `Result[Exception, User]` - avoid reflection; speedup targets in `guides/perf/01_BENCHMARKS.md`
 
 ### 5.4 Async execution flow - ADR-010
 
-**User call**: `result = await async_injector.run(async_handler, user_id=1)`<br>
-
+**User call**: `result = await async_injector.run(async_handler, user_id=1)`
 1. **AsyncInjector.resolve_all** (concurrent)
 
 - `asyncio.gather` runs in parallel:
 - `await resolve(Database)`: Scope write lock -> `await factory()` -> `<PostgresDB>`
 - `await resolve(Cache)`: `await factory()` -> `<RedisCache>`
-- Benefit: targeted speedup via I/O overlap (see `guides/perf/01_BENCHMARK_SPEC.md`)
+- Benefit: targeted speedup via I/O overlap (see `guides/perf/01_BENCHMARKS.md`)
 
 2. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
 3. **Return**: `Result[Exception, User]`
@@ -924,8 +991,6 @@ Read [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) to learn:
 - Extension points
 - Design constraints and performance targets
 
----
-
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

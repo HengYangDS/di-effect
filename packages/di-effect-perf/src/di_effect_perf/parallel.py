@@ -1,22 +1,44 @@
-"""Parallel helpers with optional joblib support."""
+"""Parallel execution utilities.
+
+Responsibility: Run CPU-bound work in parallel using pools.
+Usage: Use to parallelize CPU-intensive tasks.
+Boundary: Does not provide distributed execution.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Callable
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import TypeVar
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
+from di_effect_core.types import R
+from di_effect_core.types import T
 
-T = TypeVar('T')
-R = TypeVar('R')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
 
 _JOBLIB = optional('joblib')
 
-def _call_func(func: Callable[[], R]) -> R:
-    return func()
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'parallel_map',
+    'parallel_call',
+    'parallel_chunks',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def parallel_map(
@@ -59,8 +81,10 @@ def parallel_chunks(
     return parallel_map(func, chunks, n_jobs=n_jobs, backend=backend, prefer=prefer)
 
 
-__all__ = [
-    'parallel_map',
-    'parallel_call',
-    'parallel_chunks',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _call_func(func: Callable[[], R]) -> R:
+    return func()

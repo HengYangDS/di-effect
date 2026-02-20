@@ -1,5 +1,9 @@
 """Tests for caching kernel helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 import pytest
@@ -9,8 +13,13 @@ from di_effect_perf.caching.kernel import build_async_cache_decorator
 from di_effect_perf.caching.kernel import build_async_cached_wrapper
 from di_effect_perf.caching.kernel import is_cache_hit_not_none
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 def _run(coro):
+    """Run."""
     if hasattr(asyncio, 'run'):
         return asyncio.run(coro)
     loop = asyncio.new_event_loop()
@@ -20,6 +29,11 @@ def _run(coro):
     finally:
         loop.close()
         asyncio.set_event_loop(None)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_async_cached_wrapper_caches_result():
@@ -129,3 +143,44 @@ def test_is_result_instance_handles_errors(monkeypatch):
 
     monkeypatch.setattr(kernel_module, 'is_result_instance', _boom)
     assert kernel_module._is_result_instance(object()) is False
+
+
+def test_normalize_call_args_signature_error(monkeypatch):
+    def _boom(_func):
+        raise TypeError('boom')
+
+    monkeypatch.setattr(kernel_module.inspect, 'signature', _boom)
+    args, kwargs = kernel_module._normalize_call_args(object(), (1, 2), {'a': 1})
+    assert args == (1, 2)
+    assert kwargs == {'a': 1}
+
+
+def test_normalize_call_args_bind_error():
+    def func(value):
+        return value
+
+    args, kwargs = kernel_module._normalize_call_args(func, (1, 2), {})
+    assert args == (1, 2)
+    assert kwargs == {}
+
+
+def test_normalize_call_args_variadic():
+    def func(first, *args, flag, **extras):
+        return (first, args, flag, extras)
+
+    args, kwargs = kernel_module._normalize_call_args(
+        func,
+        (1, 2, 3),
+        {'flag': 'ok', 'extra': 4},
+    )
+    assert args == (1, 2, 3)
+    assert kwargs == {'flag': 'ok', 'extra': 4}
+
+
+def test_normalize_call_args_skips_missing_bound():
+    def func(first, second=2):
+        return (first, second)
+
+    args, kwargs = kernel_module._normalize_call_args(func, (1,), {})
+    assert args == (1,)
+    assert kwargs == {}

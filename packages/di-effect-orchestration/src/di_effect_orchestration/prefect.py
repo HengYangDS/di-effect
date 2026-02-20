@@ -1,34 +1,45 @@
-"""Minimal Prefect adapter for di-effect orchestration exports."""
+"""Minimal Prefect adapter for di-effect orchestration exports.
+
+Responsibility: Adapt minimal Prefect adapter for di-effect orchestration exports.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
-import di_effect_compat.patches as attrs
-from di_effect_core.policy import PolicyEngine
-from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata import MetadataRegistry
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
+from di_effect_compat import attrs
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.registry import MetadataRegistry
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.runtime import AdapterContext
+from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
+from di_effect_orchestration.adapters import CAP_EXPORT
+from di_effect_orchestration.adapters import CAP_POLICY_MAPPING
+from di_effect_orchestration.adapters import CAP_RUNTIME_CONTEXT
+from di_effect_orchestration.adapters import CAP_VALIDATE
+from di_effect_orchestration.adapters import AdapterManifest
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'PrefectAdapter',
 ]
 
-
-def _map_prefect_policy(metadata: Mapping[str, object]) -> dict:
-    mapped = {}
-    if 'resource.queue' in metadata:
-        mapped['work_pool'] = metadata['resource.queue']
-    if 'resource.concurrency' in metadata:
-        mapped['concurrency_limit'] = metadata['resource.concurrency']
-    if 'sla.max_duration_s' in metadata:
-        mapped['timeout_s'] = metadata['sla.max_duration_s']
-    if 'backfill.max_runs' in metadata and 'resource.concurrency' not in metadata:
-        mapped['concurrency_limit'] = metadata['backfill.max_runs']
-    return mapped
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.define(slots=True)
@@ -54,6 +65,19 @@ class PrefectAdapter:
             policy_engine=policy_engine,
         )
 
+    def manifest(self) -> AdapterManifest:
+        return AdapterManifest(
+            name='prefect',
+            adapter_type=ADAPTER_KIND_ORCHESTRATION,
+            export_formats=('dict',),
+            capabilities=(
+                CAP_EXPORT,
+                CAP_VALIDATE,
+                CAP_POLICY_MAPPING,
+                CAP_RUNTIME_CONTEXT,
+            ),
+        )
+
     def export(
         self,
         spec: PipelineSpec,
@@ -77,7 +101,8 @@ class PrefectAdapter:
             )
         )
 
-        pipeline_policy = _map_prefect_policy(payload['pipeline_metadata'])
+        pipeline_metadata = cast(Mapping[str, object], payload['pipeline_metadata'])
+        pipeline_policy = _map_prefect_policy(pipeline_metadata)
         if pipeline_policy:
             payload['pipeline_policy'] = pipeline_policy
 
@@ -87,7 +112,27 @@ class PrefectAdapter:
         return payload
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _map_prefect_policy(metadata: Mapping[str, object]) -> dict:
+    """Map prefect policy."""
+    mapped = {}
+    if 'resource.queue' in metadata:
+        mapped['work_pool'] = metadata['resource.queue']
+    if 'resource.concurrency' in metadata:
+        mapped['concurrency_limit'] = metadata['resource.concurrency']
+    if 'sla.max_duration_s' in metadata:
+        mapped['timeout_s'] = metadata['sla.max_duration_s']
+    if 'backfill.max_runs' in metadata and 'resource.concurrency' not in metadata:
+        mapped['concurrency_limit'] = metadata['backfill.max_runs']
+    return mapped
+
+
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
+    """Return export step."""
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_prefect_policy(metadata)
     return payload

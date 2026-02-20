@@ -1,19 +1,30 @@
-"""Shared orchestration export helpers."""
+"""Orchestration export helpers.
+
+Responsibility: Export pipeline specs for orchestration tools.
+Usage: Use to serialize workflows for external orchestrators.
+Boundary: Does not run schedulers.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Callable
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.policy import PolicyEngine
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import MetadataRegistry
-from di_effect_data.metadata import merge_metadata
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_data.metadata_registry.constants import LEVEL_ERROR
+from di_effect_data.metadata_registry.merge import merge_metadata
+from di_effect_data.metadata_registry.registry import MetadataRegistry
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.policy.resolution import resolve_step_metadata
 from di_effect_data.runtime import AdapterContext
 
-StepExporter = Callable[[StepSpec, Mapping[str, object]], Mapping[str, object]]
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'base_task_payload',
@@ -22,12 +33,23 @@ __all__ = [
     'derive_run_id',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+StepExporter = Callable[[StepSpec, Mapping[str, object]], Mapping[str, object]]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 def callable_ref(fn: object) -> str:
     """Return a deterministic string reference for a callable."""
     module = getattr(fn, '__module__', 'unknown')
+    module_name = module.rsplit('.', 1)[-1]
     name = getattr(fn, '__qualname__', getattr(fn, '__name__', 'callable'))
-    return f'{module}.{name}'
+    return f'{module_name}.{name}'
 
 
 def derive_run_id(
@@ -55,10 +77,11 @@ def base_task_payload(step: StepSpec, metadata: Mapping[str, object]) -> dict:
         'timeout_s': step.timeout_s,
         'tags': step.tags,
         'metadata': dict(metadata),
+        'run_context': step.run_context.to_payload() if step.run_context else None,
     }
 
 
-def build_export_payload(
+def build_export_payload(  # noqa: PLR0913
     spec: PipelineSpec,
     context: Optional[AdapterContext],
     *,
@@ -108,6 +131,7 @@ def build_export_payload(
         'order': spec.ordered_step_names(),
         'edges': spec.deterministic_edges(),
         'pipeline_metadata': dict(pipeline_meta),
+        'run_context': spec.run_context.to_payload() if spec.run_context else None,
         'tasks': tuple(tasks),
         'context': {
             'run_id': run_id,

@@ -1,8 +1,16 @@
 """Tests for observability label helpers."""
 
-from di_effect_core.keys import TypeKey
-from di_effect_observability.labels import comp_label
-from di_effect_observability.labels import dep_label
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.events.labels import comp_label
+from di_effect_core.events.labels import dep_label
+from di_effect_core.keys.core import TypeKey
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_dep_label_uses_key_display_and_fallback():
@@ -29,4 +37,4 @@ def test_comp_label_prefers_wrapped_fn_and_fallback():
         pass
 
     plain = Plain()
-    assert comp_label(plain) == str(plain)
+    assert comp_label(plain) == 'Plain'

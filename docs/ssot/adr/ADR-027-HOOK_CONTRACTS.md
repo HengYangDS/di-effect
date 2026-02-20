@@ -1,17 +1,18 @@
 # ADR-027: Hook Contracts and Event Taxonomy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-31<br>
-**Latest Version**: 1.2<br>
-**Scope**: di-effect-core / Core / hooks<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-02-18
+- **Latest Version**: 1.4
+- **Scope**: di-effect-core / Core / hooks
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines hook interfaces, event names, envelope schema, and error-handling rules for core events; it does not define sink implementations or plugin configuration.
 >
-> **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in `di_effect_core.hooks`.
+> **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in `di_effect_core.hooks.core`.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -48,8 +49,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ## Problem Statement
 
-**Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety, minimizes overhead, and supports long-term extensibility?<br>
-
+**Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety, minimizes overhead, and supports long-term extensibility?
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Hook names and payload schemas are stable and versioned.
@@ -66,7 +66,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ### Assumptions
 
-- **Pluggy**: Hooks are implemented via pluggy in `di_effect_core.hooks`.
+- **Pluggy**: Hooks are implemented via pluggy in `di_effect_core.hooks.core`.
 - **Optionality**: Hooks are no-op when no plugins are registered.
 
 ### Non-Goals
@@ -77,7 +77,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -85,7 +85,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 - **Safe encoding**: Payloads must be safe-encodable (ADR-026).
@@ -105,7 +105,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 | Invariant            | How the design guarantees it                            |
 | -------------------- | ------------------------------------------------------- |
-| Stable taxonomy      | Single hook list in this ADR and `di_effect_core.hooks` |
+| Stable taxonomy      | Single hook list in this ADR and `di_effect_core.hooks.core` |
 | No-raise hook safety | Emission wrapper suppresses plugin exceptions           |
 
 ### Hook Interface - SSOT
@@ -113,7 +113,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 | Hook name | Required args                          | Purpose                                   |
 | --------- | -------------------------------------- | ----------------------------------------- |
 | `on_event` | `event: EventEnvelope`                | Handle core event envelope                |
-| `encode`  | `obj`, `obj_type`                       | Custom encoder used by `serde.safe_encode` |
+| `encode`  | `obj`, `obj_type`                       | Custom encoder used by `serde.hooks.safe_encode_with_hooks` |
 
 ### Event Taxonomy - SSOT
 
@@ -121,12 +121,12 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 | ---------------------- | --------------------------------------------------------- | ------------------------- | ------------------------------ |
 | `di.resolve.start`     | `dependency`, `scope`, `path`, `backend`                  | -                         | Start DI resolution            |
 | `di.resolve.end`       | `dependency`, `scope`, `path`, `backend`, `duration_ms`   | -                         | End DI resolution              |
-| `di.resolve.error`     | `dependency`, `scope`, `path`, `backend`, `error`, `error_type` | -                     | DI resolution failure          |
+| `di.resolve.error`     | `dependency`, `scope`, `path`, `backend`, `error`, `error_type` | `error_code`           | DI resolution failure          |
 | `di.computation.start` | `computation`                                             | -                         | Start Computation execution    |
 | `di.computation.end`   | `computation`, `duration_ms`                              | -                         | End Computation execution      |
 | `di.scope.enter`       | `scope`, `bindings`                                       | -                         | Scope enter event              |
 | `di.scope.exit`        | `scope`, `stats`                                          | -                         | Scope exit event               |
-| `di.optional.resolve`  | `package`, `spec`, `status`, `version`                    | `error`, `error_type`     | Optional dependency resolution |
+| `di.optional.resolve`  | `package`, `spec`, `status`, `version`                    | `error`, `error_type`, `error_code`     | Optional dependency resolution |
 
 ### EventEnvelope Schema - SSOT
 
@@ -134,6 +134,7 @@ All hook emissions use a standardized envelope with these required fields:
 
 - `name`: str (event name)
 - `timestamp`: float (epoch seconds)
+- `schema_version`: int (envelope schema version)
 - `severity`: str (`info`, `warning`, `error`)
 - `payload`: mapping (event-specific data, JSON-safe)
 - `context`: mapping (execution context)
@@ -147,7 +148,7 @@ Context mapping required keys when applicable:
 - `scope_name`: str
 - `backend.map`: dict (map backend selection info)
 
-Optional context keys are allowed and must be namespaced (example: `otel.span_id`).
+Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`, and `span_id`. Additional optional keys must be namespaced (example: `otel.span_id`).
 
 **Notes**:
 
@@ -177,6 +178,7 @@ Optional context keys are allowed and must be namespaced (example: `otel.span_id
 - Keep payloads small and deterministic; avoid high-cardinality values.
 - Use `context` for optional fields instead of widening core signatures.
 - Keep app-layer minimization patterns intact; hooks must not add implicit runtime wiring.
+- Use `di_effect_core.optional.hooks.optional_with_hooks` when optional resolution events are required.
 
 ### Decision Tree
 
@@ -244,7 +246,7 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. Hook specs in `di_effect_core.hooks` expose `on_event` and `encode`, and event taxonomy matches this ADR.
+1. Hook specs in `di_effect_core.hooks.core` expose `on_event` and `encode`, and event taxonomy matches this ADR.
 2. Hook emission is wrapped and never raises.
 3. Payload schemas are covered by unit tests.
 
@@ -277,7 +279,7 @@ flowchart LR
 
 ```python
 from pluggy import HookspecMarker
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 
 hookspec = HookspecMarker('di_effect_core')
 
@@ -310,6 +312,8 @@ def emit_event(pm, event) -> None:
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.4 | 2026-02-18 | Align hook module paths to `hooks.core` and optional hooks adapter |
+| 1.3 | 2026-02-10 | Add schema_version + context identifiers + error_code in event payloads |
 | 1.2 | 2026-01-31 | Switch to event envelope (`on_event`) and encoder hook (`encode`) |
 | 1.1 | 2026-01-29 | Reinforce data-only hooks and dependency policy |
 | 1.0 | 2026-01-26 | Initial version |

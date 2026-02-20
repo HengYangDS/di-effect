@@ -1,0 +1,135 @@
+"""Run example scripts with the repo PYTHONPATH."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Run di-effect examples.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    verbose_output: bool = typer.Option(False, '--verbose-output', help='Print PYTHONPATH.'),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    root = repo_root()
+    env = apply_pythonpath()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='examples.log',
+        metadata={'tool': 'run_examples'},
+    )
+
+    if args.verbose_output:
+        evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
+
+    examples = [
+        [sys.executable, str(root / 'examples' / 'core' / 'basic_di.py')],
+        [sys.executable, str(root / 'examples' / 'core' / 'async_di.py')],
+        [sys.executable, str(root / 'examples' / 'orchestration' / 'orchestration_minimal.py')],
+        [sys.executable, str(root / 'examples' / 'pipeline' / 'pipeline_mermaid.py')],
+        [sys.executable, str(root / 'examples' / 'io' / 'dataframe_io_basic.py')],
+        [sys.executable, str(root / 'examples' / 'connectors' / 'connectors_basic.py')],
+        [
+            sys.executable,
+            str(root / 'scripts' / 'run' / 'run_wsgi_service.py'),
+            '--smoke-test',
+            '--port',
+            '0',
+        ],
+    ]
+    if evidence.evidence_dir:
+        record_assumption(
+            evidence.evidence_dir,
+            context='example list not overridden',
+            decision='use default example set',
+            alternatives=['custom example list'],
+            reason='ensure a stable baseline example sweep',
+        )
+
+    for command in examples:
+        example_path = Path(command[1])
+        if not example_path.exists():
+            raise FileNotFoundError(f'Example not found: {example_path}')
+        evidence.emit(f'Running {example_path}')
+        exit_code = evidence.run_command(command, env=env, cwd=root)
+        if exit_code != 0:
+            evidence.record_latest(
+                'examples',
+                extra={'status': 'failed', 'exit_code': exit_code},
+            )
+            evidence.close(status='failed', exit_code=exit_code)
+            return exit_code
+
+    evidence.emit('Examples completed successfully.')
+    evidence.record_latest(
+        'examples',
+        extra={'status': 'success', 'exit_code': 0},
+    )
+    evidence.close(status='success', exit_code=0)
+    return 0
+
+
+def main() -> int:
+    return run_app(app)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+if __name__ == '__main__':
+    raise SystemExit(main())

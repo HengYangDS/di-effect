@@ -1,16 +1,17 @@
 # 00.01 - Ecosystem Plan (Monorepo + Extensions)
 
-**Document Series**: 00 Planning (Part 1/4)<br>
-**Previous**: -<br>
-**Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
-**Reading Time**: 35 minutes<br>
-**Last Updated**: 2026-02-03<br>
-**Status**: Approved (Architecture Committee)<br>
-
-**Version**: 0.8<br>
-**Decision Date**: 2026-01-25<br>
-**Scope**: Monorepo structure, core scope, stdlib scope, extension panorama<br>
-**Owner**: Architecture Committee<br>
+- **Document Series**: 00 Planning (Part 1/4)
+- **Previous**: -
+- **Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
+- **Reading Time**: 35 minutes
+- **Last Updated**: 2026-02-12
+- **Status**: Active
+- **Status Notes**: Approved (Architecture Committee)
+- **Version**: 0.11
+- **Decision Date**: 2026-01-25
+- **Scope**: Monorepo structure, core scope, stdlib scope, extension panorama
+- **Owner**: Architecture Committee
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Executive Summary
 
@@ -37,19 +38,25 @@ Key outcomes:
 - Result and Effect are the only FP abstractions in core today; IO/State/Reader/Writer live in di-effect-fp with a promotion path after evidence and review.
 - DolphinDB is a first-class data-platform connector via `dolphindb_step` (di-effect-data) and adapter support (di-effect-db).
 
+---
+
 ## 2. Goals
 
 - Preserve the five-layer architecture as the only runtime engine.
 - Absorb Field capabilities into core contracts with no facade or new runtime layers.
 - Enable wide functionality via extensions without bloating core.
-- Provide a migration path from quant-utils-base.
+- Provide a migration path from legacy systems.
 - Define package boundaries that keep dependencies predictable.
+
+---
 
 ## 3. Non-goals
 
 - Rewriting the final design documents.
 - Forcing a single dependency profile for all users.
 - Embedding heavy integration dependencies into core.
+
+---
 
 ## 4. Alignment with Final Design SSOT
 
@@ -64,6 +71,8 @@ Core stays aligned with the SSOT design set:
 - [adr/ADR_INDEX.md](../../adr/ADR_INDEX.md) and [adr/README.md](../../adr/README.md)
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across docs is required.
+
+---
 
 ## 5. Core Architecture Overview
 
@@ -82,6 +91,8 @@ Core invariants:
 - TypeVar registry is centralized (ADR-009).
 - Optional integrations are implemented as plugins, not hard deps (ADR-015).
 
+---
+
 ## 6. Core Scope (di-effect-core)
 
 Baseline module set (from final design):
@@ -97,8 +108,8 @@ Baseline module set (from final design):
 - registry.py
 - scope.py
 - injector.py
-- thread_safe_injector.py
-- async_injector.py
+- injector/threading.py
+- injector/asyncio.py
 - compiler.py
 - lazy.py
 - hooks.py
@@ -163,9 +174,11 @@ Path normalization:
 - Core exposes Result and Effect as the only FP abstractions today; no additional monad types or runtime layers (ADR-003).
 - Computation is a policy wrapper over Effect, not an FP abstraction.
 - IO/State/Reader/Writer live in extensions as thin wrappers compiled to Effect.
-- Future: core may absorb IO/State/Reader if enterprise adoption and benchmarks justify it; otherwise keep in di-effect-fp.
+- Future: core may absorb IO/State/Reader if enterprise adoption and performance checks justify it; otherwise keep in di-effect-fp.
 - No HKT or typeclass machinery in core (ADR-017); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.
+
+---
 
 ## 7. Core Dependency Policy
 
@@ -182,7 +195,9 @@ Compatibility is extracted into a minimal, stable package:
 - backports, map_backend, and shared constants live in di-effect-compat.
 - core and stdlib import from `di_effect_compat.*` directly; no re-export layers.
 - compat is the only public import path for these symbols.
-- import from `di_effect_compat.patches|metadata|map_backend|constants` (no root-level re-exports).
+- import from `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}` (no root-level re-exports).
+
+---
 
 ## 8. Stdlib Scope (di-effect-stdlib)
 
@@ -196,17 +211,19 @@ Recommended stdlib modules:
 - logging (structured logging helpers)
 - context (contextvars helpers)
 - headers (header normalization and extraction helpers)
-- strategy registry lives in core (`di_effect_core.strategies`)
+- strategy registry lives in core (`di_effect_core.policy.strategies`)
 - ConfigError lives in core exceptions (ADR-007)
 - validation primitives live in di-effect-validators (extension)
 
 Serde stays in core (ADR-026); stdlib logging and config helpers reuse core
 serde and Result utilities where needed.
 
-Optional dependency loader lives in core (`di_effect_core.optional`); stdlib
+Optional dependency loader lives in core (`di_effect_core.optional.core`); stdlib
 stays focused on higher-level utilities. Optional extras include
 python-dateutil, structlog, python-dotenv, dynaconf, and pydantic<2.
 Validation adapters (pydantic<2, marshmallow) are in di-effect-validators.
+
+---
 
 ## 9. Extension Panorama (Full Ecosystem)
 
@@ -251,7 +268,7 @@ Status legend: **Implemented** (code + tests), **Partial** (tier has at least on
 | di-effect-perf | core, compat | Performance analysis | Graph stats + caching | Implemented |
 | di-effect-async | core, compat | Async enhancements | Async scope + concurrency | Implemented |
 | di-effect-test | core | Testing utilities | Mock injection + fixtures | Implemented |
-| di-effect-cli | core | CLI helpers | Rich/typer/tqdm adapters | Implemented |
+| di-effect-cli | core, compat | CLI helpers | Rich/typer/tqdm adapters | Implemented |
 | di-effect-text | core | Text helpers | inflection/humanize adapters | Implemented |
 | di-effect-security | core, compat | Security helpers | bcrypt/pyjwt/crypto adapters | Implemented |
 | di-effect-serialization | core, compat | Serialization helpers | orjson/msgpack adapters | Implemented |
@@ -274,7 +291,7 @@ Status legend: **Implemented** (code + tests), **Partial** (tier has at least on
 | di-effect-distributed | core | Distributed compute | Dask/Ray client + runtime helpers | Implemented |
 | di-effect-dataframe | core | Modern data stack | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO | Implemented |
 | di-effect-reactive | core | Reactive streams | Observable adapters + backpressure | Implemented |
-| di-effect-observability | core, stdlib | Observability | OTel + Prometheus + structlog | Implemented |
+| di-effect-observability | core, stdlib, compat | Observability | OTel + Prometheus + structlog | Implemented |
 | di-effect-events | core, compat | Event driven | Event envelopes + in-memory store + Kafka/Postgres adapters | Implemented |
 | di-effect-saga | core, compat | Saga orchestration | Saga execution + compensation | Implemented |
 
@@ -301,6 +318,8 @@ only when the adapter surface justifies separate packages.
 - Tiered packages allow staged adoption in regulated environments.
 - The extension topology supports growth into governance, AI, and orchestration.
 
+---
+
 ## 10. Observability Package Detail
 
 Package: di-effect-observability
@@ -312,6 +331,8 @@ Package: di-effect-observability
 Core provides hook contracts and data payloads only; the extension owns all
 exporters and sinks.
 
+---
+
 ## 11. Testing Package Detail
 
 Package: di-effect-test
@@ -319,6 +340,8 @@ Package: di-effect-test
 - Result and Effect law checks.
 - Concurrency regression tests for thread-safe and async injectors.
 - Failure scenario matrix for DI graph cycles, missing deps, and timeouts.
+
+---
 
 ## 12. Functional and Data Package Detail
 
@@ -338,6 +361,8 @@ Package: di-effect-dataeng
 - ETL workflows, data quality checks, BI integration, time-series systems.
 - Platform IO connectors (RDBMS/Redis/object store) for data-platform pipelines.
 
+---
+
 ## 13. Monorepo Layout
 
 Suggested layout:
@@ -353,11 +378,13 @@ packages/
   ... (other extensions)
 docs/
 examples/
-benchmarks/
-scripts/
+tests/
+scripts/ (see guides/reference/05_RUNBOOK_REGISTRY.md)
 ```
 
 Core documentation embeds final design documents under docs/ for SSOT.
+
+---
 
 ## 14. Versioning and Release
 
@@ -371,7 +398,9 @@ Release flow:
 3. Integration tests for tier 3+ packages.
 4. Publish core first, then extensions.
 
-## 15. Migration from quant-utils-base
+---
+
+## 15. Migration guidance
 
 Mapping guideline:
 - Runtime + semantics -> di-effect-core
@@ -383,6 +412,8 @@ Compatibility policy:
 - No re-export shims. Migrations update import paths directly to the owning
   package (for example `di_effect_compat.*`).
 
+---
+
 ## 16. Risk Register
 
 | Risk | Impact | Mitigation |
@@ -393,11 +424,12 @@ Compatibility policy:
 | Observability coupling | Hidden deps | Keep exporters in extension packages |
 | Compat sprawl | Extra package overhead | Keep compat minimal and stable |
 
+---
+
 ## 17. Expert Committee Review (Summary)
 
-Review date: 2026-01-25<br>
-Format: Architecture committee paper review<br>
-
+- **Review date**: 2026-01-25
+- **Format**: Architecture committee paper review
 Committee:
 - Core architect (DI/Effect)
 - Runtime engineer (concurrency)
@@ -424,9 +456,13 @@ Optimizations applied:
 Open review items:
 - None (HybridCache activation policy implemented in di-effect-perf).
 
+---
+
 ## 18. Open Decisions
 
 1. None (HybridCache activation thresholds implemented; see di_effect_perf.caching.policy).
+
+---
 
 ## 19. Next Actions
 
@@ -442,17 +478,19 @@ Open review items:
   - Expand migration/enterprise guidance with concrete roll-out templates.
   - Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and Allure metadata.
 
+---
+
 ## 20. Execution Roadmap (Stages 0-5)
 
 > **Section Goal**: Track the execution stages and completion status.
 
 This roadmap is the executable subset approved for immediate delivery.
-Status is tracked in `docs/ssot/planning/02_SSOT_ALIGNMENT_CHECKLIST.md`.
+Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 | Stage | Scope | Status | Evidence |
 | --- | --- | --- | --- |
-| Stage 0 | SSOT + Alignment | Complete | SSOT sync + checklist |
-| Stage 1 | Quality gates | Complete | tox/CI + benchmark baselines |
+| Stage 0 | SSOT + Alignment | Complete | SSOT alignment + checklist |
+| Stage 1 | Quality gates | Complete | tox/CI + performance checks |
 | Stage 2 | Core/design closure | Complete | optional graph + HybridCache policy + config helpers |
 | Stage 3 | Tier 2 extensions | Complete | async/test/fp delivered |
 | Stage 4 | Tier 3 integrations | Complete | web/db/cloud/stream adapters |
@@ -461,15 +499,16 @@ Status is tracked in `docs/ssot/planning/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 ### Stage 0: SSOT + Alignment
 
-- [OK] Sync SSOT into docs/ssot using `scripts/sync_ssot.py --clean`.
+- [OK] Maintain SSOT docs in docs/ssot (single canonical source).
 - [OK] Maintain alignment checklist (docs -> code).
-- [OK] Record drift items for upstream SSOT updates.
+- [OK] Record drift items for SSOT updates.
 
 ### Stage 1: Quality Gates
 
 - [OK] Add `tox.ini` as the Python matrix SSOT.
-- [OK] Add CI workflows for tests + doc sync + policy registry lint.
-- [OK] Capture benchmark baselines and publish reports (optional CI job).
+- [OK] Add CI workflows for tests + doc checks + policy registry lint.
+- [OK] Capture performance baselines and publish reports (optional CI job).
+- [OK] Enforce SSOT metadata lint + package build target gate (SSOT-26 + RUN-08).
 
 ### Stage 2: Core/Design Closure
 

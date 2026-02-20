@@ -1,36 +1,42 @@
 """Miscellaneous core tests to improve coverage."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import threading
 
 import pytest
 
-import di_effect_core.__meta__ as __meta__
-from di_effect_core.di import di
-from di_effect_core.exceptions import ContractError
-from di_effect_core.exceptions import InvalidScopeError
-from di_effect_core.global_cache import GlobalCache
-from di_effect_core.global_cache import clear_global_cache
-from di_effect_core.global_cache import get_global_cache
-from di_effect_core.global_cache import is_missing
-from di_effect_core.graph import GraphStatistics
-from di_effect_core.injector import Injector
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
-from di_effect_core.keys import ensure_dep_key
-from di_effect_core.keys import key_canonical
-from di_effect_core.keys import key_display
-from di_effect_core.keys import key_id
-from di_effect_core.keys import key_kind
-from di_effect_core.keys import key_metadata
-from di_effect_core.keys import name_key_from_path
-from di_effect_core.lazy import Lazy
-from di_effect_core.registry import Registration
-from di_effect_core.registry import Scope
-from di_effect_core.scope import ScopeContext
-from di_effect_core.scope import ScopeManager
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
 import di_effect_observability.formatters as observability_formatters
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.scope import InvalidScopeError
+from di_effect_core.graph.models import GraphStatistics
+from di_effect_core.injector.core import Injector
+from di_effect_core.injector.global_cache import GlobalCache
+from di_effect_core.injector.global_cache import clear_global_cache
+from di_effect_core.injector.global_cache import get_global_cache
+from di_effect_core.injector.global_cache import is_missing
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.identity import key_canonical
+from di_effect_core.keys.identity import key_display
+from di_effect_core.keys.identity import key_id
+from di_effect_core.keys.identity import key_kind
+from di_effect_core.keys.metadata import key_metadata
+from di_effect_core.keys.normalize import ensure_dep_key
+from di_effect_core.keys.normalize import name_key_from_path
+from di_effect_core.registry.registration import Registration
+from di_effect_core.registry.scope import Scope
+from di_effect_core.runtime.di import di
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.scope.context import ScopeContext
+from di_effect_core.scope.manager import ScopeManager
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class Service:
@@ -38,9 +44,9 @@ class Service:
         self.value = 'ok'
 
 
-def test_meta_exports_have_expected_sections():
-    assert 'injector' in __meta__.MODULE_IMPORT_ORDER
-    assert 'di' in __meta__.PUBLIC_APIS
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_key_helpers_and_validation():
@@ -60,7 +66,7 @@ def test_key_helpers_and_validation():
 
 
 def test_lazy_sync_and_call():
-    lazy = Lazy(TypeKey(Service), lambda: Service())
+    lazy = Lazy(TypeKey(Service), Service)
     assert 'unresolved' in repr(lazy)
     assert lazy.get().value == 'ok'
     assert lazy.value == 'ok'
@@ -106,13 +112,6 @@ def test_global_cache_lifecycle():
     clear_global_cache()
 
 
-def test_thread_safe_injector_registers():
-    injector = ThreadSafeInjector()
-    injector.register(Service, lambda: Service())
-    assert isinstance(injector.resolve(Service), Service)
-    assert injector._scope._lock is not None
-
-
 def test_formatters_output():
     stats = GraphStatistics(
         node_count=2,
@@ -126,11 +125,15 @@ def test_formatters_output():
     text = formatter.format_statistics(stats)
     assert 'Dependency Graph Statistics' in text
 
-    resolution = type('M', (), {
-        'to_dict': lambda self: {'cache_hit_rate': 0.5},
-        'resolution_time_ms': 1.0,
-        'dependencies_resolved': 1,
-    })()
+    resolution = type(
+        'M',
+        (),
+        {
+            'to_dict': lambda self: {'cache_hit_rate': 0.5},
+            'resolution_time_ms': 1.0,
+            'dependencies_resolved': 1,
+        },
+    )()
     text_metrics = formatter.format_metrics(resolution)
     assert 'Resolution Performance' in text_metrics
 
@@ -166,25 +169,25 @@ def test_scope_manager_errors_and_parent_lookup():
 
 def test_di_global_register_and_alias():
     injector = Injector()
-    di.use(injector)
+    di_ctx = di.use(injector)
 
-    @di.register
+    @di_ctx.register
     class Widget:
         pass
 
-    di.register(NameKey('service.widget'), lambda: Widget())
-    di.alias(NameKey('alias.widget'), NameKey('service.widget'))
+    di_ctx.register(NameKey('service.widget'), Widget)
+    di_ctx.alias(NameKey('alias.widget'), NameKey('service.widget'))
 
-    assert isinstance(di.resolve(Widget), Widget)
-    assert isinstance(di.resolve(NameKey('alias.widget')), Widget)
+    assert isinstance(di_ctx.resolve(Widget), Widget)
+    assert isinstance(di_ctx.resolve(NameKey('alias.widget')), Widget)
 
 
 def test_di_register_decorator_factory():
     injector = Injector()
-    di.use(injector)
+    di_ctx = di.use(injector)
 
-    @di.register()
+    @di_ctx.register()
     class Gadget:
         pass
 
-    assert isinstance(di.resolve(Gadget), Gadget)
+    assert isinstance(di_ctx.resolve(Gadget), Gadget)

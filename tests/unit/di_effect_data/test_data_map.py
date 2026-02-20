@@ -1,12 +1,20 @@
 """Tests for data map snapshot helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.data_map import filter_data_map_snapshot
 from di_effect_data.data_map import index_data_map_snapshot
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -47,6 +55,11 @@ def sink_only(data):
     return data
 
 
+# ============================================================================
+# Tests
+# ============================================================================
+
+
 def test_build_data_map_snapshot():
     spec = (
         pipeline(
@@ -55,6 +68,7 @@ def test_build_data_map_snapshot():
                 'catalog.owner': 'team-data',
                 'catalog.tier': 'gold',
                 'governance.classification': 'pii',
+                'governance.region': 'cn-hk',
                 'release.version': '1.0.0',
             },
         )
@@ -70,6 +84,7 @@ def test_build_data_map_snapshot():
     assert datasets['ds://curated/orders']['schema']['name'] == 'orders'
     assert datasets['ds://curated/orders']['schema']['version'] == '1'
     assert datasets['ds://raw/orders']['outputs'] == ['ds://curated/orders']
+    assert datasets['ds://raw/orders']['region'] == 'cn-hk'
 
 
 def test_build_data_map_snapshot_defaults_and_skips_missing_io():
@@ -81,18 +96,31 @@ def test_build_data_map_snapshot_defaults_and_skips_missing_io():
 
 def test_build_data_map_snapshot_explicit_release_version():
     spec = pipeline('orders_pipeline').steps(transform_orders).build()
-    snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-01T00:00:00', release_version='2.0.0')
+    snapshot = build_data_map_snapshot(
+        spec, snapshot_time='2026-01-01T00:00:00', release_version='2.0.0'
+    )
     assert snapshot['release_version'] == '2.0.0'
 
 
 def test_build_data_map_snapshot_release_version_none():
-    spec = pipeline('orders_pipeline', metadata={'release.version': None}).steps(transform_orders).build()
+    spec = (
+        pipeline('orders_pipeline', metadata={'release.version': None})
+        .steps(transform_orders)
+        .build()
+    )
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-01T00:00:00')
     assert 'release_version' not in snapshot
 
+
 def test_build_data_map_snapshot_overrides_and_multi_specs():
-    spec_a = pipeline('pipeline_a', metadata={'release.version': '1.0.0'}).steps(transform_orders).build()
-    spec_b = pipeline('pipeline_b', metadata={'release.version': '2.0.0'}).steps(enrich_orders).build()
+    spec_a = (
+        pipeline('pipeline_a', metadata={'release.version': '1.0.0'})
+        .steps(transform_orders)
+        .build()
+    )
+    spec_b = (
+        pipeline('pipeline_b', metadata={'release.version': '2.0.0'}).steps(enrich_orders).build()
+    )
     snapshot = build_data_map_snapshot(
         (spec_a, spec_b),
         dataset_overrides={
@@ -122,6 +150,7 @@ def test_filter_data_map_snapshot():
                 'catalog.owner': 'team-data',
                 'catalog.tier': 'gold',
                 'governance.classification': 'pii',
+                'governance.region': 'cn-hk',
             },
         )
         .steps(transform_orders)
@@ -132,10 +161,14 @@ def test_filter_data_map_snapshot():
     assert len(filtered) == 2
     filtered = filter_data_map_snapshot(snapshot, classification='pii')
     assert len(filtered) == 2
+    filtered = filter_data_map_snapshot(snapshot, region='cn-hk')
+    assert len(filtered) == 2
     filtered = filter_data_map_snapshot(snapshot, owner='other')
     assert filtered == ()
 
     filtered = filter_data_map_snapshot(snapshot, tier='silver')
+    assert filtered == ()
+    filtered = filter_data_map_snapshot(snapshot, region='us')
     assert filtered == ()
     filtered = filter_data_map_snapshot(snapshot, classification='confidential')
     assert filtered == ()
@@ -150,7 +183,10 @@ def test_filter_data_map_snapshot_text_query():
 
 def test_filter_data_map_snapshot_skips_invalid_items():
     snapshot = {
-        'datasets': ['bad', {'id': 'ds://ok', 'owner': 'team', 'tier': 'gold', 'classification': 'pii'}],
+        'datasets': [
+            'bad',
+            {'id': 'ds://ok', 'owner': 'team', 'tier': 'gold', 'classification': 'pii'},
+        ],
     }
     filtered = filter_data_map_snapshot(snapshot, owner='team')
     assert len(filtered) == 1

@@ -1,9 +1,11 @@
 # Design Document Style Guide
 
-**Version**: 1.16<br>
-**Date**: 2026-02-03<br>
+- **Version**: 1.24
+- **Last Updated**: 2026-02-08
+- **Status**: Active
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-> This guide aligns with [guidelines.md](../../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
+> This guide aligns with [guidelines.md](../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
 
 ---
 
@@ -12,26 +14,26 @@
 | Section | Link |
 | --- | --- |
 | 1. Page Layout | [1. Page Layout](#1-page-layout) |
-| 1.1 Document Structure (Pyramid) | [1.1 Document Structure (Pyramid)](#11-document-structure-pyramid) |
-| 1.2 Standard Section Template (Optional) | [1.2 Standard Section Template (Optional)](#12-standard-section-template-optional) |
+| 1.1 Document Structure (Pyramid) | [1.1 Document Structure (Pyramid)](#11-document-structure---pyramid) |
+| 1.2 Standard Section Template (Optional) | [1.2 Standard Section Template (Optional)](#12-standard-section-template---optional) |
 | 1.3 Information Density | [1.3 Information Density](#13-information-density) |
 | 1.4 Document Naming and Series Labels | [1.4 Document Naming and Series Labels](#14-document-naming-and-series-labels) |
 | 1.5 Doc Registry and Doc IDs | [1.5 Doc Registry and Doc IDs](#15-doc-registry-and-doc-ids) |
 | 2. Mermaid Diagram Rules | [2. Mermaid Diagram Rules](#2-mermaid-diagram-rules) |
-| 2.1 Diagram Types | [2.1 Diagram Types](#21-diagram-types-v917-approved) |
-| 2.2 Color Palette (Soft Tones) | [2.2 Color Palette (Soft Tones)](#22-color-palette-soft-tones) |
+| 2.1 Diagram Types | [2.1 Diagram Types](#21-diagram-types---v917-approved) |
+| 2.2 Color Palette (Soft Tones) | [2.2 Color Palette (Soft Tones)](#22-color-palette---soft-tones) |
 | 2.3 Flowchart Rules | [2.3 Flowchart Rules](#23-flowchart-rules) |
-| 2.4 Example | [2.4 Example](#24-example) |
+| 2.4 Mermaid Example | [2.4 Mermaid Example](#24-mermaid-example) |
 | 3. Table Rules | [3. Table Rules](#3-table-rules) |
 | 3.1 Format | [3.1 Format](#31-format) |
-| 3.2 Example | [3.2 Example](#32-example) |
+| 3.2 Table Example | [3.2 Table Example](#32-table-example) |
 | 4. Content Blocks | [4. Content Blocks](#4-content-blocks) |
 | 4.1 Lead-in | [4.1 Lead-in](#41-lead-in) |
 | 4.2 Tip | [4.2 Tip](#42-tip) |
 | 4.3 Warning | [4.3 Warning](#43-warning) |
 | 5. Code Blocks | [5. Code Blocks](#5-code-blocks) |
 | 5.1 Basic Rules | [5.1 Basic Rules](#51-basic-rules) |
-| 5.2 Example | [5.2 Example](#52-example) |
+| 5.2 Code Example | [5.2 Code Example](#52-code-example) |
 | 6. ADR Document Standards | [6. ADR Document Standards](#6-adr-document-standards) |
 | 6.1 Standard Structure | [6.1 Standard Structure](#61-standard-structure) |
 | 6.2 Title Rules | [6.2 Title Rules](#62-title-rules) |
@@ -61,6 +63,9 @@
 
 Each section is composed as needed. Recommended order: **Title -> Lead-in -> Diagram -> Table -> Code** (omit if not applicable).
 
+- Use ATX headings (`#`); do not use setext headings (`===`/`---`).
+- Keep heading hierarchy intact; do not jump levels (H1 -> H3).
+
 ### 1.1.1 File Encoding & Line Endings
 
 - **Encoding**: UTF-8 (no BOM)
@@ -89,22 +94,18 @@ Each section is composed as needed. Recommended order: **Title -> Lead-in -> Dia
 | Code lines    | <= 100                                        |
 | Node text     | <= 18 characters; avoid line breaks in Mermaid labels |
 
----
-
 ### 1.4 Document Naming and Series Labels
 
 - Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
 - Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names use `NN_TITLE.md` (single numeric prefix).
 - Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
-- Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `DOC_REGISTRY.md`.
+- Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `REGISTRY.md`.
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
 
----
-
 ### 1.5 Doc Registry and Doc IDs
 
-All SSOT documents are registered in `docs/ssot/DOC_REGISTRY.md`. Doc IDs are
+All SSOT documents are registered in `docs/ssot/REGISTRY.md`. Doc IDs are
 the only stable identifiers; file names are organizational only.
 
 Rules:
@@ -117,10 +118,14 @@ Rules:
 Minimal metadata block for new docs (example):
 
 ```markdown
-**Doc ID**: DOC-CORE-999<br>
-**Status**: Draft<br>
-**Owner**: Architecture Committee<br>
+- **Doc ID**: DOC-CORE-999
+- **Status**: Draft
+- **Owner**: Architecture Committee
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 ```
+
+Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use `Reference map: This document`.
+All SSOT docs must include a metadata block after the H1 with Status, Last Updated/Date, and Reference map; this is enforced by SSOT-26.
 
 ---
 
@@ -195,7 +200,7 @@ Avoid HTML line breaks in Mermaid labels. Keep labels single-line; shorten, spli
 - Keep labels short (<= 18 chars). If text crowds edges, simplify or adjust spacing by +4 to +8 (`nodeSpacing`, `rankSpacing`).
 - Keep edge labels short.
 
-### 2.4 Example
+### 2.4 Mermaid Example
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -220,8 +225,10 @@ flowchart LR
 - Emphasis uses bold: **key point**.
 - Columns 2-5.
 - Avoid manual line breaks in cells; split the table if needed.
+- Escape literal `|` as `\|` inside table cells.
+- Keep column counts consistent; use empty cells for section dividers or split tables.
 
-### 3.2 Example
+### 3.2 Table Example
 
 | Component              | Responsibility          | Notes                 |
 | ---------------------- | ----------------------- | --------------------- |
@@ -261,9 +268,9 @@ flowchart LR
 - Add comments for key lines.
 - Keep within 100 lines.
 - Use 4 spaces for indentation.
-- Python examples follow [guidelines.md](../../../../rules/guidelines.md).
+- Python examples follow [guidelines.md](../../../rules/guidelines.md).
 
-### 5.2 Example
+### 5.2 Code Example
 
 ```python
 # Example: flat_map implementation for Effect
@@ -304,10 +311,10 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Score                   | Model + deductions                                             | As needed      |
 | Alternatives            | Why not chosen                                                 | Optional       |
 | References              | Related ADRs/official links                                    | Required       |
-| Notes                   | Prototypes/benchmarks/proofs                                   | Optional       |
+| Notes                   | Prototypes/performance checks/proofs                          | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
-Metadata line breaks: If metadata is listed as a block (two or more consecutive metadata lines), each line must end with the HTML line break tag (`<br>`) to force line breaks. Apply this to document headers/footers that present metadata (ADR/core/guides indexes). Do not add the tag inside lists or blockquotes. In code blocks, use it only for markdown templates that require explicit line breaks; do not use it in Mermaid labels. In tables, prefer splitting; use the tag only when needed.
+Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Keep a blank line before thematic breaks (`---`, `***`, `___`) to avoid accidental setext headings in GitLab. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
 
 ### 6.2 Title Rules
 
@@ -413,13 +420,14 @@ flowchart LR
 - [ ] Key concepts have diagrams or tables.
 - [ ] Complex logic has code or pseudocode.
 - [ ] Decision points and constraints are clear and traceable to SSOT.
+- [ ] Reference map entry is present (self or link to data-platform overview).
 
 ### 8.2 Visual Quality
 
 - [ ] Mermaid diagrams avoid wasted whitespace.
 - [ ] Table columns <= 5.
 - [ ] No hard line breaks inside table cells.
-- [ ] Metadata blocks use the HTML line break tag for reliable line breaks.
+- [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and unseparated thematic breaks (`---`, `***`, `___`).
 - [ ] Code blocks have syntax highlighting.
 - [ ] Clear hierarchy and scannability.
 
@@ -471,13 +479,9 @@ flowchart LR
 
 **Purpose**: catch labels longer than 18 characters before review.
 
-**Preferred check**: run the repository scanner and shorten or split the flagged labels.
+**Preferred check**: SSOT-04 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
 
-```bash
-python scripts/check_mermaid_label_len.py --root .aiassistant/design-analysis/final --max-len 18
-```
-
---- 
+---
 
 ## 10. Version History
 
@@ -490,16 +494,24 @@ Rules:
 
 | Version | Date | Notes |
 | ------- | ---------- | ------------------------------------------------------------------ |
+| 1.24 | 2026-02-08 | Require Status + Last Updated/Date in SSOT metadata blocks (SSOT-26) |
+| 1.23 | 2026-02-08 | Require metadata blocks with Reference map (SSOT-26) |
+| 1.22 | 2026-02-08 | Add structure lint rules for heading hierarchy and table column consistency |
+| 1.21 | 2026-02-08 | Expand thematic break guidance to `***` and `___` |
+| 1.20 | 2026-02-08 | Require blank line before thematic breaks to avoid setext headings |
+| 1.19 | 2026-02-07 | Require Reference map entry in metadata blocks and checklist |
+| 1.18 | 2026-02-04 | Replace hard-break metadata blocks with bullet lists for GitLab rendering |
+| 1.17 | 2026-02-04 | Replace HTML line breaks with Markdown hard breaks for GitLab rendering |
 | 1.16 | 2026-02-03 | Enforce single-prefix naming (NN_TITLE) and reject duplicate folder prefixes |
 | 1.15 | 2026-02-03 | Adopt series-folder + NN_TITLE naming; remove duplicate series prefixes |
 | 1.14 | 2026-02-03 | Enforce NN_MM naming without series exceptions |
-| 1.13 | 2026-02-03 | Add DOC_REGISTRY and Doc ID rules |
+| 1.13 | 2026-02-03 | Add REGISTRY and Doc ID rules |
 | 1.12 | 2026-01-29 | Add Mermaid label length lint script |
 | 1.11 | 2026-01-29 | Add Mermaid label length lint note |
 | 1.10 | 2026-01-29 | Remove Mermaid label line breaks; prefer short labels and node splits |
 | 1.9 | 2026-01-28 | Align five-layer architecture layout with ADR/core docs (use `flowchart LR`) |
-| 1.8 | 2026-01-28 | Enforce `<br>` for metadata blocks to avoid header/footer collapse |
-| 1.7 | 2026-01-28 | Switch Mermaid line breaks to <br> in diagrams and style guidance |
+| 1.8 | 2026-01-28 | Enforce hard line breaks for metadata blocks to avoid header/footer collapse |
+| 1.7 | 2026-01-28 | Remove Mermaid label line breaks in diagrams and style guidance |
 | 1.6 | 2026-01-26 | Align Effect wording with ctx + Result boundary |
 | 1.5 | 2026-01-26 | Mermaid selection matrix, swimlane layout, compact spacing rules; align Computation terminology with policy-wrapper boundary |
 | 1.0 | 2026-01-22 | Initial version |

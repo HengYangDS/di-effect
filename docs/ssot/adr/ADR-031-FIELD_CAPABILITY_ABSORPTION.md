@@ -1,13 +1,14 @@
 # ADR-031: No-Facade Field Capability Absorption
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.0<br>
-**Scope**: di-effect-core / Core / capability absorption<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.0
+- **Scope**: di-effect-core / Core / capability absorption
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR removes the Field facade from core and absorbs its capabilities into core contracts only; no new runtime layer is introduced.
 >
@@ -48,8 +49,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 ## Problem Statement
 
-**Core Question**: How can di-effect-core preserve Field capabilities while removing the Field facade and keeping a single, explicit runtime surface?<br>
-
+**Core Question**: How can di-effect-core preserve Field capabilities while removing the Field facade and keeping a single, explicit runtime surface?
 ### First-Principles Requirements - Invariants
 
 - **Single runtime surface**: Core exposes one set of runtime contracts only.
@@ -77,7 +77,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -89,7 +89,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 - **Hook contracts**: Use the same hook taxonomy and payloads (ADR-027).
 - **Graph semantics**: DependencyGraph is authoritative (ADR-018).
 - **Immutability**: Core data structures remain immutable (ADR-001).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency reuse**: Prefer packages in `pyproject.toml`; no additional facade frameworks.
@@ -183,7 +183,7 @@ flowchart LR
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
 ```
 
-**Isolation Mechanism**: Core exposes a single runtime surface; any legacy naming is extension-only.<br>
+**Isolation Mechanism**: Core exposes a single runtime surface; any legacy naming is extension-only.
 
 ---
 

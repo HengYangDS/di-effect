@@ -1,0 +1,50 @@
+image: python:3.12
+
+stages:
+  - policy
+  - legacy
+  - test
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_PYTHON_VERSION_WARNING: "1"
+
+cache:
+  paths:
+    - .cache/pip
+
+before_script:
+  - python -m pip install --upgrade pip
+  - python -m pip install -r requirements-dev.txt
+  # - python -m pip install -r requirements-optional-pydantic2.txt
+  # - python -m pip install -r requirements-optional-pydantic1.txt
+
+policy:
+  stage: policy
+  script:
+    - python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm
+    - python scripts/run/run_policy.py
+
+legacy:
+  stage: legacy
+  image: python:${PYTHON_VERSION}
+  parallel:
+    matrix:
+      - PYTHON_VERSION: "3.6"
+      - PYTHON_VERSION: "3.7"
+  script:
+    - python scripts/run/run_tests.py --fast --no-coverage --no-cov-fail
+
+tests:
+  stage: test
+  script:
+    - python scripts/run/run_tests.py
+  artifacts:
+    when: always
+    paths:
+      - var/reports/tests/
+    reports:
+      junit: var/reports/tests/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: var/reports/tests/coverage.xml

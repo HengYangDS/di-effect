@@ -1,9 +1,12 @@
 # Data Platform - Multi-Sink Fan-Out PoC
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -16,12 +19,16 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
 > **Goal**: Prove multi-sink fan-out is supported by the DSL and adapters.
 
 This PoC shows a single transformed dataset being written to multiple sinks
 by modeling each output as a dedicated `load_step`.
+
+---
 
 ## Capability Statement
 
@@ -33,16 +40,19 @@ by modeling each output as a dedicated `load_step`.
   separate sinks or adapter-specific behavior if needed.
 - Low-code execution uses `IOManager` + `run_pipeline_with_io`.
 
+---
+
 ## PoC DSL (Fan-Out)
 
-File: `examples/data_platform/multi_sink_poc.py`
+File: `examples/data_platform/fusion/multi_sink_poc.py`
 
 ```python
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
+from di_effect_data.io_spec.files import file_sink, file_source
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-source = {'type': 'file', 'path': '/data/raw/orders.csv', 'format': 'csv'}
-sink_csv = {'type': 'file', 'path': '/data/curated/orders.csv', 'format': 'csv'}
-sink_json = {'type': 'file', 'path': '/data/curated/orders.json', 'format': 'json'}
+source = file_source(path='/data/raw/orders.csv', fmt='csv')
+sink_csv = file_sink(path='/data/curated/orders.csv', fmt='csv')
+sink_json = file_sink(path='/data/curated/orders.json', fmt='json')
 
 @step(inputs=('orders_raw',), outputs=('orders_curated',))
 def transform_orders(rows):
@@ -73,6 +83,8 @@ flowchart TD
   transform_orders --> load_json
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 The example runs a real ETL flow with only stdlib IO:
@@ -84,17 +96,21 @@ The example runs a real ETL flow with only stdlib IO:
 Run:
 
 ```text
-python -m examples.data_platform.multi_sink_poc
+RUN-80 examples.data_platform.fusion.multi_sink_poc
 ```
 
 Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors import register_file_io
+from di_effect_data.io_spec.files import file_sink, file_source
+from di_effect_dataeng.io_connectors.registry import register_file_io
 
 io_manager = IOManager()
 register_file_io(io_manager)
+source = file_source(path='/data/raw/orders.csv', fmt='csv')
+sink_csv = file_sink(path='/data/curated/orders.csv', fmt='csv')
+sink_json = file_sink(path='/data/curated/orders.json', fmt='json')
 spec = pipeline('orders_multi_sink').steps(
     extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
     transform_orders,
@@ -104,14 +120,18 @@ spec = pipeline('orders_multi_sink').steps(
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## Execution Notes
 
 - The DSL proof is structural: adapters resolve `sink.*` metadata per step.
 - The PoC runner uses file sinks (csv/json) to keep the example dependency-free.
 - In production, adapters resolve the same metadata to real sinks.
 
+---
+
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/multi_sink_poc.py`
-- Smoke test: `tests/integration/test_examples_smoke.py::test_multi_sink_example`
+- Example file: `examples/data_platform/fusion/multi_sink_poc.py`
+- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_sink_example`
 - DSL policy keys: `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

@@ -1,9 +1,12 @@
 # 03.02 - Dependency Injection System Implementation
 
-**Document Series**: 03 Implementation Guide (Part 2/5)<br>
-**Previous**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)<br>
-**Next**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)<br>
-**Reading Time**: 35 minutes<br>
+- **Document Series**: 03 Implementation Guide (Part 2/5)
+- **Previous**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **Next**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
+- **Reading Time**: 35 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-20
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -15,13 +18,12 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 - **Injector**: core injector (Layer 4), supports Singleton/Transient/Request/Session scopes
 - **ThreadSafeInjector**: thread-safe injector with lock-free reads and locked Scope writes
 - **AsyncInjector**: async injector using asyncio.gather for concurrent resolution
+- **Dependency markers**: Inject/Value/ConfigKey are required for dependency discovery; unmarked params are runtime-only
 
-**Related document**:<br>
-
+**Related document**:
 - [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions (Effect, Result, Computation)
 
-**Key ADRs applied**:<br>
-
+**Key ADRs applied**:
 - ADR-004: Injector.run Return Semantics - returns Result[E, T]
 - ADR-012: Thread Safety Strategy - ThreadSafeInjector lock-free reads + Scope writes locked
 - ADR-010: Async Injector Architecture - AsyncInjector uses asyncio.gather
@@ -37,8 +39,8 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 1. [Module structure](#1-module-structure)
 2. [graph.py](#2-graphpy) - dependency graph (ADR-018)
 3. [injector.py](#3-injectorpy) - base injector
-4. [thread_safe_injector.py](#4-thread_safe_injectorpy) - thread safety (ADR-012)
-5. [async_injector.py](#5-async_injectorpy) - async injection (ADR-010)
+4. [injector/threading.py](#4-injectorthreadingpy) - thread safety (ADR-012)
+5. [injector/asyncio.py](#5-injectorasynciopy) - async injection (ADR-010)
 
 ---
 
@@ -55,8 +57,8 @@ src/di_effect_core/
 |-- graph.py # ADR-018 Mermaid + JSON (~150 lines)
 |-- registry.py # versioning (see 03.03)
 |-- injector.py # base injector (~80 lines)
-|-- thread_safe_injector.py # ADR-012: Scope writes locked (~40 lines)
-|-- async_injector.py # ADR-010: asyncio.gather (~100 lines)
+|-- injector/threading.py # ADR-012: Scope writes locked (~40 lines)
+|-- injector/asyncio.py # ADR-010: asyncio.gather (~100 lines)
 |-- scope.py # scope management (see 03.03)
 |-- lazy.py # Lazy[T] (see 03.03)
 |-- hooks.py # hook system (see 03.03)
@@ -65,7 +67,7 @@ src/di_effect_core/
 DI system: ~370 lines of production code
 ```
 
-**Dependency chain**:<br>
+**Dependency chain**:
 ```text
 computation (03.01) -> injector -> thread_safe_injector
  | |
@@ -93,7 +95,7 @@ registry.py (see 03.03, used by injector)
 from typing import Dict, Optional, Tuple
 import re
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 # ADR-011: observability data object
 @frozen(slots=True)
@@ -159,11 +161,11 @@ Continued (DependencyGraph core):
 from typing import List, Tuple
 from graphlib import TopologicalSorter
 
-from di_effect_compat.patches import frozen, field, evolve
+from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
-from di_effect_core.keys import DepKey
-from di_effect_core.registry import Registration
+from di_effect_core.keys.core import DepKey
+from di_effect_core.registry.registration import Registration
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -222,9 +224,9 @@ Continued (sorting + cycle detection):
 from typing import List
 from graphlib import CycleError
 
-from di_effect_compat.patches import frozen
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.keys import DepKey
+from di_effect_compat.attrs import frozen
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.keys.core import DepKey
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -375,14 +377,12 @@ class GraphStatistics:
             ),
         }
 
-
 def _key_id(key: object) -> str:
     kind = getattr(key, 'kind', None)
     canonical = getattr(key, 'canonical', None)
     if kind and canonical:
         return f'{kind}:{canonical}'
     return f'type:{key.__module__}.{key.__qualname__}'
-
 
 def _key_meta(key: object) -> dict:
     kind = getattr(key, 'kind', None)
@@ -398,7 +398,6 @@ def _key_meta(key: object) -> dict:
         'module': key.__module__,
         'qualname': key.__qualname__,
     }
-
 
 @attrs.frozen(slots=True)
 class DependencyGraph:
@@ -438,7 +437,7 @@ class DependencyGraph:
             key=lambda edge: (_key_id(edge[0]), _key_id(edge[1])),
         )
         data = {
-            'schema_version': '1.0',
+            'schema_version': '1.1',
             'nodes': [
                 {
                     'id': _key_id(node),
@@ -501,12 +500,27 @@ class DependencyGraph:
             max_dependencies=max_complexity,
         )
 ```
+**Schema 1.1 notes (lazy edges)**:
+
+- `edges[].lazy` is `true` for lazy dependencies (`Lazy[T]`); Mermaid renders these as dashed connectors (`-.->`).
+- `to_json(include_lazy=False)` excludes lazy edges and omits them from `nodes[].dependencies`.
+
+Minimal example:
+
+```json
+{
+  "schema_version": "1.1",
+  "edges": [
+    {"from": "type:pkg.Foo", "to": "type:pkg.Bar", "lazy": true}
+  ]
+}
+```
 **Usage examples (ADR-011)**:
 
 ```python
 # 1. Dev/debug: simple print
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class TextFormatter:
     def format(self, stats) -> str:
         return (
@@ -588,14 +602,15 @@ def test_dependency_graph() -> None:
 """Injector - base dependency injector."""
 from typing import Callable, Type, Union, Any
 from di_effect_core.result.core import Result
-from di_effect_core.registry import Registry
-from di_effect_core.scope import Scope
-from di_effect_core.keys import DepKey, TypeKey
+from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.scope import Scope
+from di_effect_core.keys.core import DepKey, TypeKey
 from di_effect_core.types import R, E, T
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.scope import ScopeManager
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.scope.manager import ScopeManager
 
 class Injector:
     """Base injector (single-threaded).
@@ -660,9 +675,9 @@ Continued (Injector metrics + methods):
 ```python
 from typing import Any, Callable, Tuple, Type, Union
 
-from di_effect_compat.patches import frozen
-from di_effect_core.computation import Computation
-from di_effect_core.keys import DepKey
+from di_effect_compat.attrs import frozen
+from di_effect_core.computation.core import Computation
+from di_effect_core.keys.core import DepKey
 from di_effect_core.result.core import Result
 from di_effect_core.types import T
 
@@ -674,16 +689,27 @@ class ResolutionMetrics:
     cache_misses: int
     dependencies_resolved: int
     compilation_time_ms: float
+    max_stack_depth: int = 0
+    graph_size: int = 0
+    cache_pressure: float = 0.0
+    singleton_count: int = 0
+    max_singletons: Optional[int] = None
 
     def to_dict(self) -> dict:
+        total = self.cache_hits + self.cache_misses
+        hit_rate = (self.cache_hits / total) if total else 0.0
         return {
             'resolution_time_ms': self.resolution_time_ms,
             'cache_hits': self.cache_hits,
             'cache_misses': self.cache_misses,
             'dependencies_resolved': self.dependencies_resolved,
             'compilation_time_ms': self.compilation_time_ms,
-            'cache_hit_rate': self.cache_hits / (self.cache_hits + self.cache_misses)
-            if (self.cache_hits + self.cache_misses) > 0 else 0.0
+            'cache_hit_rate': hit_rate,
+            'max_stack_depth': self.max_stack_depth,
+            'graph_size': self.graph_size,
+            'cache_pressure': self.cache_pressure,
+            'singleton_count': self.singleton_count,
+            'max_singletons': self.max_singletons,
         }
 
 @frozen(slots=True)
@@ -727,7 +753,12 @@ class Injector:
             cache_hits=1 if cached_before else 0,
             cache_misses=0 if cached_before else 1,
             dependencies_resolved=1,
-            compilation_time_ms=0.0
+            compilation_time_ms=0.0,
+            max_stack_depth=0,
+            graph_size=0,
+            cache_pressure=0.0,
+            singleton_count=0,
+            max_singletons=None,
         )
 
         return result, metrics
@@ -756,7 +787,12 @@ class Injector:
             cache_hits=0,
             cache_misses=1,
             dependencies_resolved=dep_count,
-            compilation_time_ms=0.0
+            compilation_time_ms=0.0,
+            max_stack_depth=0,
+            graph_size=0,
+            cache_pressure=0.0,
+            singleton_count=0,
+            max_singletons=None,
         )
         return result, metrics
 
@@ -776,7 +812,7 @@ Continued (Usage example):
 # Usage example
 import logging
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 logger = logging.getLogger(__name__)
 DEBUG = True
@@ -801,11 +837,11 @@ if DEBUG:
     logger.debug('dependency_resolved_debug', **diagnostics)
 ```
 
-**Note**: This API is a Phase 2 optional feature. See [../05/01_IMPLEMENTATION_GUIDE.md Appendix A](../05/01_IMPLEMENTATION_GUIDE.md#appendix-a-observability-implementation-guide-adr-011).
+**Note**: This API is a Phase 2 optional feature. See [../05/05_PHASE4_PRODUCTION.md Appendix A](../05/05_PHASE4_PRODUCTION.md#appendix-a-observability-implementation-guide---adr-011).
 
 ---
 
-## 4. thread_safe_injector.py
+## 4. injector/threading.py
 
 > **Section Goal**: Implement the thread-safe injector with lock-free reads and Scope writes locked, avoiding full-path locking overhead.
 
@@ -815,8 +851,8 @@ if DEBUG:
 """ThreadSafeInjector - thread-safe injector (ADR-012)."""
 import threading
 
-from di_effect_core.injector import Injector
-from di_effect_core.scope import ScopeManager
+from di_effect_core.injector.core import Injector
+from di_effect_core.scope.manager import ScopeManager
 
 class ThreadSafeInjector(Injector):
     """Lock-free reads, locked Scope writes."""
@@ -828,7 +864,7 @@ class ThreadSafeInjector(Injector):
 
 ---
 
-## 5. async_injector.py
+## 5. injector/asyncio.py
 
 > **Section Goal**: Implement the async injector, apply ADR-010 with asyncio.gather for concurrent resolution, support async factories, and provide async scope context manager.
 
@@ -839,16 +875,16 @@ class ThreadSafeInjector(Injector):
 import asyncio
 import time
 from typing import Any, Callable, Dict, Mapping, Type, Union
-from di_effect_core.async_utils import to_thread
-from di_effect_compat.patches import asynccontextmanager # ADR-008
-from di_effect_core.computation import Computation
-from di_effect_core.events import scope_event
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.hooks import build_hook_context
-from di_effect_core.injector import Injector
-from di_effect_core.keys import DepKey
+from di_effect_core.concurrency.asyncio import to_thread
+from di_effect_compat.contextlib import asynccontextmanager # ADR-008
+from di_effect_core.computation.core import Computation
+from di_effect_core.events.payloads import scope_event
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.injector.core import Injector
+from di_effect_core.keys.core import DepKey
 from di_effect_core.result.core import Result
-from di_effect_core.scope import ScopeManager
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
 
 class AsyncInjector(Injector):
@@ -897,9 +933,9 @@ class AsyncInjector(Injector):
         # Execute (await coroutine for async functions)
         if asyncio.iscoroutinefunction(computation._fn):
             value = await computation._fn(**ctx)
-            if isinstance(value, Result):
-                return value
-            return Result.success(value)
+            if not isinstance(value, Result):
+                raise ContractError('Computation must return Result')
+            return value
         return computation.effect.run(ctx)
 
     @asynccontextmanager # ADR-008: backports
@@ -953,8 +989,8 @@ Module Lines Purpose
 --------------------------------------------------------
 graph.py ~150 Dependency graph + Mermaid/JSON + stats
 injector.py ~80 Base injector
-thread_safe_injector.py ~40 Thread-safe injector (Scope writes locked)
-async_injector.py ~100 Async injector (asyncio.gather)
+injector/threading.py ~40 Thread-safe injector (Scope writes locked)
+injector/asyncio.py ~100 Async injector (asyncio.gather)
 --------------------------------------------------------
 Total ~370 DI system implementation (4 modules)
 ```
@@ -964,19 +1000,10 @@ Total ~370 DI system implementation (4 modules)
 ## Test Coverage Requirements
 
 ```text
-tests/di_effect_core/
-|-- unit/
-| |-- test_graph.py # Mermaid/JSON export, stats, cycle detection
-| +-- test_injector.py # resolve logic, Scope, exceptions
-|-- integration/
-| |-- test_di_flow.py # full DI flow
-| +-- test_async_flow.py # async DI flow
-|-- concurrency/
-| |-- test_thread_safety.py # Scope writes locked, 100-thread concurrency
-| +-- test_async_concurrency.py # asyncio.gather, 10 dependencies concurrency
-+-- failure_scenarios/
-|-- test_concurrent_failures.py # thread behavior on concurrent resolve failures
-+-- test_async_cancellation.py # cleanup on AsyncInjector cancellation
+tests/
+|-- unit/di_effect_core/ # injector/graph/policy/async unit coverage
+|-- integration/di_effect_core/ # DI flow + async flow integration
++-- property/di_effect_core/ # opt-in property tests
 
 Coverage target: Line >=95%, Branch >=90%
 Critical paths: 100%
@@ -991,5 +1018,5 @@ Read [../03/03_UTILITIES.md](../03/03_UTILITIES.md) for:
 
 - Scope/Lazy/Registry utilities
 - Hooks/Plugins extension mechanisms
-- Testing standards (failure scenarios, benchmarks)
+- Testing standards (failure scenarios, performance checks)
 - Completeness checks (ADR coverage, code stats)

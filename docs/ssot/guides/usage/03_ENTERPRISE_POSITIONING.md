@@ -1,8 +1,10 @@
 # Enterprise Positioning and Infinite Extensibility - Matured View
 
-**Date**: 2026-01-26<br>
-**Scope**: di-effect-core<br>
-**Purpose**: Consolidate the mature, stable opinions from final planning discussions into a single reference.<br>
+- **Last Updated**: 2026-01-26
+- **Scope**: di-effect-core
+- **Purpose**: Consolidate the mature, stable opinions from final planning discussions into a single reference.
+- **Status**: Active
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -40,7 +42,7 @@ This view is for application developers and onboarding materials.
 | Layer 3 | Dependency management | Registry, Provider, Scope |
 | Layer 4 | Runtime execution     | Injector                  |
 
-**Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate public layers.<br>
+**Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate public layers.
 
 ---
 
@@ -123,6 +125,8 @@ Scenario analysis surfaced several high-value capabilities that do not belong in
 
 These items guide ecosystem planning without changing core semantics.
 
+---
+
 ## 8. Matured Decisions Summary
 
 - di-effect-core is an **enterprise-grade kernel** with long-term evolution as a primary goal.
@@ -143,7 +147,7 @@ Non-negotiables:
 - No hidden global state; no auto-scan or implicit registration.
 - Explicit error boundary: Result for business errors; exceptions for framework errors.
 - Optional dependencies are lazy and isolated (ADR-025).
-- Performance claims are benchmarked; hot paths stay minimal.
+- Performance claims are validated; hot paths stay minimal.
 
 ### 9.1 Registry Module Packs - Explicit Registration
 
@@ -219,7 +223,7 @@ Non-negotiables:
 
 ### 9.10 Core DSL Decorators - di.py
 
-- Mechanism: `@di.register` and `@di.injectable`.
+- Mechanism: `@di.register`, `@di.injectable` (Result-returning), and `@di.pure` (pure).
 - Reuse: consistent registration syntax; less boilerplate.
 - Constraints: still explicit; no auto-scan.
 - ADR links: ADR-006.

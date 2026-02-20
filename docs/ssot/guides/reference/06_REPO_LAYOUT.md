@@ -1,0 +1,101 @@
+# Repo Layout and Artifact Policy
+
+- **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
+- **Scope**: Applies to the whole repo, including tools, tests, and examples.
+- **Status**: Active
+- **Last Updated**: 2026-02-20
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
+---
+
+## Top-Level Layout
+
+| Path | Purpose | Notes |
+| --- | --- | --- |
+| `.ci/` | CI templates | GitLab/GitHub, policy gates. |
+| `.config/` | Tooling configs | Pre-commit, lint, formatting, IDE templates. |
+| `.github/` | GitHub workflows | Actions/workflows; keep templates under `.ci/`. |
+| `.githooks/` | Git hooks | Enable with `git config core.hooksPath .githooks`. |
+| `docs/` | Documentation | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative). |
+| `examples/` | Examples | Runtime artifacts go to `var/`. |
+| `packages/` | Monorepo packages | src layout per package. |
+| `requirements-*.txt` | Dependency manifests | Generated from pyproject SSOT (RUN-61/RUN-63). |
+| `requirements-*.lock` | Dependency locks | Generated from manifests (RUN-72). |
+| `rules/` | Policy rules | Guideline and checklists. |
+| `scripts/` | Automation | See RUN/ENV registry. |
+| `tests/` | Test suites | Outputs go to `var/reports/tests/`. |
+| `tools/` | Tool configs | Compose files, templates; no state. |
+| `var/` | Runtime artifacts | Canonical location below. |
+| `sitecustomize.py` | Runtime hook | Routes pycache/Hypothesis to `var/cache/`. |
+
+---
+
+## `var/` Canonical Layout
+
+| Path | Purpose |
+| --- | --- |
+| `var/artifacts/` | Generated assets (docs, e2e artifacts). |
+| `var/cache/` | Caches (pytest, ruff, mypy, hypothesis, pycache). |
+| `var/data/` | Local data files (DuckDB, snapshots). |
+| `var/evidence/` | Evidence logs and run outputs. |
+| `var/reports/` | Test and coverage reports. |
+| `var/tools/` | Runtime state for external tools. |
+| `var/tmp/` | Scratch space and legacy moves. |
+| `var/venvs/` | Local virtualenvs (uv/pip/dev/poetry). |
+
+**Test outputs** live under `var/reports/tests/`:
+- JUnit: `var/reports/tests/junit.xml`
+- Coverage: `var/reports/tests/coverage.xml`
+- Allure: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`
+
+---
+
+## Artifact Taxonomy (SSOT)
+
+Use MECE buckets; keep each output in exactly one place:
+
+- **Evidence**: `var/evidence/` (auditable runs, logs, snapshots).
+- **Artifacts**: `var/artifacts/` (generated assets and deliverables; docs builds under `var/artifacts/docs/`).
+- **Reports**: `var/reports/` (test, coverage, quality reports).
+- **Caches**: `var/cache/` (disposable caches only).
+- **Data**: `var/data/` (local DBs and snapshots).
+- **Tool state**: `var/tools/` (external service state).
+- **Tmp**: `var/tmp/` (scratch space and legacy migrations).
+- **Venvs**: `var/venvs/` (local environments).
+
+The `var/` top level must contain only canonical directories. SSOT-27 enforces
+this; use RUN-50 to normalize and move strays into the canonical tree.
+
+Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are
+not committed; regenerate with RUN-16 or `make docs`.
+
+---
+
+## Tools Layout (Config vs State)
+
+- `tools/` stores config and compose definitions only.
+- See `tools/README.md` for the config-to-state mapping.
+- Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
+- Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under `var/tools/integration/`.
+- Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to override.
+- dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
+- Use RUN-52 to normalize tool state when it lands under `tools/`.
+
+---
+
+## Rules
+
+- All generated output must go under `var/`.
+- Dependency manifests and lockfiles (`requirements-*.txt`, `requirements-*.lock`) are versioned inputs, not runtime artifacts.
+- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
+- Tool state must not live under `tools/` (guarded by SSOT-24).
+- Tool caches (for example, `tools/**/__pycache__`) must be removed; use RUN-51.
+- Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/`.
+- Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of `tools/`.
+
+---
+
+## Maintenance
+
+- Normalize layout: RUN-50.
+- Clean root artifacts: RUN-51.

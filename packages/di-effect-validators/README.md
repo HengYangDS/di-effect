@@ -1,40 +1,33 @@
 # di-effect-validators
 
-Validation helpers and adapters for the di-effect ecosystem.
+Validation helpers and adapters for di-effect.
 
-Scope:
-- Minimal, explicit validation primitives.
-- Optional adapters for pydantic v1 and marshmallow.
-- No re-exports; import from the owning module.
+---
 
-## Installation
+## Modules
+- `di_effect_validators.adapters`
+- `di_effect_validators.decorators`
 
-```bash
-pip install di-effect-validators
-# Optional adapters
-pip install di-effect-validators[pydantic]
-pip install di-effect-validators[marshmallow]
-```
+---
 
 ## Usage
-
 ```python
-from di_effect_validators.core import issue
-from di_effect_validators.core import validate_all
-
-report = validate_all([
-    (1 > 0, issue('value must be positive', code='VAL_POS')),
-    ('x' in {'x', 'y'}, issue('value must be x or y')),
-])
-assert report.ok
+import di_effect_validators.adapters
 ```
 
-Adapters:
+Import explicit submodules; the package root exports no public API.
 
-```python
-from di_effect_validators.adapters import validate_pydantic
+---
 
-result = validate_pydantic(MyModel, data)
-if result.is_failure():
-    print(result.error.to_dict())
-```
+## Optional extras
+- `marshmallow`
+- `pydantic`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

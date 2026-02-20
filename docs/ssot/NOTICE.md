@@ -1,21 +1,37 @@
-# SSOT Snapshot Notice
+# SSOT Notice
 
-This directory contains a snapshot of the final design SSOT imported from
-`quant-utils-base`. Internal references may still mention the original
-`.aiassistant/design-analysis/final/...` paths. Treat those references as
-local to this directory in this monorepo.
+- **Status**: Active
+- **Last Updated**: 2026-02-14
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-## Sync
+This directory contains the final design SSOT for di-effect. It is the
+canonical source for architecture and policy references in this repo.
 
-This snapshot is refreshed in the source repository. In this repo, use the
-validation tools below to verify the snapshot state:
+## Maintenance
 
-```bash
-python scripts/check_doc_anchors.py
-python scripts/check_doc_naming.py
-python scripts/check_doc_registry.py
-python scripts/update_design_doc_counts.py
-python scripts/check_version_history.py
-python scripts/check_no_cjk.py
-python scripts/validate_architecture.py
-```
+This SSOT is maintained in this repository. In this repo, use RUN-01 in
+[guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md)
+for the full gate set. Direct checks and SSOT tooling are registered as:
+
+- SSOT-01: doc anchors
+- SSOT-02: doc naming
+- SSOT-03: doc registry
+- SSOT-04: Mermaid label lint
+- SSOT-05: superseded ADR references
+- SSOT-06: version history lint
+- SSOT-07: CJK scan
+- SSOT-09: doc count check (drop `--check` to update)
+- SSOT-11: policy registry lint
+- SSOT-12: export policy registry JSON
+- SSOT-13: TypeVar import gate
+- SSOT-14: compat import gate
+- SSOT-15: tier dependency gate
+- SSOT-16: internal import gate
+- SSOT-17: BOM check
+- SSOT-18: Markdown line-break lint
+- SSOT-19: Markdown format lint
+- SSOT-20: legacy artifact path lint
+- SSOT-21: pipeline spec validation
+- SSOT-22: ADR metadata consistency
+- SSOT-23: root artifact guard
+- SSOT-24: tools state guard

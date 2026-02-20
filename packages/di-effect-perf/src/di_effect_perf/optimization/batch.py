@@ -1,4 +1,13 @@
-"""Batch execution for async callables with concurrency control."""
+"""Batching and concurrency controls.
+
+Responsibility: Group tasks into batches and limit concurrency.
+Usage: Use to improve throughput in async workflows.
+Boundary: Does not schedule jobs.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import asyncio
 import inspect
@@ -11,13 +20,30 @@ from typing import Iterable
 from typing import List
 from typing import Union
 
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
-from di_effect_core.result.core import is_result_instance
+from di_effect_core.result.base import Result
+from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_perf.async_utils import get_loop_resource
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'BatchExecutor',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 Task = Union[Awaitable[Any], Callable[[], Awaitable[Any]]]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class BatchExecutor:
@@ -34,6 +60,7 @@ class BatchExecutor:
         }
 
     def _get_semaphore(self) -> asyncio.Semaphore:
+        """Return semaphore."""
         return get_loop_resource(
             self._semaphores,
             self._semaphores_lock,
@@ -41,6 +68,7 @@ class BatchExecutor:
         )
 
     async def _call_task(self, task: Task) -> Any:
+        """Return call task."""
         value = task() if callable(task) else task
         if inspect.isawaitable(value):
             return await value
@@ -52,7 +80,7 @@ class BatchExecutor:
             try:
                 value = await self._call_task(task)
                 result = value if is_result_instance(value) else Success(value)
-            except Exception as exc:
+            except DEFAULT_SAFE_EXCEPTIONS as exc:
                 result = Failure(exc)
 
             if result.is_success():
@@ -87,8 +115,3 @@ class BatchExecutor:
             'successful': 0,
             'failed': 0,
         }
-
-
-__all__ = [
-    'BatchExecutor',
-]

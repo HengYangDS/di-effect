@@ -1,15 +1,23 @@
 """Tests for di_effect_distributed.clients."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_core.keys import NameKey
-from di_effect_core.scope import ScopeManager
+from di_effect_core.keys.core import NameKey
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_distributed.clients import create_dask_client
 from di_effect_distributed.clients import dask_client_scope
 from di_effect_distributed.clients import get_distributed_client
 from di_effect_distributed.clients import init_ray
 from di_effect_distributed.clients import ray_runtime_scope
 from di_effect_distributed.clients import shutdown_ray
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_create_dask_client_with_scheduler():

@@ -1,6 +1,14 @@
 """Tests for StrategyRegistry behavior."""
 
-from di_effect_core.strategies import StrategyRegistry
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.policy.strategies import StrategyRegistry
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_registry_init_registers_strategies():

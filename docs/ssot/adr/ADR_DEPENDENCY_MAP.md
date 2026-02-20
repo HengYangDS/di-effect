@@ -1,9 +1,15 @@
 # ADR: Dependency Map - di-effect-core
 
+- **Status**: Active
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 ## Purpose
 
 This map lists ADR-to-ADR references for impact analysis.
 It is a navigation aid, not a replacement for SSOT decisions inside each ADR.
+
+---
 
 ## Notes
 
@@ -11,10 +17,14 @@ It is a navigation aid, not a replacement for SSOT decisions inside each ADR.
 - A reference is not always a hard dependency; confirm in each ADR's Constraints and Ops Notes.
 - This map is updated when ADRs are added, merged, or superseded.
 
+---
+
 ## Implementation Gates (post-acceptance)
 
 - ADR-034: determinism tests (spec build/compile) + policy registry (`di_effect_data/policy/registry.toml`) lint passes.
 - ADR-035: parity tests (at least one orchestrator) + deterministic export ordering tests + policy registry (`di_effect_data/policy/registry.toml`) lint passes.
+
+---
 
 ## Reference Map - by ADR
 

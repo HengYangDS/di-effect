@@ -1,9 +1,12 @@
 # Data Platform - Multi-source PIT PoC
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -16,14 +19,18 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
-> **Goal**: Show Stage 1 multi-source fusion (RDBMS + CSV) feeding CDC/PIT zipper output.
+> **Goal**: Show Stage 1 multi-source fusion (RDBMS + CSV) feeding CDC/PIT zipper output for A-share daily bars.
 
 This PoC demonstrates two upstream sources (RDBMS + CSV) normalized into a
 CDC event stream, merged into a PIT zipper table written to DolphinDB
 (`sink.type = dolphindb`). Checkpoint and reconciliation metrics are emitted
 as file sinks alongside the zipper output.
+
+---
 
 ## Capability Statement
 
@@ -33,48 +40,52 @@ as file sinks alongside the zipper output.
 - Checkpoint output is emitted as a file sink for audit and replay.
 - Reconciliation metrics capture overlap keys and latest-source dominance.
 
+---
+
 ## PoC DSL (Multi-source to PIT)
 
-File: `examples/data_platform/multi_source_pit_poc.py`
+File: `examples/data_platform/fusion/multi_source_pit_poc.py`
 
 ```python
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
+from di_effect_data.io_spec.files import file_source
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 extract_rdbms = extract_step(
     name='extract_rdbms',
-    source={
-        'type': 'rdbms',
-        'table': 'orders',
-        'params': {'database': '/tmp/orders.db'},
-    },
-    outputs=('orders_rdbms',),
-    metadata={'sql.path': '/tmp/orders.sql', 'sql.dialect': 'mysql'},
+    source=rdbms_source(table='daily_bars', database='/tmp/a_share_daily_bars.db'),
+    outputs=('bars_rdbms',),
+    metadata={'sql.path': '/tmp/a_share_daily_bars.sql', 'sql.dialect': 'mysql'},
 )
 
 extract_csv = extract_step(
     name='extract_csv',
-    source={'type': 'file', 'path': '/tmp/orders.csv', 'format': 'csv'},
-    outputs=('orders_csv',),
+    source=file_source(path='/tmp/a_share_daily_bars.csv', fmt='csv'),
+    outputs=('bars_csv',),
 )
 
-@step(name='normalize_events', inputs=('orders_rdbms', 'orders_csv'), outputs=('cdc_payload',))
+@step(name='normalize_events', inputs=('bars_rdbms', 'bars_csv'), outputs=('cdc_payload',))
 def normalize_events(rdbms_rows, csv_rows):
     ...
 
 spec = (
-    pipeline('orders_multi_source_pit')
+    pipeline('a_share_daily_multi_source_pit')
     .steps(extract_rdbms, extract_csv, normalize_events, ...)
     .build()
 )
 ```
+
+---
 
 ## PoC ETL Run (Minimal)
 
 Run:
 
 ```text
-python -m examples.data_platform.multi_source_pit_poc
+RUN-80 examples.data_platform.fusion.multi_source_pit_poc
 ```
+
+---
 
 ## Execution Notes
 
@@ -83,7 +94,9 @@ python -m examples.data_platform.multi_source_pit_poc
 - PIT merge + checkpointing uses `di_effect_data.cdc.merge_cdc_events` and `di_effect_data.cdc.build_checkpoint`.
 - Metrics are stored in `cdc_metrics.json` to prove multi-source overlap handling.
 
+---
+
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/multi_source_pit_poc.py`
-- Smoke test: `tests/integration/test_examples_smoke.py::test_multi_source_pit_example`
+- Example file: `examples/data_platform/fusion/multi_source_pit_poc.py`
+- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_pit_example`

@@ -1,9 +1,12 @@
 # 02.01 - Core Type System Specification
 
-**Document Series**: 02 Type System (Part 1/2)<br>
-**Previous**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)<br>
-**Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)<br>
-**Reading Time**: 25 minutes<br>
+- **Document Series**: 02 Type System (Part 1/2)
+- **Previous**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
+- **Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
+- **Reading Time**: 25 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-20
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -29,11 +32,8 @@ Developers who need to understand the framework type system and monad implementa
 - Understand basic monad concepts
 - Familiar with Python type annotations
 
----
-
-**Version**: 6.1 Final (ADR-driven)<br>
-**Date**: 2026-01-26<br>
-**Status**: Implementation Ready<br>
+- **Version**: 6.1 Final (ADR-driven)
+- **Status**: Implementation Ready
 
 ---
 
@@ -41,8 +41,7 @@ Developers who need to understand the framework type system and monad implementa
 
 This document defines the complete DI + Effect type system based on all ADR decisions.
 
-**Key ADRs applied**:<br>
-
+**Key ADRs applied**:
 - ADR-001: Core Data Structure Immutability
 - ADR-002: Five-Layer Effect Architecture
 - ADR-004: Injector.run Return Semantics
@@ -51,7 +50,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 - ADR-008: Backports Integration
 - ADR-023: Result Type Definition
 
-**Implementation note**: Use `di_effect_compat.patches.frozen` in code to keep slots safe across Python 3.6+; examples may show `@frozen` for brevity.<br>
+**Implementation note**: Use `di_effect_compat.attrs.frozen` in code to keep slots safe across Python 3.6-3.13; examples may show `@frozen` for brevity.
 
 ---
 
@@ -59,8 +58,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 
 > **Section Goal**: Define Result as the explicit error boundary so business failures are composable and exception boundaries are auditable.
 
-**Core constraints**:<br>
-
+**Core constraints**:
 - Success/Failure are the only constructors.
 - Combinators do not capture exceptions (Safe API is the explicit boundary).
 - Metadata is immutable (consistent observability).
@@ -151,7 +149,7 @@ ADR-001: frozen for immutability
 ADR-023: Result semantics
 """
 from typing import Generic, Callable, TypeVar
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 U = TypeVar('U')
@@ -206,7 +204,7 @@ class Effect(Generic[R, E, T]):
 # Left identity
 
 from typing import Any
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 def test_left_identity() -> Any:
     ctx: dict = {}
@@ -255,7 +253,7 @@ Computation is an **extension of Effect** with dependency metadata:
 from typing import Generic, Tuple, TypeVar
 
 from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 R = TypeVar('R')
 E = TypeVar('E')
@@ -310,7 +308,7 @@ flowchart LR
 
 1. **Composition pattern**: Computation wraps Effect and adds dependency metadata and extension hooks.
 2. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
-3. **Three-step extraction**: signature reflection -> type hints -> primitive filtering.
+3. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
 4. **Independence**: no Injector references, single responsibility.
 
 **Key takeaway**: Effect is enhanced, not replaced.
@@ -334,9 +332,11 @@ flowchart LR
 | `effect`        | `Effect[R, E, T]`                            | Underlying computation         |
 | `dep`           | `MapBackend`                                 | Dependency map (immutable)     |
 | `metadata`      | `MapBackend`                                 | Extension metadata (immutable) |
+| `map_backend_selection` | `MapBackendSelection`                | Explicit backend selection     |
 | `policies`      | `Tuple[Policy, ...]`                         | Policy hooks                   |
 | `hooks`         | `Tuple[Hook, ...]`                           | Hook hooks                     |
 | `from_function` | `Callable[..., Result[E, T]] -> Computation` | Factory                        |
+| `from_pure`     | `Callable[..., T] -> Computation`            | Wrap pure function into Result |
 
 **Computation implementation** (<= 30 lines of core code):
 
@@ -346,45 +346,56 @@ ADR-002: separate Effect/Computation layers
 ADR-008: compat.cache.cached_property
 ADR-023: Result semantics
 """
-from typing import Generic, Callable, Dict, Any, Tuple, Union
+from typing import Generic, Callable, Dict, Any, Tuple
 import inspect
-from di_effect_compat.patches import frozen, field
-from di_effect_compat.patches import cached_property
-from di_effect_compat.map_backend import MapBackend, map_backend
-from di_effect_core.effect import Effect
+from di_effect_compat.attrs import frozen, field
+from di_effect_compat.cache import cached_property
+from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
+from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
     """Policy wrapper over Effect + dependency metadata + extension hooks."""
-    _fn: Callable[..., Union[T, Result[E, T]]]
+    _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
+    map_backend_selection: MapBackendSelection = field(
+        factory=lambda: select_map_backend('auto'),
+        kw_only=True,
+        repr=False,
+    )
     metadata: MapBackend = field(factory=map_backend)
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
 
     @classmethod
-    def from_function(cls, fn: Callable[..., Union[T, Result[E, T]]]) -> 'Computation[Dict[str, Any], E, T]':
-        """Create Computation from user function (wrap non-Result returns)."""
+    def from_function(cls, fn: Callable[..., Result[E, T]]) -> 'Computation[Dict[str, Any], E, T]':
+        """Create Computation from user function (must return Result)."""
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
-            if isinstance(value, Result):
-                return value
-            return Result.success(value)
+            if not isinstance(value, Result):
+                raise ContractError('Computation must return Result')
+            return value
         return cls(_fn=fn, effect=Effect(_run))
 
     @cached_property
     def dep(self) -> MapBackend:
-        """Lazy dependency analysis (filter primitives)."""
+        """Lazy dependency analysis (explicit markers only)."""
         from typing import get_type_hints
         sig = inspect.signature(self._fn)
         hints = get_type_hints(self._fn)
 
-        dep_map = map_backend()
+        dep_map = map_backend(selection=self.map_backend_selection)
         for name, _param in sig.parameters.items():
-            if name in hints and hints[name] not in (int, str, float, bool, type(None)):
-                dep_map = dep_map.set(name, hints[name])
+            if name not in hints:
+                continue
+            spec = parse_param_annotation(name, hints[name])
+            if spec.kind in (KIND_INJECT, KIND_VALUE, KIND_CONFIG) and spec.target is not None:
+                dep_map = dep_map.set(name, spec.target)
         return dep_map
 ```
 
@@ -489,7 +500,7 @@ flowchart LR
 ```python
 """Scope - dependency lifecycle strategy (ADR-005)."""
 from enum import Enum
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing import Any, Callable
 
 class Scope(Enum):
@@ -522,11 +533,11 @@ class Registration:
 from typing import List
 from graphlib import CycleError, TopologicalSorter
 
-from di_effect_compat.patches import frozen, field, evolve
+from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.keys.core import DepKey
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -574,7 +585,7 @@ class DependencyGraph:
 
 ```python
 """DI errors (inherit di_effect_core.exceptions.Error)."""
-from di_effect_core.exceptions import Error
+from di_effect_core.exceptions.base import Error
 
 class DependencyNotFoundError(Error):
     """Dependency not registered (with suggestions)."""
@@ -591,12 +602,14 @@ class DependencyCycleError(Error):
 """Injector - DI injector (ADR-003, ADR-005)."""
 from typing import Callable, List, Type
 
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions import DependencyCycleError, DependencyNotFoundError
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.registry import Registry
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.registry.registry import Registry
 from di_effect_core.result.core import Result
-from di_effect_core.scope import Scope, ScopeManager
+from di_effect_core.registry.scope import Scope
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
 
 class DIConfig:
@@ -653,8 +666,8 @@ class Injector:
 """ThreadSafeInjector - thread-safe injector (ADR-012)."""
 import threading
 
-from di_effect_core.injector import Injector
-from di_effect_core.scope import ScopeManager
+from di_effect_core.injector.core import Injector
+from di_effect_core.scope.manager import ScopeManager
 
 class DIConfig:
     pass
@@ -683,15 +696,15 @@ class ThreadSafeInjector(Injector):
 """AsyncInjector - async DI injector (ADR-010)."""
 import asyncio
 from typing import Any, Dict, List, Mapping, Type, TypeVar
-from di_effect_core.async_utils import to_thread
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.scope import ScopeManager
+from di_effect_core.concurrency.asyncio import to_thread
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar('T')
 
 class DIConfig:
     pass
-from di_effect_core.registry import Registry
+from di_effect_core.registry.registry import Registry
 
 class AsyncInjector:
     """Full async support."""
@@ -725,7 +738,7 @@ class AsyncInjector:
 
 > **Section Goal**: Define supporting types such as config, lazy loading, and execution plans.
 
-### 4.1 DIConfig - ADR-013, ADR-016
+### 4.1 DIConfig - ADR-013, ADR-016, ADR-036
 
 **Configuration categories**:
 
@@ -734,14 +747,31 @@ class AsyncInjector:
 | Compilation | `auto_compile`       | `True`  | ADR-013 |
 | Compilation | `compile_threshold`  | `2`     | ADR-013 |
 | Compilation | `compile_cache_size` | `1000`  | ADR-013 |
+| Compilation | `plan_cache_policy`  | `'valid'` | ADR-013 |
+| Compilation | `plan_cache_auto_prune` | `False` | ADR-013 |
 | Compilation | `share_plan_cache`   | `False` | ADR-013 |
 | Cache       | `use_global_cache`   | `False` | ADR-016 |
 | Cache       | `cache_maxsize`      | `128`   | ADR-016 |
 | Cache       | `cache_ttl`          | `3600`  | ADR-016 |
+| Validation  | `strict_markers`     | `True` / `'warn'` / `False` | ADR-006 |
+| Diagnostics | `diagnostics_level`  | `'summary'` | ADR-007 |
+| Compat      | `map_backend_mode`   | `None`  | ADR-029 |
+| Resource limits | `limits` | `ResourceLimits()` | ADR-036 |
 
 ```python
-"""DIConfig - injector configuration (ADR-013, ADR-016)."""
-from di_effect_compat.patches import frozen
+"""DIConfig - injector configuration (ADR-013, ADR-016, ADR-036)."""
+from typing import Optional, Union
+
+from di_effect_compat.attrs import frozen
+
+@frozen(slots=True)
+class ResourceLimits:
+    """Resource limit settings (ADR-036)."""
+    max_resolution_depth: Optional[int] = 100
+    max_graph_size: Optional[int] = 10000
+    max_singletons: Optional[int] = 10000
+    resolution_timeout_ms: Optional[int] = 30000
+    factory_timeout_ms: Optional[int] = 5000
 
 @frozen(slots=True)
 class DIConfig:
@@ -750,13 +780,32 @@ class DIConfig:
     auto_compile: bool = True
     compile_threshold: int = 2
     compile_cache_size: int = 1000
+    plan_cache_policy: str = 'valid'
+    plan_cache_auto_prune: bool = False
     share_plan_cache: bool = False
 
     # Cache config (ADR-016)
     use_global_cache: bool = False
     cache_maxsize: int = 128
     cache_ttl: int = 3600
+
+    # Validation/diagnostics config
+    strict_markers: Union[bool, str] = True  # True / False / 'warn'
+    diagnostics_level: str = 'summary'
+    map_backend_mode: Optional[str] = None
+
+    # Resource limits (ADR-036)
+    limits: ResourceLimits = ResourceLimits()
 ```
+
+Note: when `diagnostics_level='debug'`, marker diagnostics include coverage stats
+(`total`, `marked`, `unmarked`, `missing`, `coverage`). `plan_cache_policy='valid'`
+prunes alias/registration drift only; `'compatible'` also prunes registry/graph
+version drift. `plan_cache_auto_prune=True` applies this policy during plan
+snapshots. `map_backend_mode` overrides the default MapBackend selection for
+the process; use with care when multiple injectors share a runtime. Resource
+limits accept `None` in `DIConfig.limits` to disable enforcement; timeout
+values are guidance only unless enforced by wrappers.
 
 ### 4.2 Lazy[T] - break cycles
 
@@ -784,6 +833,7 @@ flowchart LR
 """Lazy[T] - lazy proxy (dependency: lazy-object-proxy)."""
 from typing import Callable, Generic, Optional, Type, TypeVar, Any
 from lazy_object_proxy import Proxy
+from di_effect_core.markers.injection import Inject
 
 T = TypeVar('T')
 
@@ -792,11 +842,11 @@ class Lazy(Generic[T]):
 
     Example:
     class A:
-        def __init__(self, b: 'B') -> None:
+        def __init__(self, b: Inject['B']) -> None:
             self.b = b
 
     class B:
-        def __init__(self, a: Lazy[A]) -> None: # Lazy breaks the cycle
+        def __init__(self, a: Lazy[Inject[A]]) -> None: # Lazy breaks the cycle
             self.a = a
     """
     def __init__(self, dep_type: Type[T], resolver: Callable[[], T]) -> None:
@@ -818,10 +868,8 @@ class Lazy(Generic[T]):
 
 ### 4.3 ExecutionPlan - ADR-013 compiler
 
-**Performance target**: see `guides/perf/01_BENCHMARK_SPEC.md` (precompiled dependency resolution order).<br>
-
-**ExecutionPlan structure**:<br>
-
+**Performance target**: see `guides/perf/01_BENCHMARKS.md` (precompiled dependency resolution order).
+**ExecutionPlan structure**:
 - Stores the Computation and a stable tuple of dependency descriptors.
 - Pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists for hot-path execution.
 - Validity is based on registry and graph versions.
@@ -831,11 +879,11 @@ class Lazy(Generic[T]):
 """ExecutionPlan - compiled execution plan (ADR-013)."""
 from typing import Any, Optional, Tuple
 
-from di_effect_compat.patches import frozen
-from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
-from di_effect_core.keys import DepKey
-from di_effect_core.registry import Registration
+from di_effect_compat.attrs import frozen
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.core import Injector
+from di_effect_core.keys.core import DepKey
+from di_effect_core.registry.registration import Registration
 from di_effect_core.result.core import Result
 
 @frozen(slots=True)
@@ -905,8 +953,6 @@ Read [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) for:
 - Variance rules
 - Type system summary
 
----
-
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

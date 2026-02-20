@@ -1,22 +1,35 @@
 """Tests for dependency key helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_core.keys import DepKey
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
-from di_effect_core.keys import ensure_dep_key
-from di_effect_core.keys import key_canonical
-from di_effect_core.keys import key_display
-from di_effect_core.keys import key_id
-from di_effect_core.keys import key_kind
-from di_effect_core.keys import key_metadata
-from di_effect_core.keys import name_key_from_path
-from di_effect_core.keys import normalize_path
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.identity import key_canonical
+from di_effect_core.keys.identity import key_display
+from di_effect_core.keys.identity import key_id
+from di_effect_core.keys.identity import key_kind
+from di_effect_core.keys.metadata import key_metadata
+from di_effect_core.keys.normalize import ensure_dep_key
+from di_effect_core.keys.normalize import name_key_from_path
+from di_effect_core.keys.normalize import normalize_path
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class _Dep:
     pass
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_name_key_normalizes_and_defaults_display():
@@ -84,4 +97,3 @@ def test_key_helpers_reject_invalid_key_type():
 def test_name_key_from_path_builds_canonical():
     key = name_key_from_path([' service ', 'core'])
     assert key.canonical == 'service.core'
-

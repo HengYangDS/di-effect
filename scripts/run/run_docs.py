@@ -1,0 +1,192 @@
+"""Build documentation with Sphinx."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import List
+from typing import Optional
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EVIDENCE_DIR_OPTION
+from scripts._shared._evidence import EVIDENCE_TAG_OPTION
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import record_assumption
+from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import normalize_path
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Build di-effect docs (Sphinx).', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    return evidence.run_command(command, env=env, cwd=cwd)
+
+
+_DEFAULTS = SimpleNamespace(
+    builder='html',
+    source_dir='docs',
+    output_dir='var/artifacts/docs/html',
+    no_ssot_counts=False,
+    verbose_output=False,
+    evidence_dir=None,
+    evidence_tag=None,
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    builder: str = typer.Option(
+        _DEFAULTS.builder,
+        '--builder',
+        help='Sphinx builder (html, dirhtml, etc).',
+    ),
+    source_dir: str = typer.Option(
+        _DEFAULTS.source_dir,
+        '--source-dir',
+        help='Docs source directory.',
+    ),
+    output_dir: str = typer.Option(
+        _DEFAULTS.output_dir,
+        '--output-dir',
+        help='Docs output directory.',
+    ),
+    no_ssot_counts: bool = typer.Option(
+        _DEFAULTS.no_ssot_counts,
+        '--no-ssot-counts',
+        help='Skip SSOT count refresh.',
+    ),
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
+    ),
+    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
+    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        builder=builder,
+        source_dir=source_dir,
+        output_dir=output_dir,
+        no_ssot_counts=no_ssot_counts,
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    root = repo_root()
+    env = apply_pythonpath()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='run-docs.log',
+        metadata={'tool': 'run_docs'},
+    )
+
+    source_dir = normalize_path(Path(args.source_dir), root)
+    output_dir = normalize_path(Path(args.output_dir), root)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if (
+        args.source_dir == 'docs'
+        and args.output_dir == 'var/artifacts/docs/html'
+        and evidence.evidence_dir
+    ):
+        record_assumption(
+            evidence.evidence_dir,
+            context='docs builder paths not overridden',
+            decision='use default docs source and output paths',
+            alternatives=['--source-dir', '--output-dir'],
+            reason='standard docs layout and artifact location',
+        )
+
+    exit_code = 0
+    try:
+        if args.verbose_output:
+            evidence.emit(f'source_dir={source_dir}')
+            evidence.emit(f'output_dir={output_dir}')
+
+        if not args.no_ssot_counts:
+            evidence.emit('Updating SSOT counts...')
+            exit_code = run_command(
+                [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
+                env,
+                root,
+                evidence,
+            )
+        if exit_code == 0:
+            evidence.emit('Building docs...')
+            exit_code = run_command(
+                [
+                    sys.executable,
+                    '-m',
+                    'sphinx',
+                    '-b',
+                    args.builder,
+                    str(source_dir),
+                    str(output_dir),
+                ],
+                env,
+                root,
+                evidence,
+            )
+    finally:
+        status = 'success' if exit_code == 0 else 'failed'
+        evidence.record_latest(
+            'docs',
+            extra={
+                'status': status,
+                'exit_code': exit_code,
+                'builder': args.builder,
+                'source_dir': str(source_dir),
+                'output_dir': str(output_dir),
+            },
+        )
+        evidence.close(status=status, exit_code=exit_code)
+    return exit_code
+
+
+def main() -> int:
+    return run_app(app)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+if __name__ == '__main__':
+    raise SystemExit(main())

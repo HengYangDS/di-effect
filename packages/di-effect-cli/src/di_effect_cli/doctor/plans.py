@@ -1,0 +1,102 @@
+"""Doctor plan snapshot helpers.
+
+Responsibility: Load and filter plan snapshots for diagnostics.
+Usage: Use when implementing plan-related doctor commands.
+Boundary: Does not execute plans or mutate runtime state.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import sys
+from pathlib import Path
+from typing import Iterable
+from typing import List
+from typing import Optional
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'filter_plans',
+    'has_incompatible_plans',
+    'load_plan_snapshot',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def has_incompatible_plans(plans: Iterable[dict]) -> bool:
+    """Return whether plans include incompatible entries.
+
+    Args:
+        plans: Plan snapshots to evaluate.
+
+    Returns:
+        True when any plan is incompatible, otherwise False.
+    """
+    return any(not plan.get('compatible', True) for plan in plans)
+
+
+def filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[dict]:
+    """Filter plan snapshots by status.
+
+    Args:
+        plans: Plan snapshots to filter.
+        filter_value: Status selector (all, ok, valid, invalid, incompatible).
+
+    Returns:
+        A list of plans matching the filter.
+
+    Raises:
+        ValueError: If the filter value is not supported.
+    """
+    if filter_value is None:
+        return list(plans)
+    value = filter_value.strip().lower()
+    if not value or value == 'all':
+        return list(plans)
+    if value in ('ok', 'compatible'):
+        return [plan for plan in plans if plan.get('compatible', True)]
+    if value == 'valid':
+        return [plan for plan in plans if plan.get('valid', True)]
+    if value == 'invalid':
+        return [plan for plan in plans if not plan.get('valid', True)]
+    if value == 'incompatible':
+        return [
+            plan for plan in plans if plan.get('valid', True) and not plan.get('compatible', True)
+        ]
+    raise ValueError(f'Invalid plan filter: {filter_value}')
+
+
+def load_plan_snapshot(path: str) -> dict:
+    """Load a plan cache snapshot from JSON input.
+
+    Args:
+        path: Input path or "-" for stdin.
+
+    Returns:
+        Parsed snapshot payload.
+
+    Raises:
+        ValueError: If the JSON payload is invalid.
+        TypeError: If the payload is not a JSON object.
+    """
+    if path == '-':
+        raw = sys.stdin.read()
+    else:
+        raw = Path(path).expanduser().read_text(encoding='utf-8-sig')
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f'Invalid JSON in plan snapshot: {path}') from exc
+    if not isinstance(payload, dict):
+        raise TypeError('Plan snapshot must be a JSON object.')
+    if 'plans' not in payload or not isinstance(payload.get('plans'), list):
+        raise ValueError('Plan snapshot missing "plans" list.')
+    return payload

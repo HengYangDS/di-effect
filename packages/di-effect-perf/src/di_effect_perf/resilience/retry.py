@@ -1,8 +1,19 @@
-"""Retry utilities for core Effect and callables."""
+"""Retry policy helpers.
 
+Responsibility: Define retry wrappers and backoff policies.
+Usage: Use to wrap operations with retry semantics.
+Boundary: Does not implement circuit breakers.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Any
 from typing import Callable
 from typing import Optional
 from typing import Tuple
+from typing import Union
 
 from tenacity import AsyncRetrying
 from tenacity import Retrying
@@ -11,18 +22,24 @@ from tenacity import stop_after_attempt
 from tenacity import wait_exponential
 from tenacity import wait_fixed
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
-from di_effect_core.effect import Effect
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import is_result_instance
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
+from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 
+# ============================================================================
+# Exports
+# ============================================================================
 
-def _normalize_retry_on(value: Optional[Tuple[type, ...]]) -> Tuple[type, ...]:
-    if value is None:
-        return (Exception,)
-    return tuple(value)
+__all__ = [
+    'retry',
+    'RetryStrategy',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -34,7 +51,10 @@ class RetryStrategy:
     wait_min: float = 1.0
     wait_max: float = 10.0
     wait_multiplier: float = 1.0
-    retry_on: Tuple[type, ...] = field(default=(Exception,), converter=_normalize_retry_on)
+    retry_on: Tuple[type, ...] = field(
+        default=(Exception,),
+        converter=lambda value: (Exception,) if value is None else tuple(value),
+    )
 
     def to_tenacity_kwargs(self) -> dict:
         kwargs = {
@@ -73,7 +93,7 @@ def retry(
         retry_on=retry_on,
     )
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Union[Callable[..., Any], Effect]) -> Union[Callable[..., Any], Effect]:
         if isinstance(func, Effect):
             return _wrap_effect(func, strategy)
 
@@ -90,6 +110,7 @@ def retry(
                 with attempt:
                     return func(*args, **kwargs)
             return None
+
         return wraps_async_or_sync(
             func,
             async_handler=async_handler,
@@ -100,7 +121,14 @@ def retry(
     return decorator
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
+    """Wrap effect."""
+
     def runner(ctx):
         tenacity_kwargs = strategy.to_tenacity_kwargs()
         for attempt in Retrying(**tenacity_kwargs):
@@ -116,9 +144,3 @@ def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
         return result  # pragma: no cover
 
     return Effect(runner)
-
-
-__all__ = [
-    'retry',
-    'RetryStrategy',
-]

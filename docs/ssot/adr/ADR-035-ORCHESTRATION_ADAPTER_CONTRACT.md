@@ -1,13 +1,14 @@
 # ADR-035: Orchestration Adapter Contract
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-27<br>
-**Latest Version**: 1.0<br>
-**Scope**: di-effect-orchestration / Module / orchestration adapters<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 1.0
+- **Scope**: di-effect-orchestration / Module / orchestration adapters
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the extension-level orchestration adapter contract only; core runtime semantics and layers remain unchanged.
 >
@@ -48,8 +49,7 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 ## Problem Statement
 
-**Core Question**: What is the minimal, deterministic orchestration adapter contract that preserves core semantics while enabling multi-orchestrator exports?<br>
-
+**Core Question**: What is the minimal, deterministic orchestration adapter contract that preserves core semantics while enabling multi-orchestrator exports?
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: The same PipelineSpec yields the same adapter export ordering and identifiers.
@@ -85,7 +85,7 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -93,7 +93,7 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics in ADR-002/ADR-023/ADR-028 remain unchanged.
 - **Config boundary**: Config adapters are defined in ADR-021; no custom parser in core.
@@ -121,7 +121,7 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 | Component            | Data Structure                | Rationale                                   |
 | -------------------- | ----------------------------- | ------------------------------------------- |
 | OrchestrationAdapter | Protocol                      | Small, testable adapter surface             |
-| AdapterContext       | di_effect_compat.patches.frozen | Immutable runtime context                   |
+| AdapterContext       | di_effect_compat.attrs.frozen | Immutable runtime context                   |
 | ExportArtifact       | Mapping[str, object]          | Orchestrator-neutral export summary         |
 | ValidationProfile    | str                           | CI enforcement profile (base or governance) |
 
@@ -245,7 +245,7 @@ flowchart LR
 
 ### Performance Conclusion
 
-No benchmarks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
@@ -255,7 +255,7 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 2. Parity tests pass (local Injector vs orchestrator export).
 3. Metadata validation runs in CI with strict mode; runtime warns and preserves unknown keys.
 4. Governance profile in CI requires `audit.sink` and `ownership.team`.
-5. Policy registry lint passes (`scripts/validate_policy_registry.py`).
+5. Policy registry lint passes (SSOT-11 in [05_RUNBOOK_REGISTRY.md](../guides/reference/05_RUNBOOK_REGISTRY.md)).
 6. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
 
 ---
@@ -288,7 +288,7 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 ```python
 from typing import Mapping, Optional, Tuple
 from typing_extensions import Protocol
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
 @frozen
 class PipelineSpec:

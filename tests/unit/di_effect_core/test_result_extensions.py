@@ -1,15 +1,23 @@
 """Tests for Result extensions."""
 
-from di_effect_core.result.core import Result
-from di_effect_core.result.extensions import apply
-from di_effect_core.result.extensions import ensure
-from di_effect_core.result.extensions import inspect_failure
-from di_effect_core.result.extensions import inspect_success
-from di_effect_core.result.extensions import map_or
-from di_effect_core.result.extensions import map_or_else
-from di_effect_core.result.extensions import swap
-from di_effect_core.result.extensions import zip
-from di_effect_core.result.extensions import zip_with
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.result.base import Result
+from di_effect_core.result.combinators import apply
+from di_effect_core.result.combinators import ensure
+from di_effect_core.result.combinators import map_or
+from di_effect_core.result.combinators import map_or_else
+from di_effect_core.result.combinators import swap
+from di_effect_core.result.combinators import zip
+from di_effect_core.result.combinators import zip_with
+from di_effect_core.result.inspectors import inspect_failure
+from di_effect_core.result.inspectors import inspect_success
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_map_or_and_map_or_else():
@@ -90,8 +98,9 @@ def test_ensure_success_and_inspect_noop():
     assert ensured is ok
 
     seen = {'success': False, 'failure': False}
-    inspect_success(Result.failure(ValueError('boom')), lambda _v: seen.__setitem__('success', True))
+    inspect_success(
+        Result.failure(ValueError('boom')), lambda _v: seen.__setitem__('success', True)
+    )
     inspect_failure(Result.success(1), lambda _e: seen.__setitem__('failure', True))
     assert seen['success'] is False
     assert seen['failure'] is False
-

@@ -1,13 +1,14 @@
 # ADR-030: Dependency Key Identity Policy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 1.1<br>
-**Scope**: di-effect-core / Core / dependency identity<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 1.1
+- **Scope**: di-effect-core / Core / dependency identity
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines how dependencies are identified in the registry, graph, and injector; it does not define runtime behavior or business naming conventions.
 >
@@ -48,8 +49,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core define dependency identity so that type-based DI and name-based keys are explicit, deterministic, and collision-safe across the entire runtime?<br>
-
+**Core Question**: How should di-effect-core define dependency identity so that type-based DI and name-based keys are explicit, deterministic, and collision-safe across the entire runtime?
 ### First-Principles Requirements - Invariants
 
 - **Deterministic identity**: The same dependency must resolve to the same key on every run.
@@ -78,7 +78,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -86,7 +86,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Immutability**: Keys are immutable and hashable (ADR-001).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; avoid bespoke identity frameworks.
@@ -110,8 +110,8 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 | Component | Data Structure                                                | Rationale                         |
 | --------- | ------------------------------------------------------------- | --------------------------------- |
 | DepKey    | Union of TypeKey and NameKey                                  | Explicit key type boundary        |
-| TypeKey   | di_effect_compat.patches.frozen wrapper around `type`           | Stable, hashable identity         |
-| NameKey   | di_effect_compat.patches.frozen wrapper around canonical string | Stable, collision-safe names      |
+| TypeKey   | di_effect_compat.attrs.frozen wrapper around `type`           | Stable, hashable identity         |
+| NameKey   | di_effect_compat.attrs.frozen wrapper around canonical string | Stable, collision-safe names      |
 | Path      | Tuple of segments -> NameKey                                  | Deterministic naming from paths   |
 | Alias map | Map[DepKey, DepKey]                                           | Explicit bridge between key kinds |
 
@@ -234,7 +234,7 @@ flowchart LR
 
 ```python
 from typing import Tuple
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 
 @frozen
 class TypeKey:

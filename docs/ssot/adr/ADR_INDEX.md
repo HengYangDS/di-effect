@@ -1,9 +1,14 @@
 # ADR Index (di-effect-core)
+- **Status**: Active
+- **Last Updated**: 2026-02-19
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Purpose
 
 This file is the SSOT for ADR reading order and dependency navigation.
 It does not renumber ADRs or change filenames.
+
+---
 
 ## Rules
 
@@ -12,11 +17,15 @@ It does not renumber ADRs or change filenames.
 - New ADRs append with the next available number.
 - Superseded ADRs remain but are excluded from the default reading order.
 
+---
+
 ## Status Legend
 
 - Accepted: decision is stable and binding.
 - Draft: decision is not finalized; dependents should be Draft or explicitly provisional.
 - Superseded: replaced by another ADR, kept for history.
+
+---
 
 ## Reading Order - SSOT
 
@@ -62,6 +71,7 @@ It does not renumber ADRs or change filenames.
 - ADR-025 Optional Dependency Resolution Policy (Accepted)
 - ADR-024 Optional Result Combinator Extensions (Accepted)
 - ADR-020 Enterprise Architecture and Ecosystem Layout (Accepted)
+- ADR-036 Resource Limits and Safety Boundaries Placement (Accepted)
 - ADR-034 Pipeline DSL Extension Contract (Accepted)
 
 **Continued**:
@@ -79,6 +89,8 @@ It does not renumber ADRs or change filenames.
 ### Superseded - not in reading order
 
 - ADR-019 Dependency Graph Visualization (Superseded)
+
+---
 
 ## Canonical List - by ID
 
@@ -119,3 +131,4 @@ It does not renumber ADRs or change filenames.
 | ADR-033 | Dependency Cycle Policy                               | Accepted   | Core      | Cycle detection and Lazy breaks                                                                              |
 | ADR-034 | Pipeline DSL Extension Contract                       | Accepted   | Extension | Implementation gates: determinism tests (spec build/compile) + policy registry (`di_effect_data/policy/registry.toml`) lint |
 | ADR-035 | Orchestration Adapter Contract                        | Accepted   | Extension | Implementation gates: parity tests + deterministic export ordering + policy registry (`di_effect_data/policy/registry.toml`) lint |
+| ADR-036 | Resource Limits and Safety Boundaries Placement       | Accepted   | Global    | Core vs perf vs observability package boundaries SSOT                                                        |

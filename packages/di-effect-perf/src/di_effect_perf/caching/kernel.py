@@ -1,26 +1,50 @@
-"""Shared caching helpers for perf caching implementations."""
+"""Cache keying and wrapper helpers.
+
+Responsibility: Define cache keys and wrapper policies for perf caching.
+Usage: Use to wrap expensive computations with caches.
+Boundary: Does not select cache backends.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import hashlib
+import inspect
 import pickle
 from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import is_result_instance
-from di_effect_core.wrapping import wraps
-from di_effect_core.wrapping import wraps_async_only
+from di_effect_core.result.base import Result
+from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.runtime.wrapping import wraps
+from di_effect_core.runtime.wrapping import wraps_async_only
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'make_cache_key',
+    'resolve_key_func',
+    'is_cache_hit_not_none',
+    'sync_cached_call',
+    'async_cached_call',
+    'build_async_cache_decorator',
+    'build_async_cached_wrapper',
+    'build_sync_cached_wrapper',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 _MISSING = object()
 
-
-def _serialize_arg(arg: Any) -> str:
-    """Serialize argument for cache key."""
-    try:
-        if isinstance(arg, (str, int, float, bool, type(None))):
-            return repr(arg)
-        return hashlib.md5(pickle.dumps(arg)).hexdigest()
-    except Exception:
-        return type(arg).__name__
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
@@ -40,27 +64,6 @@ def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
 def resolve_key_func(key_func: Optional[Callable]) -> Callable:
     """Pick key function or default to make_cache_key."""
     return key_func or make_cache_key
-
-
-def _is_result_instance(value: Any) -> bool:
-    try:
-        return is_result_instance(value)
-    except Exception:
-        return False
-
-
-def _should_cache_result(result: Any, cache_errors: bool) -> bool:
-    if _is_result_instance(result):
-        return result.is_success() or cache_errors
-    if hasattr(result, 'is_right'):
-        return bool(result.is_right) or cache_errors
-    return True
-
-
-def _resolve_cached_checker(is_cached: Optional[Callable[[Any], bool]]) -> Callable[[Any], bool]:
-    if is_cached is not None:
-        return is_cached
-    return lambda value: value is not _MISSING
 
 
 def is_cache_hit_not_none(value: Any) -> bool:
@@ -119,8 +122,10 @@ def build_async_cached_wrapper(
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Callable[..., Any]:
     """Create an async cache wrapper using async_cached_call."""
+
     async def _call(*args: Any, **kwargs: Any) -> Any:
-        cache_key = key_generator(func, args, kwargs)
+        norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
+        cache_key = key_generator(func, norm_args, norm_kwargs)
 
         async def _compute() -> Any:
             return await func(*args, **kwargs)
@@ -135,6 +140,7 @@ def build_async_cached_wrapper(
         )
 
     if feature:
+
         @wraps(func, feature=feature)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             return await _call(*args, **kwargs)
@@ -182,8 +188,10 @@ def build_sync_cached_wrapper(
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Callable[..., Any]:
     """Create a sync cache wrapper using sync_cached_call."""
+
     def _call(*args: Any, **kwargs: Any) -> Any:
-        cache_key = key_generator(func, args, kwargs)
+        norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
+        cache_key = key_generator(func, norm_args, norm_kwargs)
         return sync_cached_call(
             cache_key,
             getter,
@@ -194,6 +202,7 @@ def build_sync_cached_wrapper(
         )
 
     if feature:
+
         @wraps(func, feature=feature)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             return _call(*args, **kwargs)
@@ -203,16 +212,71 @@ def build_sync_cached_wrapper(
     return _call
 
 
-__all__ = [
-    'make_cache_key',
-    'resolve_key_func',
-    '_serialize_arg',
-    '_should_cache_result',
-    '_is_result_instance',
-    'is_cache_hit_not_none',
-    'sync_cached_call',
-    'async_cached_call',
-    'build_async_cache_decorator',
-    'build_async_cached_wrapper',
-    'build_sync_cached_wrapper',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _serialize_arg(arg: Any) -> str:
+    """Serialize argument for cache key."""
+    try:
+        if isinstance(arg, (str, int, float, bool, type(None))):
+            return repr(arg)
+        return hashlib.md5(pickle.dumps(arg)).hexdigest()
+    except (AttributeError, TypeError, ValueError, pickle.PickleError):
+        return type(arg).__name__
+
+
+def _normalize_call_args(func: Callable[..., Any], args: tuple, kwargs: dict) -> tuple:
+    """Normalize call args."""
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError):
+        return args, kwargs
+    try:
+        bound = signature.bind_partial(*args, **kwargs)
+    except TypeError:
+        return args, kwargs
+
+    positional = []
+    keyword = {}
+    for name, param in signature.parameters.items():
+        if name not in bound.arguments:
+            continue
+        value = bound.arguments[name]
+        if param.kind in (
+            inspect.Parameter.POSITIONAL_ONLY,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+        ):
+            positional.append(value)
+        elif param.kind is inspect.Parameter.VAR_POSITIONAL:
+            positional.extend(value)
+        elif param.kind is inspect.Parameter.KEYWORD_ONLY:
+            keyword[name] = value
+        else:
+            keyword.update(value)
+    return tuple(positional), keyword
+
+
+def _is_result_instance(value: Any) -> bool:
+    """Return whether result instance."""
+    try:
+        return is_result_instance(value) or isinstance(value, Result)
+    except (AttributeError, RuntimeError, TypeError, ValueError):
+        return False
+
+
+def _should_cache_result(result: Any, cache_errors: bool) -> bool:
+    """Return whether cache result."""
+    if _is_result_instance(result):
+        return result.is_success() or cache_errors
+    if hasattr(result, 'is_right'):
+        return bool(result.is_right) or cache_errors
+    return True
+
+
+def _resolve_cached_checker(is_cached: Optional[Callable[[Any], bool]]) -> Callable[[Any], bool]:
+    """Resolve cached checker."""
+    if is_cached is not None:
+        return is_cached
+    return lambda value: value is not _MISSING

@@ -1,6 +1,14 @@
 """Tests for di-effect-collections helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_collections.collections as collections_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -14,11 +22,16 @@ class FakeOptional:
         return self._module
 
 
+# ============================================================================
+# Tests
+# ============================================================================
+
+
 def test_bidict_wrapper(monkeypatch):
     class DummyModule:
         def bidict(self, *args, **kwargs):
             return ('bidict', args, kwargs)
 
-    monkeypatch.setattr(collections_module, 'BIDICT', FakeOptional(True, DummyModule()))
+    monkeypatch.setattr(collections_module, '_BIDICT', FakeOptional(True, DummyModule()))
     result = collections_module.bidict({'a': 1})
     assert result[0] == 'bidict'

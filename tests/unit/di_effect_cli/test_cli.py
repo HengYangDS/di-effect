@@ -1,6 +1,14 @@
 """Tests for di-effect-cli helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_cli.cli as cli_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -14,15 +22,20 @@ class FakeOptional:
         return self._module
 
 
+# ============================================================================
+# Tests
+# ============================================================================
+
+
 def test_rich_print_fallback(monkeypatch, capsys):
-    monkeypatch.setattr(cli_module, 'RICH', FakeOptional(False))
+    monkeypatch.setattr(cli_module, '_RICH', FakeOptional(False))
     cli_module.rich_print('hello')
     captured = capsys.readouterr().out
     assert 'hello' in captured
 
 
 def test_progress_fallback(monkeypatch):
-    monkeypatch.setattr(cli_module, 'TQDM', FakeOptional(False))
+    monkeypatch.setattr(cli_module, '_TQDM', FakeOptional(False))
     items = [1, 2, 3]
     assert list(cli_module.progress(items)) == items
 
@@ -34,7 +47,7 @@ def test_rich_print_available(monkeypatch):
         def print(self, *args, **kwargs):
             calls.append((args, kwargs))
 
-    monkeypatch.setattr(cli_module, 'RICH', FakeOptional(True, DummyRich()))
+    monkeypatch.setattr(cli_module, '_RICH', FakeOptional(True, DummyRich()))
     cli_module.rich_print('ok')
     assert calls
 
@@ -44,11 +57,11 @@ def test_progress_available(monkeypatch):
         def tqdm(self, iterable, **kwargs):
             return ['wrapped', *list(iterable)]
 
-    monkeypatch.setattr(cli_module, 'TQDM', FakeOptional(True, DummyTqdm()))
+    monkeypatch.setattr(cli_module, '_TQDM', FakeOptional(True, DummyTqdm()))
     assert list(cli_module.progress([1])) == ['wrapped', 1]
 
 
 def test_require_typer(monkeypatch):
     sentinel = object()
-    monkeypatch.setattr(cli_module, 'TYPER', FakeOptional(True, sentinel))
+    monkeypatch.setattr(cli_module, '_typer', sentinel)
     assert cli_module.require_typer('cli') is sentinel

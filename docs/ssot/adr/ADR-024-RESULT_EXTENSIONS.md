@@ -1,13 +1,14 @@
 # ADR-024: Optional Result Combinator Extensions
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 1.4<br>
-**Scope**: di-effect-core / Module / result.extensions<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 1.4
+- **Scope**: di-effect-core / Module / result.extensions
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines non-core Result combinators and optional ergonomics; Result core semantics remain governed by ADR-023.
 >
@@ -48,8 +49,7 @@ If these conveniences are placed in core, they expand the surface area and raise
 
 ## Problem Statement
 
-**Core Question**: How do we provide optional Result ergonomics while preserving core semantics, explicit boundaries, and low cognitive load for enterprise teams?<br>
-
+**Core Question**: How do we provide optional Result ergonomics while preserving core semantics, explicit boundaries, and low cognitive load for enterprise teams?
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Extensions must be definable in terms of core Result algebra without introducing new constructors or semantics.
@@ -76,7 +76,7 @@ If these conveniences are placed in core, they expand the surface area and raise
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -84,7 +84,7 @@ If these conveniences are placed in core, they expand the surface area and raise
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use di_effect_compat.patches.frozen with slots; no dataclasses; follow [guidelines.md](../../../rules/guidelines.md).
+- **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow [guidelines.md](../../rules/guidelines.md).
 - **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files; older versions may be pinned while newer versions use compatible ranges.
 - **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
@@ -384,7 +384,7 @@ Notes:
 
 ### B. Performance and Test Results
 
-No benchmarks yet. Targets are defined in `guides/perf/01_BENCHMARK_SPEC.md`.
+No performance checks yet. Targets are defined in "Performance and Stability Targets".
 
 ### C. Other Notes
 

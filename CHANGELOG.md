@@ -1,6 +1,7 @@
 # Changelog
 
 All notable changes to the di-effect monorepo will be documented in this file.
+Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## [Unreleased]
 
@@ -8,6 +9,9 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Core helper `context_builder` for scope bindings.
 - Core parsing helpers for shared string/JSON parsing.
 - Core helper `pmap_utils.to_pmap` for shared PMap conversion.
+- Root artifact guard for legacy cache/report outputs (SSOT-23).
+- Tools state guard to keep `tools/` config-only (SSOT-24).
+- Tools state normalization helper for moving runtime data into `var/tools/` (RUN-52).
 - Orchestration adapters for Dagster, Prefect, and DolphinScheduler.
 - Shared orchestration export helpers for adapter implementations.
 - Orchestration optional availability helpers for Airflow/Dagster/Prefect/DolphinScheduler.
@@ -25,11 +29,11 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Optional dependency gate now scans require_optional usage.
 - Policy runner script consolidates SSOT and dependency gates.
 - Coverage cases for dict casting edge paths (empty iterable + invalid pairs).
-- Doc validation scripts for SSOT snapshot (anchors, version history, CJK scan, counts, architecture).
+- Doc validation scripts for SSOT docs (anchors, version history, CJK scan, counts, architecture).
 
 ### Changed
 - Web/stream/db scope helpers now use `context_builder`.
-- PMap conversion is centralized via `di_effect_core.pmap_utils`.
+- PMap conversion is centralized via `di_effect_core.collections.pmap`.
 - Airflow adapter export now uses shared orchestration helpers.
 - Airflow adapter now uses the shared orchestration optional loader.
 - Optional dependency import error handling is centralized via `di_effect_core.optional.require_optional`.
@@ -41,7 +45,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Perf caching now uses a shared cache-hit resolver for consistent behavior.
 - compat patch imports now use explicit submodule paths (no package-level import indirection).
 - package imports now use explicit submodule paths to avoid package-level aggregation.
-- stdlib parsing helpers now live in `di_effect_core.parsing` (no stdlib re-export).
+- stdlib parsing helpers now live in `di_effect_core.config.parsing` (no stdlib re-export).
 - PipelineSpec/Builder now infer edges from step `inputs/outputs`, merging with explicit edges before falling back to linear chaining.
 - PipelineBuilder edges/connect/fanout accept step references (callables or StepSpec) to reduce name duplication.
 - Observability logging now safe-encodes event payloads/context for structured output.
@@ -49,15 +53,23 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Data platform PoC examples now rely on edge inference from inputs/outputs where applicable (reduced edge duplication).
 - Ecosystem plan dependency tables now reflect compat/stdlib usage across tiers.
 - Internal package dependencies aligned with actual imports (add compat where used, drop unused deps).
-- Benchmark baseline refreshed on Python 3.12.
-- Cycle detection benchmark now excludes import overhead for steadier timing.
-- Policy runner now forwards optional upstream sync flags to the appendix generator.
+- Benchmark baseline refreshed on Python 3.13.
+- Cycle detection measurement now excludes import overhead for steadier timing.
+- Policy runner now regenerates the policy appendix from the in-repo registry.
+- SSOT docs are maintained in-repo; upstream tooling and flags removed.
 - Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
+- Env bootstrap and layout now route virtualenvs under `var/venvs` (root `.venv`/`venv` guarded).
+- Policy registry JSON export now skips rewrites when unchanged.
+- Computation now carries `map_backend_selection` and rebuilds metadata/dep maps with explicit backend selection.
+- Global MapBackend selection and stdlib config registries were removed; pass selections/sources/loaders explicitly.
+- DI DSL binding is explicit: `di.use(...)` now returns a bound facade; assign it (e.g., `di = di.use(injector)`) before `@di.register`, `di.resolve`, or `di.run`.
 
 ### Fixed
 - Fix orchestration minimal example annotations to avoid runtime NameError for PipelineSpec.
 - Restore module docstrings after BOM cleanup to avoid SyntaxError in core/tests.
 - Fix SSOT references to ecosystem plan to target the local planning doc.
+
+---
 
 ## [0.3.0] - 2026-01-31
 
@@ -83,11 +95,13 @@ All notable changes to the di-effect monorepo will be documented in this file.
 ### Fixed
 - Event timestamps now use UTC-aware `now()` internally to avoid `datetime.utcnow` deprecation while preserving naive UTC output.
 
+---
+
 ## [0.2.0] - 2026-01-28
 
 ### Added
 - Core + extension packages in a single monorepo (core, compat, stdlib, fp, data, perf, async, observability, test, orchestration).
-- SSOT sync tooling and SSOT snapshot under docs/ssot.
+- SSOT docs under docs/ssot.
 - Full test matrix support for Python 3.6-3.13 with 100% line and branch coverage.
 - Benchmark runner and baseline comparison utilities.
 

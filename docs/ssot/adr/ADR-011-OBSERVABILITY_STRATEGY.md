@@ -1,13 +1,14 @@
 # ADR-011: Observability Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-22<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-22
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines core observability hooks and logging boundaries; user logging policy is out of scope; it applies to di-effect-core.
 >
@@ -44,8 +45,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 
 ## Problem Statement
 
-**Core Question**: How can the framework provide structured observability without binding to a specific logging library?<br>
-
+**Core Question**: How can the framework provide structured observability without binding to a specific logging library?
 ### First-Principles Requirements - Invariants
 
 - **Output neutrality**: Core does not decide log sinks.
@@ -73,7 +73,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -85,7 +85,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 - **Hook contracts**: Hook names and payload schema are SSOT in ADR-027.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency reuse**: Use pluggy hooks; sinks reuse structlog/prometheus/opentelemetry in extensions or caller code; core remains sink-agnostic.
@@ -133,12 +133,12 @@ Direct printing or hard-wired logging reduces testability and limits integration
 - Use core hooks for all observability events.
 - Implement sinks as plugins (logging, metrics, tracing).
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Output neutrality -> hooks instead of direct logging.
 2. Safety invariant -> safe encoder contract.
+
+---
 
 ## Architecture Boundary
 
@@ -163,6 +163,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Core emits hook events only; plugins own all sink integrations.
+
+---
 
 ## Impact Assessment
 
@@ -237,7 +239,7 @@ Notes:
 ```python
 from typing import Any
 import structlog
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import hookimpl
 
 logger = structlog.get_logger('di-effect-core')
 

@@ -1,13 +1,25 @@
 """Tests for normalization helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_core.normalize import normalize_choice
-from di_effect_core.normalize import normalize_dotted_name
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.normalize import normalize_optional_str
-from di_effect_core.normalize import normalize_path
-from di_effect_core.normalize import normalize_str_sequence
+from di_effect_core.constants import MAX_DELIMITER_LENGTH
+from di_effect_core.normalize.chars import normalize_char
+from di_effect_core.normalize.chars import normalize_optional_char
+from di_effect_core.normalize.delimiter import normalize_delimiter
+from di_effect_core.normalize.path import normalize_dotted_name
+from di_effect_core.normalize.path import normalize_path
+from di_effect_core.normalize.sequence import normalize_choice
+from di_effect_core.normalize.sequence import normalize_str_sequence
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_optional_str
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_normalize_non_empty_str_trims_and_lowers():
@@ -69,3 +81,29 @@ def test_normalize_path_normalizes_and_validates():
         normalize_path([1], field='Path')  # type: ignore[list-item]
     with pytest.raises(ValueError):
         normalize_path(['', ' '], field='Path')
+
+
+def test_normalize_delimiter_validation():
+    assert normalize_delimiter('|') == '|'
+    with pytest.raises(TypeError):
+        normalize_delimiter(1)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        normalize_delimiter('')
+    with pytest.raises(ValueError):
+        normalize_delimiter('x' * (MAX_DELIMITER_LENGTH + 1))
+
+
+def test_normalize_char_validation():
+    assert normalize_char(';') == ';'
+    assert normalize_char(1, field='digit') == '1'
+    with pytest.raises(ValueError):
+        normalize_char(None, field='empty')
+    with pytest.raises(ValueError):
+        normalize_char('', field='empty')
+    with pytest.raises(ValueError):
+        normalize_char('ab', field='multi')
+
+
+def test_normalize_optional_char():
+    assert normalize_optional_char(None, field='opt') is None
+    assert normalize_optional_char('|', field='opt') == '|'

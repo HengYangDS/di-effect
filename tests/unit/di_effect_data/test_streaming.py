@@ -1,8 +1,12 @@
 """Tests for streaming helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.streaming import KafkaSourceConfig
 from di_effect_data.streaming import build_kafka_events
@@ -12,9 +16,15 @@ from di_effect_data.streaming import parse_kafka_source_config
 from di_effect_data.streaming import read_kafka_source
 from di_effect_data.streaming import register_kafka_io
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 class _Message:
-    def __init__(self, value, key=b'k1', topic='orders', partition=0, offset=1, timestamp=1_700_000_000_000):
+    def __init__(
+        self, value, key=b'k1', topic='orders', partition=0, offset=1, timestamp=1_700_000_000_000
+    ):
         self.value = value
         self.key = key
         self.topic = topic
@@ -37,6 +47,11 @@ class _IterableConsumer:
 
     def __iter__(self):
         return iter(self._messages)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_parse_kafka_source_config_from_params():
@@ -108,6 +123,7 @@ def test_parse_kafka_source_config_from_uri_topics_query():
     }
     config = parse_kafka_source_config(meta)
     assert config.topics == ('orders', 'events')
+
 
 def test_parse_kafka_source_config_uri_query_without_topics():
     meta = {
@@ -281,6 +297,7 @@ def test_kafka_event_without_key():
     events = build_kafka_events([message], value_format='json')
     assert 'pk' not in events[0]
 
+
 def test_build_kafka_events_unknown_format_passthrough():
     messages = [_Message(b'hello')]
     events = build_kafka_events(messages, value_format='binary')
@@ -372,7 +389,9 @@ def test_collect_messages_iterable_consumer(monkeypatch):
     }
 
     def _fake_consumer(*args, **kwargs):
-        return _IterableConsumer([_Message(b'{"pk":"1"}'), _Message(b'{"pk":"2"}'), _Message(b'{"pk":"3"}')])
+        return _IterableConsumer(
+            [_Message(b'{"pk":"1"}'), _Message(b'{"pk":"2"}'), _Message(b'{"pk":"3"}')]
+        )
 
     monkeypatch.setattr('di_effect_data.streaming.create_kafka_consumer', _fake_consumer)
     events = read_kafka_source(meta)
@@ -395,6 +414,7 @@ def test_collect_messages_iterable_consumer_no_break(monkeypatch):
     events = read_kafka_source(meta)
     assert len(events) == 2
 
+
 def test_collect_messages_poll_non_mapping(monkeypatch):
     meta = {
         'source.params': {
@@ -407,7 +427,9 @@ def test_collect_messages_poll_non_mapping(monkeypatch):
         def poll(self, timeout_ms=1000, max_records=1000):
             return []
 
-    monkeypatch.setattr('di_effect_data.streaming.create_kafka_consumer', lambda *args, **kwargs: _PollConsumer())
+    monkeypatch.setattr(
+        'di_effect_data.streaming.create_kafka_consumer', lambda *args, **kwargs: _PollConsumer()
+    )
     events = read_kafka_source(meta)
     assert events == []
 

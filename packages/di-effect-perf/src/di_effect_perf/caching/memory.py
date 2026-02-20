@@ -1,18 +1,16 @@
 """In-memory caching strategies (LRU, LFU, TTL).
 
-Features:
-    - Multiple eviction strategies
-    - Effect-aware caching (cache Right, not Left)
-    - Thread-safe and async-safe
-    - Cache invalidation support
-
-Example:
-    >>> @cached(maxsize=128, strategy='lru')
-    ... @fx.effect
-    ... async def fetch_user(user_id: int, *, db):
-    ...     return await db.query("SELECT * FROM users WHERE id = ?", user_id)
+Responsibility: Implement in-process caching decorators and invalidation.
+Usage: Use for local caching of effects or callables.
+Boundary: No distributed cache or persistence.
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
+import sys
 import threading
 import weakref
 from typing import Any
@@ -23,35 +21,34 @@ from cachetools import LFUCache
 from cachetools import LRUCache
 from cachetools import TTLCache
 
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_perf.async_utils import get_loop_resource
 from di_effect_perf.caching.kernel import _MISSING
 from di_effect_perf.caching.kernel import build_async_cached_wrapper
 from di_effect_perf.caching.kernel import build_sync_cached_wrapper
 from di_effect_perf.caching.kernel import resolve_key_func
 
+# ============================================================================
+# Exports
+# ============================================================================
 
-def _build_cache(strategy: str, maxsize: int, ttl: Optional[float]) -> Any:
-    """Create a cache instance for the selected strategy."""
-    if strategy == 'lru':
-        return LRUCache(maxsize=maxsize)
-    if strategy == 'lfu':
-        return LFUCache(maxsize=maxsize)
-    if strategy == 'ttl':
-        return TTLCache(maxsize=maxsize, ttl=300.0 if ttl is None else ttl)
-    raise ValueError(f'Unknown cache strategy: {strategy}')
+__all__ = [
+    'cached',
+    'memoize',
+    'CacheInvalidator',
+]
 
+# ============================================================================
+# Public API
+# ============================================================================
 
-# ==============================================================================
-# Cache Decorators
-# ==============================================================================
 
 def cached(
     maxsize: int = 128,
     strategy: str = 'lru',
     ttl: Optional[float] = None,
     key_func: Optional[Callable] = None,
-    cache_errors: bool = False
+    cache_errors: bool = False,
 ) -> Callable:
     """Cache decorator for effects.
 
@@ -70,7 +67,6 @@ def cached(
 
     Example:
         @cached(maxsize=256, strategy='ttl', ttl=600)
-        @fx.effect
         async def fetch_user(user_id: int, *, db):
             return await db.query("SELECT * FROM users WHERE id = ?", user_id)
     """
@@ -147,30 +143,10 @@ def cached(
     return decorator
 
 
-# ==============================================================================
-# Memoization (simpler alternative)
-# ==============================================================================
-
 def memoize(func: Callable) -> Callable:
-    """Simple memoization decorator (unbounded cache).
+    """Simple memoization decorator (unbounded cache)."""
+    return cached(maxsize=sys.maxsize, strategy='lru')(func)
 
-    Args:
-        func: Function to memoize
-
-    Returns:
-        Memoized function
-
-    Example:
-        @memoize
-        def expensive_computation(n):
-            return sum(range(n))
-    """
-    return cached(maxsize=float('inf'), strategy='lru')(func)
-
-
-# ==============================================================================
-# Cache Invalidation
-# ==============================================================================
 
 class CacheInvalidator:
     """Helper for cache invalidation patterns.
@@ -180,7 +156,6 @@ class CacheInvalidator:
 
         @invalidator.register('user')
         @cached(maxsize=128)
-        @fx.effect
         async def fetch_user(user_id: int, *, db):
             return await db.query("SELECT * FROM users WHERE id = ?", user_id)
 
@@ -201,6 +176,7 @@ class CacheInvalidator:
         Returns:
             Decorator
         """
+
         def decorator(func: Callable) -> Callable:
             if namespace not in self.caches:
                 self.caches[namespace] = []
@@ -230,12 +206,17 @@ class CacheInvalidator:
             self.invalidate(namespace)
 
 
-# ==============================================================================
-# Exports
-# ==============================================================================
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
-__all__ = [
-    'cached',
-    'memoize',
-    'CacheInvalidator',
-]
+
+def _build_cache(strategy: str, maxsize: int, ttl: Optional[float]) -> Any:
+    """Create a cache instance for the selected strategy."""
+    if strategy == 'lru':
+        return LRUCache(maxsize=maxsize)
+    if strategy == 'lfu':
+        return LFUCache(maxsize=maxsize)
+    if strategy == 'ttl':
+        return TTLCache(maxsize=maxsize, ttl=300.0 if ttl is None else ttl)
+    raise ValueError(f'Unknown cache strategy: {strategy}')

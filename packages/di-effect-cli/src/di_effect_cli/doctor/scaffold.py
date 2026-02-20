@@ -1,0 +1,184 @@
+"""Doctor plugin scaffolding.
+
+Responsibility: Generate plugin scaffold layout and metadata.
+Usage: Use to create new doctor plugin skeletons.
+Boundary: Does not install or publish packages.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+from pathlib import Path
+from typing import List
+from typing import Optional
+
+from di_effect_cli.doctor.constants import PLUGIN_NAME_RE
+from di_effect_cli.doctor.constants import RESERVED_COMMANDS
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'find_repo_root',
+    'scaffold_plugin',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def scaffold_plugin(  # noqa: C901
+    plugin_dir: Path,
+    plugin_name: str,
+    *,
+    force: bool = False,
+    dry_run: bool = False,
+) -> List[Path]:
+    """Create a doctor plugin scaffold.
+
+    Args:
+        plugin_dir: Output directory for the scaffold.
+        plugin_name: CLI command name for the plugin.
+        force: Whether to overwrite existing content.
+        dry_run: Whether to skip filesystem writes.
+
+    Returns:
+        List of created or planned paths.
+    """
+
+    def _dist_slug(value: str) -> str:
+        slug = re.sub(r'[^a-z0-9]+', '-', value.strip().lower()).strip('-')
+        if not slug:
+            raise ValueError(f'Invalid plugin name: {value}')
+        return slug
+
+    def _package_slug(value: str) -> str:
+        slug = re.sub(r'[^A-Za-z0-9]+', '_', value.strip().lower()).strip('_')
+        if not slug:
+            raise ValueError(f'Invalid plugin name: {value}')
+        if slug[0].isdigit():
+            slug = 'plugin_' + slug
+        return slug
+
+    if not PLUGIN_NAME_RE.match(plugin_name):
+        raise ValueError('Plugin name must be alphanumeric with optional "_" or "-".')
+    if plugin_name in RESERVED_COMMANDS:
+        raise ValueError(f'Plugin name is reserved: {plugin_name}')
+    if plugin_dir.exists():
+        if plugin_dir.is_file():
+            raise ValueError(f'Plugin path is a file: {plugin_dir}')
+        if not force:
+            raise ValueError(f'Plugin directory already exists: {plugin_dir}')
+    dist_slug = _dist_slug(plugin_name)
+    package_slug = _package_slug(plugin_name)
+    src_dir = plugin_dir / 'src' / package_slug
+    if not dry_run:
+        plugin_dir.mkdir(parents=True, exist_ok=force)
+        src_dir.mkdir(parents=True, exist_ok=True)
+    created: List[Path] = []
+
+    pyproject = plugin_dir / 'pyproject.toml'
+    if not dry_run:
+        pyproject.write_text(
+            '\n'.join(
+                [
+                    '[build-system]',
+                    'requires = ["hatchling"]',
+                    'build-backend = "hatchling.build"',
+                    '',
+                    '[project]',
+                    f'name = "di-effect-cli-plugin-{dist_slug}"',
+                    'version = "0.1.0"',
+                    'description = "di-effect CLI plugin scaffold"',
+                    'readme = { file = "README.md", content-type = "text/markdown" }',
+                    'requires-python = ">=3.6,<3.14"',
+                    'dependencies = [',
+                    '  "typer>=0.9.0,<0.11.0; python_version < \'3.7\'",',
+                    '  "typer>=0.9.0; python_version >= \'3.7\'",',
+                    ']',
+                    '',
+                    '[project.entry-points."di_effect_cli.plugins"]',
+                    f'{plugin_name} = "{package_slug}.cli:app"',
+                    '',
+                    '[tool.hatch.build.targets.wheel]',
+                    f'include = ["/src/{package_slug}"]',
+                    'sources = ["src"]',
+                    '',
+                ]
+            ),
+            encoding='utf-8',
+        )
+    created.append(pyproject)
+
+    readme = plugin_dir / 'README.md'
+    if not dry_run:
+        readme.write_text(
+            '\n'.join(
+                [
+                    '# di-effect CLI Plugin Scaffold',
+                    '',
+                    'This scaffold registers a Typer CLI app via entry points.',
+                    '',
+                    'Quick start:',
+                    '1. Install in editable mode:',
+                    f'   - python -m pip install -e {plugin_dir}',
+                    '2. Verify discovery:',
+                    '   - di-effect doctor plugins --check',
+                    '3. Run the plugin:',
+                    f'   - di-effect {plugin_name} hello --name codex',
+                    '',
+                ]
+            ),
+            encoding='utf-8',
+        )
+    created.append(readme)
+
+    init_file = src_dir / '__init__.py'
+    if not dry_run:
+        init_file.write_text('', encoding='utf-8')
+    created.append(init_file)
+
+    cli_file = src_dir / 'cli.py'
+    if not dry_run:
+        cli_file.write_text(
+            '\n'.join(
+                [
+                    '"""Typer app scaffold for di-effect plugin discovery."""',
+                    '',
+                    'import typer',
+                    '',
+                    f'app = typer.Typer(help="di-effect plugin: {plugin_name}.")',
+                    '',
+                    '',
+                    '@app.command()',
+                    'def hello(name: str = "world") -> None:',
+                    '    """Emit a greeting."""',
+                    '    typer.echo("hello {0}".format(name))',
+                    '',
+                ]
+            ),
+            encoding='utf-8',
+        )
+    created.append(cli_file)
+
+    return created
+
+
+def find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
+    """Find the repo root for completions generation.
+
+    Args:
+        start: Optional start path; defaults to cwd.
+
+    Returns:
+        The repo root path if found, otherwise None.
+    """
+    current = (start or Path.cwd()).resolve()
+    for candidate in [current, *list(current.parents)]:
+        if (candidate / 'scripts' / 'generate' / 'generate_completions.py').exists():
+            return candidate
+    return None

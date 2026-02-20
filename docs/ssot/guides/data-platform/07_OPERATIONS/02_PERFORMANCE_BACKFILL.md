@@ -1,9 +1,12 @@
 # Data Platform - Operations Runbook - Performance and Backfill
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -12,6 +15,8 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 - [Performance and Robustness](#performance-and-robustness)
 - [Connection Pool, Parallelism, and Resource Management](#connection-pool-parallelism-and-resource-management)
 - [Backfill, Partitioning, Checkpoint, Retry](#backfill-partitioning-checkpoint-retry)
+
+---
 
 ## Performance and Robustness
 
@@ -48,6 +53,8 @@ Notes:
 
 - Pooling is configured in DI providers, not pipeline code.
 - Adapters consume pooled clients and expose only `source.*` and `sink.*` metadata.
+- Redis pool settings apply to Redis-protocol engines (for example, Dragonfly) when
+  metadata/URIs still use `redis`.
 
 | Resource    | Provider Config                  | Notes                                 |
 | ----------- | -------------------------------- | ------------------------------------- |
@@ -125,16 +132,56 @@ Backfill adapter mapping:
 
 | Orchestrator     | Mapping                                                                                                                                                                    | Notes                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Airflow          | `catchup=True` when `backfill.window`/`event_window`;<br>`max_active_runs` from `backfill.max_runs`;<br>`pool`/`pool_slots` from `resource.queue`/`resource.concurrency` | pools limit fan-out                            |
+| Airflow          | `catchup=True` when `backfill.window`/`event_window`; `max_active_runs` from `backfill.max_runs`; `pool`/`pool_slots` from `resource.queue`/`resource.concurrency` | pools limit fan-out                            |
 | Dagster          | `DailyPartitionsDefinition(start_date, end_date)` from `backfill.window`                                                                                                   | partitions                                     |
-| Prefect          | pass `backfill.*` as deployment parameters;<br>create flow run with tag `backfill`                                                                                        | `get_client().create_flow_run_from_deployment` |
-| DolphinScheduler | complement run with `processDefinitionCode`;<br>`startParams=backfill.window`;<br>`triggerType='complement'`;<br>`maxRunning` from `backfill.max_runs`                  | version-specific                               |
+| Prefect          | pass `backfill.*` as deployment parameters; create flow run with tag `backfill`                                                                                        | `get_client().create_flow_run_from_deployment` |
+| DolphinScheduler | complement run with `processDefinitionCode`; `startParams=backfill.window`; `triggerType='complement'`; `maxRunning` from `backfill.max_runs`                  | version-specific                               |
+
+### Replay/Patch/Revise Job Report Template (Minimal)
+
+> **Goal**: Standardize replay, patch, and revision job evidence.
+
+Job types:
+
+| Type | Trigger | Goal | Resource pool |
+| --- | --- | --- | --- |
+| replay | historical recompute | window consistency | batch |
+| patch | late-event repair | L1/L2 correction | patch |
+| revise | logic change | versioned outputs | batch |
+
+Required fields (minimum):
+
+- `run_id`, `dataset_id`, `window_start`, `window_end`
+- `job_type`, `priority`, `dry_run`, `approval_id`
+- `target_schema`, `target_version`, `result_uri`
+
+Report payload (example):
+
+```json
+{
+  "run_id": "replay_20260210_001",
+  "dataset_id": "ds://market/minute_rt",
+  "window": {"start": "2026-02-01", "end": "2026-02-07"},
+  "rows_in": 120000000,
+  "rows_out": 119998000,
+  "pit_gap_count": 0,
+  "quality_pass": true,
+  "diff_count": 12,
+  "checksum": "md5:xxxx",
+  "ts": "2026-02-10T12:00:00Z"
+}
+```
+
+Notes:
+
+- Replay/patch jobs must not use the L1 hot path pool.
+- Revision jobs keep old versions until rollback windows close.
 
 Partitioning + checkpoint:
 
 | Spec             | Fields                                           | Notes                                                                                                                                                       |
 | ---------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PartitionSpec`  | `key`, `granularity`, `mode='batch'`, `timezone` | Airflow data intervals, Dagster partitions, Prefect schedules;<br>streaming uses windowed partitions with watermarks;<br>store in `PipelineSpec.metadata` |
+| `PartitionSpec`  | `key`, `granularity`, `mode='batch'`, `timezone` | Airflow data intervals, Dagster partitions, Prefect schedules; streaming uses windowed partitions with watermarks; store in `PipelineSpec.metadata` |
 | `CheckpointSpec` | `key`, `store`, `interval`, `metadata`           | store in Redis/PostgreSQL/object storage; streaming uses watermarks/offsets; attach in `StepSpec.metadata`                                                  |
 
 Contract:
@@ -150,4 +197,40 @@ Rules:
 - Use upserts/dedup at storage boundaries.
 - For Kafka/RabbitMQ, commit offsets only after durable writes.
 
----
+### Capacity Estimation (Minimal)
+
+- Storage capacity = daily rows * row size * retention days * replica count.
+- Hot memory = hot partition data size * hot access ratio.
+- Compute = peak QPS * avg latency / target concurrency.
+
+### Multi-Tenant Cost Allocation and Capacity Forecast (Minimal)
+
+> **Goal**: Keep cost attribution and forecasting consistent across tenants.
+
+Suggested billing tags (not policy keys):
+
+- `tenant_id`, `cost_center`, `workload_type`, `dataset.tier`
+
+Allocation formulas (illustrative):
+
+- `compute_cost = cpu_core_hours * price_cpu + mem_gb_hours * price_mem`
+- `storage_cost = hot_gb_month * price_hot + cold_gb_month * price_cold`
+- `network_cost = egress_gb * price_egress`
+
+Capacity forecast (illustrative):
+
+- `daily_ingest_gb = rows_per_day * avg_row_bytes / 1e9`
+- `storage_gb = daily_ingest_gb * retention_days * replica_factor / compression_ratio`
+- `peak_write_mb_s = peak_rows_s * avg_row_bytes / 1e6`
+
+Notes:
+
+- L1 hot path resources are billed separately; avoid shared pools with research.
+- Include 20-30% headroom for peak volatility windows.
+
+### Partition and Index Tuning (Minimal)
+
+- Partition core time-series tables by `date` + `sym` (or equivalent key).
+- Size hash buckets roughly proportional to data nodes to avoid skew.
+- For TSDB, set `sortKey` (or equivalent) to match primary query filters.
+- Avoid excessive micro-partitions; target stable partition sizes.

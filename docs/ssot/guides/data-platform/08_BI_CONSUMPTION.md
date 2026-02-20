@@ -1,8 +1,11 @@
 # Data Platform - BI and Consumption
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 ## Contents
@@ -10,8 +13,12 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
 - [Scope and Principles](#scope-and-principles)
 - [Capability Map](#capability-map)
 - [Minimal Contracts](#minimal-contracts)
+- [Metric Versioning and Definition Governance (Minimal)](#metric-versioning-and-definition-governance-minimal)
+- [Query Governance and Limits (Minimal)](#query-governance-and-limits-minimal)
 - [Integration Patterns](#integration-patterns)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
+
+---
 
 ## Scope and Principles
 
@@ -22,6 +29,7 @@ Key takeaways:
 - Semantic models and metrics live outside the core and are surfaced via adapters.
 - The platform publishes curated datasets; BI tools consume them through views/semantic layers.
 - Lineage and governance stay dataset-centric and are emitted by adapters.
+- BI integration stays on the same Spec -> Plan -> Run substrate.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -55,6 +63,8 @@ graph LR
  Sem --> Api
 ```
 
+---
+
 ## Capability Map
 
 | Capability        | Minimal definition                        | Boundary                          |
@@ -64,6 +74,8 @@ graph LR
 | Data marts        | curated, domain-facing datasets           | pipelines + storage systems       |
 | BI workspaces     | dashboards and exploration                | external BI systems               |
 | Serving cache     | query acceleration and reuse              | cache engines and query gateways  |
+
+---
 
 ## Minimal Contracts
 
@@ -91,7 +103,9 @@ pipeline_meta = {
     'quality.profile': 'bi',
     'lineage.emit': True,
     'governance.classification': 'pii',
+    'governance.region': 'cn-hk',
     'governance.redact_keys': ['email'],
+    'workload.class': 'batch',
     'ownership.team': 'data-platform',
     'ownership.contact': 'data-platform@company.com',
 }
@@ -102,6 +116,50 @@ Notes:
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 - `quality.*` are metadata keys; `quality.pass` is a signal emitted by the quality adapter.
 
+---
+
+## Metric Versioning and Definition Governance (Minimal)
+
+> **Goal**: Keep metric definitions stable while allowing evolution.
+
+Key takeaways:
+
+- Treat `bi.model` + `schema.version` as the semantic contract version.
+- Use `release.version` to tag metric set promotions.
+- Breaking changes require a new `schema.version` and migration window.
+
+| Change type | Action | Evidence |
+| --- | --- | --- |
+| Add metric | update `bi.metrics` list | catalog entry |
+| Rename metric | add alias + deprecate old | change notice |
+| Logic change | bump `schema.version` | diff report |
+| Breaking change | new `schema.name` + version | migration plan |
+
+Notes:
+
+- Metric registry stays external; keep references in `bi.*`.
+- Align deprecation windows with API or dataset versioning.
+
+---
+
+## Query Governance and Limits (Minimal)
+
+> **Goal**: Keep BI exploration safe without starving production pipelines.
+
+| Limit | Default | Enforcement | Notes |
+| --- | --- | --- | --- |
+| Timeout | 3s interactive | gateway | align with `sla.max_duration_s` |
+| Max rows | 100k | driver/gateway | prevent full scans |
+| Concurrency | per team quota | engine | tag by `ownership.team` |
+| Cache TTL | 5-15 min | cache layer | avoid repeated heavy queries |
+
+Notes:
+
+- Use `workload.class=interactive` and `resource.queue` to isolate BI load.
+- Limits are service configs; do not add new metadata keys outside the registry.
+
+---
+
 ## Integration Patterns
 
 | Pattern          | How it works                                      | Notes                               |
@@ -111,10 +169,46 @@ Notes:
 | Data APIs        | expose datasets as APIs for apps/notebooks        | reuse lineage + governance metadata |
 | Acceleration     | cache or materialize BI-ready datasets            | prefer pushdown, avoid duplication  |
 
+---
+
+## Reference BI Services (Local)
+
+> **Goal**: Provide runnable BI services that consume curated datasets.
+
+Key takeaways:
+
+- These services are optional and run outside the core.
+- Compose files live under `tools/bi/` for quick local validation.
+
+| Service | Compose | URL | Default |
+| --- | --- | --- | --- |
+| Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://localhost:3002` | first-run setup (use `admin/DI_Effect_666!`) |
+| Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://localhost:8088` | `admin/DI_Effect_666!` |
+
+Notes:
+
+- Keep BI metadata (`bi.*`) in pipeline metadata to enable discovery.
+- Pin image versions and configure external DBs for production deployments.
+
+---
+
+## Stage 2 PoC Reference
+
+> **Goal**: Provide a runnable anchor that emits BI metadata.
+
+Key takeaways:
+
+- Stage 2 governance PoC emits `bi.*` metadata alongside catalog and lineage.
+- `di_effect_data.bi.build_bi_contract` materializes a BI contract from pipeline metadata.
+
+Example:
+
+- `examples/data_platform/stages/stage2_governance_poc.py`
+
+---
+
 ## What This Guide Does Not Redesign
 
 - BI tool choice, UI conventions, or semantic engine implementations.
 - OLAP engine internals or query optimizer design.
 - Vendor-specific caching or dashboard runtime behavior.
-
----

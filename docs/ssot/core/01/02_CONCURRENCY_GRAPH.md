@@ -1,9 +1,12 @@
 # 01.02 - Module Dependencies and Extensions
 
-**Document Series**: 01 Architecture (Part 2/2)<br>
-**Previous**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)<br>
-**Next**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)<br>
-**Reading Time**: 20 minutes<br>
+- **Document Series**: 01 Architecture (Part 2/2)
+- **Previous**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)
+- **Next**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
+- **Reading Time**: 20 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -34,20 +37,19 @@ Developers who need to understand the internal module layout and extension mecha
 
 ### 6.1 Internal module structure
 
-**`di_effect_core/`** modules:<br>
-
+**`di_effect_core/`** modules:
 - **`__init__.py`** - public API exports
 - Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`, `Scope`, `Error`, `Lazy`
 - TypeVars are **not** re-exported; import from `di_effect_core.types` (ADR-009)
 - **`types.py`** - core TypeVar registry (ADR-009)
 - **`result/`** - Layer 0: Result[E, T]
 - Modules: `core.py`, `safe.py`, `logging.py`, `extensions.py`
-- Dependencies: `di_effect_compat.patches`, `pyrsistent`
+- Dependencies: `di_effect_compat` (compat modules), `pyrsistent`
 
 **Continued**:
 - **`effect.py`** - Layer 1: Effect[R, E, T]
 - Class: `Effect`
-- Dependencies: `di_effect_compat.patches`
+- Dependencies: `di_effect_compat` (compat modules)
 - **`computation.py`** - Layer 2: Computation[R, E, T]
 - Class: `Computation`
 - Dependencies: `effect.py`, `compat.cache.cached_property`
@@ -58,9 +60,9 @@ Developers who need to understand the internal module layout and extension mecha
 - **`injector.py`** - Layer 4: Injector
 - Class: `Injector`
 - Dependencies: `computation.py`, `graph.py`, `registry.py`, `scope.py`, `exceptions`
-- **`thread_safe_injector.py`** - Thread-safe injector
+- **`injector/threading.py`** - Thread-safe injector
 - Class: `ThreadSafeInjector` (lock-free reads, locked Scope writes)
-- **`async_injector.py`** - Async injector
+- **`injector/asyncio.py`** - Async injector
 
 **Continued**:
 - Class: `AsyncInjector` (run is awaitable)
@@ -138,13 +140,15 @@ flowchart LR
  class compat_attrs,pyrsistent layer3
 ```
 
+Note: Lazy dependencies are recorded as edges but are excluded from topological sort and cycle detection; graph exports do not annotate lazy edges.
+
 ### 6.3 External dependencies - pyproject.toml
 
 **Core dependencies** (design baseline):
 
 | Package               | Purpose                                           | ADR             |
 | --------------------- | ------------------------------------------------- | --------------- |
-| **attrs** (import via di_effect_compat.patches) | frozen value object; faster than dataclasses | ADR-001 |
+| **attrs** (import via di_effect_compat.attrs) | frozen value object; faster than dataclasses | ADR-001 |
 | **pyrsistent**        | immutable data structures (pmap, pset)            | ADR-001         |
 | **graphlib** (networkx optional) | graph algorithms (topological_sort, cycles) | ADR-018 |
 | **lazy-object-proxy** | lazy proxy (Lazy[T])                              | auto-accepted   |
@@ -158,7 +162,7 @@ flowchart LR
 **Internal dependency example**:
 
 ```python
-from di_effect_compat.patches import cache, cached_property # ADR-008
+from di_effect_compat.cache import cache, cached_property # ADR-008
 
 class SignatureCache:
     @cached_property
@@ -183,9 +187,9 @@ Users can extend functionality by implementing Protocols:
 ```python
 from typing import Any
 from typing_extensions import Protocol
-from di_effect_core.keys import DepKey
-from di_effect_core.computation import Computation
-from di_effect_core.compiler import ExecutionPlan
+from di_effect_core.keys.core import DepKey
+from di_effect_core.computation.core import Computation
+from di_effect_core.compiler.core import ExecutionPlan
 
 # Custom scope strategy
 class ScopeStrategy(Protocol):
@@ -214,8 +218,8 @@ class Resolver(Protocol):
 ```python
 # Reuse di_effect_core hook system
 from typing import Any
-from di_effect_core.events import EventEnvelope
-from di_effect_core.hooks import hookimpl
+from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.hooks.core import hookimpl
 
 class TracingPlugin:
     @hookimpl
@@ -231,11 +235,12 @@ class TracingPlugin:
 
 ```python
 from typing import Any
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
+from di_effect_core.result.core import Result
 
 def my_decorator(func: Any) -> Any:
     @di.injectable
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
+    def wrapper(*args: Any, **kwargs: Any) -> Result[Exception, Any]:
         # Custom logic
         result = func(*args, **kwargs)
         return result
@@ -249,8 +254,8 @@ def my_decorator(func: Any) -> Any:
 ### 8.1 Must-follow constraints
 
 1. **One-way dependencies**: Layer N can only depend on Layer N-1
-2. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.patches.frozen)
-3. **Type safety**: 100% mypy --strict
+2. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
+3. **Type safety**: 100% RUN-90
 4. **No exception leakage**: framework errors inherit from Error
 
 ### 8.2 Performance constraints - ADR targets
@@ -264,14 +269,14 @@ def my_decorator(func: Any) -> Any:
 
 ### 8.3 Compatibility constraints
 
-1. **Python versions**: 3.6+ (full support via compat modules, ADR-008)
+1. **Python versions**: 3.6-3.13 (full support via compat modules, ADR-008)
 
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
- - `asyncio.to_thread` uses a local shim (not in compat modules)
- - `@cached_property` -> `di_effect_compat.patches.cached_property`
+- `asyncio.to_thread` uses a local shim (not in compat modules)
+- `@cached_property` -> `di_effect_compat.cache.cached_property`
 - `contextvars` uses same module name (3.6 uses backport)
 
-2. **asyncio**: compatible with 3.6+ event loops (ADR-010)
+2. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)
 3. **typing**: use typing_extensions for generic support
 4. **Backward compatibility**: existing exceptions API preserved (ADR-007)
 
@@ -293,17 +298,17 @@ This architecture fully implements the ADR decisions:
 
 3. **Advanced features** (ADR-013, ADR-016, ADR-008, ADR-007)
 
-- Progressive compilation (speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`)
+- Progressive compilation (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 - Optional global cache
 - Framework errors inherit Error
- - Unified compat module import path
+- Unified compat module import path
 
 4. **Performance optimization**
 
 - pyrsistent (immutability + structural sharing)
 - lightweight graph algorithms (Kahn + DFS)
 - cachetools (TTL cache)
- - compat.cache.cache (signature cache)
+- compat.cache.cache (signature cache)
 
 ---
 
@@ -311,8 +316,6 @@ This architecture fully implements the ADR decisions:
 
 Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad laws.
 
----
-
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

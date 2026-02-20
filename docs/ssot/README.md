@@ -1,685 +1,185 @@
-# DI+Effect Framework - Design Document Index
+# DI+Effect Framework - SSOT Design Documentation
 
-**Project**: di-effect-core DI+Effect framework<br>
-**Phase**: Design + implementation complete; release readiness in progress<br>
-**Last Updated**: 2026-02-04<br>
-
----
-
-## Documentation Guide
-
-### Quick Start
-
-| Document                                               | Purpose                     | Read Time  |
-| ------------------------------------------------------ | --------------------------- | ---------- |
-| [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) | 5-minute overview           | 5 minutes  |
-| [core/00/00_STATUS.md](core/00/00_STATUS.md) | Project status overview     | 15 minutes |
-| [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md)     | Quick start + API reference | 30 minutes |
-
-**Recommended path**: QUICK_REFERENCE → 00_STATUS → 01_QUICK_START → Other docs<br>
-
-**Index**: [core/README.md](core/README.md) | [guides/README.md](guides/README.md)<br>
-**Notice**: [NOTICE.md](NOTICE.md) - SSOT snapshot context and validation tools<br>
+- **Project**: di-effect-core DI+Effect framework
+- **Phase**: Design + implementation complete; release readiness in progress
+- **Last Updated**: 2026-02-20
+- **Status**: Active
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
 
 ---
 
-## Documentation Structure
+## 🚀 Quick Start
 
-```text
-docs/ssot/
-├── README.md # this document
-├── DOC_REGISTRY.md # document registry (SSOT)
-├── NOTICE.md # SSOT snapshot notice
-│
-├── core/ # core design docs (18, incl. README index)
-│ ├── README.md # core docs index (48 lines)
-│ ├── 00/ # onboarding
-│ │ ├── 00_STATUS.md # project status (439 lines)
-│ │ ├── 01_QUICK_START.md # quick start (748 lines)
-│ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (593 lines)
-│ ├── 01/ # architecture design
-│ │ ├── 01_LAYERS_DSL.md # layers and DSL (931 lines)
-│ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (318 lines)
-│ ├── 02/ # type system
-│ │ ├── 01_CORE_TYPES_SPEC.md # core types (912 lines)
-│ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (353 lines)
-│ ├── 03/ # implementation
-│ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (507 lines)
-│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (995 lines)
-│ │ ├── 03_UTILITIES.md # utilities implementation (453 lines)
-│ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (276 lines)
-│ │ └── 05_TESTING.md # testing specification (723 lines)
-│ ├── 04/ # advanced features
-│ │ ├── 01_COMPILATION_CACHE.md # compilation cache (417 lines)
-│ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (709 lines)
-│ ├── 05/ # implementation guide
-│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1776 lines)
-│ └── 06/ # optimization and policy
-│   ├── 01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
-│   └── 02_POLICY_ENGINE.md # policy engine (105 lines)
-│
-├── adr/ # architecture decision records (40 docs)
-│ ├── README.md # ADR index and reading guide
-│ ├── ADR_TEMPLATE.md # ADR template
-│ ├── ADR_INDEX.md # ADR reading order SSOT
-│ ├── ADR_DEPENDENCY_MAP.md # ADR dependency map
-│ ├── ADR_AUDIT_REPORT.md # ADR audit report
-│ ├── ADR-001-IMMUTABILITY.md # immutability principle
-│ ├── ADR-002-EFFECT_FIVE_LAYER.md # five-layer Effect architecture
-│ ├── ADR-003-EFFECT_STANDARDIZATION.md # Effect standardization
-│ ├── ADR-004-DI_RUN_RETURN.md # Injector.run return value
-│ ├── ... (35 ADRs, 001-035) # see adr/README.md for full index
-│
-├── guides/ # developer guides (56 docs, incl. README index)
-│ ├── README.md # guide index (34 lines)
-│ ├── reference/ # quick reference and glossary
-│ │ ├── README.md # reference index (9 lines)
-│ │ ├── 01_QUICK_REFERENCE.md # quick reference (380 lines)
-│ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (639 lines)
-│ │ └── 03_GLOSSARY.md # glossary v2.8 (939 lines)
-│ ├── design/ # design and doc standards
-│ │ ├── README.md # design index (8 lines)
-│ │ ├── 01_DESIGN_STYLE_GUIDE.md # design style guide (505 lines)
-│ │ └── 02_GUIDE_ORGANIZATION.md # guide structure and split rules (53 lines)
-│ ├── usage/ # usage and migration
-│ │ ├── README.md # usage index (9 lines)
-│ │ ├── 01_CODE_EXAMPLES.md # code examples SSOT (1827 lines)
-│ │ ├── 02_MIGRATION_GUIDE.md # migration guide (982 lines)
-│ │ └── 03_ENTERPRISE_POSITIONING.md # enterprise positioning (320 lines)
-│ ├── fp/ # functional programming
-│ │ ├── README.md # fp index (7 lines)
-│ │ └── 01_MONAD_DECISION.md # monad selection guide (184 lines)
-│ ├── perf/ # performance
-│ │ ├── README.md # perf index (7 lines)
-│ │ └── 01_BENCHMARK_SPEC.md # benchmark spec (1574 lines)
-│ ├── data-platform/ # data platform guide (41 docs, incl. README index)
-│ │ ├── README.md # data platform index (49 lines)
-│ │ ├── 00_INTRO/ # intro and orientation (2 docs)
-│ │ │ ├── 01_FAST_READ.md # one-page orientation (97 lines)
-│ │ │ └── 02_OVERVIEW.md # positioning, architecture, principles (574 lines)
-│ │ ├── 01_DSL.md # DSL contract + minimal execution (373 lines)
-│ │ ├── 02_METADATA_POLICY.md # metadata rules + validation order (210 lines)
-│ │ ├── 03_ADAPTERS.md # adapter contract + parity (501 lines)
-│ │ ├── 04_CONNECTORS/ # connectors and IO (12 docs)
-│ │ │ ├── README.md # connectors index (24 lines)
-│ │ │ ├── 01_DISTRIBUTED_COMPUTE.md # compute integrations + distributed execution (534 lines)
-│ │ │ ├── 02_SCHEMA_CHECKPOINT.md # schema alignment + checkpointing (221 lines)
-│ │ │ ├── 03_SQL_DOLPHINDB.md # SQL-first extraction + DolphinDB transforms (746 lines)
-│ │ │ ├── 04_SOURCE_RESILIENCE_CHEATSHEET.md # source resilience cheat sheet (68 lines)
-│ │ │ ├── 05_FUSION_ACCEPTANCE_CASES.md # multi-source fusion acceptance cases (116 lines)
-│ │ │ ├── 06_MULTI_SINK_POC.md # multi-sink PoC (117 lines)
-│ │ │ ├── 07_DB_OBJECT_STORE_POC.md # DB/object store PoC (166 lines)
-│ │ │ ├── 09_RDBMS_DOLPHINDB_POC.md # RDBMS -> DolphinDB PoC (114 lines)
-│ │ │ ├── 10_MULTI_SOURCE_FUSION_POC.md # multi-source fusion PoC (112 lines)
-│ │ │ ├── 11_QUANT_DAILY_E2E.md # quant daily E2E (MySQL -> CDC/PIT -> DolphinDB factor -> CSV)
-│ │ │ └── 12_MEMMAP_POC.md # memmap IO PoC (NumPy memmap source/sink)
-│ │ ├── 05_PIT_CDC/ # PIT and CDC (8 docs)
-│ │ │ ├── README.md # PIT/CDC index (25 lines)
-│ │ │ ├── 01_FOUNDATIONS.md # PIT foundations and bootstrap (400 lines)
-│ │ │ ├── 02_OPERATIONS_RECOVERY.md # PIT ops and recovery (360 lines)
-│ │ │ ├── 03_CDC_MERGE_CHECKPOINT.md # CDC merge and checkpoint (570 lines)
-│ │ │ ├── 04_PIT_QUERY_FAILURES.md # PIT query and failures (291 lines)
-│ │ │ ├── 05_RDBMS_CDC_PIT_POC.md # RDBMS CDC -> PIT PoC (87 lines)
-│ │ │ ├── 06_MULTI_SOURCE_PIT_POC.md # multi-source PIT PoC (89 lines)
-│ │ │ └── 07_BINLOG_CDC_PIT_POC.md # binlog CDC -> PIT PoC (96 lines)
-│ │ ├── 06_GOVERNANCE_OBSERVABILITY.md # governance, audit, lineage
-│ │ ├── 07_OPERATIONS/ # operations runbook (7 docs)
-│ │ │ ├── README.md # operations index (18 lines)
-│ │ │ ├── 01_PLATFORM_BASELINE.md # KPIs/SLOs and registry promotion (510 lines)
-│ │ │ ├── 02_PERFORMANCE_BACKFILL.md # performance and backfill (153 lines)
-│ │ │ ├── 03_GOVERNANCE_COMPLIANCE.md # governance and compliance (376 lines)
-│ │ │ ├── 04_RELIABILITY_INTEGRATION.md # reliability and integration (969 lines)
-│ │ │ ├── 05_OPERATIONAL_CHECKLIST.md # operational checklist (81 lines)
-│ │ │ └── 06_INCIDENT_TEMPLATE.md # incident template (minimal) (53 lines)
-│ │ ├── 08_BI_CONSUMPTION.md # BI/semantic layer and consumption
-│ │ ├── 09_STREAMING_REALTIME.md # streaming and real-time
-│ │ ├── 10_FEATURE_STORE_ML.md # feature store and ML
-│ │ ├── 11_DATA_APIS_SHARING.md # data APIs and sharing
-│ │ ├── 12_INTEGRATION_RECOMMENDATIONS.md # integration recommendations
-│ │ ├── 13_SPEC_PLAN_RUNNER.md # spec/plan/runner architecture and SSOT coverage
-│ │ └── 90_APPENDIX.md # appendices and examples
-├── planning/ # planning docs (5 docs, incl. README index)
-│ ├── README.md # planning overview
-│ └── 00/
-│   ├── 01_ECOSYSTEM_PLAN.md # ecosystem plan (monorepo + extensions)
-│   ├── 02_SSOT_ALIGNMENT_CHECKLIST.md # alignment checklist
-│   ├── 03_CLOSED_LOOP_CHECKLIST.md # closed-loop completion checklist
-│   └── 04_FULL_PICTURE_PROGRESS.md # full-picture map + progress ledger
-```
+| Document | Purpose | Read Time |
+|----------|---------|-----------|
+| [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) | 5-minute overview | 5 min |
+| [Project Status](core/00/00_STATUS.md) | Project status overview | 15 min |
+| [Quick Start Guide](core/00/01_QUICK_START.md) | API reference + examples | 30 min |
+
+**Recommended path**: Quick Reference → Status → Quick Start Guide → Explore by section
 
 ---
 
-## Document Conventions
+## 📚 Key Documents
 
-- Version History tables use **Date only** (`YYYY-MM-DD`), newest first.
-- Version History entries record **minor versions only** (`X.Y`); roll fixes into the minor entry.
-- Change Log and Recent Updates tables use **Date only**, newest first.
-- All SSOT docs are registered in [DOC_REGISTRY.md](DOC_REGISTRY.md); Doc IDs are canonical.
-- Numeric file prefixes are local ordering only; never renumber to insert new docs.
-- Use a single numeric prefix in file names (`NN_TITLE.md`); do not duplicate numeric prefixes inside `NN_` folders.
+### Essential References
+- **[NOTICE.md](NOTICE.md)** - SSOT context and validation tools
+- **[REGISTRY.md](REGISTRY.md)** - Complete document registry (canonical index)
+- **[Document Structure](00_STRUCTURE.md)** - Detailed documentation structure and file tree
+- **[Reading Guide](00_HOW_TO_READ.md)** - How to navigate and read SSOT documentation
 
----
-
-## Core Design Documents
-
-### Project Status
-
-**[core/00/00_STATUS.md](core/00/00_STATUS.md)**
-
-Project status overview, suitable for project managers and new team members.
+### Section Indexes
+- **[Core Design](core/README.md)** - Runtime architecture (18 docs)
+- **[ADRs](adr/README.md)** - Architecture Decision Records (36 docs)
+- **[Guides](guides/README.md)** - Developer guides (74 docs)
+- **[Planning](planning/README.md)** - Roadmap and execution (4 docs)
 
 ---
 
-### Series 00 - Quick Start - 2 Docs
+## 🗺️ Documentation Map
 
-**00.01**: [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md)
+### Core Design (18 documents)
+**Purpose**: Runtime architecture, types, implementation
 
-- 5-minute quick start
-- Complete API reference
-- Basic examples
+| Category | Documents | Description |
+|----------|-----------|-------------|
+| **Onboarding** | 3 | Status, quick start, examples/FAQ |
+| **Architecture** | 2 | Layers/DSL, concurrency/graph |
+| **Type System** | 2 | Core types, advanced types |
+| **Implementation** | 5 | Core, DI system, utilities, hooks, testing |
+| **Advanced** | 2 | Compilation cache, lifecycle diagnostics |
+| **Guide** | 1 | Implementation guide (comprehensive) |
+| **Policy** | 2 | Optimization strategy, policy engine |
 
-**00.02**: [core/00/02_EXAMPLES_FAQ.md](core/00/02_EXAMPLES_FAQ.md)
+**Entry**: [core/README.md](core/README.md)
 
-- FastAPI integration example
-- Multi-threaded/async examples
-- Performance benchmarks
-- FAQ
+### Architecture Decision Records (36 documents)
+**Purpose**: Formal architecture decisions
 
-**Best for**: new users, fast onboarding<br>
-**Counts**: see Document Statistics<br>
+Key ADRs:
+- ADR-001: Immutability principle
+- ADR-002: Effect five-layer architecture
+- ADR-023: Result type definition
+- ADR-029: MapBackend strategy
+- ADR-036: Resource limits placement
 
----
+**Indexes**:
+- [ADR README](adr/README.md) - Reading guide
+- [ADR Index](adr/ADR_INDEX.md) - Reading order
+- [Dependency Map](adr/ADR_DEPENDENCY_MAP.md) - ADR dependencies
+- [Audit Report](adr/ADR_AUDIT_REPORT.md) - Consistency audit
 
-### Series 01 - Architecture Design - 2 Docs
+**Template**: [ADR_TEMPLATE.md](adr/ADR_TEMPLATE.md)
 
-**01.01**: [core/01/01_LAYERS_DSL.md](core/01/01_LAYERS_DSL.md)
+### Guides (74 documents)
+**Purpose**: Developer guides and best practices
 
-- DSL layer design
-- Five-layer Effect architecture
-- Data flow design
+| Category | Documents | Description |
+|----------|-----------|-------------|
+| **Reference** | 10 | Cheatsheets, glossary, runbooks, repo layout |
+| **Design** | 2 | Style guides, documentation organization |
+| **Usage** | 3 | Code examples, migration, enterprise positioning |
+| **FP** | 1 | Functional programming patterns |
+| **Performance** | 6 | Benchmarks, tuning, monitoring |
+| **Data Platform** | 50+ | Data engineering patterns and POCs |
 
-**01.02**: [core/01/02_CONCURRENCY_GRAPH.md](core/01/02_CONCURRENCY_GRAPH.md)
+**Entry**: [guides/README.md](guides/README.md)
 
-- Concurrency model (single-threaded/multi-threaded/async)
-- DependencyGraph algorithms
-- Topological sorting
+### Planning (4 documents)
+**Purpose**: Roadmap and execution tracking
 
-**Best for**: architects, deep understanding<br>
-**Counts**: see Document Statistics<br>
+- Ecosystem plan
+- SSOT alignment checklist
+- Closed-loop checklist
+- Full picture progress
 
----
-
-### Series 02 - Type System - 2 Docs
-
-**02.01**: [core/02/01_CORE_TYPES_SPEC.md](core/02/01_CORE_TYPES_SPEC.md)
-
-- Result[E, T] (Layer 0)
-- Effect[R, E, T] (Layer 1)
-- Computation[R, E, T] (Layer 2)
-- Injector (Layer 4)
-
-**02.02**: [core/02/02_ADVANCED_TYPES.md](core/02/02_ADVANCED_TYPES.md)
-
-- Type constraints and generic rules
-- **§5.1.1 Centralized TypeVar management** (registry + Rule of Three)
-- Covariance limited to read-only views
-- Variance decision tree
-
-**Best for**: type system enthusiasts, functional programming<br>
-**Counts**: see Document Statistics<br>
-
----
-
-### Series 03 - Implementation Guide - 5 Docs
-
-**03.01**: [core/03/01_CORE_TYPES_IMPLEMENTATION.md](core/03/01_CORE_TYPES_IMPLEMENTATION.md)
-
-- exceptions, result, effect, computation
-- Core type system implementation
-
-**03.02**: [core/03/02_DI_SYSTEM.md](core/03/02_DI_SYSTEM.md)
-
-- graph, injector, thread_safe, async
-- Dependency injection system implementation
-- **GraphStatistics**: observability data object (ADR-011)
-
-**03.03**: [core/03/03_UTILITIES.md](core/03/03_UTILITIES.md)
-
-- scope, lazy, registry
-- Utility class implementation
-
-**03.04**: [core/03/04_HOOKS_PLUGINS.md](core/03/04_HOOKS_PLUGINS.md)
-
-- hooks, opentelemetry plugin (extension-only)
-- Extension mechanism implementation
-
-**03.05**: [core/03/05_TESTING.md](core/03/05_TESTING.md)
-
-- Failure scenario tests (P1-5)
-- Performance benchmark tests (P1-6)
-- Integrity checks
-
-**Best for**: developers, implementation reference<br>
-**Counts**: see Document Statistics<br>
+**Entry**: [planning/README.md](planning/README.md)
 
 ---
 
-### Series 04 - Advanced Features - 2 Docs
+## 🧭 Navigation by Role
 
-**04.01**: [core/04/01_COMPILATION_CACHE.md](core/04/01_COMPILATION_CACHE.md)
+### New Developer
+1. [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) (5 min)
+2. [Quick Start](core/00/01_QUICK_START.md) (30 min)
+3. [Code Examples](guides/usage/01_CODE_EXAMPLES.md) (browse)
+4. [Developer Cheatsheet](guides/reference/02_DEVELOPER_CHEATSHEET.md) (reference)
 
-- Progressive compilation (ADR-013)
-- GlobalCache (ADR-016)
-- Performance optimization
+### Technical Architect
+1. [Project Status](core/00/00_STATUS.md) (15 min)
+2. [Layers & DSL](core/01/01_LAYERS_DSL.md) (40 min)
+3. [ADR Index](adr/README.md) (browse)
+4. [Data Platform Overview](guides/data-platform/00_INTRO/02_OVERVIEW.md) (30 min)
 
-**04.02**: [core/04/02_LIFECYCLE_DIAGNOSTICS.md](core/04/02_LIFECYCLE_DIAGNOSTICS.md)
+### Data Engineer
+1. [Data Platform Fast Read](guides/data-platform/00_INTRO/01_FAST_READ.md) (10 min)
+2. [DSL Contract](guides/data-platform/01_DSL.md) (20 min)
+3. [Connectors Guide](guides/data-platform/04_CONNECTORS/README.md) (browse)
+4. [Operations Runbook](guides/data-platform/07_OPERATIONS/README.md) (reference)
 
-- Constructor injection (ADR-006)
-- Lazy[T] circular dependencies
-- Lifecycle protocol
-- Diagnostics enhancements
-
-**Best for**: advanced users, performance optimization<br>
-**Counts**: see Document Statistics<br>
-
----
-
-### 05 - Implementation Guide
-
-**[core/05/01_IMPLEMENTATION_GUIDE.md](core/05/01_IMPLEMENTATION_GUIDE.md)**
-
-- Phase 1: MVP (10 days)
-- Phase 2: core features (15 days)
-- Phase 3: advanced features (8 days)
-- Phase 4: production readiness (5 days)
-- Quality gates
-- Risk mitigation
-- **Appendix A: Observability implementation guide** (ADR-011)
-
-**Continued**:
-- **Appendix B: Type system implementation guide** (centralized type management)
-
-**Best for**: project managers, development teams
+### SRE / DevOps
+1. [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md) (reference)
+2. [Operations Guide](guides/data-platform/07_OPERATIONS/README.md) (browse)
+3. [Performance Tuning](guides/perf/README.md) (browse)
+4. [Lifecycle Diagnostics](core/04/02_LIFECYCLE_DIAGNOSTICS.md) (reference)
 
 ---
 
-### Series 06 - Optimization and Policy - 2 Docs
+## 📊 Documentation Statistics
 
-**06.01**: [core/06/01_OPTIMIZATION_STRATEGY.md](core/06/01_OPTIMIZATION_STRATEGY.md)
+- **Total Documents**: 144 markdown files
+- **Core Design**: 18 documents (architecture, types, implementation)
+- **ADRs**: 36 documents (formal decisions)
+- **Guides**: 74 documents (usage, performance, data platform)
+- **Planning**: 4 documents (roadmap, progress tracking)
+- **README Indexes**: 12 navigation files
 
-- Performance budget and optimization gates
-- Profile-first strategy and safety constraints
-
-**06.02**: [core/06/02_POLICY_ENGINE.md](core/06/02_POLICY_ENGINE.md)
-
-- Policy engine model and evaluation order
-- Compatibility and parity enforcement
-
-**Best for**: platform owners, policy governance<br>
-**Counts**: see Document Statistics<br>
-
----
-
-## Architecture Decision Records - ADR
-
-### ADR Index and Reading Guide
-
-**Content**: Complete index of 35 ADRs (34 Accepted / 0 Draft / 1 Superseded), categorized by P0/P1/P2 (see [adr/README.md](adr/README.md)).
-
-**Reading path**:
-
-- By priority: P0 → P1 → P2
-- By topic: see topic groups in [adr/README.md](adr/README.md)
-
-**Supporting artifacts**:
-
-- [adr/ADR_INDEX.md](adr/ADR_INDEX.md) - ADR reading order SSOT
-- [adr/ADR_DEPENDENCY_MAP.md](adr/ADR_DEPENDENCY_MAP.md) - ADR dependency map
-- [adr/ADR_AUDIT_REPORT.md](adr/ADR_AUDIT_REPORT.md) - ADR audit report and SSOT alignment review
-
-**Best for**: architects, full understanding of architectural decisions
+**Largest Documents**:
+- Implementation Guide: 1875 lines
+- Code Examples: 1790 lines
+- Data Platform Appendix: 1446 lines
+- DI System: 1025 lines
 
 ---
 
-## Developer Guides
+## 🔨 Maintenance
 
-| Document                                                                                                 | Purpose                                                           | Priority |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------- |
-| [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) | Quick reference card | P1 |
-| [guides/usage/03_ENTERPRISE_POSITIONING.md](guides/usage/03_ENTERPRISE_POSITIONING.md) | Enterprise positioning and extensibility | P2 |
-| [guides/fp/01_MONAD_DECISION.md](guides/fp/01_MONAD_DECISION.md) | Monad selection and boundaries | P2 |
-| [guides/data-platform/README.md](guides/data-platform/README.md)                                         | Data platform guide (split index)                                 | P2 |
-| [guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md) | Guide structure and split rules | P2 |
-| [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) | **Glossary v2.8** (DRY optimized) | P0 |
-| [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) | **Code examples SSOT** | P1 |
-| [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md) | Benchmark specification | P2 |
-| [guides/reference/02_DEVELOPER_CHEATSHEET.md](guides/reference/02_DEVELOPER_CHEATSHEET.md) | Developer cheat sheet | P2 |
-| [guides/usage/02_MIGRATION_GUIDE.md](guides/usage/02_MIGRATION_GUIDE.md) | Migration guide | P2 |
-| [guides/design/01_DESIGN_STYLE_GUIDE.md](guides/design/01_DESIGN_STYLE_GUIDE.md) | **Design style guide v1.16** (Doc ID rules + single-prefix naming + Mermaid label lint script) | P2 |
+### Autonomous Workflow
+- Run RUN-53: Apply unattended maintenance and policy checks
+- Run RUN-54: Summarize and gate assumption defaults
+- See [Autonomous Execution](guides/reference/09_AUTONOMOUS_EXECUTION.md) for protocol
 
----
+### Validation Gates
+All SSOT validation tools are documented in [NOTICE.md](NOTICE.md):
+- SSOT-01: doc anchors
+- SSOT-02: doc naming
+- SSOT-03: doc registry
+- ... (24 gates total)
 
-## Planning Documents
+Run full policy gate: `python -m scripts.run.run_policy_gate` (RUN-01)
 
-| Document                                                                                                                   | Purpose                                    | Status     |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------- |
-| [planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md)                                                       | Monorepo layout, core boundary, extension panorama | Approved |
-| [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md)                                   | SSOT sync baseline and alignment checklist | Synced |
-| [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md)                                         | Closed-loop completion checklist and boundaries | Active |
-| [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md)                                         | Full-picture architecture map and progress ledger | Active |
-| [planning/README.md](planning/README.md)                                                                                   | Planning overview and entry point | Summary |
+### Document Registration
+All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linking elsewhere. See [NOTICE.md](NOTICE.md) for governance rules.
 
 ---
 
-## Role-Based Reading Guide
+## 🔗 Related Documentation
 
-### Project Managers
-
-1. [core/00/00_STATUS.md](core/00/00_STATUS.md) - Understand overall project status
-2. [planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md) - Ecosystem scope and monorepo plan
-3. [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md) - SSOT sync status and checklist
-4. [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md) - Closed-loop completion status
-5. [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md) - Full-picture map + progress ledger
-6. [core/05/01_IMPLEMENTATION_GUIDE.md](core/05/01_IMPLEMENTATION_GUIDE.md) - Implementation plan
-
-**Time**: 1 hour
+- **Repository Root**: See [../README.md](../README.md) for overall documentation hub
+- **Research Documentation**: See [../research/README.md](../research/README.md) for exploratory findings
+- **QUICKSTART**: See [../QUICKSTART.md](../QUICKSTART.md) for environment setup
+- **ARCHITECTURE**: See [../ARCHITECTURE.md](../ARCHITECTURE.md) for system overview
 
 ---
 
-### Architects
+## 📝 Recent Updates
 
-1. [adr/README.md](adr/README.md) - All ADR index and reading guide
-2. [core/01/01_LAYERS_DSL.md](core/01/01_LAYERS_DSL.md) - Architecture design (layers and DSL)
-3. [core/01/02_CONCURRENCY_GRAPH.md](core/01/02_CONCURRENCY_GRAPH.md) - Architecture design (concurrency and graph algorithms)
-4. [core/02/01_CORE_TYPES_SPEC.md](core/02/01_CORE_TYPES_SPEC.md) - Type system (core types)
-5. [core/02/02_ADVANCED_TYPES.md](core/02/02_ADVANCED_TYPES.md) - Type system (advanced types)
-6. Series 03-06 - Implementation, advanced features, optimization, policy (03.01-06.02)
+| Date | Update |
+|------|--------|
+| 2026-02-20 | Restructure SSOT README for clarity; update structure and reading references |
+| 2026-02-19 | Update resource limits and metrics documentation |
+| 2026-02-14 | Add ADR-036 (Resource Limits Placement) |
+| 2026-02-13 | Update MapBackend ADR to v1.4 |
 
-**Time**: 4-5 hours
-
----
-
-### Developers
-
-1. [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) - Quick start
-2. [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md) - Full API
-3. [core/00/02_EXAMPLES_FAQ.md](core/00/02_EXAMPLES_FAQ.md) - Examples and FAQ
-4. [core/03/01_CORE_TYPES_IMPLEMENTATION.md](core/03/01_CORE_TYPES_IMPLEMENTATION.md) - Core types implementation
-5. [core/03/02_DI_SYSTEM.md](core/03/02_DI_SYSTEM.md) - DI system implementation
-6. [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) - Code examples SSOT
-7. [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) - Terminology standards v2.8 (DRY optimized, Success/Failure, dep/ctx, R/E/T, FAQ)
-
-**Time**: 3-4 hours
-
----
-
-### New Users
-
-1. [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md) - 5-minute overview
-2. [core/00/01_QUICK_START.md](core/00/01_QUICK_START.md) - Quick start
-3. [core/00/02_EXAMPLES_FAQ.md](core/00/02_EXAMPLES_FAQ.md) - Working examples
-4. [core/01/01_LAYERS_DSL.md](core/01/01_LAYERS_DSL.md) - Understand the architecture
-
-**Time**: 1-2 hours
-
----
-
-## Document Statistics
-
-| Category                   | Files  | Total Lines | Notes                                                                                                                                           |
-| -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10446 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 40 | 12351 | 35 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 58 | 18588 | Quick reference, glossary, code examples, benchmark spec, data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 5 | 938 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README |
-| **Active docs total** | **121** | **42323** | **Complete design system, production-ready** |
-
----
-
-## Key Highlights
-
-### Technical Highlights
-
-- **35 ADRs registered** (34 Accepted / 0 Draft / 1 Superseded)
-- **Five-layer Effect architecture** (DSL → Effect → Computation → Registry/Scope → Injector)
-- **Three-level concurrency model** (single-threaded/multi-threaded/async)
-- **Progressive compilation** (performance targets in guides/perf/01_BENCHMARK_SPEC.md, ADR-013)
-- **Complete type safety** (Effect Monad + Result Monad)
-- **R/E/T naming conventions** (ADR-009 + glossary)
-- **"Return, Don't Print" strategy** (ADR-011: framework returns data, users control output)
-
-**Continued**:
-- **Python 3.6+ compatibility** (graphlib backport)
-
-### Quality Highlights
-
-- **Data platform guide split completed** (see Document Statistics)
-- **Clear directory structure** (4 subdirectories: core/, adr/, guides/, planning/)
-- **Terminology standardized** ([guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md) v2.8 DRY optimized, R/E/T unified, Success/Failure, dep/ctx separation)
-- **Code examples SSOT** ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md) unified management)
-- **Style guide v1.16** (Doc ID rules, single-prefix naming, Mermaid label lint script)
-- **Benchmark spec** ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md), 5 core tests)
-- **Code comment optimization** (15-28% comment ratio, redundancy removed)
-
-**Continued**:
-- **Planning docs active** ([planning/00/01_ECOSYSTEM_PLAN.md](planning/00/01_ECOSYSTEM_PLAN.md) + [planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md](planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md) + [planning/00/03_CLOSED_LOOP_CHECKLIST.md](planning/00/03_CLOSED_LOOP_CHECKLIST.md) + [planning/00/04_FULL_PICTURE_PROGRESS.md](planning/00/04_FULL_PICTURE_PROGRESS.md))
-
----
-
-## Project Status
-
-### Completed
-
-- [X] 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
-- [X] Core architecture design
-- [X] Type system design
-- [X] Core + Tier 2 extensions implemented; Tier 3 integrations implemented (web/db/cloud/stream adapters); Tier 4 extensions implemented (distributed/dataframe/reactive/events/saga); Tier 5 enterprise scenarios implemented (dataeng/governance/ai/api)
-- [X] Tests green (1081 passed, 8 skipped), 100.00% line coverage (py314 local; matrix logs py36-py313)
-- [X] Advanced feature design
-- [X] Implementation plan defined
-
-**Continued**:
-- [X] Full documentation complete (see Document Statistics)
-- [X] Directory structure reorganized (4 subdirectories)
-- [X] All document optimization tasks (7/7)
-
-Optimization checklist:
-  - [X] Code examples SSOT ([guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md))
-  - [X] Terminology unified R/E/T (100% migrated)
-  - [X] Long document split (15 core docs, 00/01/02/04 series split complete)
-  - [X] ADR numbering checks (added numbering notes)
-  - [X] Diagram captions (47 Mermaid diagrams)
-  - [X] Benchmark spec ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))
-  - [X] Code comment optimization (15-28% comment ratio)
-
-**Continued**:
-- [X] Style guide update (v1.16: Doc ID rules, single-prefix naming, Mermaid label lint script)
-- [X] Planning docs active (ecosystem plan + SSOT alignment checklist)
-
-### Ongoing / Next
-
-- [OK] Benchmark validation and baseline refresh (2026-01-31, see [guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))
-- [OK] ADR-034/ADR-035 parity + determinism gates (tests + policy registry (`di_effect_data/policy/registry.toml`) sync)
-- [ ] Release prep (publish packages pending; version + changelog done)
-
----
-
-## Recent Updates
-
-| Date        | Change                                                                                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-02-04 | Standardize CSV read/write defaults (quoting none + escapechar), centralize CSV utils, and document csv.* params |
-| 2026-02-04 | Add Redis snapshot PoC + docs + smoke test; extend Stage 0 evidence (1318 passed, 9 skipped) |
-| 2026-02-04 | Refactor quant daily E2E IO manager to reuse dataeng connectors; tests (1318 passed, 9 skipped) |
-| 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC; extend stage0 evidence |
-| 2026-02-03 | Default orchestration exports to strict validation; add strict pipeline spec lint to catch redundant edges |
-| 2026-02-03 | Remove `etl`/`io_pipeline`/`etl_fanout` shortcuts; canonicalize `run_pipeline_with_io` + inferred edges in PoCs/docs; refresh tests |
-| 2026-02-02 | Refresh matrix logs (py36-py313) after updating py36 env resolution; tests passed (see test-reports) |
-| 2026-02-02 | Add stream vs table checkpoint consistency rules + PoC validation; tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Add binlog CDC routing step (table -> merge fan-out) to clarify sink mapping; tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Add binlog stream checkpoint (resume cursor) to multi-table CDC PoC; tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Extend binlog CDC PoC to multi-table (orders/customers) with per-table zippers + checkpoints; tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Normalize binlog file/pos into `source_seq`; checkpoint emits binlog metadata; tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Attach binlog CDC metrics + checkpoint into payload/Allure evidence; tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Extend binlog CDC PoC with metrics output (ops/lag/table counts); tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Consolidate example IO helpers (require/resolve_db_path/write_csv/json/jsonl) to enforce SSOT/DRY; tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Add binlog CDC -> PIT PoC + docs + smoke test; tests (1081 passed, 8 skipped) |
-| 2026-02-02 | Refactor CDC/PIT PoC to reuse shared CDC utilities; tests (1080 passed, 8 skipped) |
-| 2026-02-01 | Add multi-source PIT PoC + docs + smoke test; tests (1080 passed, 8 skipped) |
-| 2026-02-01 | Add multi-source fusion PoC + Allure metadata (env/categories/history) + faker optional tests; tests (1079 passed, 8 skipped) |
-| 2026-02-01 | Add RDBMS CDC -> PIT zipper PoC + docs; tests (1070 passed, 9 skipped) |
-| 2026-02-01 | Add RDBMS -> DolphinDB PoC (MySQL-style) + smoke tests; tests (1069 passed, 9 skipped) |
-| 2026-02-01 | Remove MongoDB connector (use DolphinDB TextDB); add Aliyun OSS optional helpers; refresh optional requirements; tests (1078 passed, 8 skipped) |
-| 2026-02-01 | Refine DB/object store PoC to use `etl` + `run_pipeline_with_io` snippet; harden polars optional tests; tests (1067 passed, 9 skipped) |
-| 2026-02-01 | Add fan-out via shared outputs + `run_pipeline_with_io` support; refresh multi-sink PoC; tests (1066 passed, 10 skipped)                 |
-| 2026-02-01 | Add `run_pipeline_with_io` shortcut + IO runner wrapper; tests (1062 passed, 10 skipped)                                                  |
-| 2026-02-01 | Extend `etl` shorthand with builder options; tests (1060 passed, 10 skipped)                                                     |
-| 2026-02-01 | Add `etl` shorthand + DSL doc sync; restore module docstrings; tests (1059 passed, 10 skipped)                                       |
-| 2026-02-01 | Add DB/object store PoC + IO runtime runner + tests (1058 passed, 10 skipped)                                                          |
-| 2026-02-01 | Add multi-sink fan-out PoC + example + smoke test (1047 passed, 10 skipped)                                                                  |
-| 2026-02-01 | Close remaining branch gaps; 100% coverage achieved (1046 passed, 10 skipped)                                                                   |
-| 2026-02-01 | Fix Allure results pre-create + expand db connector coverage (1009 passed, 10 skipped)                                                        |
-| 2026-02-01 | Expand dataframe/db/sql tests + structlog run (994 passed, 10 skipped)                                                                         |
-| 2026-02-01 | Expand SQL helper tests (params/mode overrides) + docs/tests refresh (949 passed, 13 skipped)                                                    |
-| 2026-02-01 | Add SQL runtime helpers for SqlExecutor (params/mode/runner) + docs/tests refresh (945 passed, 13 skipped)                                         |
-| 2026-02-01 | Add SQLAlchemy SqlExecutor + SQL helper protocol + docs/tests refresh (938 passed, 13 skipped)                                                     |
-| 2026-02-01 | Add CSV IO helpers + connector examples + env-gated integration/smoke scripts; refresh tests (919 passed)                                                               |
-| 2026-02-01 | Add `require_optional` helper + WSGI demo service + WSGI smoke test; add tier/internal/BOM gates + policy runner; refresh tests (875 passed)                                 |
-| 2026-02-01 | Refresh matrix logs (py36-py313) and regenerate Allure single-file report                                                                 |
-| 2026-02-01 | Add governance (DataHub/OpenLineage) + event (Kafka/Postgres) adapters, refresh tests (870 passed)                                                                 |
-| 2026-02-01 | Add data quality check catalog (row_count/schema/drift), update closed-loop checklist, refresh tests (836 passed)                                                                       |
-| 2026-01-31 | Bump monorepo package versions to 0.3.0; refresh benchmarks + Allure; update alignment checklist and project status                                                                   |
-| 2026-01-31 | Drop OpenAI legacy `ChatCompletion` adapter fallback; require `client.chat.completions.create`                                                                                       |
-| 2026-01-31 | Remove re-exports from di-effect-ai/api/dataeng/governance package roots; enforce direct-module imports                                                                               |
-| 2026-01-31 | Remove CircularDependencyError legacy alias; standardize on DependencyCycleError across docs and glossary                                                                              |
-| 2026-01-31 | Refresh CODE_EXAMPLES metadata (version/date/line count) and guides index timestamp                                                                                                   |
-| 2026-01-31 | Implement Tier 4 extensions (distributed/dataframe/reactive/events/saga), update roadmap and alignment checklist                                                                                         |
-| 2026-01-31 | Fast-path hook suppression with no listeners; compilation speedup now 4.40x (PASS), tests 822                                                                                                |
-| 2026-01-31 | Implement Tier 5 enterprise extensions (dataeng/governance/ai/api), refresh tests (822 passed)                                                                                                  |
-| 2026-01-31 | Complete Tier 3 adapters (web/db/cloud/stream), update planning/checklist, refresh tests (822 passed)                                                                                         |
-| 2026-01-31 | Expand Tier 3 helpers (web/db/cloud/stream context + transaction + boto3 optional)                                                                                         |
-| 2026-01-31 | Add Tier 3 baseline packages (web/db/cloud/stream) and update ecosystem plan + alignment checklist                                                                                         |
-| 2026-01-31 | Refresh matrix logs (py36-py313) and regenerate Allure single-file report                                                                                         |
-| 2026-01-31 | Sync SSOT snapshot, restore planning index, add Series 06 references, refresh document stats                                                                                         |
-| 2026-01-29 | Update style guide: remove Mermaid label line breaks, add label lint script; normalize Mermaid labels across docs; refresh document stats                                                 |
-| 2026-01-28 | Update project status: implementation complete, 10 packages, 488 tests, 100% coverage; align SSOT with monorepo sync                                                                    |
-| 2026-01-28 | Add boundary contracts, DSL boundaries, adapter golden export tests, metadata lint flow, lifecycle/budget additions, and reader paths; refresh stats                                   |
-| 2026-01-28 | Add platform essentials, signal naming, data map quality checks, rename/access/ops templates, and release events; refresh document stats                                              |
-| 2026-01-28 | Add data map metrics SSOT, impact report automation, snapshot schema, and cost KPI; refresh documentation stats                                                                           |
-| 2026-01-28 | Consistency cleanup: sync style guide version label, clarify ThreadSafe/Async naming, normalize metadata line breaks, and fix config-doc links/line counts                               |
-| 2026-01-28 | Further split data platform connectors/PIT/operations into sub-guides; update indexes, anchors, and counts                                                                             |
-| 2026-01-28 | Align data platform Mermaid labels with design style guide (htmlLabels true, short labels)                                                                                             |
-| 2026-01-28 | Split data platform guide into guides/data-platform/*, add guide organization index, update counts and indexes                                                                         |
-| 2026-01-27 | Optimize data-platform guide: align retry budget example to StepSpec fields; update document stats                                                                    |
-| 2026-01-27 | Optimize data-platform guide: add data-carry hook mapping, retry budget cap mapping, distributed cheat sheet; update document stats                                   |
-| 2026-01-27 | Optimize data-platform guide: add data-carry decision impact table and distributed cheat sheet; update document stats                                                 |
-| 2026-01-27 | Optimize data-platform guide: add data-carry impact on observability table; update document stats                                                                     |
-| 2026-01-27 | Optimize data-platform guide: add data-carry flowchart and retry-budget decision tree; update document stats                                                          |
-| 2026-01-27 | Optimize data-platform guide: add data-carry decision rules and retry-cost-latency balance table; update document stats                                               |
-| 2026-01-27 | Optimize data-platform guide: add data-carry examples and retry-budget defaults; update document stats                                                                |
-| 2026-01-27 | Optimize data-platform guide: add data-carry mode cheat sheet and retry-budget notes; update document stats                                                           |
-| 2026-01-27 | Optimize data-platform guide: add distributed step config examples and Polars-Arrow examples; update document stats                                                   |
-| 2026-01-27 | Optimize data-platform guide: add locality config examples, retry config examples, compute selection checklist; update document stats                                 |
-| 2026-01-27 | Optimize data-platform guide: add execution model and data locality extensions, migration runbook flowchart, connector error/retry mapping; update document stats     |
-| 2026-01-27 | Optimize data-platform guide: expand cost/metrics/self-service portal/connector/migration sections; fix replay mixed lines in Appendix A table; update document stats |
-| 2026-01-27 | Optimize data-platform guide: add replay test tiers and artifact requirements; update document stats                                                                  |
-| 2026-01-27 | Optimize data-platform guide: add security and compliance baseline; update document stats                                                                             |
-| 2026-01-27 | Optimize data-platform guide: add reconciliation strategy and report template; update document stats                                                                  |
-| 2026-01-27 | Optimize data-platform guide: add data contract change process and compatibility rules; update document stats                                                         |
-| 2026-01-27 | Optimize data-platform guide: expand other focus areas and sequential rollout; update document stats                                                                  |
-| 2026-01-27 | Optimize data-platform guide: add minimal DSL template, orchestration consistency, lineage/quality loop, and other expansions; update document stats                  |
-| 2026-01-27 | Optimize data-platform guide: add PIT recovery reconciliation checklist and notification templates; update document stats                                             |
-| 2026-01-27 | Optimize data-platform guide: add PIT recovery acceptance criteria and audit templates; update document stats                                                         |
-| 2026-01-27 | Optimize data-platform guide: add PIT recovery consistency test checklist and replay parameter examples; update document stats                                        |
-| 2026-01-27 | Optimize data-platform guide: add PIT replay parameter templates and cross-system consistency rules; update document stats                                            |
-| 2026-01-27 | Optimize data-platform guide: add PIT orchestration recovery mapping; update document stats                                                                           |
-| 2026-01-27 | Optimize data-platform guide: add PIT upgrade path and change checklist; update document stats                                                                        |
-| 2026-01-27 | Optimize data-platform guide: add PIT ops strategy and responsibility/risk controls; update document stats                                                            |
-| 2026-01-27 | Align Appendix A mirror wording; fix ADR-034/035/AUDIT and data-platform guide references; update document stats                                                      |
-| 2026-01-27 | Optimize data-platform guide: add PIT lifecycle flowchart and capacity heuristics; update document stats                                                              |
-| 2026-01-27 | Optimize data-platform guide: add PIT production merge template and capacity/retention planning expansion; update document stats                                      |
-| 2026-01-27 | Optimize data-platform guide: add partitioning strategy and batch write guidance, align DolphinDB syntax; update document stats                                       |
-| 2026-01-27 | Optimize data-platform guide: normalize DolphinDB snippet syntax and descriptions; update document stats                                                              |
-| 2026-01-27 | Optimize data-platform guide: optimize Mermaid layout, align PIT query symbols; update document stats                                                                 |
-| 2026-01-27 | Align Appendix A mirror (extension package maintenance), align ADR-034/035/AUDIT and guide references; update document stats                                                          |
-| 2026-01-27 | Unify `obs.volume.min/max` expression into split keys; update document stats                                                                                                          |
-| 2026-01-27 | Clarify `audit.degraded` as signal (metrics + event); refresh document stats                                                                                                          |
-| 2026-01-27 | Optimize data-platform guide: tabulate runtime context fields; update document stats                                                                                  |
-| 2026-01-27 | Optimize data-platform guide: improve adapter test matrix line breaks and readability; update document stats                                                          |
-| 2026-01-27 | Optimize data-platform guide: tabulate extension package list; update document stats                                                                                  |
-| 2026-01-27 | Optimize data-platform guide: tabulate recommended key list; update document stats                                                                                    |
-| 2026-01-27 | Align KPI names and thresholds, deduplicate result strategy; refresh observability tech stack description; update document stats                                                      |
-| 2026-01-27 | Clarify audit events and registry boundary (event name is signal, payload keys align namespace); update document stats                                                                |
-| 2026-01-27 | Optimize data-platform guide: structure recommended integrations and execution rules; update document stats                                                           |
-| 2026-01-27 | Align quality metric naming (`quality.pass`) with metric table; update document stats                                                                                                 |
-| 2026-01-27 | Add SLO metric/threshold boundary note (metrics are signals, thresholds are metadata); update document stats                                                                          |
-| 2026-01-27 | Optimize data-platform guide: tabulate optional adapter hooks; update document stats                                                                                  |
-| 2026-01-27 | Optimize data-platform guide: improve orchestration mapping table line breaks and readability; update document stats                                                  |
-| 2026-01-27 | Clarify metric naming and registry boundary: metric names are signals, not metadata keys; update document stats                                                                       |
-| 2026-01-27 | Unify data platform metric naming: separate SLO thresholds from metric names, add CDC lag metrics; update document stats                                                              |
-| 2026-01-27 | Update ADR_AUDIT_REPORT: move structlog classification to extensions/caller; refresh document stats                                                                                   |
-| 2026-01-27 | Optimize data-platform guide: improve replay mapping table line breaks and partition notes; update document stats                                                     |
-| 2026-01-27 | Optimize data-platform guide: tabulate policy mapping, restructure sections; update document stats                                                                    |
-| 2026-01-27 | Refresh index and core status timestamps; recompute document stats                                                                                                                    |
-| 2026-01-27 | Optimize data-platform guide: refine replay default breakdown, add structured hints; update document stats                                                            |
-| 2026-01-27 | Optimize data-platform guide: minor terminology alignment (Rules/Notes naming); update document stats                                                                 |
-| 2026-01-27 | Update stats: refresh ADR line counts, align active doc totals                                                                                                                        |
-| 2026-01-27 | Optimize data-platform guide: structure permission model highlights, pool/parallel notes, YAML rules; update document stats                                           |
-| 2026-01-27 | Align Data Platform DSL metadata keys: remove PipelineSpec `owner`, unify `ownership.team`/`catalog.*`/`governance.*`; update document stats                                          |
-| 2026-01-27 | Optimize data-platform guide: bulletize responsibility matrix, structure ecosystem packages, improve Notes consistency; update document stats                         |
-| 2026-01-27 | Fix BENCHMARK_SPEC report example fence and Raw Data description, clean translation snapshot references; refresh document stats                                                       |
-| 2026-01-27 | Optimize data-platform guide: shorten Notes, clarify responsibility matrix and ecosystem package grouping; update document stats                                      |
-| 2026-01-27 | Refresh document stats and index timestamps                                                                                                                                           |
-| 2026-01-27 | Optimize data-platform guide: improve Mermaid node label clarity, structure Notes; update document stats                                                          |
-| 2026-01-27 | Optimize data-platform guide: clarify items (extension contract, release model, audit fields, SLO upgrade path); update document stats                                |
-| 2026-01-26 | Normalize BENCHMARK_SPEC raw data description; update document stats                                                                                                                  |
-| 2026-01-26 | README index cleanup: unify update timestamps, dedupe index sections, correct ADR counts and navigation                                                                               |
-| 2026-01-26 | Document rendering check (final/): Mermaid layout check passed (0 issues)                                                                                                            |
-| 2026-01-26 | ADR audit: add ADR-030/031/032/033, update Scope/Cache/Compat/Graph Export, align index and dependency map, generate ADR snapshot                                                     |
-| 2026-01-25 | ADR completion: add Assumptions/Non-Goals/Performance Targets/Architecture Boundary and unify constraints                                                                             |
-| 2026-01-25 | Planning doc consolidation and implementation summary extraction (ADR-002/ADR-009/DEVELOPER_CHEATSHEET/ENTERPRISE_POSITIONING)                                                        |
-| 2026-01-22 | Type system design complete (v2 clean) + ADR-009 created: TypeVar registry + Rule of Three, keep core library generality, 02.02 §5.1.1 + 05 Appendix B + ADR-009                      |
-| 2026-01-22 | All doc optimization tasks 100% complete, production-ready                                                                                                                          |
-| 2026-01-22 | Create ADR-011: observability strategy ("Return, Don't Print")                                                                                                                        |
-| 2026-01-22 | Style guide v1.3: code block limit raised to 100 lines                                                                                                                                |
-| 2026-01-22 | Planning doc consolidation (11 docs)                                                                                                                                                  |
-| 2026-01-22 | Benchmark spec created ([guides/perf/01_BENCHMARK_SPEC.md](guides/perf/01_BENCHMARK_SPEC.md))                                                                                                         |
-| 2026-01-22 | Diagram captions, ADR numbering notes, code comment optimization                                                                                                                      |
-| 2026-01-22 | Terminology unified R/E/T (see [guides/reference/03_GLOSSARY.md](guides/reference/03_GLOSSARY.md)), code examples SSOT (see [guides/usage/01_CODE_EXAMPLES.md](guides/usage/01_CODE_EXAMPLES.md)), 00/01/02/04 series split       |
-| 2026-01-22 | Directory structure reorganized (4 subdirectories)                                                                                                                                     |
-| 2026-01-21 | Full rewrite based on the then 26 ADRs                                                                                                                                                |
-
----
-
-## Related Resources
-
-### Internal Resources
-
-- [tox.ini](../../tox.ini) - Python 3.6+ compatibility matrix (SSOT)
-- [pyproject.toml](../../pyproject.toml) - Dependency configuration and version ranges (SSOT)
-
-### External Resources
-
-- [networkx docs](https://networkx.org/) - Graph algorithms library
-- [graphlib docs](https://docs.python.org/3/library/graphlib.html) - Standard library graph algorithms
-- [attrs docs](https://www.attrs.org/) - Data class library
-- [pyrsistent docs](https://pyrsistent.readthedocs.io/) - Immutable data structures
-- [OpenTelemetry docs](https://opentelemetry.io/) - Observability standards
-
----
-
-## Next Actions
-
-### Do Now
-
-1. **Publish packages** - release all di-effect packages (v0.3.0)
-2. **Release notes** - finalize changelog and announcement
-
-### Short-Term Plan
-
-1. **Publish packages** - release all di-effect packages (v0.3.0)
-2. **Adoption assets** - enterprise rollout checklist + onboarding playbook
-
----
-
-**Recommendation**: Start with [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md).<br>
+**For detailed document structure**, see [guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md)
+**For reading guidance**, see [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md)

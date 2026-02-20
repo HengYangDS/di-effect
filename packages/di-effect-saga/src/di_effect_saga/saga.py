@@ -1,4 +1,13 @@
-"""Saga orchestration helpers."""
+"""Saga orchestration helpers.
+
+Responsibility: Define saga steps and compensation coordination.
+Usage: Use to orchestrate multi-step transactions.
+Boundary: No persistence or message transport.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Callable
@@ -7,8 +16,23 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.patches import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_compat.attrs import frozen
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'SagaStep',
+    'SagaOutcome',
+    'run_saga',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -48,7 +72,7 @@ def run_saga(steps: Iterable[SagaStep], *, initial: Any = None) -> SagaOutcome:
     for step in steps:
         try:
             state = step.action(state)
-        except Exception as exc:
+        except DEFAULT_SAFE_EXCEPTIONS as exc:
             error = exc
             break
         completed.append(step)
@@ -60,7 +84,7 @@ def run_saga(steps: Iterable[SagaStep], *, initial: Any = None) -> SagaOutcome:
             try:
                 step.compensate(state)
                 compensated.append(step.name)
-            except Exception:
+            except DEFAULT_SAFE_EXCEPTIONS:
                 compensated.append(step.name)
         return SagaOutcome(
             completed=tuple(step.name for step in completed),
@@ -75,10 +99,3 @@ def run_saga(steps: Iterable[SagaStep], *, initial: Any = None) -> SagaOutcome:
         result=state,
         error=None,
     )
-
-
-__all__ = [
-    'SagaStep',
-    'SagaOutcome',
-    'run_saga',
-]

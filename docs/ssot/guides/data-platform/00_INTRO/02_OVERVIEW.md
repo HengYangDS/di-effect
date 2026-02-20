@@ -1,8 +1,10 @@
 # Data Platform - Overview
 
-**Date**: 2026-02-02<br>
-**Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)<br>
-**Status**: Draft (design-ready)<br>
+- **Last Updated**: 2026-02-09
+- **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
+- **Status**: Active
+- **Maturity**: Draft (design-ready)
+- **Reference map**: This document (Dao -> Fa -> Shu -> Yong)
 
 > **Thesis**: A policy-first data platform DSL built on a stable DI-Effect kernel, with adapters that enable broad integration.
 >
@@ -17,7 +19,7 @@
 >
 > **Metadata keys**:
 > - SSOT: `di_effect_data/policy/registry.toml` (policy registry).
-> - Appendix A in [90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys) is the documentation mirror.
+> - Appendix A in [90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror.
 > - CI enforces policy registry lint in strict mode; runtime warns and preserves unknown keys.
 > - Governance-sensitive deployments should include `audit.sink` and `ownership.team` (`ownership.contact` recommended).
 > - Enable the governance validation profile; otherwise default to base.
@@ -25,43 +27,52 @@
 > **Execution protocol**:
 > - Spec/Plan/Runner architecture and 00_04 coverage live in [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md).
 
-Index: [README.md](../README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](../README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 
 ---
 
 ## Contents
 
 - [Goals and Non-Goals](#goals-and-non-goals)
-- [Reader Paths - Fast Track](#reader-paths-fast-track)
+- [Reader Paths - Fast Track](#reader-paths---fast-track)
 - [Terminology Alignment](#terminology-alignment)
 - [Runtime Semantics Alignment](#runtime-semantics-alignment)
 - [First Principles](#first-principles)
+- [Dao -> Fa -> Shu -> Yong Map](#dao---fa---shu---yong-map)
 - [Foundations and Constraints](#foundations-and-constraints)
-- [Optimal Balance - Under Constraints](#optimal-balance-under-constraints)
+- [Optimal Balance - Under Constraints](#optimal-balance---under-constraints)
 
 **Continued**:
 - [Integration Strategy](#integration-strategy)
 - [Data Platform Positioning](#data-platform-positioning)
 - [Platform Essentials (MECE)](#platform-essentials-mece)
-- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](#execution-roadmap-quant-platform-batch-first-pit-required)
+- [Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)](#cross-scenario-convergence-dao---fa---shu---yong)
+- [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
+- [Ultimate Form - End-State Architecture](#ultimate-form---end-state-architecture)
+- [Evolution Path - From Data Platform to Multi-Scenario Fabric](#evolution-path---from-data-platform-to-multi-scenario-fabric)
+- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
 - [Capability Map (Full)](#capability-map-full)
-- [Platform Architecture - Overview](#platform-architecture-overview)
+- [Platform Architecture - Overview](#platform-architecture---overview)
 
 **Continued**:
 - [Architecture Overview](#architecture-overview)
 - [Extensibility Contract](#extensibility-contract)
-- [Resolved Questions - Logic](#resolved-questions-logic)
+- [Resolved Questions - Logic](#resolved-questions---logic)
+
+---
 
 ## Goals and Non-Goals
 
 | Type      | Items                                                                                                                                                                                                                                                    |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Goals     | Deliver an enterprise data platform DSL with minimal app code;<br>preserve core semantics and stability;<br>integrate broadly via adapters;<br>enforce governance, observability, and auditability;<br>keep Python 3.6+ and reuse mature packages    |
-| Non-goals | No semantic changes to core Effect/Result/Computation/Injector;<br>no vendor runtime in core;<br>no custom config language in core;<br>no implicit async or parallelism in sync path;<br>no replacement of external orchestrators or storage engines |
+| Goals     | Deliver an enterprise data platform DSL with minimal app code; preserve core semantics and stability; integrate broadly via adapters; enforce governance, observability, and auditability; keep Python 3.6-3.13 and reuse mature packages    |
+| Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines |
+
+---
 
 ## Reader Paths - Fast Track
 
@@ -104,6 +115,8 @@ end
  R4 --> D3["Runtime Alignment"]
 ```
 
+---
+
 ## Terminology Alignment
 
 | Term                          | Meaning                                                                | Used in                        |
@@ -117,6 +130,8 @@ end
 | Runtime context               | Normalized run_id/task_id/schedule_time/attempt/upstream_tasks         | ADR-035, adapter guidance      |
 | Export artifact               | Orchestrator-neutral export summary for tests and audit                | ADR-035                        |
 
+---
+
 ## Runtime Semantics Alignment
 
 - Result carries business failures; exceptions carry platform failures (ADR-023/ADR-028).
@@ -124,6 +139,8 @@ end
 - Dependency resolution happens inside step execution (Injector/AsyncInjector), not in orchestrator DAG construction.
 - Adapters must preserve Result/exception boundaries and must not reclassify errors.
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
+
+---
 
 ## First Principles
 
@@ -133,6 +150,43 @@ end
 4) Separation of concerns is enforced. Scripts, orchestration, and runtime policy stay independent.
 5) Integrations are adapters. Optional dependencies never pollute the core.
 6) Observability and governance are first-class, not afterthoughts.
+
+---
+
+## Dao -> Fa -> Shu -> Yong Map
+
+> **Goal**: Bind first principles to the data platform reference scenario.
+
+Dao (invariants):
+- Single runtime truth: Result/Effect/Computation is the only execution engine.
+- Deterministic compile: spec -> graph -> plan is stable and repeatable.
+- Explicit boundaries: dependencies, scopes, and policies are declared, not inferred.
+- Observability contract: hooks/events emit structured data, not log text.
+- No shadow models: DSL/adapters never introduce parallel semantics.
+
+Fa (runtime contracts):
+- Effect runtime: Result/Effect/Computation define execution semantics.
+- DI graph: DepKey + DependencyGraph define wiring and lifecycle boundaries.
+- Scope + policy: runtime context and enforcement live in core.
+- Event envelope: uniform schema for observability and audit.
+
+Shu (composition tools):
+- Spec layer: PipelineSpec/StepSpec + MetadataPolicy are the platform model.
+- Plan layer: spec compilation + plan runner are the execution bridge.
+- Adapter layer: db/stream/cloud/orchestration connectors remain external.
+- Utility layer: compat + stdlib enable safe, ergonomic composition.
+
+Yong (data platform solutions):
+- Ingestion + PIT/CDC + backfill as spec-driven pipelines.
+- Quality, governance, and lineage as metadata-backed gates.
+- Serving exports and BI handoff as adapter-owned workflows.
+
+Common substrate across scenarios:
+- ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
+- Data platform is the reference scenario because it exercises every layer.
+- See [00_04_FULL_PICTURE_PROGRESS.md](../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the full map.
+
+---
 
 ## Foundations and Constraints
 
@@ -152,11 +206,13 @@ Foundations:
 
 Constraints:
 
-- Python 3.6+ with TypeVar registry (ADR-009).
+- Python 3.6-3.13 with TypeVar registry (ADR-009).
 - Optional adapters keep core dependency-robust (ADR-020).
 - Config is external and typed (ADR-021).
 - Observability returns data; no printing (ADR-011).
 - Async is opt-in; sync remains deterministic (ADR-010/014).
+
+---
 
 ## Optimal Balance - Under Constraints
 
@@ -169,6 +225,8 @@ Constraints:
 | Integration breadth vs coupling | Adapter per domain                                | Decoupled upgrades and minimal lock-in |
 | Governance vs velocity          | Policy metadata + gated promotion                 | Compliance without blocking iteration  |
 
+---
+
 ## Integration Strategy
 
 Goal: integrate broadly without coupling core to vendor runtimes.
@@ -178,6 +236,7 @@ Key takeaways:
 - Core stays untouched; adapters absorb vendor change.
 - Integration is layered: providers, adapters, IO managers, hooks.
 - Metadata is the contract that keeps integrations coherent.
+- Data platform remains the reference scenario for the shared substrate.
 
 ### Integration Surface Matrix
 
@@ -186,7 +245,7 @@ Key takeaways:
 | DataFrame/Arrow     | Pandas, Polars, PyArrow                      | Step functions + IO managers    | Use datasets for lineage    |
 | Distributed compute | Dask, Ray                                    | Step adapters or remote runners | Keep Result boundary        |
 | Orchestration       | Dagster, Airflow, Prefect, DolphinScheduler  | OrchestrationAdapter            | Normalize runtime context   |
-| Databases           | PostgreSQL, MySQL, MSSQL, DolphinDB, Redis, DuckDB | DI providers for clients        | Pooling via config          |
+| Databases           | PostgreSQL, MySQL, MSSQL, DolphinDB, Redis (protocol-compatible engines such as Dragonfly), DuckDB | DI providers for clients        | Pooling via config          |
 | Messaging           | Kafka, RabbitMQ                              | Source/sink steps + DI          | Ack policy at step boundary |
 | ML/AI               | PyTorch                                      | Training steps + artifacts      | Keep payloads small         |
 | Quality             | Great Expectations, Soda, Pandera            | Quality adapters                | Fail or warn                |
@@ -282,6 +341,107 @@ Key takeaways:
 | Developer experience  | how fast teams can build safely        | DSL + templates + CI gates             |
 | Environment promotion | how changes reach prod safely          | dev/test/prod gates + release/rollback |
 
+---
+
+## Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
+
+> **Goal**: Expand the Dao -> Fa -> Shu -> Yong map across data platform, ML, research, BI, and AI.
+
+Key takeaways:
+
+- Each scenario is a different "Yong" surface anchored to the same Dao/Fa/Shu substrate.
+- Data platform remains the reference because it touches every boundary (PIT/CDC, governance, and orchestration).
+- ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
+
+### Scenario Map (Condensed)
+
+**Data platform (reference)**:
+- Dao: deterministic spec -> plan; PIT correctness; explicit policy metadata.
+- Fa: PipelineSpec + MetadataPolicy + AdapterContext.
+- Shu: connectors, PIT/CDC adapters, plan runner, orchestration export.
+- Yong: ingestion, backfill, serving exports, governance audit.
+
+**ML platform**:
+- Dao: reproducibility, dataset identity, feature lineage, model governance.
+- Fa: dataset/feature metadata keys (`feature.*`, `training.*`, `model.*`).
+- Shu: feature store adapters, training runners, evaluation exporters.
+- Yong: training pipelines, model registry, online/offline feature sync.
+
+**Strategy research (quant)**:
+- Dao: point-in-time correctness, deterministic backtests, explicit data scopes.
+- Fa: universe/signal/policy metadata (`universe.*`, `signal.*`, `backtest.*`).
+- Shu: PIT/CDC pipelines + backtest runners + dataset snapshots.
+- Yong: daily research runs, portfolio simulations, strategy promotion gates.
+
+**BI/analytics**:
+- Dao: semantic layer decoupled from runtime; dataset contracts are stable.
+- Fa: dataset + metric definitions (`dataset.*`, `bi.*`, `metric.*`).
+- Shu: BI adapters, dataset exports, caching and semantic models.
+- Yong: dashboards, self-serve analysis, controlled data sharing.
+
+**AI integration**:
+- Dao: auditable prompts and data access; policy-enforced retrieval.
+- Fa: retrieval metadata (`rag.*`, `prompt.*`, `guardrail.*`, `audit.*`).
+- Shu: vector store adapters, LLM clients, MCP integrations.
+- Yong: RAG workflows, policy-gated copilots, audit-ready traces.
+
+---
+
+## Unified Substrate (Shared Contracts)
+
+> **Goal**: Re-state the common base after scenario expansion.
+
+Shared contracts (SSOT):
+
+- **Spec/Plan**: PipelineSpec/StepSpec and compiled plan order remain deterministic.
+- **Metadata**: policy registry keys are the single policy surface for all scenarios.
+- **Runtime context**: run_id/task_id/schedule_time/attempt/upstream_tasks are universal.
+- **Event envelope**: hooks emit structured data, not logs or side effects.
+- **Dataset identity**: stable dataset naming + versioning anchors lineage and audit.
+- **Adapter parity**: local run semantics match orchestration exports.
+
+---
+
+## Ultimate Form - End-State Architecture
+
+> **Goal**: Describe the target architecture in a single, unified statement.
+
+End-state intent:
+
+- A **policy-first data fabric** where all scenarios are expressed as specs.
+- A **single execution kernel** (DI-Effect core) with many adapters, not many runtimes.
+- A **unified metadata plane** that drives governance, lineage, and quality.
+- A **self-serve surface** where teams add capabilities by authoring specs and metadata.
+- A **composable integration layer** where connectors and adapters can be swapped without semantic drift.
+
+Operational characteristics:
+
+- Deterministic replay and PIT are guaranteed for all production datasets.
+- Governance and audit are enforced by metadata, not ad-hoc code.
+- Observability is data-first (events, lineage, quality signals).
+- Release and promotion gates are policy-driven and automated.
+
+---
+
+## Evolution Path - From Data Platform to Multi-Scenario Fabric
+
+> **Goal**: Show how the platform evolves without rewriting the kernel.
+
+Phases (top-down):
+
+1) **Kernel stabilization**: DI-Effect core + policy registry are stable and audited.
+2) **Data platform baseline**: ingestion + PIT/CDC + quality + deterministic export.
+3) **Governance hardening**: lineage, catalog, and audit sink in strict mode.
+4) **Scenario expansion**: ML, BI, AI, and research layers adopt the same spec + policy contracts.
+5) **Fabric convergence**: cross-domain workflows (features -> strategies -> BI) share lineage and policy gates.
+
+Notes:
+
+- This is additive: each phase builds on the previous without changing core semantics.
+- The quant platform roadmap below is the concrete instantiation of phase 2+.
+
+---
+
 ## Execution Roadmap - Quant Platform (Batch First, PIT Required)
 
 > **Goal**: Provide a strict priority plan for minute-frequency quant workloads with PIT as a hard constraint.
@@ -305,6 +465,7 @@ Primary data path:
 | 2 | Governance + consumption baseline | Catalog ingest + lineage export; data map UI/search; BI consumption from curated/serving; data API/sharing surfaces | Datasets searchable; lineage visible; BI consumption stable; governance profile enforceable |
 | 3 | Streaming extension | Kafka/CDC streaming inputs; micro-batch parity with PIT; exactly-once/at-least-once strategy; streaming observability (watermark/backpressure) | Streaming pipelines converge to the same PIT semantics as batch |
 | 4 | Compliance + cost | RBAC/ABAC, redaction, audit retention, cost budgets | Compliance auditable; cost/SLO governance enforced |
+| 5 | Feature store + ML readiness | Training snapshots + feature engineering; online feature publish; training dataset + labels; feature quality checks; catalog + lineage links | Features published online; training datasets reproducible; quality checks pass |
 
 Notes:
 
@@ -319,6 +480,7 @@ Notes:
 - Stage 2: datasets searchable; lineage visible; BI consumption stable.
 - Stage 3: streaming parity with batch PIT; lag and watermark observability in place.
 - Stage 4: compliance audits pass; cost guardrails enforced.
+- Stage 5: feature store outputs published; training datasets reproducible; quality checks pass.
 
 ### Stage Evidence (Examples + Tests)
 
@@ -326,13 +488,16 @@ Notes:
 
 | Stage | Evidence anchor (examples) | Verification |
 | ----- | --------------------------- | ------------ |
-| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/object_store_ingestion_poc.py`, `examples/data_platform/redis_snapshot_poc.py`, `examples/data_platform/memmap_poc.py` | `scripts/run_data_platform_examples.py` |
-| 1 | `examples/data_platform/cdc_pit_poc.py`, `examples/data_platform/binlog_cdc_pit_poc.py`, `examples/data_platform/multi_source_pit_poc.py`, `examples/data_platform/stage1_monitoring_poc.py` | `tests/integration/test_examples_smoke.py` (stage1 + CDC/PIT) |
-| 2 | `examples/data_platform/stage2_governance_poc.py` | `tests/integration/test_examples_smoke.py::test_stage2_governance_example` |
-| 3 | `examples/data_platform/stage3_streaming_poc.py` | `tests/integration/test_examples_smoke.py::test_stage3_streaming_example` |
-| 4 | `examples/data_platform/stage4_compliance_cost_poc.py` | `tests/integration/test_examples_smoke.py::test_stage4_compliance_example` |
+| 0 | `examples/data_platform/ingestion/rdbms_poc.py`, `examples/data_platform/fusion/multi_sink_poc.py`, `examples/data_platform/ingestion/db_object_store_poc.py`, `examples/data_platform/ingestion/object_store_ingestion_poc.py`, `examples/data_platform/ingestion/redis_snapshot_poc.py`, `examples/data_platform/ingestion/memmap_poc.py` | [RUN-21](../../reference/05_RUNBOOK_REGISTRY.md) |
+| 1 | `examples/data_platform/cdc/cdc_pit_poc.py`, `examples/data_platform/cdc/binlog_cdc_pit_poc.py`, `examples/data_platform/fusion/multi_source_pit_poc.py`, `examples/data_platform/stages/stage1_monitoring_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py` (stage1 + CDC/PIT) |
+| 2 | `examples/data_platform/stages/stage2_governance_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example` |
+| 3 | `examples/data_platform/stages/stage3_streaming_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example` |
+| 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example` |
+| 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | `tests/integration/data_platform/test_data_platform_examples.py::test_stage5_feature_store_example` |
 
-Local evidence artifact: `var/evidence/data-platform-examples-2026-02-04.txt`
+Local evidence artifact: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
+
+---
 
 ## BI and Consumption
 
@@ -346,6 +511,8 @@ Key takeaways:
 
 See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic layer contract.
 
+---
+
 ## Capability Coverage (Minimum)
 
 > **Goal**: Confirm platform completeness without over-designing details.
@@ -355,12 +522,14 @@ See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic lay
 | Ingestion and IO              | 04_CONNECTORS/                                    | adapters |
 | Orchestration + runtime       | 01_DSL.md + 03_ADAPTERS.md                   | adapters |
 | PIT/CDC/backfill              | 05_PIT_CDC/ + 07_OPERATIONS/                      | adapters |
-| Governance/lineage/quality    | 06_GOVERNANCE_OBSERVABILITY.md + 90_01_APPENDIX | policy   |
+| Governance/lineage/quality    | 06_GOVERNANCE_OBSERVABILITY.md + 90_APPENDIX.md | policy   |
 | BI/semantic consumption       | 08_BI_CONSUMPTION.md                            | adapters |
 | Data contracts + schema       | 02_METADATA_POLICY.md + 02_SCHEMA_CHECKPOINT.md | policy |
 | Streaming ingestion (Kafka)   | 09_STREAMING_REALTIME.md                         | adapters |
 | Feature store + ML pipelines  | 10_FEATURE_STORE_ML.md                           | adapters |
 | Data APIs + sharing           | 11_DATA_APIS_SHARING.md                          | adapters |
+
+---
 
 ## Capability Map (Full)
 
@@ -572,3 +741,8 @@ Key takeaways:
 | SQL extraction            | `.sql` + `sql_step`/`extract_step` with `sql.path`/`sql.dialect`; DI provides `SqlExecutor`; sinks via IO managers | analyst logic separated from credentials/policy   |
 | DolphinDB ELT             | `.dos` + `dolphindb_step`/`ddb.*`; no DF materialization by default                                                | in-db compute with lineage                        |
 | Minimal app-layer ETL     | DSL sugar + metadata; providers/adapters own connectors/quality/lineage/orchestration                              | code-as-config stays small                        |
+
+Notes:
+
+- `checkpoint.store.type=redis` is protocol-based; Redis-compatible engines
+  (for example, Dragonfly) are valid drop-in options.

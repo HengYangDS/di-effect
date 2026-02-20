@@ -1,10 +1,20 @@
+"""Tests for di_effect_core.runtime.wrapping helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 import functools
 import types
 
 import pytest
 
-import di_effect_core.wrapping as wrapping_module
+import di_effect_core.runtime.wrapping as wrapping_module
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_wraps_falls_back_without_makefun(monkeypatch):
@@ -12,6 +22,7 @@ def test_wraps_falls_back_without_makefun(monkeypatch):
         available = False
 
     monkeypatch.setattr(wrapping_module, '_MAKEFUN', MissingMakefun())
+
     class MissingWrapt:
         available = False
 
@@ -35,6 +46,7 @@ def test_wraps_uses_makefun_when_available(monkeypatch):
                 wrapper.__wrapped__ = fn
                 wrapper.__makefun__ = True
                 return wrapper
+
             return decorator
 
     class DummyOptional:
@@ -61,6 +73,7 @@ def test_wraps_uses_wrapt_when_available(monkeypatch):
     def function_wrapper(wrapped, wrapper):
         def _wrapped(*args, **kwargs):
             return wrapper(wrapped, None, args, kwargs)
+
         _wrapped.__wrapt__ = True
         return _wrapped
 
@@ -94,6 +107,7 @@ def test_wraps_wrapt_passes_instance_and_updates(monkeypatch):
     def function_wrapper(wrapped, wrapper):
         def _wrapped(*args, **kwargs):
             return wrapper(wrapped, sentinel, args, kwargs)
+
         return _wrapped
 
     class DummyOptional:
@@ -126,11 +140,13 @@ def test_wraps_prefers_makefun_over_wrapt(monkeypatch):
                 wrapper.__wrapped__ = fn
                 wrapper.__makefun__ = True
                 return wrapper
+
             return decorator
 
     def function_wrapper(wrapped, wrapper):
         def _wrapped(*args, **kwargs):
             return wrapper(wrapped, None, args, kwargs)
+
         _wrapped.__wrapt__ = True
         return _wrapped
 

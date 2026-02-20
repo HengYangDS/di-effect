@@ -1,9 +1,17 @@
 """Tests for orchestration adapter contract."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import OrchestrationAdapter
-from examples.orchestration_minimal import build_export
-from examples.orchestration_minimal import build_strict_issues
+from examples.orchestration.orchestration_minimal import build_export
+from examples.orchestration.orchestration_minimal import build_strict_issues
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_adapter_context_defaults():
@@ -17,7 +25,7 @@ def test_adapter_context_defaults():
 
 def test_example_export_shape():
     payload = build_export()
-    assert payload['name'] == 'etl'
+    assert payload['name'] == 'a_share_daily_etl'
     assert payload['order'] == ('extract', 'transform')
     assert payload['edges'] == (('extract', 'transform'),)
 

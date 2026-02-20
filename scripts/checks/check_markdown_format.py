@@ -1,0 +1,252 @@
+"""Validate common Markdown formatting pitfalls."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+import sys
+from pathlib import Path
+from typing import Iterable
+from typing import Optional
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
+
+
+FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
+ADR_FILE_RE = re.compile(r'^ADR-(\d{3})-')
+SERIES_RE = re.compile(r'^\d{2}$')
+CORE_PARTS_MIN = 5
+PACKAGE_README_PARTS = 3
+MAX_HEADING_LEVEL = 6
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def first_non_empty(lines: list, start: int = 0) -> tuple:
+    for idx in range(start, len(lines)):
+        if lines[idx].strip():
+            return idx, lines[idx]
+    return None, None
+
+
+def is_front_matter(line: str) -> bool:
+    return line.strip() == '---'
+
+
+def find_front_matter_end(lines: list, start: int) -> int:
+    for idx in range(start, len(lines)):
+        if lines[idx].strip() == '---':
+            return idx
+    return -1
+
+
+def _check_ssot_title(rel_path: Path, title: str) -> list:
+    """Return check ssot title."""
+    if (
+        rel_path.parts[:2] == ('docs', 'ssot')
+        and title
+        and not (title[0].isupper() or title[0].isdigit())
+    ):
+        return [f'{rel_path}: H1 title must start with uppercase letter or digit']
+    return []
+
+
+def _check_ssot_special_files(rel_path: Path, title: str) -> list:
+    """Return check ssot special files."""
+    if rel_path == Path('docs/ssot/README.md') and not title.startswith('DI+Effect'):
+        return [f"{rel_path}: H1 title must start with 'DI+Effect'"]
+    if rel_path == Path('docs/ssot/REGISTRY.md') and not title.startswith('REGISTRY'):
+        return [f"{rel_path}: H1 title must start with 'REGISTRY'"]
+    if rel_path == Path('docs/ssot/NOTICE.md') and not title.startswith('SSOT'):
+        return [f"{rel_path}: H1 title must start with 'SSOT'"]
+    return []
+
+
+def _check_adr_title(rel_path: Path, title: str) -> list:
+    """Return check adr title."""
+    if rel_path.parts[:3] != ('docs', 'ssot', 'adr'):
+        return []
+    adr_match = ADR_FILE_RE.match(rel_path.name)
+    if adr_match:
+        expected = f'ADR-{adr_match.group(1)}'
+        if not title.startswith(expected):
+            return [f"{rel_path}: H1 title must start with '{expected}'"]
+        return []
+    if rel_path.name == 'README.md':
+        if not title.startswith(('Architecture Decision Records', 'ADR')):
+            return [
+                f"{rel_path}: H1 title must start with 'Architecture Decision Records' or 'ADR'"
+            ]
+        return []
+    if not title.startswith('ADR'):
+        return [f"{rel_path}: H1 title must start with 'ADR'"]
+    return []
+
+
+def _check_core_series_title(rel_path: Path, title: str) -> list:
+    """Return check core series title."""
+    parts = rel_path.parts
+    if parts[:3] == ('docs', 'ssot', 'core') and len(parts) >= CORE_PARTS_MIN:
+        series = parts[3]
+        if (
+            SERIES_RE.match(series)
+            and rel_path.name not in {'README.md', '00_STATUS.md'}
+            and not title.startswith(series)
+        ):
+            return [f"{rel_path}: H1 title must start with '{series}'"]
+    return []
+
+
+def _check_root_readme(rel_path: Path, title: str) -> list:
+    """Return check root readme."""
+    if rel_path == Path('README.md') and not title.startswith('di-effect'):
+        return [f"{rel_path}: H1 title must start with 'di-effect'"]
+    return []
+
+
+def _check_package_readme(rel_path: Path, title: str) -> list:
+    """Return check package readme."""
+    parts = rel_path.parts
+    if len(parts) == PACKAGE_README_PARTS and parts[0] == 'packages' and parts[2] == 'README.md':
+        expected = parts[1]
+        if not title.startswith(expected):
+            return [f"{rel_path}: H1 title must start with '{expected}'"]
+    return []
+
+
+def check_heading_prefix(rel_path: Path, title: str) -> list:
+    errors = []
+    errors.extend(_check_ssot_title(rel_path, title))
+    errors.extend(_check_ssot_special_files(rel_path, title))
+    errors.extend(_check_adr_title(rel_path, title))
+    errors.extend(_check_core_series_title(rel_path, title))
+    errors.extend(_check_root_readme(rel_path, title))
+    errors.extend(_check_package_readme(rel_path, title))
+    return errors
+
+
+def _front_matter_start(lines: list) -> tuple:
+    """Return front matter start."""
+    first_idx, first_line = first_non_empty(lines)
+    if first_line is None:
+        return None, None, []
+    if is_front_matter(first_line):
+        end_idx = find_front_matter_end(lines, first_idx + 1)
+        if end_idx == -1:
+            return first_idx, None, [f'{first_idx + 1} front matter not closed']
+        first_idx, first_line = first_non_empty(lines, end_idx + 1)
+    return first_idx, first_line, []
+
+
+def _check_h1(lines: list, rel_path: Path) -> list:
+    """Return check h1."""
+    first_idx, first_line, errors = _front_matter_start(lines)
+    if first_line is None:
+        return errors
+    if not first_line.startswith('# '):
+        errors.append(f'{rel_path}:{first_idx + 1} missing H1 heading at document start')
+        return errors
+    title = first_line[2:].strip()
+    errors.extend(check_heading_prefix(rel_path, title))
+    return errors
+
+
+def _heading_space_error(rel_path: Path, line_no: int, stripped: str) -> Optional[str]:
+    """Return heading space error."""
+    if not stripped.startswith('#'):
+        return None
+    count = 0
+    for ch in stripped:
+        if ch == '#':
+            count += 1
+        else:
+            break
+    if 1 <= count <= MAX_HEADING_LEVEL:
+        tail = stripped[count:]
+        if tail and not tail.startswith(' '):
+            return f'{rel_path}:{line_no} heading missing space after #'
+    return None
+
+
+def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
+    """Return scan fences and headings."""
+    errors = []
+    fence = None
+    fence_len = 0
+    for line_no, line in enumerate(lines, 1):
+        fence_match = FENCE_RE.match(line)
+        if fence_match:
+            fence_chars = fence_match.group(1)
+            if fence is None:
+                fence = fence_chars[0]
+                fence_len = len(fence_chars)
+            elif fence_chars[0] == fence and len(fence_chars) >= fence_len:
+                fence = None
+                fence_len = 0
+            continue
+
+        if fence is not None:
+            continue
+
+        stripped = line.lstrip()
+        error = _heading_space_error(rel_path, line_no, stripped)
+        if error:
+            errors.append(error)
+
+    if fence is not None:
+        errors.append(f'{rel_path}: unclosed code fence')
+    return errors
+
+
+def _iter_markdown_files(root: Path) -> Iterable[Path]:
+    """Return iter markdown files."""
+    skip_roots = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
+    for path in sorted(root.rglob('*.md')):
+        if not path.is_file():
+            continue
+        rel_path = path.relative_to(root)
+        if rel_path.parts and rel_path.parts[0] in skip_roots:
+            continue
+        yield path
+
+
+def main() -> int:
+    root = repo_root()
+    errors = []
+
+    for path in _iter_markdown_files(root):
+        rel_path = path.relative_to(root)
+        text = path.read_text(encoding='utf-8-sig', errors='replace')
+        lines = text.splitlines()
+        errors.extend(_check_h1(lines, rel_path))
+        errors.extend(_scan_fences_and_headings(lines, rel_path))
+
+    if errors:
+        print('Markdown format issues detected:')
+        for item in errors:
+            print(f'- {item}')
+        return 1
+
+    print('Markdown format check passed.')
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+if __name__ == '__main__':
+    raise SystemExit(main())

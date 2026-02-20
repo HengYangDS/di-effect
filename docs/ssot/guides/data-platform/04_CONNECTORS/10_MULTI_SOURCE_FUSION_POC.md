@@ -1,9 +1,12 @@
 # Data Platform - Multi-Source Fusion PoC
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-12
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -16,13 +19,17 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
+---
+
 ## Purpose
 
-> **Goal**: Demonstrate multi-source fusion and reconciliation (RDBMS + CSV) before PIT merge.
+> **Goal**: Demonstrate multi-source fusion and reconciliation for A-share daily bars (RDBMS + CSV) before PIT merge.
 
 This PoC is batch-first and illustrates a two-source extract
 (`source.type = rdbms` + `source.type = file`) that merges overlapping
 records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
+
+---
 
 ## Capability Statement
 
@@ -32,64 +39,75 @@ records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
 - Fan-out sinks use `load_step` with `sink.type = dolphindb` and `sink.type = file`.
 - Edges are inferred from `inputs/outputs`; explicit edges remain available for non-IO dependencies.
 
+---
+
 ## PoC DSL (Multi-Source Fusion)
 
-File: `examples/data_platform/multi_source_fusion_poc.py`
+File: `examples/data_platform/fusion/multi_source_fusion_poc.py`
 
 ```python
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
+from di_effect_data.io_spec.dolphindb import dolphindb_sink
+from di_effect_data.io_spec.files import file_sink, file_source
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-@step(inputs=('orders_rdbms', 'orders_csv'), outputs=('orders_fused',))
-def merge_sources(rdbms_rows, csv_rows):
+@step(inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))
+def merge_bars(rdbms_rows, csv_rows):
     ...
 
 extract_rdbms = extract_step(
     name='extract_rdbms',
-    source={'type': 'rdbms', 'table': 'orders', 'params': {'database': '/tmp/orders.db'}},
-    outputs=('orders_rdbms',),
-    metadata={'sql.path': '/tmp/orders.sql', 'sql.dialect': 'mysql'},
+    source=rdbms_source(table='daily_bars', database='/tmp/a_share_daily_bars.db'),
+    outputs=('bars_rdbms',),
+    metadata={'sql.path': '/tmp/a_share_daily_bars.sql', 'sql.dialect': 'mysql'},
 )
 
 extract_csv = extract_step(
     name='extract_csv',
-    source={'type': 'file', 'path': '/tmp/orders.csv', 'format': 'csv', 'params': {'infer_types': True}},
-    outputs=('orders_csv',),
+    source=file_source(
+        path='/tmp/a_share_daily_bars.csv',
+        fmt='csv',
+        params={'infer_types': True},
+    ),
+    outputs=('bars_csv',),
 )
 
 load_ddb = load_step(
     name='load_ddb',
-    inputs=('orders_fused',),
-    sink={'type': 'dolphindb', 'database': 'dfs://warehouse', 'table': 'orders_fused'},
+    inputs=('bars_fused',),
+    sink=dolphindb_sink(database='dfs://warehouse', table='a_share_daily_bars_fused'),
 )
 
 load_csv = load_step(
     name='load_csv',
-    inputs=('orders_fused',),
-    sink={'type': 'file', 'path': '/tmp/orders_fused.csv', 'format': 'csv'},
+    inputs=('bars_fused',),
+    sink=file_sink(path='/tmp/a_share_daily_bars_fused.csv', fmt='csv'),
 )
 
 spec = (
-    pipeline('orders_multi_source_fusion')
-    .steps(extract_rdbms, extract_csv, merge_sources, load_ddb, load_csv)
+    pipeline('a_share_daily_multi_source_fusion')
+    .steps(extract_rdbms, extract_csv, merge_bars, load_ddb, load_csv)
     .build()
 )
 ```
+
+---
 
 ## PoC ETL Run (Minimal)
 
 Run:
 
 ```text
-python -m examples.data_platform.multi_source_fusion_poc
+RUN-80 examples.data_platform.fusion.multi_source_fusion_poc
 ```
 
 Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors import register_dolphindb_io
-from di_effect_dataeng.io_connectors import register_file_io
-from di_effect_dataeng.io_connectors import register_rdbms_io
+from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_dataeng.io_connectors.registry import register_file_io
+from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 
 io_manager = IOManager()
 register_rdbms_io(io_manager)
@@ -99,6 +117,8 @@ register_dolphindb_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## Execution Notes
 
 - The PoC uses SQLite and CSV files as dependency-free stand-ins.
@@ -106,7 +126,10 @@ run_pipeline_with_io(spec, io_manager)
 - Optional `faker` usage is guarded; static data is used when unavailable.
 - PIT merge follows in the CDC/PIT section (05_PIT_CDC).
 
+---
+
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/multi_source_fusion_poc.py`
-- Smoke test: `tests/integration/test_examples_smoke.py::test_multi_source_fusion_example`
+- Example file: `examples/data_platform/fusion/multi_source_fusion_poc.py`
+- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`
+- When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

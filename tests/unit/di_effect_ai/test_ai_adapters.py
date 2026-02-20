@@ -1,20 +1,28 @@
 """Tests for di_effect_ai.adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import sys
 import types
 
 import pytest
 
-import di_effect_ai.adapters as adapters
-from di_effect_ai.adapters import openai_chat_completion
+from di_effect_ai import adapters
 from di_effect_ai.adapters import langchain_invoke
 from di_effect_ai.adapters import llama_index_chat
 from di_effect_ai.adapters import llama_index_query
-from di_effect_ai.adapters import mcp_server_from_registry
 from di_effect_ai.adapters import mcp_register_tools
+from di_effect_ai.adapters import mcp_server_from_registry
+from di_effect_ai.adapters import openai_chat_completion
 from di_effect_ai.tools import ToolRegistry
 from di_effect_ai.tools import ToolSpec
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_openai_chat_completion_new_style():
@@ -33,7 +41,7 @@ def test_openai_chat_completion_new_style():
         chat = FakeChat()
 
     class FakeOpenAI:
-        def OpenAI(self):
+        def OpenAI(self):  # noqa: N802
             return FakeClient()
 
     result = openai_chat_completion(
@@ -48,7 +56,7 @@ def test_openai_chat_completion_new_style():
 def test_openai_chat_completion_legacy_style_removed():
     class FakeChatCompletion:
         @staticmethod
-        def create(**kwargs):
+        def create(**_kwargs):
             return 'legacy'
 
     class FakeOpenAI:
@@ -67,7 +75,9 @@ def test_openai_chat_completion_missing_interface():
         pass
 
     with pytest.raises(AttributeError):
-        openai_chat_completion([{'role': 'user', 'content': 'hi'}], model='gpt', openai_module=FakeOpenAI())
+        openai_chat_completion(
+            [{'role': 'user', 'content': 'hi'}], model='gpt', openai_module=FakeOpenAI()
+        )
 
 
 def test_openai_chat_completion_missing_dependency(monkeypatch):
@@ -75,7 +85,7 @@ def test_openai_chat_completion_missing_dependency(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('missing')
 
-    monkeypatch.setattr(adapters, 'OPENAI', FakeOptional())
+    monkeypatch.setattr(adapters, '_OPENAI', FakeOptional())
     with pytest.raises(RuntimeError):
         openai_chat_completion([{'role': 'user', 'content': 'hi'}], model='gpt')
 
@@ -141,7 +151,9 @@ def test_llama_index_query_and_chat():
         def chat(self, message):
             return f'chat:{message}'
 
-    assert llama_index_query(FakeQueryEngine(), 'hello', llama_index_module=object()) == 'query:hello'
+    assert (
+        llama_index_query(FakeQueryEngine(), 'hello', llama_index_module=object()) == 'query:hello'
+    )
     assert llama_index_chat(FakeChatEngine(), 'world', llama_index_module=object()) == 'chat:world'
 
 
@@ -163,7 +175,10 @@ def test_mcp_server_from_registry_registers_tools(monkeypatch):
 
         def tool(self, name=None, description=None):
             def decorator(fn):
-                self.tools[name or fn.__name__] = {'fn': fn, 'description': description or fn.__doc__}
+                self.tools[name or fn.__name__] = {
+                    'fn': fn,
+                    'description': description or fn.__doc__,
+                }
                 return fn
 
             return decorator
@@ -283,7 +298,7 @@ def test_mcp_register_tools_dependency_error(monkeypatch):
         def require(self, _feature=''):
             raise DependencyError('missing')
 
-    monkeypatch.setattr(adapters, 'MCP', FakeOptional())
+    monkeypatch.setattr(adapters, '_MCP', FakeOptional())
     registry = ToolRegistry()
     with pytest.raises(DependencyError):
         mcp_register_tools(object(), registry)
@@ -294,7 +309,7 @@ def test_mcp_register_tools_generic_error(monkeypatch):
         def require(self, _feature=''):
             raise RuntimeError('boom')
 
-    monkeypatch.setattr(adapters, 'MCP', FakeOptional())
+    monkeypatch.setattr(adapters, '_MCP', FakeOptional())
     registry = ToolRegistry()
     with pytest.raises(DependencyError):
         mcp_register_tools(object(), registry)

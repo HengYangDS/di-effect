@@ -1,23 +1,31 @@
-"""Lightweight IO runtime for pipeline DSL PoCs."""
+"""Lightweight IO runtime for pipeline DSL PoCs.
 
-from typing import Any
+Responsibility: Implement lightweight IO runtime for pipeline DSL PoCs.
+Usage: Use when defining or composing pipeline specs or plans.
+Boundary: Delegates execution to planners or runners.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Callable
 from typing import Dict
-from typing import Iterable
 from typing import Mapping
 from typing import MutableMapping
 from typing import Optional
 
-from di_effect_compat.patches import frozen
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.policy import PolicyEngine
-from di_effect_data.metadata import MetadataRegistry
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
-from di_effect_data.pipeline import compile_pipeline
+from di_effect_compat.attrs import frozen
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_data.metadata_registry.registry import MetadataRegistry
+from di_effect_data.pipeline.plan import compile_pipeline
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 
-SourceHandler = Callable[[Mapping[str, object]], object]
-SinkHandler = Callable[[Mapping[str, object], object], object]
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'IOManager',
@@ -25,6 +33,17 @@ __all__ = [
     'PipelineIOResult',
     'run_pipeline_with_io',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+SourceHandler = Callable[[Mapping[str, object]], object]
+SinkHandler = Callable[[Mapping[str, object], object], object]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -101,21 +120,6 @@ class PipelineIORunner:
         )
 
 
-def _step_output_key(step: StepSpec) -> str:
-    if step.outputs:
-        return step.outputs[0]
-    return step.name
-
-
-def _ensure_inputs(step: StepSpec, datasets: Mapping[str, object]) -> list:
-    inputs = []
-    for name in step.inputs:
-        if name not in datasets:
-            raise KeyError(f'Input dataset {name!r} not found')
-        inputs.append(datasets[name])
-    return inputs
-
-
 def run_pipeline_with_io(
     spec: PipelineSpec,
     io_manager: IOManager,
@@ -160,3 +164,25 @@ def run_pipeline_with_io(
         results[step.name] = result
 
     return PipelineIOResult(results=results, datasets=store)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _step_output_key(step: StepSpec) -> str:
+    """Build step output key."""
+    if step.outputs:
+        return step.outputs[0]
+    return step.name
+
+
+def _ensure_inputs(step: StepSpec, datasets: Mapping[str, object]) -> list:
+    """Ensure inputs."""
+    inputs = []
+    for name in step.inputs:
+        if name not in datasets:
+            raise KeyError(f'Input dataset {name!r} not found')
+        inputs.append(datasets[name])
+    return inputs

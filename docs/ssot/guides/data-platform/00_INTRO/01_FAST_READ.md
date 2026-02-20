@@ -1,8 +1,11 @@
 # Data Platform - Fast Read
 
-Part of the Data Platform guide. Index: [README.md](../README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](../README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -11,8 +14,11 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 - [What this guide is](#what-this-guide-is)
 - [Core idea in 6 lines](#core-idea-in-6-lines)
 - [Minimal flow](#minimal-flow)
+- [Cross-scenario substrate](#cross-scenario-substrate)
 - [Priority roadmap (batch-first, PIT required)](#priority-roadmap-batch-first-pit-required)
 - [Where to go next](#where-to-go-next)
+
+---
 
 ## What this guide is
 
@@ -23,6 +29,9 @@ Key takeaways:
 - Core stays small; integrations live in adapters/extensions.
 - Code-as-config is default; policy lives in metadata.
 - Orchestrators schedule; Injector runs; adapters map.
+- Data platform is the reference scenario for the full di-effect substrate.
+
+---
 
 ## Core idea in 6 lines
 
@@ -32,6 +41,8 @@ Key takeaways:
 4) Export to orchestrators via adapters (deterministic).
 5) Runtime context is normalized; Result semantics are preserved.
 6) Governance + observability are metadata-driven and adapter-emitted.
+
+---
 
 ## Minimal flow
 
@@ -51,6 +62,22 @@ Notes:
 - Policy keys follow the policy registry SSOT; see [02_METADATA_POLICY.md](../02_METADATA_POLICY.md) and Appendix A.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
+---
+
+## Cross-scenario substrate
+
+> **Goal**: Show the shared core for data, ML, research, BI, and AI.
+
+Key takeaways:
+
+- One runtime: Result/Effect/Computation stay unchanged.
+- One policy plane: metadata keys and validation rules are shared.
+- One adapter contract: exports preserve determinism and Result boundaries.
+
+See [00_INTRO/02_OVERVIEW.md](02_OVERVIEW.md) for the full convergence map.
+
+---
+
 ## Priority roadmap (batch-first, PIT required)
 
 1) **Stage 0: Batch functional closure**: SQL/script ingestion, batch reads (RDBMS/MySQL primary, Redis/FTP/S3/OSS/files), DolphinDB sink, multi-sink fanout, CSV/Parquet/Arrow exports, minimal quality checks.
@@ -58,28 +85,37 @@ Notes:
 3) **Stage 2: Governance + consumption**: catalog/lineage, BI consumption, data map UI/search.
 4) **Stage 3: Streaming extension**: Kafka/CDC streaming inputs and PIT parity.
 5) **Stage 4: Compliance + cost**: RBAC/ABAC, redaction, audit retention, cost budgets.
+6) **Stage 5: Feature store + ML readiness**: training snapshots, feature engineering, online feature publish, training dataset generation, quality checks.
 
 Notes:
 - PIT is non-negotiable when upstream overwrites data.
 - Data map + monitoring are Stage 1 because replay depends on them.
+- Redis connectors target the Redis protocol; Dragonfly is a drop-in option.
+
+---
 
 ## Stage evidence (examples)
 
 | Stage | Example(s) | Notes |
 | ----- | ---------- | ----- |
-| 0 | `examples/data_platform/rdbms_poc.py`, `examples/data_platform/multi_sink_poc.py`, `examples/data_platform/db_object_store_poc.py`, `examples/data_platform/object_store_ingestion_poc.py`, `examples/data_platform/redis_snapshot_poc.py`, `examples/data_platform/memmap_poc.py` | Batch ETL + multi-sink + object store + redis snapshot + memmap IO |
-| 1 | `examples/data_platform/cdc_pit_poc.py`, `examples/data_platform/binlog_cdc_pit_poc.py`, `examples/data_platform/stage1_monitoring_poc.py` | CDC/PIT + monitoring + data map |
-| 2 | `examples/data_platform/stage2_governance_poc.py` | Catalog + lineage + OpenLineage payload |
-| 3 | `examples/data_platform/stage3_streaming_poc.py` | Streaming trigger + PIT parity (micro-batch) |
-| 4 | `examples/data_platform/stage4_compliance_cost_poc.py` | RBAC/ABAC + redaction + cost guardrails |
+| 0 | `examples/data_platform/ingestion/rdbms_poc.py`, `examples/data_platform/fusion/multi_sink_poc.py`, `examples/data_platform/ingestion/db_object_store_poc.py`, `examples/data_platform/ingestion/object_store_ingestion_poc.py`, `examples/data_platform/ingestion/redis_snapshot_poc.py`, `examples/data_platform/ingestion/memmap_poc.py` | Batch ETL + multi-sink + object store + redis snapshot + memmap IO |
+| 1 | `examples/data_platform/cdc/cdc_pit_poc.py`, `examples/data_platform/cdc/binlog_cdc_pit_poc.py`, `examples/data_platform/stages/stage1_monitoring_poc.py` | CDC/PIT + monitoring + data map |
+| 2 | `examples/data_platform/stages/stage2_governance_poc.py` | Catalog + lineage + OpenLineage payload |
+| 3 | `examples/data_platform/stages/stage3_streaming_poc.py` | Streaming trigger + PIT parity (micro-batch) |
+| 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | RBAC/ABAC + redaction + cost guardrails |
+| 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | Training snapshot -> features -> online publish -> training dataset |
+
+---
 
 ## Evidence bundle (execution)
 
-- Batch runner: `scripts/run_data_platform_examples.py`
-- Smoke tests: `tests/integration/test_examples_smoke.py` (stage0-4 + CDC/PIT + binlog)
-- Optional E2E: `examples/data_platform/quant_daily_e2e.py` + `tests/integration/test_examples_smoke.py::test_quant_daily_e2e_example`
-- Local run evidence: `var/evidence/data-platform-examples-2026-02-04.txt`
-- E2E evidence (py312 + DolphinDB): `var/evidence/quant-daily-e2e-py312-2026-02-03.txt`
+- Batch runner: RUN-21 in [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md)
+- Smoke tests: `tests/integration/data_platform/test_data_platform_examples.py` (stage0-5 + CDC/PIT + binlog)
+- Optional E2E: `examples/data_platform/e2e/quant_daily_e2e.py` + `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
+- Local run evidence (examples + e2e snapshot): `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
+- Snapshot evidence (policy + golden path + examples/e2e): `var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log`
+
+---
 
 ## Where to go next
 
@@ -93,5 +129,3 @@ Notes:
 
 **Continued**:
 - For streaming, ML features, APIs, and integration choices, see [09_STREAMING_REALTIME.md](../09_STREAMING_REALTIME.md), [10_FEATURE_STORE_ML.md](../10_FEATURE_STORE_ML.md), [11_DATA_APIS_SHARING.md](../11_DATA_APIS_SHARING.md), and [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md).
-
----

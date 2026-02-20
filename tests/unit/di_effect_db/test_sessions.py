@@ -1,21 +1,29 @@
 """Tests for di_effect_db.sessions."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import queue
 
 import pytest
 
-from di_effect_core.keys import NameKey
-from di_effect_core.scope import ScopeManager
-from di_effect_db import sessions as sessions_module
-from di_effect_db.sessions import async_connection_scope
-from di_effect_db.sessions import async_session_scope
-from di_effect_db.sessions import async_transaction_scope
-from di_effect_db.sessions import connection_scope
-from di_effect_db.sessions import get_connection
-from di_effect_db.sessions import get_session
-from di_effect_db.sessions import ResourcePool
-from di_effect_db.sessions import session_scope
-from di_effect_db.sessions import transaction_scope
+from di_effect_core.keys.core import NameKey
+from di_effect_core.scope.manager import ScopeManager
+from di_effect_db.sessions import pool as pool_module
+from di_effect_db.sessions.async_scope import async_connection_scope
+from di_effect_db.sessions.async_scope import async_session_scope
+from di_effect_db.sessions.async_scope import async_transaction_scope
+from di_effect_db.sessions.pool import ResourcePool
+from di_effect_db.sessions.scope import connection_scope
+from di_effect_db.sessions.scope import get_connection
+from di_effect_db.sessions.scope import get_session
+from di_effect_db.sessions.scope import session_scope
+from di_effect_db.sessions.scope import transaction_scope
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class Session:
@@ -110,6 +118,11 @@ class Connection:
         self.closed = True
 
 
+# ============================================================================
+# Tests
+# ============================================================================
+
+
 def test_resource_pool_reuses_instances():
     created = []
 
@@ -129,7 +142,7 @@ def test_resource_pool_reuses_instances():
 
 def test_resource_pool_refreshes_after_keepalive(monkeypatch):
     now = [0.0]
-    monkeypatch.setattr(sessions_module, '_now', lambda: now[0])
+    monkeypatch.setattr(pool_module, '_now', lambda: now[0])
     created = []
 
     def factory():
@@ -165,18 +178,18 @@ def test_resource_pool_close_closes_resources():
 
 
 def test_resource_pool_properties_and_validation():
-    pool = ResourcePool(lambda: object(), max_size=2, keepalive_s=0.5)
+    pool = ResourcePool(object, max_size=2, keepalive_s=0.5)
     assert pool.max_size == 2
     assert pool.keepalive_s == 0.5
 
     with pytest.raises(ValueError):
-        sessions_module._normalize_pool_size(0, field='max_size')
+        pool_module._normalize_pool_size(0, field='max_size')
     with pytest.raises(ValueError):
-        sessions_module._normalize_keepalive(-1, field='keepalive_s')
+        pool_module._normalize_keepalive(-1, field='keepalive_s')
 
 
 def test_resource_pool_release_none_is_noop():
-    pool = ResourcePool(lambda: object(), max_size=1)
+    pool = ResourcePool(object, max_size=1)
     pool.release(None)
 
 
@@ -186,7 +199,7 @@ def test_resource_pool_release_when_closed_closes_resource():
     def close(resource):
         closed.append(resource)
 
-    pool = ResourcePool(lambda: object(), max_size=1, close=close)
+    pool = ResourcePool(object, max_size=1, close=close)
     resource = pool.acquire()
     pool.close()
     pool.release(resource)
@@ -199,7 +212,7 @@ def test_resource_pool_release_queue_full_decrements_created():
     def close(resource):
         closed.append(resource)
 
-    pool = ResourcePool(lambda: object(), max_size=1, close=close)
+    pool = ResourcePool(object, max_size=1, close=close)
     first = pool.acquire()
     pool.release(first)
 
@@ -210,7 +223,7 @@ def test_resource_pool_release_queue_full_decrements_created():
 
 
 def test_resource_pool_acquire_times_out():
-    pool = ResourcePool(lambda: object(), max_size=1)
+    pool = ResourcePool(object, max_size=1)
     resource = pool.acquire()
     with pytest.raises(TimeoutError):
         pool.acquire(timeout=0.01)
@@ -218,11 +231,11 @@ def test_resource_pool_acquire_times_out():
 
 
 def test_resource_pool_acquire_closed_inside_lock(monkeypatch):
-    pool = ResourcePool(lambda: object(), max_size=1)
+    pool = ResourcePool(object, max_size=1)
 
     def _get_nowait():
         pool._closed = True
-        raise queue.Empty()
+        raise queue.Empty
 
     monkeypatch.setattr(pool._queue, 'get_nowait', _get_nowait)
     with pytest.raises(RuntimeError):
@@ -231,7 +244,7 @@ def test_resource_pool_acquire_closed_inside_lock(monkeypatch):
 
 def test_resource_pool_refreshes_on_blocking_get(monkeypatch):
     now = [10.0]
-    monkeypatch.setattr(sessions_module, '_now', lambda: now[0])
+    monkeypatch.setattr(pool_module, '_now', lambda: now[0])
 
     closed = []
     created = []
@@ -251,7 +264,7 @@ def test_resource_pool_refreshes_on_blocking_get(monkeypatch):
 
     class _Queue:
         def get_nowait(self):
-            raise queue.Empty()
+            raise queue.Empty
 
         def get(self, timeout=None):
             _ = timeout
@@ -264,17 +277,17 @@ def test_resource_pool_refreshes_on_blocking_get(monkeypatch):
 
 
 def test_resource_pool_blocking_get_returns_resource():
-    pool = ResourcePool(lambda: object(), max_size=1, keepalive_s=0.0)
+    pool = ResourcePool(object, max_size=1, keepalive_s=0.0)
     pool._created = 1
     resource = object()
 
     class _Queue:
         def get_nowait(self):
-            raise queue.Empty()
+            raise queue.Empty
 
         def get(self, timeout=None):
             _ = timeout
-            return resource, sessions_module._now()
+            return resource, pool_module._now()
 
     pool._queue = _Queue()
     assert pool.acquire() is resource
@@ -386,10 +399,9 @@ def test_transaction_scope_rollback_on_error():
     def factory():
         return Session()
 
-    with pytest.raises(RuntimeError):
-        with transaction_scope(factory) as session:
-            assert get_session() is session
-            raise RuntimeError('boom')
+    with pytest.raises(RuntimeError), transaction_scope(factory) as session:
+        assert get_session() is session
+        raise RuntimeError('boom')
 
     assert session.committed is False
     assert session.rolled_back is True
@@ -451,10 +463,9 @@ def test_transaction_scope_rollback_callback():
     def rollback(session):
         calls.append(('rollback', session))
 
-    with pytest.raises(RuntimeError):
-        with transaction_scope(factory, rollback=rollback) as session:
-            assert get_session() is session
-            raise RuntimeError('boom')
+    with pytest.raises(RuntimeError), transaction_scope(factory, rollback=rollback) as session:
+        assert get_session() is session
+        raise RuntimeError('boom')
 
     assert calls == [('rollback', session)]
 
@@ -474,10 +485,9 @@ def test_transaction_scope_without_rollback_method():
     def factory():
         return SessionNoRollback()
 
-    with pytest.raises(RuntimeError):
-        with transaction_scope(factory) as session:
-            assert get_session() is session
-            raise RuntimeError('boom')
+    with pytest.raises(RuntimeError), transaction_scope(factory) as session:
+        assert get_session() is session
+        raise RuntimeError('boom')
 
     assert session.committed is False
     assert session.closed is True
@@ -640,9 +650,8 @@ def test_connection_scope_missing_pool_methods():
     class Pool:
         pass
 
-    with pytest.raises(AttributeError):
-        with connection_scope(Pool()):
-            pass
+    with pytest.raises(AttributeError), connection_scope(Pool()):
+        pass
 
 
 @pytest.mark.asyncio

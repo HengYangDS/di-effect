@@ -1,13 +1,14 @@
 # ADR-004: Injector.run Return Semantics
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the return semantics and error boundary for Injector.run; it applies to di-effect-core.
 >
@@ -48,8 +49,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 ## Problem Statement
 
-**Core Question**: What should Injector.run return, and how do we separate framework errors from business errors?<br>
-
+**Core Question**: What should Injector.run return, and how do we separate framework errors from business errors?
 ### First-Principles Requirements - Invariants
 
 - **Boundary clarity**: Framework errors do not enter the Result channel.
@@ -76,7 +76,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -87,7 +87,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 - **TypeVar Policy**: Type variables follow ADR-009.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Observability**: Exceptions and Result logs use safe encoding (ADR-011, ADR-023).
 
 **Continued**:
@@ -115,8 +115,8 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 | Injector.run     | Result[E, T]   | Single-layer return for composition  |
 | Framework errors | Exceptions     | Immediate failure and clear boundary |
 
-**Notes**: Nested Result types are explicitly disallowed for Injector.run.<br>
-**Notes**: AsyncInjector.run returns `Awaitable[Result[E, T]]` with identical boundary rules.<br>
+- **Notes**: Nested Result types are explicitly disallowed for Injector.run.
+- **Notes**: AsyncInjector.run returns `Awaitable[Result[E, T]]` with identical boundary rules.
 
 ---
 
@@ -140,12 +140,12 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 2. Framework errors -> raise framework exception.
 3. Do not wrap Result inside another Result.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Boundary clarity -> framework errors raise exceptions.
 2. Composability -> business errors use Result[E, T].
+
+---
 
 ## Architecture Boundary
 
@@ -172,6 +172,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Framework errors terminate at the core boundary; business errors cross the boundary as Result failures.
+
+---
 
 ## Impact Assessment
 
@@ -223,7 +225,7 @@ flowchart LR
 
 ```python
 from typing import Any
-from di_effect_core.exceptions import ConfigError
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.core import Result
 
 def run(computation: Any, **overrides: Any) -> Any:
@@ -239,7 +241,8 @@ def run(computation: Any, **overrides: Any) -> Any:
 
 ```python
 from typing import Any
-from di_effect_core.exceptions import DependencyNotFoundError, ConfigError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.core import Result
 
 def run_handler(injector: Any, computation: Any) -> Any:

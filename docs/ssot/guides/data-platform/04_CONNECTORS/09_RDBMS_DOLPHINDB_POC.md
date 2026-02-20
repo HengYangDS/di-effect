@@ -1,9 +1,12 @@
 # Data Platform - RDBMS to DolphinDB PoC
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-12
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -11,10 +14,12 @@ Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
 
 - [Purpose](#purpose)
 - [Capability Statement](#capability-statement)
-- [PoC DSL (RDBMS to DolphinDB + CSV)](#poc-dsl-rdbms-to-dolphindb-csv)
+- [PoC DSL (RDBMS to DolphinDB + CSV)](#poc-dsl-rdbms-to-dolphindb--csv)
 - [PoC ETL Run (Minimal)](#poc-etl-run-minimal)
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
+
+---
 
 ## Purpose
 
@@ -24,6 +29,8 @@ This PoC is batch-first and demonstrates a SQL-driven extract with
 `source.type = rdbms`, then writes to DolphinDB (`sink.type = dolphindb`)
 and a CSV export sink.
 
+---
+
 ## Capability Statement
 
 - `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
@@ -31,12 +38,17 @@ and a CSV export sink.
 - `sink.type = dolphindb` + `sink.database` + `sink.table` describe DolphinDB outputs.
 - Multi-sink fan-out is inferred via shared `inputs/outputs`; explicit edges stay optional.
 
+---
+
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
-File: `examples/data_platform/rdbms_poc.py`
+File: `examples/data_platform/ingestion/rdbms_poc.py`
 
 ```python
-from di_effect_data.pipeline import extract_step, load_step, pipeline, step
+from di_effect_data.io_spec.dolphindb import dolphindb_sink
+from di_effect_data.io_spec.files import file_sink
+from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 @step(inputs=('orders_raw',), outputs=('orders_curated',))
 def transform_orders(rows):
@@ -44,11 +56,7 @@ def transform_orders(rows):
 
 extract = extract_step(
     name='extract_rdbms',
-    source={
-        'type': 'rdbms',
-        'table': 'orders',
-        'params': {'database': '/tmp/orders.db'},
-    },
+    source=rdbms_source(table='orders', database='/tmp/orders.db'),
     outputs=('orders_raw',),
     metadata={'sql.path': '/tmp/orders.sql', 'sql.dialect': 'mysql'},
 )
@@ -56,17 +64,13 @@ extract = extract_step(
 load_ddb = load_step(
     name='load_ddb',
     inputs=('orders_curated',),
-    sink={
-        'type': 'dolphindb',
-        'database': 'dfs://warehouse',
-        'table': 'orders',
-    },
+    sink=dolphindb_sink(database='dfs://warehouse', table='orders'),
 )
 
 load_csv = load_step(
     name='load_csv',
     inputs=('orders_curated',),
-    sink={'type': 'file', 'path': '/tmp/orders.csv', 'format': 'csv'},
+    sink=file_sink(path='/tmp/orders.csv', fmt='csv'),
 )
 
 spec = pipeline('orders_rdbms_to_ddb_csv').steps(
@@ -77,21 +81,23 @@ spec = pipeline('orders_rdbms_to_ddb_csv').steps(
 ).build()
 ```
 
+---
+
 ## PoC ETL Run (Minimal)
 
 Run:
 
 ```text
-python -m examples.data_platform.rdbms_poc
+RUN-80 examples.data_platform.ingestion.rdbms_poc
 ```
 
 Low-code runner:
 
 ```python
 from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors import register_dolphindb_io
-from di_effect_dataeng.io_connectors import register_file_io
-from di_effect_dataeng.io_connectors import register_rdbms_io
+from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_dataeng.io_connectors.registry import register_file_io
+from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 
 io_manager = IOManager()
 register_rdbms_io(io_manager)
@@ -101,6 +107,8 @@ register_file_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
+---
+
 ## Execution Notes
 
 - The PoC uses SQLite as a dependency-free stand-in for RDBMS; production uses MySQL/Postgres/MSSQL.
@@ -108,7 +116,10 @@ run_pipeline_with_io(spec, io_manager)
 - The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring injects a real `DolphinDbClient`.
 - CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
 
+---
+
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/rdbms_poc.py`
-- Smoke test: `tests/integration/test_examples_smoke.py::test_rdbms_poc_example`
+- Example file: `examples/data_platform/ingestion/rdbms_poc.py`
+- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`
+- Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`

@@ -1,0 +1,12 @@
+%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%
+flowchart TD
+    type_tests_unit_di_effect_cli_test_doctor_Bar["Bar"]:::singleton
+    type_tests_unit_di_effect_cli_test_doctor_Baz["Baz"]:::singleton
+    type_tests_unit_di_effect_cli_test_doctor_Foo["Foo"]:::singleton
+    type_tests_unit_di_effect_cli_test_doctor_Baz -.-> type_tests_unit_di_effect_cli_test_doctor_Bar
+    type_tests_unit_di_effect_cli_test_doctor_Foo --> type_tests_unit_di_effect_cli_test_doctor_Bar
+
+    classDef singleton fill:#fafafa,stroke:#424242,stroke-width:2px
+    classDef transient fill:#f5f5f5,stroke:#616161,stroke-width:2px
+    classDef request fill:#eeeeee,stroke:#757575,stroke-width:2px
+    classDef session fill:#e0e0e0,stroke:#616161,stroke-width:2px

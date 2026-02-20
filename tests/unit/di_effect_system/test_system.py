@@ -1,6 +1,14 @@
 """Tests for di-effect-system helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_system.system as system_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -14,6 +22,11 @@ class FakeOptional:
         return self._module
 
 
+# ============================================================================
+# Tests
+# ============================================================================
+
+
 def test_file_lock(monkeypatch):
     class DummyFileLock:
         def __init__(self, path, timeout=None):
@@ -23,7 +36,7 @@ def test_file_lock(monkeypatch):
     class DummyModule:
         FileLock = DummyFileLock
 
-    monkeypatch.setattr(system_module, 'FILELOCK', FakeOptional(True, DummyModule))
+    monkeypatch.setattr(system_module, '_FILELOCK', FakeOptional(True, DummyModule))
     lock = system_module.file_lock('path.txt', timeout=2.5)
     assert lock.path == 'path.txt'
     assert lock.timeout == 2.5
@@ -38,7 +51,7 @@ def test_file_lock_default_timeout(monkeypatch):
     class DummyModule:
         FileLock = DummyFileLock
 
-    monkeypatch.setattr(system_module, 'FILELOCK', FakeOptional(True, DummyModule))
+    monkeypatch.setattr(system_module, '_FILELOCK', FakeOptional(True, DummyModule))
     lock = system_module.file_lock('path.txt')
     assert lock.path == 'path.txt'
     assert lock.timeout is None

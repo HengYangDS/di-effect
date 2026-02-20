@@ -1,13 +1,14 @@
 # ADR-003: Core Effect Type Standardization
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the core Effect type set for 1.x; Result and Effect are the only FP abstractions in core; Computation is a policy wrapper; user abstractions are out of scope; it applies to di-effect-core.
 >
@@ -48,8 +49,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 
 ## Problem Statement
 
-**Core Question**: Which Effect types should be included in the 1.x core, and which should be deferred or externalized?<br>
-
+**Core Question**: Which Effect types should be included in the 1.x core, and which should be deferred or externalized?
 ### First-Principles Requirements - Invariants
 
 - **Minimality**: The core type set must be small enough to be learnable and testable.
@@ -75,7 +75,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -83,7 +83,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009), runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Layering**: Architecture boundaries are defined in ADR-002.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.
@@ -135,12 +135,12 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 3. Need metadata, hooks, or policy -> use Computation.
 4. Need IO/State style abstractions -> implement externally in extensions or defer to 2.x; use existing libraries when possible.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Minimality invariant -> limit core to Result/Effect/Computation.
 2. Evolution requirement -> move specialized effects to extensions.
+
+---
 
 ## Architecture Boundary
 
@@ -212,7 +212,7 @@ flowchart LR
 
 ```python
 from typing import Callable, Generic, TypeVar
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 

@@ -1,21 +1,38 @@
-"""Policy metadata resolution helpers."""
+"""Policy metadata resolution helpers.
+
+Responsibility: Define policy metadata resolution helpers.
+Usage: Use when evaluating or registering rules.
+Boundary: No runtime behavior beyond definitions.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
+from di_effect_core.diagnostics.validation import issue
+from di_effect_data.metadata_registry.constants import LEVEL_ERROR
+from di_effect_data.metadata_registry.constants import LEVEL_WARNING
+from di_effect_data.metadata_registry.merge import merge_metadata
 
-from di_effect_core.validation import issue
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import LEVEL_WARNING
-from di_effect_data.metadata import merge_metadata
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'MIN_POLICY_KEYS',
     'resolve_step_metadata',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 MIN_POLICY_KEYS: Tuple[str, ...] = (
     'resource.concurrency',
@@ -25,23 +42,9 @@ MIN_POLICY_KEYS: Tuple[str, ...] = (
     'backfill.max_runs',
 )
 
-
-def _is_number(value: object) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
-def _apply_lower_bounds(
-    merged: Mapping[str, object],
-    pipeline_meta: Mapping[str, object],
-    step_meta: Mapping[str, object],
-) -> dict:
-    resolved = dict(merged)
-    for key in MIN_POLICY_KEYS:
-        pipeline_value = pipeline_meta.get(key)
-        step_value = step_meta.get(key)
-        if _is_number(pipeline_value) and _is_number(step_value):
-            resolved[key] = min(pipeline_value, step_value)
-    return resolved
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def resolve_step_metadata(
@@ -66,8 +69,11 @@ def resolve_step_metadata(
 
     backfill_runs = resolved.get('backfill.max_runs')
     concurrency = resolved.get('resource.concurrency')
-    if _is_number(backfill_runs) and _is_number(concurrency) and backfill_runs > concurrency:
-        resolved['backfill.max_runs'] = concurrency
+    if _is_number(backfill_runs) and _is_number(concurrency):
+        backfill_value = cast(float, backfill_runs)
+        concurrency_value = cast(float, concurrency)
+        if backfill_value > concurrency_value:
+            resolved['backfill.max_runs'] = concurrency
         issues.append(
             issue(
                 level=level,
@@ -77,8 +83,10 @@ def resolve_step_metadata(
         )
 
     sla_max = resolved.get('sla.max_duration_s')
-    if _is_number(sla_max) and _is_number(step_timeout_s) and sla_max > step_timeout_s:
-        resolved['sla.max_duration_s'] = step_timeout_s
+    if _is_number(sla_max) and step_timeout_s is not None:
+        sla_value = cast(float, sla_max)
+        if sla_value > step_timeout_s:
+            resolved['sla.max_duration_s'] = step_timeout_s
         issues.append(
             issue(
                 level=level,
@@ -95,3 +103,30 @@ def resolve_step_metadata(
         resolved.pop('backfill.window', None)
 
     return pmap(resolved), issues
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _is_number(value: object) -> bool:
+    """Return whether number."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _apply_lower_bounds(
+    merged: Mapping[str, object],
+    pipeline_meta: Mapping[str, object],
+    step_meta: Mapping[str, object],
+) -> dict:
+    """Apply lower bounds."""
+    resolved = dict(merged)
+    for key in MIN_POLICY_KEYS:
+        pipeline_value = pipeline_meta.get(key)
+        step_value = step_meta.get(key)
+        if _is_number(pipeline_value) and _is_number(step_value):
+            left = cast(float, pipeline_value)
+            right = cast(float, step_value)
+            resolved[key] = min(left, right)
+    return resolved

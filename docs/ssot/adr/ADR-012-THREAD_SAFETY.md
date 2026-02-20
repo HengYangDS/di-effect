@@ -1,13 +1,14 @@
 # ADR-012: Thread Safety Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines thread-safety rules for core registries/scopes and Injectors; user concurrency models are out of scope; it applies to di-effect-core.
 >
@@ -44,8 +45,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 
 ## Problem Statement
 
-**Core Question**: How should the framework provide thread safety without imposing unnecessary overhead on single-threaded use?<br>
-
+**Core Question**: How should the framework provide thread safety without imposing unnecessary overhead on single-threaded use?
 ### First-Principles Requirements - Invariants
 
 - **Safety**: Concurrent reads must be safe.
@@ -72,7 +72,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -82,7 +82,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 - **Scope writes**: Locks apply to mutable Scope store only.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 
@@ -130,12 +130,12 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 - Use ThreadSafeInjector in multi-threaded environments.
 - Use default Injector for single-threaded or async-only workloads.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Safety invariant -> lock-free reads, locked Scope writes.
 2. Performance -> explicit ThreadSafeInjector option.
+
+---
 
 ## Architecture Boundary
 
@@ -162,6 +162,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Only Scope writes are locked; immutable structures remain lock-free across threads.
+
+---
 
 ## Impact Assessment
 
@@ -203,7 +205,7 @@ flowchart LR
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class ThreadSafeInjector(Injector):
     def resolve(self, typ: Any) -> Any:

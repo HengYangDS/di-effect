@@ -1,42 +1,42 @@
-i-effect-observability
+# di-effect-observability
 
-Observability extensions for di-effect using core hooks.
+Observability extensions for di-effect.
 
-Includes:
-- structured logging helpers
-- metrics collectors
-- OpenTelemetry adapters
-- system resource helpers (optional psutil)
-- decorator helpers via core wrapping utilities
+---
 
-Optional extras:
-- `stdlib`: di-effect-stdlib logging helpers (includes structlog)
-- `logging`: structlog
-- `metrics`: prometheus-client
-- `otel`: opentelemetry-api + opentelemetry-sdk
-- `resources`: psutil
-- `all`: all observability extras
+## Modules
+- `di_effect_observability.contracts`
+- `di_effect_observability.decorators`
+- `di_effect_observability.formatters`
+- `di_effect_observability.logging`
+- `di_effect_observability.manifest`
+- `di_effect_observability.metrics`
+- `di_effect_observability.plugins`
+- `di_effect_observability.resources`
 
-## Plugins
-- StructuredLoggingPlugin (structlog or standard logging)
-- MetricsPlugin (Prometheus)
-- OpenTelemetryPlugin (tracing hooks)
+---
 
-OpenTelemetry plugin import path:
-```
-from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
-```
-
-## Example
+## Usage
 ```python
-from di_effect_core.hooks import HookManager
-from di_effect_core.injector import Injector
-from di_effect_observability.logging import StructuredLoggingPlugin
-from di_effect_observability.metrics import MetricsPlugin
-
-hooks = HookManager()
-hooks.register(StructuredLoggingPlugin())
-hooks.register(MetricsPlugin())
-
-injector = Injector(hooks=hooks)
+import di_effect_observability.contracts
 ```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- `logging`
+- `metrics`
+- `otel`
+- `resources`
+- `stdlib`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

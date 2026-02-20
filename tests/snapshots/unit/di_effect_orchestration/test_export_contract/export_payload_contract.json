@@ -1,0 +1,83 @@
+{
+  "context": {
+    "attempt": 2,
+    "run_id": "run_adapter_001",
+    "schedule_time": "2026-02-05T00:00:00Z",
+    "task_id": "task_001",
+    "upstream_tasks": [
+      "extract"
+    ]
+  },
+  "edges": [
+    [
+      "extract",
+      "load"
+    ]
+  ],
+  "issues": [],
+  "name": "orders_daily",
+  "order": [
+    "extract",
+    "load"
+  ],
+  "pipeline_metadata": {
+    "catalog.name": "orders"
+  },
+  "run_context": {
+    "as_of": "2024-12-31T00:00:00+00:00",
+    "asset_class": "equity",
+    "calendar_id": "SSE",
+    "dataset_version": null,
+    "frequency": "1d",
+    "market": "CN-A",
+    "mode": "backfill",
+    "run_id": "run_20260205_001",
+    "session_id": null,
+    "symbology_id": "INTERNAL_V1",
+    "universe_id": "CSI300"
+  },
+  "tasks": [
+    {
+      "callable": "test_export_contract._extract",
+      "inputs": [],
+      "metadata": {
+        "catalog.name": "orders"
+      },
+      "outputs": [
+        "raw"
+      ],
+      "retries": 0,
+      "run_context": {
+        "as_of": "2024-12-31T00:00:00+00:00",
+        "asset_class": "equity",
+        "calendar_id": "SSE",
+        "dataset_version": null,
+        "frequency": "1d",
+        "market": "CN-A",
+        "mode": "backfill",
+        "run_id": "run_step_001",
+        "session_id": "SESSION_A",
+        "symbology_id": "INTERNAL_V1",
+        "universe_id": "CSI300"
+      },
+      "tags": [],
+      "task_id": "extract",
+      "timeout_s": null
+    },
+    {
+      "callable": "test_export_contract._load",
+      "inputs": [
+        "raw"
+      ],
+      "metadata": {
+        "catalog.name": "orders"
+      },
+      "outputs": [],
+      "retries": 0,
+      "run_context": null,
+      "tags": [],
+      "task_id": "load",
+      "timeout_s": null
+    }
+  ]
+}

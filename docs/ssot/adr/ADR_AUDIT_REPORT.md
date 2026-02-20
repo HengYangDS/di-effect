@@ -1,8 +1,13 @@
 # ADR: Audit Report - di-effect-core End State
+- **Status**: Active
+- **Last Updated**: 2026-02-09
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Executive Intent
 
-This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent, and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of Three, and Zero-Overhead per `.aiassistant/rules/guidelines.md`. It optimizes for testability, minimal app code, readability, maintainability, flexibility, extensibility, observability, and enterprise integration readiness under Python 3.6+ constraints and modern Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019 superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the ecosystem plan. The analysis focuses on di-effect-core as the target runtime; legacy implementation details are used only for capability mapping and migration context. Pipeline/orchestration contracts remain extension-only. All content is English-only.
+This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent, and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of Three, and Zero-Overhead per `rules/guidelines.md`. It optimizes for testability, minimal app code, readability, maintainability, flexibility, extensibility, observability, and enterprise integration readiness under Python 3.6-3.13 constraints and modern Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019 superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the ecosystem plan. The analysis focuses on di-effect-core as the target runtime; legacy implementation details are used only for capability mapping and migration context. Pipeline/orchestration contracts remain extension-only. All content is English-only.
+
+---
 
 ## First-Principles Frame
 
@@ -14,11 +19,13 @@ This report rebuilds the ADR audit from first principles to deliver a logically 
 6. Performance claims require measurement; zero-overhead in hot paths is a gate, not a wish.
 7. Specifications and adapter exports are deterministic and preserve core semantics.
 
+---
+
 ## Hard Constraints and Optimization Objectives
 
 Hard constraints:
 
-1. Python 3.6+ support with compat modules and a stable dependency policy.
+1. Python 3.6-3.13 support with compat modules and a stable dependency policy.
 2. Five-layer runtime is the only core engine; no additional runtime layers or facades.
 3. Core depends on compat; core does not depend on di-effect-stdlib or extensions; no core re-exports.
 4. Deterministic behavior with explicit error boundaries and lifecycle.
@@ -43,23 +50,27 @@ Optimization objectives (ranked):
 6. Performance (profiled).
 7. Integration readiness via extensions.
 
+---
+
 ## Decision Precedence
 
 Resolve conflicts in this order:
 
-1. `.aiassistant/rules/guidelines.md`
-2. ADR SSOTs in `.aiassistant/design-analysis/final/adr/`
+1. `rules/guidelines.md`
+2. ADR SSOTs in `docs/ssot/adr/`
 3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional machine-readable exports are derived from the policy registry.
 4. `pyproject.toml` for dependency ranges and extras; `tox.ini` for the Python support matrix.
 5. [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
-6. Core docs in `.aiassistant/design-analysis/final/core/`
-7. Guides in `.aiassistant/design-analysis/final/guides/`
+6. Core docs in `docs/ssot/core/`
+7. Guides in `docs/ssot/guides/`
 
-Guides are non-SSOT; the data-platform guide set (`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`, `90_APPENDIX.md`) is the intended human-facing source for pipeline DSL and orchestration usage and mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later, it must be derived from this set and must not introduce new semantics. The policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT for metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the generated documentation mirror and must not be edited by hand. ADR-034/ADR-035 own schema, precedence, and validation mode. Application-layer minimization patterns are documented in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; they are operational guidance aligned to ADRs, not independent SSOT. Machine-readable exports are optional and derived from the policy registry.
+Guides are human-facing mirrors; the data-platform guide set (`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`, `90_APPENDIX.md`) is the intended source for pipeline DSL and orchestration usage and mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later, it must be derived from this set and must not introduce new semantics. The policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT for metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the generated documentation mirror and must not be edited by hand. ADR-034/ADR-035 own schema, precedence, and validation mode. Application-layer minimization patterns are documented in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; they are operational guidance aligned to ADRs. Machine-readable exports are optional and derived from the policy registry.
+
+---
 
 ## Optimization Model
 
-Objective: maximize long-term enterprise value under strict constraints: correctness, explicit boundaries, testability, minimal app surface, readability, maintainability, flexibility, extensibility, Python 3.6+ compatibility, minimal core dependencies. Integration readiness across mainstream Python and data/infra stacks is achieved via adapters, not core coupling. The optimum is the smallest core that preserves semantic rigor and performance while enabling unlimited growth through extensions.
+Objective: maximize long-term enterprise value under strict constraints: correctness, explicit boundaries, testability, minimal app surface, readability, maintainability, flexibility, extensibility, Python 3.6-3.13 compatibility, minimal core dependencies. Integration readiness across mainstream Python and data/infra stacks is achieved via adapters, not core coupling. The optimum is the smallest core that preserves semantic rigor and performance while enabling unlimited growth through extensions.
 
 Success means a stable core that is complete within its semantic boundary, with minimal surface area, a minimal app-facing workflow, and an extension system that scales without architectural drift.
 
@@ -76,6 +87,8 @@ Success means a stable core that is complete within its semantic boundary, with 
 | Reuse vs reinvention                | Prefer mature packages; avoid bespoke core frameworks                                              | Lower risk and higher quality    |
 | Governance vs velocity              | Encode governance in metadata + CI profiles; runtime warns and preserves unknown keys              | Compliance without blocking      |
 
+---
+
 ## Non-Goals
 
 - Do not add runtime layers beyond the five-layer core.
@@ -90,28 +103,32 @@ Success means a stable core that is complete within its semantic boundary, with 
 **Continued**:
 - Do not add IO/State/Reader/Writer monads or typeclass machinery to core; keep FP adapters in extensions.
 
+---
+
 ## Scope and Inputs
 
 - Scope: di-effect-core ADRs (ADR-001 to ADR-033) plus extension boundary ADRs (ADR-034 to ADR-035) for pipeline/orchestration alignment with core and guides.
-- Inputs:
- - `.aiassistant/design-analysis/final/adr/ADR-001` through `ADR-035`
- - [ADR_INDEX.md](ADR_INDEX.md)
- - [ADR_DEPENDENCY_MAP.md](ADR_DEPENDENCY_MAP.md)
-- `.aiassistant/design-analysis/final/core/*`
-- `.aiassistant/design-analysis/final/guides/*` (including `.aiassistant/design-analysis/final/guides/data-platform/*`)
+- Inputs (local):
+  - `docs/ssot/adr/ADR-001` through `ADR-035`
+  - [ADR_INDEX.md](ADR_INDEX.md)
+  - [ADR_DEPENDENCY_MAP.md](ADR_DEPENDENCY_MAP.md)
+  - `docs/ssot/core/*`
+  - `docs/ssot/guides/*` (including `docs/ssot/guides/data-platform/*`)
+  - Appendix A in `guides/data-platform/90_APPENDIX.md` (documentation mirror generated from the policy registry)
+  - `guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md` (intended human-facing DSL/orchestration source)
+  - `guides/usage/03_ENTERPRISE_POSITIONING.md` (app-layer minimization patterns)
+  - `guides/usage/01_CODE_EXAMPLES.md` (minimal app workflow exemplars)
+  - [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
 
-**Continued**:
-- Appendix A in `guides/data-platform/90_APPENDIX.md` (documentation mirror generated from the policy registry)
-- `guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md` (intended human-facing DSL/orchestration source)
-- `guides/usage/03_ENTERPRISE_POSITIONING.md` (app-layer minimization patterns)
-- `guides/usage/01_CODE_EXAMPLES.md` (minimal app workflow exemplars)
-- `field/*` (legacy Field implementation for capability mapping)
-- `.aiassistant/analysis/*field*.md` (Field design analysis, non-SSOT)
-- [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md)
-- `.aiassistant/design-analysis/archives/final/adr/analysis/09_DEPENDENCY_CAPABILITIES_ANALYSIS.md` (historical dependency capability analysis)
-- `.aiassistant/design-analysis/archives/final/adr/analysis/10_ADR_PACKAGE_INTEGRATION.md` (historical dependency integration ADRs)
-- `.aiassistant/design-analysis/archives/final/adr/round-1/07_ADR_DECISIONS.md` (historical ADR decisions, non-SSOT)
-- `.aiassistant/design-analysis/archives/final/adr/snapshot-2026-01-26/*` (baseline ADR snapshot)
+- Historical references (external, non-SSOT):
+  - Legacy Field implementation (capability mapping context)
+  - Field design analysis notes (legacy)
+  - Historical dependency capability analysis
+  - Historical dependency integration ADRs
+  - ADR round-1 decision notes
+  - ADR snapshot (2026-01-26)
+
+---
 
 ## Method Overview
 
@@ -123,13 +140,17 @@ Success means a stable core that is complete within its semantic boundary, with 
 6. Review archived ADRs and dependency analyses for gaps or contradictions.
 7. Enforce proof obligations and quality gates.
 
+---
+
 ## Analysis Trace - Evidence Walkthrough
 
 1. Apply `guidelines.md` as the top-level constraint system (SSOT/MECE/DRY, minimal core, Rule of Three).
 2. Cross-check all ADRs for SSOT ownership and overlap, then validate against core docs and the ecosystem plan.
 3. Inspect Field implementation modules (`core.py`, `observe.py`, `scope.py`, `path.py`, `cache.py`, `safe.py`, `fluid.py`, `free.py`) to classify capabilities into core, extensions, or reject.
-4. Validate data-platform DSL/orchestration guides (README, 00_02_OVERVIEW, 01_01_DSL, 03_01_ADAPTERS, 90_01_APPENDIX) against ADR-034/ADR-035 and policy registry SSOT.
+4. Validate data-platform DSL/orchestration guides (README.md, 00_INTRO/02_OVERVIEW.md, 01_DSL.md, 03_ADAPTERS.md, 90_APPENDIX.md) against ADR-034/ADR-035 and policy registry SSOT.
 5. Review archived ADRs and dependency capability analyses for missing or conflicting decisions; adopt only those consistent with current boundaries.
+
+---
 
 ## Archive ADR Delta Analysis (Historical Inputs)
 
@@ -153,7 +174,7 @@ Historical ADR documents are non-SSOT and include pre-final assumptions. Only it
 Rationale highlights for each historical signal:
 
 - Dependency capability reuse: Adopted as implementation guidance only. The behavior is already governed by ADR-020 (reuse policy), ADR-029 (MapBackend), ADR-006 (constructor injection signature integrity), and ADR-027 (hooks). No new ADR needed.
-- Immutables hot-path optimization: Adopted as an optional MapBackend for hot paths; pyrsistent remains the default for portability. Promotion to default requires benchmark evidence.
+- Immutables hot-path optimization: Adopted as an optional MapBackend for hot paths; pyrsistent remains the default for portability. Promotion to default requires performance evidence.
 - makefun + hypothesis: makefun is retained where constructor injection requires signature preservation; hypothesis is required in di-effect-test but remains test-only (no runtime dependency).
 - Observability in core: Rejected for core; keep as extension-only per ADR-011/ADR-015 to avoid core bloat and preserve data-only diagnostics.
 - Retry/resilience in core: Rejected for core; belongs in extensions or stdlib to keep Injector semantics deterministic (ADR-020/ADR-025).
@@ -162,6 +183,8 @@ Rationale highlights for each historical signal:
 - Toolz/funcy as core requirements: Not required for core; remain optional or stdlib-level (ADR-020/ADR-025).
 - No compatibility cost assumption: Superseded by ADR-032 and migration policy; breaking changes require explicit guidance.
 - Result+Computation only: Superseded by ADR-003/ADR-023; Effect remains core; FP adapters in extensions.
+
+---
 
 ## Core Invariants - Non-Negotiables
 
@@ -185,7 +208,7 @@ Rationale highlights for each historical signal:
 **Continued**:
 15. **Integration readiness**: core contracts enable adapters to mature Python and data frameworks.
 16. **Performance and rigor**: algebraic laws are explicit and testable; no hidden overhead in hot paths.
-17. **Compatibility**: Python 3.6+ support with stable backports and predictable dependency policy.
+17. **Compatibility**: Python 3.6-3.13 support with stable backports and predictable dependency policy.
 18. **No orchestration runtime in core**: pipeline DSL and orchestration adapters remain extensions and compile to core constructs.
 19. **Deterministic compilation**: the same inputs produce the same plan and graph outputs.
 20. **Pipeline graph separation**: pipeline edges are not DI dependencies; adapters preserve both graphs distinctly.
@@ -199,6 +222,8 @@ Rationale highlights for each historical signal:
 26. **Curated dependencies, not zero-dependency**: reuse mature packages when they reduce risk; keep dependencies explicit and minimal, but do not sacrifice correctness for zero-dep purity.
 27. **App-layer minimization**: explicit registration packs, typed config boundaries, and minimal bootstrap patterns are mandatory and must remain extension-free by default.
 28. **Design clarity**: new contributors should understand core flow in under 30 minutes; changes must be localized and reviewable.
+
+---
 
 ## MECE Axes
 
@@ -216,6 +241,8 @@ Rationale highlights for each historical signal:
 10. **Evolvability**: readability, maintainability, flexibility, extensibility constraints.
 11. **Integration and policy governance**: adapter contracts, metadata governance/validation, optional dependencies, ecosystem alignment, DSL and orchestration boundaries.
 12. **Functional boundary**: Result/Effect in core, FP adapters in extensions only.
+
+---
 
 ## MECE and Overlap Diagnostics
 
@@ -241,6 +268,8 @@ Rationale highlights for each historical signal:
 | Pipeline DSL and orchestration       | Guides vs ADR-034/ADR-035           | ADR-034 is SSOT for the pipeline spec; ADR-035 is SSOT for adapter contracts; the data-platform guide set is the intended human-facing source and must mirror ADRs (a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md`, if created, must be derived from the guide set). |
 | DSL terminology                      | Core DI DSL vs pipeline DSL         | ADR-002 defines core DI DSL (`di.py`); ADR-034 defines pipeline DSL in extensions; avoid naming conflation.                                                                                                                                                                         |
 
+---
+
 ## Merge, Split, and New ADR Assessment
 
 | Candidate                                  | Issue                                      | Decision                 | Rationale                                                                                                                                                                                                                                                              |
@@ -254,6 +283,8 @@ Rationale highlights for each historical signal:
 | New ADR: metadata governance               | Possible gap                               | No new ADR               | ADR-034/ADR-035 already own schema, precedence, and validation mode; the policy registry is the key-level SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; optional machine-readable exports may be derived for tooling. |
 | New ADR: app-layer minimization patterns   | Possible gap                               | No new ADR               | Patterns live in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; anchored to ADR-002/ADR-020.                                                                                                                      |
 | New ADR: Field compatibility layer         | Legacy concern                             | Extension-only if needed | Avoid core bloat; only add if real migration demand appears.                                                                                                                                                                                                           |
+
+---
 
 ## Proof Obligations and Quality Gates
 
@@ -273,7 +304,7 @@ Obligations:
 - Pipeline and adapter exports are deterministic, preserve metadata, and enforce precedence/conflict rules with parity tests against local runs.
 - Metadata keys are stable and documented in the policy registry; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
 - Validation profiles are enforced in CI; default profile is base, governance profile requires `audit.sink` and `ownership.team` (with `ownership.contact` recommended).
-- Performance claims are backed by benchmarks and law checks across Python 3.6+.
+- Performance claims are backed by performance checks and law checks across Python 3.6-3.13.
 - Core exposes Result and Effect as the only FP abstractions; no extra FP runtime types or typeclass machinery in core.
 - Core emits data-only diagnostics; no printing or side effects in core error paths.
 
@@ -287,25 +318,29 @@ Quantified gates:
 - Compatibility: all `tox.ini` Python versions pass with the compat package.
 - Pipeline export: spec build/compile determinism and adapter export ordering meet ADR-034/ADR-035 targets.
 
+---
+
 ## CI Verification Matrix
 
 | Gate                                       | Signal                                                                                                                                                                         | Tooling                                |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
 | Laws                                       | Property tests for Result and Effect                                                                                                                                           | pytest + hypothesis                    |
 | Coverage                                   | Line >= 95%, branch >= 90%                                                                                                                                                     | pytest-cov                             |
-| Performance                                | Hot path and thread-safe budgets                                                                                                                                               | benchmarks                             |
-| Compatibility                              | Python 3.6+ matrix                                                                                                                                                             | tox                                    |
+| Performance                                | Hot path and thread-safe budgets                                                                                                                                               | performance checks                    |
+| Compatibility                              | Python 3.6-3.13 matrix                                                                                                                                                             | tox                                    |
 | Concurrency correctness                    | ThreadSafeInjector and AsyncInjector resolve under contention without duplicate singleton creation                                                                             | pytest                                 |
 | Boundary integrity                         | No core imports from di-effect-stdlib or extensions; no core re-exports                                                                                                        | static import scan                     |
 | API boundaries                             | No Draft dependency in Accepted ADRs                                                                                                                                           | ADR audit script                       |
-| Superseded ADR references                  | No superseded ADRs referenced as SSOT without annotation                                                                                                                       | scripts/check_superseded_adr_refs.py   |
+| Superseded ADR references                  | No superseded ADRs referenced as SSOT without annotation                                                                                                                       | [SSOT-05](../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Functional boundary                        | No FP adapter modules or typeclass machinery in core                                                                                                                           | static import scan                     |
 | Data-only diagnostics                      | No print or logging side effects in core                                                                                                                                       | static scan                            |
-| Metadata validation (extensions)           | Policy keys, schema, and profile requirements validated in CI (strict mode); policy registry is SSOT; Appendix A is the mirror; optional export validation if present | scripts/validate_policy_registry.py    |
-| Optional export generation (extensions)    | Machine-readable export derived from the policy registry for tooling (optional)                                                                                     | scripts/export_policy_registry_json.py |
+| Metadata validation (extensions)           | Policy keys, schema, and profile requirements validated in CI (strict mode); policy registry is SSOT; Appendix A is the mirror; optional export validation if present | [SSOT-11](../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Optional export generation (extensions)    | Machine-readable export derived from the policy registry for tooling (optional)                                                                                     | [SSOT-12](../guides/reference/05_RUNBOOK_REGISTRY.md) |
 | Pipeline determinism (extensions)          | Spec build/compile determinism                                                                                                                                                 | pytest                                 |
 | Deterministic export ordering (extensions) | Stable export ordering and identifiers                                                                                                                                         | pytest                                 |
 | Adapter parity (extensions)                | Local Injector parity with orchestrator exports                                                                                                                                | pytest                                 |
+
+---
 
 ## Gap Register
 
@@ -334,12 +369,16 @@ Quantified gates:
 | Policy registry file not materialized                       | Resolved           | SSOT ambiguity and tooling drift      | `di_effect_data/policy/registry.toml` created; Appendix A generated from the registry; policy registry lint and optional export validation enabled in CI                                                   | N/A                                                                                                                    |
 | FP boundary unclear                                         | Resolved           | Core bloat risk                       | ADR-003/017 plus Functional Abstraction Boundary in this report                                                                                                                                                                                                                                     | N/A                                                                                                                    |
 
+---
+
 ## SSOT Drift Scan (Core + Guides)
 
 | Location | Drift | Impact | Action |
 | --- | --- | --- | --- |
 | `core/03/05_TESTING.md` (Completeness checks table) | Resolved: ADR-018 now owns graph export + visualization; ADR-019 noted as superseded | SSOT clarity | No action required |
 | Consolidated DSL/orchestration doc | `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is not present | Reader confusion | Treat the data-platform guide set as the intended human-facing source; if a consolidated doc is added, make it a derived index only |
+
+---
 
 ## Design Corrections
 
@@ -360,6 +399,8 @@ Quantified gates:
 13. Anchor pipeline DSL + orchestration adapter contracts with deterministic export ordering, precedence rules, runtime context normalization, and parity tests (ADR-034/035).
 14. Establish the policy registry (`di_effect_data/policy/registry.toml`) as the metadata key SSOT with governance keys (`audit.sink`, `ownership.team`) and strict CI validation (ADR-034/ADR-035 + policy registry lint + optional exports); Appendix A mirrors the registry.
 15. Reaffirm curated dependency reuse and remove any zero-dependency expectation; keep optional dependencies lazy and extension-scoped (ADR-020/ADR-025/ADR-029).
+
+---
 
 ## Field Metaphor Audit
 
@@ -383,6 +424,8 @@ Notes:
 
 - Field metaphors are removed from core to reduce cognitive load and preserve SSOT.
 - Any legacy naming or convenience helpers must live outside core and remain thin.
+
+---
 
 ## Target End State - Final Design
 
@@ -433,7 +476,7 @@ Notes:
 
 - `di-effect-compat` owns backports and backends.
 - Core depends on compat directly; compat is the public import path.
-- Public imports for backports live in `di_effect_compat.patches` (importlib.metadata via `di_effect_compat.metadata`); backend selectors live in `di_effect_compat.map_backend`; core does not re-export them.
+- Public imports for backports live in `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (importlib.metadata via `di_effect_compat.metadata`); backend selectors live in `di_effect_compat.map_backend`; core does not re-export them.
 - Re-exports are only allowed as short-lived migration shims outside core (for example, extension compatibility layers) with explicit deprecation.
 - di-effect-stdlib depends on compat and may depend on core types; core does not depend on stdlib.
 - Avoid duplicate public surfaces: core must not re-export extension adapters, optional dependency shims, or pipeline DSL objects.
@@ -471,7 +514,7 @@ Notes:
 ### Integration and Performance
 
 - Integration: core exposes stable adapter points; adapters live in extensions.
-- Performance budgets are enforced via BENCHMARK_SPEC (benchmark test spec referenced by ADR-013/022/023); hot paths avoid abstraction overhead.
+- Performance budgets are enforced via performance targets referenced by ADR-013/022/023; hot paths avoid abstraction overhead.
 - Rigor: Result and Effect laws are validated and reviewed.
 
 ### Integration Topology - Extension Tiers
@@ -490,6 +533,8 @@ Notes:
 - Lineage and catalog: OpenLineage, DataHub, OpenMetadata.
 - Governance and policy: PII redaction, RBAC, audit controls.
 - See [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md) for the full package panorama.
+
+---
 
 ## Pipeline DSL and Orchestration Alignment - Extension-only
 
@@ -520,6 +565,8 @@ Notes:
 - Extension packages must provide parity tests: local Injector run vs orchestrator export.
 - Config remains external and typed; DSL stays code-as-config with no custom parser in core.
 
+---
+
 ## Integration Architecture Pattern Set
 
 Each adapter follows a standard contract and remains protocol-first and compositional (avoid deep inheritance and keep the surface small). The list below captures principles; the Adapter Template is the step-by-step checklist.
@@ -536,6 +583,8 @@ Each adapter follows a standard contract and remains protocol-first and composit
 8. **Deterministic export ordering**: stable ordering and identifiers; parity tests enforce equivalence.
 9. **Metadata governance**: policy registry is the key-level SSOT; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; validation runs in CI; optional exports are derived from the policy registry.
 
+---
+
 ## Adapter Template - Canonical
 
 Minimal adapter contract for extensions (operational checklist derived from the Integration Architecture Pattern Set):
@@ -543,7 +592,7 @@ Minimal adapter contract for extensions (operational checklist derived from the 
 1. Define adapter module with a single public factory.
 2. Accept DepKey or explicit TypeKey or NameKey.
 3. Validate optional dependency at first use.
-4. Validate metadata against the policy registry (SSOT) with the selected profile; strict in CI; runtime warns and preserves unknown keys; default profile is base; governance profile requires `audit.sink` and `ownership.team`. Keep Appendix A in sync as the documentation mirror.
+4. Validate metadata against the policy registry (SSOT) with the selected profile; strict in CI; runtime warns and preserves unknown keys; default profile is base; governance profile requires `audit.sink` and `ownership.team`. Keep Appendix A aligned as the documentation mirror.
 5. Normalize runtime context (run_id, task_id, schedule_time, attempt, upstream_tasks).
 6. Derive deterministic event run keys from event.id plus optional partition for event-triggered exports.
 7. Validate precedence and conflict rules; adapter defaults apply only when metadata is missing.
@@ -553,6 +602,8 @@ Minimal adapter contract for extensions (operational checklist derived from the 
 9. Emit core hook payloads for observability.
 10. Preserve deterministic ordering and stable identifiers in exports.
 11. Provide parity tests for local execution vs adapter export.
+
+---
 
 ## Minimal App Workflow and Anti-Patterns
 
@@ -571,6 +622,8 @@ Anti-patterns:
 - Re-exporting stdlib or extension APIs from core (boundary erosion).
 - Catching exceptions inside core combinators.
 - Metaphor-first wrappers that obscure core DI semantics.
+
+---
 
 ## Constraint to ADR Traceability Matrix
 
@@ -610,6 +663,8 @@ Primary owner is listed first; secondary references follow when needed.
 | No duplicate runtime surfaces                  | ADR-031                                                                                                                                                       |
 | Functional abstraction boundary                | ADR-003, ADR-017                                                                                                                                              |
 
+---
+
 ## Optimization Mapping - Before to After
 
 | ADR     | Current role                    | Required change                                                                                                                                                                                |
@@ -637,6 +692,8 @@ Primary owner is listed first; secondary references follow when needed.
 | ADR-034 | Pipeline DSL specification      | Add extension SSOT for PipelineSpec/StepSpec, metadata schema, validation mode, policy registry (metadata key SSOT; Appendix A mirror; optional JSON export), and registry format rationale (TOML SSOT; YAML config-only); align with guides |
 | ADR-035 | Orchestration adapter contract  | Add extension SSOT for deterministic export ordering, policy precedence/conflict rules, runtime context normalization, and parity tests                                                        |
 
+---
+
 ## Post-029 ADRs - Current
 
 | ADR                                              | Scope     | Decision focus                                                                                                                | Status   |
@@ -650,6 +707,8 @@ Primary owner is listed first; secondary references follow when needed.
 
 All ADRs are authored in English and follow `ADR_TEMPLATE.md`.
 
+---
+
 ## Final ADR Shape - Current
 
 | Category         | ADRs                                    | Status                        |
@@ -658,6 +717,8 @@ All ADRs are authored in English and follow `ADR_TEMPLATE.md`.
 | Superseded       | ADR-019                                 | Superseded (kept for history) |
 
 The current design is ADR-001 through ADR-035 with stable IDs and a reading order governed only by `ADR_INDEX.md`. Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md` and enforced at implementation stage.
+
+---
 
 ## ADR Ordering Plan
 
@@ -669,6 +730,8 @@ ADR IDs never change. Reading order remains the SSOT in `ADR_INDEX.md` and is al
 4. ADR-032 (Compatibility Base Boundary) precedes ADR-008 in L5.
 5. Place ADR-034 (Pipeline DSL Specification) after ADR-020 in L3 (accepted, extension-only).
 6. Place ADR-035 (Orchestration Adapter Contract) after ADR-034 in L3 (accepted, extension-only).
+
+---
 
 ## Future ADR Extension Guide
 
@@ -702,7 +765,7 @@ SSOT owner and references:
 Compatibility impact:
 App-layer impact:
 Migration + rollback plan:
-Acceptance gates (tests/benchmarks):
+Acceptance gates (performance checks):
 ```
 
 Trigger checklist (create an ADR if any apply):
@@ -712,6 +775,8 @@ Trigger checklist (create an ADR if any apply):
 - Compatibility boundary change (compat/stdlib/extensions)
 - Performance budget or observability contract change
 - New extension DSL or adapter contract
+
+---
 
 ## Next Step Plan - Sustainment and Expansion
 
@@ -735,12 +800,16 @@ Trigger checklist (create an ADR if any apply):
 
 ### Phase 3: Long-horizon quality
 
-- Maintain benchmark baselines and law checks.
-- Preserve Python 3.6+ compatibility and keep coverage/quality gates green.
+- Maintain performance checks and law checks.
+- Preserve Python 3.6-3.13 compatibility and keep coverage/quality gates green.
+
+---
 
 ## Conclusion
 
 The optimal balance is a minimal, deterministic core (five-layer runtime, Result and Effect as the only FP abstractions) with explicit DI contracts and strong testability, while delegating breadth and integration to extension packages. Field metaphors are removed, compatibility is centralized in di-effect-compat, and pipeline/orchestration are extension-only with strict metadata governance and parity checks.
+
+---
 
 ## Acceptance Summary
 
@@ -753,10 +822,12 @@ The optimal balance is a minimal, deterministic core (five-layer runtime, Result
 - Metadata policy precedence is explicit; CI is strict; runtime warns and preserves unknown keys.
 
 **Continued**:
-- Performance and law checks are enforced across Python 3.6+ (benchmarks defined in BENCHMARK_SPEC and referenced by ADR-013/022/023).
+- Performance and law checks are enforced across Python 3.6-3.13 (performance targets referenced by ADR-013/022/023).
 - Core exposes Result and Effect only; FP adapters remain extension-only.
 - Core diagnostics are data-only; no printing or logging side effects in core.
 - Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md`; Appendix A is generated from the policy registry and mirrors it.
+
+---
 
 ## Execution Status
 

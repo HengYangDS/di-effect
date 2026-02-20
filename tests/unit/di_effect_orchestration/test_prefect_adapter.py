@@ -1,15 +1,23 @@
 """Tests for the minimal Prefect adapter."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
+import di_effect_orchestration.prefect as prefect_module
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline import compile_pipeline
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.plan import compile_pipeline
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 from di_effect_data.runtime import AdapterContext
-import di_effect_orchestration.prefect as prefect_module
 from di_effect_orchestration.prefect import PrefectAdapter
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -49,6 +57,11 @@ def _build_spec():
         .steps(extract, transform)
         .build()
     )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_prefect_adapter_export_parity():

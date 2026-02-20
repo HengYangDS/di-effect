@@ -1,6 +1,14 @@
 """Tests for policy resolution helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_data.policy.resolution import resolve_step_metadata
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_resolve_step_metadata_conflicts_and_precedence():
@@ -62,4 +70,3 @@ def test_resolve_step_metadata_applies_lower_bounds():
     resolved, _ = resolve_step_metadata(pipeline_meta, step_meta, strict=False)
     assert resolved['resource.concurrency'] == 2
     assert resolved['cache.ttl_s'] == 30
-

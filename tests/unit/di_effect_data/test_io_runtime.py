@@ -1,19 +1,33 @@
 """Tests for IO runtime helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import PipelineIORunner
 from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline import extract_step
-from di_effect_data.pipeline import load_step
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+from di_effect_data.pipeline.steps import extract_step
+from di_effect_data.pipeline.steps import load_step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(name='transform', inputs=('raw',), outputs=('curated',))
 def _transform(rows):
+    """Return transform."""
     return [value * 2 for value in rows]
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_run_pipeline_with_io_executes_etl():
@@ -83,7 +97,11 @@ def test_pipeline_io_runner_wraps_manager():
         .steps(
             extract_step(
                 name='extract',
-                source={'source.type': 'file', 'source.path': '/tmp/source', 'source.format': 'csv'},
+                source={
+                    'source.type': 'file',
+                    'source.path': '/tmp/source',
+                    'source.format': 'csv',
+                },
                 outputs=('raw',),
             ),
             load_step(
@@ -114,15 +132,19 @@ def test_run_pipeline_with_io_uses_step_name_when_outputs_missing():
     def transform(rows):
         return [rows[0] + 1]
 
-    spec = pipeline('etl').steps(
-        extract,
-        transform,
-        load_step(
-            name='load',
-            inputs=('transform',),
-            sink={'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'},
-        ),
-    ).build()
+    spec = (
+        pipeline('etl')
+        .steps(
+            extract,
+            transform,
+            load_step(
+                name='load',
+                inputs=('transform',),
+                sink={'sink.type': 'file', 'sink.path': '/tmp/sink', 'sink.format': 'csv'},
+            ),
+        )
+        .build()
+    )
 
     result = run_pipeline_with_io(spec, manager)
     assert result.datasets['extract'] == [1]

@@ -1,0 +1,16 @@
+services:
+  metabase:
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/metabase/metabase:latest
+    container_name: di-effect-metabase
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db
+    ports:
+      - "3002:3000"
+    volumes:
+      - ../../var/tools/metabase:/metabase-data
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

@@ -1,10 +1,18 @@
 """Tests for stream connector helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_stream.kafka import create_kafka_consumer
 from di_effect_stream.kafka import create_kafka_producer
 from di_effect_stream.rabbitmq import create_rabbitmq_connection
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_create_kafka_consumer_uses_kafka_consumer():

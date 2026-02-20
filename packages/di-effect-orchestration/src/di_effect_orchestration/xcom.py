@@ -1,4 +1,13 @@
-"""XCom externalization helpers for orchestration adapters."""
+"""XCom externalization helpers for orchestration adapters.
+
+Responsibility: Adapt XCom externalization helpers for orchestration adapters.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import json
 import os
@@ -7,6 +16,10 @@ import shutil
 import time
 from pathlib import Path
 from typing import Optional
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'cleanup_external_payloads',
@@ -17,6 +30,10 @@ __all__ = [
     'xcom_max_bytes_from_env',
     'xcom_ttl_hours_from_env',
 ]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def safe_path_component(value: str) -> str:
@@ -51,15 +68,6 @@ def xcom_external_dir_from_env() -> Optional[Path]:
     if not override:
         return None
     return Path(override)
-
-
-def _external_root(base_dir: Path, external_dir: Optional[Path]) -> Path:
-    return Path(external_dir) if external_dir is not None else base_dir / 'xcom'
-
-
-def _external_run_dir(base_dir: Path, run_id: str, external_dir: Optional[Path]) -> Path:
-    root = _external_root(base_dir, external_dir)
-    return root / safe_path_component(run_id)
 
 
 def externalize_payload(
@@ -115,7 +123,7 @@ def materialize_payload(value: object) -> object:
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-def cleanup_external_payloads(
+def cleanup_external_payloads(  # noqa: C901
     *,
     base_dir: Path,
     run_id: str,
@@ -135,7 +143,10 @@ def cleanup_external_payloads(
     removed = 0
     current = safe_path_component(run_id)
     for entry in root.iterdir():
-        if not entry.is_dir():
+        try:
+            if not entry.is_dir():
+                continue
+        except OSError:
             continue
         if entry.name == current:
             continue
@@ -147,3 +158,19 @@ def cleanup_external_payloads(
         shutil.rmtree(entry, ignore_errors=True)
         removed += 1
     return removed
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _external_root(base_dir: Path, external_dir: Optional[Path]) -> Path:
+    """Return external root."""
+    return Path(external_dir) if external_dir is not None else base_dir / 'xcom'
+
+
+def _external_run_dir(base_dir: Path, run_id: str, external_dir: Optional[Path]) -> Path:
+    """Return external run dir."""
+    root = _external_root(base_dir, external_dir)
+    return root / safe_path_component(run_id)

@@ -1,10 +1,18 @@
 """Tests for policy engine primitives."""
 
-from di_effect_core.policy import PolicyContext
-from di_effect_core.policy import PolicyEngine
-from di_effect_core.policy import PolicyRule
-from di_effect_core.policy import policy_rule
-from di_effect_core.validation import issue
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.diagnostics.validation import issue
+from di_effect_core.policy.context import PolicyContext
+from di_effect_core.policy.decorators import policy_rule
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_core.policy.rule import PolicyRule
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_policy_engine_scope_filtering():
@@ -14,10 +22,12 @@ def test_policy_engine_scope_filtering():
     def step_rule(ctx):
         return [issue('step')]
 
-    engine = PolicyEngine([
-        PolicyRule(name='pipeline', scopes=('pipeline',), handler=pipeline_rule),
-        PolicyRule(name='step', scopes=('step',), handler=step_rule),
-    ])
+    engine = PolicyEngine(
+        [
+            PolicyRule(name='pipeline', scopes=('pipeline',), handler=pipeline_rule),
+            PolicyRule(name='step', scopes=('step',), handler=step_rule),
+        ]
+    )
 
     pipeline_ctx = PolicyContext(data={}, scope='pipeline')
     assert [item.message for item in engine.evaluate(pipeline_ctx)] == ['pipeline']
@@ -73,4 +83,6 @@ def test_policy_rule_decorator_builds_rule():
 
     assert handler.name == 'demo'
     assert handler.scopes == ('scope',)
-    assert [item.message for item in handler.evaluate(PolicyContext(data={}, scope='scope'))] == ['ok']
+    assert [item.message for item in handler.evaluate(PolicyContext(data={}, scope='scope'))] == [
+        'ok'
+    ]

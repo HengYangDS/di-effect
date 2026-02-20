@@ -1,13 +1,14 @@
 # ADR-013: Progressive Execution Plan Compilation
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-31<br>
-**Latest Version**: 2.4<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-31
+- **Latest Version**: 2.4
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines incremental update rules for execution plans; it does not alter execution semantics; it applies to di-effect-core.
 >
@@ -44,8 +45,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 ## Problem Statement
 
-**Core Question**: How can execution plans be incrementally updated while guaranteeing consistency?<br>
-
+**Core Question**: How can execution plans be incrementally updated while guaranteeing consistency?
 ### First-Principles Requirements - Invariants
 
 - **Consistency**: Plans reflect the exact registry/graph version they were compiled from.
@@ -75,7 +75,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -85,7 +85,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 - **Hashability**: Execution plan tokens are canonical (ADR-001).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module path) per ADR-008/ADR-032.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 
@@ -138,12 +138,12 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 - Reuse plans only when versions match exactly.
 - Use shared plan cache only when Computation definitions are stable across Injectors (same callable).
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Consistency -> plans tied to registry and graph versions.
 2. Performance -> reuse cached plans when versions match.
+
+---
 
 ## Architecture Boundary
 
@@ -171,6 +171,8 @@ flowchart LR
 
 **Isolation Mechanism**: Only the compiler constructs plans; user code consumes plans through Injector APIs.
 
+---
+
 ## Impact Assessment
 
 ### Advantages
@@ -187,7 +189,7 @@ flowchart LR
 
 ### Performance Conclusion
 
-No benchmarks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
 
 **Acceptance**: Implementation stage only.
 

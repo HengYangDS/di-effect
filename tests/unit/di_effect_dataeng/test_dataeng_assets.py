@@ -1,13 +1,23 @@
 """Tests for di_effect_dataeng.assets."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_dataeng.assets import DataAsset
 
+# ============================================================================
+# Tests
+# ============================================================================
+
 
 def test_data_asset_normalizes_and_copies_metadata():
     metadata = {'source': 'unit'}
-    asset = DataAsset(name=' asset ', data=1, metadata=metadata, owner=' owner ', description=' desc ')
+    asset = DataAsset(
+        name=' asset ', data=1, metadata=metadata, owner=' owner ', description=' desc '
+    )
     assert asset.name == 'asset'
     assert asset.owner == 'owner'
     assert asset.description == 'desc'

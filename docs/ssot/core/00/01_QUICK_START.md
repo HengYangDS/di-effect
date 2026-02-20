@@ -1,8 +1,11 @@
 # 00.01 - Quick Start Guide
 
-**Document Series**: 00 Overview (Part 1/2)<br>
-**Next**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)<br>
-**Reading Time**: 20 minutes<br>
+- **Document Series**: 00 Overview (Part 1/2)
+- **Next**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
+- **Reading Time**: 20 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-12
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -33,7 +36,7 @@
 
 ### 1.1 Problems Solved
 
-**Problem 1: Dependency management is messy**<br>
+**Problem 1: Dependency management is messy**
 ```python
 # Manual dependency wiring (traditional approach)
 
@@ -83,9 +86,10 @@ def create_order_handler() -> Any:
 
 **DI framework solution**
 ```python
-from typing import Any
-from di_effect_core.injector import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.result.core import Result
 
 class Config:
     db_url = 'postgres://'
@@ -132,12 +136,16 @@ injector.register(Database, lambda: PostgresDB(config.db_url))
 injector.register(Cache, lambda: RedisCache(config.redis_url))
 
 @di.injectable
-def create_order(db: Database, cache: Cache, order_data: dict) -> Any:
+def create_order(
+    db: Inject[Database],
+    cache: Inject[Cache],
+    order_data: Param[dict],
+) -> Result[Exception, Order]:
     # Dependencies are injected; focus on business logic
     order = Order(**order_data)
     db.save(order)
     cache.invalidate(f"order:{order.id}")
-    return order
+    return Result.success(order)
 
 # Execute (db and cache are resolved automatically)
 result = injector.run(create_order, order_data={'item': 'laptop'})
@@ -146,6 +154,9 @@ if result.is_success():
 else:
     raise result.error
 ```
+
+Note: `redis_url` may point to any Redis-protocol engine (for example, Dragonfly) when
+you stay within core Redis commands.
 
 **Problem 2: Error handling is cumbersome**
 ```python
@@ -207,9 +218,10 @@ def process_user(user_id: Any) -> Any:
 ```python
 from typing import Tuple
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -231,7 +243,11 @@ class API:
 injector = Injector()
 
 @di.injectable
-def process_user(user_id: int, db: Database, api: API) -> Result[Exception, Tuple[User, Orders]]:
+def process_user(
+    user_id: Param[int],
+    db: Inject[Database],
+    api: Inject[API],
+) -> Result[Exception, Tuple[User, Orders]]:
     return (
         Result.success(user_id)
         .flat_map(db.get_user) # Result[Exception, User]
@@ -258,9 +274,9 @@ else:
 | **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                      |
 | **Error handling**        | Nested try/except        | Result[E, T] monad                                              |
 | **Testing**               | Hard (global state)      | Easy (overrides injection)                                      |
-| **Type safety**           | Partial                  | 100% (mypy --strict)                                            |
+| **Type safety**           | Partial                  | 100% (RUN-90)                                                   |
 | **Concurrency**           | Manual locks             | Three-tier model                                                |
-| **Performance**           | N/A                      | Targets in `guides/perf/01_BENCHMARK_SPEC.md` (progressive compilation) |
+| **Performance**           | N/A                      | Targets in `guides/perf/01_BENCHMARKS.md` (progressive compilation) |
 | **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                           |
 
 ---
@@ -302,10 +318,11 @@ flowchart LR
 | Layer 4 | `Injector`             | Resolution + execution orchestration        | Concurrency support                 |
 
 ```python
-from typing import Any
-from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.core import Result
 
 class Database:
     def __init__(self) -> None:
@@ -330,10 +347,10 @@ effect_message = result.fold(
 injector = Injector()
 
 @di.injectable
-def handler(db: Database) -> Any:
-    order = Order(id=1)
+def handler(db: Inject[Database]) -> Result[Exception, str]:
+    order = Order(order_id=1)
     db.save(order)
-    return f"Saved order {order.id}"
+    return Result.success(f"Saved order {order.id}")
 
 result = injector.run(handler) # Resolve db automatically and execute
 handler_message = result.fold(
@@ -380,19 +397,20 @@ handler_message = result.fold(
 ```bash
 # The framework is implemented in di-effect-core
 # Dependency versions in pyproject.toml are the SSOT
-pip install di-effect-core
+ENV-10
 
 # Optional capabilities (examples)
-# pip install di-effect-core[performance,config,validation]
+# ENV-11
 ```
 
 ### 3.2 Hello World - DI
 
 ```python
-from typing import Any
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
-from di_effect_core.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.core import Result
 
 # 1. Create injector
 injector = Injector()
@@ -405,18 +423,18 @@ injector.register(Database, lambda: Database(), Scope.SINGLETON)
 
 # 3. Declare dependency function
 @di.injectable
-def get_users(db: Database, limit: int = 10) -> Any:
-    return db.query(f"SELECT * FROM users LIMIT {limit}")
+def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, str]:
+    return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
 
 # 4. Execute (db is injected automatically)
 result = injector.run(get_users, limit=5)
-query_result = result # Example output; in production use logger.info('query_result', result=result)
+query_result = result.unwrap() # Example output; in production use logger.info('query_result', result=result)
 ```
 
 ### 3.3 Hello World - Effect
 
 ```python
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 # 1. Create Effect
 effect = (
@@ -434,9 +452,10 @@ value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: valu
 ### 3.4 DI + Effect Composition
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
 
 injector = Injector()
 
@@ -451,7 +470,10 @@ injector.register(UserService, lambda: UserService())
 
 # Business logic (Result + DI)
 @di.injectable
-def process_user(user_service: UserService, user_id: int) -> Result[ValueError, str]:
+def process_user(
+    user_service: Inject[UserService],
+    user_id: Param[int],
+) -> Result[ValueError, str]:
     result = user_service.get(user_id)
 
     if result.is_success():
@@ -487,7 +509,7 @@ failure_error = result.error # Example: error case
 | **005** | Scope abstraction              | SINGLETON/TRANSIENT/REQUEST/SESSION lifecycles                  |
 | **006** | Constructor injection          | @di.injectable/@di.register decorators                          |
 | **007** | Exception taxonomy             | Framework errors inherit Error base                             |
-| **008** | Backports integration          | Python 3.6+ compatibility                                       |
+| **008** | Backports integration          | Python 3.6-3.13 compatibility                                       |
 | **009** | Type variable management       | Central TypeVar registry (R, E, T; A/B only theoretical)        |
 | **010** | Async processing               | AsyncInjector with `asyncio.gather`                             |
 | **011** | Observability strategy         | Return, Do Not Print (return data objects)                      |
@@ -508,12 +530,12 @@ failure_error = result.error # Example: error case
 | ADR     | Decision                    | Notes                                                                    |
 | ------- | --------------------------- | ------------------------------------------------------------------------ |
 | **007** | Exception taxonomy          | Framework errors inherit Error base                                      |
-| **008** | Backports integration       | Python 3.6+ compatibility                                                |
+| **008** | Backports integration       | Python 3.6-3.13 compatibility                                                |
 | **009** | Type variable management    | Central TypeVar registry (R, E, T; A/B only theoretical)                 |
 | **010** | Async processing            | AsyncInjector with `asyncio.gather`                                      |
 | **011** | Observability strategy      | Return, Do Not Print (return data objects)                               |
 | **012** | Thread safety               | ThreadSafeInjector (lock-free reads, locked Scope writes)                |
-| **013** | Progressive compilation     | Versioned plan, speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`            |
+| **013** | Progressive compilation     | Versioned plan, speedup targets in `guides/perf/01_BENCHMARKS.md`            |
 | **014** | Parallel resolution         | Not in 1.0 (use AsyncInjector)                                           |
 | **015** | OpenTelemetry               | Pluggy hooks support (extension-only)                                    |
 | **016** | Global cache                | Optional GlobalCache overlay (process-local; HybridCache extension-only) |
@@ -549,32 +571,38 @@ failure_error = result.error # Example: error case
 
 ### 5.0 Decorator Terminology
 
-> **Important**: The framework provides two decorators for different purposes.
+> **Important**: The framework provides three decorators for different purposes.
 
 | Decorator        | Purpose                     | Target       | ADR     |
 | ---------------- | --------------------------- | ------------ | ------- |
 | `@di.injectable` | Declare dependency function | **Function** | ADR-006 |
+| `@di.pure`       | Wrap pure computation       | **Function** | ADR-006 |
 | `@di.register`   | Register dependency class   | **Class**    | ADR-006 |
 
 ```python
 # @di.injectable - decorate a function to declare dependencies
-from typing import Any
-from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.runtime.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.core import Result
+
+di = di.use(Injector())
+
 class Database:
     def query(self, sql: str) -> list:
         return []
 
 @di.injectable
-def get_users(db: Database, limit: int = 10) -> Any:
-    """Type annotations on parameters declare dependencies."""
-    return db.query(f"SELECT * FROM users LIMIT {limit}")
+def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, list]:
+    """Explicit dependency markers on parameters declare dependencies."""
+    return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
 
 # @di.register - decorate a class to register with injector
 @di.register(scope=Scope.SINGLETON)
 class UserRepository:
-    """Type annotations on __init__ parameters declare dependencies."""
-    def __init__(self, db: Database) -> None:
+    """Explicit dependency markers on __init__ parameters declare dependencies."""
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 ```
 
@@ -583,8 +611,8 @@ class UserRepository:
 ```python
 from typing import Callable, Type
 
-from di_effect_core.computation import Computation
-from di_effect_core.scope import Scope
+from di_effect_core.computation.core import Computation
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
@@ -638,7 +666,7 @@ class Injector:
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.types import R, E, T
 from di_effect_core.result.core import Result
 
@@ -674,7 +702,7 @@ class Effect(Generic[R, E, T]):
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from di_effect_core.types import E, T
 
 F = TypeVar('F', bound=Exception)
@@ -744,5 +772,5 @@ Read [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) for:
 - Testing best practices
 - Multi-threaded and async usage
 - App-layer minimization patterns (guides/usage/03_ENTERPRISE_POSITIONING.md Section 9)
-- Performance benchmarks
+- Performance checks
 - FAQ

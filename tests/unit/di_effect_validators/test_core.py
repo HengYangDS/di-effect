@@ -1,9 +1,17 @@
 """Tests for core validation primitives."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-import di_effect_core.validation as core_module
+import di_effect_core.diagnostics.validation as core_module
 from di_effect_validators.decorators import validated
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_issue_and_report_roundtrip():
@@ -25,10 +33,12 @@ def test_validate_and_validate_all():
     assert failure.is_failure()
     assert failure.error.issues[0].message == 'nope'
 
-    report = core_module.validate_all([
-        (True, core_module.issue('x')),
-        (False, core_module.issue('y')),
-    ])
+    report = core_module.validate_all(
+        [
+            (True, core_module.issue('x')),
+            (False, core_module.issue('y')),
+        ]
+    )
     assert report.ok is False
     assert report.issues[0].message == 'y'
 
@@ -65,7 +75,9 @@ def test_validated_decorator_sync():
 @pytest.mark.asyncio
 async def test_validated_decorator_async():
     def validator(value):
-        return core_module.report() if value == 'ok' else core_module.report(core_module.issue('bad'))
+        return (
+            core_module.report() if value == 'ok' else core_module.report(core_module.issue('bad'))
+        )
 
     @validated(validator)
     async def get_value():
@@ -78,7 +90,9 @@ async def test_validated_decorator_async():
 @pytest.mark.asyncio
 async def test_validated_decorator_async_failure():
     def validator(value):
-        return core_module.report(core_module.issue('bad')) if value != 'ok' else core_module.report()
+        return (
+            core_module.report(core_module.issue('bad')) if value != 'ok' else core_module.report()
+        )
 
     @validated(validator)
     async def get_value():

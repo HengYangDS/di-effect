@@ -1,5 +1,9 @@
 """Tests for di_effect_reactive.reactive."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from collections import deque
 
 import pytest
@@ -9,6 +13,10 @@ from di_effect_reactive.reactive import BackpressureStrategy
 from di_effect_reactive.reactive import apply_backpressure
 from di_effect_reactive.reactive import collect_observable
 from di_effect_reactive.reactive import to_observable
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -20,6 +28,11 @@ class FakeOptional:
         if not self.available:
             raise RuntimeError('missing dependency')
         return self._module
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_apply_backpressure_buffer():
@@ -69,7 +82,7 @@ def test_apply_backpressure_invalid_strategy():
 
 
 def test_to_observable_fallback_and_collect(monkeypatch):
-    monkeypatch.setattr(reactive_module, 'RX', FakeOptional(False))
+    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(False))
     observable = to_observable([1, 2, 3])
     assert collect_observable(observable) == [1, 2, 3]
 
@@ -90,7 +103,7 @@ def test_to_observable_with_rx(monkeypatch):
         def from_iterable(items):
             return FakeObservable(items)
 
-    monkeypatch.setattr(reactive_module, 'RX', FakeOptional(True, FakeRx))
+    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(True, FakeRx))
     observable = to_observable([4, 5])
     assert collect_observable(observable) == [4, 5]
 
@@ -99,7 +112,7 @@ def test_to_observable_missing_factory(monkeypatch):
     class FakeRx:
         from_iterable = None
 
-    monkeypatch.setattr(reactive_module, 'RX', FakeOptional(True, FakeRx))
+    monkeypatch.setattr(reactive_module, '_RX', FakeOptional(True, FakeRx))
     with pytest.raises(AttributeError):
         to_observable([1])
 

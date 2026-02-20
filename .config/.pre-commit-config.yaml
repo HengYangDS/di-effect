@@ -1,0 +1,75 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-byte-order-marker
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: check-yaml
+      - id: check-toml
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint (changed files)
+        entry: python -m ruff check
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: Ruff format (check-only)
+        entry: python -m ruff format --check
+        language: system
+        types: [python]
+      - id: mypy
+        name: Mypy type check (SSOT)
+        entry: python -m scripts.run.run_mypy
+        language: system
+        pass_filenames: false
+      - id: ide-settings-check
+        name: IDE settings sync check
+        entry: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+        language: system
+        pass_filenames: false
+      - id: run-package-metadata-policy
+        name: Run package metadata policy sync check
+        entry: python -m scripts.sync.sync_package_metadata_policy --check
+        language: system
+        pass_filenames: false
+      - id: check-typevar-imports
+        name: Check TypeVar imports (SSOT-13)
+        entry: python -m scripts.checks.check_typevar_imports
+        language: system
+        pass_filenames: false
+        args: [packages/di-effect-core/src/di_effect_core]
+      - id: check-module-layout
+        name: Check module layout (RUN-95)
+        entry: python -m scripts.checks.check_module_layout --changed-only
+        language: system
+        pass_filenames: false
+      - id: check-doc-links
+        name: Check documentation links
+        entry: python scripts/lint/check_doc_links.py
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: check-doc-size
+        name: Check documentation size limits (warnings only)
+        entry: bash -c "python scripts/checks/check_doc_size.py || true"
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: check-doc-format
+        name: Check documentation format (warnings only)
+        entry: bash -c "python scripts/checks/check_doc_format.py || true"
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: check-doc-metrics
+        name: Generate documentation metrics
+        entry: python scripts/checks/check_doc_metrics.py
+        language: system
+        pass_filenames: false
+        files: \.md$

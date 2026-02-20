@@ -1,30 +1,37 @@
 """Hybrid caching (L1 memory + L2 Redis).
 
-Two-tier caching for optimal performance:
-- L1: Fast in-memory cache (process-local)
-- L2: Distributed Redis cache (shared across processes)
-
-Example:
-    >>> from di_effect_perf.caching.hybrid import HybridCache
-    >>> cache = HybridCache(l1_maxsize=128, l2_host='localhost')
-    >>> @cache.cached(ttl=300)
-    ... async def fetch_data():
-    ...     return expensive_computation()
+Responsibility: Implement two-tier cache behavior across memory and Redis.
+Usage: Use when you need local and distributed cache layers.
+Boundary: No Redis client configuration beyond cache interface.
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Optional
 
 from cachetools import LRUCache
 
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional_available
 from di_effect_perf.caching.base import AsyncCacheBase
 
-from .redis import AIREDIS
+from .redis import _AIREDIS
 from .redis import RedisCache
 
-# ==============================================================================
-# Hybrid Cache
-# ==============================================================================
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'HybridCache',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 class HybridCache(AsyncCacheBase):
     """Two-tier cache: L1 (memory) + L2 (Redis).
@@ -44,7 +51,7 @@ class HybridCache(AsyncCacheBase):
         l2_host: str = 'localhost',
         l2_port: int = 6379,
         l2_db: int = 0,
-        **l2_kwargs
+        **l2_kwargs,
     ):
         """Initialize hybrid cache.
 
@@ -60,7 +67,7 @@ class HybridCache(AsyncCacheBase):
 
         # L2: Redis cache (optional)
         self.l2_cache: Optional[RedisCache] = None
-        if optional_available(AIREDIS):
+        if optional_available(_AIREDIS):
             self.l2_cache = RedisCache(host=l2_host, port=l2_port, db=l2_db, **l2_kwargs)
 
     cache_feature = 'perf.cached_hybrid'
@@ -125,12 +132,3 @@ class HybridCache(AsyncCacheBase):
         # Clear L2
         if self.l2_cache:
             await self.l2_cache.clear()
-
-# ==============================================================================
-# Exports
-# ==============================================================================
-
-__all__ = [
-    'HybridCache',
-]
-

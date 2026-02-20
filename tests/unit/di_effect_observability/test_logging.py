@@ -1,9 +1,17 @@
 """Tests for observability logging plugin."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import logging as stdlib_logging
 
-from di_effect_core.events import build_event
 import di_effect_observability.logging as logging_module
+from di_effect_core.events.envelope import build_event
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class DummyLogger:
@@ -17,8 +25,14 @@ class DummyLogger:
         self.calls.append(('error', event, kwargs))
 
 
+# ============================================================================
+# Tests
+# ============================================================================
+
+
 def test_get_logger_prefers_stdlib(monkeypatch):
     sentinel = object()
+
     class StubStdlib:
         available = True
 
@@ -71,6 +85,7 @@ def test_get_logger_skips_stdlib_without_structlog(monkeypatch):
 
 def test_get_logger_falls_back_to_structlog(monkeypatch):
     sentinel = object()
+
     class StubStdlib:
         available = False
 
@@ -136,13 +151,43 @@ def test_structured_logging_plugin_emits_calls():
     plugin = logging_module.StructuredLoggingPlugin(logger=logger, enabled=True)
     context = {'path': ['demo.dep'], 'backend.map': {'selected': 'immutables'}}
 
-    plugin.on_event(build_event('di.resolve.start', payload={'dependency': 'demo.dep', 'scope': 'request'}, context=context))
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo.dep', 'scope': 'request', 'duration_ms': 1.2}, context=context))
-    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo.dep', 'scope': 'request', 'error': 'boom'}, context=context))
-    plugin.on_event(build_event('di.computation.start', payload={'computation': 'work'}, context={}))
-    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 2.4}, context={}))
-    plugin.on_event(build_event('di.scope.enter', payload={'scope': 'request', 'bindings': ['a']}, context={}))
-    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'request', 'stats': {'duration_ms': 1.0}}, context={}))
+    plugin.on_event(
+        build_event(
+            'di.resolve.start',
+            payload={'dependency': 'demo.dep', 'scope': 'request'},
+            context=context,
+        )
+    )
+    plugin.on_event(
+        build_event(
+            'di.resolve.end',
+            payload={'dependency': 'demo.dep', 'scope': 'request', 'duration_ms': 1.2},
+            context=context,
+        )
+    )
+    plugin.on_event(
+        build_event(
+            'di.resolve.error',
+            payload={'dependency': 'demo.dep', 'scope': 'request', 'error': 'boom'},
+            context=context,
+        )
+    )
+    plugin.on_event(
+        build_event('di.computation.start', payload={'computation': 'work'}, context={})
+    )
+    plugin.on_event(
+        build_event(
+            'di.computation.end', payload={'computation': 'work', 'duration_ms': 2.4}, context={}
+        )
+    )
+    plugin.on_event(
+        build_event('di.scope.enter', payload={'scope': 'request', 'bindings': ['a']}, context={})
+    )
+    plugin.on_event(
+        build_event(
+            'di.scope.exit', payload={'scope': 'request', 'stats': {'duration_ms': 1.0}}, context={}
+        )
+    )
 
     events = [call[1] for call in logger.calls]
     assert 'di.resolve.start' in events
@@ -176,13 +221,41 @@ def test_structured_logging_plugin_falls_back_to_info():
 def test_structured_logging_plugin_disabled():
     logger = DummyLogger()
     plugin = logging_module.StructuredLoggingPlugin(logger=logger, enabled=False)
-    plugin.on_event(build_event('di.resolve.start', payload={'dependency': 'demo', 'scope': 'scope'}, context={}))
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'scope': 'scope', 'duration_ms': 1.0}, context={}))
-    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'scope': 'scope', 'error': 'boom'}, context={}))
-    plugin.on_event(build_event('di.computation.start', payload={'computation': 'work'}, context={}))
-    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}, context={}))
-    plugin.on_event(build_event('di.scope.enter', payload={'scope': 'scope', 'bindings': ['a']}, context={}))
-    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}))
+    plugin.on_event(
+        build_event(
+            'di.resolve.start', payload={'dependency': 'demo', 'scope': 'scope'}, context={}
+        )
+    )
+    plugin.on_event(
+        build_event(
+            'di.resolve.end',
+            payload={'dependency': 'demo', 'scope': 'scope', 'duration_ms': 1.0},
+            context={},
+        )
+    )
+    plugin.on_event(
+        build_event(
+            'di.resolve.error',
+            payload={'dependency': 'demo', 'scope': 'scope', 'error': 'boom'},
+            context={},
+        )
+    )
+    plugin.on_event(
+        build_event('di.computation.start', payload={'computation': 'work'}, context={})
+    )
+    plugin.on_event(
+        build_event(
+            'di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}, context={}
+        )
+    )
+    plugin.on_event(
+        build_event('di.scope.enter', payload={'scope': 'scope', 'bindings': ['a']}, context={})
+    )
+    plugin.on_event(
+        build_event(
+            'di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}
+        )
+    )
     assert logger.calls == []
 
 
@@ -193,7 +266,9 @@ def test_structured_logging_plugin_safe_encodes_payload():
 
     logger = DummyLogger()
     plugin = logging_module.StructuredLoggingPlugin(logger=logger, enabled=True)
-    plugin.on_event(build_event('di.resolve.start', payload={'obj': Weird()}, context={'tags': set(['a'])}))
+    plugin.on_event(
+        build_event('di.resolve.start', payload={'obj': Weird()}, context={'tags': {'a'}})
+    )
 
     _level, _event, payload = logger.calls[0]
     assert payload['obj'] == '<Weird>'

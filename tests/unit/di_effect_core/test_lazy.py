@@ -1,12 +1,20 @@
 """Tests for Lazy."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 import pytest
 
-from di_effect_core.exceptions import ContractError
-from di_effect_core.keys import TypeKey
-from di_effect_core.lazy import Lazy
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.runtime.lazy import Lazy
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class Service:
@@ -15,6 +23,11 @@ class Service:
 
     def add(self, x):
         return self.value + x
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_lazy_get_and_attr():
@@ -63,7 +76,27 @@ async def test_lazy_async_resolution_paths():
 
 @pytest.mark.asyncio
 async def test_lazy_aget_with_non_awaitable():
-    lazy = Lazy(TypeKey(Service), lambda: Service(), is_async=True)
+    lazy = Lazy(TypeKey(Service), Service, is_async=True)
     instance = await lazy.aget()
     assert instance.value == 3
 
+
+@pytest.mark.asyncio
+async def test_lazy_aget_single_flight():
+    created = []
+    gate = asyncio.Event()
+
+    async def factory():
+        created.append(True)
+        await gate.wait()
+        return Service()
+
+    lazy = Lazy(TypeKey(Service), factory, is_async=True)
+    task_factory = asyncio.create_task if hasattr(asyncio, 'create_task') else asyncio.ensure_future
+    task_one = task_factory(lazy.aget())
+    task_two = task_factory(lazy.aget())
+    await asyncio.sleep(0)
+    gate.set()
+    first, second = await asyncio.gather(task_one, task_two)
+    assert first is second
+    assert len(created) == 1

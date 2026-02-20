@@ -1,8 +1,40 @@
 # di-effect-cli
 
-CLI helpers and adapters for the di-effect ecosystem.
+CLI helpers for di-effect.
 
-Optional extras:
-- `rich`: rich console output
-- `typer`: CLI app framework
-- `tqdm`: progress bars
+---
+
+## Modules
+- `di_effect_cli.cli`
+- `di_effect_cli.doctor`
+
+---
+
+## Usage
+```python
+import di_effect_cli.cli
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## CLI
+- `di-effect`
+
+Run the command with --help for usage and options.
+
+---
+
+## Optional extras
+- `rich`
+- `tqdm`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

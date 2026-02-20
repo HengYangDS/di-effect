@@ -1,0 +1,32 @@
+services:
+  superset:
+    image: dockerproxy.com/apache/superset:latest
+    container_name: di-effect-superset
+    environment:
+      SUPERSET_SECRET_KEY: "di-effect-superset-secret"
+      SUPERSET_LOAD_EXAMPLES: "no"
+      SUPERSET_HOME: /app/superset_home
+      PYTHONPYCACHEPREFIX: /app/superset_home/pycache
+    ports:
+      - "8088:8088"
+    volumes:
+      - ../../var/tools/superset:/app/superset_home
+    command:
+      - /bin/bash
+      - -c
+      - |
+        superset db upgrade
+        superset fab create-admin \
+          --username admin \
+          --firstname admin \
+          --lastname admin \
+          --email admin@example.com \
+          --password DI_Effect_666! || true
+        superset init
+        superset run -h 0.0.0.0 -p 8088
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

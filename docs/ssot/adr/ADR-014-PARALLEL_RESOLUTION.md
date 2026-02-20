@@ -1,13 +1,14 @@
 # ADR-014: Synchronous Parallel Dependency Resolution
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR addresses parallel resolution in the synchronous injector only; it applies to di-effect-core.
 >
@@ -44,8 +45,7 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 ## Problem Statement
 
-**Core Question**: Should the synchronous injector implement parallel dependency resolution?<br>
-
+**Core Question**: Should the synchronous injector implement parallel dependency resolution?
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: Dependency resolution order must remain predictable.
@@ -70,7 +70,7 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -81,7 +81,7 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over custom pools.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -138,6 +138,8 @@ flowchart LR
 1. Determinism invariant -> keep the sync path single-threaded.
 2. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
 3. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
+
+---
 
 ## Architecture Boundary
 

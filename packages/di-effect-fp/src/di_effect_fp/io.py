@@ -1,19 +1,45 @@
-"""IO adapter compiled to core Effect."""
+"""IO adapter compiled to core Effect.
+
+Responsibility: Adapt IO adapter compiled to core Effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Callable
 from typing import Generic
 from typing import TypeVar
 
-import di_effect_compat.patches as attrs
-from di_effect_core.effect import Effect
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
+from di_effect_compat import attrs
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
+from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.types import E
+from di_effect_core.types import T
 
-E = TypeVar('E', bound=Exception)
-T = TypeVar('T')
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'IO',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 U = TypeVar('U')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @attrs.frozen
@@ -27,8 +53,9 @@ class IO(Generic[E, T]):
         def run() -> Result[Exception, T]:
             try:
                 return Success(fn())
-            except Exception as exc:
+            except DEFAULT_SAFE_EXCEPTIONS as exc:
                 return Failure(exc)
+
         return IO(run)
 
     def run(self) -> Result[E, T]:
@@ -40,12 +67,8 @@ class IO(Generic[E, T]):
     def flat_map(self, f: Callable[[T], 'IO[E, U]']) -> 'IO[E, U]':
         def _chained() -> Result[E, U]:
             return self._fn().flat_map(lambda value: f(value).run())
+
         return IO(_chained)
 
     def to_effect(self) -> Effect[Any, E, T]:
         return Effect(lambda _ctx: self._fn())
-
-
-__all__ = [
-    'IO',
-]

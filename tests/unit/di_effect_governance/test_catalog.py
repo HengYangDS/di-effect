@@ -1,10 +1,18 @@
 """Tests for di_effect_governance.catalog."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_catalog_entry_schema_type_guard():

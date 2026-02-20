@@ -1,13 +1,27 @@
 """Extended tests for optional dependency loader."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
 import threading
 from types import SimpleNamespace
 
 import pytest
 from packaging.version import Version
 
-import di_effect_core.optional as optional_module
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+optional_module = importlib.import_module('di_effect_core.optional.core')
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_optional_available_module():
@@ -26,10 +40,18 @@ def test_optional_missing_module():
         _ = opt.attribute  # type: ignore[attr-defined]
 
 
+def test_optional_missing_module_includes_import_path():
+    opt = optional_module.optional('missing_package_67890', import_path='missing.pkg.path')
+    with pytest.raises(DependencyError) as exc:
+        opt.require()
+    assert exc.value.context.get('import_path') == 'missing.pkg.path'
+
+
 def test_optional_context_manager_and_feature_error():
     opt = optional_module.optional('json')
     with opt as module:
         import json
+
         assert module is json
 
     missing = optional_module.optional('missing_package_54321')
@@ -65,7 +87,9 @@ def test_optional_available_fallback():
 def test_require_optional_uses_module_override():
     module = object()
     opt = optional_module.optional('json')
-    assert optional_module.require_optional(opt, feature='demo', label='json', module=module) is module
+    assert (
+        optional_module.require_optional(opt, feature='demo', label='json', module=module) is module
+    )
 
 
 def test_require_optional_passthrough_dependency_error():
@@ -180,3 +204,15 @@ def test_optional_factory_waits_for_import(monkeypatch):
     state.available = True
     state.module = object()
     assert factory() is state.module
+
+
+def test_optional_on_resolve_swallow_errors():
+    calls = []
+
+    def on_resolve(event):
+        calls.append(event.status)
+        raise ValueError('boom')
+
+    opt = optional_module.optional('json', on_resolve=on_resolve)
+    assert opt.available is True
+    assert calls

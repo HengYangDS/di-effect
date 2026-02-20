@@ -1,4 +1,13 @@
-"""Script registry helpers for data platform pipelines."""
+"""Script registry helpers for data platform pipelines.
+
+Responsibility: Define script registry helpers for data platform pipelines.
+Usage: Use when evaluating or registering rules.
+Boundary: No execution or IO; defines rules or registrations only.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import hashlib
 import json
@@ -10,24 +19,33 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.patches import field
-from di_effect_compat.patches import frozen
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_compat.attrs import field
+from di_effect_compat.attrs import frozen
+from di_effect_core.normalize.strings import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'HASH_PREFIX',
+    'ScriptArtifact',
+    'ScriptRegistry',
+    'compute_hash_bytes',
+    'compute_hash_path',
+    'compute_hash_text',
+    'is_valid_hash',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 HASH_PREFIX = 'sha256:'
 
-
-def _normalize_str_sequence(values: Iterable[str], field_name: str) -> Tuple[str, ...]:
-    normalized = []
-    for value in values:
-        normalized.append(normalize_non_empty_str(value, field=field_name))
-    return tuple(normalized)
-
-
-def _normalize_optional_str(value: Optional[str], field_name: str) -> Optional[str]:
-    if value is None:
-        return None
-    return normalize_non_empty_str(value, field=field_name)
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def compute_hash_bytes(data: bytes) -> str:
@@ -65,7 +83,9 @@ class ScriptArtifact:
     tags: Tuple[str, ...] = field(factory=tuple)
 
     def __attrs_post_init__(self) -> None:
-        object.__setattr__(self, 'script_id', normalize_non_empty_str(self.script_id, field='script_id'))
+        object.__setattr__(
+            self, 'script_id', normalize_non_empty_str(self.script_id, field='script_id')
+        )
         object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
         hash_value = normalize_non_empty_str(self.hash, field='hash')
         if not is_valid_hash(hash_value):
@@ -102,7 +122,11 @@ class ScriptArtifact:
     def from_dict(cls, payload: Mapping[str, object]) -> 'ScriptArtifact':
         if not isinstance(payload, Mapping):
             raise TypeError('script payload must be a mapping')
-        if 'script.id' not in payload or 'script.path' not in payload or 'script.hash' not in payload:
+        if (
+            'script.id' not in payload
+            or 'script.path' not in payload
+            or 'script.hash' not in payload
+        ):
             raise ValueError('script payload missing required keys')
         return cls(
             script_id=str(payload.get('script.id')),
@@ -110,9 +134,9 @@ class ScriptArtifact:
             hash=str(payload.get('script.hash')),
             owner=payload.get('script.owner') and str(payload.get('script.owner')),
             params=payload.get('script.params') or {},
-            reads=tuple(payload.get('script.reads') or ()),
-            writes=tuple(payload.get('script.writes') or ()),
-            tags=tuple(payload.get('script.tags') or ()),
+            reads=_coerce_str_tuple(payload.get('script.reads')),
+            writes=_coerce_str_tuple(payload.get('script.writes')),
+            tags=_coerce_str_tuple(payload.get('script.tags')),
         )
 
 
@@ -176,12 +200,32 @@ class ScriptRegistry:
         return cls.from_json(payload)
 
 
-__all__ = [
-    'HASH_PREFIX',
-    'ScriptArtifact',
-    'ScriptRegistry',
-    'compute_hash_bytes',
-    'compute_hash_path',
-    'compute_hash_text',
-    'is_valid_hash',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_str_sequence(values: Iterable[str], field_name: str) -> Tuple[str, ...]:
+    """Normalize str sequence."""
+    normalized = []
+    for value in values:
+        normalized.append(normalize_non_empty_str(value, field=field_name))
+    return tuple(normalized)
+
+
+def _normalize_optional_str(value: Optional[str], field_name: str) -> Optional[str]:
+    """Normalize optional str."""
+    if value is None:
+        return None
+    return normalize_non_empty_str(value, field=field_name)
+
+
+def _coerce_str_tuple(value: object) -> Tuple[str, ...]:
+    """Coerce str tuple."""
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        return (value,)
+    if not isinstance(value, Iterable):
+        return ()
+    return tuple(str(item) for item in value)

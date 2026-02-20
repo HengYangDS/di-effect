@@ -1,13 +1,14 @@
 # ADR-033: Dependency Cycle Policy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 1.0<br>
-**Scope**: di-effect-core / Core / dependency graph<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 1.0
+- **Scope**: di-effect-core / Core / dependency graph
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines how dependency cycles are detected and handled; it does not alter dependency graph export formats.
 >
@@ -48,8 +49,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core detect and handle dependency cycles while allowing explicit lazy breaks?<br>
-
+**Core Question**: How should di-effect-core detect and handle dependency cycles while allowing explicit lazy breaks?
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: Cycle detection results must be stable across runs.
@@ -77,7 +77,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -89,7 +89,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 - **Error policy**: Dependency cycles are framework errors (ADR-028).
 - **Exceptions**: Use core exception types for cycle errors (ADR-007).
 - **Immutability**: Graph structures are immutable (ADR-001).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -182,7 +182,7 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Cycle detection is core-only; users opt into Lazy edges explicitly.<br>
+**Isolation Mechanism**: Cycle detection is core-only; users opt into Lazy edges explicitly.
 
 ---
 
@@ -200,8 +200,7 @@ flowchart LR
 | Overuse of Lazy       | Hidden runtime cycles | Medium | Guard + documentation                   |
 | Cycle false positives | Blocked resolution    | Low    | Stable ordering and explicit Lazy edges |
 
-**Acceptance**: Implementation stage only.<br>
-
+**Acceptance**: Implementation stage only.
 1. Cycle detection rejects strong-edge cycles with stable path output.
 2. Lazy guard detects re-entrant resolution and raises DependencyCycleError.
 3. Cycle diagnostics include DepKey metadata and entrypoint key.

@@ -1,0 +1,135 @@
+"""Apply the tracked PyCharm template to a local IDE settings directory."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
+
+app = typer.Typer(help='Apply the PyCharm IDE template to .idea.', add_completion=False)
+
+
+_DEFAULTS = SimpleNamespace(
+    ide_dir='.idea',
+    ruff_mode=None,
+    ruff_path=None,
+    mypy_path=None,
+    run_on_save=False,
+    no_run_on_save=False,
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    ide_dir: str = typer.Option(
+        _DEFAULTS.ide_dir,
+        '--ide-dir',
+        help='IDE settings directory.',
+    ),
+    ruff_mode: Optional[str] = typer.Option(
+        _DEFAULTS.ruff_mode,
+        '--ruff-mode',
+        help='Ruff mode override.',
+    ),
+    ruff_path: Optional[str] = typer.Option(
+        _DEFAULTS.ruff_path,
+        '--ruff-path',
+        help='Ruff binary path override.',
+    ),
+    mypy_path: Optional[str] = typer.Option(
+        _DEFAULTS.mypy_path,
+        '--mypy-path',
+        help='Mypy binary path override.',
+    ),
+    run_on_save: bool = typer.Option(
+        _DEFAULTS.run_on_save,
+        '--run-on-save',
+        help='Enable run-on-save for IDE tools.',
+    ),
+    no_run_on_save: bool = typer.Option(
+        _DEFAULTS.no_run_on_save,
+        '--no-run-on-save',
+        help='Disable run-on-save for IDE tools.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        ide_dir=ide_dir,
+        ruff_mode=ruff_mode,
+        ruff_path=ruff_path,
+        mypy_path=mypy_path,
+        run_on_save=run_on_save,
+        no_run_on_save=no_run_on_save,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Run."""
+    root = repo_root()
+    if args.run_on_save and args.no_run_on_save:
+        print('Cannot set both --run-on-save and --no-run-on-save.', file=sys.stderr)
+        return 2
+    command = [
+        sys.executable,
+        'scripts/sync/sync_ide_settings.py',
+        '--ide-dir',
+        args.ide_dir,
+    ]
+    if args.ruff_mode:
+        command.extend(['--ruff-mode', args.ruff_mode])
+    if args.ruff_path:
+        command.extend(['--ruff-path', args.ruff_path])
+    if args.mypy_path:
+        command.extend(['--mypy-path', args.mypy_path])
+    if args.run_on_save:
+        command.append('--run-on-save')
+    if args.no_run_on_save:
+        command.append('--no-run-on-save')
+    result = subprocess.run(command, cwd=str(root), check=False)
+    return result.returncode
+
+
+def main() -> int:
+    return run_app(app)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+if __name__ == '__main__':
+    raise SystemExit(main())

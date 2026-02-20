@@ -1,16 +1,32 @@
 """Tests for serde hooks."""
 
-import di_effect_core.serde as serde_module
-from di_effect_core.events import EventEnvelope
-from di_effect_core.hooks import get_global_hooks
-from di_effect_core.hooks import hookimpl
-from di_effect_core.optional import optional
-from di_effect_core.serde import safe_encode
+# ============================================================================
+# Imports
+# ============================================================================
+
+import di_effect_core.optional.hooks as optional_hooks
+import di_effect_core.serde.core as serde_module
+import di_effect_core.serde.hooks as serde_hooks
+from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.hooks.core import hookimpl
+from di_effect_core.optional.hooks import optional_with_hooks
+from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde.hooks import safe_encode_with_hooks
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class _Sentinel:
     def __repr__(self) -> str:
         return 'sentinel'
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_safe_encode_hook_override():
@@ -28,11 +44,39 @@ def test_safe_encode_hook_override():
     plugin = Plugin()
     hooks.register(plugin)
     try:
-        encoded = safe_encode(_Sentinel())
+        encoded = safe_encode_with_hooks(_Sentinel())
         assert encoded == {'hooked': True}
         assert calls
     finally:
         hooks.unregister(plugin)
+
+
+def test_safe_encode_with_hooks_no_listeners(monkeypatch):
+    class NoHooks:
+        def has_listeners(self):
+            return False
+
+    def get_hooks():
+        return NoHooks()
+
+    monkeypatch.setattr(serde_hooks, 'get_global_hooks', get_hooks)
+    assert safe_encode_with_hooks(_Sentinel()) == 'sentinel'
+
+
+def test_safe_encode_with_hooks_no_results(monkeypatch):
+    class Hooks:
+        def has_listeners(self):
+            return True
+
+        def call_hook_collect(self, _name, **_kwargs):
+            return [None]
+
+    def get_hooks():
+        return Hooks()
+
+    monkeypatch.setattr(serde_hooks, 'get_global_hooks', get_hooks)
+    monkeypatch.setattr(serde_hooks, 'safe_encode', lambda *_args, **_kwargs: 'fallback')
+    assert safe_encode_with_hooks(_Sentinel()) == 'fallback'
 
 
 def test_safe_encode_never_raises_on_encoder_failure(monkeypatch):
@@ -41,6 +85,15 @@ def test_safe_encode_never_raises_on_encoder_failure(monkeypatch):
 
     monkeypatch.setattr(serde_module._safe_encode_impl, 'dispatch', lambda _t: boom)
     assert safe_encode(_Sentinel()) == 'sentinel'
+
+
+def test_safe_json_encoder_with_hooks_fallback(monkeypatch):
+    def boom(_obj):
+        raise TypeError('boom')
+
+    monkeypatch.setattr(serde_hooks, 'safe_encode_with_hooks', boom)
+    encoder = serde_hooks.SafeJSONEncoderWithHooks()
+    assert encoder.default(_Sentinel()) == 'sentinel'
 
 
 def test_safe_fallback_handles_bad_repr():
@@ -82,7 +135,7 @@ def test_optional_dependency_hook_context():
     plugin = Plugin()
     hooks.register(plugin)
     try:
-        missing = optional('di_effect_definitely_missing_pkg_12345')
+        missing = optional_with_hooks('di_effect_definitely_missing_pkg_12345')
         _ = missing.available
         assert calls
         event = calls[-1]
@@ -95,3 +148,22 @@ def test_optional_dependency_hook_context():
         assert context.get('scope_name') == 'optional'
     finally:
         hooks.unregister(plugin)
+
+
+def test_optional_with_hooks_no_listeners(monkeypatch):
+    calls = []
+
+    class NoHooks:
+        def has_listeners(self):
+            return False
+
+        def emit_event(self, _event):
+            calls.append(True)
+
+    def get_hooks():
+        return NoHooks()
+
+    monkeypatch.setattr(optional_hooks, 'get_global_hooks', get_hooks)
+    opt = optional_hooks.optional_with_hooks('json')
+    assert opt.available is True
+    assert calls == []

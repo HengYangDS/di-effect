@@ -1,13 +1,14 @@
 # ADR-010: Async Injector Architecture
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the async execution path without changing synchronous semantics; it applies to di-effect-core.
 >
@@ -45,8 +46,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 
 ## Problem Statement
 
-**Core Question**: How can the framework support async dependency resolution and execution without breaking synchronous semantics?<br>
-
+**Core Question**: How can the framework support async dependency resolution and execution without breaking synchronous semantics?
 ### First-Principles Requirements - Invariants
 
 - **Semantic parity**: Async and sync paths produce equivalent results.
@@ -75,7 +75,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -87,7 +87,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -128,12 +128,12 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 - Use AsyncInjector for I/O-bound workloads.
 - Use sync Injector for CPU-bound or legacy code.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
 2. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
+
+---
 
 ## Architecture Boundary
 
@@ -158,6 +158,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: AsyncInjector is the only async entrypoint; sync Injector is unchanged.
+
+---
 
 ## Impact Assessment
 
@@ -261,7 +263,7 @@ Notes:
 - AsyncInjector is opt-in; sync Injector remains the default.
 - Ordering follows a stable dependency sequence (sorted by name). If order must
   match signature order, ensure the dependency map preserves insertion order.
-- The to_thread shim is local (see `di_effect_core.async_utils`) and avoids extra dependencies.
+- The to_thread shim is local (see `di_effect_core.concurrency.asyncio`) and avoids extra dependencies.
 
 ---
 

@@ -1,5 +1,9 @@
 """Tests for SQL helpers and executors."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from datetime import date
 from datetime import datetime
 
@@ -9,7 +13,11 @@ from di_effect_db.sql import build_sql_params
 from di_effect_db.sql import read_sql_file
 from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
-from di_effect_db.sqlalchemy import SqlAlchemyExecutor
+from di_effect_db.sqlalchemy.executor import SqlAlchemyExecutor
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_read_sql_file_reads_contents(tmp_path):
@@ -69,6 +77,11 @@ def test_build_sql_params_ignores_empty_schedule_time():
     assert params == {}
 
 
+def test_build_sql_params_rejects_non_mapping():
+    with pytest.raises(TypeError):
+        build_sql_params({'sql.params': ['bad']})
+
+
 def test_run_sql_step_execute_path():
     calls = []
 
@@ -81,7 +94,9 @@ def test_run_sql_step_execute_path():
             calls.append(('fetch', path, params))
             return 'rows'
 
-    result = run_sql_step(FakeExecutor(), path='query.sql', params={'ds': '2026-02-01'}, mode='execute')
+    result = run_sql_step(
+        FakeExecutor(), path='query.sql', params={'ds': '2026-02-01'}, mode='execute'
+    )
     assert result == 'ok'
     assert calls == [('execute', 'query.sql', {'ds': '2026-02-01'})]
 

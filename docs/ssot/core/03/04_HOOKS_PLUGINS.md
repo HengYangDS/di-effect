@@ -1,9 +1,12 @@
 # 03.04 - Hooks and Plugin System
 
-**Document Series**: 03 Implementation Guide (Part 4/5)<br>
-**Previous**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)<br>
-**Next**: [../03/05_TESTING.md](../03/05_TESTING.md)<br>
-**Reading Time**: 25 minutes<br>
+- **Document Series**: 03 Implementation Guide (Part 4/5)
+- **Previous**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
+- **Next**: [../03/05_TESTING.md](../03/05_TESTING.md)
+- **Reading Time**: 25 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-11
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -14,8 +17,7 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 - **Hooks system**: Pluggy-based, event envelope + encoder hooks, sampler + fast-path
 - **OpenTelemetry plugin**: event-driven observability integration (extension-only)
 
-**Key ADRs applied**:<br>
-
+**Key ADRs applied**:
 - ADR-011: Observability Strategy
 - ADR-027: Hook Contracts and Event Taxonomy
 - ADR-015: Optional OpenTelemetry Integration
@@ -25,7 +27,7 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 ## Table of Contents
 
 1. [hooks.py](#1-hookspy) - hook system (ADR-027)
-2. [plugins/opentelemetry.py](#2-pluginsopentelemetrypy-extension-only) - telemetry plugin (ADR-015, extension-only, di-effect-observability)
+2. [plugins/opentelemetry.py](#2-pluginsopentelemetrypy---extension-only) - telemetry plugin (ADR-015, extension-only, di-effect-observability)
 
 ---
 
@@ -33,14 +35,13 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 
 > **Section Goal**: Implement the plugin hook system using Pluggy, define HookSpecs and HookManager, and support dependency resolution, Computation execution, and Scope lifecycle extension points.
 
-**ADR-027**: Hook system (Pluggy-based, event envelope)<br>
-
+**ADR-027**: Hook system (Pluggy-based, event envelope)
 ```python
 """Hooks - plugin hook system (ADR-027)."""
 from typing import Any
 import pluggy
 
-from di_effect_core.events import EventEnvelope
+from di_effect_core.events.envelope import EventEnvelope
 
 # Hook markers
 hookspec = pluggy.HookspecMarker('di_effect_core')
@@ -66,8 +67,8 @@ Continued (HookManager):
 ```python
 import pluggy
 from typing import Any, Callable, Optional
-from di_effect_core.hooks import HookSpecs
-from di_effect_core.events import EventEnvelope
+from di_effect_core.hooks.core import HookSpecs
+from di_effect_core.events.envelope import EventEnvelope
 
 class HookManager:
     """Hook manager.
@@ -85,9 +86,18 @@ class HookManager:
 
     def register(self, plugin: Any) -> None:
         self.pm.register(plugin)
+        try:
+            if hasattr(plugin, 'setup'):
+                plugin.setup()
+        except Exception:
+            self.pm.unregister(plugin)
 
     def unregister(self, plugin: Any) -> None:
-        self.pm.unregister(plugin)
+        try:
+            if hasattr(plugin, 'teardown'):
+                plugin.teardown()
+        finally:
+            self.pm.unregister(plugin)
 
     def emit_event(self, event: EventEnvelope) -> None:
         if self._sampler is not None:
@@ -102,10 +112,11 @@ class HookManager:
         hook = getattr(self.pm.hook, hook_name, None)
         if hook is None:
             return
-        try:
-            hook(**kwargs)
-        except Exception:
-            return
+        for impl in hook.get_hookimpls():
+            try:
+                impl.function(**kwargs)
+            except Exception:
+                continue
 
     def call_hook_collect(self, hook_name: str, **kwargs: Any) -> list:
         hook = getattr(self.pm.hook, hook_name, None)
@@ -140,12 +151,46 @@ def get_global_hooks() -> HookManager:
     return _global_hooks
 ```
 
+**Lifecycle + resilience**:
+
+- `register()` validates plugin manifests and calls optional `setup()`; failures unregister the plugin.
+- `unregister()` calls optional `teardown()` before removing the plugin.
+- Hook handler exceptions are isolated per handler; one bad plugin does not block the rest.
+
 **Event taxonomy (core emits)**:
 
 - `di.resolve.start`, `di.resolve.end`, `di.resolve.error`
 - `di.computation.start`, `di.computation.end`
+- `di.plan.compile`, `di.plan.run` (includes plan_id + dependency counts)
 - `di.scope.enter`, `di.scope.exit`
 - `di.optional.resolve`
+
+**Event context reuse**:
+
+- When emitting related events, reuse a mutable context dict (via
+  `event_context_map(...)` or by passing the same dict to `build_event`) so plugins
+  can attach state across start/end/error flows.
+
+**Plugin manifests**:
+
+- Core helper: `di_effect_core.hooks.plugins.Manifest` + `manifest_schema_json()` for CI and tooling.
+- Observability plugins can still expose `manifest()` returning `PluginManifest` (capabilities + event coverage).
+- Contract helper: `di_effect_observability.contracts.assert_manifest(plugin)` (extension layer).
+
+Example:
+
+```python
+from di_effect_core.hooks.plugins import Manifest
+
+class MyPlugin:
+    def manifest(self) -> Manifest:
+        return Manifest(
+            name='custom.plugin',
+            plugin_type='observability',
+            capabilities=('hooks.on_event',),
+            events=('di.*',),
+        )
+```
 
 **Serialization hook**:
 
@@ -173,7 +218,7 @@ def get_global_hooks() -> HookManager:
 """OpenTelemetry Plugin (ADR-015: optional plugin)."""
 from typing import Any
 
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import hookimpl
 
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin.
@@ -187,7 +232,7 @@ class OpenTelemetryPlugin:
     ADR-015: Optional plugin, does not affect core runtime.
 
     Usage:
-        from di_effect_core.hooks import get_global_hooks
+        from di_effect_core.hooks.core import get_global_hooks
         from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
         plugin = OpenTelemetryPlugin(service_name='my-service', slow_threshold_ms=100)
@@ -225,7 +270,7 @@ class OpenTelemetryPlugin:
 Usage:
 
 ```python
-from di_effect_core.hooks import get_global_hooks
+from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 hooks = get_global_hooks()
@@ -272,5 +317,5 @@ Coverage target: >85%
 Read [../03/05_TESTING.md](../03/05_TESTING.md) for:
 
 - Failure scenario testing (P1-5)
-- Performance benchmarks (P1-6)
+- Performance checks (P1-6)
 - Completeness checks (ADR coverage, code stats)

@@ -1,9 +1,12 @@
 # 04.01 - Compilation Optimization and Caching
 
-**Document Series**: 04 Advanced Features (Part 1/2)<br>
-**Previous**: [../03/05_TESTING.md](../03/05_TESTING.md)<br>
-**Next**: [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)<br>
-**Reading Time**: 20 minutes<br>
+- **Document Series**: 04 Advanced Features (Part 1/2)
+- **Previous**: [../03/05_TESTING.md](../03/05_TESTING.md)
+- **Next**: [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)
+- **Reading Time**: 20 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-12
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -25,10 +28,7 @@ Developers focused on performance optimization who want to understand compilatio
 - Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
 - Understand DI injector basics
 
----
-
-**Version**: 6.7 Final (based on 35 ADRs, including extension contracts)<br>
-**Date**: 2026-01-31<br>
+- **Version**: 6.7 Final (based on 35 ADRs, including extension contracts)
 
 ---
 
@@ -36,8 +36,7 @@ Developers focused on performance optimization who want to understand compilatio
 
 This document covers **performance optimization features** in the DI + Effect framework. All features are ADR-driven.
 
-**ADRs covered**:<br>
-
+**ADRs covered**:
 - ADR-013: Progressive Execution Plan Compilation
 - ADR-016: Cross-Injector Global Cache Strategy
 
@@ -45,15 +44,14 @@ This document covers **performance optimization features** in the DI + Effect fr
 
 ## 1. Progressive compilation
 
-> **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and meet targets in `guides/perf/01_BENCHMARK_SPEC.md`.
+> **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and meet targets in `guides/perf/01_BENCHMARKS.md`.
 
-**ADR-013**: versioning + ExecutionPlan<br>
-
+**ADR-013**: versioning + ExecutionPlan
 ### 1.1 Motivation
 
 ```python
 # Problem: run() repeats dependency analysis every time
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 
 def handler(user_id: int) -> Result[Exception, int]:
@@ -67,15 +65,13 @@ for i in range(1000):
     # Each time: inspect.signature -> get_type_hints -> resolve
 ```
 
-**Performance bottlenecks**:<br>
-
+**Performance bottlenecks**:
 - `inspect.signature` and `get_type_hints` dominate reflective overhead.
-- High call counts amplify the cost; validate with `guides/perf/01_BENCHMARK_SPEC.md`.
+- High call counts amplify the cost; validate with `guides/perf/01_BENCHMARKS.md`.
 
-**Solution (ADR-013)**:<br>
-
+**Solution (ADR-013)**:
 - Calls 1-2: normal execution (collect profiling data)
-- Call 3+: use compiled ExecutionPlan (speedup targets in `guides/perf/01_BENCHMARK_SPEC.md`)
+- Call 3+: use compiled ExecutionPlan (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 
 ### 1.2 Execution flow
 
@@ -119,18 +115,31 @@ flowchart LR
 from cachetools import LRUCache
 import time
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing import Any, Optional, Tuple
 
-from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
-from di_effect_core.keys import DepKey
-from di_effect_core.registry import Registration
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.core import Injector
+from di_effect_core.keys.core import DepKey
+from di_effect_core.registry.registration import Registration
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
-def _comp_key(computation: Computation) -> object:
-    return getattr(computation, '_fn', computation)
+def _comp_key(
+    computation: Computation,
+    *,
+    registry_token: int,
+    graph_token: int,
+    registry_version: int,
+    graph_version: int,
+) -> object:
+    return (
+        getattr(computation, '_fn', computation),
+        registry_token,
+        registry_version,
+        graph_token,
+        graph_version,
+    )
 
 @frozen(slots=True)
 class ExecutionPlan:
@@ -198,7 +207,13 @@ class Injector:
         self._plan_cache = LRUCache(maxsize=self._config.compile_cache_size)
 
     def run(self, computation: Computation[R, E, T], **overrides) -> Result[E, T]:
-        comp_key = _comp_key(computation)  # stable cache key
+        comp_key = _comp_key(
+            computation,
+            registry_token=id(self._registry),
+            graph_token=id(self._graph),
+            registry_version=self._registry.get_global_version(),
+            graph_version=self._graph.get_version(),
+        )
         self._call_counts[comp_key] = self._call_counts.get(comp_key, 0) + 1
 
         # Use compiled plan (if present and valid)
@@ -224,14 +239,20 @@ class Injector:
 - LRU cache with `compile_cache_size` bound.
 - Optional shared plan cache across Injectors (`share_plan_cache=True`) uses a process-local cache and requires consistent `compile_cache_size`.
 - Plan cache stats (hits/misses/evictions) are exposed via `Injector.plan_cache_stats()` for diagnostics.
+- Plan cache maintenance: `Injector.plan_cache_prune(strict=False)` removes invalid plans (alias/registration drift). Use `strict=True` to prune version-incompatible plans; `di-effect doctor plan --prune` exposes the same behavior.
+- Plan cache policy: set `DIConfig.plan_cache_policy` to `valid` (default) or `compatible` to choose the default prune mode; `DIConfig.plan_cache_auto_prune=True` prunes on snapshot/diagnostics and emits `di.plan.prune`.
+- Cache keys include registry/graph identity + versions to avoid reusing stale plans after registry or graph mutations.
+- ExecutionPlan snapshots alias resolution + registration versions to detect incompatible plan reuse.
+- ExecutionPlan exposes a deterministic `plan_id` fingerprint plus `to_dict()`/`to_json()` schema snapshots for diagnostics.
 - ExecutionPlan pre-splits dependencies into `precompiled`, `lazy`, `dynamic` lists; hot path uses precomputed keys/registrations and avoids per-dependency branching. Overrides are skipped once per list.
+- `Injector.run_plan(plan, strict=True)` validates plan compatibility and raises `ContractError` with version/mismatch details; `mismatch_samples` includes a small alias/registration sample for debugging. Pass `strict=False` only for controlled migrations or testing.
 
 ### 1.4 Performance comparison
 
 | Phase                    | Time per call              | Target                        |
 | ------------------------ | -------------------------- | ----------------------------- |
 | Not compiled (1-2 calls) | Baseline                   | Baseline                      |
-| Compiled (3+ calls)      | Faster                     | See`guides/perf/01_BENCHMARK_SPEC.md` |
+| Compiled (3+ calls)      | Faster                     | See`guides/perf/01_BENCHMARKS.md` |
 | Overhead saved           | Depends on dependency size | -                             |
 
 ---
@@ -307,11 +328,11 @@ flowchart LR
 ```python
 """GlobalCache (ADR-016)."""
 from cachetools import TTLCache
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing import Any, Callable, Type
 
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
 @frozen(slots=True)
@@ -369,8 +390,7 @@ class CachingInjector(Injector):
 
 > **Section Goal**: Summarize compilation and caching optimizations.
 
-**Note**: Performance targets and validation live in `guides/perf/01_BENCHMARK_SPEC.md`. This section is descriptive only.<br>
-
+**Note**: Performance targets and validation live in `guides/perf/01_BENCHMARKS.md`. This section is descriptive only.
 ### Optimization checklist
 
 | Optimization            | ADR | Target                | Overhead |
@@ -379,7 +399,7 @@ class CachingInjector(Injector):
 | Progressive compilation | 013 | BENCHMARK_SPEC target | Memory   |
 | GlobalCache             | 016 | Depends on I/O        | Memory   |
 
-### Performance benchmarks
+### Performance checks
 
 | Scenario                  | Time          | Target                |
 | ------------------------- | ------------- | --------------------- |
@@ -410,8 +430,6 @@ Read [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) for:
 - Lifecycle protocols
 - Error diagnostics enhancements
 
----
-
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

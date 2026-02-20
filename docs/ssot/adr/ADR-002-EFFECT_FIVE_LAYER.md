@@ -1,13 +1,14 @@
 # ADR-002: Five-Layer Effect Architecture
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 3.4<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 3.4
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the layered architecture from type foundation to runtime execution; business code and plugins are out of scope; it applies to di-effect-core.
 >
@@ -48,8 +49,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 ## Problem Statement
 
-**Core Question**: How should the framework structure its core layers to preserve FP semantics while enabling enterprise-grade extension and runtime orchestration?<br>
-
+**Core Question**: How should the framework structure its core layers to preserve FP semantics while enabling enterprise-grade extension and runtime orchestration?
 ### First-Principles Requirements - Invariants
 
 - **Semantic separation**: Pure composition must not depend on runtime execution or DI state.
@@ -68,7 +68,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 **Continued**:
 - **Surface discipline**: The default path uses Registry/Injector only; optional features remain outside core flows.
-- **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via di_effect_compat.patches, pyrsistent) rather than custom frameworks.
+- **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via `di_effect_compat.attrs`, pyrsistent) rather than custom frameworks.
 - **No duplication**: Layer 3/4 reuse registry/graph/Scope components instead of parallel runtime stacks.
 
 ### Assumptions
@@ -82,7 +82,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -90,7 +90,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Follow [guidelines.md](../../../rules/guidelines.md); use di_effect_compat.patches.frozen for simple value objects; no dataclasses.
+- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); use di_effect_compat.attrs.frozen for simple value objects; no dataclasses.
 - **Immutability**: Core data structures follow ADR-001.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.
@@ -291,10 +291,10 @@ class Computation:
 #### A2. Layer Interaction Sketch - Illustrative Only
 
 ```python
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 
-from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 
 def make_effect() -> Effect[dict, Exception, int]:

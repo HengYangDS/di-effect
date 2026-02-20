@@ -1,3 +1,9 @@
+"""Tests for di_effect_orchestration.xcom helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import time
 from pathlib import Path
@@ -11,6 +17,10 @@ from di_effect_orchestration.xcom import safe_path_component
 from di_effect_orchestration.xcom import xcom_external_dir_from_env
 from di_effect_orchestration.xcom import xcom_max_bytes_from_env
 from di_effect_orchestration.xcom import xcom_ttl_hours_from_env
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_externalize_small_payload_returns_original(tmp_path: Path) -> None:
@@ -85,7 +95,9 @@ def test_externalize_payload_uses_env(monkeypatch, tmp_path: Path) -> None:
 
 def test_materialize_payload_errors(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
-        materialize_payload({'__di_effect_ref__': 'file', 'format': 'json', 'path': str(tmp_path / 'missing.json')})
+        materialize_payload(
+            {'__di_effect_ref__': 'file', 'format': 'json', 'path': str(tmp_path / 'missing.json')}
+        )
 
 
 def test_materialize_payload_passthrough() -> None:
@@ -128,7 +140,9 @@ def test_cleanup_external_payloads_removes_old_runs(tmp_path: Path) -> None:
 
 
 def test_cleanup_external_payloads_root_missing(tmp_path: Path) -> None:
-    removed = cleanup_external_payloads(base_dir=tmp_path, run_id='run', ttl_hours=1, external_dir=tmp_path / 'missing')
+    removed = cleanup_external_payloads(
+        base_dir=tmp_path, run_id='run', ttl_hours=1, external_dir=tmp_path / 'missing'
+    )
     assert removed == 0
 
 
@@ -138,7 +152,9 @@ def test_cleanup_external_payloads_skips_recent_and_files(tmp_path: Path) -> Non
     (root / 'not_a_dir.txt').write_text('skip', encoding='utf-8')
     recent = root / 'recent_run'
     recent.mkdir()
-    removed = cleanup_external_payloads(base_dir=tmp_path, run_id='current', ttl_hours=1, external_dir=root)
+    removed = cleanup_external_payloads(
+        base_dir=tmp_path, run_id='current', ttl_hours=1, external_dir=root
+    )
     assert removed == 0
     assert recent.exists()
 
@@ -156,7 +172,9 @@ def test_cleanup_external_payloads_ttl_from_env(monkeypatch, tmp_path: Path) -> 
     past = time.time() - 3 * 3600
     os.utime(old, (past, past))
     monkeypatch.setenv('DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS', '1')
-    removed = cleanup_external_payloads(base_dir=tmp_path, run_id='run_current', ttl_hours=None, external_dir=root)
+    removed = cleanup_external_payloads(
+        base_dir=tmp_path, run_id='run_current', ttl_hours=None, external_dir=root
+    )
     assert removed == 1
 
 
@@ -177,7 +195,9 @@ def test_cleanup_external_payloads_external_dir_from_env(monkeypatch, tmp_path: 
     os.utime(old, (past, past))
     monkeypatch.setenv('DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS', '1')
     monkeypatch.setenv('DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR', str(root))
-    removed = cleanup_external_payloads(base_dir=tmp_path, run_id='run_current', ttl_hours=None, external_dir=None)
+    removed = cleanup_external_payloads(
+        base_dir=tmp_path, run_id='run_current', ttl_hours=None, external_dir=None
+    )
     assert removed == 1
 
 
@@ -187,13 +207,42 @@ def test_cleanup_external_payloads_handles_stat_error(monkeypatch, tmp_path: Pat
     bad.mkdir(parents=True, exist_ok=True)
     original = Path.stat
 
-    def _stat(self):
+    def _stat(self, *args, **kwargs):
         if self == bad:
             raise OSError('boom')
-        return original(self)
+        return original(self, *args, **kwargs)
 
     monkeypatch.setattr(Path, 'stat', _stat)
-    removed = cleanup_external_payloads(base_dir=tmp_path, run_id='run_current', ttl_hours=1, external_dir=root)
+    removed = cleanup_external_payloads(
+        base_dir=tmp_path, run_id='run_current', ttl_hours=1, external_dir=root
+    )
+    assert removed == 0
+
+
+def test_cleanup_external_payloads_handles_entry_stat_error(monkeypatch, tmp_path: Path) -> None:
+    root = tmp_path / 'xcom-root'
+    root.mkdir(parents=True, exist_ok=True)
+    original_iterdir = Path.iterdir
+
+    class DummyEntry:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def is_dir(self) -> bool:
+            return True
+
+        def stat(self):
+            raise OSError('boom')
+
+    def _iterdir(self):
+        if self == root:
+            return iter([DummyEntry('old')])
+        return original_iterdir(self)
+
+    monkeypatch.setattr(Path, 'iterdir', _iterdir)
+    removed = cleanup_external_payloads(
+        base_dir=tmp_path, run_id='run_current', ttl_hours=1, external_dir=root
+    )
     assert removed == 0
 
 

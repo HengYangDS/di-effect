@@ -1,8 +1,11 @@
 # Data Platform - Feature Store and ML
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-08
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -11,9 +14,12 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
 - [Scope and Principles](#scope-and-principles)
 - [Minimal Contract](#minimal-contract)
 - [Integration Patterns](#integration-patterns)
+- [Stage 5 PoC Evidence](#stage-5-poc-evidence)
 - [Adapter Deliverables (Minimum)](#adapter-deliverables-minimum)
 - [Operational Guardrails](#operational-guardrails)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
+
+---
 
 ## Scope and Principles
 
@@ -24,6 +30,9 @@ Key takeaways:
 - Features are treated as datasets with strong lineage and quality.
 - Training/serving consistency is enforced by policy, not core logic.
 - Feature stores are external systems integrated through adapters.
+- Feature workflows reuse the same Spec -> Plan -> Run substrate.
+
+---
 
 ## Minimal Contract
 
@@ -43,6 +52,8 @@ Notes:
 - Features are published like curated datasets.
 - Model training references the dataset id, not raw sources.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
+
+---
 
 ## Integration Patterns
 
@@ -71,6 +82,21 @@ steps:
       sink.format: parquet
 ```
 
+---
+
+## Stage 5 PoC Evidence
+
+The Stage 5 feature store PoC demonstrates:
+
+- PIT training snapshot -> feature engineering -> online feature publish.
+- Training dataset generation with labels.
+- Data quality checks for features + training datasets.
+- Catalog + lineage visibility via data map snapshot.
+
+Example script: `examples/data_platform/stages/stage5_feature_store_poc.py`.
+
+---
+
 ## Adapter Deliverables (Minimum)
 
 > **Goal**: Make feature store integrations operational with minimal artifacts.
@@ -83,15 +109,17 @@ steps:
 | PIT training view  | point-in-time training datasets          | leakage tests pass      |
 | Observability      | training/serving skew metrics            | skew alert thresholds   |
 
+---
+
 ## Operational Guardrails
 
 - Enforce PIT joins for training datasets.
 - Track training/serving skew via observability metrics.
 - Define release gates for feature schema changes.
 
+---
+
 ## What This Guide Does Not Redesign
 
 - Feature store internals or model training frameworks.
 - Online serving architectures or model monitoring engines.
-
----

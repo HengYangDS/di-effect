@@ -1,0 +1,39 @@
+services:
+  prometheus:
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/prom/prometheus:latest
+    container_name: di-effect-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ../../var/tools/monitoring/prometheus:/prometheus
+    networks:
+      - tools_default
+
+  grafana:
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/grafana/grafana:latest
+    container_name: di-effect-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: DI_Effect_666!
+    ports:
+      - "3003:3000"
+    volumes:
+      - ./grafana:/etc/grafana/provisioning
+      - ../../var/tools/monitoring/grafana:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - tools_default
+
+  node-exporter:
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/prom/node-exporter:latest
+    container_name: di-effect-node-exporter
+    ports:
+      - "9100:9100"
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

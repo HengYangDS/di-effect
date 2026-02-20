@@ -2,24 +2,28 @@
 
 Testing utilities for di-effect.
 
+---
+
+## Modules
+- `di_effect_test.fixtures`
+- `di_effect_test.laws`
+
+---
+
 ## Usage
-Enable fixtures in your project with:
-
 ```python
-# conftest.py
-pytest_plugins = ['di_effect_test.fixtures']
+import di_effect_test.fixtures
 ```
 
-Or load the plugin directly:
+Import explicit submodules; the package root exports no public API.
 
-```
-pytest -p di_effect_test
-```
+---
 
-## Law helpers
+## Optional extras
+- None
 
-Use law checks for FP adapters:
+---
 
-```python
-from di_effect_test.laws import assert_monad_left_identity
-```
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

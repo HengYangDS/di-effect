@@ -1,0 +1,35 @@
+services:
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-postgres:1.9.latest
+    container_name: di-effect-dbt
+    environment:
+      DBT_PROFILES_DIR: /opt/dbt
+      DBT_USER_CONFIG_DIR: /opt/dbt/var
+      DI_EFFECT_DBT_VAR: /opt/dbt/var
+      DBT_POSTGRES_HOST: postgres
+      DBT_POSTGRES_USER: admin
+      DBT_POSTGRES_PASSWORD: DI_Effect_666!
+      DBT_POSTGRES_DB: db
+      DBT_POSTGRES_PORT: "5432"
+      PYTHONPYCACHEPREFIX: /opt/dbt/var/cache/pycache
+    volumes:
+      - ./:/opt/dbt
+      - ../../var/tools/dbt:/opt/dbt/var
+    working_dir: /opt/dbt
+    ports:
+      - "8085:8085"
+    entrypoint:
+      - /bin/bash
+      - -c
+    command:
+      - |
+        dbt seed --full-refresh
+        dbt run
+        dbt docs generate
+        dbt docs serve --host 0.0.0.0 --port 8085
+    networks:
+      - tools_default
+
+networks:
+  tools_default:
+    external: true

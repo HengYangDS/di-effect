@@ -1,4 +1,13 @@
-"""Redis adapter helpers for di-effect."""
+"""Redis adapter helpers for di-effect.
+
+Responsibility: Adapt redis adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Mapping
@@ -6,15 +15,33 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.optional import optional
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_REDIS = optional('redis')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'create_redis_client',
     'read_redis_snapshot',
 ]
 
-REDIS = optional('redis')
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_CURSOR_PAIR_LEN = 2
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_redis_client(
@@ -27,7 +54,7 @@ def create_redis_client(
     **kwargs: Any,
 ) -> Any:
     """Create a Redis client using redis-py."""
-    driver = module or REDIS.require('redis')
+    driver = module or _REDIS.require('redis')
 
     if url:
         url = normalize_non_empty_str(url, field='url')
@@ -43,7 +70,7 @@ def create_redis_client(
 
     client_class = getattr(driver, 'Redis', None)
     if not callable(client_class):
-        raise AttributeError('redis Redis class not found')
+        raise AttributeError('redis Redis class not found')  # noqa: TRY004
     options = dict(kwargs)
     if host_value:
         options['host'] = host_value
@@ -54,18 +81,58 @@ def create_redis_client(
     return client_class(**options)
 
 
+def read_redis_snapshot(  # noqa: PLR0913
+    *,
+    client: Optional[Any] = None,
+    url: Optional[str] = None,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    db: Optional[int] = None,
+    match: Optional[str] = None,
+    count: int = 1000,
+    decode: bool = True,
+    include_types: Optional[Sequence[str]] = None,
+    **kwargs: Any,
+) -> Mapping[str, object]:
+    """Read a Redis key snapshot using SCAN."""
+    if client is None:
+        client = create_redis_client(
+            url=url,
+            host=host,
+            port=port,
+            db=db,
+            **kwargs,
+        )
+    if count <= 0:
+        raise ValueError('count must be positive')
+    return _snapshot_from_client(
+        client,
+        match=match,
+        count=count,
+        decode=decode,
+        include_types=include_types,
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _decode_value(value: Any) -> Any:
+    """Decode value."""
     if isinstance(value, bytes):
         return value.decode('utf-8')
     if isinstance(value, Mapping):
-        return { _decode_value(key): _decode_value(item) for key, item in value.items() }
+        return {_decode_value(key): _decode_value(item) for key, item in value.items()}
     if isinstance(value, (list, tuple, set)):
         return [_decode_value(item) for item in value]
     return value
 
 
 def _resolve_cursor(value: Any) -> Tuple[int, Any]:
-    if isinstance(value, (list, tuple)) and len(value) == 2:
+    """Resolve cursor."""
+    if isinstance(value, (list, tuple)) and len(value) == _CURSOR_PAIR_LEN:
         cursor, batch = value
         try:
             return int(cursor), batch
@@ -74,7 +141,7 @@ def _resolve_cursor(value: Any) -> Tuple[int, Any]:
     raise ValueError('redis scan must return (cursor, keys)')
 
 
-def _snapshot_from_client(
+def _snapshot_from_client(  # noqa: C901
     client: Any,
     *,
     match: Optional[str],
@@ -82,6 +149,7 @@ def _snapshot_from_client(
     decode: bool,
     include_types: Optional[Sequence[str]],
 ) -> Mapping[str, object]:
+    """Return snapshot from client."""
     cursor = 0
     snapshot: dict = {}
     while True:
@@ -114,36 +182,3 @@ def _snapshot_from_client(
         if cursor == 0:
             break
     return snapshot
-
-
-def read_redis_snapshot(
-    *,
-    client: Optional[Any] = None,
-    url: Optional[str] = None,
-    host: Optional[str] = None,
-    port: Optional[int] = None,
-    db: Optional[int] = None,
-    match: Optional[str] = None,
-    count: int = 1000,
-    decode: bool = True,
-    include_types: Optional[Sequence[str]] = None,
-    **kwargs: Any,
-) -> Mapping[str, object]:
-    """Read a Redis key snapshot using SCAN."""
-    if client is None:
-        client = create_redis_client(
-            url=url,
-            host=host,
-            port=port,
-            db=db,
-            **kwargs,
-        )
-    if count <= 0:
-        raise ValueError('count must be positive')
-    return _snapshot_from_client(
-        client,
-        match=match,
-        count=count,
-        decode=decode,
-        include_types=include_types,
-    )

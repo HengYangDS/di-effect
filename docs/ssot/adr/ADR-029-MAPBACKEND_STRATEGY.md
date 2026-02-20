@@ -1,13 +1,14 @@
 # ADR-029: MapBackend Strategy and Diagnostics
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-28<br>
-**Latest Version**: 1.3<br>
-**Scope**: di-effect-core / Core / map_backend<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-02-20
+- **Latest Version**: 1.5
+- **Scope**: di-effect-core / Core / map_backend
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat boundary is defined in ADR-032; immutability and version semantics are defined in ADR-001.
 >
@@ -49,8 +50,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core select and govern MapBackend implementations while ensuring stable semantics and diagnostics across environments?<br>
-
+**Core Question**: How should di-effect-core select and govern MapBackend implementations while ensuring stable semantics and diagnostics across environments?
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Map operations are consistent across backends.
@@ -76,17 +76,17 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 - **Compat boundary**: MapBackend selection lives in `di_effect_compat.map_backend`; core depends on compat directly (ADR-032).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras SSOT in [pyproject.toml](../../../pyproject.toml).
 
@@ -132,7 +132,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 ### Dual-path MapBackend - Selected
 
 - **Strengths**: Performance where available, safe fallback where not.
-- **Constraints**: Requires parity tests and selection caching.
+- **Constraints**: Requires parity tests and explicit selection wiring.
 
 ---
 
@@ -140,12 +140,12 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 - Use `map_backend()` for all core maps; never instantiate backend classes directly.
 - Do not rely on iteration order; sort when deterministic output is needed.
-
----
+- Use `select_map_backend()` to pin a backend explicitly and pass the selection
+  into `map_backend()`/`map_backend_info()`; global selection is removed.
 
 ### Derivation Steps - From Invariants to Design
 
-1. Deterministic choice -> cached auto selection per process.
+1. Deterministic choice -> explicit selection per injector or call.
 2. Semantics parity -> shared contract + property tests.
 
 ---
@@ -206,8 +206,9 @@ flowchart LR
 
 - **Fast path**: `immutables.Map` when installed via extras.
 - **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
+- **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard error.
 - **Unified interface**: `MapBackend` Protocol with consistent semantics (Appendix A2).
-- **Selection rule**: Auto selection cached once per process; override by explicit mode.
+- **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global state.
 - **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports compat directly.
 
 ---
@@ -243,14 +244,39 @@ from typing import Any, Callable, Iterable, Optional, Tuple
 from typing_extensions import Protocol
 from collections.abc import Mapping
 
-class MapBackend(Protocol, Mapping[Any, Any]):
+class MapBackend(Protocol):
+    # Mapping methods are required; concrete implementations inherit Mapping.
+    def get(self, key: Any, default: Any = None) -> Any:
+        raise NotImplementedError('MapBackend.get must be implemented')
+
     def set(self, key: Any, value: Any) -> 'MapBackend':
         raise NotImplementedError('MapBackend.set must be implemented')
 
     def delete(self, key: Any) -> 'MapBackend':
         raise NotImplementedError('MapBackend.delete must be implemented')
 
-class _ImmutablesBackend:
+    def update(self, values: Mapping[Any, Any]) -> 'MapBackend':
+        raise NotImplementedError('MapBackend.update must be implemented')
+
+    def items(self) -> Iterable[Tuple[Any, Any]]:
+        raise NotImplementedError('MapBackend.items must be implemented')
+
+    def to_dict(self) -> dict:
+        raise NotImplementedError('MapBackend.to_dict must be implemented')
+
+    def __contains__(self, key: Any) -> bool:
+        raise NotImplementedError('MapBackend.__contains__ must be implemented')
+
+    def __getitem__(self, key: Any) -> Any:
+        raise NotImplementedError('MapBackend.__getitem__ must be implemented')
+
+    def __iter__(self) -> Iterable[Any]:
+        raise NotImplementedError('MapBackend.__iter__ must be implemented')
+
+    def __len__(self) -> int:
+        raise NotImplementedError('MapBackend.__len__ must be implemented')
+
+class _ImmutablesBackend(Mapping[Any, Any]):
     def __init__(self, data: Any) -> None:
         self._data = data # immutables.Map
 
@@ -263,8 +289,14 @@ class _ImmutablesBackend:
     def delete(self, key: Any) -> 'MapBackend':
         return _ImmutablesBackend(self._data.delete(key))
 
+    def update(self, values: Mapping[Any, Any]) -> 'MapBackend':
+        return _ImmutablesBackend(self._data.update(values))
+
     def items(self) -> Iterable[Tuple[Any, Any]]:
         return self._data.items()
+
+    def to_dict(self) -> dict:
+        return dict(self._data)
 
     def __contains__(self, key: Any) -> bool:
         return key in self._data
@@ -278,7 +310,7 @@ class _ImmutablesBackend:
     def __len__(self) -> int:
         return len(self._data)
 
-class _PyrsistentBackend:
+class _PyrsistentBackend(Mapping[Any, Any]):
     def __init__(self, data: Any) -> None:
         self._data = data # pyrsistent.pmap
 
@@ -291,8 +323,14 @@ class _PyrsistentBackend:
     def delete(self, key: Any) -> 'MapBackend':
         return _PyrsistentBackend(self._data.remove(key))
 
+    def update(self, values: Mapping[Any, Any]) -> 'MapBackend':
+        return _PyrsistentBackend(self._data.update(values))
+
     def items(self) -> Iterable[Tuple[Any, Any]]:
         return self._data.items()
+
+    def to_dict(self) -> dict:
+        return dict(self._data)
 
     def __contains__(self, key: Any) -> bool:
         return key in self._data
@@ -306,29 +344,59 @@ class _PyrsistentBackend:
     def __len__(self) -> int:
         return len(self._data)
 
-_BackendFactory = Callable[[], MapBackend]
+_BackendFactory = Callable[[Optional[Mapping[str, object]]], MapBackend]
 _BACKEND_FACTORY: Optional[_BackendFactory] = None
+_BACKEND_INFO: Optional[dict] = None
 
-def _select_backend(mode: str) -> _BackendFactory:
+def _select_backend(mode: str) -> Tuple[_BackendFactory, dict]:
     if mode not in ('auto', 'immutables', 'pyrsistent'):
         raise ValueError('mode must be auto/immutables/pyrsistent')
     if mode in ('auto', 'immutables'):
         try:
             from immutables import Map
-            return lambda: _ImmutablesBackend(Map())
+            return (
+                lambda values=None: _ImmutablesBackend(Map(values or {})),
+                {'mode': mode, 'selected': 'immutables'},
+            )
         except (ImportError, OSError):
             if mode == 'immutables':
                 raise
     from pyrsistent import pmap
-    return lambda: _PyrsistentBackend(pmap())
+    return (
+        lambda values=None: _PyrsistentBackend(pmap(values or {})),
+        {'mode': mode, 'selected': 'pyrsistent'},
+    )
 
-def map_backend(mode: str = 'auto') -> MapBackend:
-    global _BACKEND_FACTORY
-    if mode == 'auto':
-        if _BACKEND_FACTORY is None:
-            _BACKEND_FACTORY = _select_backend('auto')
-        return _BACKEND_FACTORY()
-    return _select_backend(mode)()
+def map_backend(
+    values: Optional[Mapping[str, object]] = None,
+    *,
+    mode: str = 'auto',
+    selection: Optional[MapBackendSelection] = None,
+) -> MapBackend:
+    if selection is not None:
+        return selection.factory(values)
+    factory, _ = _select_backend(mode)
+    return factory(values)
+
+def map_backend_info(
+    *,
+    mode: str = 'auto',
+    selection: Optional[MapBackendSelection] = None,
+) -> dict:
+    if selection is not None:
+        return dict(selection.info)
+    _, info = _select_backend(mode)
+    return dict(info)
+
+def select_map_backend(mode: str) -> MapBackendSelection:
+    factory, info = _select_backend(mode)
+    return MapBackendSelection(factory=factory, info=info)
+
+def set_map_backend_mode(mode: str) -> dict:
+    raise RuntimeError('Global map backend selection was removed.')
+
+def reset_map_backend_selection() -> None:
+    raise RuntimeError('Global map backend selection was removed.')
 ```
 
 ### A2. MapBackend semantics contract - SSOT
@@ -340,13 +408,15 @@ def map_backend(mode: str = 'auto') -> MapBackend:
 - `__len__()`: returns the number of entries.
 - `set(key, value)`: returns a new backend instance; original is unchanged.
 - `delete(key)`: raises `KeyError` when key is missing.
+- `update(values)`: returns a new backend instance with provided values.
 
 **Continued**:
 - `items()`: returns `(key, value)` iterator; order is not guaranteed.
+- `to_dict()`: returns a shallow dict copy of the backend data.
 
-**Parity assertions**:<br>
-
+**Parity assertions**:
 - Immutability: `m2 = m1.set(k, v)` does not change `m1.items()`.
+- Update immutability: `m2 = m1.update({...})` does not change `m1.items()`.
 - Functional equivalence: `dict(m.items())` matches by key across backends.
 - Delete semantics: `delete(missing)` raises `KeyError`.
 
@@ -363,26 +433,22 @@ payload = {
 }
 ```
 
----
-
 ### B. Performance and Test Results
 
-**Test Environment**:<br>
-
+**Test Environment**:
 - System baseline (historical): Python 3.6.13, conda env, immutables C extension available.
-- Microbenchmark (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent available.
+- Micro performance check (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent available.
 - Hardware and OS (this update): Windows 11 Pro Education 10.0.26100 64-bit.
 - CPU and memory (this update): Intel Core i5-14600KF; RAM 31.79 GB.
 
-**Reproduction Steps**:<br>
+**Reproduction Steps**:
+- Python 3.6 dependency install (fallback path): ENV-12
+- Fast path dependency: ENV-13
+- Micro performance check (Python 3.6): run the MapBackend performance harness with size=1000, loops=50000, repeats=15.
 
-- Python 3.6 dependency install (fallback path): `pip install -e .`
-- Fast path dependency: `pip install -e .[immutables]`
-- Microbenchmark (Python 3.6): run the MapBackend benchmark harness with size=1000, loops=50000, repeats=15.
+**Statistics**: median; 50,000 ops/run x 15 repeats, single-threaded.
 
-**Statistics**: median; 50,000 ops/run x 15 repeats, single-threaded.<br>
-
-**Microbenchmark Summary** (unit: us/op, median):<br>
+**Micro performance summary** (unit: us/op, median):
 
 | Operation               | Time (us/op, median) | Notes              |
 | ----------------------- | -------------------: | ------------------ |
@@ -390,8 +456,7 @@ payload = {
 | `immutables.Map.set()`  | 0.216                | HAMT + C extension |
 | `pyrsistent.pmap.set()` | 1.628                | pure Python        |
 
-**Notes**:<br>
-
+**Notes**:
 - Numbers vary by hardware and environment; re-run in local Python 3.6.
 - System-level targets are validated during implementation.
 
@@ -401,6 +466,8 @@ payload = {
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.5 | 2026-02-20 | Add explicit backend selection and reset helpers |
+| 1.4 | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast |
 | 1.3 | 2026-01-28 | Rename compat module to map_backend; remove backends naming |
 | 1.2 | 2026-01-26 | Remove core re-export requirement |
 | 1.1 | 2026-01-26 | Add compat boundary ownership and re-export |

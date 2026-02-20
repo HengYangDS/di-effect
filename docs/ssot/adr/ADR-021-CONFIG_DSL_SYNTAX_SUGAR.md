@@ -1,13 +1,14 @@
 # ADR-021: Configuration Adapter and Syntax Sugar Specification
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-22<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Module / configuration layer<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-22
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Module / configuration layer
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the config adapter layer and syntax sugar policy for configuration; operator syntax sugar is governed by ADR-022; core Effect semantics are unchanged.
 >
@@ -47,8 +48,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 ## Problem Statement
 
-**Core Question**: Should the framework provide a configuration adapter or syntax sugar layer without compromising type safety?<br>
-
+**Core Question**: Should the framework provide a configuration adapter or syntax sugar layer without compromising type safety?
 ### First-Principles Requirements - Invariants
 
 - **Core purity**: Core Effect semantics remain unchanged.
@@ -60,14 +60,14 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - Clear boundary between config layer and core APIs.
 - Validation and mapping tools for configuration input.
 - Use standard formats (TOML/JSON/.env) with existing parsers/backports, not custom parsers.
-- Map configuration into typed di_effect_compat.patches.frozen objects before execution.
+- Map configuration into typed di_effect_compat.attrs.frozen objects before execution.
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
 ### Assumptions
 
 - **Optional layer**: Config adapter is opt-in; core runs without it.
 - **Validation first**: Config is validated before Injector execution.
-- **Typed models**: Config maps to di_effect_compat.patches.frozen or validated models.
+- **Typed models**: Config maps to di_effect_compat.attrs.frozen or validated models.
 
 ### Non-Goals
 
@@ -77,7 +77,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -89,7 +89,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1 for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors (ADR-028) and must be safe-loggable (ADR-011, ADR-026).
 - **Backports**: Allowed; parsing uses stdlib/backports (ADR-008) when needed.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -105,7 +105,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 - Config layer parses TOML/JSON/.env via stdlib/backports or optional dependencies.
 - YAML parsing is out of core scope; users may supply their own parser if needed.
-- The adapter maps config to typed di_effect_compat.patches.frozen models before Injector execution.
+- The adapter maps config to typed di_effect_compat.attrs.frozen models before Injector execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic v1).
 
 ---
@@ -134,12 +134,12 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - Use the config layer for deployment-time wiring.
 - Keep core types and composition in code.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Core purity -> config layer outside core.
 2. Type safety -> validate config before execution.
+
+---
 
 ## Architecture Boundary
 
@@ -163,6 +163,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Config parsing and validation live outside core; only typed adapters reach the Injector.
+
+---
 
 ## Impact Assessment
 
@@ -214,9 +216,9 @@ flowchart LR
 
 ```python
 from typing import Any, Dict
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 
-from di_effect_core.exceptions import ConfigError
+from di_effect_core.exceptions.config import ConfigError
 
 @frozen(slots=True)
 class DatabaseConfig:
@@ -234,7 +236,7 @@ def load_config(data: Dict[str, Any]) -> DatabaseConfig:
 ```python
 from typing import Any
 from dynaconf import Dynaconf
-from di_effect_core.exceptions import ConfigError
+from di_effect_core.exceptions.config import ConfigError
 
 class DatabaseConfig:
     def __init__(self, dsn: str, pool_size: int) -> None:
@@ -309,7 +311,7 @@ class ApiConfig(BaseModel):
 Notes:
 
 - Pydantic v1 is the validated option for Python 3.6 compatibility.
-- Pydantic v1 is optional and stays outside core; map to di_effect_compat.patches.frozen if needed.
+- Pydantic v1 is optional and stays outside core; map to di_effect_compat.attrs.frozen if needed.
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
 ---

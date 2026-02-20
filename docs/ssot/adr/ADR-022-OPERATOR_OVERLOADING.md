@@ -1,13 +1,14 @@
 # ADR-022: Operator Overloading and Algebraic Laws Specification
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-23<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 7.1<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-23
+- **Updated**: 2026-01-26
+- **Latest Version**: 7.1
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR governs operator overloads and required algebraic laws; config adapter syntax sugar is governed by ADR-021; core method semantics remain primary.
 >
@@ -45,8 +46,7 @@ Operator overloading can improve readability for Effect composition, but incorre
 
 ## Problem Statement
 
-**Core Question**: How can operator overloading be provided without violating algebraic laws or obscuring the primary API?<br>
-
+**Core Question**: How can operator overloading be provided without violating algebraic laws or obscuring the primary API?
 ### First-Principles Requirements - Invariants
 
 - **Lawfulness**: Operators must correspond exactly to existing combinators.
@@ -72,7 +72,7 @@ Operator overloading can improve readability for Effect composition, but incorre
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -84,7 +84,7 @@ Operator overloading can improve readability for Effect composition, but incorre
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Operator Precedence**: Python operator precedence rules are SSOT for grouping.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency Policy**: Operator sugar must not introduce new core dependencies.
@@ -146,6 +146,8 @@ Order among these operators: `@` > `<<`/`>>` > <code>&#124;</code>.
 
 Example: <code>a @ b >> f &#124; g</code> parses as <code>((a @ b) >> f) &#124; g</code>.
 
+---
+
 ## Architecture Boundary
 
 ```mermaid
@@ -170,6 +172,8 @@ flowchart LR
 
 **Isolation Mechanism**: Operators are thin aliases; method APIs remain canonical and unchanged.
 
+---
+
 ## Impact Assessment
 
 ### Advantages
@@ -191,11 +195,11 @@ flowchart LR
 
 ### Performance Conclusion
 
-No benchmarks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
-1. Operator dispatch and overhead targets meet CI benchmarks.
+1. Operator dispatch and overhead targets meet CI performance checks.
 2. Property tests validate Functor/Monad/Applicative/Alternative laws.
 3. Operator mappings remain 1:1 with method combinators.
 
@@ -407,7 +411,7 @@ Using `&` or `+` is misleading:
 ### C. Non-Operator Magic Methods
 
 - Optional ergonomics (not part of the algebraic set):
- - `__call__` (alias `.run()`), `__getitem__` (read-only resolve), `__await__` (async).
+- `__call__` (alias `.run()`), `__getitem__` (read-only resolve), `__await__` (async).
 - These must be thin aliases and must not introduce new composition semantics.
 - These are accessors, not combinators; they do not count toward operator choices.
 - Avoid `__bool__`, `__len__`, `__iter__`, `__contains__` to prevent implicit control-flow semantics.

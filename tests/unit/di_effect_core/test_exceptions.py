@@ -1,12 +1,23 @@
 """Tests for error hierarchy."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.exceptions import Error
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.exceptions.injection import InjectionError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_error_context_roundtrip():
@@ -87,3 +98,18 @@ def test_error_context_limits():
     err = Error('boom', **{f'k{i}': i for i in range(10)})
     assert len(err.context) == 8
 
+
+def test_error_diagnostics_payload_roundtrip():
+    payload = {'code': 'C1', 'message': 'msg', 'extra': 1}
+    err = Error('boom', diagnostics=payload)
+    assert isinstance(err.diagnostics, DiagnosticsReport)
+    log_dict = err.to_log_dict()
+    assert log_dict['context']['diagnostics']['extra'] == 1
+
+
+def test_config_and_injection_errors():
+    config_err = ConfigError('bad config')
+    assert isinstance(config_err, Error)
+
+    injection_err = InjectionError('boom')
+    assert injection_err.code == 'DI-INJECT-001'

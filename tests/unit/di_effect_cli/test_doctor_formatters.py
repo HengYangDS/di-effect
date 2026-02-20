@@ -1,0 +1,178 @@
+"""Tests for doctor formatter helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_cli.doctor import formatters
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_format_timestamp_none():
+    snapshot = {
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
+        'plans': [
+            {
+                'plan_id': 'p1',
+                'computation': 'c1',
+                'compatible': True,
+                'valid': True,
+                'dependency_count': 0,
+                'precompiled_count': 0,
+                'lazy_count': 0,
+                'dynamic_count': 0,
+                'compiled_at': None,
+                'compile_ms': 0.0,
+                'uses': 0,
+                'last_used_at': None,
+            }
+        ],
+    }
+    text = formatters.format_plan_snapshot(snapshot)
+    assert 'compiled_at=-' in text
+    assert 'last_used_at=-' in text
+
+
+def test_format_timestamp_epoch():
+    snapshot = {
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
+        'plans': [
+            {
+                'plan_id': 'p1',
+                'computation': 'c1',
+                'compatible': True,
+                'valid': True,
+                'dependency_count': 0,
+                'precompiled_count': 0,
+                'lazy_count': 0,
+                'dynamic_count': 0,
+                'compiled_at': 0.0,
+                'compile_ms': 0.0,
+                'uses': 0,
+                'last_used_at': 0.0,
+            }
+        ],
+    }
+    text = formatters.format_plan_snapshot(snapshot)
+    assert 'compiled_at=1970-01-01T00:00:00Z' in text
+    assert 'last_used_at=1970-01-01T00:00:00Z' in text
+
+
+def test_format_diagnostics_with_config_and_edges():
+    payload = {
+        'registry_version': 'r1',
+        'graph_version': 'g1',
+        'plan_cache': {'hits': 1, 'misses': 2, 'evictions': 0, 'size': 1, 'maxsize': 4},
+        'graph': {'node_count': 3, 'edge_count': 2, 'is_dag': True},
+        'unresolved_edges': [
+            {'dependent': 'A', 'dependency': 'B', 'lazy': False},
+        ],
+        'config': {
+            'auto_compile': True,
+            'compile_threshold': 3,
+            'compile_cache_size': 8,
+            'share_plan_cache': True,
+            'use_global_cache': False,
+            'cache_maxsize': 32,
+            'cache_ttl': 60,
+            'strict_markers': True,
+            'diagnostics_level': 'full',
+        },
+    }
+    text = formatters.format_diagnostics(payload)
+    assert 'Registry version: r1' in text
+    assert 'Graph version: g1' in text
+    assert 'Config: auto_compile=True' in text
+    assert 'Unresolved edges: 1' in text
+    assert 'A -> B' in text
+
+
+def test_format_diagnostics_without_config():
+    payload = {
+        'registry_version': 'r1',
+        'graph_version': 'g1',
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 4},
+        'graph': {'node_count': 0, 'edge_count': 0, 'is_dag': True},
+        'unresolved_edges': [],
+        'config': {},
+    }
+    text = formatters.format_diagnostics(payload)
+    assert 'Registry version: r1' in text
+    assert 'Config:' not in text
+
+
+def test_format_plan_snapshot_empty():
+    snapshot = {
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
+        'plans': [],
+    }
+    text = formatters.format_plan_snapshot(snapshot)
+    assert 'Plan cache:' in text
+    assert 'No cached plans.' in text
+
+
+def test_format_plan_snapshot_policy_without_auto_prune():
+    snapshot = {
+        'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
+        'policy': 'lru',
+        'auto_prune': None,
+        'plans': [],
+    }
+    text = formatters.format_plan_snapshot(snapshot)
+    assert 'Policy: lru' in text
+    assert 'auto_prune' not in text
+
+
+def test_format_plan_snapshot_incompatible():
+    snapshot = {
+        'plan_cache': {'hits': 1, 'misses': 0, 'evictions': 0, 'size': 1, 'maxsize': 10},
+        'schema_version': '1.0',
+        'policy': 'lru',
+        'auto_prune': True,
+        'pruned': {'removed': 1, 'remaining': 0, 'mode': 'strict'},
+        'plans': [
+            {
+                'plan_id': 'p1',
+                'computation': 'c1',
+                'compatible': False,
+                'valid': False,
+                'dependency_count': 1,
+                'precompiled_count': 0,
+                'lazy_count': 0,
+                'dynamic_count': 0,
+                'compiled_at': None,
+                'compile_ms': 1.5,
+                'uses': 2,
+                'last_used_at': None,
+                'compatibility_report': {
+                    'plan_registry_version': 'r1',
+                    'current_registry_version': 'r2',
+                    'plan_graph_version': 'g1',
+                    'current_graph_version': 'g2',
+                    'alias_mismatch_count': 1,
+                    'registration_mismatch_count': 1,
+                    'mismatch_samples': {
+                        'alias': [
+                            {
+                                'requested': 'A',
+                                'plan_resolved': 'B',
+                                'current_resolved': 'C',
+                            }
+                        ],
+                        'registration': [{'key': 'K', 'plan_version': 1, 'current_version': 2}],
+                    },
+                },
+            }
+        ],
+    }
+    text = formatters.format_plan_snapshot(snapshot)
+    assert 'Schema version: 1.0' in text
+    assert 'Policy: lru (auto_prune=True)' in text
+    assert 'Pruned: removed=1 remaining=0 mode=strict' in text
+    assert 'Plan p1: c1 [invalid]' in text
+    assert 'incompatible' in text
+    assert 'alias mismatch' in text
+    assert 'registration mismatch' in text

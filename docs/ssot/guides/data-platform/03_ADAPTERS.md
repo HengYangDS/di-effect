@@ -1,8 +1,11 @@
 # Data Platform - Orchestration Adapters
 
-Part of the Data Platform guide. Index: [README.md](README.md)<br>
-Back: [../README.md](../README.md)<br>
-Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-12
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -11,10 +14,12 @@ Spec/Plan/Runner: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)<br>
 - [Triggers and Events](#triggers-and-events)
 - [Adapter Contract and Mapping](#adapter-contract-and-mapping)
 - [Local Run Parity](#local-run-parity)
-- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks-airflowdagsterprefectdolphinscheduler)
-- [Pipeline Validation - Optional](#pipeline-validation-optional)
-- [Extension Packaging - Proposed](#extension-packaging-proposed)
-- [Adapter Test Matrix - Minimal](#adapter-test-matrix-minimal)
+- [Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks---airflowdagsterprefectdolphinscheduler)
+- [Pipeline Validation - Optional](#pipeline-validation---optional)
+- [Extension Packaging - Proposed](#extension-packaging---proposed)
+- [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
+
+---
 
 ## Triggers and Events
 
@@ -25,6 +30,7 @@ Key takeaways:
 - Time triggers live in `schedule`; event triggers live in `trigger.*`.
 - Adapters own event detection and run-key generation.
 - Determinism is preserved by keeping schedule semantics explicit.
+- Adapters compile into the same Spec -> Plan -> Run substrate; no new runtime semantics.
 
 Time triggers use `PipelineSpec.schedule`. Event triggers are declared in `PipelineSpec.metadata` under `trigger.*` and mapped by adapters.
 
@@ -55,7 +61,7 @@ Notes:
 
 | System           | Action            | Example Endpoint                                                                               | Auth                     | Payload Keys                                                                                                                                                               |
 | ---------------- | ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Prefect          | Create automation | `POST {PREFECT_API_URL}/automations` (if base includes `/api`)                                 | Bearer `PREFECT_API_KEY` | `name`, `enabled`, `description`,<br>`trigger:{type:event,match:{event},within}`,<br>`actions:[{type:run-deployment,deployment_id,parameters:{'trigger.event': event}}]` |
+| Prefect          | Create automation | `POST {PREFECT_API_URL}/automations` (if base includes `/api`)                                 | Bearer `PREFECT_API_KEY` | `name`, `enabled`, `description`; `trigger:{type:event,match:{event},within}`; `actions:[{type:run-deployment,deployment_id,parameters:{'trigger.event': event}}]` |
 | Prefect          | Emit event        | `POST {PREFECT_API_URL}/events` (if base includes `/api`)                                      | Bearer `PREFECT_API_KEY` | `event`, `resource:{id,name}`, `related:[]`, `payload:{source}`, `occurred`                                                                                                |
 | Prefect          | Create flow run   | `POST {PREFECT_API_URL}/deployments/{deployment_id}/create_flow_run` (if base includes `/api`) | n/a                      | `parameters:{'trigger.event': event_id}`                                                                                                                                   |
 | Prefect          | SDK flow run      | `client.create_flow_run_from_deployment(deployment_id=deployment_id, parameters=params, tags=tags)` | SDK                      | `deployment_id`, `parameters`, `tags`                                                                                                                                      |
@@ -139,7 +145,7 @@ Key takeaways:
 from importlib import import_module
 from typing import Any, Dict
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 from di_effect_data.runtime import unwrap_result
 
 def run_step(injector: Injector, fn, overrides: Dict[str, Any]) -> object:
@@ -158,21 +164,38 @@ Notes:
 - Unknown keys are preserved.
 - Adapters may offer optional helpers (`build`, `normalize_context`).
 
+### Adapter Manifest (Capability Declaration)
+
+Adapters expose `manifest()` returning `AdapterManifest` with capabilities and export formats. Use the contract helpers for deterministic checks.
+
+```python
+from di_effect_orchestration.adapters import AdapterManifest
+from di_effect_orchestration.contracts import assert_manifest
+from di_effect_orchestration.airflow import AirflowAdapter
+
+adapter = AirflowAdapter()
+manifest: AdapterManifest = adapter.manifest()
+assert_manifest(adapter)
+```
+
+**Capability keys** (non-exhaustive): `export`, `validate`, `policy.mapping`, `runtime.context`,
+`export.format.dag`, `export.format.payload`, `export.format.definition`, `assets`.
+
 ### Orchestrator Mapping - Graph + Runtime + Policy
 
 | Orchestrator     | Native Graph    | Step Wrapper            | Context                        | Policy Mapping                                   |
 | ---------------- | --------------- | ----------------------- | ------------------------------ | ------------------------------------------------ |
-| Airflow          | DAG + Operators | PythonOperator/TaskFlow | `context` dict -> DI overrides | retries,<br>SLA,<br>schedule,<br>pools        |
-| Dagster          | Assets/Ops      | `op`/`asset`            | `AssetExecutionContext`        | assets from `inputs/outputs`,<br>retries        |
-| Prefect          | Flow + Task     | `task` + `flow`         | `task_run`/`flow_run`          | retries,<br>timeouts,<br>tags,<br>concurrency |
-| DolphinScheduler | Workflow + Task | Python task (SDK/REST)  | task instance context          | retries,<br>timeouts,<br>queues                |
+| Airflow          | DAG + Operators | PythonOperator/TaskFlow | `context` dict -> DI overrides | retries, SLA, schedule, pools        |
+| Dagster          | Assets/Ops      | `op`/`asset`            | `AssetExecutionContext`        | assets from `inputs/outputs`, retries        |
+| Prefect          | Flow + Task     | `task` + `flow`         | `task_run`/`flow_run`          | retries, timeouts, tags, concurrency |
+| DolphinScheduler | Workflow + Task | Python task (SDK/REST)  | task instance context          | retries, timeouts, queues                |
 
 ### Execution Kernel and Runner
 
 ```python
 from typing import Any, Dict
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from dynaconf import Dynaconf
 
 @frozen(slots=True)
@@ -188,7 +211,8 @@ def load_config() -> AppConfig:
 
 Notes:
 
-- CLI entrypoint example: `python -m pipeline_runner mypkg.pipelines etl_pipeline extract`.
+- CLI entrypoint example: RUN-80 with module `pipeline_runner` and args
+  `mypkg.pipelines etl_pipeline extract`.
 - Orchestrators pass runtime context as overrides after normalization.
 - DI providers are configured before invoking steps.
 
@@ -240,15 +264,16 @@ Notes:
 
 - Test names below are illustrative; keep one canonical name per gate in extension CI.
 - Record evidence in CI artifacts (logs + fixtures + export snapshots).
+- Use [RUN-10](../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the examples below.
 
-| Gate                          | Evidence                                       | Minimal check (example)                      |
+| Gate                          | Evidence                                       | Minimal check (keyword)                      |
 | ----------------------------- | ---------------------------------------------- | -------------------------------------------- |
-| Spec determinism              | Stable step/edge order across runs             | `pytest -k pipeline_determinism`             |
-| Export ordering               | Stable export identifiers + ordering           | `pytest -k export_ordering`                  |
-| Adapter parity                | Local Injector vs adapter export equivalence   | `pytest -k adapter_parity`                   |
-| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `pytest -k runtime_context_normalization`    |
-| Conflict rules                | Known conflicts resolved deterministically     | `pytest -k policy_conflict_resolution`       |
-| Metadata schema lint          | CI strict validation passes                    | `python scripts/validate_policy_registry.py` |
+| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                       |
+| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                            |
+| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                             |
+| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`              |
+| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                 |
+| Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
 
 ### Integration Acceptance (Minimum)
 
@@ -273,13 +298,13 @@ Notes:
 
 > **Goal**: Map adapter tests to acceptance evidence with minimal coverage.
 
-| Capability        | Test focus                 | CI check (example)                 | Evidence artifact           | Gate |
+| Capability        | Test focus                 | CI check (keyword)                 | Evidence artifact           | Gate |
 | ----------------- | -------------------------- | ---------------------------------- | --------------------------- | ---- |
-| Lineage           | export + event schema      | `pytest -k lineage_export`         | lineage export snapshot     | P1   |
-| Catalog/data map  | ingest + ownership fields  | `pytest -k catalog_ingest`         | ingest report               | P1   |
-| BI/semantic layer | BI metadata + access tags  | `pytest -k bi_metadata`            | BI model snapshot           | P2   |
-| Data quality      | check execution + thresholds | `pytest -k quality_checks`       | quality report              | P1   |
-| API/sharing       | audit events + SLA fields  | `pytest -k api_audit`              | audit log extract           | P1   |
+| Lineage           | export + event schema      | `lineage_export`                   | lineage export snapshot     | P1   |
+| Catalog/data map  | ingest + ownership fields  | `catalog_ingest`                   | ingest report               | P1   |
+| BI/semantic layer | BI metadata + access tags  | `bi_metadata`                      | BI model snapshot           | P2   |
+| Data quality      | check execution + thresholds | `quality_checks`                 | quality report              | P1   |
+| API/sharing       | audit events + SLA fields  | `api_audit`                        | audit log extract           | P1   |
 
 Notes:
 
@@ -311,7 +336,7 @@ Notes:
 from typing import Dict, List, Set
 from graphlib import CycleError, TopologicalSorter
 
-from di_effect_data.pipeline import PipelineSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
 
 try:
     import networkx as nx
@@ -350,6 +375,13 @@ Notes:
 
 > **Goal**: Show minimal optional hooks without coupling core.
 
+### Airflow 3 Notes
+
+- Airflow 3 requires Python 3.9+ and is the only supported Airflow target here.
+- Airflow 3 replaces `airflow webserver` with `airflow api-server`.
+- DAG authoring uses `airflow.sdk.DAG` and `airflow.providers.standard` operators.
+- Airflow 3 requires a `dag-processor` service alongside the scheduler.
+
 Key takeaways:
 
 - Hooks are optional and adapter-owned.
@@ -361,7 +393,7 @@ Examples:
 | Orchestrator     | Hook                                                                                                                | Notes         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- | ------------- |
 | Airflow          | set `task.inlets/outlets` from `inputs/outputs` using `Dataset(f'ds://{name}')`                                     | lineage       |
-| Dagster          | map `inputs/outputs` to `AssetIn/AssetOut`;<br>wrap execution with `unwrap_result` and pass `dagster_ctx` override | assets        |
+| Dagster          | map `inputs/outputs` to `AssetIn/AssetOut`; wrap execution with `unwrap_result` and pass `dagster_ctx` override | assets        |
 | Prefect          | emit artifacts and raise on `Failure`; keep payloads small and secrets out                                          | observability |
 | DolphinScheduler | POST `{DS_URL}/projects/{project_code}/process-definition` with `DS_TOKEN` using PipelineSpec step order            | REST export   |
 
@@ -369,6 +401,8 @@ Notes:
 
 - These are adapter extensions.
 - Use them only when the orchestrator provides the feature.
+
+---
 
 ## Pipeline Validation - Optional
 
@@ -392,6 +426,7 @@ pipeline_meta = {
     'backfill.max_runs': 24, 'backfill.dedup_key': 'event_id', 'backfill.late_policy': 'quarantine',
     'partition.key': 'ds', 'partition.granularity': 'day', 'partition.strategy': 'time', 'partition.timezone': 'UTC',
     'governance.classification': 'pii',
+    'governance.region': 'cn-hk',
     'lifecycle.retention_days': 90, 'lifecycle.archive_uri': 's3://archive/orders',
     'release.version': '2.1.0', 'sla.max_duration_s': 3600,
 }
@@ -435,12 +470,12 @@ Packaging map:
 
 | Area               | Packages                                                                                                                            | Notes        |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Core               | `di-effect-data`,<br>`di-effect-orchestration`                                                                                     | core runtime |
-| Orchestrators      | `di-effect-orchestration` modules:<br>airflow, dagster, prefect, dolphinscheduler                                                  | adapters     |
-| Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO),<br>`di-effect-distributed` (Dask/Ray),<br>`di-effect-stream` (Kafka/RabbitMQ)     | compute      |
-| Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB),<br>`di-effect-cloud` (S3/OSS/Blob),<br>`di-effect-stream` (Kafka/RabbitMQ) | connectors   |
-| Quality/metadata   | `di-effect-governance` (catalog/lineage/quality),<br>`di-effect-dataeng` (ETL/quality/BI)                                          | governance   |
-| Govern/ops         | `di-effect-observability`, `di-effect-governance`,<br>`di-effect-orchestration`, `di-effect-ai` (optional)                         | ops          |
+| Core               | `di-effect-data`, `di-effect-orchestration`                                                                                     | core runtime |
+| Orchestrators      | `di-effect-orchestration` modules: airflow, dagster, prefect, dolphinscheduler                                                  | adapters     |
+| Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO); `di-effect-distributed` (Dask/Ray); `di-effect-stream` (Kafka/RabbitMQ)     | compute      |
+| Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB); `di-effect-cloud` (S3/OSS/Blob); `di-effect-stream` (Kafka/RabbitMQ) | connectors   |
+| Quality/metadata   | `di-effect-governance` (catalog/lineage/quality); `di-effect-dataeng` (ETL/quality/BI)                                          | governance   |
+| Govern/ops         | `di-effect-observability`, `di-effect-governance`, `di-effect-orchestration`, `di-effect-ai` (optional)                         | ops          |
 
 Example (connector helpers):
 
@@ -449,7 +484,7 @@ from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
-pg = create_postgres_connection('postgres://user:pass@host/db', connect_timeout=3)
+pg = create_postgres_connection('postgres://admin:DI_Effect_666!@host/db', connect_timeout=3)
 cache = create_redis_client(url='redis://host:6379/0')
 consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
 ```
@@ -458,6 +493,8 @@ Notes:
 
 - Keep adapters optional and versioned independently (ADR-020).
 - Publish a compatibility matrix in core docs.
+- Redis connector targets the Redis protocol; Redis-compatible engines (for example,
+  Dragonfly) are supported when used as drop-in replacements and metadata still uses `redis`.
 - The ecosystem plan treats io/sql/quality/catalog/lineage/sla/backfill/resource as future verticals.
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`, `di-effect-governance`, or `di-effect-orchestration` (see [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md)).
 
@@ -476,9 +513,9 @@ Key takeaways:
 | Graph/Parity   | determinism, local parity                                                         | all                 | topological order, fixture outputs                             |
 | Context/Policy | context binding, policy semantics                                                 | all + CI            | override keys, trigger/backfill rules                          |
 | Reliability    | retry mapping, failure mapping                                                    | all                 | Failure raises                                                 |
-| Resources      | parallel fan-out,<br>resource mapping,<br>SLA mapping                           | orchestrators       | no cross-step races,<br>pool/queue match,<br>breach triggers |
-| Data           | quality gating,<br>schema validation,<br>lineage export,<br>observability SLIs | adapters            | edge count match,<br>freshness/volume                         |
-| Connectors     | SQL/DDB execution,<br>source/sink parity                                         | IO/SQL/DDB          | rows/counts,<br>keys resolved                                 |
+| Resources      | parallel fan-out, resource mapping, SLA mapping                           | orchestrators       | no cross-step races, pool/queue match, breach triggers |
+| Data           | quality gating, schema validation, lineage export, observability SLIs | adapters            | edge count match, freshness/volume                         |
+| Connectors     | SQL/DDB execution, source/sink parity                                         | IO/SQL/DDB          | rows/counts, keys resolved                                 |
 | Governance     | redaction                                                                         | governance adapters | no sensitive logs                                              |
 
 ### Integration Test Samples (Minimal)
@@ -497,5 +534,3 @@ Notes:
 - These tests validate the adapter layer only; engines remain external.
 - Store evidence snapshots in CI artifacts.
 - Tier gates align with Appendix Q.3 (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
-
----

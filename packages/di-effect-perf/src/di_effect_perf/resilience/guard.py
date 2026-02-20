@@ -1,16 +1,36 @@
-"""Unified guard chain for resilience helpers."""
+"""Unified guard chain for resilience helpers.
+
+Responsibility: Compose multiple resilience guards into a single chain.
+Usage: Use to apply bulkhead/timeout/retry/circuit-breaker in order.
+Boundary: No individual guard implementations.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.effect import Effect
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import is_result_instance
 import di_effect_perf.resilience.bulkhead as bulkhead_module
-import di_effect_perf.resilience.circuit_breaker as breaker_module
+import di_effect_perf.resilience.circuit_breaker.core as breaker_module
 import di_effect_perf.resilience.retry as retry_module
 import di_effect_perf.resilience.timeout as timeout_module
+from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.runtime.effect import Effect
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'guard',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def guard(
@@ -21,6 +41,7 @@ def guard(
     circuit_breaker: Optional[breaker_module.CircuitBreaker] = None,
 ) -> Callable[[Any], Any]:
     """Apply a composed resilience guard chain."""
+
     def decorator(target: Any) -> Any:
         if isinstance(target, Effect):
             if timeout_s is not None:
@@ -31,6 +52,11 @@ def guard(
     return decorator
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _apply_callable_guards(
     func: Callable[..., Any],
     retry: Optional[retry_module.RetryStrategy],
@@ -38,6 +64,7 @@ def _apply_callable_guards(
     bulkhead_max: Optional[int],
     circuit_breaker: Optional[breaker_module.CircuitBreaker],
 ) -> Callable[..., Any]:
+    """Apply callable guards."""
     wrapped: Callable[..., Any] = func
     if timeout_s is not None:
         wrapped = timeout_module.with_timeout(timeout_s)(wrapped)
@@ -56,6 +83,7 @@ def _apply_effect_guards(
     bulkhead_max: Optional[int],
     circuit_breaker: Optional[breaker_module.CircuitBreaker],
 ) -> Effect:
+    """Apply effect guards."""
     wrapped = effect
     if retry is not None:
         wrapped = _apply_retry(wrapped, retry)
@@ -78,14 +106,18 @@ def _apply_retry(target: Any, strategy: retry_module.RetryStrategy) -> Any:
 
 
 def _wrap_effect_bulkhead(effect: Effect, max_concurrent: int) -> Effect:
+    """Wrap effect bulkhead."""
+
     def run(ctx: Any):
         return effect.run(ctx)
 
     guarded = bulkhead_module.bulkhead(max_concurrent)(run)
-    return Effect(lambda ctx: guarded(ctx))
+    return Effect(guarded)
 
 
 def _wrap_effect_circuit(effect: Effect, breaker: breaker_module.CircuitBreaker) -> Effect:
+    """Wrap effect circuit."""
+
     def runner(ctx: Any):
         def call():
             result = effect.run(ctx)
@@ -99,8 +131,3 @@ def _wrap_effect_circuit(effect: Effect, breaker: breaker_module.CircuitBreaker)
         return protected()
 
     return Effect(runner)
-
-
-__all__ = [
-    'guard',
-]

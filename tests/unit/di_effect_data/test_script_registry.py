@@ -1,5 +1,9 @@
 """Tests for script registry helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
 
 import pytest
@@ -9,6 +13,10 @@ from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
 from di_effect_data.script_registry import compute_hash_text
 from di_effect_data.script_registry import is_valid_hash
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_script_hash_helpers():

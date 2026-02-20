@@ -1,13 +1,14 @@
 # ADR-020: Enterprise Architecture and Ecosystem Layout
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-29<br>
-**Latest Version**: 1.6<br>
-**Scope**: di-effect-core / Global / ecosystem<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-02-01
+- **Latest Version**: 1.7
+- **Scope**: di-effect-core / Global / ecosystem
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines ecosystem layering and package boundaries; core semantics are unaffected; it applies to di-effect-core.
 >
@@ -45,8 +46,7 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 ## Problem Statement
 
-**Core Question**: How should the ecosystem be layered so the core remains independent and dependency-robust while extensions remain discoverable and governed?<br>
-
+**Core Question**: How should the ecosystem be layered so the core remains independent and dependency-robust while extensions remain discoverable and governed?
 ### First-Principles Requirements - Invariants
 
 - **Core independence**: The core must run independently with curated stable dependencies.
@@ -81,7 +81,7 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -98,7 +98,7 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 **Continued**:
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -148,12 +148,12 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 - Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate packages for large integrations.
 - Keep app-layer minimization patterns aligned with `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; do not add facades or implicit scanning.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Core independence -> layered ecosystem.
 2. Discoverability -> extension index and governance.
+
+---
 
 ## Architecture Boundary
 
@@ -190,6 +190,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Core remains dependency-robust and does not depend on stdlib or extensions; stdlib and extensions may depend on core/compat and integrate via hooks and explicit extras.
+
+---
 
 ## Impact Assessment
 

@@ -1,13 +1,44 @@
-i-effect-core
+# di-effect-core
 
-Core runtime for di-effect (Effect + DI).
+Core runtime for di-effect.
 
-This package is intentionally small and stable. Extensions live in other packages.
+---
 
-Optional extras:
-- graph: `networkx` for advanced cycle analysis.
-- makefun: signature-preserving wrappers.
-- wrapt: signature-preserving wrappers (alternative to makefun).
-- orjson: faster graph JSON exports (python >= 3.7).
-- immutables: fastest map backend via `di-effect-compat[immutables]`.
-- all: all core optional extras.
+## Modules
+- `di_effect_core.collections`
+- `di_effect_core.compiler`
+- `di_effect_core.computation`
+- `di_effect_core.concurrency`
+- `di_effect_core.config`
+- `di_effect_core.constants`
+- `di_effect_core.diagnostics`
+- `di_effect_core.events`
+- `di_effect_core.exceptions`
+- `di_effect_core.graph`
+- ... (and 14 more modules)
+
+---
+
+## Usage
+```python
+import di_effect_core.collections
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- `graph`
+- `makefun`
+- `orjson`
+- `wrapt`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

@@ -1,41 +1,61 @@
 """Tests for pipeline DSL."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_core.computation import Computation
-from di_effect_core.result.core import Success
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import LEVEL_WARNING
-from di_effect_data.pipeline import PipelineBuilder
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import StepSpec
-from di_effect_data.pipeline import compile_pipeline
-from di_effect_data.pipeline import dolphindb_step
-from di_effect_data.pipeline import export_mermaid
-from di_effect_data.pipeline import extract_step
-from di_effect_data.pipeline import load_step
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import run_pipeline_locally
-from di_effect_data.pipeline import sql_step
-from di_effect_data.pipeline import step
-from di_effect_data.pipeline import validate_spec
+from di_effect_core.computation.core import Computation
+from di_effect_core.markers.injection import Inject
+from di_effect_core.markers.injection import Param
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
+from di_effect_core.runtime.effect import Effect
+from di_effect_data.metadata_registry.constants import LEVEL_ERROR
+from di_effect_data.metadata_registry.constants import LEVEL_WARNING
+from di_effect_data.pipeline.builder import PipelineBuilder
+from di_effect_data.pipeline.plan import compile_pipeline
+from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.pipeline.plan import run_pipeline_locally
+from di_effect_data.pipeline.plan import validate_spec
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.steps import dolphindb_step
+from di_effect_data.pipeline.steps import extract_step
+from di_effect_data.pipeline.steps import load_step
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import sql_step
+from di_effect_data.pipeline.steps import step
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
-def _step_a() -> int:
-    return 1
+def _step_a() -> Result[Exception, int]:
+    """Return step a."""
+    return Result.success(1)
 
 
 class _Svc:
     pass
 
 
-def _step_b(svc: _Svc, value: int) -> int:
+def _step_b(svc: Inject[_Svc], value: Param[int]) -> Result[Exception, int]:
+    """Return step b."""
     _ = svc
-    return value + 1
+    return Result.success(value + 1)
 
 
-def _step_c(value: int) -> int:
-    return value + 1
+def _step_c(value: Param[int]) -> Result[Exception, int]:
+    """Return step c."""
+    return Result.success(value + 1)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_step_spec_requires_callable():
@@ -55,12 +75,12 @@ def test_pipeline_validation_duplicates_and_unknown_edges():
 
 def test_pipeline_validation_redundant_edges():
     @step(outputs=('raw',))
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step(inputs=('raw',))
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     spec = PipelineSpec(
         name='pipe',
@@ -113,8 +133,48 @@ def test_pipeline_validation_schedule_and_partition_conflicts():
     assert not any(issue.key == 'partition.granularity' for issue in issues)
 
 
+def test_pipeline_requires_run_context_when_flagged(run_context_factory):
+    step_a = StepSpec(name='a', fn=_step_a)
+    spec = PipelineSpec(
+        name='pipe',
+        steps=[step_a],
+        metadata={'run.context.required': True},
+    )
+    issues = spec.validate(strict=True)
+    assert any(issue.key == 'run_context' and issue.level == LEVEL_ERROR for issue in issues)
+
+    spec = PipelineSpec(
+        name='pipe',
+        steps=[step_a],
+        metadata={'run.context.required': True},
+        run_context=run_context_factory(),
+    )
+    issues = spec.validate(strict=True)
+    assert not any(issue.key == 'run_context' for issue in issues)
+
+
+def test_pipeline_require_run_context_helper(run_context_factory):
+    @step
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
+
+    spec = pipeline('pipe', require_run_context=True).steps(extract).build()
+    issues = spec.validate(strict=True)
+    assert any(issue.key == 'run_context' and issue.level == LEVEL_ERROR for issue in issues)
+
+    spec = (
+        pipeline('pipe')
+        .require_run_context()
+        .run_context(run_context_factory())
+        .steps(extract)
+        .build()
+    )
+    issues = spec.validate(strict=True)
+    assert not any(issue.key == 'run_context' for issue in issues)
+
+
 def test_infer_schedule_granularity_helpers():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity('@hourly') == 'hour'
     assert pipeline_module._infer_schedule_granularity('@daily') == 'day'
@@ -129,19 +189,19 @@ def test_infer_schedule_granularity_helpers():
 
 
 def test_infer_schedule_granularity_rejects_blank_schedule():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity('   ') is None
 
 
 def test_infer_schedule_granularity_from_fields_returns_none_when_unmatched():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity_from_fields('0 1 1 1 1') is None
 
 
 def test_infer_schedule_granularity_from_fields_branches():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity_from_fields('0 0 * * 1') == 'week'
     assert pipeline_module._infer_schedule_granularity_from_fields('0 0 1 * *') == 'month'
@@ -153,7 +213,7 @@ def test_infer_schedule_granularity_uses_croniter_when_available(monkeypatch):
     from datetime import datetime
     from datetime import timedelta
 
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     class _StubIterator:
         def __init__(self, base, delta):
@@ -190,7 +250,7 @@ def test_infer_schedule_granularity_uses_croniter_when_available(monkeypatch):
 
 
 def test_infer_schedule_granularity_with_croniter_require_error(monkeypatch):
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     class _BadOptional:
         available = True
@@ -203,7 +263,7 @@ def test_infer_schedule_granularity_with_croniter_require_error(monkeypatch):
 
 
 def test_infer_schedule_granularity_with_croniter_iterator_error(monkeypatch):
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     class _BadCroniter:
         def croniter(self, _schedule, _base):
@@ -220,7 +280,7 @@ def test_infer_schedule_granularity_with_croniter_iterator_error(monkeypatch):
 
 
 def test_granularity_from_seconds_ranges():
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     day = 24 * 60 * 60
     week = 7 * day
@@ -231,9 +291,11 @@ def test_granularity_from_seconds_ranges():
     assert pipeline_module._granularity_from_seconds(day) == 'day'
     assert pipeline_module._granularity_from_seconds(week) == 'week'
     assert pipeline_module._granularity_from_seconds(month) == 'month'
+
+
 def test_infer_schedule_granularity_falls_back_without_croniter(monkeypatch):
-    from di_effect_core.exceptions import DependencyError
-    import di_effect_data.pipeline as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    from di_effect_core.exceptions.optional import DependencyError
 
     class _MissingOptional:
         available = False
@@ -282,9 +344,9 @@ def test_step_infers_deps():
 
 def test_step_decorator_attaches_spec():
     @step(retries=2, timeout_s=10, tags=('etl',))
-    def extract(svc: _Svc) -> int:
+    def extract(svc: Inject[_Svc]) -> Result[Exception, int]:
         _ = svc
-        return 1
+        return Result.success(1)
 
     spec = extract.__di_effect_step_spec__
     assert isinstance(spec, StepSpec)
@@ -295,13 +357,13 @@ def test_step_decorator_attaches_spec():
 
 def test_pipeline_builder_defaults_and_edges():
     @step
-    def extract(svc: _Svc) -> int:
+    def extract(svc: Inject[_Svc]) -> Result[Exception, int]:
         _ = svc
-        return 1
+        return Result.success(1)
 
     @step
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     builder = pipeline('etl').steps(extract, load).retries(1).timeout_s(5).tags('daily')
     assert isinstance(builder, PipelineBuilder)
@@ -315,12 +377,12 @@ def test_pipeline_builder_defaults_and_edges():
 
 def test_pipeline_builder_builds_spec():
     @step
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     spec = pipeline('simple').steps(extract, load).metadata({'catalog.name': 'orders'}).build()
     assert spec.name == 'simple'
@@ -330,12 +392,12 @@ def test_pipeline_builder_builds_spec():
 
 def test_pipeline_builder_applies_options():
     @step
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     spec = (
         pipeline('options')
@@ -354,8 +416,6 @@ def test_pipeline_builder_applies_options():
     assert spec.owner == 'data'
     assert spec.steps[0].retries == 1
     assert spec.steps[0].timeout_s == 30
-
-
 
 
 def test_step_spec_validation_errors():
@@ -440,12 +500,12 @@ def test_pipeline_plan_orders_steps():
 
 def test_pipeline_builder_edges_and_metadata():
     @step
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step
-    def load(value: int) -> int:
-        return value + 1
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value + 1)
 
     builder = (
         pipeline('etl')
@@ -467,20 +527,20 @@ def test_pipeline_builder_edges_and_metadata():
 
 def test_pipeline_builder_fanout_edges():
     @step
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step
-    def transform(value: int) -> int:
-        return value + 1
+    def transform(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value + 1)
 
     @step
-    def load_a(value: int) -> int:
-        return value
+    def load_a(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     @step
-    def load_b(value: int) -> int:
-        return value
+    def load_b(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     builder = (
         pipeline('etl')
@@ -502,12 +562,12 @@ def test_pipeline_builder_fanout_requires_downstreams():
 
 def test_pipeline_builder_edges_accept_step_refs():
     @step
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     spec = pipeline('edges').edges((extract, load)).build()
     assert spec.edges == (('extract', 'load'),)
@@ -516,12 +576,12 @@ def test_pipeline_builder_edges_accept_step_refs():
 
 def test_pipeline_builder_connect_accepts_step_refs():
     @step
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     spec = pipeline('connect').connect(extract, load).build()
     assert spec.edges == (('extract', 'load'),)
@@ -530,12 +590,12 @@ def test_pipeline_builder_connect_accepts_step_refs():
 
 def test_pipeline_builder_infers_edges_from_io():
     @step(outputs=('raw',))
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step(inputs=('raw',))
-    def transform(value: int) -> int:
-        return value + 1
+    def transform(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value + 1)
 
     spec = pipeline('infer').steps(extract, transform).build()
     assert spec.edges == (('extract', 'transform'),)
@@ -543,42 +603,46 @@ def test_pipeline_builder_infers_edges_from_io():
 
 def test_pipeline_spec_infers_edges_from_io():
     @step(outputs=('raw',))
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step(inputs=('raw',))
-    def transform(value: int) -> int:
-        return value + 1
+    def transform(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value + 1)
 
-    spec = PipelineSpec(name='infer', steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__])
+    spec = PipelineSpec(
+        name='infer', steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__]
+    )
     assert spec.edges == (('extract', 'transform'),)
 
 
 def test_pipeline_spec_auto_chains_without_edges_or_io():
     @step
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
-    spec = PipelineSpec(name='auto', steps=[extract.__di_effect_step_spec__, load.__di_effect_step_spec__])
+    spec = PipelineSpec(
+        name='auto', steps=[extract.__di_effect_step_spec__, load.__di_effect_step_spec__]
+    )
     assert spec.edges == (('extract', 'load'),)
 
 
 def test_pipeline_builder_merges_explicit_edges_with_inferred():
     @step(outputs=('raw',))
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step(inputs=('raw',), outputs=('clean',))
-    def transform(value: int) -> int:
-        return value
+    def transform(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     @step(inputs=('clean',))
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     spec = pipeline('merge').steps(extract, transform, load).connect(extract, load).build()
     assert ('extract', 'transform') in spec.edges
@@ -588,20 +652,24 @@ def test_pipeline_builder_merges_explicit_edges_with_inferred():
 
 def test_pipeline_spec_merges_explicit_edges_with_inferred():
     @step(outputs=('raw',))
-    def extract() -> int:
-        return 1
+    def extract() -> Result[Exception, int]:
+        return Result.success(1)
 
     @step(inputs=('raw',), outputs=('clean',))
-    def transform(value: int) -> int:
-        return value
+    def transform(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     @step(inputs=('clean',))
-    def load(value: int) -> int:
-        return value
+    def load(value: Param[int]) -> Result[Exception, int]:
+        return Result.success(value)
 
     spec = PipelineSpec(
         name='merge',
-        steps=[extract.__di_effect_step_spec__, transform.__di_effect_step_spec__, load.__di_effect_step_spec__],
+        steps=[
+            extract.__di_effect_step_spec__,
+            transform.__di_effect_step_spec__,
+            load.__di_effect_step_spec__,
+        ],
         edges=[('extract', 'load')],
     )
     assert ('extract', 'transform') in spec.edges
@@ -610,11 +678,31 @@ def test_pipeline_spec_merges_explicit_edges_with_inferred():
 
 
 def test_pipeline_builder_resolves_plain_callable():
-    def plain() -> int:
-        return 1
+    def plain() -> Result[Exception, int]:
+        return Result.success(1)
 
     spec = pipeline('plain').steps(plain).build()
     assert spec.steps[0].name == 'plain'
+
+
+def test_pipeline_builder_accepts_computation():
+    def compute() -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation.from_function(compute, strict=False)
+    spec = pipeline('comp').steps(comp).build()
+    assert spec.steps[0].name == 'compute'
+    assert spec.steps[0].fn is comp
+
+
+def test_pipeline_builder_accepts_effect():
+    def effect_run(_ctx) -> Result[Exception, int]:
+        return Result.success(1)
+
+    effect = Effect(effect_run)
+    spec = pipeline('effect').steps(effect).build()
+    assert spec.steps[0].name == 'effect_run'
+    assert spec.steps[0].fn is effect
 
 
 def test_pipeline_builder_retries_and_timeout_validation():
@@ -633,8 +721,8 @@ def test_step_resolver_rejects_invalid_step():
 
 def test_run_pipeline_locally_returns_results():
     @step
-    def first() -> int:
-        return 1
+    def first() -> Result[Exception, int]:
+        return Result.success(1)
 
     spec = pipeline('simple').steps(first).build()
     order = validate_spec(spec)
@@ -663,6 +751,19 @@ def test_extract_step_maps_source_aliases():
     assert step_spec.metadata['source.path'] == '/tmp/orders.csv'
     assert step_spec.metadata['source.format'] == 'csv'
     assert step_spec.outputs == ('orders',)
+
+
+def test_extract_step_maps_params_alias():
+    step_spec = extract_step(
+        name='extract_orders',
+        source={
+            'type': 'file',
+            'path': '/tmp/orders.csv',
+            'format': 'csv',
+            'params': {'infer_types': True},
+        },
+    )
+    assert step_spec.metadata['source.params'] == {'infer_types': True}
 
 
 def test_extract_step_maps_pk_alias():
@@ -706,6 +807,19 @@ def test_load_step_maps_sink_aliases():
     assert step_spec.inputs == ('orders',)
 
 
+def test_load_step_maps_params_alias():
+    step_spec = load_step(
+        name='load_orders',
+        sink={
+            'type': 'duckdb',
+            'table': 'orders',
+            'params': {'database': '/data/warehouse.duckdb'},
+        },
+        inputs=('orders',),
+    )
+    assert step_spec.metadata['sink.params'] == {'database': '/data/warehouse.duckdb'}
+
+
 def test_sql_step_populates_metadata_and_keeps_override():
     step_spec = sql_step(
         name='extract_orders',
@@ -744,9 +858,9 @@ def test_dolphindb_step_sets_metadata():
 
 
 def test_noop_step_returns_none():
-    import di_effect_data.pipeline as pipeline_module
+    from di_effect_data.pipeline.steps import _noop_step
 
-    assert pipeline_module._noop_step() is None
+    assert _noop_step() is None
 
 
 def test_extract_step_rejects_non_mapping():

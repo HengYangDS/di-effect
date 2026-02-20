@@ -1,16 +1,19 @@
 # 00.02 - Examples and FAQ
 
-**Document Series**: 00 Overview (Part 2/2)<br>
-**Previous**: [../00/01_QUICK_START.md](../00/01_QUICK_START.md)<br>
-**Next**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) - Layers and DSL design<br>
-**Reading Time**: 25 minutes<br>
+- **Document Series**: 00 Overview (Part 2/2)
+- **Previous**: [../00/01_QUICK_START.md](../00/01_QUICK_START.md)
+- **Next**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) - Layers and DSL design
+- **Reading Time**: 25 minutes
+- **Status**: Complete
+- **Last Updated**: 2026-02-12
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## This Document Covers
 
 - Section 6. End-to-end examples
-- Section 7. Performance benchmarks
+- Section 7. Performance checks
 - Section 8. FAQ
 - Section 9. Next steps
 
@@ -27,8 +30,7 @@ Developers who have finished the quick start and want real-world examples and co
 - Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md)
 - Understand basic DI and Effect concepts
 
-**Note on output in examples**: These samples return or collect data objects rather than printing. In production:<br>
-
+**Note on output in examples**: These samples return or collect data objects rather than printing. In production:
 - Use structured logging: `logger.info('event_name', **data.to_dict())`
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
 - See [ADR-011: Observability Strategy](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md)
@@ -39,15 +41,22 @@ Developers who have finished the quick start and want real-world examples and co
 
 > **Section Goal**: Understand usage in web apps, testing, and multi-threading through concrete examples.
 
+### 6.0 Example Scripts (runnable)
+
+- `examples/core/basic_di.py`: minimal sync Injector flow.
+- `examples/core/async_di.py`: AsyncInjector concurrency example.
+- Full list: `examples/README.md`.
+
 ### 6.1 Web App - FastAPI + AsyncInjector
 
 ```python
 from typing import Any
 from fastapi import FastAPI
-from di_effect_core.async_injector import AsyncInjector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
-from di_effect_core.di import di
 
 class _PoolConn:
     async def __aenter__(self) -> Any:
@@ -104,9 +113,9 @@ async_injector.register(Cache, lambda: Cache(), Scope.SINGLETON)
 # 4. Business logic
 @di.injectable
 async def get_user_orders(
-    user_id: int,
-    db: Database,
-    cache: Cache
+    user_id: Param[int],
+    db: Inject[Database],
+    cache: Inject[Cache],
 ) -> Result[Exception, list]:
     # 1. Check cache
     cached = await cache.get(f"orders:{user_id}")
@@ -135,13 +144,17 @@ async def orders_endpoint(user_id: int) -> Any:
         return {'error': result.error}, 500
 ```
 
+Note: Redis cache backends can be Redis-protocol engines (for example, Dragonfly)
+when you stay within core Redis commands.
+
 ### 6.2 Testing - Override Injection
 
 ```python
 from typing import Any
 import pytest
 from unittest.mock import AsyncMock
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
 class Database:
@@ -155,7 +168,11 @@ class Cache:
     async def set(self, key: str, value: object) -> None:
         raise NotImplementedError('Provide a concrete cache backend')
 
-async def get_user_orders(user_id: int, db: Database, cache: Cache) -> Result[Exception, list]:
+async def get_user_orders(
+    user_id: Param[int],
+    db: Inject[Database],
+    cache: Inject[Cache],
+) -> Result[Exception, list]:
     cached = await cache.get(f"orders:{user_id}")
     if cached is not None:
         return Result.success(cached)
@@ -194,8 +211,9 @@ async def test_get_user_orders() -> Any:
 ### 6.3 Circular Dependency Handling - Lazy[T]
 
 ```python
-from di_effect_core.injector import Injector
-from di_effect_core.lazy import Lazy
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
@@ -214,7 +232,7 @@ class ServiceB0:
 
 # Use Lazy[T] to break the cycle
 class ServiceA:
-    def __init__(self, b: Lazy['ServiceB']) -> None: # Lazy loading
+    def __init__(self, b: Lazy[Inject['ServiceB']]) -> None: # Lazy loading
         self._b = b
 
     @property
@@ -222,7 +240,7 @@ class ServiceA:
         return self._b.get() # Deferred resolution
 
 class ServiceB:
-    def __init__(self, a: ServiceA) -> None:
+    def __init__(self, a: Inject[ServiceA]) -> None:
         self.a = a
 
 # Register
@@ -240,17 +258,21 @@ injector.register(ServiceB, lambda: ServiceB(injector.resolve(ServiceA)))
 import threading
 from typing import List, Any
 
-from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
+from di_effect_core.injector.threading import ThreadSafeInjector
 
 class PostgresDB:
     def query(self, sql: str) -> Any:
         return []
 
 @di.injectable
-def get_user_orders_sync(user_id: int, db: PostgresDB) -> Result[Exception, List[object]]:
+def get_user_orders_sync(
+    user_id: Param[int],
+    db: Inject[PostgresDB],
+) -> Result[Exception, List[object]]:
     try:
         return Result.success(db.query(f"SELECT * FROM orders WHERE user_id={user_id}"))
     except Exception as exc:
@@ -300,22 +322,22 @@ For minimal application code with strong testability and deterministic behavior:
 | Scenario                            | Performance        | Comparison                            |
 | ----------------------------------- | ------------------ | ------------------------------------- |
 | DI resolution (not compiled)        | Baseline           | Baseline                              |
-| DI resolution (compiled, ADR-013)   | Faster             | Targets in`guides/perf/01_BENCHMARK_SPEC.md`  |
-| Compilation overhead (one-time)     | Workload-dependent | Measure via`guides/perf/01_BENCHMARK_SPEC.md` |
+| DI resolution (compiled, ADR-013)   | Faster             | Targets in`guides/perf/01_BENCHMARKS.md`  |
+| Compilation overhead (one-time)     | Workload-dependent | Measure via`guides/perf/01_BENCHMARKS.md` |
 | AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                   |
-| Effect.map chain (10 steps)         | In-memory          | Measure via`guides/perf/01_BENCHMARK_SPEC.md` |
-| ThreadSafeInjector overhead         | Bounded            | Measure via`guides/perf/01_BENCHMARK_SPEC.md` |
+| Effect.map chain (10 steps)         | In-memory          | Measure via`guides/perf/01_BENCHMARKS.md` |
+| ThreadSafeInjector overhead         | Bounded            | Measure via`guides/perf/01_BENCHMARKS.md` |
 
 ### 7.2 Memory Usage
 
 ```text
 Injector:
- - Registry: O(N) entries (dependency count)
- - DependencyGraph: O(N + E) nodes/edges (structural sharing via pyrsistent)
- - Compilation cache: O(F) plans (function count)
+- Registry: O(N) entries (dependency count)
+- DependencyGraph: O(N + E) nodes/edges (structural sharing via pyrsistent)
+- Compilation cache: O(F) plans (function count)
 
 Rule of thumb: memory is proportional to graph size and plan count; measure in your environment.
-Targets and sample workloads live in `guides/perf/01_BENCHMARK_SPEC.md`.
+Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 ```
 
 ### 7.3 Optimization Suggestions
@@ -359,13 +381,14 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARK_SPEC.md`.
 
 ```python
 # Option 1: Lazy[T]
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.markers.injection import Inject
 
 class B:
     pass
 
 class AWithLazy:
-    def __init__(self, b: Lazy[B]) -> None:
+    def __init__(self, b: Lazy[Inject[B]]) -> None:
         self._b = b
 
 # Option 2: Refactor to remove the cycle
@@ -373,7 +396,7 @@ class SharedService:
     pass
 
 class ANoCycle:
-    def __init__(self, shared: SharedService) -> None:
+    def __init__(self, shared: Inject[SharedService]) -> None:
         self.shared = shared
 ```
 
@@ -387,19 +410,19 @@ class ANoCycle:
 
 ### Q4: How large is the overhead?
 
-- **DI resolution**: baseline (not compiled), targets in `guides/perf/01_BENCHMARK_SPEC.md` (compiled)
+- **DI resolution**: baseline (not compiled), targets in `guides/perf/01_BENCHMARKS.md` (compiled)
 - **Compilation cost**: one-time and low (depends on dependency graph size)
-- **Effect cost**: in-memory scale (linear to chain length); measure with BENCHMARK_SPEC-style microbenchmarks
+- **Effect cost**: in-memory scale (linear to chain length); measure with performance-target micro measurements
 
-**Conclusion**: Compare DI overhead against your real workload and confirm with `guides/perf/01_BENCHMARK_SPEC.md`.
+**Conclusion**: Compare DI overhead against your real workload and confirm with `guides/perf/01_BENCHMARKS.md`.
 
 ### Q5: How do I debug resolution issues?
 
 ```python
 # 1. Enable tracing via hooks (extension-only)
-from di_effect_core.hooks import get_global_hooks
+from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 get_global_hooks().register(OpenTelemetryPlugin())
 injector = Injector()
@@ -419,22 +442,22 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 ### Q6: Which Python versions are supported?
 
-- **Supported versions**: Python 3.6+ (via compat modules)
-- **compat patches** (`di_effect_compat.patches` + metadata):
-- `cache`, `cached_property` -> `di_effect_compat.patches`
-- `singledispatchmethod` -> `di_effect_compat.patches`
-- `asynccontextmanager`, `nullcontext` -> `di_effect_compat.patches`
+- **Supported versions**: Python 3.6-3.13 (via compat modules)
+- **compat modules** (`di_effect_compat` + metadata):
+- `cache`, `cached_property` -> `di_effect_compat.cache`
+- `singledispatchmethod` -> `di_effect_compat.dispatch`
+- `asynccontextmanager`, `nullcontext` -> `di_effect_compat.contextlib`
 - `importlib.metadata` -> `di_effect_compat.metadata`
-- `importlib.resources` -> `di_effect_compat.patches`
+- `importlib.resources` -> `di_effect_compat.resources`
 
 **Continued**:
-- `zoneinfo` -> `di_effect_compat.patches`
-- `tomllib` -> `di_effect_compat.patches`
+- `zoneinfo` -> `di_effect_compat.zoneinfo`
+- `tomllib` -> `di_effect_compat.toml`
 - **Notes**:
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
 - `asyncio.to_thread` uses a local shim (not in compat modules)
 - Typing extensions always come from `typing_extensions` (ADR-009)
-- **Type checking**: mypy --strict passes 100%
+- **Type checking**: RUN-90 passes 100%
 
 ### Q7: How do I migrate existing code?
 
@@ -443,8 +466,10 @@ mermaid = injector.dependency_graph.to_mermaid()
 ```python
 # Step 1: Create injector
 from typing import Any
-from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.runtime.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.core import Result
 
 class Database:
     def ping(self) -> str:
@@ -458,9 +483,9 @@ injector.register(Database, lambda: existing_db_singleton)
 
 # Step 3: Convert functions gradually
 @di.injectable # Add decorator
-def my_function(db: Database) -> Any: # Add type annotations
+def my_function(db: Inject[Database]) -> Result[Exception, str]: # Add explicit markers
     # Business logic unchanged
-    return db.ping()
+    return Result.success(db.ping())
 
 # Step 4: Replace direct calls with Injector.run
 # Old: value = my_function(db)
@@ -515,58 +540,52 @@ See [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md):
 - Basic dependency resolution
 - Unit tests
 
-**Phase 2 (2-3 weeks)**: Concurrency + compilation<br>
-
+**Phase 2 (2-3 weeks)**: Concurrency + compilation
 - ThreadSafeInjector + AsyncInjector
 - Progressive compilation
 - Performance testing
 
-**Phase 3 (1-2 weeks)**: Advanced features<br>
-
+**Phase 3 (1-2 weeks)**: Advanced features
 - Lazy[T] + cycle detection
 - Global cache
 - Plugin system
 
 ### 9.3 Contribute
 
-Development is in the `di-effect-core` repository:
+Development is in the `di-effect-core` repository. Clone the repo and enter it, then:
 
 ```bash
-git clone https://github.com/your-org/di-effect-core
-cd di-effect-core
-
 # Install dev dependencies
-pip install -e .[dev]
+ENV-04
+
+# Optional: editable core package
+ENV-12
 
 # Run tests
-pytest tests/
+RUN-10 --pytest-args tests/
 
 # Type checking
-mypy src/di_effect_core/ --strict
+RUN-90
 ```
 
 ---
 
 ## Appendix A: ADR Quick Index
 
-**Core architecture**:<br>
-
+**Core architecture**:
 - [ADR-001](../../adr/ADR-001-IMMUTABILITY.md) - Core Data Structure Immutability
 - [ADR-002](../../adr/ADR-002-EFFECT_FIVE_LAYER.md) - Five-Layer Effect Architecture
 - [ADR-003](../../adr/ADR-003-EFFECT_STANDARDIZATION.md) - Core Effect Type Standardization
 
-**Concurrency model**:<br>
-
+**Concurrency model**:
 - [ADR-010](../../adr/ADR-010-ASYNC_PROCESSING.md) - Async Injector Architecture
 - [ADR-012](../../adr/ADR-012-THREAD_SAFETY.md) - Thread Safety Strategy
 
-**Performance optimization**:<br>
-
+**Performance optimization**:
 - [ADR-013](../../adr/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive Execution Plan Compilation
 - [ADR-016](../../adr/ADR-016-GLOBAL_CACHE.md) - Cross-Injector Global Cache Strategy
 
-**Dependency integration**:<br>
-
+**Dependency integration**:
 - [ADR-007](../../adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md) - Framework Exceptions Taxonomy
 - [ADR-008](../../adr/ADR-008-BACKPORTS_INTEGRATION.md) - Backports Integration
 
@@ -586,8 +605,6 @@ mypy src/di_effect_core/ --strict
 | **Scope**        | Dependency lifecycle strategy                                         |
 | **Lazy[T]**      | Lazy proxy (breaks cycles)                                            |
 
----
-
-**Copyright**: (c) 2026 di-effect-core Project<br>
-**License**: Apache 2.0<br>
-**Maintenance**: Active Development<br>
+- **Copyright**: (c) 2026 di-effect-core Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

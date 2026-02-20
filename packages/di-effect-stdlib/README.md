@@ -1,19 +1,39 @@
 # di-effect-stdlib
 
-Optional utilities that do not belong in the core runtime.
+Optional utilities for di-effect.
 
-Highlights:
-- casting: `cast`, `cast_result`, `try_cast`, and strategy-based extensions.
-- config: `BaseConfig`, env helpers, and TOML/JSON/.env loaders with merge helpers.
-- config adapters: dynaconf loaders + pydantic v1 validation helpers.
-- context: contextvars helpers for scoped state.
-- headers: header normalization + extraction helpers for integrations.
-- logging: structlog pipeline with core-safe encoding.
+---
 
-Optional dependencies (extras):
-- `datetime`: python-dateutil
-- `logging`: structlog
-- `config`: python-dotenv + dynaconf + pydantic<2
+## Modules
+- `di_effect_stdlib.casting`
+- `di_effect_stdlib.config`
+- `di_effect_stdlib.constants`
+- `di_effect_stdlib.context`
+- `di_effect_stdlib.headers`
+- `di_effect_stdlib.logging`
+- `di_effect_stdlib.typeguards`
 
-Notes:
-- `cast(datetime)` requires a datetime value; date-only strings parsed by dateutil raise TypeError. Use `cast(date)` or include a time component.
+---
+
+## Usage
+```python
+import di_effect_stdlib.casting
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- `config`
+- `datetime`
+- `logging`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

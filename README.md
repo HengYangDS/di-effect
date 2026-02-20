@@ -1,6 +1,17 @@
 # di-effect
 
 Monorepo for the di-effect ecosystem packages.
+Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
+## Docs and Entry Points
+- docs/QUICKSTART.md
+- docs/ARCHITECTURE.md
+- docs/README.md (Sphinx entrypoint + SSOT layout)
+- docs/ssot/README.md (design SSOT index)
+- CONTRIBUTING.md
+- SECURITY.md
+
+---
 
 ## Packages
 - di-effect-core: Core runtime (Effect + DI).
@@ -21,7 +32,7 @@ Monorepo for the di-effect ecosystem packages.
 - di-effect-system: System helpers (filelock).
 - di-effect-collections: Collection helpers (bidict).
 - di-effect-web: Web integration helpers (request scope wrappers).
-- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors).
+- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).
 - di-effect-cloud: Cloud environment helpers (credentials and regions).
 - di-effect-stream: Streaming helpers (message scope + Kafka/RabbitMQ connectors).
 - di-effect-distributed: Distributed compute helpers (Dask/Ray).
@@ -33,51 +44,80 @@ Monorepo for the di-effect ecosystem packages.
 - di-effect-governance: Governance helpers (catalog/lineage).
 - di-effect-ai: AI adapter helpers (prompts/tools).
 - di-effect-api: API integration helpers (gRPC).
+
 See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
+
+---
 
 ## Layout
 - packages/: Python packages (src layout, hatchling).
 - docs/: Architecture and design documents.
-- docs/ssot/: Final design SSOT snapshot (core, ADRs, guides).
-- scripts/: Repo tooling and automation.
+- docs/ssot/: Final design SSOT (core, ADRs, guides).
+- tests/: Test suites (unit, integration, e2e, property).
+- scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
 - examples/: Minimal end-to-end examples.
+- rules/: Policy guardrails and guidelines.
+- tools/: Tool configs and docker-compose definitions (runtime state in `var/tools/`).
+- var/: Runtime artifacts (artifacts/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
+- sitecustomize.py: Runtime hook to route pycache/Hypothesis storage into `var/cache/`.
+
+See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
+
+---
 
 ## Compatibility
-- Supported Python: 3.6+ (tested on 3.6-3.13).
+- Supported Python: 3.6-3.13 (tested on 3.6-3.13).
+- Default dev Python: 3.12 (SSOT: `tool.di_effect.python.default`).
 - Compatibility shims live in di-effect-compat; no re-exports.
-  - Use `di_effect_compat.patches` for attrs/cache/contextlib/dispatch/resources/tomllib/zoneinfo/cached_property.
-  - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.constants`, `di_effect_compat.metadata`.
+  - Use `di_effect_compat.attrs`, `di_effect_compat.cache`, `di_effect_compat.contextlib`,
+    `di_effect_compat.dispatch`, `di_effect_compat.resources`, `di_effect_compat.toml`,
+    `di_effect_compat.zoneinfo` for stdlib/backport shims.
+  - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.metadata`.
+
+---
 
 ## Development
-- Build a package: run `hatch build` inside a package directory.
-- Install editable: `pip install -e packages/di-effect-core`.
-- Sync SSOT snapshot: `python scripts/sync_ssot.py` (use `--dry-run --verbose-output` for a preview).
-- Optional: install `immutables` for the fastest map backend (Windows may require Visual C++ Build Tools if no wheel exists).
-- Optional deps bundle: `pip install -r requirements-optional.txt` (enables all optional paths across packages).
-- Dev deps bundle: `pip install -r requirements-dev.txt` (aggregated from package dependencies + dev tools).
-- Regenerate optional deps list: `python scripts/generate_optional_requirements.py` (SSOT from package pyprojects; internal packages excluded unless `--include-internal`).
-- Regenerate dev deps list: `python scripts/generate_dev_requirements.py` (SSOT from package pyprojects + dev tools).
-- Sync tooling lists: `python scripts/sync_tooling_lists.py` (SSOT for pytest/cov/mypy/isort/ruff package lists).
-- Check dependency consistency: `python scripts/check_dependency_consistency.py`.
-- Check package metadata consistency: `python scripts/check_package_metadata.py`.
-- Check optional deps usage: `python scripts/check_optional_dependencies.py`.
-- Check tier dependency boundaries: `python scripts/check_tier_dependencies.py`.
-- Check internal imports vs declared deps: `python scripts/check_internal_imports.py`.
-- Check for UTF-8 BOMs: `python scripts/check_bom.py`.
-- Run all policy gates: `python scripts/run_policy.py`.
-- Run examples: `python scripts/run_examples.py` (add `--verbose-output` to print PYTHONPATH).
-- Run data platform examples: `python scripts/run_data_platform_examples.py` (add `--include-e2e` for the E2E flow).
-- Run tests: `python scripts/run_tests.py` (syncs policy registry/docs first; pass extra pytest args after `--pytest-args`, or use `--skip-registry-sync` to skip).
-- Run test matrix (3.6-3.13): `python scripts/run_matrix_tests.py` (logs in `test-reports/`).
-- Allure HTML report: `python scripts/run_tests.py --allure --allure-single-file` (single-file output at `allure-report/index.html`).
-- Run tox quality gates: `tox` (matrix + lint + policy registry).
-- Run benchmarks: `python scripts/run_benchmarks.py` (writes `.benchmarks/benchmark_results.json`).
-- Compare benchmarks: `python scripts/compare_benchmarks.py .benchmarks/benchmark_results.json benchmarks/baseline.json --fail`.
+- Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional), RUN-75..RUN-79 (check/lint/format/type-check).
+- Conda environment: `environment.yml`.
+- uv lockfiles: `requirements-dev.lock` (plus optional lockfiles via RUN-72).
+- CI templates: `.ci/` (GitLab/GitHub/Makefile).
+- Optional tooling configs: `.config/` (pre-commit).
+- IDE sync (PyCharm): `make ide-sync` updates the tracked template under `.config/ide/pycharm`; apply locally with `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `make ide-check`.
+- Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
+- Env bootstrap helper: ENV-00 (see runbook for options).
+- Optional deps: `requirements-optional-pydantic1.txt` (pydantic<2) or
+  `requirements-optional-pydantic2.txt` (pydantic>=2) are generated from pyproject (not SSOT);
+  use RUN-73 for lockfiles.
+- Build a package: RUN-97.
+- Install editable: ENV-12.
+- SSOT maintenance: update `docs/ssot` directly; use SSOT-09 for count checks.
+- Optional: install `immutables` for the fastest map backend (ENV-13; Windows may require Visual C++ Build Tools if no wheel exists).
+- Dev deps bundle: ENV-04 (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
+- Regenerate requirements (from pyproject), tooling, policy appendices: RUN-61..RUN-64.
+- Policy gate details: RUN-02..RUN-07 and SSOT-15..SSOT-21 (see runbook for full list).
+- Policy gates: RUN-01.
+- Tests: RUN-10/RUN-11/RUN-13/RUN-15.
+- Format + lint + type-check: RUN-90/RUN-91/RUN-92 (or `make format` / `make lint`).
+- Docs build (Sphinx): RUN-16.
+- Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
+- Maintenance: RUN-50/RUN-51 (see runbook for dry-run variants).
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
-- Integration stack: `python scripts/run_integration_stack.py up --profile heavy` (includes MSSQL/DolphinDB).
-- Integration suite: `python scripts/run_integration_suite.py` (brings stack up, waits, runs connector tests).
-- Live smoke scripts (env-gated): `python scripts/smoke_dataframe_io.py`, `python scripts/smoke_connectors.py` (set `DI_EFFECT_SMOKE_ENABLE=1`).
+- Integration stack + suite: RUN-40/RUN-41.
+- Smoke scripts (env-gated): RUN-24/RUN-25 (set `DI_EFFECT_SMOKE_ENABLE=1`).
+- Run tox quality gates: RUN-98.
 - Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker` (optional synthetic data), and `allure-pytest` for Allure reports.
+
+---
+
+## Autonomous workflow
+- Run unattended maintenance and policy checks with RUN-53.
+- Summarize and gate assumption defaults with RUN-54.
+- Review `var/evidence/<tag>/assumptions.json` and `assumptions-summary.txt` for revisit items.
+- Example (daily):
+  - `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit`
+  - `python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
+
+---
 
 ## Examples
 - See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.

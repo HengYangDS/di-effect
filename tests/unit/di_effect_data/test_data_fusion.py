@@ -1,7 +1,15 @@
 """Tests for fusion helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from di_effect_data.fusion import build_multi_source_cdc_payload
 from di_effect_data.fusion import merge_latest_rows
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_merge_latest_rows_selects_latest():

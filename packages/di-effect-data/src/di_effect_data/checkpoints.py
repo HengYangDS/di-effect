@@ -1,4 +1,13 @@
-"""Checkpoint storage helpers for CDC and backfill workflows."""
+"""Checkpoint store abstractions.
+
+Responsibility: Define checkpoint store interfaces and lightweight implementations.
+Usage: Use to load or persist CDC and backfill checkpoints.
+Boundary: Does not manage scheduler state or retries.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import json
 from pathlib import Path
@@ -8,11 +17,32 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
+from di_effect_core.normalize.strings import normalize_non_empty_str
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'CheckpointStore',
+    'FileCheckpointStore',
+    'MemoryCheckpointStore',
+    'PostgresCheckpointStore',
+    'RedisCheckpointStore',
+    'resolve_checkpoint_store',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 class CheckpointStore:
-    """Abstract checkpoint store interface."""
+    """Abstract checkpoint store interface.
+
+    Notes:
+        Subclasses implement load/save for persisted checkpoints.
+    """
 
     def load(self, key: str) -> Optional[Mapping[str, object]]:
         raise NotImplementedError
@@ -37,12 +67,17 @@ class MemoryCheckpointStore(CheckpointStore):
 
 
 class FileCheckpointStore(CheckpointStore):
-    """File-backed checkpoint store."""
+    """File-backed checkpoint store.
+
+    Args:
+        path: File path or directory for checkpoint storage.
+    """
 
     def __init__(self, path: str) -> None:
         self._path = Path(normalize_non_empty_str(path, field='path'))
 
     def _resolve_path(self, key: str) -> Path:
+        """Resolve path."""
         key = normalize_non_empty_str(key, field='key')
         if self._path.suffix:
             return self._path
@@ -67,7 +102,15 @@ class FileCheckpointStore(CheckpointStore):
 
 
 class RedisCheckpointStore(CheckpointStore):
-    """Redis-backed checkpoint store (JSON payload)."""
+    """Redis-backed checkpoint store (JSON payload).
+
+    Compatible with Redis-protocol engines (for example, Dragonfly) when used
+    with core Redis commands.
+
+    Args:
+        client: Redis client instance.
+        **kwargs: Not supported; raises if provided.
+    """
 
     def __init__(
         self,
@@ -102,7 +145,13 @@ class RedisCheckpointStore(CheckpointStore):
 
 
 class PostgresCheckpointStore(CheckpointStore):
-    """Postgres-backed checkpoint store (JSON payload)."""
+    """Postgres-backed checkpoint store (JSON payload).
+
+    Args:
+        connection: DB-API connection.
+        table: Table name for checkpoint storage.
+        **kwargs: Not supported; raises if provided.
+    """
 
     def __init__(
         self,
@@ -120,6 +169,7 @@ class PostgresCheckpointStore(CheckpointStore):
         self._ensure_table()
 
     def _ensure_table(self) -> None:
+        """Ensure table."""
         cursor = self._connection.cursor()
         try:
             cursor.execute(
@@ -166,7 +216,8 @@ class PostgresCheckpointStore(CheckpointStore):
             cursor.execute(
                 f'INSERT INTO {self._table} (key, payload, updated_at) '
                 'VALUES (%s, %s, NOW()) '
-                'ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = EXCLUDED.updated_at',
+                'ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, '
+                'updated_at = EXCLUDED.updated_at',
                 (key, payload),
             )
             if hasattr(self._connection, 'commit'):
@@ -177,17 +228,25 @@ class PostgresCheckpointStore(CheckpointStore):
                 closer()
 
 
-def _normalize_table_name(table: str) -> str:
-    return normalize_non_empty_str(table, field='table')
-
-
 def resolve_checkpoint_store(
     metadata: Mapping[str, object],
     *,
     default_type: str = 'file',
     factories: Optional[Mapping[str, Any]] = None,
 ) -> Tuple[str, CheckpointStore]:
-    """Resolve a checkpoint store based on metadata."""
+    """Resolve a checkpoint store based on metadata.
+
+    Args:
+        metadata: Metadata payload containing checkpoint settings.
+        default_type: Default store type when not specified.
+        factories: Optional mapping of store factories by type.
+
+    Returns:
+        Tuple of resolved store type and store instance.
+
+    Raises:
+        ValueError: When required metadata is missing or unsupported.
+    """
     store_type = str(metadata.get('checkpoint.store.type') or default_type)
     store_uri = metadata.get('checkpoint.store.uri')
     if store_type in ('file', 'object'):
@@ -203,11 +262,11 @@ def resolve_checkpoint_store(
     raise ValueError(f'unsupported checkpoint store: {store_type}')
 
 
-__all__ = [
-    'CheckpointStore',
-    'FileCheckpointStore',
-    'MemoryCheckpointStore',
-    'PostgresCheckpointStore',
-    'RedisCheckpointStore',
-    'resolve_checkpoint_store',
-]
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_table_name(table: str) -> str:
+    """Normalize table name."""
+    return normalize_non_empty_str(table, field='table')

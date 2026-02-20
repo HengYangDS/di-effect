@@ -1,17 +1,39 @@
-"""PostgreSQL adapter helpers for di-effect."""
+"""PostgreSQL adapter helpers for di-effect.
+
+Responsibility: Adapt postgreSQL adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
+from typing import Callable
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.optional import optional
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import optional
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_POSTGRES = optional('psycopg2-binary', import_path='psycopg2')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'create_postgres_connection',
     'create_postgres_pool',
 ]
 
-POSTGRES = optional('psycopg2-binary', import_path='psycopg2')
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_postgres_connection(
@@ -22,10 +44,10 @@ def create_postgres_connection(
 ) -> Any:
     """Create a PostgreSQL connection using psycopg2."""
     dsn = normalize_non_empty_str(dsn, field='dsn')
-    driver = module or POSTGRES.require('postgres')
+    driver = module or _POSTGRES.require('postgres')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('psycopg2 connect function not found')
+        raise AttributeError('psycopg2 connect function not found')  # noqa: TRY004
     return connect(dsn, **kwargs)
 
 
@@ -35,7 +57,7 @@ def create_postgres_pool(
     min_size: int = 1,
     max_size: int = 5,
     module: Optional[object] = None,
-    pool_factory: Optional[object] = None,
+    pool_factory: Optional[Callable[..., Any]] = None,
     **kwargs: Any,
 ) -> Any:
     """Create a PostgreSQL connection pool using psycopg2.pool."""
@@ -46,7 +68,7 @@ def create_postgres_pool(
         raise ValueError('max_size must be a positive integer')
     if min_size > max_size:
         raise ValueError('min_size cannot exceed max_size')
-    driver = module or POSTGRES.require('postgres')
+    driver = module or _POSTGRES.require('postgres')
     pool_module = getattr(driver, 'pool', None)
     factory = pool_factory
     if factory is None and pool_module is not None:
@@ -54,5 +76,5 @@ def create_postgres_pool(
             pool_module, 'SimpleConnectionPool', None
         )
     if not callable(factory):
-        raise AttributeError('psycopg2 pool factory not found')
+        raise AttributeError('psycopg2 pool factory not found')  # noqa: TRY004
     return factory(min_size, max_size, dsn, **kwargs)

@@ -1,21 +1,23 @@
 # 00.02 - SSOT Alignment Checklist
 
-**Document Series**: 00 Planning (Part 2/4)<br>
-**Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)<br>
-**Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)<br>
-**Reading Time**: 10 minutes<br>
-**Last Updated**: 2026-02-03<br>
-**Status**: Synced<br>
+- **Document Series**: 00 Planning (Part 2/4)
+- **Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
+- **Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
+- **Reading Time**: 10 minutes
+- **Last Updated**: 2026-02-14
+- **Status**: Active
+- **Status Notes**: Aligned + metadata audit
+- **Version**: 0.6
+- **Source SSOT**: docs/ssot (this repo)
+- **Destination**: docs/ssot (this repo)
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-**Version**: 0.1<br>
-**Source SSOT**: C:/Users/Administrator/projects/quant-utils-base/.aiassistant/design-analysis/final (upstream)<br>
-**Destination**: C:/Users/Administrator/projects/di-effect/docs/ssot<br>
+## 1. SSOT Baseline
 
-## 1. Sync Baseline
+- Canonical source: docs/ssot (this repo).
+- Maintenance: update docs/ssot directly; use SSOT-09 for count checks.
 
-- Sync command: `python scripts/sync_ssot.py --clean`
-- Last sync: 2026-02-01
-- Files synced: 105 (docs/ssot)
+---
 
 ## 2. Core Alignment (Docs -> Code)
 
@@ -27,6 +29,8 @@
 | Hooks + Plugins | docs/ssot/core/03/04_HOOKS_PLUGINS.md | core + di-effect-observability | ✅ | Hook manager in core, OTel in extension |
 | Compilation cache | docs/ssot/core/04/01_COMPILATION_CACHE.md | core compiler + plan cache | ✅ | Progressive compilation implemented |
 | Lifecycle/diagnostics | docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md | core injector/scope | ✅ | pre/post hooks in injector/scope |
+
+---
 
 ## 3. Extension Alignment (Docs -> Code)
 
@@ -61,35 +65,64 @@
 | di-effect-ai | Ecosystem plan | packages/di-effect-ai | ✅ | Prompts/tools + OpenAI adapter (client.chat.completions.create only) |
 | di-effect-api | Ecosystem plan | packages/di-effect-api | ✅ | gRPC context + channel helpers |
 
+---
+
 ## 4. Quality Gates Alignment (Docs -> Tooling)
 
 | Item | SSOT Reference | Status | Notes |
 | --- | --- | --- | --- |
 | tox matrix SSOT | docs/ssot/README.md references tox.ini | ✅ | tox.ini added |
-| CI workflow | BENCHMARK_SPEC.md + README.md | ✅ | .github/workflows/ci.yml + benchmarks.yml |
-| Benchmark baseline | BENCHMARK_SPEC.md | ✅ | benchmarks/baseline.json refreshed (2026-01-31) |
-| Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in test-reports |
-| Allure report | BENCHMARK_SPEC.md + README.md | ✅ | allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
-| Compat import gate | ADR-032 | ✅ | scripts/check_compat_imports.py |
-| Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_tier_dependencies.py |
-| Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | scripts/check_internal_imports.py |
-| BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | scripts/check_bom.py |
-| Doc anchor check | docs/ssot/NOTICE.md | ✅ | scripts/check_doc_anchors.py |
-| Doc registry check | docs/ssot/DOC_REGISTRY.md | ✅ | scripts/check_doc_registry.py |
-| Version history check | docs/ssot/NOTICE.md | ✅ | scripts/check_version_history.py |
-| CJK scan | docs/ssot/NOTICE.md | ✅ | scripts/check_no_cjk.py |
-| Doc count check | docs/ssot/NOTICE.md | ✅ | scripts/update_design_doc_counts.py --check |
-| Core architecture check | docs/ssot/NOTICE.md | ✅ | scripts/validate_architecture.py |
-| Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | scripts/run_policy.py |
+| CI workflow | README.md | ✅ | .github/workflows/ci.yml |
+| Matrix run logs | tox.ini (envlist) | ✅ | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix |
+| Allure report | README.md | ✅ | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
+| Compat import gate | ADR-032 | ✅ | [SSOT-14](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Tier dependency gate | 01_ECOSYSTEM_PLAN.md | ✅ | [SSOT-15](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Internal import gate | 01_ECOSYSTEM_PLAN.md | ✅ | [SSOT-16](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| BOM gate | DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-17](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Markdown line-break lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-18](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Markdown format lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-19](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Legacy artifact path lint | guides/reference/04_TESTING_STRATEGY.md | ✅ | [SSOT-20](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Pipeline spec validation | guides/data-platform/13_SPEC_PLAN_RUNNER.md | ✅ | [SSOT-21](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Root artifact guard | guides/reference/06_REPO_LAYOUT.md | ✅ | [SSOT-23](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Tools state guard | guides/reference/06_REPO_LAYOUT.md | ✅ | [SSOT-24](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| var layout guard | guides/reference/06_REPO_LAYOUT.md | ✅ | [SSOT-27](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| TypeVar import gate | core/02/02_ADVANCED_TYPES.md | ✅ | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Superseded ADR refs | adr/ADR_AUDIT_REPORT.md | ✅ | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| ADR metadata check | adr/ADR_TEMPLATE.md | ✅ | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Mermaid label lint | guides/design/01_DESIGN_STYLE_GUIDE.md | ✅ | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc naming check | docs/ssot/REGISTRY.md | ✅ | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc anchor check | docs/ssot/NOTICE.md | ✅ | [SSOT-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc registry check | docs/ssot/REGISTRY.md | ✅ | [SSOT-03](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| SSOT metadata check | docs/ssot/REGISTRY.md | ✅ | [SSOT-26](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Package build target gate | guides/reference/07_PACKAGE_METADATA_POLICY.md | ✅ | [RUN-08](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Version history check | docs/ssot/NOTICE.md | ✅ | [SSOT-06](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| CJK scan | docs/ssot/NOTICE.md | ✅ | [SSOT-07](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Doc count check | docs/ssot/NOTICE.md | ✅ | [SSOT-09](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
+| Policy runner | 03_CLOSED_LOOP_CHECKLIST.md | ✅ | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md) |
 
-## 5. Known SSOT Drift (Requires Upstream Update)
+---
 
-Dependency tables refreshed locally to match compat/stdlib usage; upstream SSOT should mirror these deltas. Benchmark baseline remains environment-specific by design; compare script skips on platform/python mismatch.
+## 5. Known SSOT Drift (Requires SSOT Update)
+
+Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mirror these deltas. Benchmark baseline remains environment-specific by design; compare script skips on platform/python mismatch.
+
+---
 
 ## 6. Next Actions (Stage 0-6)
 
-- Benchmark validation + baseline refresh completed (2026-01-31).
+- Benchmark validation + baseline refresh completed (2026-02-07).
 - ADR-034/ADR-035 parity + determinism gates completed (tests + policy registry sync).
 - [OK] Release artifacts built (sdist+wheel per package, v0.3.0).
 - [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
 - Next: publish packages (credentials + registry target required).
+
+---
+
+## 7. Pyproject Metadata Audit (2026-02-09)
+
+- Package metadata normalized to Markdown readme format (`file` + `content-type`) across all packages.
+- Optional extras remain MECE and `all` unions are complete (RUN-05).
+- Dependency consistency and optional dependency usage checks pass (RUN-02/RUN-04).
+- Patch-level Python minima enforced via `python_full_version` markers where required.
+- Optional metadata (urls/keywords/classifiers) intentionally omitted; add only with uniform, repo-wide policy.
+- Evidence: `var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log`.

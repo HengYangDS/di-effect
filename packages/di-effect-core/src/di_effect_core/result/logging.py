@@ -1,17 +1,48 @@
-"""Safe encoding helpers for structured logs."""
+"""Result logging helpers for safe payloads.
+
+Responsibility: Provide log-safe encoding for Result values so call sites stay consistent.
+Usage: Use when logging Result payloads.
+Boundary: No logging backend selection.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Dict
 from typing import Optional
 from typing import Set
 
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Result
-from di_effect_core.result.core import Success
-from di_effect_core.serde import safe_encode
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
+from di_effect_core.serde.core import safe_encode
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'to_log_dict',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None) -> Dict[str, Any]:
+    """Encode a Result into a log-safe dictionary.
+
+    Args:
+        result: Result instance to encode.
+        redact_keys: Optional set of metadata keys to redact.
+    Returns:
+        Log-friendly dictionary with success flag and payload.
+    Notes:
+        Values are encoded via safe_encode to ensure JSON-safe output.
+    """
     keys = set(redact_keys or ())
 
     def _redact(meta: Dict[str, Any]) -> Dict[str, Any]:
@@ -39,9 +70,3 @@ def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None
         'tracing': _redact(dict(result.tracing_context)),
         'audit': _redact(dict(result.audit_metadata)),
     }
-
-
-__all__ = [
-    'to_log_dict',
-]
-

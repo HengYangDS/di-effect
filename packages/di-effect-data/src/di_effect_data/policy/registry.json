@@ -54,6 +54,33 @@
     },
     {
       "enum": [],
+      "example": [
+        "ret",
+        "zscore"
+      ],
+      "key": "bi.metrics",
+      "purpose": "BI metric identifiers.",
+      "scope": "pipeline",
+      "type": "list[str]"
+    },
+    {
+      "enum": [],
+      "example": "a_share_factor_mart",
+      "key": "bi.model",
+      "purpose": "BI semantic model identifier.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "quant-research",
+      "key": "bi.workspace",
+      "purpose": "BI workspace or domain.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": true,
       "key": "cache.enabled",
       "purpose": "Enable cache.",
@@ -83,6 +110,22 @@
       "purpose": "Cache TTL in seconds.",
       "scope": "step",
       "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 10.0,
+      "key": "canary.percent",
+      "purpose": "Canary traffic share percentage (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": "2d",
+      "key": "canary.window",
+      "purpose": "Canary evaluation window (trading days or time window).",
+      "scope": "pipeline",
+      "type": "str"
     },
     {
       "enum": [],
@@ -147,6 +190,38 @@
     },
     {
       "enum": [],
+      "example": "pii",
+      "key": "dataset.classification",
+      "purpose": "Dataset classification.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "ds://gold/orders_detail",
+      "key": "dataset.id",
+      "purpose": "Canonical dataset identifier.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "data-platform",
+      "key": "dataset.owner",
+      "purpose": "Dataset owner (data product owner).",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "gold",
+      "key": "dataset.tier",
+      "purpose": "Dataset tier.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": "dfs://dwd",
       "key": "ddb.database",
       "purpose": "DolphinDB database.",
@@ -165,11 +240,63 @@
     },
     {
       "enum": [],
+      "example": "textdb",
+      "key": "ddb.plugin.name",
+      "purpose": "DolphinDB plugin name (for plugin-backed tables).",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": "ddb/derive_orders.dos",
       "key": "ddb.script.path",
       "purpose": "DolphinDB script path.",
       "scope": "step",
       "type": "str"
+    },
+    {
+      "enum": [],
+      "example": {
+        "compression": "lz4",
+        "sort_cols": [
+          "symbol",
+          "trade_date"
+        ]
+      },
+      "key": "ddb.table.options",
+      "purpose": "DolphinDB engine/table options.",
+      "scope": "step",
+      "type": "dict"
+    },
+    {
+      "enum": [],
+      "example": {
+        "buckets": 32,
+        "columns": [
+          "symbol"
+        ],
+        "type": "hash"
+      },
+      "key": "ddb.table.partition",
+      "purpose": "DolphinDB partition spec.",
+      "scope": "step",
+      "type": "dict"
+    },
+    {
+      "enum": [
+        "olap",
+        "tsdb",
+        "memory",
+        "stream",
+        "textdb",
+        "vectordb",
+        "plugin"
+      ],
+      "example": "tsdb",
+      "key": "ddb.table.type",
+      "purpose": "DolphinDB table type.",
+      "scope": "step",
+      "type": "enum"
     },
     {
       "enum": [],
@@ -189,6 +316,14 @@
     },
     {
       "enum": [],
+      "example": false,
+      "key": "governance.legal_hold",
+      "purpose": "Legal hold flag to block purge/deletion.",
+      "scope": "pipeline",
+      "type": "bool"
+    },
+    {
+      "enum": [],
       "example": [
         "ssn",
         "email"
@@ -197,6 +332,14 @@
       "purpose": "PII keys to redact.",
       "scope": "step",
       "type": "list[str]"
+    },
+    {
+      "enum": [],
+      "example": "cn-hk",
+      "key": "governance.region",
+      "purpose": "Primary data residency region.",
+      "scope": "pipeline",
+      "type": "str"
     },
     {
       "enum": [],
@@ -227,6 +370,36 @@
       "example": "float32",
       "key": "memmap.dtype",
       "purpose": "Memmap dtype (NumPy dtype string).",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": [
+        "part-0000.dat",
+        "part-0001.dat"
+      ],
+      "key": "memmap.files",
+      "purpose": "Memmap shard filenames for dir layout.",
+      "scope": "step",
+      "type": "list[str]"
+    },
+    {
+      "enum": [
+        "file",
+        "dir"
+      ],
+      "example": "file",
+      "key": "memmap.layout",
+      "purpose": "Memmap layout (single file or directory of shards).",
+      "scope": "step",
+      "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": "memmap.manifest.json",
+      "key": "memmap.manifest",
+      "purpose": "Memmap directory manifest filename.",
       "scope": "step",
       "type": "str"
     },
@@ -269,6 +442,14 @@
       "purpose": "Memmap shape as comma-separated dimensions.",
       "scope": "step",
       "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 2048,
+      "key": "memmap.shard.rows",
+      "purpose": "Rows per memmap shard when layout is dir.",
+      "scope": "step",
+      "type": "int"
     },
     {
       "enum": [
@@ -371,6 +552,390 @@
     },
     {
       "enum": [],
+      "example": 20.0,
+      "key": "policy.capacity.headroom_pct",
+      "purpose": "Capacity forecast headroom percentage (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 0.1,
+      "key": "policy.drift.ks_threshold",
+      "purpose": "KS drift threshold.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 0.2,
+      "key": "policy.drift.psi_threshold",
+      "purpose": "PSI drift threshold.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 2.0,
+      "key": "policy.drift.quantile_multiplier",
+      "purpose": "Quantile drift multiplier threshold.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 2,
+      "key": "policy.drill.delta_s",
+      "purpose": "Chaos drill latency delta in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 60,
+      "key": "policy.drill.rto_s_target",
+      "purpose": "Chaos drill RTO target in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 1.0,
+      "key": "policy.feature.parity_diff_threshold_gold",
+      "purpose": "Feature parity diff threshold for gold tier (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": "30d",
+      "key": "policy.feature.ttl_default",
+      "purpose": "Default feature TTL window.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "1m",
+      "key": "policy.feature.window_default",
+      "purpose": "Default feature window size.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 2,
+      "key": "policy.job.retry_default",
+      "purpose": "Default job retry count.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 3600,
+      "key": "policy.job.timeout_s_default",
+      "purpose": "Default job timeout in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 99.0,
+      "key": "policy.kpi.target.gold_sla_pass_pct",
+      "purpose": "Gold tier SLA pass rate target (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 30,
+      "key": "policy.kpi.target.incident_mttr",
+      "purpose": "Incident MTTR target in minutes.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 98.0,
+      "key": "policy.kpi.target.quality_pass_pct",
+      "purpose": "Quality gate pass rate target (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 95.0,
+      "key": "policy.kpi.target.replay_success_pct",
+      "purpose": "Replay success rate target (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": "1d",
+      "key": "policy.metric.window.daily",
+      "purpose": "Daily metric aggregation window.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "1m",
+      "key": "policy.metric.window.default",
+      "purpose": "Default metric aggregation window.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "5m",
+      "key": "policy.metric.window.fast",
+      "purpose": "Fast metric aggregation window.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "1h",
+      "key": "policy.metric.window.hourly",
+      "purpose": "Hourly metric aggregation window.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 5,
+      "key": "policy.roll.days_before_expiry",
+      "purpose": "Contract roll days before expiry.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 60.0,
+      "key": "policy.roll.volume_share_pct",
+      "purpose": "Contract roll volume share threshold (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 99.9,
+      "key": "policy.sla.availability_pct",
+      "purpose": "Availability SLA target percentage (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 5000,
+      "key": "policy.sla.l1.baseline_ms",
+      "purpose": "L1 SLA baseline in milliseconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 5,
+      "key": "policy.sla.l1.baseline_s",
+      "purpose": "L1 SLA baseline in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 40.0,
+      "key": "policy.sla.l1.budget.aggregate_pct",
+      "purpose": "L1 SLA budget share for aggregate/write (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 30.0,
+      "key": "policy.sla.l1.budget.ingest_pct",
+      "purpose": "L1 SLA budget share for ingest/backhaul (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 15.0,
+      "key": "policy.sla.l1.budget.normalize_pct",
+      "purpose": "L1 SLA budget share for normalize/dedupe (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 15.0,
+      "key": "policy.sla.l1.budget.publish_pct",
+      "purpose": "L1 SLA budget share for publish (0-100).",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 900,
+      "key": "policy.sla.l2.baseline_s",
+      "purpose": "L2 SLA baseline in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 86400,
+      "key": "policy.sla.l3.baseline_s",
+      "purpose": "L3 SLA baseline in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 40.0,
+      "key": "policy.tier.external.api.burst_qps",
+      "purpose": "External tier API burst QPS.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 10,
+      "key": "policy.tier.external.api.concurrency",
+      "purpose": "External tier API concurrency limit.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 20.0,
+      "key": "policy.tier.external.api.qps",
+      "purpose": "External tier API sustained QPS.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 5,
+      "key": "policy.tier.external.query.concurrency",
+      "purpose": "External tier query concurrency limit.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 1.0,
+      "key": "policy.tier.external.query.scan_gb",
+      "purpose": "External tier query max scan in GB.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 10,
+      "key": "policy.tier.external.query.timeout_s",
+      "purpose": "External tier query timeout in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 400.0,
+      "key": "policy.tier.l1.api.burst_qps",
+      "purpose": "L1 tier API burst QPS.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 50,
+      "key": "policy.tier.l1.api.concurrency",
+      "purpose": "L1 tier API concurrency limit.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 200.0,
+      "key": "policy.tier.l1.api.qps",
+      "purpose": "L1 tier API sustained QPS.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 20,
+      "key": "policy.tier.l1.query.concurrency",
+      "purpose": "L1 tier query concurrency limit.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 2.0,
+      "key": "policy.tier.l1.query.scan_gb",
+      "purpose": "L1 tier query max scan in GB.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 5,
+      "key": "policy.tier.l1.query.timeout_s",
+      "purpose": "L1 tier query timeout in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 100.0,
+      "key": "policy.tier.l2.api.burst_qps",
+      "purpose": "L2 tier API burst QPS.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 20,
+      "key": "policy.tier.l2.api.concurrency",
+      "purpose": "L2 tier API concurrency limit.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 50.0,
+      "key": "policy.tier.l2.api.qps",
+      "purpose": "L2 tier API sustained QPS.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 10,
+      "key": "policy.tier.l2.query.concurrency",
+      "purpose": "L2 tier query concurrency limit.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 20.0,
+      "key": "policy.tier.l2.query.scan_gb",
+      "purpose": "L2 tier query max scan in GB.",
+      "scope": "pipeline",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 60,
+      "key": "policy.tier.l2.query.timeout_s",
+      "purpose": "L2 tier query timeout in seconds.",
+      "scope": "pipeline",
+      "type": "int"
+    },
+    {
+      "enum": [],
       "example": [
         "row_count",
         "schema"
@@ -443,6 +1008,30 @@
       "purpose": "Execution queue.",
       "scope": "step",
       "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "2.0.1",
+      "key": "rollback.target",
+      "purpose": "Rollback target or version.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "p99_latency_regression",
+      "key": "rollback.trigger",
+      "purpose": "Rollback trigger condition.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": true,
+      "key": "run.context.required",
+      "purpose": "Require RunContext for PIT or multi-market runs.",
+      "scope": "pipeline",
+      "type": "bool"
     },
     {
       "enum": [
@@ -526,6 +1115,16 @@
       "purpose": "Sink write mode.",
       "scope": "step",
       "type": "enum"
+    },
+    {
+      "enum": [],
+      "example": {
+        "batch_size": 1000
+      },
+      "key": "sink.params",
+      "purpose": "Sink params.",
+      "scope": "step",
+      "type": "dict"
     },
     {
       "enum": [],
@@ -630,6 +1229,54 @@
     },
     {
       "enum": [],
+      "example": 3,
+      "key": "source.retry.attempts",
+      "purpose": "API retry attempts.",
+      "scope": "step",
+      "type": "int"
+    },
+    {
+      "enum": [],
+      "example": 2.0,
+      "key": "source.retry.backoff",
+      "purpose": "Retry backoff multiplier.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 0.2,
+      "key": "source.retry.jitter_s",
+      "purpose": "Jitter (seconds) added to retry sleeps.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": 10.0,
+      "key": "source.retry.max_wait_s",
+      "purpose": "Max wait (seconds) between API retries.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
+      "example": "429,500,502,503,504",
+      "key": "source.retry.on_status",
+      "purpose": "Comma-separated HTTP status codes to retry.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": 1.0,
+      "key": "source.retry.wait_s",
+      "purpose": "Base wait (seconds) between API retries.",
+      "scope": "step",
+      "type": "float"
+    },
+    {
+      "enum": [],
       "example": "orders",
       "key": "source.table",
       "purpose": "Source table.",
@@ -639,6 +1286,7 @@
     {
       "enum": [
         "rdbms",
+        "duckdb",
         "file",
         "ftp",
         "s3",
@@ -647,7 +1295,8 @@
         "redis",
         "binlog",
         "kafka",
-        "memmap"
+        "memmap",
+        "dolphindb"
       ],
       "example": "rdbms",
       "key": "source.type",
@@ -742,6 +1391,18 @@
       "example": "event",
       "key": "trigger.type",
       "purpose": "Trigger type.",
+      "scope": "pipeline",
+      "type": "enum"
+    },
+    {
+      "enum": [
+        "hot",
+        "interactive",
+        "batch"
+      ],
+      "example": "hot",
+      "key": "workload.class",
+      "purpose": "Workload class for scheduling.",
       "scope": "pipeline",
       "type": "enum"
     }

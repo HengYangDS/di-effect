@@ -1,0 +1,272 @@
+#!/usr/bin/env python
+"""
+Check internal markdown anchor links in docs/ssot.
+
+Exit codes:
+  0: no broken links
+  1: broken links found
+  2: usage error
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Callable
+from typing import Dict
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Set
+from typing import Tuple
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Check internal markdown anchors.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
+
+
+HEADING_RE = re.compile(r'^(#{1,6})\s+(.*)$')
+LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+_DEFAULTS = SimpleNamespace(
+    root='docs/ssot',
+    include_archives=False,
+    include_translation_backup=False,
+    exclude_dirs=(
+        '.git,.venv,.backups,.idea,.tox,.mypy_cache,.pytest_cache,.ruff_cache,'
+        '__pycache__,node_modules,.cache,.eggs'
+    ),
+    only_readmes=False,
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    root: str = typer.Option(
+        _DEFAULTS.root,
+        '--root',
+        help='Docs root to scan.',
+    ),
+    include_archives: bool = typer.Option(
+        _DEFAULTS.include_archives,
+        '--include-archives',
+        help='Include docs/ssot/archives in scan.',
+    ),
+    include_translation_backup: bool = typer.Option(
+        _DEFAULTS.include_translation_backup,
+        '--include-translation-backup',
+        help='Include translation backup folders.',
+    ),
+    exclude_dirs: str = typer.Option(
+        _DEFAULTS.exclude_dirs,
+        '--exclude-dirs',
+        help='Comma-separated directory names to exclude.',
+    ),
+    only_readmes: bool = typer.Option(
+        _DEFAULTS.only_readmes,
+        '--only-readmes',
+        help='Scan only README.md files under root.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        root=root,
+        include_archives=include_archives,
+        include_translation_backup=include_translation_backup,
+        exclude_dirs=exclude_dirs,
+        only_readmes=only_readmes,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+def strip_code_fences(text: str) -> str:
+    return re.sub(r'```.*?```', '', text, flags=re.S)
+
+
+def slugify_heading(text: str, slugify: Callable[[str], str]) -> str:
+    text = re.sub(r'\s+#*\s*$', '', text).strip()
+    text = re.sub(r'<[^>]+>', '', text)
+    return slugify(text)
+
+
+def iter_md_files(
+    root: Path,
+    include_archives: bool,
+    include_translation_backup: bool,
+    exclude_dirs: Set[str],
+) -> Iterable[Path]:
+    for path in root.rglob('*.md'):
+        if exclude_dirs and any(part in exclude_dirs for part in path.parts):
+            continue
+        if not include_archives and 'archives' in path.parts:
+            continue
+        if is_translation_backup(path) and not include_translation_backup:
+            continue
+        yield path
+
+
+def build_heading_slugs(
+    md_files: Iterable[Path],
+    slugify: Callable[[str], str],
+) -> Dict[Path, Set[str]]:
+    heading_slugs: Dict[Path, Set[str]] = {}
+    for path in md_files:
+        used: Dict[str, int] = {}
+        slugs: Set[str] = set()
+        for line in path.read_text(encoding='utf-8-sig').splitlines():
+            match = HEADING_RE.match(line)
+            if not match:
+                continue
+            slug = slugify_heading(match.group(2), slugify)
+            base = slug
+            count = used.get(base, 0)
+            if count:
+                slug = f'{base}-{count}'
+            used[base] = count + 1
+            slugs.add(slug)
+        heading_slugs[path.resolve()] = slugs
+    return heading_slugs
+
+
+def is_external(target: str) -> bool:
+    return bool(re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*://', target))
+
+
+def should_skip_file_target(file_part: str) -> bool:
+    return bool(file_part and Path(file_part).suffix and not file_part.lower().endswith('.md'))
+
+
+def is_translation_backup(path: Path) -> bool:
+    return any(part.startswith('translation-backup') for part in path.parts)
+
+
+def find_broken_links(
+    md_files: Iterable[Path],
+    heading_slugs: Dict[Path, Set[str]],
+) -> List[Tuple[Path, str, str]]:
+    broken: List[Tuple[Path, str, str]] = []
+    for path in md_files:
+        text = strip_code_fences(path.read_text(encoding='utf-8-sig'))
+        for match in LINK_RE.finditer(text):
+            target = match.group(1).strip()
+            if not target or is_external(target):
+                continue
+            if '#' in target:
+                file_part, anchor = target.split('#', 1)
+            else:
+                file_part, anchor = target, ''
+            if file_part and '?' in file_part:
+                file_part = file_part.split('?', 1)[0]
+            if should_skip_file_target(file_part):
+                continue
+
+            target_path = path.resolve() if file_part == '' else (path.parent / file_part).resolve()
+
+            if not target_path.exists():
+                broken.append((path, target, 'missing file'))
+                continue
+            if anchor:
+                anchor_norm = anchor.lower()
+                if anchor_norm not in heading_slugs.get(target_path, set()):
+                    broken.append((path, target, f'missing anchor in {target_path}'))
+    return broken
+
+
+def resolve_root(root_value: str) -> Path:
+    candidate = Path(root_value)
+    if candidate.is_absolute():
+        return candidate
+    repo_root = Path(__file__).resolve().parents[2]
+    return (repo_root / candidate).resolve()
+
+
+def _run(args) -> int:
+    """Run."""
+    root = resolve_root(args.root)
+    if not root.exists():
+        print(f'Root not found: {root}')
+        return 2
+    try:
+        from myst_parser.mdit_to_docutils.base import default_slugify
+    except ImportError:
+        print('myst_parser is required to check doc anchors.')
+        return 2
+    slugify = default_slugify
+
+    exclude_dirs = {part for part in (p.strip() for p in args.exclude_dirs.split(',')) if part}
+
+    if args.only_readmes:
+        md_files = [
+            path
+            for path in root.rglob('README.md')
+            if (args.include_archives or 'archives' not in path.parts)
+            and (args.include_translation_backup or not is_translation_backup(path))
+            and not (exclude_dirs and any(part in exclude_dirs for part in path.parts))
+        ]
+    else:
+        md_files = list(
+            iter_md_files(
+                root,
+                args.include_archives,
+                args.include_translation_backup,
+                exclude_dirs,
+            )
+        )
+
+    heading_slugs = build_heading_slugs(md_files, slugify)
+    broken = find_broken_links(md_files, heading_slugs)
+
+    if not broken:
+        print('No broken anchors found.')
+        return 0
+
+    print('Broken anchor references:')
+    for src, target, reason in broken:
+        print(f'- {src} -> {target} ({reason})')
+    return 1
+
+
+def main() -> int:
+    return run_app(app)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+if __name__ == '__main__':
+    raise SystemExit(main())

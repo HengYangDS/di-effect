@@ -1,12 +1,13 @@
 # Glossary
 
-**Version**: 2.8 - dependency cycle error rename<br>
-**Last updated**: 2026-01-31<br>
-**Purpose**: Standard terminology for the di-effect-core enterprise framework<br>
-**Perspective**: Enterprise framework core (foundation for unlimited extensibility)<br>
+- **Version**: 2.9 - dataset identifiers and artifact terminology
+- **Last Updated**: 2026-02-11
+- **Purpose**: Standard terminology for the di-effect-core enterprise framework
+- **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
+- **Status**: Active
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-**Core terms**:<br>
-
+**Core terms**:
 - **Type-level (generics)**: `R, E, T` - single-letter initials scheme
 - **Metadata (DI layer)**: `dep` - dependency declaration (symmetric with `ctx`)
 - **Value-level (runtime)**: `ctx` - Effect runtime context
@@ -52,14 +53,14 @@ Follow the classic translation triad:
 | **ctx**             | context     | 2.4      | Effect runtime value                           |
 | **Computation**     | computation | 2.3      | Policy wrapper over Effect + metadata          |
 
-**Alphabet index**: C(Computation, ctx Section 2.3/2.4/3.2) | D(DI, dep Section 1.1/2.3/3.1) | E(Effect Section 2.1/8.1) | F(Failure Section 2.2) | I(Injector Section 1.1/4.1) | L(Lazy Section 1.3) | R(Result, Registry, R Section 2.2/4.2/8.1) | S(Success, Scope Section 2.2/1.2) | T(T Section 8.1)<br>
-
-**Category index**: Dependency injection (Injector, Registry Section 1.1/4.1/4.2) | Type system (Effect, Result Section 2.1/2.2/8.1) | Lifecycle (Scope Section 1.2) | Architecture (Dependency Graph Section 3.1/5.1) | Enterprise features (Success/Failure Section 2.2)<br>
-
+- **Alphabet index**: C(Computation, ctx Section 2.3/2.4/3.2) | D(DI, dep Section 1.1/2.3/3.1) | E(Effect Section 2.1/8.1) | F(Failure Section 2.2) | I(Injector Section 1.1/4.1) | L(Lazy Section 1.3) | R(Result, Registry, R Section 2.2/4.2/8.1) | S(Success, Scope Section 2.2/1.2) | T(T Section 8.1)
+- **Category index**: Dependency injection (Injector, Registry Section 1.1/4.1/4.2) | Type system (Effect, Result Section 2.1/2.2/8.1) | Lifecycle (Scope Section 1.2) | Architecture (Dependency Graph Section 3.1/5.1) | Enterprise features (Success/Failure Section 2.2)
 ### Data Platform Terms
 
 | Term                              | Gloss (EN)                    | Section | Notes                                      |
 | --------------------------------- | ----------------------------- | ------- | ------------------------------------------ |
+| **ds://**                         | dataset identifier            | 9.2     | Logical dataset id for metadata and lineage |
+| **dfs://**                        | DolphinDB database path       | 9.2     | Physical DolphinDB database path            |
 | **Deterministic export ordering** | deterministic export ordering | 9.2     | Adapter export stability gate              |
 | **Local parity**                  | local parity                  | 9.2     | Local Injector vs adapter equivalence      |
 | **Adapter parity**                | adapter parity                | 9.2     | Cross-orchestrator export equivalence      |
@@ -120,10 +121,11 @@ Follow the classic translation triad:
 
 ```python
 # Correct
-from di_effect_core.injector import Injector
-from di_effect_core.di import di
+from di_effect_core.runtime.di import di
+from di_effect_core.injector.core import Injector
 
 injector = Injector()
+di = di.use(injector)
 
 @di.register
 class UserService:
@@ -134,8 +136,6 @@ class UserService:
 class UserServiceLegacy:
     pass
 ```
-
----
 
 ### 1.2 Scope
 
@@ -151,8 +151,11 @@ class UserServiceLegacy:
 
 ```python
 # Scope examples
-from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.runtime.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
+
+di = di.use(Injector())
 
 # Correct
 @di.register(scope=Scope.SINGLETON)
@@ -180,8 +183,6 @@ class BadPrototype:
 - **SESSION**: session lifecycle; persists across related requests until cleared
 - **TRANSIENT**: no lifecycle management; new instance on each injection
 
----
-
 ### 1.3 Lazy Loading
 
 | Standard term (EN) | Gloss (EN)      | Forbidden terms                           | Notes               |
@@ -194,7 +195,8 @@ class BadPrototype:
 
 ```python
 from typing import Generic, TypeVar, Any
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.markers.injection import Inject
 
 T = TypeVar('T')
 
@@ -207,7 +209,7 @@ class ServiceB:
 
 # Correct
 class Consumer:
-    def __init__(self, service: Lazy['ServiceB']) -> None:
+    def __init__(self, service: Lazy[Inject['ServiceB']]) -> None:
         self.service = service # deferred evaluation
 
 # Incorrect
@@ -235,7 +237,7 @@ class ConsumerLegacy:
 **Example**:
 
 ```python
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 effect = Effect.pure(1)
 
@@ -258,8 +260,6 @@ effect >>= (lambda x: x * 2) # Haskell operator
 - `map`: consistent with built-in `map()`
 - `pure`: functional programming convention
 - `run`: clearly conveys "execute effects"
-
----
 
 ### 2.2 Result Monad
 
@@ -293,14 +293,11 @@ if result.is_success():
         logger.error(exc)
 ```
 
-**Core combinators**: map / flat_map / map_error / or_else / fold / sequence / traverse (fail-fast).<br>
-**Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_* (`di_effect_core.result.extensions`).<br>
-
-**Types**: `class Result(Generic[E, T]): pass` | `class Success(Result[E, T]): pass` | `class Failure(Result[E, T]): pass`
+- **Core combinators**: map / flat_map / map_error / or_else / fold / sequence / traverse (fail-fast).
+- **Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_* (`di_effect_core.result.extensions`).
+- **Types**: `class Result(Generic[E, T]): pass` | `class Success(Result[E, T]): pass` | `class Failure(Result[E, T]): pass`
 
 **Reference**: ADR-023
-
----
 
 ### 2.3 Computation
 
@@ -316,12 +313,16 @@ if result.is_success():
 **Example**:
 
 ```python
-from typing import Any
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.core import Result
+
+class Database:
+    pass
 
 # Correct
-def handler(db: Any) -> Any:
-    return db
+def handler(db: Inject[Database]) -> Result[Exception, Database]:
+    return Result.success(db)
 
 comp = Computation.from_function(handler)
 dep = comp.dep # concise name
@@ -339,8 +340,6 @@ comp = Computation.of(handler) # do not add aliases
 
 - ADR-002: Five-Layer Effect Architecture
 - Section 2.4: dep vs ctx
-
----
 
 ### 2.4 dep vs ctx - dual abstraction
 
@@ -360,10 +359,11 @@ comp = Computation.of(handler) # do not add aliases
 ```python
 # dep: DI metadata layer (infrastructure)
 from typing import Any
-from di_effect_core.di import di
-from di_effect_core.effect import Effect
-from di_effect_core.exceptions import Error
-from di_effect_core.injector import Injector
+from di_effect_core.runtime.di import di
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.exceptions.base import Error
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
 class Database:
@@ -381,15 +381,16 @@ class AppContext:
         self.db = db
 
 injector = Injector()
+di = di.use(injector)
 
 @di.register
 class UserService:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
 # dep: DI metadata layer (infrastructure)
 comp = injector.get_computation(UserService)
-dep = comp.dep # MapBackend({'db': Database}) - type-level
+dep = comp.dep # MapBackend snapshot {'db': Database} - type-level
 
 # ctx: Effect layer (application)
 def get_user(id: int) -> Effect[AppContext, Error, User]:
@@ -443,8 +444,6 @@ def detect_cycles_incorrect(self) -> Any:
 
 - Full descriptive names improve readability and reduce cognitive load
 
----
-
 ### 3.2 Registry
 
 | Standard term (EN) | Gloss (EN)     | Forbidden terms | Notes         |
@@ -458,7 +457,7 @@ def detect_cycles_incorrect(self) -> Any:
 **Example**:
 
 ```python
-from di_effect_core.registry import Registry
+from di_effect_core.registry.registry import Registry
 
 class UserService:
     pass
@@ -495,8 +494,11 @@ registry.get(UserService) # confused with dict
 ```python
 # Correct
 import threading
-from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.runtime.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
+
+di = di.use(Injector())
 
 @di.register(scope=Scope.SINGLETON)
 class Service:
@@ -508,8 +510,6 @@ class Service:
 class BadService:
     pass
 ```
-
----
 
 ### 4.2 Async
 
@@ -536,7 +536,7 @@ async def fetch_data() -> Any:
     result = await http_client.get(url)
     return result
 
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 
 async def run_flow() -> Any:
     async_injector = AsyncInjector()
@@ -563,7 +563,8 @@ async def run_flow() -> Any:
 
 ```python
 # Exceptions
-from di_effect_core.exceptions import DependencyNotFoundError, DependencyCycleError
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.cycle import DependencyCycleError
 
 class MissingDependencyError(Exception):
     pass
@@ -620,7 +621,7 @@ Status: Approved # use Accepted
 | ------------------ | ----------- | --------------- | ---------------------------- |
 | compilation        | compilation | build           | Dependency graph compilation |
 | cache              | cache       | -               | Noun                         |
-| benchmark          | benchmark   | perf_test       | Noun                         |
+| performance check  | performance check | benchmark, perf_test | Noun                     |
 | throughput         | throughput  | -               | Performance metric           |
 | latency            | latency     | -               | Performance metric           |
 
@@ -632,10 +633,10 @@ from typing import Any
 compilation_time = 10 # ms
 cache_hit_rate = 0.95
 
-def run_benchmark() -> Any:
+def run_performance_check() -> Any:
     return {'compilation_time': compilation_time, 'cache_hit_rate': cache_hit_rate}
 
-benchmark_result = run_benchmark()
+performance_result = run_performance_check()
 
 # Incorrect
 build_time = 10 # compilation is not build
@@ -713,7 +714,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 
 ```python
 # Correct
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class EmailService:
     def __init__(self) -> None:
@@ -730,8 +731,6 @@ injector.register(EmailService, lambda: mock_email, override=True)
 # Test isolation via new Injector (reset/snapshot semantics)
 test_injector = Injector()
 ```
-
----
 
 ### 9.2 Validation and Parity
 
@@ -755,6 +754,12 @@ test_injector = Injector()
 | Glossary             | glossary               | Dictionary, Terms      | Document name          |
 | Quick Reference      | quick reference        | Cheat Sheet            | Document name          |
 | Implementation Guide | implementation guide   | How-to Guide           | Document name          |
+
+### 10.2 Repo Artifacts
+
+| Standard term (EN) | Gloss (EN)        | Forbidden terms      | Notes                                  |
+| ------------------ | ----------------- | -------------------- | -------------------------------------- |
+| Artifact           | generated output  | build output, assets | Stored under `var/artifacts/`, not committed |
 
 ---
 
@@ -865,45 +870,35 @@ for i in range(10):
 
 ### Q1: Why use `dep` instead of `dependencies`?
 
-**A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See** Section 2.3, Section 11.1<br>
-
+**A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See** Section 2.3, Section 11.1
 ### Q2: What is the difference between `R` and `ctx`?
 
-**A**: **Type-level vs value-level**: R is the generic parameter (`Effect[R, E, T]`), ctx is the runtime value (`_run(ctx: R)`). Analogy: R = "car" type, ctx = "my red Tesla" instance. **See** Section 2.4, Section 8.1<br>
-
+**A**: **Type-level vs value-level**: R is the generic parameter (`Effect[R, E, T]`), ctx is the runtime value (`_run(ctx: R)`). Analogy: R = "car" type, ctx = "my red Tesla" instance. **See** Section 2.4, Section 8.1
 ### Q3: Why Success/Failure instead of Ok/Err?
 
-**A**: **Enterprise self-documentation**: code reviews are instantly clear; onboarding is easier; long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See** Section 2.2<br>
-
+**A**: **Enterprise self-documentation**: code reviews are instantly clear; onboarding is easier; long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See** Section 2.2
 ### Q4: Will `dep` and `ctx` be confused?
 
-**A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer (application developers). **See** Section 2.4<br>
-
----
+**A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer (application developers). **See** Section 2.4
 
 ### Q5: What does `Effect[R, E, T]` mean?
 
-**A**: **Initials**: R = Requirement (dependencies), E = Error, T = Type (value). Mnemonic: R-E-T. **See** Section 8.1<br>
-
+**A**: **Initials**: R = Requirement (dependencies), E = Error, T = Type (value). Mnemonic: R-E-T. **See** Section 8.1
 ### Q6: When to use `Computation` vs `Effect`?
 
-**A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata). Relationship: `Computation = Effect + metadata/policy`. **See** Section 2.3, ADR-002<br>
-
+**A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata). Relationship: `Computation = Effect + metadata/policy`. **See** Section 2.3, ADR-002
 ### Q7: Why forbid `IoC`?
 
-**A**: **Precision**: IoC is too abstract (design principle); DI is concrete (implementation). Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather than "design pattern." **See** Section 1.1<br>
-
+**A**: **Precision**: IoC is too abstract (design principle); DI is concrete (implementation). Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather than "design pattern." **See** Section 1.1
 ### Q8: Why single-letter `R,E,T` instead of `Ctx, Err, Type`?
 
-**A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3) concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx scheme. **See** Section 8.1, ADR-002<br>
-
+**A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3) concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx scheme. **See** Section 8.1, ADR-002
 ### Q9: How to find terms quickly?
 
-**A**: Use `Ctrl+F`, check Section 12 quick maps, or use the quick index at the top.<br>
-
+**A**: Use `Ctrl+F`, check Section 12 quick maps, or use the quick index at the top.
 ### Q10: "See" vs "Reference"?
 
-**A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast navigation.<br>
+**A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast navigation.
 
 ---
 
@@ -911,6 +906,7 @@ for i in range(10):
 
 | Version | Date | Key changes |
 | --------- | ---------- | ---------------------------------------------------------------------------------- |
+| 2.9 | 2026-02-11 | Add dataset identifier and artifact terminology |
 | 2.8 | 2026-01-31 | Rename dependency cycle error to DependencyCycleError; forbid legacy alias |
 | 2.7 | 2026-01-27 | Add data platform parity/validation terms |
 | 2.6 | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%) |
@@ -933,7 +929,5 @@ for i in range(10):
 2. Replace across all docs
 3. Update version history
 
----
-
-**Document owner**: DI+Effect framework team<br>
-**Review cadence**: Required before every release<br>
+- **Document owner**: DI+Effect framework team
+- **Review cadence**: Required before every release

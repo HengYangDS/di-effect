@@ -1,5 +1,9 @@
 """Tests for dataeng cost helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_dataeng.cost import BudgetDecision
@@ -7,6 +11,10 @@ from di_effect_dataeng.cost import CostProfile
 from di_effect_dataeng.cost import build_cost_snapshot
 from di_effect_dataeng.cost import estimate_run_cost
 from di_effect_dataeng.cost import evaluate_budget
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_estimate_run_cost_and_budget():
@@ -38,7 +46,9 @@ def test_cost_profile_negative_values():
 
 def test_build_cost_snapshot():
     decision = BudgetDecision('warn', 0.9)
-    snapshot = build_cost_snapshot(cost=9.0, budget=10.0, decision=decision, metadata={'team': 'platform'})
+    snapshot = build_cost_snapshot(
+        cost=9.0, budget=10.0, decision=decision, metadata={'team': 'platform'}
+    )
     assert snapshot['status'] == 'warn'
     assert snapshot['metadata']['team'] == 'platform'
 

@@ -1,19 +1,24 @@
 # Data Platform - Connectors and IO - Distributed Compute
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 ## Contents
 
 - [Compute and DataFrame Integrations](#compute-and-dataframe-integrations)
 - [Distributed Result Boundaries](#distributed-result-boundaries)
-- [Data Flow Mapping - Dask/Ray/Polars/Arrow](#data-flow-mapping-daskraypolarsarrow)
-- [Data Carrier Patterns - Quick](#data-carrier-patterns-quick)
+- [Data Flow Mapping - Dask/Ray/Polars/Arrow](#data-flow-mapping---daskraypolarsarrow)
+- [Data Carrier Patterns - Quick](#data-carrier-patterns---quick)
 - [Distributed Retry and Idempotency](#distributed-retry-and-idempotency)
 - [Distributed Execution Cheatsheet](#distributed-execution-cheatsheet)
+
+---
 
 ## Compute and DataFrame Integrations
 
@@ -57,7 +62,7 @@ Key takeaways:
 Notes:
 
 - Prefer compute-to-data for large partitions.
-- Use `partition.*` and `source.uri`/`sink.uri` to keep data in-region.
+- Use `governance.region`, `partition.*`, and `source.uri`/`sink.uri` to keep data in-region.
 - Materialize to storage before crossing process boundaries.
 - Keep `Result` payloads small.
 
@@ -483,6 +488,8 @@ graph LR
  class B,D,J decision
 ```
 
+---
+
 ## Distributed Execution Cheatsheet
 
 > **Goal**: Quick lookup for runtime defaults and boundaries.
@@ -506,7 +513,7 @@ Boundary examples (minimal):
 ```python
 from typing import Callable, Optional, Tuple
 
-from di_effect_compat.patches import frozen, field
+from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
@@ -530,5 +537,3 @@ class PipelineSpec:
     mode: str = 'batch'
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 ```
-
----

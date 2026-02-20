@@ -1,0 +1,57 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate configuration for di-effect dependency updates",
+  "extends": [
+    "config:base"
+  ],
+  "packageRules": [
+    {
+      "description": "Group Python version updates",
+      "matchManagers": ["pip_requirements", "pyproject"],
+      "matchPackageNames": ["python"],
+      "groupName": "Python version"
+    },
+    {
+      "description": "Group testing dependencies",
+      "matchManagers": ["pip_requirements", "pyproject"],
+      "matchPackagePatterns": ["^pytest", "^coverage"],
+      "groupName": "Testing dependencies",
+      "schedule": ["before 3am on Monday"]
+    },
+    {
+      "description": "Group linting dependencies",
+      "matchManagers": ["pip_requirements", "pyproject"],
+      "matchPackageNames": ["ruff", "mypy"],
+      "groupName": "Linting dependencies",
+      "schedule": ["before 3am on Monday"]
+    },
+    {
+      "description": "Pin GitHub Actions to commit SHA",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true
+    }
+  ],
+  "schedule": ["before 3am on Monday"],
+  "timezone": "UTC",
+  "labels": ["dependencies"],
+  "assignees": [],
+  "reviewers": [],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security"],
+    "assignees": []
+  },
+  "pip_requirements": {
+    "fileMatch": [
+      "(^|/)requirements-dev\\.txt$",
+      "(^|/)requirements-optional-pydantic1\\.txt$",
+      "(^|/)requirements-optional-pydantic2\\.txt$"
+    ]
+  },
+  "python": {
+    "additionalBranchPrefix": "deps-",
+    "fileMatch": [
+      "(^|/)pyproject\\.toml$"
+    ]
+  }
+}

@@ -1,8 +1,31 @@
-"""Hybrid cache enablement policy helpers."""
+"""Hybrid cache enablement policy helpers.
+
+Responsibility: Define policy for enabling or disabling hybrid cache.
+Usage: Use when deciding whether to activate hybrid caching.
+Boundary: No cache implementation.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Optional
 
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'HybridCacheMetrics',
+    'HybridCachePolicy',
+    'should_enable_hybrid_cache',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -40,10 +63,3 @@ def should_enable_hybrid_cache(
 ) -> bool:
     """Return True if metrics satisfy the hybrid cache activation policy."""
     return (policy or HybridCachePolicy()).should_enable(metrics)
-
-
-__all__ = [
-    'HybridCacheMetrics',
-    'HybridCachePolicy',
-    'should_enable_hybrid_cache',
-]

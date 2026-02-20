@@ -2,15 +2,32 @@
 
 API integration helpers for di-effect.
 
-Focus:
-- gRPC context extraction
-- Request-scope binding helpers
-- Optional gRPC channel creation
-- Optional MCP client helpers
+---
 
-Public API notes:
-- `di_effect_api.grpc.GrpcContext`
-- `di_effect_api.grpc.grpc_context_from_call`
-- `di_effect_api.grpc.grpc_context_scope`
-- `di_effect_api.grpc.create_grpc_channel`
-- `di_effect_api.mcp.mcp_client_session`
+## Modules
+- `di_effect_api.grpc`
+- `di_effect_api.mcp`
+
+---
+
+## Usage
+```python
+import di_effect_api.grpc
+```
+
+Import explicit submodules; the package root exports no public API.
+
+---
+
+## Optional extras
+- `grpc`
+- `mcp`
+- `all` (union of extras)
+
+See pyproject.toml for exact requirements.
+
+---
+
+## Docs
+- `docs/ssot/README.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

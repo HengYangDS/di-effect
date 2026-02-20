@@ -1,7 +1,15 @@
 """Tests for OpenTelemetry plugin integration."""
 
-from di_effect_core.events import build_event
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_observability.plugins.opentelemetry as otel_module
+from di_effect_core.events.envelope import build_event
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class DummyStatusCode:
@@ -101,6 +109,7 @@ class DummyTrace:
 
 
 def _patch_otel(monkeypatch):
+    """Return patch otel."""
     dummy_metrics = DummyMetrics()
     dummy_trace = DummyTrace()
     monkeypatch.setattr(
@@ -109,6 +118,11 @@ def _patch_otel(monkeypatch):
         lambda: (dummy_metrics, dummy_trace, DummyStatus, DummyStatusCode),
     )
     return dummy_metrics, dummy_trace
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_load_otel_missing_dependency(monkeypatch):
@@ -183,6 +197,23 @@ def test_backend_label():
     assert otel_module._backend_label({'backend.map': {'selected': 'immutables'}}) == 'immutables'
 
 
+def test_context_attributes_includes_ids():
+    attrs = otel_module._context_attributes(
+        {
+            'correlation_id': 'corr',
+            'run_id': 'run',
+            'scope_id': 'scope',
+            'trace_id': 'trace',
+            'span_id': 'span',
+        }
+    )
+    assert attrs['di.correlation_id'] == 'corr'
+    assert attrs['di.run_id'] == 'run'
+    assert attrs['di.scope_id'] == 'scope'
+    assert attrs['di.trace_id'] == 'trace'
+    assert attrs['di.span_id'] == 'span'
+
+
 def test_otel_plugin_dependency_flow(monkeypatch):
     metrics, _trace = _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(slow_threshold_ms=1.0, enabled=True)
@@ -221,51 +252,207 @@ def test_otel_plugin_error_flow(monkeypatch):
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     context = {}
-    plugin.on_event(build_event('di.resolve.start', payload={'dependency': 'demo', 'scope': 'request'}, context=context))
+    plugin.on_event(
+        build_event(
+            'di.resolve.start', payload={'dependency': 'demo', 'scope': 'request'}, context=context
+        )
+    )
     span = context.get('_otel_span')
-    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'scope': 'request', 'error': 'boom'}, context=context))
+    plugin.on_event(
+        build_event(
+            'di.resolve.error',
+            payload={'dependency': 'demo', 'scope': 'request', 'error': 'boom'},
+            context=context,
+        )
+    )
     assert span.ended is True
     assert span.exceptions
+
+
+def test_otel_plugin_error_flow_with_error_code(monkeypatch):
+    _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    context = {}
+    plugin.on_event(
+        build_event(
+            'di.resolve.start', payload={'dependency': 'demo', 'scope': 'request'}, context=context
+        )
+    )
+    span = context.get('_otel_span')
+    plugin.on_event(
+        build_event(
+            'di.resolve.error',
+            payload={'dependency': 'demo', 'scope': 'request', 'error': 'boom', 'error_code': 'E1'},
+            context=context,
+        )
+    )
+    assert span.attributes['di.error_code'] == 'E1'
+
+
+def test_otel_plugin_error_flow_missing_label(monkeypatch):
+    _patch_otel(monkeypatch)
+    plugin = otel_module.OpenTelemetryPlugin(enabled=True)
+    plugin.resolve_error_counter = DummyCounter('di.resolve.error')
+    context = {'_otel_span': DummySpan('span')}
+    plugin._handle_resolve_error(
+        build_event('di.resolve.error', payload={'error': 'boom'}, context=context)
+    )
+    assert plugin.resolve_error_counter.calls == []
 
 
 def test_otel_plugin_scope_flow(monkeypatch):
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
-    plugin.on_event(build_event('di.scope.enter', payload={'scope': 'request', 'bindings': ['a']}, context={'backend.map': {'selected': 'immutables'}}))
-    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'request', 'stats': {'duration_ms': 2.0, 'instances_created': 1, 'bindings_count': 1}}, context={}))
+    plugin.on_event(
+        build_event(
+            'di.scope.enter',
+            payload={'scope': 'request', 'bindings': ['a']},
+            context={'backend.map': {'selected': 'immutables'}},
+        )
+    )
+    plugin.on_event(
+        build_event(
+            'di.scope.exit',
+            payload={
+                'scope': 'request',
+                'stats': {'duration_ms': 2.0, 'instances_created': 1, 'bindings_count': 1},
+            },
+            context={},
+        )
+    )
 
 
 def test_otel_plugin_scope_exit_without_enter(monkeypatch):
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
-    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'request', 'stats': {'duration_ms': 1.0}}, context={}))
+    plugin.on_event(
+        build_event(
+            'di.scope.exit', payload={'scope': 'request', 'stats': {'duration_ms': 1.0}}, context={}
+        )
+    )
 
 
 def test_otel_plugin_computation_flow(monkeypatch):
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     context = {}
-    plugin.on_event(build_event('di.computation.start', payload={'computation': 'work'}, context=context))
-    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 2.0}, context=context))
+    plugin.on_event(
+        build_event('di.computation.start', payload={'computation': 'work'}, context=context)
+    )
+    plugin.on_event(
+        build_event(
+            'di.computation.end',
+            payload={'computation': 'work', 'duration_ms': 2.0},
+            context=context,
+        )
+    )
 
 
 def test_otel_plugin_missing_spans(monkeypatch):
     _metrics, _trace = _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(slow_threshold_ms=10.0, enabled=True)
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 1.0}, context={}))
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 20.0}, context={}))
-    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}, context={}))
-    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}, context={}))
+    plugin.on_event(
+        build_event(
+            'di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 1.0}, context={}
+        )
+    )
+    plugin.on_event(
+        build_event(
+            'di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 20.0}, context={}
+        )
+    )
+    plugin.on_event(
+        build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}, context={})
+    )
+    plugin.on_event(
+        build_event(
+            'di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}, context={}
+        )
+    )
     otel_module._scope_span_stack.set((None,))
-    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}))
+    plugin.on_event(
+        build_event(
+            'di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}
+        )
+    )
     otel_module._scope_span_stack.set(())
 
 
 def test_otel_plugin_resolve_end_missing_label_or_duration(monkeypatch):
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': '', 'duration_ms': 1.0}, context={}))
+    plugin.on_event(
+        build_event('di.resolve.end', payload={'dependency': '', 'duration_ms': 1.0}, context={})
+    )
     plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo'}, context={}))
+
+
+def test_otel_handlers_skip_without_required_state():
+    plugin = otel_module.OpenTelemetryPlugin(enabled=False)
+    plugin.enabled = True
+
+    plugin.tracer = None
+    plugin._handle_resolve_start(
+        build_event(
+            'di.resolve.start', payload={'dependency': 'demo', 'scope': 'request'}, context={}
+        )
+    )
+
+    plugin._status_cls = None
+    plugin._status_code_cls = None
+    plugin._handle_resolve_end(
+        build_event(
+            'di.resolve.end',
+            payload={'dependency': 'demo', 'duration_ms': 1.0},
+            context={},
+        )
+    )
+
+    plugin._status_cls = DummyStatus
+    plugin._status_code_cls = DummyStatusCode
+    plugin.resolve_counter = None
+    plugin.resolve_duration = None
+    plugin.slow_resolve_counter = None
+    plugin._handle_resolve_end(
+        build_event(
+            'di.resolve.end',
+            payload={'dependency': 'demo', 'duration_ms': 1.0},
+            context={},
+        )
+    )
+
+    plugin._status_cls = None
+    plugin._status_code_cls = None
+    plugin.resolve_error_counter = None
+    plugin._handle_resolve_error(
+        build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}, context={})
+    )
+
+    plugin.tracer = None
+    plugin._handle_computation_start(
+        build_event('di.computation.start', payload={'computation': 'work'}, context={})
+    )
+
+    plugin._status_cls = None
+    plugin._status_code_cls = None
+    plugin._handle_computation_end(
+        build_event(
+            'di.computation.end',
+            payload={'computation': 'work', 'duration_ms': 1.0},
+            context={},
+        )
+    )
+
+    plugin.tracer = None
+    plugin._handle_scope_enter(
+        build_event('di.scope.enter', payload={'scope': 'scope', 'bindings': []}, context={})
+    )
+
+    plugin._status_cls = None
+    plugin._status_code_cls = None
+    plugin._handle_scope_exit(
+        build_event('di.scope.exit', payload={'scope': 'scope', 'stats': {}}, context={})
+    )
 
 
 def test_otel_plugin_ignores_unknown_event(monkeypatch):
@@ -278,13 +465,35 @@ def test_otel_plugin_disabled(monkeypatch):
     monkeypatch.setattr(otel_module, '_load_otel', lambda: (None, None, None, None))
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     assert plugin.tracer is None
-    plugin.on_event(build_event('di.resolve.start', payload={'dependency': 'demo', 'scope': 'scope'}, context={}))
-    plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 1.0}, context={}))
-    plugin.on_event(build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}, context={}))
-    plugin.on_event(build_event('di.computation.start', payload={'computation': 'work'}, context={}))
-    plugin.on_event(build_event('di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}, context={}))
-    plugin.on_event(build_event('di.scope.enter', payload={'scope': 'scope', 'bindings': ['a']}, context={}))
-    plugin.on_event(build_event('di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}))
+    plugin.on_event(
+        build_event(
+            'di.resolve.start', payload={'dependency': 'demo', 'scope': 'scope'}, context={}
+        )
+    )
+    plugin.on_event(
+        build_event(
+            'di.resolve.end', payload={'dependency': 'demo', 'duration_ms': 1.0}, context={}
+        )
+    )
+    plugin.on_event(
+        build_event('di.resolve.error', payload={'dependency': 'demo', 'error': 'boom'}, context={})
+    )
+    plugin.on_event(
+        build_event('di.computation.start', payload={'computation': 'work'}, context={})
+    )
+    plugin.on_event(
+        build_event(
+            'di.computation.end', payload={'computation': 'work', 'duration_ms': 1.0}, context={}
+        )
+    )
+    plugin.on_event(
+        build_event('di.scope.enter', payload={'scope': 'scope', 'bindings': ['a']}, context={})
+    )
+    plugin.on_event(
+        build_event(
+            'di.scope.exit', payload={'scope': 'scope', 'stats': {'duration_ms': 1.0}}, context={}
+        )
+    )
 
 
 def test_otel_plugin_disabled_skips_loading(monkeypatch):

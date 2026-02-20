@@ -1,9 +1,11 @@
 # DI+Effect Framework Migration Guide
 
-**P2-12 Fix**: Migrating from other DI frameworks to di-effect-core<br>
-
-**Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks<br>
-**Estimated reading time**: 15 minutes<br>
+- **P2-12 Fix**: Migrating from other DI frameworks to di-effect-core
+- **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
+- **Estimated reading time**: 15 minutes
+- **Status**: Active
+- **Last Updated**: 2026-02-20
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -17,14 +19,25 @@ This guide helps you migrate from other Python DI frameworks to di-effect-core. 
 
 **Why di-effect-core?**
 
-- **Type safety**: Full mypy --strict support
+- **Type safety**: Full RUN-90 support
 - **Effect system**: Functional programming support
 - **Progressive concurrency**: Injector -> ThreadSafeInjector -> AsyncInjector
 - **Observability**: OpenTelemetry integration (extension-only)
 - **Performance**: Progressive compilation targets (see BENCHMARK_SPEC)
 
-**Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping registration explicit.<br>
+**Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping registration explicit.
 See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
+
+---
+
+## Core migration deltas (0.3+)
+
+- **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime params.
+- **Result-only computations**: `Computation.from_function` requires `Result`; use `Computation.from_pure` or `di.pure` for pure functions.
+- **Bound DI facade**: `di.use(Injector())` now returns a bound facade; assign it (e.g., `di = di.use(Injector())`) before `@di.register`, `di.resolve`, or `di.run`.
+- **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or pass `map_backend_selection` to `Computation`.
+- **Config sources are explicit**: stdlib config source registries were removed; pass sources directly or use `build_config_sources()`.
+- **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass them to `load_config_file()`/`load_config()`.
 
 ---
 
@@ -32,7 +45,7 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE
 
 ### Basic registration
 
-**dependency-injector**:<br>
+**dependency-injector**:
 ```python
 from dependency_injector import containers, providers
 
@@ -60,10 +73,10 @@ class Container(containers.DeclarativeContainer):
     )
 ```
 
-**di_effect_core**:<br>
+**di_effect_core**:
 ```python
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
@@ -97,8 +110,8 @@ di.register(
 Group registrations into explicit module packs to reduce app-layer boilerplate:
 
 ```python
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
@@ -151,8 +164,10 @@ def get_user(user_id: int, service: UserService = Provide[Container.user_service
 
 **di_effect_core**:
 ```python
-from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.result.core import Result
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -169,8 +184,11 @@ di.register(UserService, lambda: UserService())
 
 # Option 1: Use Computation (recommended)
 @Computation.from_function
-def get_user_via_computation(user_id: int, service: UserService) -> User:
-    return service.get_user(user_id)
+def get_user_via_computation(
+    user_id: Param[int],
+    service: Inject[UserService],
+) -> Result[Exception, User]:
+    return Result.success(service.get_user(user_id))
 
 result = di.run(get_user_via_computation, user_id=123)
 
@@ -206,8 +224,8 @@ container.config.from_yaml('config.yml')
 ```python
 # di-effect-core does not provide config management; use standard libraries
 import yaml
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 di = Injector()
 
 with open('config.yml') as f:
@@ -223,6 +241,17 @@ with open('config.yml') as f:
 - [ ] Convert providers.Singleton -> register(..., scope=SINGLETON)
 - [ ] Convert providers.Factory -> register(..., scope=TRANSIENT)
 - [ ] Remove @inject; use Computation or manual resolve
+
+### Plan cache policy + plugin manifests (v0.3.x+)
+
+- If you rely on long-lived injectors, decide how aggressively to prune cached plans:
+  - `DIConfig(plan_cache_policy='valid')` (default): prune only invalid plans (alias/registration drift).
+  - `DIConfig(plan_cache_policy='compatible')`: prune any plan compiled under older registry/graph versions.
+  - `DIConfig(plan_cache_auto_prune=True)` prunes on snapshot (`doctor plan`, diagnostics) and emits `di.plan.prune`.
+- Validate cached plans in CI: `di-effect doctor plan --check` (fails if any plan is incompatible).
+- Plugins should expose a manifest compatible with the core schema:
+  - Prefer `di_effect_core.hooks.plugins.Manifest` (or `manifest().to_dict()`).
+  - Validate via `python -m scripts.checks.check_plugin_manifest_schema` or `doctor plugins --check`.
 - [ ] Group registrations into module packs (register_<domain>)
 - [ ] Move configuration management to a separate module
 - [ ] Update tests
@@ -260,8 +289,8 @@ injector = Injector([AppModule()])
 
 **di_effect_core**:
 ```python
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self, host: str) -> None:
         self.host = host
@@ -308,17 +337,19 @@ controller = injector.get(UserController)
 
 **di_effect_core**:
 ```python
-from di_effect_core.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.runtime.di import di
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
 
 class UserService:
     pass
 
 class UserController:
-    def __init__(self, service: UserService) -> None:
+    def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
 
 injector = Injector()
+di = di.use(injector)
 
 # Register dependencies used by controllers
 injector.register(UserService, lambda: UserService())
@@ -334,7 +365,7 @@ controller = injector.resolve(UserController)
 # Option 2: Use @di.register (ADR-006)
 @di.register
 class UserControllerRegistered:
-    def __init__(self, service: UserService) -> None:
+    def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
 
 controller_registered = injector.resolve(UserControllerRegistered)
@@ -369,8 +400,8 @@ class DatabaseModule(Module):
 **di_effect_core**:
 ```python
 # di-effect-core uses lambda or plain functions
-from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.runtime.di import di
+from di_effect_core.registry.scope import Scope
 class Config:
     def __init__(self, db_host: str = 'localhost', pool_size: int = 5) -> None:
         self.db_host = db_host
@@ -426,8 +457,8 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 
 **di_effect_core**:
 ```python
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class Database:
     pass
 
@@ -456,7 +487,7 @@ service = obj_graph.provide(UserService)
 **di_effect_core**:
 ```python
 # di-effect-core requires explicit registration (safer)
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -487,10 +518,10 @@ service = di.resolve(UserService)
 
 | Feature                  | dependency-injector | injector    | pinject | **di-effect-core**                            |
 | ------------------------ | ------------------- | ----------- | ------- | --------------------------------------------- |
-| Type safety              | Partial             | Full        | None    | Full (mypy --strict)                          |
+| Type safety              | Partial             | Full        | None    | Full (RUN-90)                                 |
 | Declarative config       | Yes                 | No          | Yes     | Partial (imperative)                          |
 | Async support            | No                  | No          | No      | AsyncInjector                                 |
-| Performance optimization | Manual              | Cache-based | No      | Progressive compilation (benchmarked targets) |
+| Performance optimization | Manual              | Cache-based | No      | Progressive compilation (performance targets) |
 | Effect system            | No                  | No          | No      | Monad support                                 |
 | Observability            | No                  | No          | No      | OpenTelemetry (extension-only)                |
 | Learning curve           | Medium              | Low         | Low     | Medium-high (FP concepts)                     |
@@ -508,8 +539,8 @@ service = di.resolve(UserService)
 ```python
 import asyncio
 from typing import Any
-from di_effect_core.async_injector import AsyncInjector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.registry.scope import Scope
 class Database:
     def __init__(self) -> None:
         self.connected = False
@@ -540,9 +571,11 @@ async def run_async_flow() -> Any:
 **di_effect_core**:
 ```python
 from typing import List, Tuple
-from di_effect_core.effect import Effect
-from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.result.core import Result
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -568,19 +601,26 @@ di.register(OrderService, lambda: OrderService())
 
 # Pure functional style
 @Computation.from_function
-def get_user(user_id: int, service: UserService) -> Effect[dict, Exception, User]:
-    return Effect.pure(service.get_user(user_id))
+def get_user(
+    user_id: Param[int],
+    service: Inject[UserService],
+) -> Result[Exception, User]:
+    return Effect.pure(service.get_user(user_id)).run({})
 
 # Compose Effects
 @Computation.from_function
-def get_user_with_orders(user_id: int,
-    user_service: UserService,
-    order_service: OrderService) -> Effect[dict, Exception, Tuple[User, List[Order]]]:
+def get_user_with_orders(
+    user_id: Param[int],
+    user_service: Inject[UserService],
+    order_service: Inject[OrderService],
+) -> Result[Exception, Tuple[User, List[Order]]]:
     user_effect = Effect.pure(user_service.get_user(user_id))
-    return user_effect.flat_map(
-        lambda user: Effect.pure(order_service.get_orders(user.id))
-        .map(lambda orders: (user, orders))
+    composed = user_effect.flat_map(
+        lambda user: Effect.pure(order_service.get_orders(user.id)).map(
+            lambda orders: (user, orders)
+        )
     )
+    return composed.run({})
 
 result = di.run(get_user_with_orders, user_id=123)
 ```
@@ -592,8 +632,8 @@ result = di.run(get_user_with_orders, user_id=123)
 **di_effect_core**:
 ```python
 from typing import Any
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.registry.scope import Scope
 import threading
 
 class Database:
@@ -625,9 +665,11 @@ for t in threads:
 
 ```python
 # Simple mode (like other frameworks)
-from di_effect_core.injector import Injector
-from di_effect_core.computation import Computation
-from di_effect_core.effect import Effect
+from di_effect_core.injector.core import Injector
+from di_effect_core.computation.core import Computation
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.core import Result
 
 class UserService:
     def hello(self) -> str:
@@ -639,16 +681,17 @@ service = di.resolve(UserService)
 
 # Effect mode (functional programming)
 @Computation.from_function
-def handler(service: UserService) -> Effect[dict, Exception, str]:
-    return Effect.pure(service.hello())
+def handler(service: Inject[UserService]) -> Result[Exception, str]:
+    effect = Effect.pure(service.hello())
+    return effect.run({})
 ```
 
 ### Q: How is performance?
 
-**A**: di-effect-core uses progressive compilation; targets and measurements live in guides/perf/01_BENCHMARK_SPEC.md.
+**A**: di-effect-core uses progressive compilation; targets and measurements live in guides/perf/01_BENCHMARKS.md.
 Expect faster warm runs after initial compilation; actual gains depend on workload and environment.
 
-See the P1-6 benchmark specification.
+See the P1-6 performance targets.
 
 ### Q: How do I test?
 
@@ -657,7 +700,8 @@ See the P1-6 benchmark specification.
 ```python
 # Production code
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
 
 class Database:
     pass
@@ -669,7 +713,7 @@ class MockDatabase(Database):
     pass
 
 class UserService:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
     def get_user(self, user_id: int) -> object:
@@ -681,6 +725,7 @@ di.register(Database, lambda: ProductionDatabase())
 # Test code
 test_di = Injector()
 test_di.register(Database, lambda: MockDatabase())
+test_di.register(UserService)
 
 # Use test_di in tests
 def test_user_service() -> Any:
@@ -711,7 +756,7 @@ Recommended staged migration:
 ```python
 # Phase 1: coexist
 from dependency_injector import containers
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 # Old container
 old_container = containers.DynamicContainer()
@@ -746,8 +791,8 @@ Only for:
 
 ```python
 # Best practices around registration
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 class Database:
     pass
 
@@ -770,7 +815,7 @@ di.register(Database, create_database, scope=Scope.SINGLETON)
 
 ```python
 # Not recommended (hard-coded)
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     def __init__(self, host: str, port: int = 5432) -> None:
@@ -798,8 +843,10 @@ di.register(Database, lambda: Database(
 ```python
 # Not recommended (manual resolve)
 from typing import Any
-from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.result.core import Result
 
 class User:
     def __init__(self, user_id: int) -> None:
@@ -835,14 +882,18 @@ def get_user_manual(user_id: int) -> User:
 
 # Recommended (auto injection via Computation)
 @Computation.from_function
-def get_user_auto(user_id: int, service: UserService, cache: Cache) -> User:
+def get_user_auto(
+    user_id: Param[int],
+    service: Inject[UserService],
+    cache: Inject[Cache],
+) -> Result[Exception, User]:
     cached = cache.get(f"user:{user_id}")
     if cached:
-        return cached
+        return Result.success(cached)
 
     user = service.get_user(user_id)
     cache.set(f"user:{user_id}", user)
-    return user
+    return Result.success(user)
 
 # Invoke
 result = di.run(get_user_auto, user_id=123)
@@ -853,7 +904,7 @@ result = di.run(get_user_auto, user_id=123)
 ```python
 # Write tests first
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -895,7 +946,7 @@ def test_user_service() -> Any:
 
 ```python
 # Error
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class UserService:
     pass
@@ -916,14 +967,15 @@ di.register(UserService, lambda: UserService())
 # UserService -> OrderService -> UserService (cycle!)
 
 # Fix: use Lazy[T] (ADR B-3, Phase 3 feature)
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.markers.injection import Inject
 
 class UserService:
-    def __init__(self, order_service: Lazy['OrderService']) -> None:
+    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
         self.order_service = order_service # deferred resolution
 
 class OrderService:
-    def __init__(self, user_service: Lazy['UserService']) -> None:
+    def __init__(self, user_service: Lazy[Inject['UserService']]) -> None:
         self.user_service = user_service
 ```
 
@@ -976,7 +1028,5 @@ See:
 - **Implementation details**: [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Issue tracking**: GitHub Issues (to be created)
 
----
-
-**Last updated**: 2026-01-22 (P2-12 Fix)<br>
-**Contributors**: Submit your migration notes and best practices.<br>
+- **Last Updated**: 2026-02-20
+- **Contributors**: Submit your migration notes and best practices.

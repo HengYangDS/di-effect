@@ -1,0 +1,195 @@
+"""Pipeline plan runtime.
+
+Responsibility: Implement pipeline plan runtime.
+Usage: Use when defining or composing pipeline specs or plans.
+Boundary: Delegates execution to planners or runners.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Mapping
+from typing import Optional
+from typing import Tuple
+
+from di_effect_compat import attrs
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
+from di_effect_core.compiler.spec_plan import compile_spec as core_compile_spec
+from di_effect_core.compiler.spec_plan import run_plan as core_run_plan
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.core import Injector
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_core.result.base import Result
+from di_effect_data.metadata_registry.registry import MetadataRegistry
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec.helpers import Edge
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DEFAULT_PIPELINE_COMPILER',
+    'DEFAULT_PIPELINE_RUNNER',
+    'PipelineCompiler',
+    'PipelinePlan',
+    'PipelineRunner',
+    'compile_pipeline',
+    'export_mermaid',
+    'run_pipeline_locally',
+    'validate_spec',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@attrs.frozen
+class PipelinePlan:
+    """Compiled pipeline with deterministic ordering."""
+
+    spec: PipelineSpec
+    computations: PMap[str, Computation]
+    order: Tuple[str, ...]
+    edges: Tuple[Edge, ...]
+
+    def ordered_steps(self) -> Tuple[StepSpec, ...]:
+        step_map = self.spec.step_map()
+        return tuple(step_map[name] for name in self.order)
+
+
+@attrs.frozen
+class PipelineCompiler:
+    """Compile PipelineSpec into PipelinePlan."""
+
+    def compile_spec(
+        self,
+        spec: PipelineSpec,
+        *,
+        registry: Optional[MetadataRegistry] = None,
+        strict: bool = False,
+        profile: Optional[str] = 'base',
+        policy_engine: Optional[PolicyEngine] = None,
+        **_kwargs: object,
+    ) -> PipelinePlan:
+        spec.assert_valid(
+            registry=registry,
+            strict=strict,
+            profile=profile,
+            policy_engine=policy_engine,
+        )
+        computations = pmap({step.name: step.to_computation() for step in spec.steps})
+        order = spec.ordered_step_names()
+        edges = spec.deterministic_edges()
+        return PipelinePlan(
+            spec=spec,
+            computations=computations,
+            order=order,
+            edges=edges,
+        )
+
+
+@attrs.frozen
+class PipelineRunner:
+    """Execute PipelinePlan locally using Injector."""
+
+    def run_plan(
+        self,
+        plan: PipelinePlan,
+        overrides: Optional[Mapping[str, object]] = None,
+        *,
+        injector: Optional[Injector] = None,
+        **_kwargs: object,
+    ) -> Mapping[str, Result]:
+        overrides = dict(overrides or {})
+        injector = injector or Injector()
+        results = {}
+        for step_name in plan.order:
+            computation = plan.computations[step_name]
+            results[step_name] = injector.run(computation, **overrides)
+        return results
+
+
+def compile_pipeline(
+    spec: PipelineSpec,
+    *,
+    registry: Optional[MetadataRegistry] = None,
+    strict: bool = False,
+    profile: Optional[str] = 'base',
+    policy_engine: Optional[PolicyEngine] = None,
+) -> PipelinePlan:
+    return core_compile_spec(
+        spec,
+        DEFAULT_PIPELINE_COMPILER,
+        registry=registry,
+        strict=strict,
+        profile=profile,
+        policy_engine=policy_engine,
+    )
+
+
+def validate_spec(
+    spec: PipelineSpec,
+    *,
+    registry: Optional[MetadataRegistry] = None,
+    strict: bool = False,
+    profile: Optional[str] = 'base',
+    policy_engine: Optional[PolicyEngine] = None,
+) -> Tuple[str, ...]:
+    """Validate a pipeline spec and return deterministic order."""
+    plan = compile_pipeline(
+        spec,
+        registry=registry,
+        strict=strict,
+        profile=profile,
+        policy_engine=policy_engine,
+    )
+    return plan.order
+
+
+def run_pipeline_locally(
+    spec: PipelineSpec,
+    overrides: Optional[Mapping[str, object]] = None,
+    *,
+    injector: Optional[Injector] = None,
+    registry: Optional[MetadataRegistry] = None,
+    strict: bool = False,
+    profile: Optional[str] = 'base',
+    policy_engine: Optional[PolicyEngine] = None,
+) -> Mapping[str, Result]:
+    """Execute a pipeline locally with Injector."""
+    plan = compile_pipeline(
+        spec,
+        registry=registry,
+        strict=strict,
+        profile=profile,
+        policy_engine=policy_engine,
+    )
+    return core_run_plan(
+        plan,
+        DEFAULT_PIPELINE_RUNNER,
+        overrides=overrides,
+        injector=injector,
+    )
+
+
+def export_mermaid(spec: PipelineSpec) -> str:
+    """Export a PipelineSpec as a Mermaid flowchart."""
+    lines = ['flowchart TD']
+    for name in spec.ordered_step_names():
+        lines.append(f'    {name}')
+    for upstream, downstream in spec.deterministic_edges():
+        lines.append(f'    {upstream} --> {downstream}')
+    return '\n'.join(lines)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+DEFAULT_PIPELINE_COMPILER = PipelineCompiler()
+DEFAULT_PIPELINE_RUNNER = PipelineRunner()

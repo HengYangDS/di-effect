@@ -1,9 +1,33 @@
-"""Effect map fusion utilities."""
+"""Map fusion helpers.
+
+Responsibility: Fuse adjacent map operations to reduce overhead.
+Usage: Use to optimize chained transforms.
+Boundary: Does not change transform semantics.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Callable
 
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'fuse_maps_sync',
+    'fuse_maps_async',
+    'FusionOptimizer',
+    'get_fusion_optimizer',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def fuse_maps_sync(effect: Effect, *funcs: Callable[[Any], Any]) -> Effect:
@@ -57,17 +81,12 @@ class FusionOptimizer:
         self._fusion_count = 0
 
 
-_fusion_optimizer = FusionOptimizer()
-
-
 def get_fusion_optimizer() -> FusionOptimizer:
     return _fusion_optimizer
 
 
-__all__ = [
-    'fuse_maps_sync',
-    'fuse_maps_async',
-    'FusionOptimizer',
-    'get_fusion_optimizer',
-]
+# ============================================================================
+# Module State
+# ============================================================================
 
+_fusion_optimizer = FusionOptimizer()

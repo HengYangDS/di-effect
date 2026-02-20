@@ -1,9 +1,17 @@
 """Tests for map fusion utilities."""
 
-from di_effect_core.effect import Effect
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.runtime.effect import Effect
 from di_effect_perf.optimization.fusion import fuse_maps_async
 from di_effect_perf.optimization.fusion import fuse_maps_sync
 from di_effect_perf.optimization.fusion import get_fusion_optimizer
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_fuse_maps_sync_and_async():
@@ -45,4 +53,3 @@ def test_fusion_noop_and_disabled_record():
     optimizer.record_fusion(0)
     assert optimizer.get_fusion_count() == 0
     optimizer.disable()
-

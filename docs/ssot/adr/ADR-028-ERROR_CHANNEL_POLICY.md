@@ -1,13 +1,14 @@
 # ADR-028: Exception vs Result Error Channel Policy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P0<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-26<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 1.0<br>
-**Scope**: di-effect-core / Core / error boundary<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P0
+- **Status**: Accepted
+- **Decision Date**: 2026-01-26
+- **Updated**: 2026-01-26
+- **Latest Version**: 1.0
+- **Scope**: di-effect-core / Core / error boundary
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the error channel policy for di-effect-core (exceptions vs Result); domain error modeling and external exception hierarchies are out of scope.
 >
@@ -48,8 +49,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 ## Problem Statement
 
-**Core Question**: When should di-effect-core raise exceptions, and when should it return Result failures?<br>
-
+**Core Question**: When should di-effect-core raise exceptions, and when should it return Result failures?
 ### First-Principles Requirements - Invariants
 
 - **Boundary clarity**: Framework failures never enter the Result channel.
@@ -75,7 +75,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -87,7 +87,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 - **Hook safety**: Hook errors are swallowed (ADR-027).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
@@ -194,7 +194,7 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise exceptions by default.<br>
+**Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise exceptions by default.
 
 ---
 
@@ -213,8 +213,7 @@ flowchart LR
 | Misclassification | Wrong channel usage      | Medium | Review checklist + examples |
 | Nested Results    | Confusing error handling | Medium | Explicit ban in ADR-004     |
 
-**Acceptance**: Implementation stage only.<br>
-
+**Acceptance**: Implementation stage only.
 1. `Injector.run` never returns nested Results.
 2. Framework exceptions inherit from `Error`.
 3. Safe APIs are the only exception capture boundary.
@@ -247,8 +246,8 @@ flowchart LR
 ### A. Design Prototypes - Representative Examples
 
 ```python
-from di_effect_core.exceptions import DependencyNotFoundError
-from di_effect_core.injector import Injector
+from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 
 class UserService:

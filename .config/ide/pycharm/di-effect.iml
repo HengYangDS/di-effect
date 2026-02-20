@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<module type="PYTHON_MODULE" version="4">
+  <component name="NewModuleRootManager">
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-compat/src" isTestSource="false" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-ai/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-api/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-async/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-cli/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-cloud/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-collections/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-compat/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-core/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-data/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-dataeng/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-dataframe/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-db/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-distributed/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-events/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-fp/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-governance/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-observability/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-orchestration/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-perf/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-reactive/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-saga/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-security/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-serialization/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-stdlib/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-stream/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-system/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-test/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-text/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-validators/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-web/dist" />
+      </content>
+    <orderEntry type="jdk" jdkName="Python 3.12 (di-effect)" jdkType="Python SDK" />
+    <orderEntry type="sourceFolder" forTests="false" />
+    </component>
+  <component name="PyDocumentationSettings">
+    <option name="format" value="PLAIN" />
+    <option name="myDocStringFormat" value="Plain" />
+    </component>
+  <component name="TestRunnerService">
+    <option name="PROJECT_TEST_RUNNER" value="py.test" />
+    </component>
+  </module>

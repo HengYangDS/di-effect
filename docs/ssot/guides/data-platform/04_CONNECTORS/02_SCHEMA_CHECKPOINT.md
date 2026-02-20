@@ -1,20 +1,25 @@
 # Data Platform - Connectors and IO - Schema and Checkpoint
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-08
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## Contents
 
 - [Polars/Arrow Schema Alignment](#polarsarrow-schema-alignment)
-- [Distributed Resource Isolation - Dask/Ray](#distributed-resource-isolation-daskray)
+- [Distributed Resource Isolation - Dask/Ray](#distributed-resource-isolation---daskray)
 - [Distributed Checkpoint and Replay](#distributed-checkpoint-and-replay)
 - [Multi-source Failover and Degradation (Minimal)](#multi-source-failover-and-degradation-minimal)
 - [Candidate Source Consistency Checks (Minimal)](#candidate-source-consistency-checks-minimal)
 - [Fusion Diff Template (Minimal)](#fusion-diff-template-minimal)
+
+---
 
 ## Polars/Arrow Schema Alignment
 
@@ -111,6 +116,8 @@ Notes:
 - Use `checkpoint.*` metadata.
 - Checkpoints are written after durable writes.
 - Replay uses `backfill.*` and idempotent sinks.
+- Redis store types include Redis-protocol engines (for example, Dragonfly);
+  keep `checkpoint.store.type` as `redis` for portability.
 
 ---
 

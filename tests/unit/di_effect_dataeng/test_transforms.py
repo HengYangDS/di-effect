@@ -1,9 +1,17 @@
 """Tests for di_effect_dataeng.transforms."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_dataeng.transforms import TransformStep
-from di_effect_dataeng.transforms import run_transforms
+from di_effect_dataeng.transforms.runner import run_transforms
+from di_effect_dataeng.transforms.step import TransformStep
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_transform_step_normalizes_and_copies_metadata():

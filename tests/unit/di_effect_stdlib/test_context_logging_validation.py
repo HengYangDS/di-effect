@@ -1,5 +1,9 @@
 """Tests for context and logging utilities."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import builtins
 import importlib
 import io
@@ -8,15 +12,152 @@ import sys
 import types
 from typing import Any
 
-import pytest
-
 import di_effect_stdlib.context as context_module
-import di_effect_stdlib.logging as logging_module
+import di_effect_stdlib.logging.core as logging_module
+import di_effect_stdlib.logging.processors as logging_processors
+import di_effect_stdlib.logging.timer as logging_timer
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+class _StubOptional:
+    def __init__(self, module):
+        self._module = module
+        self.available = True
+
+    def require(self, _feature=''):
+        return self._module
+
+
+class _StubStructlogLogger:
+    def __init__(self, name, processors, stream):
+        self._name = name
+        self._processors = list(processors or [])
+        self._stream = stream
+        self._context = {}
+
+    def bind(self, **kwargs):
+        self._context.update(kwargs)
+        return self
+
+    def info(self, event, **kwargs):
+        event_dict = dict(self._context)
+        event_dict.update(kwargs)
+        event_dict['event'] = event
+        payload = event_dict
+        for processor in self._processors:
+            payload = processor(self, 'info', payload)
+        if isinstance(payload, str):
+            self._stream.write(payload + '\n')
+        else:
+            self._stream.write(json.dumps(payload) + '\n')
+
+
+class _StubStructlogModule:
+    def __init__(self):
+        self._processors = []
+        self._stream = sys.stdout
+        self.contextvars = types.SimpleNamespace(merge_contextvars=self._merge_contextvars)
+        self.processors = types.SimpleNamespace(
+            add_log_level=self._add_log_level,
+            TimeStamper=self._TimeStamper,
+            StackInfoRenderer=self._StackInfoRenderer,
+            format_exc_info=self._format_exc_info,
+            JSONRenderer=self._JSONRenderer,
+        )
+        self.dev = types.SimpleNamespace(ConsoleRenderer=self._ConsoleRenderer)
+
+    def _merge_contextvars(self, _logger, _method, event_dict):
+        return event_dict
+
+    def _add_log_level(self, _logger, method_name, event_dict):
+        """Return add log level."""
+        event_dict['level'] = method_name
+        return event_dict
+
+    class _TimeStamper:
+        def __init__(self, fmt='iso', utc=True):
+            _ = fmt
+            self._utc = utc
+
+        def __call__(self, _logger, _method, event_dict):
+            event_dict['timestamp'] = '1970-01-01T00:00:00Z' if self._utc else '1970-01-01T00:00:00'
+            return event_dict
+
+    class _StackInfoRenderer:
+        def __call__(self, _logger, _method, event_dict):
+            return event_dict
+
+    def _format_exc_info(self, _logger, _method, event_dict):
+        return event_dict
+
+    class _JSONRenderer:
+        def __init__(self, serializer=None):
+            self._serializer = serializer or json.dumps
+
+        def __call__(self, _logger, _method, event_dict):
+            return self._serializer(event_dict)
+
+    class _ConsoleRenderer:
+        def __init__(self, colors=True):
+            _ = colors
+
+        def __call__(self, _logger, _method, event_dict):
+            return str(event_dict.get('event', ''))
+
+    class PrintLoggerFactory:
+        def __init__(self, file):
+            self.file = file
+
+    def make_filtering_bound_logger(self, _level):
+        return _StubStructlogLogger
+
+    def configure(
+        self,
+        *,
+        processors,
+        wrapper_class,
+        context_class,
+        logger_factory,
+        cache_logger_on_first_use=True,
+        **_kwargs,
+    ):
+        _ = wrapper_class
+        _ = context_class
+        _ = cache_logger_on_first_use
+        self._processors = list(processors or [])
+        self._stream = getattr(logger_factory, 'file', sys.stdout)
+
+    def get_logger(self, name=None):
+        return _StubStructlogLogger(name, self._processors, self._stream)
+
+    def reset_defaults(self):
+        self._processors = []
+        self._stream = sys.stdout
+
+
+def _install_structlog_stub() -> None:
+    """Return install structlog stub."""
+    if logging_module._STRUCTLOG.available:
+        return
+    stub = _StubStructlogModule()
+    logging_module._STRUCTLOG = _StubOptional(stub)
+    sys.modules['structlog'] = stub
+    sys.modules['structlog.processors'] = stub.processors
+    sys.modules['structlog.contextvars'] = stub.contextvars
+    sys.modules['structlog.dev'] = stub.dev
 
 
 def _require_structlog() -> None:
-    if not logging_module._STRUCTLOG.available:
-        pytest.skip('structlog is not installed')
+    """Require structlog."""
+    _install_structlog_stub()
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_scoped_context_and_context_var():
@@ -54,7 +195,7 @@ def test_logging_pipeline_and_timer():
 
     stream.seek(0)
     stream.truncate(0)
-    with logging_module.Timer('work', logger):
+    with logging_timer.Timer('work', logger):
         pass
 
     timer_line = stream.getvalue().strip().splitlines()[-1]
@@ -90,9 +231,11 @@ def test_logging_pipeline_and_timer():
         pretty=True,
         stream=custom_stream,
         processors=[
-            logging_module.add_logger_name,
-            logging_module.safe_encode_event_dict,
-            logging_module._STRUCTLOG.require('test_logging_pipeline_and_timer').processors.JSONRenderer(),
+            logging_processors.add_logger_name,
+            logging_processors.safe_encode_event_dict,
+            logging_module._STRUCTLOG.require(
+                'test_logging_pipeline_and_timer'
+            ).processors.JSONRenderer(),
         ],
     )
     custom_logger = logging_module.get_logger('custom')
@@ -103,28 +246,28 @@ def test_logging_pipeline_and_timer():
 def test_logging_processors_and_decorator_paths():
     _require_structlog()
     event = {'_private': 'x', 'value': object()}
-    encoded = logging_module.safe_encode_event_dict(None, None, event)
+    encoded = logging_processors.safe_encode_event_dict(None, None, event)
     assert encoded['_private'] == 'x'
     assert 'value' in encoded
 
     class DummyRecord:
         name = 'record-name'
 
-    named = logging_module.add_logger_name(None, None, {'_record': DummyRecord()})
+    named = logging_processors.add_logger_name(None, None, {'_record': DummyRecord()})
     assert named['logger'] == 'record-name'
 
     context_module.set_context_value('correlation_id', 'cid')
-    enriched = logging_module.add_system_metadata(None, None, {})
+    enriched = logging_processors.add_system_metadata(None, None, {})
     assert enriched['correlation_id'] == 'cid'
 
     logging_module.reset_defaults()
     log = logging_module.get_logger('auto')
     assert log is not None
 
-    timer = logging_module.Timer('auto')
+    timer = logging_timer.Timer('auto')
     timer.start().stop()
 
-    @logging_module.Timer('decorator', log)
+    @logging_timer.Timer('decorator', log)
     def work():
         return 'ok'
 
@@ -133,7 +276,7 @@ def test_logging_processors_and_decorator_paths():
 
 def test_logging_typing_import_fallback(monkeypatch):
     _require_structlog()
-    module_name = 'di_effect_stdlib.logging'
+    module_name = 'di_effect_stdlib.logging.core'
     original = sys.modules.get(module_name)
     if original is None:
         original = importlib.import_module(module_name)

@@ -1,20 +1,59 @@
 """Tests for orchestration metadata helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from pathlib import Path
+from typing import Dict
+from typing import List
 
 import pytest
 
-import di_effect_data.metadata as metadata_module
-from di_effect_core.validation import ValidationIssue
-from di_effect_data.metadata import ALLOW_ALL_METADATA_REGISTRY
-from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata import LEVEL_ERROR
-from di_effect_data.metadata import MetadataRegistry
-from di_effect_data.metadata import RegistryProfile
-from di_effect_data.metadata import is_valid_metadata_key
-from di_effect_data.metadata import load_policy_registry
-from di_effect_data.metadata import merge_metadata
-from di_effect_data.metadata import validate_metadata
+from di_effect_core.diagnostics.validation import ValidationIssue
+from di_effect_data.metadata_policy.core import validate_policy_semantics
+from di_effect_data.metadata_registry.constants import LEVEL_ERROR
+from di_effect_data.metadata_registry.defaults import ALLOW_ALL_METADATA_REGISTRY
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.loader import load_policy_registry
+from di_effect_data.metadata_registry.merge import merge_metadata
+from di_effect_data.metadata_registry.models import RegistryKey
+from di_effect_data.metadata_registry.models import RegistryProfile
+from di_effect_data.metadata_registry.parsing import is_valid_metadata_key
+from di_effect_data.metadata_registry.registry import MetadataRegistry
+from di_effect_data.metadata_validation import _validate_value_type
+from di_effect_data.metadata_validation import validate_metadata
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _validate_step_metadata(payload: Dict[str, object]) -> List[ValidationIssue]:
+    """Validate step metadata."""
+    return validate_metadata(
+        payload,
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+
+
+def _assert_step_metadata_messages(payload: Dict[str, object], expected: List[str]) -> None:
+    """Return assert step metadata messages."""
+    messages = [issue.message for issue in _validate_step_metadata(payload)]
+    for msg in expected:
+        assert any(msg in text for text in messages)
+
+
+def _assert_step_metadata_ok(payload: Dict[str, object]) -> None:
+    """Return assert step metadata ok."""
+    assert _validate_step_metadata(payload) == []
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_is_valid_metadata_key():
@@ -44,6 +83,9 @@ def test_validation_issue_to_dict():
 def test_default_registry_contains_profiles_and_keys():
     registry = DEFAULT_METADATA_REGISTRY
     assert registry.get_key('audit.sink') is not None
+    assert registry.get_key('bi.model') is not None
+    assert registry.get_key('bi.metrics') is not None
+    assert registry.get_key('bi.workspace') is not None
     governance = registry.get_profile('governance')
     assert governance is not None
     assert 'audit.sink' in governance.required
@@ -51,7 +93,9 @@ def test_default_registry_contains_profiles_and_keys():
 
 
 def test_validate_metadata_reports_invalid_keys():
-    issues = validate_metadata({1: 'x', 'Policy.retry': 1}, registry=None, strict=True, scope='pipeline')
+    issues = validate_metadata(
+        {1: 'x', 'Policy.retry': 1}, registry=None, strict=True, scope='pipeline'
+    )
     messages = [issue.message for issue in issues]
     assert any('metadata key must be a string' in msg for msg in messages)
     assert any('metadata key must be lower-case' in msg for msg in messages)
@@ -59,24 +103,32 @@ def test_validate_metadata_reports_invalid_keys():
 
 
 def test_validate_metadata_unknown_keys_warning():
-    issues = validate_metadata({'custom.flag': True}, registry=DEFAULT_METADATA_REGISTRY, strict=False, scope='pipeline')
+    issues = validate_metadata(
+        {'custom.flag': True}, registry=DEFAULT_METADATA_REGISTRY, strict=False, scope='pipeline'
+    )
     warnings = [issue for issue in issues if issue.level == 'warning']
     assert len(warnings) == 1
     assert warnings[0].key == 'custom.flag'
 
 
 def test_validate_metadata_unknown_keys_strict():
-    issues = validate_metadata({'custom.flag': True}, registry=DEFAULT_METADATA_REGISTRY, strict=True, scope='pipeline')
+    issues = validate_metadata(
+        {'custom.flag': True}, registry=DEFAULT_METADATA_REGISTRY, strict=True, scope='pipeline'
+    )
     assert any(issue.level == 'error' for issue in issues)
 
 
 def test_validate_metadata_type_mismatch():
-    issues = validate_metadata({'audit.sink': 123}, registry=DEFAULT_METADATA_REGISTRY, strict=True, scope='pipeline')
+    issues = validate_metadata(
+        {'audit.sink': 123}, registry=DEFAULT_METADATA_REGISTRY, strict=True, scope='pipeline'
+    )
     assert any('must be a string' in issue.message for issue in issues)
 
 
 def test_validate_metadata_scope_mismatch():
-    issues = validate_metadata({'audit.sink': 'sink'}, registry=DEFAULT_METADATA_REGISTRY, strict=True, scope='step')
+    issues = validate_metadata(
+        {'audit.sink': 'sink'}, registry=DEFAULT_METADATA_REGISTRY, strict=True, scope='step'
+    )
     assert any('scope' in issue.message for issue in issues)
 
 
@@ -124,7 +176,15 @@ def test_load_policy_registry_from_path():
         if (repo_root / 'pyproject.toml').exists():
             break
         repo_root = repo_root.parent
-    registry_path = repo_root / 'packages' / 'di-effect-data' / 'src' / 'di_effect_data' / 'policy' / 'registry.toml'
+    registry_path = (
+        repo_root
+        / 'packages'
+        / 'di-effect-data'
+        / 'src'
+        / 'di_effect_data'
+        / 'policy'
+        / 'registry.toml'
+    )
     registry = load_policy_registry(str(registry_path))
     assert registry.version
     assert registry.get_key('audit.sink') is not None
@@ -148,7 +208,9 @@ def test_registry_from_mapping_rejects_invalid_shape():
     with pytest.raises(TypeError):
         MetadataRegistry.from_mapping({'version': '1.0', 'profiles': [], 'keys': []})
     with pytest.raises(TypeError):
-        MetadataRegistry.from_mapping({'version': '1.0', 'profiles': {'bad': {'required': 'x'}}, 'keys': []})
+        MetadataRegistry.from_mapping(
+            {'version': '1.0', 'profiles': {'bad': {'required': 'x'}}, 'keys': []}
+        )
     with pytest.raises(TypeError):
         MetadataRegistry.from_mapping({'version': '1.0', 'profiles': {}, 'keys': {}})
     with pytest.raises(TypeError):
@@ -158,7 +220,9 @@ def test_registry_from_mapping_rejects_invalid_shape():
     with pytest.raises(TypeError):
         MetadataRegistry.from_mapping({'version': '1.0', 'profiles': {'bad': 'x'}, 'keys': []})
     with pytest.raises(ValueError):
-        MetadataRegistry.from_mapping({'version': '1.0', 'profiles': {'bad': {'required': [1]}}, 'keys': []})
+        MetadataRegistry.from_mapping(
+            {'version': '1.0', 'profiles': {'bad': {'required': [1]}}, 'keys': []}
+        )
 
 
 def test_registry_from_mapping_rejects_invalid_keys():
@@ -331,7 +395,9 @@ def test_registry_from_mapping_rejects_invalid_keys():
 
 
 def test_validate_metadata_invalid_scope_returns_error():
-    issues = validate_metadata({'audit.sink': 'sink'}, registry=DEFAULT_METADATA_REGISTRY, strict=True, scope='bad')
+    issues = validate_metadata(
+        {'audit.sink': 'sink'}, registry=DEFAULT_METADATA_REGISTRY, strict=True, scope='bad'
+    )
     assert any('scope' in issue.message for issue in issues)
 
 
@@ -623,241 +689,77 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
 
 
 def test_validate_step_semantics_source_and_sink_requirements():
-    issues = validate_metadata(
-        {
-            'source.path': '/data/orders.csv',
-            'sink.path': '/data/out.csv',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    messages = [issue.message for issue in issues]
-    assert any('source.type is required' in msg for msg in messages)
-    assert any('sink.type is required' in msg for msg in messages)
+    error_cases = [
+        (
+            {'source.path': '/data/orders.csv', 'sink.path': '/data/out.csv'},
+            ['source.type is required', 'sink.type is required'],
+        ),
+        ({'source.type': 'rdbms'}, ['source.table or sql.path is required']),
+        ({'source.type': 'duckdb'}, ['source.table or sql.path is required']),
+        ({'source.type': 'dolphindb'}, ['ddb.script.path is required']),
+        ({'source.type': 'file'}, ['source.path is required']),
+        (
+            {'source.type': 'binlog'},
+            ['source.path is required', 'source.format is required', 'source.pk is required'],
+        ),
+        ({'source.type': 'redis'}, ['source.uri is required']),
+        ({'source.type': 'file', 'source.path': '/data/orders.csv'}, ['source.format is required']),
+        (
+            {'source.type': 'ftp', 'source.uri': 'ftp://example.com/orders.csv'},
+            ['source.format is required'],
+        ),
+        ({'source.type': 's3'}, ['source.uri is required']),
+        ({'source.type': 'api'}, ['source.url is required']),
+        ({'sink.type': 'file'}, ['sink.path is required', 'sink.format is required']),
+        ({'sink.type': 's3'}, ['sink.uri is required', 'sink.format is required']),
+        ({'sink.type': 'duckdb'}, ['sink.table is required']),
+        ({'sink.type': 'rdbms'}, ['sink.table is required']),
+    ]
+    for payload, expected in error_cases:
+        _assert_step_metadata_messages(payload, expected)
 
-    issues = validate_metadata(
-        {
-            'source.type': 'rdbms',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    messages = [issue.message for issue in issues]
-    assert any('source.table or sql.path is required' in msg for msg in messages)
-
-    issues = validate_metadata(
-        {
-            'source.type': 'file',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('source.path is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
-        {
-            'source.type': 'binlog',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    messages = [issue.message for issue in issues]
-    assert any('source.path is required' in msg for msg in messages)
-    assert any('source.format is required' in msg for msg in messages)
-
-    issues = validate_metadata(
-        {
-            'source.type': 'redis',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('source.uri is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
-        {
-            'source.type': 'file',
-            'source.path': '/data/orders.csv',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('source.format is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
-        {
-            'source.type': 'ftp',
-            'source.uri': 'ftp://example.com/orders.csv',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('source.format is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
-        {
-            'source.type': 's3',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('source.uri is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
-        {
-            'source.type': 'api',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('source.url is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
+    ok_cases = [
         {
             'source.type': 'rdbms',
             'sql.path': 'sql/extract.sql',
             'sql.dialect': 'postgres',
         },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
-
-    issues = validate_metadata(
+        {'source.type': 'duckdb', 'source.table': 'orders'},
+        {
+            'source.type': 'dolphindb',
+            'ddb.script.path': 'ddb/read_orders.dos',
+            'ddb.target.table': 'orders',
+        },
         {
             'source.type': 'file',
             'source.path': '/data/orders.csv',
             'source.format': 'parquet',
         },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
-
-    issues = validate_metadata(
         {
             'source.type': 'ftp',
             'source.uri': 'ftp://example.com/orders.csv',
             'source.format': 'csv',
         },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
-
-    issues = validate_metadata(
         {
             'source.type': 's3',
             'source.uri': 's3://bucket/orders',
             'source.format': 'parquet',
         },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
-
-    issues = validate_metadata(
-        {
-            'source.type': 'api',
-            'source.url': 'https://api.example.com/orders',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
-
-    issues = validate_metadata(
-        {
-            'sink.type': 'file',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    messages = [issue.message for issue in issues]
-    assert any('sink.path is required' in msg for msg in messages)
-    assert any('sink.format is required' in msg for msg in messages)
-
-    issues = validate_metadata(
-        {
-            'sink.type': 's3',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    messages = [issue.message for issue in issues]
-    assert any('sink.uri is required' in msg for msg in messages)
-    assert any('sink.format is required' in msg for msg in messages)
-
-    issues = validate_metadata(
-        {
-            'sink.type': 'duckdb',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('sink.table is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
-        {
-            'sink.type': 'rdbms',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert any('sink.table is required' in issue.message for issue in issues)
-
-    issues = validate_metadata(
+        {'source.type': 'api', 'source.url': 'https://api.example.com/orders'},
         {
             'sink.type': 'file',
             'sink.path': '/data/out.csv',
             'sink.format': 'csv',
         },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
-
-    issues = validate_metadata(
         {
             'sink.type': 's3',
             'sink.uri': 's3://bucket/out',
             'sink.format': 'parquet',
         },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
-
-    issues = validate_metadata(
-        {
-            'sink.type': 'duckdb',
-            'sink.table': 'orders',
-        },
-        registry=DEFAULT_METADATA_REGISTRY,
-        strict=True,
-        scope='step',
-    )
-    assert issues == []
+        {'sink.type': 'duckdb', 'sink.table': 'orders'},
+    ]
+    for payload in ok_cases:
+        _assert_step_metadata_ok(payload)
 
 
 def test_validate_step_semantics_memmap_requirements():
@@ -906,6 +808,36 @@ def test_validate_step_semantics_memmap_requirements():
     assert any('memmap.offset must be a non-negative integer' in msg for msg in messages)
 
 
+def test_validate_step_semantics_memmap_layout_and_shard_rows():
+    issues = validate_metadata(
+        {
+            'source.type': 'memmap',
+            'source.path': '/data/in.dat',
+            'memmap.dtype': 'float32',
+            'memmap.shape': '2,2',
+            'memmap.layout': 'bad',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('memmap.layout must be one of' in issue.message for issue in issues)
+
+    issues = validate_metadata(
+        {
+            'source.type': 'memmap',
+            'source.path': '/data/in.dat',
+            'memmap.dtype': 'float32',
+            'memmap.shape': '2,2',
+            'memmap.shard.rows': 0,
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any('memmap.shard.rows must be a positive integer' in issue.message for issue in issues)
+
+
 def test_validate_step_semantics_dolphindb_sink_requires_table():
     issues = validate_metadata(
         {
@@ -919,7 +851,7 @@ def test_validate_step_semantics_dolphindb_sink_requires_table():
 
 
 def test_validate_policy_semantics_empty_metadata():
-    issues = metadata_module.validate_policy_semantics({}, scope='pipeline')
+    issues = validate_policy_semantics({}, scope='pipeline')
     assert issues == []
 
 
@@ -957,12 +889,12 @@ def test_validate_checkpoint_semantics_requires_uri_and_type():
 
 
 def test_validate_value_type_unsupported():
-    bad_key = metadata_module.RegistryKey(
+    bad_key = RegistryKey(
         key='custom.key',
         scope='pipeline',
         type='custom',
         purpose='x',
         example='y',
     )
-    message = metadata_module._validate_value_type('custom.key', 'value', bad_key)
+    message = _validate_value_type('custom.key', 'value', bad_key)
     assert 'unsupported type' in message

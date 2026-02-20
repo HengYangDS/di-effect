@@ -1,10 +1,18 @@
 """Tests for orchestration export helpers."""
 
-from di_effect_data.metadata import DEFAULT_METADATA_REGISTRY
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.steps import step
 from di_effect_orchestration.export import base_task_payload
 from di_effect_orchestration.export import build_export_payload
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 @step(
@@ -13,6 +21,11 @@ from di_effect_orchestration.export import build_export_payload
 )
 def extract() -> int:
     return 1
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_build_export_payload_includes_pipeline_policy():
@@ -34,3 +47,24 @@ def test_build_export_payload_includes_pipeline_policy():
         pipeline_policy={'foo': 'bar'},
     )
     assert payload['pipeline_policy']['foo'] == 'bar'
+
+
+def test_build_export_payload_includes_run_context(run_context_factory):
+    run_context = run_context_factory()
+    spec = (
+        pipeline('demo', run_context=run_context)
+        .metadata({'run.context.required': True})
+        .steps(extract)
+        .build()
+    )
+    payload = build_export_payload(
+        spec,
+        None,
+        registry=DEFAULT_METADATA_REGISTRY,
+        defaults=None,
+        strict=True,
+        profile='base',
+        policy_engine=None,
+        step_exporter=base_task_payload,
+    )
+    assert payload['run_context']['run_id'] == 'run_20260205_001'

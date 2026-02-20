@@ -1,15 +1,20 @@
 # Data Platform - Operations Runbook - Governance and Compliance
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## Contents
 
-- [Other Focus Areas - Governance and Compliance](#other-focus-areas-governance-and-compliance)
+- [Other Focus Areas - Governance and Compliance](#other-focus-areas---governance-and-compliance)
+
+---
 
 ## Other Focus Areas - Governance and Compliance
 
@@ -110,6 +115,28 @@ Notes:
 - Canary uses a bounded window and pinned `release.version`.
 - Rollback re-pins to prior `schema.version` and the script registry hash (`script.hash`).
 
+### 2.1 Contract Test Suite and CI Gate (Minimal)
+
+> **Goal**: Validate schema, quality, and SLA before promotion.
+
+Key takeaways:
+
+- CI gates run on every contract change.
+- Gold datasets fail fast on quality or SLA breaches.
+- Evidence is stored alongside the data map snapshot.
+
+| Test | Scope | Output | Gate |
+| --- | --- | --- | --- |
+| Schema | compatibility + diff | `schema_diff.json` | block breaking changes |
+| Quality | row/null/unique checks | `quality_report.json` | block on failure |
+| SLA | freshness + latency | `sla_metrics.csv` | block on hot-path breach |
+| Contract | API + field contract | `contract_check.md` | warn or block by tier |
+
+Notes:
+
+- Bind results to `release.version` and `schema.version`.
+- Store artifacts in the audit sink for traceability.
+
 ### 3. End-to-End Reconciliation and Acceptance
 
 > **Goal**: Confirm data correctness after changes or recovery.
@@ -140,6 +167,47 @@ Tolerance policy:
 - `obs.volume.min/max` defines allowable row count delta.
 - Checksum mismatch triggers a replay for the same window.
 - Sample diff > threshold requires full diff.
+
+### 3.1 Quality Gate Checklist (Minimal)
+
+> **Goal**: Standardize quality checks before promotion.
+
+| Check | Purpose | Failure action |
+| --- | --- | --- |
+| schema/version | enforce schema match | block release |
+| row_count | detect volume drift | quarantine window |
+| null_ratio | guard critical fields | warn or block |
+| key_uniqueness | enforce PK integrity | block release |
+| time_order | enforce time monotonicity | replay window |
+| pit_gap | detect PIT gaps | freeze + backfill |
+
+Notes:
+
+- Gold datasets default to strict mode; Silver/Bronze may warn.
+- Sync results to the data map health snapshot.
+
+### 3.2 Reconciliation Pipeline (Minimal)
+
+> **Goal**: Validate consistency across raw, clean, feature, and serving layers.
+
+Scope (minimum):
+
+- raw vs clean vs feature vs serving
+- realtime vs replay (batch/stream parity)
+- PIT vs base (as-of correctness)
+
+Checks (example):
+
+| Check | Granularity | Pass threshold |
+| --- | --- | --- |
+| `row_count_diff` | date+sym | <= 0.1% |
+| `checksum_diff` | date | 0 |
+| `quantile_diff` | date+sym | <= 0.5% |
+
+Notes:
+
+- Write results to `quality_report.json` and data map snapshots.
+- Failures route to replay + quarantine.
 
 Report template (fields):
 
@@ -183,6 +251,117 @@ Policy hooks:
 - Block deployment if `governance.classification` is missing.
 - Warn if `audit.sink` not configured in prod.
 - Redaction required for `pii` or `confidential` tiers.
+
+### 4.1 Data Export Compliance Gate (Minimal)
+
+> **Goal**: Control external data exports with a consistent audit trail.
+
+Minimum controls:
+
+- Enforce `governance.classification` for export eligibility.
+- Require approval and masking policy version.
+- Record export events with `result_uri` and checksum.
+
+Export event payload (example):
+
+```json
+{
+  "event_type": "data_export",
+  "dataset_id": "ds://fundamental/finance_quarterly",
+  "owner": "team:data",
+  "classification": "confidential",
+  "mask_policy": "v2.1",
+  "approved_by": "owner:security",
+  "result_uri": "oss://export/finance_20260210",
+  "ts": "2026-02-10T12:00:00Z"
+}
+```
+
+Notes:
+
+- External exports must be tied to approval events.
+- Attach checksum and snapshot version when possible.
+
+### 4.2 Data Retention, Deletion, and Legal Hold (Minimal)
+
+> **Goal**: Ensure deletion is approved, auditable, and blocked by legal hold.
+
+Lifecycle states (minimal):
+
+| State | Trigger | Allowed actions | Evidence |
+| --- | --- | --- | --- |
+| active | normal production | read/write | catalog record |
+| archived | retention reached | read-only | archive log |
+| legal_hold | compliance request | read-only | legal hold ticket |
+| purge_pending | approvals complete | read-only | delete approval |
+| purged | purge executed | no access | `purge_report.json` |
+
+Deletion flow:
+
+1) Submit delete request + approvals.
+2) Check `governance.legal_hold` + downstream dependencies.
+3) Execute purge and generate `purge_report.json`.
+4) Update data map + emit audit event.
+
+Notes:
+
+- `lifecycle.retention_days` defines when archival begins.
+- Legal hold overrides all purge requests.
+
+### 4.3 Data Leak and Compliance Incident Response (Minimal)
+
+> **Goal**: Contain data leaks and preserve audit evidence.
+
+| Stage | Action | Evidence |
+| --- | --- | --- |
+| Detect | DLP/audit alert | incident ticket |
+| Contain | revoke tokens + quarantine exports | `access.revoke` event |
+| Notify | compliance + stakeholders | comms log |
+| Remediate | rotate secrets + patch | change record |
+
+Notes:
+
+- Link incidents to `export_event` and `audit_event` ids.
+- Use the incident template for postmortem and follow-ups.
+
+### 4.4 Credential Lifecycle Management (Minimal)
+
+> **Goal**: Rotate credentials, enforce least privilege, and keep audit trails.
+
+Key takeaways:
+
+- Issue credentials through a central service, not manual sharing.
+- Rotate every 90 days or on incident response.
+- Record all changes in audit logs.
+
+| Field | Description |
+| --- | --- |
+| `credential_id` | unique id |
+| `subject` | user/service identity |
+| `issued_at` | issue time (UTC) |
+| `expires_at` | planned rotation |
+| `revoked_at` | revoke time |
+
+Notes:
+
+- Production credentials are never shared across teams.
+- Bind credentials to `tenant_id` and `ownership.team`.
+
+### 4.5 Break-Glass Access (Minimal)
+
+> **Goal**: Allow emergency access without losing auditability.
+
+| Step | Action | Evidence |
+| --- | --- | --- |
+| Request | open incident + justification | `incident_id` |
+| Grant | time-boxed minimal role | `access.granted` event |
+| Revoke | auto-revoke at expiry | `access.revoked` event |
+| Review | postmortem + follow-up | review record |
+
+Notes:
+
+- Full-access grants must trigger immediate alerts.
+- Always attach `incident_id` to audit events.
 
 ### 5. Compliance Evidence Checklist
 
@@ -374,3 +553,22 @@ graph LR
 class A,B,C,E,F step
 class D decision
 ```
+
+### 6.1 Cross-Team Sharing Agreement (Minimal)
+
+> **Goal**: Define shared responsibility and support expectations.
+
+Agreement fields (minimal):
+
+| Field | Description |
+| --- | --- |
+| `scope` | shared datasets and use cases |
+| `sla` | targets + exceptions |
+| `cost` | allocation and chargeback |
+| `support` | support window + on-call |
+| `exit` | deprecation and offboarding |
+
+Notes:
+
+- Attach agreements to `dataset_id` and `tenant_id`.
+- Breaches trigger tier downgrade or access suspension.

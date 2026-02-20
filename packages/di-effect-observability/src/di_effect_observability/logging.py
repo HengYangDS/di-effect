@@ -1,17 +1,45 @@
-"""Structured logging plugin for core hooks."""
+"""Logging hook integration.
+
+Responsibility: Integrate structured logging with core hooks.
+Usage: Use to register logging hooks in core.
+Boundary: Does not configure logging handlers.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import logging
 from typing import Any
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.hooks import hookimpl
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
-from di_effect_core.serde import safe_encode
+from di_effect_core.exceptions.optional import DependencyError
+from di_effect_core.hooks.core import hookimpl
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
+from di_effect_core.serde.core import safe_encode
+from di_effect_observability.manifest import PluginManifest
 
-_STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging.core')
 _STRUCTLOG = optional('structlog')
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'StructuredLoggingPlugin',
+    'get_logger',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def get_logger(name: str = 'di-effect'):
@@ -19,15 +47,12 @@ def get_logger(name: str = 'di-effect'):
         try:
             stdlib_logging = _STDLIB_LOGGING.require('StructuredLoggingPlugin')
             return stdlib_logging.get_logger(name)
-        except Exception:
+        except (DependencyError, RuntimeError):
             pass
     if optional_available(_STRUCTLOG):
         structlog = _STRUCTLOG.require('StructuredLoggingPlugin')
         return structlog.get_logger(name)
     return logging.getLogger(name)
-
-def _safe_encode_mapping(values: Mapping[str, Any]) -> dict:
-    return {key: safe_encode(value) for key, value in values.items()}
 
 
 class StructuredLoggingPlugin:
@@ -50,8 +75,24 @@ class StructuredLoggingPlugin:
             level = self._logger.info
         level(event.name, **payload)
 
+    def manifest(self) -> PluginManifest:
+        return PluginManifest(
+            name='logging.structured',
+            plugin_type='observability',
+            capabilities=(
+                'hooks.on_event',
+                'logging',
+                'logging.structured',
+            ),
+            events=('di.*',),
+        )
 
-__all__ = [
-    'StructuredLoggingPlugin',
-    'get_logger',
-]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _safe_encode_mapping(values: Mapping[str, Any]) -> dict:
+    """Return safe encode mapping."""
+    return {key: safe_encode(value) for key, value in values.items()}

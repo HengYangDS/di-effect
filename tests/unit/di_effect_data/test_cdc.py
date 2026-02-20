@@ -1,20 +1,31 @@
 """Tests for CDC helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 
 import pytest
 
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import build_zipper_row
-from di_effect_data.cdc import build_watermark
-from di_effect_data.cdc import compute_cdc_metrics
-from di_effect_data.cdc import merge_cdc_events
-from di_effect_data.cdc import normalize_cdc_event
-from di_effect_data.cdc import payload_hash
-from di_effect_data.cdc import payload_text
+from di_effect_data.cdc.checkpoint import build_checkpoint
+from di_effect_data.cdc.checkpoint import build_watermark
+from di_effect_data.cdc.events import normalize_cdc_event
+from di_effect_data.cdc.events import payload_hash
+from di_effect_data.cdc.events import payload_text
+from di_effect_data.cdc.metrics import compute_cdc_metrics
+from di_effect_data.cdc.zipper import FAR_FUTURE_TS
+from di_effect_data.cdc.zipper import apply_cdc_events
+from di_effect_data.cdc.zipper import build_zipper_row
+from di_effect_data.cdc.zipper import merge_cdc_events
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _sample_events():
+    """Sample events."""
     return [
         {
             'pk': '1',
@@ -37,6 +48,11 @@ def _sample_events():
             'log_pos': 20,
         },
     ]
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_normalize_cdc_event_populates_fields():
@@ -101,6 +117,44 @@ def test_merge_cdc_events_delete_and_payload_sources():
     assert rows[-1]['is_current'] is True
 
 
+def test_apply_cdc_events_bootstrap_and_update():
+    events = _sample_events()
+    rows = apply_cdc_events([], events[:1])
+    assert len(rows) == 1
+    assert rows[0]['version'] == 1
+    assert rows[0]['valid_to_ts'] == FAR_FUTURE_TS
+    updated = apply_cdc_events(rows, events[1:])
+    assert len(updated) == 2
+    assert updated[0]['is_current'] is False
+    assert updated[0]['valid_to_ts'] == events[1]['source_ts']
+    assert updated[-1]['version'] == 2
+    assert updated[-1]['is_current'] is True
+
+
+def test_apply_cdc_events_deletes_current_row():
+    events = [
+        {
+            'pk': '1',
+            'op': 'c',
+            'source_ts': '2026-01-01T00:00:00',
+            'source_seq': 1,
+            'ingest_ts': '2026-01-01T00:00:01',
+            'after': {'order_id': 1, 'amount': 10.0},
+        },
+        {
+            'pk': '1',
+            'op': 'd',
+            'source_ts': '2026-01-01T00:02:00',
+            'source_seq': 2,
+            'ingest_ts': '2026-01-01T00:02:01',
+        },
+    ]
+    rows = apply_cdc_events([], events)
+    assert len(rows) == 2
+    assert rows[-1]['op'] == 'd'
+    assert rows[-1]['is_current'] is True
+
+
 def test_build_zipper_row_without_hash():
     row = build_zipper_row(
         '1',
@@ -141,7 +195,9 @@ def test_build_checkpoint_and_watermark_empty():
 
 def test_build_watermark_uses_explicit_updated_at():
     events = _sample_events()
-    watermark = build_watermark(events, job='cdc', table_name='orders', updated_at='2026-01-01T00:02:00')
+    watermark = build_watermark(
+        events, job='cdc', table_name='orders', updated_at='2026-01-01T00:02:00'
+    )
     assert watermark['updated_at'] == '2026-01-01T00:02:00'
 
 

@@ -1,17 +1,24 @@
 """Tests for di_effect_events.adapters."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import datetime
 
 import pytest
 
-from di_effect_core.exceptions import DependencyError
+from di_effect_core.exceptions.optional import DependencyError
 from di_effect_events import adapters as adapters_module
 from di_effect_events.adapters import KafkaEventPublisher
 from di_effect_events.adapters import PostgresEventStore
 from di_effect_events.adapters import kafka_publish_event
 from di_effect_events.adapters import postgres_event_store
-from di_effect_events.events import Event
 from di_effect_events.events import new_event
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeProducer:
@@ -43,79 +50,6 @@ class FakeOptional:
 
     def require(self, _feature=''):
         raise self._exc
-
-
-def test_kafka_publish_event_with_producer():
-    event = new_event('type', {'x': 1})
-    producer = FakeProducer()
-    result = kafka_publish_event(
-        event,
-        topic=' orders ',
-        producer=producer,
-        serializer=lambda _evt: 'payload',
-        headers=(('source', b'test'),),
-        key=b'k',
-    )
-    assert result[0] == 'orders'
-    assert result[1] == b'payload'
-    assert result[2] == b'k'
-    assert result[3] == (('source', b'test'),)
-
-
-def test_kafka_publish_event_with_module():
-    event = new_event('type', {'x': 2})
-    result = kafka_publish_event(
-        event,
-        topic='topic',
-        kafka_module=FakeKafkaModule,
-        bootstrap_servers='localhost:9092',
-    )
-    assert FakeKafkaProducer.last_instance.kwargs == {'bootstrap_servers': 'localhost:9092'}
-    assert result[0] == 'topic'
-
-
-def test_kafka_publish_event_missing_producer_class():
-    event = new_event('type', {'x': 2})
-
-    class NoProducerModule:
-        pass
-
-    with pytest.raises(AttributeError):
-        kafka_publish_event(event, topic='topic', kafka_module=NoProducerModule)
-
-
-def test_kafka_dependency_error_passthrough(monkeypatch):
-    event = new_event('type', {'x': 3})
-    err = DependencyError('missing')
-    monkeypatch.setattr(adapters_module, 'KAFKA', FakeOptional(err))
-    with pytest.raises(DependencyError):
-        kafka_publish_event(event, topic='topic')
-
-
-def test_kafka_dependency_error_wrapped(monkeypatch):
-    event = new_event('type', {'x': 4})
-    monkeypatch.setattr(adapters_module, 'KAFKA', FakeOptional(RuntimeError('boom')))
-    with pytest.raises(DependencyError) as excinfo:
-        kafka_publish_event(event, topic='topic')
-    assert 'Failed to import kafka' in excinfo.value.message
-
-
-def test_kafka_publish_event_requires_send():
-    event = new_event('type', {'x': 3})
-
-    class NoSend:
-        pass
-
-    with pytest.raises(AttributeError):
-        kafka_publish_event(event, topic='topic', producer=NoSend())
-
-
-def test_kafka_event_publisher_wrapper():
-    event = new_event('type', {'x': 4})
-    producer = FakeProducer()
-    publisher = KafkaEventPublisher(producer, topic='topic')
-    publisher.publish(event)
-    assert producer.sent[0][0] == 'topic'
 
 
 class FakeCursor:
@@ -162,6 +96,84 @@ class FakePsycopgModule:
         FakePsycopgModule.last_kwargs = kwargs
         FakePsycopgModule.last_connection = FakeConnection()
         return FakePsycopgModule.last_connection
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_kafka_publish_event_with_producer():
+    event = new_event('type', {'x': 1})
+    producer = FakeProducer()
+    result = kafka_publish_event(
+        event,
+        topic=' orders ',
+        producer=producer,
+        serializer=lambda _evt: 'payload',
+        headers=(('source', b'test'),),
+        key=b'k',
+    )
+    assert result[0] == 'orders'
+    assert result[1] == b'payload'
+    assert result[2] == b'k'
+    assert result[3] == (('source', b'test'),)
+
+
+def test_kafka_publish_event_with_module():
+    event = new_event('type', {'x': 2})
+    result = kafka_publish_event(
+        event,
+        topic='topic',
+        kafka_module=FakeKafkaModule,
+        bootstrap_servers='localhost:9092',
+    )
+    assert FakeKafkaProducer.last_instance.kwargs == {'bootstrap_servers': 'localhost:9092'}
+    assert result[0] == 'topic'
+
+
+def test_kafka_publish_event_missing_producer_class():
+    event = new_event('type', {'x': 2})
+
+    class NoProducerModule:
+        pass
+
+    with pytest.raises(AttributeError):
+        kafka_publish_event(event, topic='topic', kafka_module=NoProducerModule)
+
+
+def test_kafka_dependency_error_passthrough(monkeypatch):
+    event = new_event('type', {'x': 3})
+    err = DependencyError('missing')
+    monkeypatch.setattr(adapters_module, '_KAFKA', FakeOptional(err))
+    with pytest.raises(DependencyError):
+        kafka_publish_event(event, topic='topic')
+
+
+def test_kafka_dependency_error_wrapped(monkeypatch):
+    event = new_event('type', {'x': 4})
+    monkeypatch.setattr(adapters_module, '_KAFKA', FakeOptional(RuntimeError('boom')))
+    with pytest.raises(DependencyError) as excinfo:
+        kafka_publish_event(event, topic='topic')
+    assert 'Failed to import kafka' in excinfo.value.message
+
+
+def test_kafka_publish_event_requires_send():
+    event = new_event('type', {'x': 3})
+
+    class NoSend:
+        pass
+
+    with pytest.raises(AttributeError):
+        kafka_publish_event(event, topic='topic', producer=NoSend())
+
+
+def test_kafka_event_publisher_wrapper():
+    event = new_event('type', {'x': 4})
+    producer = FakeProducer()
+    publisher = KafkaEventPublisher(producer, topic='topic')
+    publisher.publish(event)
+    assert producer.sent[0][0] == 'topic'
 
 
 def test_postgres_event_store_append_and_list():
@@ -257,13 +269,13 @@ def test_postgres_event_store_missing_connect():
 
 def test_postgres_dependency_error_passthrough(monkeypatch):
     err = DependencyError('missing')
-    monkeypatch.setattr(adapters_module, 'PSYCOPG', FakeOptional(err))
+    monkeypatch.setattr(adapters_module, '_PSYCOPG', FakeOptional(err))
     with pytest.raises(DependencyError):
         postgres_event_store()
 
 
 def test_postgres_dependency_error_wrapped(monkeypatch):
-    monkeypatch.setattr(adapters_module, 'PSYCOPG', FakeOptional(RuntimeError('boom')))
+    monkeypatch.setattr(adapters_module, '_PSYCOPG', FakeOptional(RuntimeError('boom')))
     with pytest.raises(DependencyError) as excinfo:
         postgres_event_store()
     assert 'Failed to import psycopg2' in excinfo.value.message

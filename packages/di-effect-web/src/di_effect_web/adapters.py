@@ -1,9 +1,19 @@
-"""Framework adapter helpers for di-effect web integrations."""
+"""Framework adapter helpers for di-effect web integrations.
+
+Responsibility: Adapt framework adapter helpers for di-effect web integrations.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Mapping
 from typing import Optional
 
+from di_effect_stdlib.headers import header_mapping_from
 from di_effect_web.scopes import DEFAULT_REQUEST_ID_HEADER
 from di_effect_web.scopes import DEFAULT_TRACE_ID_HEADER
 from di_effect_web.scopes import DEFAULT_USER_ID_HEADER
@@ -11,7 +21,19 @@ from di_effect_web.scopes import RequestContext
 from di_effect_web.scopes import request_context_from_asgi_scope
 from di_effect_web.scopes import request_context_from_headers
 from di_effect_web.scopes import request_context_from_wsgi_environ
-from di_effect_stdlib.headers import header_mapping_from
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'request_context_from_starlette_request',
+    'request_context_from_flask_request',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def request_context_from_starlette_request(
@@ -68,9 +90,3 @@ def request_context_from_flask_request(
         trace_id_header=trace_id_header,
         metadata=metadata,
     )
-
-
-__all__ = [
-    'request_context_from_starlette_request',
-    'request_context_from_flask_request',
-]

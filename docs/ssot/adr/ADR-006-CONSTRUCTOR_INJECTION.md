@@ -1,13 +1,14 @@
 # ADR-006: Constructor Injection Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P1<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-29<br>
-**Latest Version**: 2.3<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P1
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-29
+- **Latest Version**: 2.3
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the core injection strategy; user construction flows may differ; it applies to di-effect-core.
 >
@@ -46,8 +47,7 @@ Constructor injection keeps dependencies explicit and alignable with static type
 
 ## Problem Statement
 
-**Core Question**: How can the framework enforce explicit dependencies without excessive boilerplate?<br>
-
+**Core Question**: How can the framework enforce explicit dependencies without excessive boilerplate?
 ### First-Principles Requirements - Invariants
 
 - **Explicitness**: Dependencies are visible in the constructor signature.
@@ -79,18 +79,18 @@ Constructor injection keeps dependencies explicit and alignable with static type
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Type Hints**: Public APIs must be typed (see [guidelines.md](../../../rules/guidelines.md)).
-- **Immutability**: Core objects favor di_effect_compat.patches.frozen where appropriate (ADR-001).
+- **Type Hints**: Public APIs must be typed (see [guidelines.md](../../rules/guidelines.md)).
+- **Immutability**: Core objects favor di_effect_compat.attrs.frozen where appropriate (ADR-001).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency reuse**: Use makefun/wrapt from `pyproject.toml` for signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 
@@ -134,12 +134,12 @@ Constructor injection keeps dependencies explicit and alignable with static type
 - If boilerplate grows, improve registration helpers instead of hiding dependencies.
 - Prefer explicit registration packs and typed config adapters for minimal app code; do not introduce facades.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Explicitness -> constructor injection for dependencies.
 2. Testability -> avoid service locator and hidden dependencies.
+
+---
 
 ## Architecture Boundary
 
@@ -166,6 +166,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Only provider registration bridges user constructors into core; core never inspects user objects outside registration.
+
+---
 
 ## Impact Assessment
 
@@ -230,7 +232,7 @@ Notes:
 import inspect
 from typing import Callable, Type
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 from di_effect_core.types import T
 

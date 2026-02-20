@@ -1,13 +1,14 @@
 # ADR-016: Cross-Injector Global Cache Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.2<br>
-**Scope**: di-effect-core / Core<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.2
+- **Scope**: di-effect-core / Core
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines optional cross-Injector caching; default Injector isolation remains unchanged; it applies to di-effect-core.
 >
@@ -45,8 +46,7 @@ Some resources are expensive to create and can be shared across Injectors within
 
 ## Problem Statement
 
-**Core Question**: Should the framework provide an optional GlobalCache to reuse resources across Injectors?<br>
-
+**Core Question**: Should the framework provide an optional GlobalCache to reuse resources across Injectors?
 ### First-Principles Requirements - Invariants
 
 - **Isolation by default**: No implicit global sharing.
@@ -76,7 +76,7 @@ Some resources are expensive to create and can be shared across Injectors within
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -87,7 +87,7 @@ Some resources are expensive to create and can be shared across Injectors within
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -128,12 +128,12 @@ Some resources are expensive to create and can be shared across Injectors within
 - Enable GlobalCache only for shared, expensive resources.
 - Keep default Injector behavior unchanged.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Isolation by default -> GlobalCache is opt-in.
 2. Lifecycle safety -> explicit cleanup APIs.
+
+---
 
 ## Architecture Boundary
 
@@ -158,6 +158,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: GlobalCache is opt-in and process-local; default Injector isolation remains unchanged.
+
+---
 
 ## Impact Assessment
 

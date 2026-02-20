@@ -1,8 +1,16 @@
 """Tests for observability decorators."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_observability.decorators import timed
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class DummyCollector:
@@ -11,6 +19,11 @@ class DummyCollector:
 
     def record_duration(self, name, duration_ms, tags=None, documentation=''):
         self.calls.append((name, duration_ms))
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_timed_records_duration_sync():

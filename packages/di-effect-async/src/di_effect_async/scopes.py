@@ -1,7 +1,30 @@
-"""Async scope helpers."""
+"""Async scope context helpers.
 
-from di_effect_compat.patches import asynccontextmanager
-from di_effect_core.scope import ScopeManager
+Responsibility: Expose async context managers for request and session scopes.
+Usage: Use to bind scope lifetimes in async flows.
+Boundary: Does not create scope policies or DI bindings.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_compat.contextlib import asynccontextmanager
+from di_effect_core.scope.manager import ScopeManager
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'request_scope',
+    'session_scope',
+    'tenant_scope',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @asynccontextmanager
@@ -23,10 +46,3 @@ async def tenant_scope(**bindings):
     """Alias for session scope."""
     async with session_scope(**bindings) as scope_context:
         yield scope_context
-
-
-__all__ = [
-    'request_scope',
-    'session_scope',
-    'tenant_scope',
-]

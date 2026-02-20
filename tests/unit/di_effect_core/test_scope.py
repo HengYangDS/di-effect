@@ -1,19 +1,28 @@
 """Tests for ScopeManager."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
+import contextvars
 import threading
 
 import pytest
 
-import di_effect_core.scope as scope_module
-from di_effect_core.exceptions import ContractError
-from di_effect_core.exceptions import InvalidScopeError
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
-from di_effect_core.registry import Registration
-from di_effect_core.registry import Scope
-from di_effect_core.scope import ScopeManager
-from di_effect_core.scope import _dispose_instance
+import di_effect_core.scope.manager as scope_module
+from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.scope import InvalidScopeError
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.registry.registration import Registration
+from di_effect_core.registry.scope import Scope
+from di_effect_core.scope.manager import ScopeManager
+from di_effect_core.scope.manager import _dispose_instance
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class Service:
@@ -45,6 +54,20 @@ class ExitError:
 class CloseError:
     def close(self):
         raise RuntimeError('boom')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_contextvars_available():
+    var = contextvars.ContextVar('scope_test')
+    token = var.set('value')
+    try:
+        assert var.get() == 'value'
+    finally:
+        var.reset(token)
 
 
 def test_request_scope_isolated():
@@ -166,6 +189,24 @@ def test_scope_unknown_scope_raises():
         scope.get_instance(TypeKey(Service), reg, Service)
 
 
+def test_scope_get_instance_requires_active_scope():
+    scope = ScopeManager(0)
+    reg_request = Registration(factory=Service, scope=Scope.REQUEST, version=0)
+    reg_session = Registration(factory=Service, scope=Scope.SESSION, version=0)
+    key = TypeKey(Service)
+    created = []
+
+    def factory():
+        created.append(True)
+        return Service()
+
+    with pytest.raises(InvalidScopeError):
+        scope.get_instance(key, reg_request, factory)
+    with pytest.raises(InvalidScopeError):
+        scope.get_instance(key, reg_session, factory)
+    assert created == []
+
+
 def test_scope_singleton_with_lock():
     scope = ScopeManager(0, lock=threading.RLock())
     reg = Registration(factory=Service, scope=Scope.SINGLETON, version=0)
@@ -206,6 +247,17 @@ def test_scope_clear_session_disposes_current():
         ScopeManager.set_session_instance(NameKey('session'), instance)
         ScopeManager.clear_session()
         assert instance.closed is True
+
+
+def test_scope_clear_session_token_disposes_instances():
+    token = ScopeManager.new_session()
+    instance = Closable()
+
+    with ScopeManager.bind_session(token):
+        ScopeManager.set_session_instance(NameKey('session'), instance)
+
+    ScopeManager.clear_session(token)
+    assert instance.closed is True
 
 
 def test_scope_dispose_exit_and_close_errors():
@@ -338,6 +390,25 @@ async def test_scope_get_instance_async_without_lock():
         first = await scope.get_instance_async(key, reg_session, create_service)
         second = await scope.get_instance_async(key, reg_session, create_service)
         assert first is second
+
+
+@pytest.mark.asyncio
+async def test_scope_get_instance_async_requires_active_scope():
+    scope = ScopeManager(0)
+    reg_request = Registration(factory=Service, scope=Scope.REQUEST, version=0)
+    reg_session = Registration(factory=Service, scope=Scope.SESSION, version=0)
+    key = TypeKey(Service)
+    created = []
+
+    async def create_instance():
+        created.append(True)
+        return Service()
+
+    with pytest.raises(InvalidScopeError):
+        await scope.get_instance_async(key, reg_request, create_instance)
+    with pytest.raises(InvalidScopeError):
+        await scope.get_instance_async(key, reg_session, create_instance)
+    assert created == []
 
 
 @pytest.mark.asyncio

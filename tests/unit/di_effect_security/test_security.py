@@ -1,6 +1,14 @@
 """Tests for di-effect-security helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_security.security as sec_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class FakeOptional:
@@ -14,6 +22,11 @@ class FakeOptional:
         return self._module
 
 
+# ============================================================================
+# Tests
+# ============================================================================
+
+
 def test_bcrypt_helpers(monkeypatch):
     class DummyBcrypt:
         def gensalt(self, rounds):
@@ -25,7 +38,7 @@ def test_bcrypt_helpers(monkeypatch):
         def checkpw(self, password, hashed):
             return hashed == b'hash-' + password + b'-salt-12'
 
-    monkeypatch.setattr(sec_module, 'BCRYPT', FakeOptional(True, DummyBcrypt()))
+    monkeypatch.setattr(sec_module, '_BCRYPT', FakeOptional(True, DummyBcrypt()))
     hashed = sec_module.hash_password(b'pw')
     assert hashed == b'hash-pw-salt-12'
     assert sec_module.verify_password(b'pw', hashed) is True
@@ -39,7 +52,7 @@ def test_jwt_helpers(monkeypatch):
         def decode(self, token, secret, algorithms=None):
             return {'token': token, 'secret': secret, 'algorithms': algorithms}
 
-    monkeypatch.setattr(sec_module, 'JWT', FakeOptional(True, DummyJwt()))
+    monkeypatch.setattr(sec_module, '_JWT', FakeOptional(True, DummyJwt()))
     token = sec_module.encode_jwt({'sub': 'user'}, 'secret')
     assert token == 'token:user:secret:HS256'
     decoded = sec_module.decode_jwt(token, 'secret')
@@ -54,12 +67,12 @@ def test_jwt_bytes_token(monkeypatch):
         def decode(self, token, secret, algorithms=None):
             return {'token': token}
 
-    monkeypatch.setattr(sec_module, 'JWT', FakeOptional(True, DummyJwt()))
+    monkeypatch.setattr(sec_module, '_JWT', FakeOptional(True, DummyJwt()))
     token = sec_module.encode_jwt({'sub': 'x'}, 'secret')
     assert token == 'bytes-token'
 
 
 def test_require_cryptography(monkeypatch):
     sentinel = object()
-    monkeypatch.setattr(sec_module, 'CRYPTOGRAPHY', FakeOptional(True, sentinel))
+    monkeypatch.setattr(sec_module, '_CRYPTOGRAPHY', FakeOptional(True, sentinel))
     assert sec_module.require_cryptography('crypto') is sentinel

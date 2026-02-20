@@ -1,13 +1,14 @@
 # ADR-026: Serde Serialization Strategy
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-24<br>
-**Updated**: 2026-01-29<br>
-**Latest Version**: 1.3<br>
-**Scope**: di-effect-core / Module / serde<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-24
+- **Updated**: 2026-02-19
+- **Latest Version**: 1.5
+- **Scope**: di-effect-core / Module / serde
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines the serialization strategy for the serde module, including evaluation of third-party serializers; it does not define API schema validation or network payload contracts.
 >
@@ -41,7 +42,7 @@
 
 ## Background
 
-The current serde module provides a safe encoder and JSON integration for logging, diagnostics, and best-effort API responses. It handles core Python types, collections with cycle detection, structured exceptions, and optional scientific types, and it exposes a pluggy hook to extend encoding without changing core logic.
+The current serde module provides a safe encoder and JSON integration for logging, diagnostics, and best-effort API responses. It handles core Python types, collections with cycle detection, structured exceptions, and optional scientific types, and it supports hook-based encoders via an opt-in wrapper without changing core logic.
 
 Requests to adopt marshmallow or similar libraries require a clear boundary: schema-driven serialization and validation are valuable for API contracts, but they introduce dependencies, require explicit schemas, and shift the module away from its "safe, dependency-robust, exception-free" contract.
 
@@ -53,8 +54,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ## Problem Statement
 
-**Core Question**: What serialization strategy should serde adopt, and how should third-party serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be integrated without violating core guarantees?<br>
-
+**Core Question**: What serialization strategy should serde adopt, and how should third-party serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be integrated without violating core guarantees?
 ### First-Principles Requirements - Invariants
 
 - **Safe encoding**: Encoding must not raise in logging or diagnostics paths.
@@ -65,7 +65,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 - JSON-safe output for primitives, collections, temporal types, enums, UUIDs, decimals, and exceptions.
 - Cycle detection for collections and exception chains.
-- Extensibility via hook-based encoders or registries.
+- Extensibility via opt-in hook-based encoders or registries.
 - Optional integration with external libraries via lazy, explicit opt-in.
 - Thread-safe registry and cache behavior.
 
@@ -82,7 +82,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -90,7 +90,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Policy**: Core remains stdlib-first; optional adapters are explicit and lazy.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras are SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -105,13 +105,13 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ## Decision
 
-**Selected Approach**: Keep the internal safe encoder and JSON integration as the core serialization path, and allow optional adapters for third-party serializers via pluggy hooks and lazy optional dependencies. Marshmallow and similar schema frameworks are not core dependencies.
+**Selected Approach**: Keep the internal safe encoder and JSON integration as the core serialization path, and allow optional adapters for third-party serializers via an opt-in hook wrapper (`serde.hooks.safe_encode_with_hooks`) and lazy optional dependencies. Marshmallow and similar schema frameworks are not core dependencies.
 
 ### Key Properties Coverage
 
 | Invariant              | How the design guarantees it                  |
 | ---------------------- | --------------------------------------------- |
-| Safe encoding          | Guarded hooks and fallback encoding paths     |
+| Safe encoding          | Hook-free core with fallback encoding paths   |
 | Deterministic output   | Stable encoding rules and explicit truncation |
 | Dependency-robust core | Base path requires no optional serializers    |
 
@@ -121,7 +121,8 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 | ----------------------- | -------------- | ----------------------------------- |
 | `serde.safe_encode`     | Function       | Safe best-effort encoder for logs   |
 | `serde.SafeJSONEncoder` | Class          | JSON integration via stdlib         |
-| `plugins.hook.encode`   | Hook           | Extension point for custom encoders |
+| `serde.hooks.safe_encode_with_hooks` | Function | Hook-aware encoder wrapper        |
+| `plugins.hook.encode`   | Hook           | Extension point for custom encoders (opt-in) |
 | `optional`              | Proxy          | Optional adapters with lazy import  |
 
 **Notes**:
@@ -133,7 +134,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ## Rationale
 
-### Internal safe encoder + hooks - Selected
+### Internal safe encoder + opt-in hooks - Selected
 
 - **Strengths**: Safe for logging, deterministic, dependency-robust, extensible, compatible with optional adapters.
 - **Constraints**: Not a full schema validation system; best-effort output.
@@ -170,7 +171,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 - Use `serde.safe_encode` for logging, diagnostics, and exception serialization.
 - Use marshmallow or pydantic in application code when strict API schemas are required.
 - Use cattrs for attrs-based structured internal payloads (no dataclasses).
-- Use optional performance backends (orjson for JSON, msgpack for binary) only when benchmarks prove value.
+- Use optional performance backends (orjson for JSON, msgpack for binary) only when performance checks prove value.
 
 ### Decision Tree
 
@@ -204,14 +205,16 @@ flowchart LR
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
  U["User code"] --> S["serde.safe_encode"]
+ U["User code"] --> SH["safe_encode_hooks"]
+ SH --> S
  S --> J["SafeJSONEncoder"]
- S --> H["pluggy encode hook"]
+ SH --> H["pluggy encode hook"]
  H --> A["Optional adapters"]
  A --> O["optional.py"]
  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
  classDef decision fill:#fff7ed,stroke:#f59e0b,stroke-width:2px,color:#7c2d12
  classDef terminal fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
- class A,H,J,O,S,U step
+ class A,H,J,O,S,SH,U step
  class adapters,py,SafeJSONEncoder terminal
 ```
 
@@ -231,7 +234,7 @@ flowchart LR
 | ------------------------------ | --------------------------- | ------ | ------------------------------------ |
 | Users expect schema validation | Misuse of safe_encode       | Medium | Documentation and selection guidance |
 | Optional adapters drift        | Inconsistent behavior       | Low    | Keep adapters thin; test hooks       |
-| Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with benchmarks   |
+| Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with performance checks   |
 
 ---
 
@@ -250,7 +253,7 @@ flowchart LR
 
 | Option                                 | Assessment                                              | Conclusion  |
 | -------------------------------------- | ------------------------------------------------------- | ----------- |
-| Keep current serde + hooks             | Fits safe encoder contract and dependency policy        | Selected    |
+| Safe encoder + opt-in hooks            | Fits safe encoder contract and dependency policy        | Selected    |
 | Marshmallow as core                    | Schema-first; heavy and not for ad-hoc log encoding     | Not adopted |
 | Pydantic as core                       | Model-centric and heavy; coupling risk                  | Not adopted |
 | cattrs as core                         | Structured types only; insufficient for general objects | Not adopted |
@@ -279,7 +282,7 @@ flowchart LR
 
 ```python
 import json
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 
 obj = {'error': 'Missing dependency', 'path': ['UserService', 'Database']}
 payload = safe_encode(obj)
@@ -295,9 +298,9 @@ Notes:
 
 ```python
 from typing import Any
-from di_effect_core.hooks import hookimpl
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.hooks.core import hookimpl
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 
 @hookimpl
 def encode(obj: Any, obj_type: Any) -> Any:
@@ -314,6 +317,7 @@ Notes:
 
 - `orjson` is an optional performance dependency (Python 3.7+).
 - Adapters must return `None` to defer when unsupported.
+- Use `serde.hooks.safe_encode_with_hooks` to invoke hook-based encoders.
 
 ### B. Candidate Library Notes - High Level
 
@@ -360,6 +364,8 @@ Notes:
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 1.5 | 2026-02-19 | Shorten Mermaid labels to meet SSOT lint limits |
+| 1.4 | 2026-02-18 | Align hook and optional import paths with core layout |
 | 1.3 | 2026-01-29 | Align optional availability checks with `optional_available()` |
 | 1.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0 | 2026-01-24 | Initial draft and library evaluation |

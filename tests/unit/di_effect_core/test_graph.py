@@ -1,5 +1,9 @@
 """Tests for DependencyGraph."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import types
 
@@ -9,17 +13,22 @@ from graphlib import CycleError
 from pyrsistent import pmap
 from pyrsistent import pset
 
-import di_effect_core.graph as graph_module
-from di_effect_core.exceptions import DependencyCycleError
-from di_effect_core.graph import DependencyEdge
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.graph import _cycle_from_exception
-from di_effect_core.graph import _dump_json
-from di_effect_core.graph import _normalize_cycles
-from di_effect_core.keys import TypeKey
-from di_effect_core.keys import key_id
-from di_effect_core.registry import Registration
-from di_effect_core.registry import Scope
+import di_effect_core.graph._shared as graph_shared
+import di_effect_core.graph.core as graph_module
+from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.graph._shared import _cycle_from_exception
+from di_effect_core.graph._shared import _normalize_cycles
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph.core import _dump_json
+from di_effect_core.graph.models import DependencyEdge
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.identity import key_id
+from di_effect_core.registry.registration import Registration
+from di_effect_core.registry.scope import Scope
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 class Foo:
@@ -30,22 +39,30 @@ class Bar:
     pass
 
 
+# ============================================================================
+# Tests
+# ============================================================================
+
+
 def test_graph_exports():
     graph = DependencyGraph()
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = graph.add_edge(foo_key, bar_key)
-    graph = graph.with_registration(foo_key, Registration(factory=Foo, scope=Scope.SINGLETON, version=0))
+    graph = graph.with_registration(
+        foo_key, Registration(factory=Foo, scope=Scope.SINGLETON, version=0)
+    )
 
     mermaid = graph.to_mermaid()
     assert 'Foo' in mermaid
 
     data = json.loads(graph.to_json())
-    assert data['schema_version'] == '1.0'
+    assert data['schema_version'] == '1.1'
     assert data['metadata']['node_count'] == 2
     assert data['nodes'][0]['key_id'].startswith('type:')
     assert data['nodes'][0]['id'] == data['nodes'][0]['key_id']
     assert data['nodes'][0]['name']
+    assert data['edges'][0]['lazy'] is False
 
 
 def test_graph_mermaid_maps_scoped_to_request():
@@ -56,7 +73,9 @@ def test_graph_mermaid_maps_scoped_to_request():
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = graph.add_edge(foo_key, bar_key)
-    graph = graph.with_registration(foo_key, Registration(factory=Foo, scope=FakeScope(), version=0))
+    graph = graph.with_registration(
+        foo_key, Registration(factory=Foo, scope=FakeScope(), version=0)
+    )
 
     mermaid = graph.to_mermaid()
     assert ':::request' in mermaid
@@ -129,8 +148,12 @@ def test_graph_statistics_and_exports():
 
     graph = graph.add_edge(bar_key, foo_key)
     graph = graph.add_edge(foo_key, bar_key, lazy=True)
-    graph = graph.with_registration(foo_key, Registration(factory=Foo, scope=Scope.REQUEST, version=1))
-    graph = graph.with_registration(bar_key, Registration(factory=Bar, scope=Scope.SESSION, version=2))
+    graph = graph.with_registration(
+        foo_key, Registration(factory=Foo, scope=Scope.REQUEST, version=1)
+    )
+    graph = graph.with_registration(
+        bar_key, Registration(factory=Bar, scope=Scope.SESSION, version=2)
+    )
 
     strong_edges = list(graph._dependency_edges(include_lazy=False))
     assert strong_edges
@@ -141,6 +164,7 @@ def test_graph_statistics_and_exports():
     assert ':::session' in mermaid
 
     data = json.loads(graph.to_json())
+    assert data['schema_version'] == '1.1'
     assert data['metadata']['node_count'] == 2
     assert data['metadata']['edge_count'] == 2
 
@@ -148,6 +172,19 @@ def test_graph_statistics_and_exports():
     assert nodes[key_id(bar_key)]['dependencies'] == [key_id(foo_key)]
     assert nodes[key_id(foo_key)]['scope'] == 'request'
     assert nodes[key_id(bar_key)]['scope'] == 'session'
+    assert any(edge['lazy'] for edge in data['edges'])
+
+    strong_only = json.loads(graph.to_json(include_lazy=False))
+    assert strong_only['metadata']['edge_count'] == 1
+    assert all(not edge['lazy'] for edge in strong_only['edges'])
+    nodes = {node['key_id']: node for node in strong_only['nodes']}
+    assert nodes[key_id(foo_key)]['dependencies'] == []
+    assert nodes[key_id(bar_key)]['dependencies'] == [key_id(foo_key)]
+
+    edge_counts = graph.edge_counts()
+    assert edge_counts['total'] == 2
+    assert edge_counts['strong'] == 1
+    assert edge_counts['lazy'] == 1
 
     stats = graph.get_statistics()
     stats_dict = stats.to_dict()
@@ -292,3 +329,9 @@ def test_graph_normalize_cycles_skips_empty():
     foo_key = TypeKey(Foo)
     cycles = _normalize_cycles([[], [foo_key]])
     assert cycles == [[foo_key]]
+
+
+def test_graph_node_name_falls_back(monkeypatch):
+    monkeypatch.setattr(graph_shared, 'key_metadata', lambda _node: {'display': None})
+    monkeypatch.setattr(graph_shared, 'key_display', lambda _node: 'fallback')
+    assert graph_shared._node_name(TypeKey(Foo)) == 'fallback'

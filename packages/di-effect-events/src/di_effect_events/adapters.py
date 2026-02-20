@@ -1,22 +1,37 @@
-"""External event store adapters."""
+"""External event store adapters.
+
+Responsibility: Bridge di-effect events to external stores to keep core transport-agnostic.
+Usage: Use to publish events or persist them via Kafka/Postgres adapters.
+Boundary: No orchestration, retries, or ordering guarantees beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import json
 import re
 from typing import Any
-from typing import Iterable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.optional import optional
-from di_effect_core.optional import require_optional
-
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_optional
 from di_effect_events.events import Event
 
-KAFKA = optional('kafka-python', import_path='kafka')
-PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_KAFKA = optional('kafka-python', import_path='kafka')
+_PSYCOPG = optional('psycopg2-binary', import_path='psycopg2')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'KafkaEventPublisher',
@@ -25,35 +40,15 @@ __all__ = [
     'postgres_event_store',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
-def _event_to_dict(event: Event) -> Mapping[str, Any]:
-    return {
-        'event_id': event.event_id,
-        'event_type': event.event_type,
-        'payload': dict(event.payload),
-        'metadata': dict(event.metadata),
-        'occurred_at': event.occurred_at.isoformat(),
-    }
+_TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
-
-def _serialize_event(event: Event) -> bytes:
-    data = json.dumps(_event_to_dict(event), sort_keys=True)
-    return data.encode('utf-8')
-
-
-def _resolve_kafka_producer(
-    *,
-    producer: Optional[Any],
-    kafka_module: Optional[Any],
-    kwargs: Mapping[str, Any],
-) -> Any:
-    if producer is not None:
-        return producer
-    module = require_optional(KAFKA, feature='kafka', label='kafka', module=kafka_module)
-    factory = getattr(module, 'KafkaProducer', None)
-    if not callable(factory):
-        raise AttributeError('KafkaProducer not found')
-    return factory(**dict(kwargs))
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def kafka_publish_event(
@@ -67,7 +62,21 @@ def kafka_publish_event(
     headers: Optional[Sequence[Tuple[str, bytes]]] = None,
     **producer_kwargs: Any,
 ) -> Any:
-    """Publish an event to Kafka using kafka-python."""
+    """Publish an event to Kafka using kafka-python.
+
+    Args:
+        event: Event to publish.
+        topic: Kafka topic name.
+        producer: Optional Kafka producer instance.
+        kafka_module: Optional kafka-python module override.
+        serializer: Optional callable to serialize the event.
+        key: Optional message key.
+        headers: Optional Kafka headers.
+        **producer_kwargs: Extra producer kwargs for producer construction.
+
+    Returns:
+        Kafka producer send result.
+    """
     normalized_topic = normalize_non_empty_str(topic, field='topic')
     active_producer = _resolve_kafka_producer(
         producer=producer,
@@ -79,12 +88,17 @@ def kafka_publish_event(
         payload = payload.encode('utf-8')
     send = getattr(active_producer, 'send', None)
     if not callable(send):
-        raise AttributeError('Kafka producer send method not found')
+        raise AttributeError('Kafka producer send method not found')  # noqa: TRY004
     return send(normalized_topic, value=payload, key=key, headers=headers)
 
 
 class KafkaEventPublisher:
-    """Kafka event publisher wrapper."""
+    """Kafka event publisher wrapper.
+
+    Args:
+        producer: Kafka producer instance.
+        topic: Topic name to publish to.
+    """
 
     def __init__(self, producer: Any, *, topic: str) -> None:
         self._producer = producer
@@ -94,34 +108,18 @@ class KafkaEventPublisher:
         return kafka_publish_event(event, topic=self._topic, producer=self._producer)
 
 
-_TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
-
-
-def _validate_table_name(table: str) -> str:
-    if not _TABLE_PATTERN.match(table):
-        raise ValueError('table must be a simple identifier')
-    return table
-
-
-def _resolve_connection(
-    *,
-    connection: Optional[Any],
-    psycopg_module: Optional[Any],
-    kwargs: Mapping[str, Any],
-) -> Any:
-    if connection is not None:
-        return connection
-    module = require_optional(PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)
-    factory = getattr(module, 'connect', None)
-    if not callable(factory):
-        raise AttributeError('psycopg2 connect not found')
-    return factory(**dict(kwargs))
-
-
 class PostgresEventStore:
-    """Postgres-backed event store adapter."""
+    """Postgres-backed event store adapter.
 
-    def __init__(self, connection: Any, *, table: str = 'events', close_on_exit: bool = False) -> None:
+    Args:
+        connection: DB-API connection.
+        table: Table name for stored events.
+        close_on_exit: Whether to close the connection on exit.
+    """
+
+    def __init__(
+        self, connection: Any, *, table: str = 'events', close_on_exit: bool = False
+    ) -> None:
         self._connection = connection
         self._table = _validate_table_name(table)
         self._close_on_exit = close_on_exit
@@ -151,13 +149,18 @@ class PostgresEventStore:
         try:
             if event_type is None:
                 cursor.execute(
-                    f'SELECT event_id, event_type, payload, metadata, occurred_at FROM {self._table}',
+                    (
+                        'SELECT event_id, event_type, payload, metadata, occurred_at '
+                        f'FROM {self._table}'
+                    ),
                 )
             else:
                 normalized = normalize_non_empty_str(event_type, field='event_type')
                 cursor.execute(
-                    f'SELECT event_id, event_type, payload, metadata, occurred_at FROM {self._table} '
-                    'WHERE event_type = %s',
+                    (
+                        'SELECT event_id, event_type, payload, metadata, occurred_at '
+                        f'FROM {self._table} WHERE event_type = %s'
+                    ),
                     (normalized,),
                 )
             rows = cursor.fetchall()
@@ -192,7 +195,80 @@ def postgres_event_store(
     table: str = 'events',
     **connect_kwargs: Any,
 ) -> PostgresEventStore:
-    """Create a PostgresEventStore from a connection or psycopg2 connect."""
-    conn = _resolve_connection(connection=connection, psycopg_module=psycopg_module, kwargs=connect_kwargs)
+    """Create a PostgresEventStore from a connection or psycopg2 connect.
+
+    Args:
+        connection: Existing connection; create one if None.
+        psycopg_module: Optional psycopg2 module override.
+        table: Table name for stored events.
+        **connect_kwargs: psycopg2 connect kwargs.
+
+    Returns:
+        Configured PostgresEventStore.
+    """
+    conn = _resolve_connection(
+        connection=connection, psycopg_module=psycopg_module, kwargs=connect_kwargs
+    )
     close_on_exit = connection is None
     return PostgresEventStore(conn, table=table, close_on_exit=close_on_exit)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _event_to_dict(event: Event) -> Mapping[str, Any]:
+    """Return event to dict."""
+    return {
+        'event_id': event.event_id,
+        'event_type': event.event_type,
+        'payload': dict(event.payload),
+        'metadata': dict(event.metadata),
+        'occurred_at': event.occurred_at.isoformat(),
+    }
+
+
+def _serialize_event(event: Event) -> bytes:
+    """Serialize event."""
+    data = json.dumps(_event_to_dict(event), sort_keys=True)
+    return data.encode('utf-8')
+
+
+def _resolve_kafka_producer(
+    *,
+    producer: Optional[Any],
+    kafka_module: Optional[Any],
+    kwargs: Mapping[str, Any],
+) -> Any:
+    """Resolve kafka producer."""
+    if producer is not None:
+        return producer
+    module = require_optional(_KAFKA, feature='kafka', label='kafka', module=kafka_module)
+    factory = getattr(module, 'KafkaProducer', None)
+    if not callable(factory):
+        raise AttributeError('KafkaProducer not found')  # noqa: TRY004
+    return factory(**dict(kwargs))
+
+
+def _validate_table_name(table: str) -> str:
+    """Validate table name."""
+    if not _TABLE_PATTERN.match(table):
+        raise ValueError('table must be a simple identifier')
+    return table
+
+
+def _resolve_connection(
+    *,
+    connection: Optional[Any],
+    psycopg_module: Optional[Any],
+    kwargs: Mapping[str, Any],
+) -> Any:
+    """Resolve connection."""
+    if connection is not None:
+        return connection
+    module = require_optional(_PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)
+    factory = getattr(module, 'connect', None)
+    if not callable(factory):
+        raise AttributeError('psycopg2 connect not found')  # noqa: TRY004
+    return factory(**dict(kwargs))

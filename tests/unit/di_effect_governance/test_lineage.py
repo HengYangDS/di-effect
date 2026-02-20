@@ -1,11 +1,19 @@
 """Tests for di_effect_governance.lineage."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.lineage import LineageEdge
 from di_effect_governance.lineage import LineageGraph
 from di_effect_governance.lineage import build_lineage_graph
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_lineage_edge_metadata_type_guard():

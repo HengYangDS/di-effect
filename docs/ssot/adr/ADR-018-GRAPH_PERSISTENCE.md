@@ -1,13 +1,14 @@
 # ADR-018: Dependency Graph Export Format
 
-**Decision Makers**: Architecture Committee | Tech Lead<br>
-**Priority**: P2<br>
-**Status**: Accepted<br>
-**Decision Date**: 2026-01-21<br>
-**Updated**: 2026-01-26<br>
-**Latest Version**: 2.3<br>
-**Scope**: di-effect-core / Module / graph export and statistics<br>
-**Constraints**: See [Constraints](#constraints)<br>
+- **Decision Makers**: Architecture Committee | Tech Lead
+- **Priority**: P2
+- **Status**: Accepted
+- **Decision Date**: 2026-01-21
+- **Updated**: 2026-01-26
+- **Latest Version**: 2.3
+- **Scope**: di-effect-core / Module / graph export and statistics
+- **Constraints**: See [Constraints](#constraints)
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: This ADR defines export formats and statistics outputs; storage, transport, and rendering are out of scope; it applies to di-effect-core.
 >
@@ -47,8 +48,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 
 ## Problem Statement
 
-**Core Question**: How should the dependency graph be exported and summarized for human review, automated tooling, and diagnostics?<br>
-
+**Core Question**: How should the dependency graph be exported and summarized for human review, automated tooling, and diagnostics?
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: Export order must be stable for diffing.
@@ -77,7 +77,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARK_SPEC.md` (ADR Budget Targets). This ADR defines which budgets apply.<br>
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
 ---
 
@@ -93,7 +93,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 
 **Continued**:
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.patches.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -152,12 +152,12 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 - Export both when possible.
 - Use GraphStatistics for monitoring and diagnostics.
 
----
-
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism -> stable ordering in exports.
 2. Dual use -> Mermaid and JSON outputs.
+
+---
 
 ## Architecture Boundary
 
@@ -280,7 +280,7 @@ payload = {
 #### A2. GraphStatistics Data Object - Illustrative Only
 
 ```python
-from di_effect_compat.patches import frozen
+from di_effect_compat.attrs import frozen
 from typing import Dict, Optional, Tuple
 
 @frozen(slots=True)

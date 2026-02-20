@@ -1,15 +1,15 @@
 # 00.03 - Closed-Loop Checklist (Ecosystem Completion)
 
-**Document Series**: 00 Planning (Part 3/4)<br>
-**Previous**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)<br>
-**Next**: [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md)<br>
-**Reading Time**: 15 minutes<br>
-**Last Updated**: 2026-02-03<br>
-**Status**: Active<br>
-
-**Version**: 0.1<br>
-**Scope**: Closed-loop completion criteria for all packages<br>
-**Owner**: Architecture Committee<br>
+- **Document Series**: 00 Planning (Part 3/4)
+- **Previous**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
+- **Next**: [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md)
+- **Reading Time**: 15 minutes
+- **Last Updated**: 2026-02-09
+- **Status**: Active
+- **Version**: 1.0
+- **Scope**: Closed-loop completion criteria for all packages
+- **Owner**: Architecture Committee
+- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Executive Summary
 
@@ -26,6 +26,8 @@ Key points:
 - Boundaries are explicit: adapters are thin, runtimes stay external, and optional deps remain opt-in.
 - Enhancements listed below are optional expansions, not missing contract obligations.
 
+---
+
 ## 2. Closed-Loop Definition
 
 > **Section Goal**: Define the minimal loop elements required for "done".
@@ -34,11 +36,13 @@ Key points:
 | --- | --- | --- |
 | Contract | Public API + boundaries + error policy | Package README + SSOT docs |
 | Implementation | Behavior matches contract | `packages/<pkg>/src` |
-| Verification | Unit tests + coverage + benchmarks (if perf) | `tests/unit` + `benchmarks` |
+| Verification | Unit tests + coverage + performance checks (if perf) | `tests/unit` |
 | Observability | Errors, hooks, or signals where applicable | Core hooks + observability adapters |
 | Distribution | Versioned package + optional extras | `pyproject.toml` |
 
 Baseline evidence applies to all packages unless a boundary is noted in Section 4.
+
+---
 
 ## 3. Status Model
 
@@ -50,6 +54,8 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 | Partial | At least one loop element missing | Fill gap before release |
 | Planned | Scope defined but not implemented | Build from 00.01 plan |
 
+---
+
 ## 4. Verification Snapshot
 
 > **Section Goal**: Record the current verification footprint.
@@ -59,9 +65,12 @@ Baseline evidence applies to all packages unless a boundary is noted in Section 
 | Packages | 30 | `packages/` |
 | Unit test suites | 30 | `tests/unit/di_effect_*` |
 | Integration suites | 5 | `tests/integration` |
-| Total tests | 1089 (1081 passed, 8 skipped) | latest local run |
-| Coverage | 99.97-100.00% (line) | latest local + matrix logs |
-| Matrix | py36-py313 | test-reports logs |
+| Total tests | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs |
+| Coverage | 96.52% (line) | var/reports/tests logs |
+| Matrix | py36-py313 | var/reports/tests/matrix logs |
+| Policy gates (RUN-01) | Pass | var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log |
+
+---
 
 ## 5. Package Closed-Loop Checklist
 
@@ -132,6 +141,8 @@ Baseline boundaries (apply to all extension packages unless noted):
 | di-effect-ai | AI adapters | Complete | OpenAI adapter limited to chat.completions |
 | di-effect-api | API adapters | Complete | - |
 
+---
+
 ## 6. Enhancement Backlog (Post-Closure)
 
 > **Section Goal**: Identify optional expansions beyond the closed loop.
@@ -141,15 +152,17 @@ Baseline boundaries (apply to all extension packages unless noted):
 3. Expand event adapters beyond Kafka/Postgres when demand justifies it.
 4. Expand AI adapters beyond chat completions when demand justifies it.
 
+---
+
 ## 7. Next Actions
 
 > **Section Goal**: Keep the checklist current.
 
   - Update this checklist when adding new packages or expanding boundaries.
-  - Keep `02_SSOT_ALIGNMENT_CHECKLIST.md` in sync with delivery status.
+  - Keep `02_SSOT_ALIGNMENT_CHECKLIST.md` aligned with delivery status.
   - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots, monitoring baseline).
   - Run the tier dependency gate to enforce SSOT package boundaries.
   - Run the internal import gate to keep pyproject dependencies honest.
   - Run the BOM gate to prevent encoding drift.
   - Run SSOT doc validation (anchors, version history, CJK scan, counts, architecture).
-  - Use `scripts/run_policy.py` to execute the full gate set in one pass.
+  - Use RUN-01 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) to execute the full gate set in one pass.

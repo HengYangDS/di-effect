@@ -1,4 +1,13 @@
-"""Streaming helpers for Kafka-backed micro-batch ingestion."""
+"""Streaming ingestion helpers.
+
+Responsibility: Define helpers for micro-batch and streaming specs.
+Usage: Use when modeling streaming inputs in pipelines.
+Boundary: Does not run consumers or brokers.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import json
 from datetime import datetime
@@ -12,15 +21,23 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.patches import frozen
-from di_effect_core.exceptions import DependencyError
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.optional import optional
+from di_effect_compat.attrs import frozen
+from di_effect_core.exceptions.optional import DependencyError
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import optional
 from di_effect_data.io_runtime import IOManager
-from di_effect_data.pipeline import extract_step
-from di_effect_data.pipeline import StepSpec
+from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.steps import extract_step
 
-KAFKA = optional('kafka-python', import_path='kafka')
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_KAFKA = optional('kafka-python', import_path='kafka')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'KafkaSourceConfig',
@@ -32,6 +49,17 @@ __all__ = [
     'register_kafka_io',
 ]
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+Metadata = Mapping[str, object]
+Event = Dict[str, object]
+EventList = List[Event]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 @frozen
@@ -59,44 +87,7 @@ class KafkaSourceConfig:
             raise ValueError('timeout_s must be non-negative')
 
 
-def _parse_topics(value: object) -> Tuple[str, ...]:
-    if isinstance(value, (list, tuple)):
-        topics = [normalize_non_empty_str(item, field='topic') for item in value]
-        if not topics:
-            raise ValueError('topics must be non-empty')
-        return tuple(topics)
-    if isinstance(value, str):
-        parts = [item.strip() for item in value.split(',') if item.strip()]
-        if not parts:
-            raise ValueError('topics must be non-empty')
-        return tuple(parts)
-    raise TypeError('topics must be a list or comma-separated string')
-
-
-def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
-    uri = normalize_non_empty_str(uri, field='source.uri')
-    if '://' not in uri:
-        return uri, ()
-    from urllib.parse import parse_qs
-    from urllib.parse import urlparse
-    parsed = urlparse(uri)
-    if parsed.scheme and parsed.scheme != 'kafka':
-        return uri, ()
-    bootstrap = parsed.netloc or parsed.path
-    path = parsed.path.lstrip('/')
-    topics: Tuple[str, ...] = ()
-    if path:
-        topics = _parse_topics(path.replace('/', ','))
-    else:
-        query = parse_qs(parsed.query or '')
-        if 'topics' in query:
-            topics = _parse_topics(','.join(query.get('topics') or []))
-        elif 'topic' in query:
-            topics = _parse_topics(','.join(query.get('topic') or []))
-    return bootstrap, topics
-
-
-def parse_kafka_source_config(metadata: Mapping[str, object]) -> KafkaSourceConfig:
+def parse_kafka_source_config(metadata: Metadata) -> KafkaSourceConfig:
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
     params = metadata.get('source.params')
@@ -121,7 +112,8 @@ def parse_kafka_source_config(metadata: Mapping[str, object]) -> KafkaSourceConf
 
     group_id = params.get('group_id')
     max_messages = int(params.get('max_messages', 1000))
-    timeout_s = float(params.get('timeout_s', params.get('timeout_ms', 1000) / 1000.0))
+    timeout_ms = params.get('timeout_ms', 1000)
+    timeout_s = float(params.get('timeout_s', timeout_ms / 1000.0))
     value_format = str(params.get('value.format') or params.get('value_format') or 'auto').lower()
     return KafkaSourceConfig(
         topics=topics,
@@ -133,7 +125,144 @@ def parse_kafka_source_config(metadata: Mapping[str, object]) -> KafkaSourceConf
     )
 
 
+def create_kafka_consumer(
+    topics: Iterable[str],
+    *,
+    module: Optional[object] = None,
+    **kwargs: Any,
+) -> Any:
+    topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
+    if not topics_list:
+        raise ValueError('topics must be non-empty')
+    driver = module or _KAFKA.require('kafka')
+    consumer_class = getattr(driver, 'KafkaConsumer', None)
+    if not callable(consumer_class):
+        raise AttributeError('kafka KafkaConsumer not found')  # noqa: TRY004
+    return consumer_class(*topics_list, **kwargs)
+
+
+def build_kafka_events(messages: Iterable[Any], *, value_format: str = 'auto') -> EventList:
+    return [_event_from_message(message, value_format=value_format) for message in messages]
+
+
+def read_kafka_source(
+    metadata: Metadata,
+    *,
+    module: Optional[object] = None,
+) -> EventList:
+    config = parse_kafka_source_config(metadata)
+    try:
+        consumer = create_kafka_consumer(
+            config.topics,
+            module=module,
+            bootstrap_servers=config.bootstrap_servers,
+            group_id=config.group_id,
+            consumer_timeout_ms=int(config.timeout_s * 1000),
+        )
+    except (DependencyError, AttributeError, RuntimeError, TypeError, ValueError) as exc:
+        raise DependencyError('kafka consumer unavailable') from exc
+    messages = _collect_messages(
+        consumer,
+        max_messages=config.max_messages,
+        timeout_s=config.timeout_s,
+    )
+    return build_kafka_events(messages, value_format=config.value_format)
+
+
+def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None) -> None:
+    register_source = getattr(io_manager, 'register_source', None)
+    if not callable(register_source):
+        raise TypeError('io_manager must support register_source')
+
+    def _read(meta: Metadata) -> EventList:
+        return read_kafka_source(meta, module=module)
+
+    register_source('kafka', _read)
+
+
+def kafka_source_step(  # noqa: PLR0913
+    *,
+    name: str,
+    topics: Sequence[str],
+    bootstrap_servers: str,
+    outputs: Optional[Sequence[str]] = None,
+    group_id: Optional[str] = None,
+    max_messages: int = 1000,
+    timeout_s: float = 1.0,
+    value_format: str = 'auto',
+    metadata: Optional[Metadata] = None,
+) -> StepSpec:
+    source = {
+        'type': 'kafka',
+        'uri': bootstrap_servers,
+    }
+    params = {
+        'bootstrap_servers': bootstrap_servers,
+        'topics': list(topics),
+        'max_messages': max_messages,
+        'timeout_s': timeout_s,
+        'value.format': value_format,
+    }
+    if group_id is not None:
+        params['group_id'] = group_id
+    merged: Dict[str, object] = {'source.params': params}
+    if metadata:
+        merged.update(metadata)
+    return extract_step(
+        name=name,
+        source=source,
+        outputs=outputs,
+        metadata=merged,
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _parse_topics(value: object) -> Tuple[str, ...]:
+    """Parse topics."""
+    if isinstance(value, (list, tuple)):
+        topics = [normalize_non_empty_str(item, field='topic') for item in value]
+        if not topics:
+            raise ValueError('topics must be non-empty')
+        return tuple(topics)
+    if isinstance(value, str):
+        parts = [item.strip() for item in value.split(',') if item.strip()]
+        if not parts:
+            raise ValueError('topics must be non-empty')
+        return tuple(parts)
+    raise TypeError('topics must be a list or comma-separated string')
+
+
+def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
+    """Parse kafka uri."""
+    uri = normalize_non_empty_str(uri, field='source.uri')
+    if '://' not in uri:
+        return uri, ()
+    from urllib.parse import parse_qs
+    from urllib.parse import urlparse
+
+    parsed = urlparse(uri)
+    if parsed.scheme and parsed.scheme != 'kafka':
+        return uri, ()
+    bootstrap = parsed.netloc or parsed.path
+    path = parsed.path.lstrip('/')
+    topics: Tuple[str, ...] = ()
+    if path:
+        topics = _parse_topics(path.replace('/', ','))
+    else:
+        query = parse_qs(parsed.query or '')
+        if 'topics' in query:
+            topics = _parse_topics(','.join(query.get('topics') or []))
+        elif 'topic' in query:
+            topics = _parse_topics(','.join(query.get('topic') or []))
+    return bootstrap, topics
+
+
 def _decode_value(value: Any, *, value_format: str) -> Any:
+    """Decode value."""
     if isinstance(value, bytes):
         value = value.decode('utf-8')
     if value_format in ('json', 'jsonl'):
@@ -145,47 +274,33 @@ def _decode_value(value: Any, *, value_format: str) -> Any:
     if value_format == 'auto':
         if isinstance(value, str):
             stripped = value.lstrip()
-            if stripped.startswith('{') or stripped.startswith('['):
+            if stripped.startswith(('{', '[')):
                 try:
                     return json.loads(value)
-                except Exception:
+                except (TypeError, ValueError):
                     return value
         return value
     return value
 
 
-def _format_kafka_timestamp(timestamp_ms: Optional[int]) -> Optional[str]:
+def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
+    """Format kafka timestamp."""
     if timestamp_ms is None:
         return None
     if not isinstance(timestamp_ms, (int, float)):
         return None
-    return datetime.fromtimestamp(float(timestamp_ms) / 1000.0, tz=timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+    formatted = datetime.fromtimestamp(
+        float(timestamp_ms) / 1000.0,
+        tz=timezone.utc,
+    )
+    return formatted.strftime('%Y-%m-%dT%H:%M:%S')
 
 
-def create_kafka_consumer(
-    topics: Iterable[str],
-    *,
-    module: Optional[object] = None,
-    **kwargs: Any,
-) -> Any:
-    topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
-    if not topics_list:
-        raise ValueError('topics must be non-empty')
-    driver = module or KAFKA.require('kafka')
-    consumer_class = getattr(driver, 'KafkaConsumer', None)
-    if not callable(consumer_class):
-        raise AttributeError('kafka KafkaConsumer not found')
-    return consumer_class(*topics_list, **kwargs)
-
-
-def _event_from_message(message: Any, *, value_format: str) -> Mapping[str, object]:
+def _event_from_message(message: Any, *, value_format: str) -> Event:
+    """Return event from message."""
     payload = getattr(message, 'value', message)
     payload = _decode_value(payload, value_format=value_format)
-    event: Dict[str, object]
-    if isinstance(payload, Mapping):
-        event = dict(payload)
-    else:
-        event = {'payload': payload}
+    event = dict(payload) if isinstance(payload, Mapping) else {'payload': payload}
 
     key = getattr(message, 'key', None)
     if key is not None:
@@ -213,11 +328,8 @@ def _event_from_message(message: Any, *, value_format: str) -> Mapping[str, obje
     return event
 
 
-def build_kafka_events(messages: Iterable[Any], *, value_format: str = 'auto') -> List[Mapping[str, object]]:
-    return [_event_from_message(message, value_format=value_format) for message in messages]
-
-
 def _collect_messages(consumer: Any, *, max_messages: int, timeout_s: float) -> List[Any]:
+    """Return collect messages."""
     messages: List[Any] = []
     poll = getattr(consumer, 'poll', None)
     if callable(poll):
@@ -233,70 +345,3 @@ def _collect_messages(consumer: Any, *, max_messages: int, timeout_s: float) -> 
         if len(messages) >= max_messages:
             break
     return messages
-
-
-def read_kafka_source(
-    metadata: Mapping[str, object],
-    *,
-    module: Optional[object] = None,
-) -> List[Mapping[str, object]]:
-    config = parse_kafka_source_config(metadata)
-    try:
-        consumer = create_kafka_consumer(
-            config.topics,
-            module=module,
-            bootstrap_servers=config.bootstrap_servers,
-            group_id=config.group_id,
-            consumer_timeout_ms=int(config.timeout_s * 1000),
-        )
-    except Exception as exc:
-        raise DependencyError('kafka consumer unavailable') from exc
-    messages = _collect_messages(consumer, max_messages=config.max_messages, timeout_s=config.timeout_s)
-    return build_kafka_events(messages, value_format=config.value_format)
-
-
-def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None) -> None:
-    register_source = getattr(io_manager, 'register_source', None)
-    if not callable(register_source):
-        raise TypeError('io_manager must support register_source')
-
-    def _read(meta: Mapping[str, object]) -> List[Mapping[str, object]]:
-        return read_kafka_source(meta, module=module)
-
-    register_source('kafka', _read)
-
-
-def kafka_source_step(
-    *,
-    name: str,
-    topics: Sequence[str],
-    bootstrap_servers: str,
-    outputs: Optional[Sequence[str]] = None,
-    group_id: Optional[str] = None,
-    max_messages: int = 1000,
-    timeout_s: float = 1.0,
-    value_format: str = 'auto',
-    metadata: Optional[Mapping[str, object]] = None,
-) -> StepSpec:
-    source = {
-        'type': 'kafka',
-        'uri': bootstrap_servers,
-    }
-    params = {
-        'bootstrap_servers': bootstrap_servers,
-        'topics': list(topics),
-        'max_messages': max_messages,
-        'timeout_s': timeout_s,
-        'value.format': value_format,
-    }
-    if group_id is not None:
-        params['group_id'] = group_id
-    merged = {'source.params': params}
-    if metadata:
-        merged.update(metadata)
-    return extract_step(
-        name=name,
-        source=source,
-        outputs=outputs,
-        metadata=merged,
-    )

@@ -1,18 +1,39 @@
-"""MSSQL adapter helpers for di-effect."""
+"""MSSQL adapter helpers for di-effect.
+
+Responsibility: Adapt MSSQL adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from typing import Any
 from typing import Optional
 
-from di_effect_core.normalize import normalize_non_empty_str
-from di_effect_core.optional import optional
-from di_effect_db.sessions import ResourcePool
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import optional
+from di_effect_db.sessions.pool import ResourcePool
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_MSSQL = optional('pyodbc')
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'create_mssql_connection',
     'create_mssql_pool',
 ]
 
-MSSQL = optional('pyodbc')
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def create_mssql_connection(
@@ -23,10 +44,10 @@ def create_mssql_connection(
 ) -> Any:
     """Create an MSSQL connection using pyodbc."""
     dsn = normalize_non_empty_str(dsn, field='dsn')
-    driver = module or MSSQL.require('mssql')
+    driver = module or _MSSQL.require('mssql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('pyodbc connect function not found')
+        raise AttributeError('pyodbc connect function not found')  # noqa: TRY004
     return connect(dsn, **kwargs)
 
 
@@ -39,6 +60,8 @@ def create_mssql_pool(
     **kwargs: Any,
 ) -> ResourcePool:
     """Create a simple MSSQL connection pool."""
+
     def factory() -> Any:
         return create_mssql_connection(dsn, module=module, **kwargs)
+
     return ResourcePool(factory, max_size=max_size, keepalive_s=keepalive_s)

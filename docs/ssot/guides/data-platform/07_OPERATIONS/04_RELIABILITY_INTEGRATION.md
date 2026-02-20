@@ -1,15 +1,20 @@
 # Data Platform - Operations Runbook - Reliability and Integration
 
-Part of the Data Platform guide. Index: [../README.md](../README.md)<br>
-Section Index: [README.md](README.md)<br>
-Back: [../../README.md](../../README.md)<br>
-Spec/Plan/Runner: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)<br>
+- **Index**: [../README.md](../README.md)
+- **Section Index**: [README.md](README.md)
+- **Back**: [../../README.md](../../README.md)
+- **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-10
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 ## Contents
 
-- [Other Focus Areas - Reliability and Integration](#other-focus-areas-reliability-and-integration)
-- [Data Map Operations - Refresh, Gap Detection, Ownership Sync](#data-map-operations-refresh-gap-detection-ownership-sync)
+- [Other Focus Areas - Reliability and Integration](#other-focus-areas---reliability-and-integration)
+- [Data Map Operations - Refresh, Gap Detection, Ownership Sync](#data-map-operations---refresh-gap-detection-ownership-sync)
+
+---
 
 ## Other Focus Areas - Reliability and Integration
 ### 1. Automated Regression and Replay Testing
@@ -36,7 +41,7 @@ Replay testing profile:
 
 Notes:
 
-- Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Appendix A is the documentation mirror (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl-metadata-keys)).
+- Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Appendix A is the documentation mirror (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys)).
 
 Required artifacts:
 
@@ -124,6 +129,140 @@ Notes:
 - Always retain prior script hashes for immediate rollback.
 - Record canary decisions in the audit sink.
 
+### 3.2 Production Change Gate (Minimal)
+
+> **Goal**: Provide a unified gate template for production changes.
+
+Key takeaways:
+
+- Use the same gate for pipeline changes and new dataset releases.
+- Store gate evidence in the audit sink.
+- Keep gate thresholds aligned with the hot path SLA runbook.
+
+| Gate | Minimum requirement | Audit fields |
+| --- | --- | --- |
+| Change request | impact assessment + replay window | `release.version`, `ownership.team` |
+| Canary | 5-10% traffic or 1-2 trading days | `canary.percent`, `canary.window` |
+| Gate pass | `quality.pass=true` + SLA met | `obs.freshness_sla_s`, `quality.profile` |
+| Rollback | trigger condition + target version | `rollback.trigger`, `rollback.target` |
+
+Notes:
+
+- High-impact changes must attach lineage diff and impact radius.
+- Keep gate policy consistent with the hot path runbook.
+
+#### Change Impact Analysis (Minimal)
+
+> **Goal**: Make change radius explicit before promotion.
+
+Minimum fields:
+
+| Field | Description |
+| --- | --- |
+| `dataset_id` | primary change target |
+| `impact_radius` | downstream datasets + consumers |
+| `lineage.diff` | before/after lineage snapshot |
+| `sla_impact` | expected SLA change |
+| `rollback_plan` | fallback version or recovery |
+| `owner` | accountable team |
+
+Notes:
+
+- Derive the downstream list from the data map.
+- Store the report id in the audit sink.
+
+#### Release Freeze and Change Window (Minimal)
+
+> **Goal**: Prevent high-risk releases during sensitive windows.
+
+| Window | Rule | Evidence |
+| --- | --- | --- |
+| Standard | release only inside approved window | `change_window_id` |
+| Freeze | market open/close + major events | `freeze.calendar` |
+| Emergency | P1-only + exec approval | `freeze.override_id` |
+
+Notes:
+
+- Align windows with the trading calendar and L1 SLA windows.
+- All overrides must be logged in the audit sink.
+
+### 3.3 Data Product Release Flow (L1/L2/L3)
+
+> **Goal**: Make L1/L2/L3 release expectations explicit.
+
+L1 (hot):
+
+- Publish minute_base v0 + patch first; protect latency.
+- Health score and SLA snapshot must be visible.
+
+L2 (warm):
+
+- Enrich within 1-5 minutes; carry patch version metadata.
+- Quality and lineage checks must be complete.
+
+L3 (cold/PIT):
+
+- Finalize at T+0/T+1 with PIT reconcile evidence.
+- Provide replay window and consistency report.
+
+Notes:
+
+- Tighten thresholds for gold datasets via `catalog.tier`.
+- Default to no-go on any active P1 incident.
+
+### 3.4 Responsibility Matrix (Minimal)
+
+> **Goal**: Clarify ownership for L1/L2/L3 operations.
+
+| Role | L1 | L2 | L3 | Notes |
+| --- | --- | --- | --- | --- |
+| Platform | SLA/compute | orchestration stability | archive/replay | unified runbook ownership |
+| Data engineering | ingest/processing | enrich/clean | PIT/CDC | data correctness |
+| Research/analysis | validation/feedback | quality acceptance | factor validation | business sign-off |
+| Ops | monitoring/alerts | monitoring/alerts | monitoring/alerts | on-call coverage |
+
+Notes:
+
+- `ownership.team` is the operational owner; `catalog.owner` is the data product owner.
+- Escalation uses the incident template and audit events.
+
+### 3.5 Gray Release and Dual-Write Strategy (Minimal)
+
+> **Goal**: Reduce release risk by running old and new paths in parallel.
+
+Key takeaways:
+
+- Use dual-write only for high-impact changes.
+- Keep the window time-boxed and evidence-driven.
+- Compare outputs before full promotion.
+
+| Mode | Use case | Exit condition | Evidence |
+| --- | --- | --- | --- |
+| Shadow | read-only comparison | diff <= threshold | `diff_report.md` |
+| Dual-write | old + new outputs | stable window | `dual_write_report.md` |
+| Cutover | switch primary | SLA stable | `release.promoted` |
+
+Notes:
+
+- Record `schema.version` and `release.version` for both paths.
+- Dual-write costs must be time-bound and budgeted.
+
+### 3.6 Change Announcement and Subscriber Confirmation (Minimal)
+
+> **Goal**: Ensure downstream consumers acknowledge high-impact changes.
+
+| Stage | Action | Evidence |
+| --- | --- | --- |
+| Announce | publish change notice | `change_notice_id` |
+| Confirm | collect acknowledgements | `subscriber_ack` |
+| Release | promote after window | `release.version` |
+| Follow-up | post-release summary | release report |
+
+Notes:
+
+- Announcements must include `dataset_id`, `release.version`, and impact radius.
+- Auto-notify on tier changes or SLA adjustments.
+
 ### 4. Unified Response Matrix
 
 > **Goal**: Standardize signals, actions, owners, and acceptance criteria.
@@ -177,6 +316,37 @@ Optimization levers:
 - Cache hot joins for repeatable windows.
 - Reduce retries after deterministic failures.
 
+### 4.1 Resource Isolation and Quotas (Minimal)
+
+> **Goal**: Protect L1 hot path from shared-resource contention.
+
+Key takeaways:
+
+- L1 workloads run in fixed resource pools and never share with batch jobs.
+- Research queries use quotas and concurrency caps; throttling is automatic.
+- Retention policy drives storage tiering and approval for overages.
+
+Minimum rules:
+
+- Keep 10-15% capacity headroom for backfill and incident recovery.
+- Tag every pipeline with `ownership.team` and `catalog.tier`.
+- Enforce `resource.queue` separation for L1/L2/L3 pools.
+
+### 4.2 Cost Anomaly Detection and Budget Alerts (Minimal)
+
+> **Goal**: Detect unexpected cost spikes before they impact budgets.
+
+| Signal | Trigger | Action | Evidence |
+| --- | --- | --- | --- |
+| `cost.daily` | > 1.2x baseline | alert owner | cost report |
+| `cost.variance_pct` | > 30% week-over-week | investigate | incident note |
+| `budget.remaining_pct` | < 20% | freeze non-critical runs | change log |
+
+Notes:
+
+- Use `ownership.team` and `resource.queue` tags for attribution.
+- Budget overrides require approval and audit log entry.
+
 ### 5. Performance and Capacity Baseline
 
 > **Goal**: Define minimal performance gates for production.
@@ -202,6 +372,16 @@ Trigger actions (when breached):
 | Queue wait > 5 min | rebalance queues           | platform | adjust `resource.queue` |
 | Memory > 80%       | raise `resource.memory_mb` | ops      | avoid OOM               |
 | Throughput drop    | investigate                | owner    | check partitions        |
+
+### 5.1 Monitoring Dashboard Layout (Minimum)
+
+> **Goal**: Provide a baseline platform dashboard layout.
+
+- Ingest: throughput, error rate, end-to-end latency.
+- Stream: lag, backlog size, subscription success rate.
+- Query: P50/P95/P99 latency, slow query ratio.
+- Storage: partition sizes, DFS replica health.
+- System: CPU, RAM, disk IO, network.
 
 ### 6. Data Product Metrics
 
@@ -550,6 +730,84 @@ Notes:
 - Replace `source_failover_count` with your metrics backend naming.
 - Use labels for `catalog.tier` and `ownership.team`.
 
+### 8.6 Backup, Snapshot, and Restore (Minimal)
+
+> **Goal**: Align RPO/RTO targets with dataset tier.
+
+Tier matrix (minimum):
+
+| Tier | RPO | RTO | Snapshot cadence | Restore drill |
+| --- | --- | --- | --- | --- |
+| Gold | <= 5 min | <= 60s | every 15 min | monthly |
+| Silver | <= 1 h | <= 30 min | daily | quarterly |
+| Bronze | <= 24 h | <= 4 h | weekly | semiannual |
+
+Notes:
+
+- Backups include metadata, access policies, and job configs.
+- Restore drills must record `restore_run_id` and verification results.
+
+### 8.7 Streaming HA and Subscription Failover (Minimal)
+
+> **Goal**: Recover streaming subscriptions without breaking L1 SLAs.
+
+Minimum flow:
+
+1) Detect subscription timeout or disconnect.
+2) Resolve new leader and rebuild subscription.
+3) Replay from `last_offset` to close gaps.
+4) Validate `row_count` and `quality.pass`.
+
+Notes:
+
+- Record failover events in the incident log.
+- Replay and validation must not consume L1 hot path pools.
+
+### 8.8 Vendor SLA and Backup Mapping (Minimal)
+
+> **Goal**: Make external vendor SLAs explicit and auditable.
+
+| Vendor | Datasets | Ingest mode | SLA | Backup | Notes |
+| --- | --- | --- | --- | --- | --- |
+| vendor_a | tick/snapshot | private feed | P99 <= 2s | vendor_b | dual-source |
+| vendor_c | fundamentals | FTP | T+1 | local cache | batch |
+| vendor_d | news | API | <= 30m | local cache | dedupe |
+
+Notes:
+
+- L1 hot path must have dual sources or a switchable backup.
+- Vendor incidents are recorded in `vendor_incident_log`.
+
+### 8.9 Cross-Region and Data Sovereignty (Minimal)
+
+> **Goal**: Meet data sovereignty and HA needs without violating compliance.
+
+| Scenario | Pattern | Evidence |
+| --- | --- | --- |
+| Low-latency | cross-region subscribe (read-only) | `replication.log` |
+| Historical sync | batch export/import | `export_event` |
+| Restricted data | masked views only | `governance.classification`, `governance.region` |
+
+Notes:
+
+- `governance.classification` + `governance.region` tags drive allowed sync.
+- Failover promotion must be approved and audited.
+
+### 8.10 Chaos Drills and Fault Injection (Minimal)
+
+> **Goal**: Validate RTO/RPO and alerting under controlled failures.
+
+| Drill | Fault | Expected | Evidence |
+| --- | --- | --- | --- |
+| Source outage | stop primary feed | failover within SLA | drill report |
+| Storage loss | snapshot restore | restore <= RTO | restore log |
+| Orchestrator stall | pause scheduler | backlog alert | incident log |
+
+Notes:
+
+- Run quarterly for gold-tier datasets.
+- Record `drill_id`, `release.version`, and `ownership.team`.
+
 ### 9. Orchestrator Implementation Checklist
 
 > **Goal**: Map connector rules to orchestration behavior.
@@ -692,7 +950,7 @@ Config layering (recommended):
 | ------ | -------- | --------------- | ------------ |
 | Base   | platform | shared defaults | `resource.*` |
 | Env    | ops      | dev/test/prod   | `trigger.*`  |
-| Region | infra    | residency       | `source.uri` |
+| Region | infra    | residency       | `governance.region` |
 | Secret | security | credentials     | vault ref    |
 
 Migration modes:
@@ -965,5 +1223,3 @@ Key takeaways:
 Notes:
 
 - Prefer incremental backfill; use full rebuild after schema changes or large drift.
-
----

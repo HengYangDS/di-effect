@@ -1,10 +1,18 @@
 """Tests for BatchExecutor."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import asyncio
 
 import pytest
 
 from di_effect_perf.optimization.batch import BatchExecutor
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 @pytest.mark.asyncio
@@ -71,4 +79,3 @@ async def test_batch_executor_loop_fallback(monkeypatch):
 
     result = await executor.execute_one(ok)
     assert result.is_success()
-

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "contexts": {
+    "library": {
+      "order": [
+        "Imports",
+        "Dependency Guard",
+        "Exports",
+        "Types and Constants",
+        "Exceptions",
+        "Protocols",
+        "Public API",
+        "Private Helpers",
+        "Module State"
+      ],
+      "allow_unknown": false
+    },
+    "script": {
+      "order": [
+        "Imports",
+        "Exports",
+        "Config",
+        "Local Imports",
+        "Helpers",
+        "Tests",
+        "Main",
+        "Module State"
+      ],
+      "allow_unknown": false
+    },
+    "test": {
+      "order": [
+        "Imports",
+        "Helpers",
+        "Tests"
+      ],
+      "allow_unknown": false
+    },
+    "example": {
+      "order": [
+        "Imports",
+        "Exports",
+        "Config",
+        "Local Imports",
+        "Helpers",
+        "Tests",
+        "Main",
+        "Module State"
+      ],
+      "allow_unknown": false
+    }
+  },
+  "aliases": {
+    "Types & Constants": "Types and Constants"
+  }
+}

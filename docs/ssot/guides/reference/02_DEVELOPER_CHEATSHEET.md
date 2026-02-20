@@ -1,5 +1,9 @@
 # Developer Cheat Sheet
 
+- **Status**: Active
+- **Last Updated**: 2026-02-16
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 **Quick reference** | Print this page for day-to-day development
 
 ---
@@ -8,8 +12,8 @@
 
 ```python
 from di_effect_core.result.core import Result
-from di_effect_core.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -40,28 +44,29 @@ db = injector.resolve(Database)
 
 ```python
 # Exceptions
-from di_effect_core.exceptions import Error, DependencyNotFoundError
+from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 # Result
 from di_effect_core.result.core import Result
 
 # Effect
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 # Computation
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 
 # Injector
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
+from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 
 # Dependency graph
-from di_effect_core.graph import DependencyGraph
+from di_effect_core.graph.core import DependencyGraph
 
 # Lazy
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 
 # Keep symbols visible for quick reference tools.
 _imports = (
@@ -86,8 +91,8 @@ _imports = (
 ### Register Dependencies
 
 ```python
-from di_effect_core.injector import Injector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.core import Injector
+from di_effect_core.registry.scope import Scope
 
 class Database:
     def __init__(self, conn: str) -> None:
@@ -122,7 +127,7 @@ injector.register(TenantState, lambda: TenantState(), Scope.SESSION)
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -152,29 +157,47 @@ result = injector.run(handler, config=test_config)
 
 ```python
 from typing import Any
-from di_effect_core.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.markers.injection import Inject
 
 # Incorrect: direct cycle
 class A1:
-    def __init__(self, b: 'B1') -> None:
+    def __init__(self, b: Inject['B1']) -> None:
         self.b = b
 
 class B1:
-    def __init__(self, a: A1) -> None:
+    def __init__(self, a: Inject[A1]) -> None:
         self.a = a
 
 # Correct: break the cycle with Lazy
 class A:
-    def __init__(self, b: Lazy['B']) -> None:
+    def __init__(self, b: Lazy[Inject['B']]) -> None:
         self.b = b
 
     def use_b(self) -> Any:
         return self.b.get().method() # deferred resolve
 
 class B:
-    def __init__(self, a: A) -> None:
+    def __init__(self, a: Inject[A]) -> None:
         self.a = a
 ```
+
+---
+
+## CLI Troubleshooting
+
+- Config precedence: CLI options > env vars > config file > defaults.
+- Reference: [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md).
+- Template: `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`.
+- Export: `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
+- Plugin health: `di-effect doctor plugins --check` for a non-zero exit on failures.
+- Plugin debug: `di-effect doctor plugins --verbose` or `--json` for structured output.
+- Graph export: `di-effect doctor graph --strong-only` for strong edges only.
+- Graph summary: `di-effect doctor graph --edges-summary` for strong/lazy counts.
+- Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`, `--filter`, `--export`, `--import`).
+- Gate list: `python -m scripts.run.run_policy --list` for a dry-run view of policy gates (`--json` for machine-readable output).
+- Bootstrap: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
+- Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 
 ---
 
@@ -213,7 +236,7 @@ class B:
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 class Database:
     pass
@@ -232,7 +255,8 @@ def test_singleton() -> Any:
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
 
 class Database:
     pass
@@ -241,12 +265,13 @@ class MockDatabase(Database):
     pass
 
 class UserService:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
 def test_with_mock() -> Any:
     injector = Injector()
     injector.register(Database, lambda: MockDatabase())
+    injector.register(UserService)
 
     service = injector.resolve(UserService)
     assert isinstance(service.db, MockDatabase)
@@ -257,8 +282,8 @@ def test_with_mock() -> Any:
 ```python
 from typing import Any
 import pytest
-from di_effect_core.injector import Injector
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.injector.core import Injector
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 class NonExistent:
     pass
@@ -276,38 +301,42 @@ def test_not_found() -> Any:
 
 ## Integration Test Environment
 
-Integration tests and smoke scripts are env-gated. Missing env vars skip tests.
+Integration tests and smoke scripts always run. By default they use deterministic stubs; set `DI_EFFECT_IT_REAL=1` and provide env vars to enable real connectors.
 
 | Env var | Purpose | Example |
 | --- | --- | --- |
-| DI_EFFECT_IT_POSTGRES_DSN | PostgreSQL DSN | postgres://user:pass@host:5432/db |
+| DI_EFFECT_IT_REAL | Enable real integration connectors (default uses stubs) | 1 |
+| DI_EFFECT_IT_POSTGRES_DSN | PostgreSQL DSN | postgres://admin:DI_Effect_666!@host:5432/db |
 | DI_EFFECT_IT_MYSQL_HOST | MySQL host | localhost |
-| DI_EFFECT_IT_MYSQL_USER | MySQL user | app |
-| DI_EFFECT_IT_MYSQL_PASSWORD | MySQL password | secret |
+| DI_EFFECT_IT_MYSQL_USER | MySQL user | admin |
+| DI_EFFECT_IT_MYSQL_PASSWORD | MySQL password | DI_Effect_666! |
 | DI_EFFECT_IT_MYSQL_DATABASE | MySQL database | app_db |
 | DI_EFFECT_IT_MYSQL_PORT | MySQL port | 3306 |
-| DI_EFFECT_IT_MSSQL_DSN | MSSQL DSN | Driver=ODBC Driver 17 for SQL Server;Server=host;Database=db |
-| DI_EFFECT_IT_DUCKDB_PATH | DuckDB file path | ./var/warehouse.duckdb |
+| DI_EFFECT_IT_MSSQL_DSN | MSSQL DSN | Driver=ODBC Driver 17 for SQL Server;Server=host;Database=db;UID=sa;PWD=DI_Effect_666! |
+| DI_EFFECT_IT_DUCKDB_PATH | DuckDB file path | ./var/data/duckdb/warehouse.duckdb |
 | DI_EFFECT_IT_REDIS_URL | Redis URL | redis://host:6379/0 |
 | DI_EFFECT_IT_KAFKA_BOOTSTRAP | Kafka bootstrap | host:9092 |
-| DI_EFFECT_IT_RABBITMQ_URL | RabbitMQ URL | amqp://user:pass@host:5672 |
+| DI_EFFECT_IT_RABBITMQ_URL | RabbitMQ URL | amqp://admin:DI_Effect_666!@host:5672 |
 | DI_EFFECT_IT_DOLPHINDB_URL | DolphinDB URL | host:8848 |
 | DI_EFFECT_IT_DOLPHINDB_USER | DolphinDB user | admin |
-| DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password | secret |
+| DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password | DI_Effect_666! |
 
 Notes:
+- Integration tests do not skip; stubs are used unless `DI_EFFECT_IT_REAL=1` is set.
+- E2E tests are deselected unless `DI_EFFECT_IT_REAL=1` and required service env vars are set.
 - Optional dependencies must be installed for the corresponding connector.
-- See `.env.integration.example` for a template; `.env.integration.local` is used by `scripts/run_integration_suite.py`.
-- Use `scripts/run_integration_stack.py up --profile heavy` to start MSSQL/DolphinDB (optional but recommended for full coverage).
+- Redis URL can target Redis-protocol engines (for example, Dragonfly).
+- See `.env.integration.example` for a template; RUN-41 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) reads `.env.integration.local` when present.
+- Use RUN-40 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to start MSSQL/DolphinDB (optional but recommended for full coverage).
 
---- 
+---
 
 ## Debugging Tips
 
 ### Inspect Dependency Graph
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 # Create an Injector
 injector = Injector()
@@ -317,14 +346,14 @@ stats = injector.dependency_graph.get_statistics()
 stats_snapshot = stats.to_dict()
 
 # Export Mermaid/JSON
-mermaid = injector.dependency_graph.to_mermaid()
-graph_json = injector.dependency_graph.to_json()
+mermaid = injector.dependency_graph.to_mermaid(include_lazy=False)
+graph_json = injector.dependency_graph.to_json(include_lazy=True)
 ```
 
 ### Detect Cycles
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 # Create an Injector
 injector = Injector()
@@ -338,8 +367,8 @@ if cycles:
 ### Error Diagnostics
 
 ```python
-from di_effect_core.injector import Injector
-from di_effect_core.exceptions import DependencyNotFoundError
+from di_effect_core.injector.core import Injector
+from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 class Database:
     pass
@@ -368,7 +397,7 @@ except DependencyNotFoundError as e:
 # ADR-008: backports
 from typing import Any
 import inspect
-from di_effect_compat.patches import cache, cached_property
+from di_effect_compat.cache import cache, cached_property
 
 @cache # target: see BENCHMARK_SPEC
 def expensive_analysis(fn: Any) -> Any:
@@ -387,7 +416,7 @@ class Computation:
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 # ADR-013: progressive compilation targets (see BENCHMARK_SPEC)
 injector = Injector(auto_compile=True)
@@ -406,9 +435,11 @@ injector.run(handler).fold(lambda error: None, lambda value: None)
 
 ```python
 from typing import Any
-from di_effect_core.async_injector import AsyncInjector
-from di_effect_core.di import di
-from di_effect_core.scope import Scope
+from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.core import Result
 class Database:
     pass
 
@@ -421,9 +452,9 @@ async_injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
 @di.injectable
-async def handler(db: Database, cache: Cache) -> Any:
+async def handler(db: Inject[Database], cache: Inject[Cache]) -> Result[Exception, str]:
     _ = cache
-    return f"ready:{db.__class__.__name__}"
+    return Result.success(f"ready:{db.__class__.__name__}")
 
 async def run_request() -> Any:
     # db and cache resolved concurrently
@@ -438,7 +469,7 @@ async def run_request() -> Any:
 ### Single-threaded - default
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.core import Injector
 
 injector = Injector() # no locks, fastest
 ```
@@ -447,8 +478,8 @@ injector = Injector() # no locks, fastest
 
 ```python
 from typing import Any
-from di_effect_core.thread_safe_injector import ThreadSafeInjector
-from di_effect_core.scope import Scope
+from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.registry.scope import Scope
 import threading
 
 class Database:
@@ -484,7 +515,7 @@ result = await async_injector.run(handler)
 
 | ADR | Decision                    | Code Surface                         |
 | --- | --------------------------- | ------------------------------------ |
-| 001 | Immutability                | `di_effect_compat.patches.frozen`      |
+| 001 | Immutability                | `di_effect_compat.attrs.frozen`      |
 | 002 | Five-layer architecture     | effect/computation/injector layering |
 | 003 | Effect standardization      | Result + Effect + Computation        |
 | 004 | Injector.run returns Result | `def run() -> Result[E, T]`          |
@@ -501,6 +532,15 @@ result = await async_injector.run(handler)
 - Result type order is always `Result[E, T]`
 - Success/Failure are the only constructors (no Ok/Err aliases)
 - Dependency naming follows `dep` / `ctx` / `resolved_dependencies`
+- SSOT metadata block is required after H1 (SSOT-26 in `05_RUNBOOK_REGISTRY.md`)
+
+---
+
+## Package Metadata Checks - when updating pyproject.toml
+
+- SSOT policy: `07_PACKAGE_METADATA_POLICY.md`
+- Extras are MECE; `all` is the full union
+- Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see `05_RUNBOOK_REGISTRY.md`)
 
 ---
 
@@ -510,7 +550,7 @@ result = await async_injector.run(handler)
 
 ```python
 from typing import Callable, Any
-from di_effect_core.effect import Effect
+from di_effect_core.runtime.effect import Effect
 
 # Incorrect: returns Result instead of Effect
 def flat_map_incorrect(effect: Effect, f: Callable) -> Any:
@@ -532,7 +572,7 @@ def flat_map_correct(effect: Effect, f: Callable) -> Effect:
 ```python
 from typing import Any
 import inspect
-from di_effect_compat.patches import cache
+from di_effect_compat.cache import cache
 
 # Incorrect: reflect every time (slow)
 def analyze_uncached(fn: Any) -> Any:
@@ -549,7 +589,8 @@ def analyze(fn: Any) -> Any:
 ```python
 import asyncio
 from typing import Any
-from di_effect_core.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.registry.scope import Scope
 
 class UserService:
     def __init__(self) -> None:
@@ -562,6 +603,7 @@ class UserService:
 # Incorrect: use REQUEST outside scope
 async def run_request_flow() -> Any:
     async_injector = AsyncInjector()
+    async_injector.register(UserService, lambda: UserService(), scope=Scope.REQUEST)
 
     async with async_injector.scope(user_id=123):
         service = await async_injector.resolve(UserService)
@@ -629,11 +671,9 @@ def resolve(self, dep_type: Type[T]) -> T:
 
 ## Quick Links
 
-- **Docs**: `.aiassistant/design-analysis/final/`
-- **API reference**: ../core/00/01_QUICK_START.md
-- **Implementation**: ../core/03/01_CORE_TYPES_IMPLEMENTATION.md
-- **ADR decisions**: adr/README.md
+- **Docs**: [docs/ssot/README.md](../../README.md)
+- **API reference**: [core/00/01_QUICK_START.md](../../core/00/01_QUICK_START.md)
+- **Implementation**: [core/03/01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **ADR decisions**: [adr/README.md](../../adr/README.md)
 
----
-
-**Tip**: Print this page and keep it near your monitor.<br>
+**Tip**: Print this page and keep it near your monitor.

@@ -1,12 +1,46 @@
-"""Monitoring helpers for data platform runs."""
+"""Data platform monitoring helpers.
+
+Responsibility: Format monitoring payloads for pipeline runs.
+Usage: Use to report run status and metrics.
+Boundary: Does not emit to external monitoring systems.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from datetime import datetime
 from datetime import timezone
+from typing import Dict
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
 
-from di_effect_data.cdc import parse_ts
+from di_effect_data.cdc.events import parse_ts
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'build_monitoring_snapshot',
+    'compute_backpressure_ratio',
+    'compute_cdc_lag_seconds',
+    'compute_failure_rate',
+    'compute_pit_merge_latency_s',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def compute_backpressure_ratio(current: int, capacity: int) -> float:
+    if capacity <= 0:
+        raise ValueError('capacity must be positive')
+    if current < 0:
+        raise ValueError('current must be non-negative')
+    return current / float(capacity)
 
 
 def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> Optional[float]:
@@ -42,9 +76,11 @@ def build_monitoring_snapshot(
     merge_end_ts: Optional[str] = None,
     runs_total: Optional[int] = None,
     runs_failed: Optional[int] = None,
+    stream_current: Optional[int] = None,
+    stream_capacity: Optional[int] = None,
     snapshot_time: Optional[str] = None,
 ) -> dict:
-    payload = {}
+    payload: Dict[str, object] = {}
     if snapshot_time is None:
         snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
     payload['snapshot_time'] = snapshot_time
@@ -55,12 +91,25 @@ def build_monitoring_snapshot(
         payload['pit.merge.latency_s'] = compute_pit_merge_latency_s(merge_start_ts, merge_end_ts)
     if runs_total is not None and runs_failed is not None:
         payload['run.failure_rate'] = compute_failure_rate(runs_total, runs_failed)
+    if stream_current is not None:
+        if (
+            not isinstance(stream_current, int)
+            or isinstance(stream_current, bool)
+            or stream_current < 0
+        ):
+            raise ValueError('stream_current must be a non-negative integer')
+        payload['stream.batch_size'] = stream_current
+    if stream_capacity is not None:
+        if (
+            not isinstance(stream_capacity, int)
+            or isinstance(stream_capacity, bool)
+            or stream_capacity <= 0
+        ):
+            raise ValueError('stream_capacity must be a positive integer')
+        payload['stream.batch_capacity'] = stream_capacity
+    if stream_current is not None and stream_capacity is not None:
+        payload['stream.backpressure_ratio'] = compute_backpressure_ratio(
+            stream_current,
+            stream_capacity,
+        )
     return payload
-
-
-__all__ = [
-    'build_monitoring_snapshot',
-    'compute_cdc_lag_seconds',
-    'compute_failure_rate',
-    'compute_pit_merge_latency_s',
-]

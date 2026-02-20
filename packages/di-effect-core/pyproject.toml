@@ -1,53 +1,103 @@
+# ==============================================================================
+# Build System Configuration
+# ==============================================================================
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# ==============================================================================
+# Project Metadata
+# ==============================================================================
 [project]
 name = "di-effect-core"
 version = "0.3.0"
 description = "Core runtime for di-effect"
-readme = "README.md"
-requires-python = ">=3.6"
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.6,<3.14"
 license = { text = "MIT" }
 authors = [
   { name = "di-effect contributors" }
 ]
+
+# ==============================================================================
+# Runtime Dependencies
+# ==============================================================================
 dependencies = [
+  # ---------------------------------------------------------------------------
+  # Internal Dependencies
+  # ---------------------------------------------------------------------------
   "di-effect-compat>=0.3.0",
-  "attrs==22.2.0; python_version < '3.7'",
-  "attrs>=22.2.0; python_version >= '3.7'",
+
+  # ---------------------------------------------------------------------------
+  # Foundation (Type System + Metadata)
+  # ---------------------------------------------------------------------------
+  "typing-extensions>=4.0",
+  "packaging>=20.0",
+
+  # ---------------------------------------------------------------------------
+  # Immutable Data
+  # ---------------------------------------------------------------------------
   "pyrsistent==0.18.0; python_version < '3.7'",
   "pyrsistent>=0.18.0,<1.0; python_version >= '3.7'",
+
+  # ---------------------------------------------------------------------------
+  # Plugin/Runtime
+  # ---------------------------------------------------------------------------
   "pluggy>=1.0.0",
   "lazy-object-proxy>=1.6.0",
-  "packaging>=20.0",
+
+  # ---------------------------------------------------------------------------
+  # Caching/Resilience
+  # ---------------------------------------------------------------------------
   "cachetools>=4.2.0",
-  "typing-extensions>=4.0",
 ]
 
+# ==============================================================================
+# Optional Dependencies - Capability Groups
+# ==============================================================================
 [project.optional-dependencies]
-orjson = [
-  "orjson>=3.7.0; python_version >= '3.7'",
-]
+
+# ---------------------------------------------------------------------------
+# Capability Extras
+# ---------------------------------------------------------------------------
 graph = [
   "networkx>=2.5,<3.0; python_version < '3.8'",
   "networkx>=3.0; python_version >= '3.8'",
 ]
+
 makefun = [
   "makefun>=1.15.0",
 ]
+
+orjson = [
+  "orjson>=3.7.0; python_version >= '3.7'",
+]
+
 wrapt = [
   "wrapt>=1.14,<2; python_version < '3.8'",
   "wrapt>=1.15,<2; python_version >= '3.8'",
 ]
-all = [
-  "di-effect-core[orjson]",
-  "di-effect-core[graph]",
-  "di-effect-core[makefun]",
-  "di-effect-core[wrapt]",
+
+docs = [
+  "sphinx>=7.2,<8; python_version >= '3.7'",
+  "myst-parser>=2.0,<3; python_version >= '3.7'",
+  "sphinx-rtd-theme>=2.0,<3; python_version >= '3.7'",
 ]
 
+# ---------------------------------------------------------------------------
+# Combined Installation Profiles
+# ---------------------------------------------------------------------------
+all = [
+  "di-effect-core[graph]",
+  "di-effect-core[makefun]",
+  "di-effect-core[orjson]",
+  "di-effect-core[wrapt]",
+  "di-effect-core[docs]",
+]
+
+# ==============================================================================
+# Build Tool Configuration
+# ==============================================================================
 [tool.hatch.build.targets.wheel]
 include = ["/src/di_effect_core"]
 sources = ["src"]
-

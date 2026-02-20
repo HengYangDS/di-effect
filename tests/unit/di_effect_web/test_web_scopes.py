@@ -1,10 +1,14 @@
 """Tests for di_effect_web.scopes."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 from pyrsistent import pmap
 
-from di_effect_core.keys import NameKey
-from di_effect_core.scope import ScopeManager
+from di_effect_core.keys.core import NameKey
+from di_effect_core.scope.manager import ScopeManager
 from di_effect_web.scopes import RequestContext
 from di_effect_web.scopes import get_request_context
 from di_effect_web.scopes import request_context_from_asgi_scope
@@ -13,6 +17,10 @@ from di_effect_web.scopes import request_context_from_wsgi_environ
 from di_effect_web.scopes import request_scope
 from di_effect_web.scopes import wrap_asgi_app
 from di_effect_web.scopes import wrap_wsgi_app
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_request_context_normalization():

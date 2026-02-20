@@ -1,70 +1,34 @@
-"""Decorator helpers for observability."""
+"""Observability decorators.
+
+Responsibility: Wrap callables with observability hooks.
+Usage: Use to instrument code paths for metrics or logging.
+Boundary: Does not configure telemetry backends.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import time
 from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.wrapping import wraps
-from di_effect_core.wrapping import wraps_async_or_sync
+from di_effect_core.runtime.wrapping import wraps
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_observability.metrics import get_metrics_collector
+
+# ============================================================================
+# Exports
+# ============================================================================
 
 __all__ = [
     'timed',
 ]
 
-
-def _emit_metrics(
-    metrics: Any,
-    logger: Optional[Any],
-    level: str,
-    metric_name: str,
-    duration_ms: float,
-) -> None:
-    metrics.record_duration(metric_name, duration_ms)
-    if logger is not None:
-        log_method = getattr(logger, level, logger.info)
-        log_method(metric_name, duration_ms=duration_ms)
-
-
-def _wrap_sync(
-    func: Callable[..., Any],
-    *,
-    metric_name: str,
-    metrics: Any,
-    logger: Optional[Any],
-    level: str,
-) -> Callable[..., Any]:
-    @wraps(func, feature='observability.timed')
-    def _wrapper(*args: Any, **kwargs: Any) -> Any:
-        start = time.perf_counter()
-        try:
-            return func(*args, **kwargs)
-        finally:
-            duration_ms = (time.perf_counter() - start) * 1000.0
-            _emit_metrics(metrics, logger, level, metric_name, duration_ms)
-
-    return _wrapper
-
-
-def _wrap_async(
-    func: Callable[..., Any],
-    *,
-    metric_name: str,
-    metrics: Any,
-    logger: Optional[Any],
-    level: str,
-) -> Callable[..., Any]:
-    @wraps(func, feature='observability.timed')
-    async def _wrapper(*args: Any, **kwargs: Any) -> Any:
-        start = time.perf_counter()
-        try:
-            return await func(*args, **kwargs)
-        finally:
-            duration_ms = (time.perf_counter() - start) * 1000.0
-            _emit_metrics(metrics, logger, level, metric_name, duration_ms)
-
-    return _wrapper
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def timed(
@@ -75,6 +39,7 @@ def timed(
     level: str = 'info',
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Measure execution duration and emit metrics/logs."""
+
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         metrics = collector or get_metrics_collector()
         sync_wrapper = None
@@ -118,3 +83,66 @@ def timed(
         )
 
     return decorator
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_metrics(
+    metrics: Any,
+    logger: Optional[Any],
+    level: str,
+    metric_name: str,
+    duration_ms: float,
+) -> None:
+    """Emit metrics."""
+    metrics.record_duration(metric_name, duration_ms)
+    if logger is not None:
+        log_method = getattr(logger, level, logger.info)
+        log_method(metric_name, duration_ms=duration_ms)
+
+
+def _wrap_sync(
+    func: Callable[..., Any],
+    *,
+    metric_name: str,
+    metrics: Any,
+    logger: Optional[Any],
+    level: str,
+) -> Callable[..., Any]:
+    """Wrap sync."""
+
+    @wraps(func, feature='observability.timed')
+    def _wrapper(*args: Any, **kwargs: Any) -> Any:
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            duration_ms = (time.perf_counter() - start) * 1000.0
+            _emit_metrics(metrics, logger, level, metric_name, duration_ms)
+
+    return _wrapper
+
+
+def _wrap_async(
+    func: Callable[..., Any],
+    *,
+    metric_name: str,
+    metrics: Any,
+    logger: Optional[Any],
+    level: str,
+) -> Callable[..., Any]:
+    """Wrap async."""
+
+    @wraps(func, feature='observability.timed')
+    async def _wrapper(*args: Any, **kwargs: Any) -> Any:
+        start = time.perf_counter()
+        try:
+            return await func(*args, **kwargs)
+        finally:
+            duration_ms = (time.perf_counter() - start) * 1000.0
+            _emit_metrics(metrics, logger, level, metric_name, duration_ms)
+
+    return _wrapper

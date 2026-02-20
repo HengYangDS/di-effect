@@ -1,0 +1,91 @@
+"""Dependency key identity helpers.
+
+Responsibility: Derive stable key identifiers for logs and errors so behavior stays consistent.
+Usage: Use to format keys for diagnostics and reporting.
+Boundary: No registry mutation or resolution logic.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'key_kind',
+    'key_canonical',
+    'key_display',
+    'key_id',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def key_kind(dep_key: DepKey) -> str:
+    """Return the kind label for a dependency key.
+
+    Args:
+        dep_key: Dependency key to inspect.
+    Returns:
+        Kind label ("type" or "name").
+    Raises:
+        TypeError: If the key is not a DepKey.
+    """
+    if isinstance(dep_key, TypeKey):
+        return 'type'
+    if isinstance(dep_key, NameKey):
+        return 'name'
+    raise TypeError('DepKey must be TypeKey or NameKey')
+
+
+def key_canonical(dep_key: DepKey) -> str:
+    """Return the canonical identifier for a dependency key.
+
+    Args:
+        dep_key: Dependency key to inspect.
+    Returns:
+        Canonical identifier string.
+    Raises:
+        TypeError: If the key is not a DepKey.
+    """
+    if isinstance(dep_key, TypeKey):
+        return dep_key.canonical
+    if isinstance(dep_key, NameKey):
+        return dep_key.canonical
+    raise TypeError('DepKey must be TypeKey or NameKey')
+
+
+def key_display(dep_key: DepKey) -> str:
+    """Return a human-friendly display label for a dependency key.
+
+    Args:
+        dep_key: Dependency key to inspect.
+    Returns:
+        Display label string.
+    Raises:
+        TypeError: If the key is not a DepKey.
+    """
+    if isinstance(dep_key, TypeKey):
+        return dep_key.display
+    if isinstance(dep_key, NameKey):
+        return dep_key.display or dep_key.canonical
+    raise TypeError('DepKey must be TypeKey or NameKey')
+
+
+def key_id(dep_key: DepKey) -> str:
+    """Return the combined kind+canonical identifier for a key.
+
+    Args:
+        dep_key: Dependency key to format.
+    Returns:
+        Identifier string in "kind:canonical" form.
+    """
+    return f'{key_kind(dep_key)}:{key_canonical(dep_key)}'
