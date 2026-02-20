@@ -203,7 +203,7 @@ def test_mixed_scope_correctness():
             self.singleton = singleton
 
     injector.register(SingletonService, SingletonService, scope=Scope.SINGLETON)
-    injector.register(RequestService, RequestService, scope=Scope.REQUEST)
+    injector.register(RequestService, scope=Scope.REQUEST)
 
     results: List[tuple] = []
 
