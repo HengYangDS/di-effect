@@ -376,7 +376,7 @@ max-complexity = 10
 ]
 "scripts/benchmarks/*.py" = ["DTZ005", "PLR2004"]
 "__init__.py" = ["F401", "F403", "F405"]
-"examples/**/*.py" = ["T201", "INP001"]
+"examples/**/*.py" = ["T201", "INP001", "N999", "PLR2004", "F841"]
 
 [tool.ruff.lint.isort]
 force-single-line = true

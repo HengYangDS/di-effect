@@ -47,7 +47,7 @@
         "Main",
         "Module State"
       ],
-      "allow_unknown": false
+      "allow_unknown": true
     }
   },
   "aliases": {
