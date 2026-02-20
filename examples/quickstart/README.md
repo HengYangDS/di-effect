@@ -132,42 +132,52 @@ else:
 See [04_effect_composition.py](04_effect_composition.py) for full code.
 
 ```python
-from di_effect_core import Effect
+from di_effect_core import Result
 
-def fetch_user(user_id: int) -> Effect[Database, str, dict]:
-    def run(db: Database):
-        data = db.query(f"SELECT * FROM users WHERE id={user_id}")
-        return Ok({"id": user_id, "data": data})
-    return Effect(run)
-
-# Chain effects
-effect = (
-    fetch_user(1)
-    .flat_map(lambda user: validate_user(user))
-    .map(lambda user: format_response(user))
+# Functional composition with map and flat_map
+result = (
+    db.find_user(user_id)
+    .map(lambda user: user['email'])
+    .flat_map(lambda email: email_service.send_email(email, 'Welcome!', 'Hello!'))
 )
-
-# Run with dependencies
-result = injector.run(effect)
 ```
 
 **Key Concepts**:
-- `Effect[R, E, T]` for composable operations
-- `flat_map()` for chaining effects
-- `map()` for transforming results
-- `injector.run()` to execute with dependencies
+- `.map()` transforms success values
+- `.flat_map()` chains operations that return Results
+- Errors propagate automatically through the chain
+- Reduces boilerplate error checking
+- Integrates seamlessly with DI
 
 ---
 
 ## Example 5: Real-World Application
 
-See [05_real_world_example.py](05_real_world_example.py) for a complete
-application with:
-- Configuration management
-- Database connections
-- Business logic services
-- Error handling
-- Logging
+See [05_real_world_example.py](05_real_world_example.py) for full code.
+
+Complete order processing system demonstrating:
+
+```python
+class OrderService:
+    def __init__(
+        self,
+        product_repo: Inject[ProductRepository],
+        order_repo: Inject[OrderRepository],
+        pricing: Inject[PricingService],
+        validation: Inject[OrderValidationService],
+    ):
+        self.product_repo = product_repo
+        self.order_repo = order_repo
+        self.pricing = pricing
+        self.validation = validation
+```
+
+**Key Concepts**:
+- Multi-service composition with DI
+- SINGLETON for shared config
+- TRANSIENT for stateful repositories
+- Business validation with Result types
+- Clean separation of concerns (data, validation, pricing)
 
 ---
 
