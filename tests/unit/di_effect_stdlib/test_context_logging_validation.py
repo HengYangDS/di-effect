@@ -12,6 +12,8 @@ import sys
 import types
 from typing import Any
 
+import pytest
+
 import di_effect_stdlib.context as context_module
 import di_effect_stdlib.logging.core as logging_module
 import di_effect_stdlib.logging.processors as logging_processors
@@ -272,6 +274,18 @@ def test_logging_processors_and_decorator_paths():
         return 'ok'
 
     assert work() == 'ok'
+
+
+def test_logging_auto_configure_defaults():
+    _require_structlog()
+    logging_module.reset_defaults()
+    logging_module.configure_defaults(log_level='WARNING', auto_configure=False)
+    with pytest.raises(RuntimeError, match='Logging not configured'):
+        logging_module.get_logger('missing')
+    logging_module.set_auto_configure(True)
+    logger = logging_module.get_logger('ready')
+    assert logger is not None
+    logging_module.reset_defaults()
 
 
 def test_logging_typing_import_fallback(monkeypatch):

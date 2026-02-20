@@ -137,7 +137,7 @@ class ResolutionTimeoutError(ResourceLimitError):
             f'Resolution timed out after {timeout_ms}ms',
             limit_name='resolution_timeout_ms',
             limit_value=timeout_ms,
-            actual_value=elapsed_ms or timeout_ms,
+            actual_value=timeout_ms if elapsed_ms is None else elapsed_ms,
             context={'dep_key': str(dep_key) if dep_key else None},
         )
         self.timeout_ms = timeout_ms

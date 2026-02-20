@@ -17,6 +17,7 @@ from typing import Optional
 import di_effect_data.runtime as runtime_module
 from di_effect_data.metadata_registry.constants import LEVEL_WARNING
 from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
@@ -111,6 +112,21 @@ def build_strict_issues() -> list:
         profile='base',
     )
     return [issue for issue in issues if issue.level != LEVEL_WARNING]
+
+
+def build_mermaid() -> str:
+    """Build Mermaid diagram for test compatibility."""
+
+    @step
+    def extract_bars() -> int:
+        return 1
+
+    @step
+    def compute_factors(value: int) -> int:
+        return value + 1
+
+    spec = pipeline('a_share_etl').steps(extract_bars, compute_factors).build()
+    return export_mermaid(spec)
 
 
 # ============================================================================

@@ -8,13 +8,13 @@ import json
 
 import pytest
 
-from examples.basics.effect import Config
-from examples.basics.effect import build_url
-from examples.integrations.database import build_connector_demo
-from examples.integrations.web_flask import app as wsgi_app
-from examples.patterns.pipeline import build_export
-from examples.patterns.pipeline import build_strict_issues
-from examples.real_world.data_pipeline import build_mermaid
+from examples.data_ingestion.database import build_connector_demo
+from examples.dsl_and_pipelines.pipeline import build_export
+from examples.dsl_and_pipelines.pipeline import build_mermaid
+from examples.dsl_and_pipelines.pipeline import build_strict_issues
+from examples.foundations.effect_basics import Config
+from examples.foundations.effect_basics import build_url
+from examples.orchestration.web_flask import app as wsgi_app
 
 # ============================================================================
 # Helpers

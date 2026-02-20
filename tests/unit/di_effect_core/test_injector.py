@@ -14,6 +14,7 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.core import Injector
 from di_effect_core.injector.resolution import _resolution_set
 from di_effect_core.injector.resolution import _resolution_stack
@@ -454,6 +455,21 @@ def test_injector_compile_cache_size_requires_positive():
         Injector(config=DIConfig(compile_cache_size=0))
 
 
+@pytest.mark.parametrize(
+    ('limits', 'message'),
+    [
+        (ResourceLimits(max_resolution_depth=0), 'max_resolution_depth'),
+        (ResourceLimits(max_graph_size=0), 'max_graph_size'),
+        (ResourceLimits(max_singletons=0), 'max_singletons'),
+        (ResourceLimits(resolution_timeout_ms=0), 'resolution_timeout_ms'),
+        (ResourceLimits(factory_timeout_ms=0), 'factory_timeout_ms'),
+    ],
+)
+def test_injector_limits_require_positive(limits, message):
+    with pytest.raises(ValueError, match=message):
+        Injector(config=DIConfig(limits=limits))
+
+
 def test_injector_plan_cache_eviction_lru():
     config = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=1)
     injector = Injector(config=config)
@@ -859,6 +875,16 @@ def test_injector_is_cached_for_scopes():
     with ScopeManager.enter_session():
         ScopeManager.set_session_instance(key, None)
         assert _is_cached(scope, key, reg_session)
+
+
+def test_injector_is_cached_requires_active_scope():
+    scope = ScopeManager(0)
+    key = TypeKey(Foo)
+    reg_request = Registration(factory=Foo, scope=Scope.REQUEST, version=0)
+    reg_session = Registration(factory=Foo, scope=Scope.SESSION, version=0)
+
+    assert _is_cached(scope, key, reg_request) is False
+    assert _is_cached(scope, key, reg_session) is False
 
 
 def test_injector_register_decorator_with_parentheses():

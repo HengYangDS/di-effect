@@ -216,6 +216,17 @@ def test_build_hook_context_includes_backend_info(monkeypatch):
     assert context['trace_id'] == 'abc'
 
 
+def test_get_global_hooks_initializes_once():
+    original = hooks_module._GLOBAL_STATE.hooks
+    hooks_module._GLOBAL_STATE.hooks = None
+    try:
+        first = hooks_module.get_global_hooks()
+        second = hooks_module.get_global_hooks()
+        assert first is second
+    finally:
+        hooks_module._GLOBAL_STATE.hooks = original
+
+
 def test_validate_plugin_manifest_noop_when_missing():
     class Plugin:
         pass

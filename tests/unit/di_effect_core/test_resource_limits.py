@@ -14,7 +14,9 @@ import pytest
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 from di_effect_core.exceptions.resource import CacheSizeExceededError
+from di_effect_core.exceptions.resource import FactoryTimeoutError
 from di_effect_core.exceptions.resource import GraphSizeExceededError
+from di_effect_core.exceptions.resource import ResolutionTimeoutError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
@@ -195,6 +197,28 @@ def test_resource_limit_error_attributes():
     assert cache_err.limit_name == 'max_singletons'
     assert cache_err.limit_value == 10000
     assert cache_err.actual_value == 12000
+
+    # ResolutionTimeoutError
+    timeout_err = ResolutionTimeoutError(timeout_ms=500, elapsed_ms=0.0, dep_key='svc')
+    assert timeout_err.timeout_ms == 500
+    assert timeout_err.elapsed_ms == 0.0
+    assert timeout_err.limit_name == 'resolution_timeout_ms'
+    assert timeout_err.actual_value == 0.0
+    assert timeout_err.context['dep_key'] == 'svc'
+
+    # FactoryTimeoutError
+    factory_err = FactoryTimeoutError(
+        max_time_ms=250,
+        elapsed_ms=300.5,
+        factory_name='factory',
+        dep_key='service',
+    )
+    assert factory_err.max_time_ms == 250
+    assert factory_err.elapsed_ms == 300.5
+    assert factory_err.factory_name == 'factory'
+    assert factory_err.dep_key == 'service'
+    assert factory_err.limit_name == 'factory_timeout_ms'
+    assert factory_err.actual_value == 300.5
 
 
 def test_resolution_depth_limit_with_mocked_stack():

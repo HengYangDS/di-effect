@@ -128,6 +128,10 @@ def test_map_backend_accepts_backend_values():
     assert updated.get('b') == 2
 
 
+def test_map_backend_is_map_backend_requires_mapping():
+    assert map_backend_module._is_map_backend(object()) is False
+
+
 def test_map_backend_get_with_default():
     backend = map_backend_module._MapBackend({'a': 1})
     assert backend.get('missing', 'fallback') == 'fallback'
@@ -256,8 +260,15 @@ def test_map_backend_info_mode_override():
     assert info.get('selected') in ('pyrsistent',)
 
 
+def test_map_backend_info_selection_override():
+    selection = map_backend_module.select_map_backend('pyrsistent')
+    info = map_backend_info(selection=selection)
+    assert info['selected'] == 'pyrsistent'
+
+
 def test_map_backend_auto_falls_back_when_immutables_missing(monkeypatch):
     _force_import_error(monkeypatch, 'immutables')
+    map_backend_module._select_backend.cache_clear()
     backend = map_backend(mode='auto')
     assert backend.set('k', 'v').get('k') == 'v'
 

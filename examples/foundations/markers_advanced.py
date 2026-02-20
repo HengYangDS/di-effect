@@ -11,8 +11,9 @@ Run: python -m examples.basics.markers_advanced
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
-from di_effect_core.markers.keys import ConfigKey, Param, Value
-
+from di_effect_core.markers.keys import ConfigKey
+from di_effect_core.markers.keys import Param
+from di_effect_core.markers.keys import Value
 
 # ============================================================================
 # Services

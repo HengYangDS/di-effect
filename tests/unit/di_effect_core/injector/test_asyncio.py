@@ -17,6 +17,7 @@ from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.injector.asyncio import _async_resolution_stack
 from di_effect_core.injector.asyncio import _resolve_lazy_async
+from di_effect_core.injector.config import DIConfig
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
@@ -331,3 +332,31 @@ async def test_async_injector_run_sync_effect_requires_result():
     comp = Computation(fn=lambda: Result.success(1), effect=bad_effect)
     with pytest.raises(ContractError):
         await injector.run(comp)
+
+
+@pytest.mark.asyncio
+async def test_async_injector_helpers_and_properties():
+    injector = AsyncInjector(config=DIConfig(use_global_cache=True))
+    assert injector.registry is injector._registry
+    assert injector.dependency_graph is injector._graph
+
+    injector.add_dependency(TypeKey(Foo), TypeKey(Bar))
+    injector.register(NameKey('cache'), factory=lambda: 'ok')
+    injector.alias(NameKey('alias'), NameKey('cache'))
+    injector.register_cached(NameKey('cached'), lambda: 'cached')
+
+    resolved = await injector.resolve_all({'value': NameKey('alias'), 'cached': NameKey('cached')})
+    assert resolved['value'] == 'ok'
+    assert resolved['cached'] == 'cached'
+
+    snapshot = injector.plan_cache_snapshot()
+    assert snapshot['policy'] in ('valid', 'compatible')
+
+    pruned = injector.plan_cache_prune()
+    assert 'remaining' in pruned
+
+    diagnostics = injector.diagnostics()
+    assert 'registered' in diagnostics
+
+    injector.clear_session()
+    injector.shutdown()

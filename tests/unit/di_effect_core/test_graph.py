@@ -10,11 +10,11 @@ import types
 import attrs
 import pytest
 from graphlib import CycleError
-from di_effect_core.collections.pmap import pmap
-from di_effect_core.collections.pset import pset
 
 import di_effect_core.graph._shared as graph_shared
 import di_effect_core.graph.core as graph_module
+from di_effect_core.collections.pmap import pmap
+from di_effect_core.collections.pset import pset
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.graph._shared import _cycle_from_exception
 from di_effect_core.graph._shared import _normalize_cycles
@@ -191,6 +191,14 @@ def test_graph_statistics_and_exports():
     assert stats_dict['node_count'] == 2
     assert stats_dict['scope_distribution']['request'] == 1
     assert stats_dict['max_dependencies']['count'] == 1
+
+
+def test_graph_statistics_detects_cycle():
+    foo_key = TypeKey(Foo)
+    bar_key = TypeKey(Bar)
+    graph = DependencyGraph().add_edge(foo_key, bar_key).add_edge(bar_key, foo_key)
+    stats = graph.get_statistics()
+    assert stats.is_dag is False
 
 
 def test_graph_cycle_from_exception_empty_cycle():
