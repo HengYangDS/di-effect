@@ -23,10 +23,10 @@
 | `requirements-*.lock` | Dependency locks | Generated from manifests (RUN-72). |
 | `rules/` | Policy rules | Guideline and checklists. |
 | `scripts/` | Automation | See RUN/ENV registry. |
-| `tests/` | Test suites | Outputs go to `var/reports/tests/`; benchmarks live in `tests/benchmarks/` and write to `var/benchmarks/`. |
+| `tests/` | Test suites | Outputs go to `var/reports/tests/`. |
 | `tools/` | Tool configs | Compose files, templates; no state. |
 | `var/` | Runtime artifacts | Canonical location below. |
-| `sitecustomize.py` | Runtime hook | Routes pycache/Hypothesis to `var/cache/` and benchmark storage to `var/benchmarks/`. |
+| `sitecustomize.py` | Runtime hook | Routes pycache/Hypothesis to `var/cache/`. |
 
 ---
 
@@ -35,7 +35,6 @@
 | Path | Purpose |
 | --- | --- |
 | `var/artifacts/` | Generated assets (docs, e2e artifacts). |
-| `var/benchmarks/` | pytest-benchmark storage. |
 | `var/cache/` | Caches (pytest, ruff, mypy, hypothesis, pycache). |
 | `var/data/` | Local data files (DuckDB, snapshots). |
 | `var/evidence/` | Evidence logs and run outputs. |
@@ -59,7 +58,6 @@ Use MECE buckets; keep each output in exactly one place:
 - **Artifacts**: `var/artifacts/` (generated assets and deliverables; docs builds under `var/artifacts/docs/`).
 - **Reports**: `var/reports/` (test, coverage, quality reports).
 - **Caches**: `var/cache/` (disposable caches only).
-- **Benchmarks**: `var/benchmarks/` (performance outputs).
 - **Data**: `var/data/` (local DBs and snapshots).
 - **Tool state**: `var/tools/` (external service state).
 - **Tmp**: `var/tmp/` (scratch space and legacy migrations).
@@ -89,11 +87,10 @@ not committed; regenerate with RUN-16 or `make docs`.
 
 - All generated output must go under `var/`.
 - Dependency manifests and lockfiles (`requirements-*.txt`, `requirements-*.lock`) are versioned inputs, not runtime artifacts.
-- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.benchmarks`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
+- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
 - Tool state must not live under `tools/` (guarded by SSOT-24).
 - Tool caches (for example, `tools/**/__pycache__`) must be removed; use RUN-51.
-- Benchmark storage is forced to `var/benchmarks`; if you clear addopts (`-o addopts=`), use RUN-31 so `--benchmark-storage=var/benchmarks` stays explicit and `python -B` avoids root `__pycache__`.
-- Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/` and benchmark storage into `var/benchmarks/`.
+- Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/`.
 - Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of `tools/`.
 
 ---

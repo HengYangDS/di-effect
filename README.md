@@ -53,13 +53,13 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - packages/: Python packages (src layout, hatchling).
 - docs/: Architecture and design documents.
 - docs/ssot/: Final design SSOT (core, ADRs, guides).
-- tests/: Test suites (benchmarks live in `tests/benchmarks/`; outputs go to `var/benchmarks/`, `.benchmarks` normalized).
+- tests/: Test suites (unit, integration, e2e, property).
 - scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
 - examples/: Minimal end-to-end examples.
 - rules/: Policy guardrails and guidelines.
 - tools/: Tool configs and docker-compose definitions (runtime state in `var/tools/`).
-- var/: Runtime artifacts (artifacts/, benchmarks/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
-- sitecustomize.py: Runtime hook to route pycache/Hypothesis storage into `var/cache/` and benchmark storage into `var/benchmarks/`.
+- var/: Runtime artifacts (artifacts/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
+- sitecustomize.py: Runtime hook to route pycache/Hypothesis storage into `var/cache/`.
 
 See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
 
@@ -100,7 +100,6 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92 (or `make format` / `make lint`).
 - Docs build (Sphinx): RUN-16.
 - Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
-- Benchmarks: RUN-30/RUN-31/RUN-32.
 - Maintenance: RUN-50/RUN-51 (see runbook for dry-run variants).
 - Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
 - Integration stack + suite: RUN-40/RUN-41.

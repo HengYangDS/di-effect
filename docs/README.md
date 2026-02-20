@@ -87,7 +87,6 @@ Research (Exploration) → POC Validation → Evidence Pack → SSOT Proposal �
 4. Write tests: [Testing Strategy](ssot/guides/reference/04_TESTING_STRATEGY.md)
 
 #### **Debug Performance Issues**
-1. Run benchmarks: [Benchmarks](ssot/guides/perf/01_BENCHMARKS.md)
 2. Check resource limits: [Resource Limits Tuning](ssot/guides/perf/02_RESOURCE_LIMITS_TUNING.md)
 3. Use diagnostics: [Lifecycle Diagnostics](ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md)
 4. Troubleshoot: [Troubleshooting Guide](ssot/guides/perf/06_TROUBLESHOOTING.md)

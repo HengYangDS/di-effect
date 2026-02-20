@@ -7,7 +7,8 @@ SSOT Index
 
    00_HOW_TO_READ
    00_STRUCTURE
-   00_AUDIT_REPORT
+   00_DEPLOYMENT_CHECKLIST
+   00_NEXT_STEPS_ROADMAP
    README
    NOTICE
    REGISTRY
@@ -108,18 +109,6 @@ SSOT Index
 
 .. toctree::
    :maxdepth: 2
-   :caption: Guides - Performance
-
-   guides/perf/README
-   guides/perf/01_BENCHMARKS
-   guides/perf/02_RESOURCE_LIMITS_TUNING
-   guides/perf/03_METRICS_AGGREGATION
-   guides/perf/04_CI_INTEGRATION
-   guides/perf/05_MONITORING_INTEGRATION
-   guides/perf/06_TROUBLESHOOTING
-
-.. toctree::
-   :maxdepth: 2
    :caption: Guides - Reference
 
    guides/reference/README
@@ -133,6 +122,7 @@ SSOT Index
    guides/reference/08_CLI_CONFIG_PRECEDENCE
    guides/reference/09_AUTONOMOUS_EXECUTION
    guides/reference/10_IDE_TOOLING
+   guides/reference/11_DOCUMENTATION_STYLE_GUIDE
 
 .. toctree::
    :maxdepth: 2

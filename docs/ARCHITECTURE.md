@@ -53,7 +53,7 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - examples/: Minimal end-to-end flows
 - var/: Runtime artifacts (tests, caches, tool state)
 - tools/: Tool configs and docker-compose definitions
-- sitecustomize.py: Coverage auto-start hook + routes pycache/hypothesis/benchmark storage into var/cache and var/benchmarks
+- sitecustomize.py: Coverage auto-start hook + routes pycache/Hypothesis storage into var/cache
 
 ---
 
@@ -90,6 +90,5 @@ Common paths:
 - `var/cache/`: pytest, Hypothesis, pycache, ruff, mypy, pip caches.
 - `var/data/`: local data files (DuckDB, SQLite).
 - `var/reports/tests/`: pytest summaries, junit.xml, coverage.xml, allure outputs.
-- `var/benchmarks/`: benchmark reports and baselines.
 - `var/tools/<tool>/`: tool runtime state (Airflow, Dagster, DataHub, dbt, BI).
 - `var/tmp/`: scratch space for local workflows.

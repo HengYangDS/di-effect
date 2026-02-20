@@ -40,19 +40,13 @@ Use the registry for exact CLI invocations; this guide focuses on intent.
 2. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
 3. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set `DI_EFFECT_IT_REAL=1` + env vars for real connectors).
 4. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for full A-share flows.
-5. **Benchmark tests (opt-in):** perf regression budgets and hot-path baselines.
-
 Default folder mapping:
 
 - `tests/unit/<component>/` -> `unit`
 - `tests/integration/<component>/` -> `integration`
 - `tests/e2e/<domain>/` -> `e2e`
 - `tests/property/<component>/` -> `property` (keeps component labels aligned to packages)
-- `tests/benchmarks/` -> `benchmark`
-
 Policy gate `check_test_layout` enforces that layer roots contain only component folders.
-
-Canonical benchmark runner is listed in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use pytest-benchmark only for smoke tests under `tests/benchmarks/` (smoke: `tests/unit/di_effect_perf/test_benchmark_smoke.py`); RUN-31 keeps `--benchmark-storage=var/benchmarks` explicit when `-o addopts=` is used and uses `python -B` to avoid root `__pycache__`.
 
 ---
 
@@ -104,7 +98,6 @@ Test summaries:
 - Test outputs: `var/reports/tests/` (junit.xml, coverage.xml, htmlcov, allure results/report, pytest temp dirs).
 - Caches: `var/cache/pytest_cache` (pytest), `var/cache/hypothesis` (Hypothesis database), `var/cache/mypy` and `var/cache/ruff` (lint).
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
-- Benchmarks: `var/benchmarks/` (benchmark_results.json + report.md); `.benchmarks` overrides are normalized.
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Integration/Airflow/Dagster/DataHub/dbt/BI).
 - Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move legacy outputs into the canonical tree.
@@ -147,11 +140,11 @@ See [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 ## Allure Report Structure
 
 - **Epic/Feature/Story (Behaviors view)**: default mapping is layer -> epic; component -> feature (or module when no component); module -> story when component exists. Explicit `@epic` / `@feature` / `@story` labels take precedence.
-- **Parent suite**: test layer (`Unit`, `Integration`, `E2E`, `Property`, `Benchmark`).
+- **Parent suite**: test layer (`Unit`, `Integration`, `E2E`, `Property`).
 - **Suite**: component folder (ex: `di_effect_core`) or module when no component folder.
 - **Sub-suite**: module name (with `test_` prefix stripped).
 - **Labels**: `layer`, `component`, `module`, plus `requires_env` / `requires_optional` (CSV list) when gated.
-- **Tags**: `unit`, `integration`, `e2e`, `benchmark`, `property`, `legacy`, `slow`, `requires_env`, `requires_optional`.
+- **Tags**: `unit`, `integration`, `e2e`, `property`, `legacy`, `slow`, `requires_env`, `requires_optional`.
 
 Recommended attachments:
 
