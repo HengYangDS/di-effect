@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-20
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -152,6 +152,10 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-05 | `python -m scripts.checks.check_superseded_adr_refs` | Superseded ADR ref scan | stdout |  |
 | SSOT-06 | `python -m scripts.checks.check_version_history` | Version history lint | stdout |  |
 | SSOT-07 | `python -m scripts.checks.check_no_cjk` | CJK scan (SSOT) | stdout |  |
+| SSOT-08 | `python scripts/lint/check_doc_links.py` | Doc link validation | stdout | Validates all markdown links and anchors (2700+ links). |
+| SSOT-08A | `python scripts/checks/check_doc_size.py` | Doc size monitoring | stdout | Checks document size limits (500/750 line thresholds). |
+| SSOT-08B | `python scripts/checks/check_doc_metrics.py` | Doc metrics dashboard | stdout + JSON | Generates comprehensive documentation metrics. |
+| SSOT-08C | `python scripts/checks/check_doc_format.py` | Doc format validation | stdout | Validates heading structure, lists, and formatting. |
 | SSOT-09 | `python -m scripts.sync.update_design_doc_counts --check` | Doc count check | stdout | Drop `--check` to update counts. |
 | SSOT-10 | `python -m scripts.checks.check_cli_framework` | CLI framework lint | stdout | Ensures Typer-only CLIs. |
 | SSOT-10A | `python -m scripts.checks.check_cli_smoke` | CLI smoke help check | stdout | Runs `--help` (and `--version` when available) across CLIs. |

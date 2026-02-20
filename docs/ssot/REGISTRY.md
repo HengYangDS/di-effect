@@ -199,6 +199,7 @@ Rules:
 | DOC-GUIDE-031 | guides/usage/06_OPTIMIZATION_ERROR.md | Guide | Active |  |
 | DOC-GUIDE-032 | guides/usage/07_CONVENTIONS_TYPES.md | Guide | Active |  |
 | DOC-GUIDE-033 | guides/usage/08_APPLICATION_PATTERNS.md | Guide | Active |  |
+| DOC-GUIDE-034 | guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md | Guide | Active | Documentation standards and formatting guide |
 
 ### 4.5 Data Platform
 
@@ -271,6 +272,7 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 1.5 | 2026-02-20 | Register documentation style guide (DOC-GUIDE-034). |
 | 1.4 | 2026-02-20 | Register next steps roadmap (DOC-ROOT-012) - Planning future enhancements |
 | 1.3 | 2026-02-20 | Register format analysis report (DOC-ROOT-011) and new format checker tool |
 | 1.2 | 2026-02-20 | Register comprehensive documentation review (DOC-ROOT-010) - Full project audit |
