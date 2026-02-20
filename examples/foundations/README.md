@@ -1,4 +1,4 @@
-# Basics Examples
+# Foundations Examples
 
 **Core di-effect concepts in optimal learning order.**
 
@@ -118,7 +118,7 @@ done
 
 ## Next Steps
 
-After completing basics:
+After completing foundations:
 - Study [../dsl_and_pipelines/](../dsl_and_pipelines/) for Pipeline DSL
 - Check [../data_ingestion/](../data_ingestion/) for data connectors
 - Explore [../quant_scenarios/](../quant_scenarios/) for real-world quantitative finance examples

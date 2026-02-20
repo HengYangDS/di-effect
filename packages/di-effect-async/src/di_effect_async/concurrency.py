@@ -77,14 +77,18 @@ async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T
         total += 1
         return True
 
-    for _ in range(limit):
-        if not _schedule_next():
-            break
-
-    if not pending:
-        return []
+    def _cancel_pending() -> None:
+        for task in pending:
+            task.cancel()
 
     try:
+        for _ in range(limit):
+            if not _schedule_next():
+                break
+
+        if not pending:
+            return []
+
         while pending:
             done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
             for task in done:
@@ -97,9 +101,8 @@ async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T
             while not exhausted and len(pending) < limit:
                 if not _schedule_next():
                     break
-    except asyncio.CancelledError:
-        for task in pending:
-            task.cancel()
+    except BaseException:
+        _cancel_pending()
         raise
 
     if first_exception is not None:
