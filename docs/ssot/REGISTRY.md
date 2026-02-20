@@ -86,6 +86,7 @@ Rules:
 | DOC-ROOT-008 | 00_PHASE6_FINAL_SUMMARY.md | Report | Complete | Phase 6 final optimization summary |
 | DOC-ROOT-009 | 00_OPTIMIZATION_COMPLETE.md | Report | Complete | Phase 1-7 comprehensive optimization summary |
 | DOC-ROOT-010 | 00_COMPREHENSIVE_DOCUMENTATION_REVIEW.md | Report | Active | Full cross-project documentation audit |
+| DOC-ROOT-011 | 00_FORMAT_ANALYSIS_REPORT.md | Report | Active | Format validation and 信达雅 analysis |
 
 ### 4.2 Core
 
@@ -269,6 +270,7 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 1.3 | 2026-02-20 | Register format analysis report (DOC-ROOT-011) and new format checker tool |
 | 1.2 | 2026-02-20 | Register comprehensive documentation review (DOC-ROOT-010) - Full project audit |
 | 1.1 | 2026-02-20 | Register Phase 7 comprehensive summary (DOC-ROOT-009) - FINAL SIGN-OFF |
 | 1.0 | 2026-02-20 | Register Phase 6 final summary (DOC-ROOT-008) - PRODUCTION READY |
