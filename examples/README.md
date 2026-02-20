@@ -1,195 +1,157 @@
 # di-effect Examples
 
-Examples organized by the **four-layer architecture**: Principles → Contracts → Tools → Solutions.
-
-## Architecture Map
-
-```
-Principles  → First principles and invariants (SSOT, MECE, DRY, SOLID)
-Contracts   → Core runtime contracts (Result, Effect, Computation, DI, Concurrency)
-Tools       → Composition utilities (compat, stdlib, data DSL, patterns)
-Solutions   → Application scenarios (data platform, web services, microservices)
-```
-
-**Chinese Names**: Dao (道) → Fa (法) → Shu (术) → Yong (用)
-
-**Reference**: [Architecture Overview](../docs/ARCHITECTURE.md) | [Architecture Guide](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
-
----
+**Learn di-effect through progressive, hands-on examples.**
 
 ## Quick Start
 
 ```bash
-# Install core
+# Install core package
 pip install -e packages/di-effect-core
 
-# Run examples
-python -m examples.quickstart.basic_di
-python -m examples.contracts.result.basics
-python -m examples.contracts.injector.registration
-python -m examples.tools.patterns.factory_pattern
+# Run your first example
+python -m examples.basics.hello_di
 ```
 
----
+## Learning Path
 
-## Learning Paths
+### 📚 Basics (Start Here)
 
-### Path 1: Core Runtime (Contracts Layer)
+**Core concepts in progressive order. Each example introduces 1-2 new concepts.**
 
-**For**: Understanding di-effect's runtime contracts
+1. **`hello_di.py`** - Your first DI example
+   *Concepts: Service registration, Inject[T], resolution*
 
-1. **Result Contract** (`contracts/result/`)
-   - Error handling without exceptions
-   - Composition with map/flat_map
-   - Error boundaries
+2. **`result.py`** - Error handling without exceptions
+   *Concepts: Result[E, T], Success/Failure, is_success()*
 
-2. **Injector Contract** (`contracts/injector/`)
-   - Service registration and resolution
-   - Scopes (SINGLETON, TRANSIENT)
-   - Lifecycle management
+3. **`result_composition.py`** - Railway-oriented programming
+   *Concepts: map(), flat_map(), error propagation*
 
-3. **Concurrency** (`contracts/concurrency/`)
-   - ThreadSafe injector
-   - Async dependency injection
+4. **`scopes.py`** - Service lifecycle management
+   *Concepts: SINGLETON vs TRANSIENT scopes*
 
-**Start here** if you're new to di-effect.
+5. **`effect.py`** - Deferred computation with context
+   *Concepts: Effect[R, E, T], lazy evaluation, context passing*
 
-### Path 2: Composition Tools (Tools Layer)
+6. **`computation.py`** - Wrapping functions for DI
+   *Concepts: Computation[R, E, T], dependency metadata*
 
-**For**: Building with di-effect DSLs and utilities
+7. **`async_di.py`** - Concurrent dependency resolution
+   *Concepts: AsyncInjector, parallel execution*
 
-1. **Data DSL** (`tools/data/`)
-   - Spec/Plan/Runner architecture
-   - Pipeline composition
+**Time investment**: ~30-45 minutes
+**Prerequisites**: Basic Python knowledge
 
-2. **Patterns** (`tools/patterns/`)
-   - Factory pattern
-   - Decorator pattern
+### 🎨 Patterns
 
-**Continue here** after mastering Contracts layer.
+**Design patterns implemented with DI.**
 
-### Path 3: Solutions (Solutions Layer)
+- **`factory.py`** - Factory pattern with Protocol interfaces
+- **`pipeline.py`** - Data pipeline composition with Spec/Plan/Runner
 
-**For**: Real-world applications
+**When to study**: After completing Basics
+**Use case**: Building reusable, composable components
 
-1. **Data Platform** (`solutions/data_platform/`)
-   - Batch processing
-   - CDC/PIT transformations
-   - Governance
+### 🔌 Integrations
 
-2. **Web Services** (`solutions/web_services/`)
-   - Flask integration
-   - FastAPI integration
+**Integrate di-effect with popular frameworks.**
 
-**Apply concepts** in production scenarios.
+- **`web_flask.py`** - Flask/WSGI application integration
+- **`database.py`** - Database connection factories with DI
 
----
+**When to study**: When building real applications
+**Prerequisites**: Basics + Patterns
 
-## Directory Structure
+### 🚀 Real World
 
-```
-examples/
-├── quickstart/             # Getting started (5 examples)
-├── principles/             # First principles and design patterns
-├── contracts/              # Core runtime contracts
-│   ├── result/             # Result[E, T] - 2 examples
-│   ├── effect/             # Effect[R, E, T] - 1 example
-│   ├── computation/        # Computation[R, E, T] - 1 example
-│   ├── injector/           # DI graph and scopes - 2 examples
-│   └── concurrency/        # Async injector example
-├── tools/                  # Composition tools
-│   ├── data/               # Data platform DSL (PipelineSpec, Mermaid)
-│   ├── connectors/         # Database/stream factories
-│   ├── io/                 # DataFrame I/O
-│   └── patterns/           # Reusable composition patterns
-└── solutions/              # Solution scenarios
-    ├── data_platform/      # Production examples (CDC, PIT, governance, ingestion, etc.)
-    └── web_services/       # WSGI integration
-```
+**Complete application examples combining multiple concepts.**
+
+- **`order_processing.py`** - Order processing system (DI + Result + Scopes)
+- **`data_pipeline.py`** - ETL data pipeline (Effect + Computation)
+
+**When to study**: After Integrations
+**Purpose**: See how everything fits together
 
 ---
 
 ## Architecture Alignment
 
-Each example demonstrates:
+Examples follow di-effect's four-layer architecture:
 
-- **Clear layer boundary**: Which layer it belongs to
-- **Contract adherence**: How it uses core contracts
-- **Composition**: How layers build on each other
-- **SSOT principles**: Single source of truth
-
----
-
-## Running Examples
-
-### Core Examples (No Extra Dependencies)
-
-```bash
-python -m examples.quickstart.basic_di
-python -m examples.contracts.result.basics
-python -m examples.contracts.injector.registration
-python -m examples.tools.patterns.factory_pattern
+```
+📖 Basics       → Contracts layer (Result, Effect, Computation, Injector)
+🎨 Patterns     → Tools layer (composition utilities)
+🔌 Integrations → Tools layer (external system adapters)
+🚀 Real World   → Solutions layer (complete applications)
 ```
 
-### Examples Requiring Additional Packages
-
-```bash
-# Install required packages
-pip install -e packages/di-effect-data      # For tools/data/
-pip install -e packages/di-effect-dataframe # For tools/io/
-pip install -e packages/di-effect-db        # For tools/connectors/
-pip install -e packages/di-effect-web       # For solutions/web_services/
-
-# Run examples
-python -m examples.tools.data.pipeline_spec
-python -m examples.tools.io.dataframe_io_basic
-python -m examples.solutions.web_services.wsgi_service
-```
-
----
-
-## Next Steps
-
-1. Read [Architecture Guide](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
-2. Complete [Contracts Layer Examples](contracts/README.md)
-3. Build with [Tools Layer](tools/)
-4. Deploy [Solutions](solutions/)
+**Reference**: [Architecture Overview](../docs/ARCHITECTURE.md)
 
 ---
 
 ## Design Principles
 
-From [Architecture](../docs/ARCHITECTURE.md):
+Each example demonstrates:
 
-1. **Immutable, versioned core data structures**
-2. **Compatibility-first** (Python 3.6-3.13)
-3. **Clear boundaries** between core and extensions
-4. **SSOT documentation** for all design decisions
+- **Single Concept Focus** - One example = one core idea
+- **Progressive Complexity** - From simple to advanced
+- **Runnable Code** - Every example has `main()` and runs standalone
+- **Best Practices** - Shows the recommended way, not just possible ways
 
 ---
 
-## Layer Descriptions
+## Running Examples
 
-### Principles Layer
-First principles, invariants, and design patterns. Reference documentation for architectural decisions (ADRs).
+### Individual Example
 
-### Contracts Layer
-Core runtime contracts that define behavior:
-- **Result[E, T]**: Business error boundaries
-- **Effect[R, E, T]**: Deferred computation with dependencies
-- **Computation[R, E, T]**: Policy wrapper for execution
-- **Injector**: Dependency graph resolution
-- **Concurrency**: ThreadSafe and Async execution models
+```bash
+python -m examples.basics.hello_di
+python -m examples.patterns.factory
+python -m examples.real_world.order_processing
+```
 
-### Tools Layer
-Composition utilities built on contracts:
-- **compat**: Python version compatibility
-- **stdlib**: Standard library extensions
-- **data**: Spec/Plan/Runner DSL
-- **patterns**: Reusable composition patterns
+### All Examples in a Category
 
-### Solutions Layer
-Complete application scenarios:
-- **data_platform**: Reference implementation (batch, CDC/PIT, governance)
-- **web_services**: HTTP service integrations
-- **microservices**: Distributed system patterns
+```bash
+# Run all basics examples
+for f in examples/basics/*.py; do python -m examples.basics.$(basename $f .py); done
+```
+
+---
+
+## Contributing Examples
+
+When adding new examples:
+
+1. **Choose the right category**:
+   - New concept? → `basics/`
+   - Design pattern? → `patterns/`
+   - Framework integration? → `integrations/`
+   - Complete app? → `real_world/`
+
+2. **Follow naming conventions**:
+   - Semantic names (not numbers): `hello_di.py`, not `01_di.py`
+   - One concept per file: `factory.py`, not `factory_and_strategy.py`
+
+3. **Structure**: `imports → helpers → main() → if __name__`
+
+4. **Keep it simple**: 100-300 lines ideal, max 500 lines
+
+---
+
+## Next Steps
+
+1. ✅ Complete [Basics](basics/) (7 examples, ~30 min)
+2. 📖 Read [Architecture Guide](../docs/ARCHITECTURE.md)
+3. 🎨 Study [Patterns](patterns/) for reusable designs
+4. 🔌 Check [Integrations](integrations/) for your framework
+5. 🚀 Build something with [Real World](real_world/) as reference
+
+---
+
+## Additional Resources
+
+- **Documentation**: [docs/](../docs/)
+- **API Reference**: [packages/di-effect-core/](../packages/di-effect-core/)
+- **Guidelines**: [rules/guidelines.md](../rules/guidelines.md)
+- **Integration Tests**: [tests/integration/](../tests/integration/) (for POC-level examples)
