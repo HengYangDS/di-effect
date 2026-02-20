@@ -259,6 +259,20 @@ def test_load_config_env_disabled(tmp_path, monkeypatch):
     assert cfg.NAME == 'file'
 
 
+def test_load_config_requires_file_loaders(tmp_path):
+    class LoaderRequiredConfig(BaseConfig):
+        NAME: str = 'default'
+
+    config_path = tmp_path / 'settings.json'
+    config_path.write_text('{"NAME": "file"}', encoding='utf-8')
+
+    with pytest.raises(ConfigError, match='Config file loaders are required'):
+        load_config(
+            LoaderRequiredConfig,
+            files=[str(config_path)],
+        )
+
+
 def test_load_config_mapping_layers():
     class MappingConfig(BaseConfig):
         PORT: int = 80
