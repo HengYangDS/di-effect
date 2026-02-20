@@ -46,7 +46,7 @@ def get_git_last_modified(filepath: pathlib.Path) -> str:
             ['git', 'log', '-1', '--format=%ci', '--', str(filepath)],
             capture_output=True,
             text=True,
-            check=True
+            check=True,
         )
 
         if result.stdout.strip():

@@ -94,7 +94,6 @@ def _ruff_default_paths() -> List[str]:
         'tests',
         'examples',
         'tools',
-        'benchmarks',
         'docs',
         'conftest.py',
         'sitecustomize.py',
