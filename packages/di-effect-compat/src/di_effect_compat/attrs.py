@@ -113,7 +113,7 @@ def _supports_generic_slots() -> bool:
     try:
         _T = typing.TypeVar('_T')
 
-        @attrs.define(slots=True)
+        @_attrs.define(slots=True)
         class _Probe(typing.Generic[_T]):
             value: int = 0
 
