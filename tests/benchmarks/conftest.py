@@ -9,6 +9,8 @@ This module provides pytest fixtures and utilities used across all benchmark tes
 
 import pytest
 
+from di_effect_core.markers.injection import Inject
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -41,14 +43,14 @@ def simple_services():
     class ServiceB:
         """Service depending on ServiceA."""
 
-        def __init__(self, a: ServiceA):
+        def __init__(self, a: Inject[ServiceA]):
             self.a = a
             self.value = 'B'
 
     class ServiceC:
         """Service depending on ServiceA and ServiceB."""
 
-        def __init__(self, a: ServiceA, b: ServiceB):
+        def __init__(self, a: Inject[ServiceA], b: Inject[ServiceB]):
             self.a = a
             self.b = b
             self.value = 'C'

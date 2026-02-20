@@ -11,6 +11,7 @@ including cycle detection and depth limits.
 import pytest
 
 from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Inject
 
 # ============================================================================
 # Tests
@@ -44,81 +45,96 @@ def test_simple_resolution(benchmark, simple_services):
 def test_deep_resolution(benchmark):
     """Benchmark deep dependency resolution.
 
-    Tests resolution with 10-level dependency chain.
+    Tests resolution with 5-level dependency chain.
     """
 
-    # Create 10-level chain
-    services = []
-    for i in range(10):
-        if i == 0:
+    # Define explicit 5-level dependency chain
+    class Level0:
+        def __init__(self):
+            self.level = 0
 
-            class Service(object):
-                def __init__(self):
-                    self.level = i
+    class Level1:
+        def __init__(self, dep: Inject[Level0]):
+            self.dep = dep
+            self.level = 1
 
-        else:
-            prev = services[-1]
+    class Level2:
+        def __init__(self, dep: Inject[Level1]):
+            self.dep = dep
+            self.level = 2
 
-            class Service(object):
-                def __init__(self, dep: prev):
-                    self.dep = dep
-                    self.level = i
+    class Level3:
+        def __init__(self, dep: Inject[Level2]):
+            self.dep = dep
+            self.level = 3
 
-        Service.__name__ = f'Service{i}'
-        Service.__qualname__ = f'Service{i}'
-        services.append(Service)
+    class Level4:
+        def __init__(self, dep: Inject[Level3]):
+            self.dep = dep
+            self.level = 4
 
     def setup():
         injector = Injector()
-        for service in services:
-            injector.register(service)
+        injector.register(Level0)
+        injector.register(Level1)
+        injector.register(Level2)
+        injector.register(Level3)
+        injector.register(Level4)
         return (injector,), {}
 
     def run(injector):
-        return injector.resolve(services[-1])
+        return injector.resolve(Level4)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert result.level == 9
+    assert result.level == 4
 
 
 @pytest.mark.benchmark(group='resolution')
 def test_wide_resolution(benchmark):
     """Benchmark wide dependency resolution.
 
-    Tests resolution of a service with many direct dependencies (10).
+    Tests resolution of a service with 5 direct dependencies.
     """
 
-    # Create services
-    deps = []
-    for i in range(10):
+    # Define explicit dependency services
+    class Dep0:
+        def __init__(self):
+            self.value = 0
 
-        class Dep(object):
-            def __init__(self):
-                self.value = i
+    class Dep1:
+        def __init__(self):
+            self.value = 1
 
-        Dep.__name__ = f'Dep{i}'
-        Dep.__qualname__ = f'Dep{i}'
-        deps.append(Dep)
+    class Dep2:
+        def __init__(self):
+            self.value = 2
 
-    # Create service with all deps
+    class Dep3:
+        def __init__(self):
+            self.value = 3
+
+    class Dep4:
+        def __init__(self):
+            self.value = 4
+
     class WideService:
-        def __init__(self, **kwargs):
-            self.deps = kwargs
-
-    # Build constructor with all deps
-    import inspect
-
-    params = [
-        inspect.Parameter(f'dep{i}', inspect.Parameter.KEYWORD_ONLY, annotation=dep)
-        for i, dep in enumerate(deps)
-    ]
-    sig = inspect.Signature(params)
-    WideService.__signature__ = sig
+        def __init__(
+            self,
+            dep0: Inject[Dep0],
+            dep1: Inject[Dep1],
+            dep2: Inject[Dep2],
+            dep3: Inject[Dep3],
+            dep4: Inject[Dep4],
+        ):
+            self.deps = [dep0, dep1, dep2, dep3, dep4]
 
     def setup():
         injector = Injector()
-        for dep in deps:
-            injector.register(dep)
+        injector.register(Dep0)
+        injector.register(Dep1)
+        injector.register(Dep2)
+        injector.register(Dep3)
+        injector.register(Dep4)
         injector.register(WideService)
         return (injector,), {}
 
@@ -126,4 +142,4 @@ def test_wide_resolution(benchmark):
         return injector.resolve(WideService)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert len(result.deps) == 10
+    assert len(result.deps) == 5

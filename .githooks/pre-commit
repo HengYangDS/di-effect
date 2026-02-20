@@ -75,13 +75,21 @@ def _run_pre_commit(repo_root: Path) -> int:
     return result.returncode
 
 
-def main() -> int:
+def _run_root_artifact_check(repo_root: Path) -> int:
+    result = subprocess.run(
+        [sys.executable, '-m', 'scripts.checks.check_root_artifacts'],
+        check=False,
+        cwd=str(repo_root),
+    )
+    return result.returncode
+
+
+def _check_violations() -> Dict[str, List[str]]:
+    """Check staged files for encoding/line-ending violations."""
     violations: Dict[str, List[str]] = {}
     for path in _staged_files():
         data = _read_index(path)
-        if data is None:
-            continue
-        if b'\0' in data:
+        if data is None or b'\0' in data:
             continue
 
         issues = []
@@ -96,14 +104,23 @@ def main() -> int:
 
         if issues:
             violations[path] = issues
+    return violations
 
+
+def main() -> int:
+    violations = _check_violations()
     if violations:
         print('ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.')
         for path, issues in sorted(violations.items()):
             print(f'  {path}: {", ".join(issues)}')
         return 1
 
-    return _run_pre_commit(_repo_root())
+    repo_root = _repo_root()
+    root_check = _run_root_artifact_check(repo_root)
+    if root_check != 0:
+        return root_check
+
+    return _run_pre_commit(repo_root)
 
 
 if __name__ == '__main__':
