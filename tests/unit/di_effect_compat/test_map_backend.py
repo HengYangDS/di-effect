@@ -119,6 +119,15 @@ def test_map_backend_semantics():
         removed.delete('missing')
 
 
+def test_map_backend_accepts_backend_values():
+    backend = map_backend({'a': 1})
+    assert map_backend(backend) is backend
+
+    updated = backend.update(map_backend({'b': 2}))
+    assert updated.get('a') == 1
+    assert updated.get('b') == 2
+
+
 def test_map_backend_get_with_default():
     backend = map_backend_module._MapBackend({'a': 1})
     assert backend.get('missing', 'fallback') == 'fallback'

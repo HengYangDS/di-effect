@@ -4,7 +4,12 @@
 # Imports
 # ============================================================================
 
+import importlib.util
+
 import pytest
+
+if importlib.util.find_spec('examples.data_platform') is None:
+    pytest.skip('data platform examples are not available', allow_module_level=True)
 
 from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_payload
 from examples.data_platform.cdc.cdc_pit_poc import build_cdc_pit_payload

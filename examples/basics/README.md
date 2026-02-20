@@ -1,52 +1,120 @@
 # Basics Examples
 
-**Core di-effect concepts in progressive order.**
+**Core di-effect concepts in optimal learning order.**
 
 ## Learning Path
 
-Work through these examples in order. Each introduces 1-2 new concepts:
+Work through these examples in 4 phases:
 
-1. **`hello_di.py`** - Your first DI example
+### Phase 1: Dependency Injection (4 examples)
+
+1. **`injector_basics.py`** - Your first DI example
    *Learn: Service registration, Inject[T], resolution*
 
-2. **`injector_graph.py`** - DI dependency graph construction
+2. **`injector_dependencies.py`** - Dependency graph construction
    *Learn: Dependency chains, auto-wiring, graph resolution*
 
-3. **`result.py`** - Error handling without exceptions
-   *Learn: Result[E, T], Success/Failure, is_success()*
-
-4. **`result_composition.py`** - Railway-oriented programming
-   *Learn: map(), flat_map(), error propagation*
-
-5. **`scopes.py`** - Service lifecycle management
+3. **`injector_scopes.py`** - Service lifecycle management
    *Learn: SINGLETON vs TRANSIENT scopes*
 
-6. **`effect.py`** - Deferred computation with context
+4. **`injector_async.py`** - Concurrent dependency resolution
+   *Learn: AsyncInjector, parallel execution*
+
+### Phase 2: Error Handling (2 examples)
+
+5. **`result_basics.py`** - Error handling without exceptions
+   *Learn: Result[E, T], Success/Failure, is_success()*
+
+6. **`result_patterns.py`** - Railway-oriented programming
+   *Learn: map(), flat_map(), error propagation*
+
+### Phase 3: Functional Effects (3 examples)
+
+7. **`effect_basics.py`** - Deferred computation with context
    *Learn: Effect[R, E, T], lazy evaluation, context passing*
 
-7. **`effect_composition.py`** - Composing effects for complex workflows
+8. **`effect_patterns.py`** - Composing effects for complex workflows
    *Learn: Effect chains, error handling, practical patterns*
 
-8. **`computation.py`** - Wrapping functions for DI
+9. **`computation_basics.py`** - Wrapping functions for DI
    *Learn: Computation[R, E, T], dependency metadata*
 
-9. **`async_di.py`** - Concurrent dependency resolution
-   *Learn: AsyncInjector, parallel execution*
+### Phase 4: Advanced Techniques (2 examples)
+
+10. **`markers_advanced.py`** - Beyond Inject[T]
+    *Learn: Param[T], Value[str], ConfigKey[str]*
+
+11. **`lazy_dependencies.py`** - Breaking circular dependencies
+    *Learn: Lazy[T], cycle resolution strategies*
 
 ## Time Investment
 
-**~45-60 minutes** to complete all 9 examples.
+**~60-75 minutes** to complete all 11 examples.
+
+**Per Phase**:
+- Phase 1 (DI): ~20 min
+- Phase 2 (Result): ~15 min
+- Phase 3 (Effects): ~20 min
+- Phase 4 (Advanced): ~15 min
 
 ## Running Examples
 
-```bash
-# Individual
-python -m examples.basics.hello_di
+### Individual Example
 
-# All basics examples
-cd examples/basics
-for f in *.py; do python -m examples.basics.$(basename $f .py); done
+```bash
+python -m examples.basics.injector_basics
+python -m examples.basics.result_basics
 ```
+
+### All Basics (Recommended Order)
+
+```bash
+cd examples/basics
+for f in injector_basics injector_dependencies injector_scopes injector_async \
+         result_basics result_patterns effect_basics effect_patterns \
+         computation_basics markers_advanced lazy_dependencies; do
+    python -m examples.basics.$f
+done
+```
+
+### By Phase
+
+```bash
+# Phase 1: DI
+for f in injector_basics injector_dependencies injector_scopes injector_async; do
+    python -m examples.basics.$f
+done
+
+# Phase 2: Result
+for f in result_basics result_patterns; do
+    python -m examples.basics.$f
+done
+
+# Phase 3: Effects
+for f in effect_basics effect_patterns computation_basics; do
+    python -m examples.basics.$f
+done
+
+# Phase 4: Advanced
+for f in markers_advanced lazy_dependencies; do
+    python -m examples.basics.$f
+done
+```
+
+## Concepts Covered
+
+### Core Contracts
+- ✅ Injector (registration, resolution, scopes, async)
+- ✅ Result[E, T] (basics, composition, patterns)
+- ✅ Effect[R, E, T] (basics, composition, patterns)
+- ✅ Computation[R, E, T] (wrapping, metadata)
+
+### Dependency Markers
+- ✅ Inject[T] - Type-based injection
+- ✅ Param[T] - Runtime parameters
+- ✅ Value[str] - Named values
+- ✅ ConfigKey[str] - Configuration
+- ✅ Lazy[T] - Circular dependency breaking
 
 ## Next Steps
 
@@ -54,3 +122,11 @@ After completing basics:
 - Study [../patterns/](../patterns/) for design patterns
 - Check [../integrations/](../integrations/) for framework integration
 - Build with [../real_world/](../real_world/) as reference
+
+## Tips
+
+1. **Follow the order** - Each example builds on previous concepts
+2. **Run the code** - Don't just read, execute and experiment
+3. **Read docstrings** - Each file explains what/why/how
+4. **Modify and break** - Best way to learn is by experimenting
+5. **Take breaks** - Absorb one phase before moving to next

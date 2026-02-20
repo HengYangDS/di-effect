@@ -4,9 +4,13 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 import os
 
 import pytest
+
+if importlib.util.find_spec('examples.data_platform') is None:
+    pytest.skip('data platform examples are not available', allow_module_level=True)
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
