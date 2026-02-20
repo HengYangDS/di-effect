@@ -2,6 +2,12 @@
 
 This directory contains performance benchmarks for the di-effect core dependency injection system.
 
+## Storage Location
+
+Benchmark results are stored under `var/benchmarks` (not root) to keep the repository clean.
+If you run benchmarks with `-o addopts=""`, the repository pytest hook still forces storage into
+`var/benchmarks` to avoid generating a root `.benchmarks` directory.
+
 ## Why Benchmarks Are Separate
 
 Benchmarks are excluded from normal test runs because:

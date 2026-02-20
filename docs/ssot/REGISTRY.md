@@ -177,6 +177,7 @@ Rules:
 | DOC-GUIDE-015 | guides/fp/README.md | Index | Active |  |
 | DOC-GUIDE-016 | guides/perf/README.md | Index | Active |  |
 | DOC-GUIDE-017 | guides/reference/04_TESTING_STRATEGY.md | Guide | Active |  |
+| DOC-GUIDE-020 | guides/reference/08_CODE_QUALITY_REPORT.md | Report | Active | Code quality & coverage analysis |
 | DOC-GUIDE-018 | guides/reference/05_RUNBOOK_REGISTRY.md | Guide | Active |  |
 | DOC-GUIDE-019 | guides/reference/06_REPO_LAYOUT.md | Guide | Active |  |
 | DOC-GUIDE-020 | guides/reference/07_PACKAGE_METADATA_POLICY.md | Guide | Active |  |
