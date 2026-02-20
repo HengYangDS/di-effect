@@ -128,7 +128,6 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 - Enable the OpenTelemetry plugin only when tracing is required.
 - Keep core observability hooks stable and versioned.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Zero mandatory overhead -> plugin via registration.

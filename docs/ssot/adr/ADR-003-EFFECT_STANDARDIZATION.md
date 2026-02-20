@@ -135,7 +135,6 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 3. Need metadata, hooks, or policy -> use Computation.
 4. Need IO/State style abstractions -> implement externally in extensions or defer to 2.x; use existing libraries when possible.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Minimality invariant -> limit core to Result/Effect/Computation.

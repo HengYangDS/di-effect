@@ -53,7 +53,6 @@ flowchart LR
 
 **Total**: 38 days code implementation
 
-
 :::{toctree}
 :hidden:
 :maxdepth: 1

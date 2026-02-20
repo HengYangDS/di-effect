@@ -69,7 +69,6 @@ The examples have been organized into 5 focused modules for better maintainabili
 ### Naming & Conventions
 - [Standard Terminology Mapping](07_CONVENTIONS_TYPES.md#91-standard-terminology-mapping) - `NAMING-001`
 
-
 ### Application Patterns (21 patterns)
 See [08_APPLICATION_PATTERNS.md](08_APPLICATION_PATTERNS.md) for comprehensive application-layer minimization patterns including:
 - Registry Module Packs
@@ -112,7 +111,6 @@ See example `BASIC-DI-001` in CODE_EXAMPLES 04
 
 - **Next**: [04 Basic Usage](04_BASIC_USAGE.md)
 - **Parent**: [Usage Guides Index](../README.md)
-
 
 :::{toctree}
 :hidden:

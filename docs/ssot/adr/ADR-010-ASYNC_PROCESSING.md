@@ -128,7 +128,6 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 - Use AsyncInjector for I/O-bound workloads.
 - Use sync Injector for CPU-bound or legacy code.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic parity -> AsyncInjector mirrors sync behavior.

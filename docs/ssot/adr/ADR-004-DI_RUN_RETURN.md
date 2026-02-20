@@ -140,7 +140,6 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 2. Framework errors -> raise framework exception.
 3. Do not wrap Result inside another Result.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Boundary clarity -> framework errors raise exceptions.

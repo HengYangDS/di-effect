@@ -332,9 +332,9 @@ For minimal application code with strong testability and deterministic behavior:
 
 ```text
 Injector:
- - Registry: O(N) entries (dependency count)
- - DependencyGraph: O(N + E) nodes/edges (structural sharing via pyrsistent)
- - Compilation cache: O(F) plans (function count)
+- Registry: O(N) entries (dependency count)
+- DependencyGraph: O(N + E) nodes/edges (structural sharing via pyrsistent)
+- Compilation cache: O(F) plans (function count)
 
 Rule of thumb: memory is proportional to graph size and plan count; measure in your environment.
 Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
@@ -604,7 +604,6 @@ RUN-90
 | **Injector**     | Dependency injector (resolver)                                        |
 | **Scope**        | Dependency lifecycle strategy                                         |
 | **Lazy[T]**      | Lazy proxy (breaks cycles)                                            |
-
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

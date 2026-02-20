@@ -299,7 +299,6 @@ Notes:
 - Use `catalog.tier` (gold/silver/bronze) to set SLO and retention by default.
 - Storage shares are directional; actuals depend on coverage and column counts.
 
-
 ---
 
 ## Retention and Cost Envelope

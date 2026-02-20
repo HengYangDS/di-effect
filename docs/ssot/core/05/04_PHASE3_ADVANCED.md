@@ -150,7 +150,6 @@ class Injector:
 - [OK] Speedup meets benchmark targets
 - [OK] Memory overhead acceptable (<10% for typical workloads)
 
-
 #### Day 3: GlobalCache (ADR-016)
 
 **Purpose**: Share compiled plans across injector instances (optional optimization).
@@ -209,7 +208,6 @@ class GlobalCache:
 - [OK] Memory bounded (LRU eviction if needed)
 - [OK] Documented use cases and trade-offs
 
-
 ### Track 2: Developer Experience (5 days)
 
 #### Day 4: Constructor Injection (ADR-006)
@@ -262,7 +260,6 @@ class OrderService:
 - [OK] Forward references work
 - [OK] Clear error messages for missing dependencies
 - [OK] Integration with existing registration system
-
 
 #### Day 5-6: Lazy[T] (ADR-033)
 
@@ -333,7 +330,6 @@ class HeavyService:
 - [OK] Thread-safe resolution
 - [OK] Clear debugging (resolved status visible)
 - [OK] Integration with Inject[T] markers
-
 
 #### Day 7-8: Lifecycle Hooks + Diagnostics (ADR-005, Bonus ADRs B-5, B-6)
 
@@ -460,6 +456,5 @@ Phase 3 adds advanced capabilities:
 - **Diagnostics**: Deep resolution tracing for debugging
 
 This phase balances raw performance with developer experience, producing a feature-complete framework in 8 days.
-
 
 **End of Phase 3 Implementation Guide**

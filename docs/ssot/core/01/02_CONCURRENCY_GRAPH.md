@@ -272,8 +272,8 @@ def my_decorator(func: Any) -> Any:
 1. **Python versions**: 3.6-3.13 (full support via compat modules, ADR-008)
 
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
- - `asyncio.to_thread` uses a local shim (not in compat modules)
- - `@cached_property` -> `di_effect_compat.cache.cached_property`
+- `asyncio.to_thread` uses a local shim (not in compat modules)
+- `@cached_property` -> `di_effect_compat.cache.cached_property`
 - `contextvars` uses same module name (3.6 uses backport)
 
 2. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)
@@ -301,21 +301,20 @@ This architecture fully implements the ADR decisions:
 - Progressive compilation (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 - Optional global cache
 - Framework errors inherit Error
- - Unified compat module import path
+- Unified compat module import path
 
 4. **Performance optimization**
 
 - pyrsistent (immutability + structural sharing)
 - lightweight graph algorithms (Kahn + DFS)
 - cachetools (TTL cache)
- - compat.cache.cache (signature cache)
+- compat.cache.cache (signature cache)
 
 ---
 
 ## Next Steps
 
 Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad laws.
-
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

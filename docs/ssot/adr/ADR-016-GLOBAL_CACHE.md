@@ -128,7 +128,6 @@ Some resources are expensive to create and can be shared across Injectors within
 - Enable GlobalCache only for shared, expensive resources.
 - Keep default Injector behavior unchanged.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Isolation by default -> GlobalCache is opt-in.

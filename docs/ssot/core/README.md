@@ -61,5 +61,4 @@
 - [06/01_OPTIMIZATION_STRATEGY.md](06/01_OPTIMIZATION_STRATEGY.md) - optimization strategy and performance budget
 - [06/02_POLICY_ENGINE.md](06/02_POLICY_ENGINE.md) - policy engine and parity rules
 
-
 Back: [../README.md](../README.md)

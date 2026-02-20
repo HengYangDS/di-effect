@@ -377,14 +377,12 @@ class GraphStatistics:
             ),
         }
 
-
 def _key_id(key: object) -> str:
     kind = getattr(key, 'kind', None)
     canonical = getattr(key, 'canonical', None)
     if kind and canonical:
         return f'{kind}:{canonical}'
     return f'type:{key.__module__}.{key.__qualname__}'
-
 
 def _key_meta(key: object) -> dict:
     kind = getattr(key, 'kind', None)
@@ -400,7 +398,6 @@ def _key_meta(key: object) -> dict:
         'module': key.__module__,
         'qualname': key.__qualname__,
     }
-
 
 @attrs.frozen(slots=True)
 class DependencyGraph:

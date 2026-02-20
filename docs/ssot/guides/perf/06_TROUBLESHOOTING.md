@@ -49,7 +49,6 @@ if metrics.max_stack_depth > 20:
     # Refactor to flatten dependencies
 ```
 
-
 ### 2. Low Cache Hit Rate
 
 **Symptoms**:
@@ -98,7 +97,6 @@ class BadService:
 class GoodService:
     some_service: SomeService = field()  # Injected and cached
 ```
-
 
 ### 3. Memory Growth
 
@@ -151,7 +149,6 @@ except DependencyCycleError as e:
     # Refactor to break cycle (use Lazy[T])
 ```
 
-
 ### 4. Compilation Takes Too Long
 
 **Symptoms**:
@@ -199,7 +196,6 @@ injector.compile_spec(computation)
 pr.disable()
 pr.print_stats(sort='cumulative')
 ```
-
 
 ### 5. Excessive Dependencies
 
@@ -261,7 +257,6 @@ class Service:
             return self.optional_dep.get().process()
 ```
 
-
 ### 6. Resolution Depth Exceeded
 
 **Symptoms**:
@@ -313,7 +308,6 @@ class ServiceB:
 # Before: A -> B -> C -> D -> E (depth 5)
 # After: A -> [B, C, D, E] (depth 2 with proper design)
 ```
-
 
 ### 7. Benchmark Variance
 

@@ -134,7 +134,6 @@ Constructor injection keeps dependencies explicit and alignable with static type
 - If boilerplate grows, improve registration helpers instead of hiding dependencies.
 - Prefer explicit registration packs and typed config adapters for minimal app code; do not introduce facades.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Explicitness -> constructor injection for dependencies.

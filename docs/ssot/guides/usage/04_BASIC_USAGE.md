@@ -69,7 +69,6 @@ result = injector.run(notify_user, user_id=123)
 - `injector.run()`: Entry point; auto-resolves and injects dependencies
 - Return type: `Result[Exception, T]` (Success/Failure)
 
-
 ### 1.2 Scope Management
 
 - **Example ID**: `SCOPE-001`
@@ -132,7 +131,6 @@ result2 = injector.run(process_request)
 - `Scope.REQUEST`: unique per scope (default scope = one Injector.run)
 - `Scope.SESSION`: unique per session/tenant until cleared
 - `Scope.TRANSIENT`: new instance per injection
-
 
 ### 1.3 Circular Dependency Handling - Lazy
 
@@ -220,7 +218,6 @@ result_error = safe_divide_and_double(10, 0).run({})
 - `.flat_map(f)`: monadic flat_map (chain)
 - `.map(f)`: functor map
 - `.run(ctx)`: execute Effect and get Result
-
 
 ### 2.2 Result Monad Operations
 

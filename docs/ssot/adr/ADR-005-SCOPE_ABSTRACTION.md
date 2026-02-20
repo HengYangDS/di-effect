@@ -144,7 +144,6 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 3. Request or task scoped resources -> Request.
 4. Tenant or user session data -> Session.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Lifecycle consistency -> define Singleton/Transient/Request.

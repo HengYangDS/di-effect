@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-20
-- **Reference map**: [../../data-platform/00_INTRO/02_OVERVIEW.md](../../data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
+- **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -21,24 +21,24 @@ This guide establishes conventions for writing, formatting, and organizing docum
 
 ## 2. General Principles
 
-### 2.1 信达雅 (Fidelity, Clarity, Elegance)
+### 2.1 Fidelity, Clarity, Elegance
 
 All documentation should embody the three principles of excellent translation:
 
-1. **信 (Fidelity)**: Accurate, truthful content
-   - Technical correctness is paramount
-   - Code examples must work
-   - Links must be valid
+1. **Fidelity**: Accurate, truthful content
+  - Technical correctness is paramount
+  - Code examples must work
+  - Links must be valid
 
-2. **达 (Clarity)**: Clear, understandable expression
-   - Simple language preferred
-   - Complex concepts explained step-by-step
-   - Examples support understanding
+2. **Clarity**: Clear, understandable expression
+  - Simple language preferred
+  - Complex concepts explained step-by-step
+  - Examples support understanding
 
-3. **雅 (Elegance)**: Refined, professional presentation
-   - Consistent formatting
-   - Proper grammar and spelling
-   - Visual appeal and organization
+3. **Elegance**: Refined, professional presentation
+  - Consistent formatting
+  - Proper grammar and spelling
+  - Visual appeal and organization
 
 ---
 
@@ -329,22 +329,22 @@ injector.register(...)
 service = injector.get(...)
 ```
 
-### 6.4 Chinese-English Spacing
+### 6.4 CJK-English Spacing
 
-**Standard**: Add spaces between Chinese and English text
+**Standard**: Add spaces between CJK and English text
 
 ```markdown
-✅ 这是 Python 代码示例
-❌ 这是Python代码示例
+✅ CJK text Python example
+❌ CJKtextPython example
 
-✅ 使用 `get()` 方法获取依赖
-❌ 使用`get()`方法获取依赖
+✅ Use `get()` to fetch dependencies
+❌ Use`get()`to fetch dependencies
 ```
 
 **Exception**: No spaces in code or technical terms
 ```markdown
-✅ 配置 injector 对象
-✅ 使用 DI 框架
+✅ Configure injector object
+✅ Use DI framework
 ```
 
 ---
@@ -501,7 +501,7 @@ pre-commit run --all-files
 
 ```markdown
 - Item
-   - Nested          ❌ 3 spaces (odd)
+  - Nested          ❌ 3 spaces (odd)
   - Nested           ✅ 2 spaces
 
 -No space            ❌ Missing space
@@ -595,8 +595,6 @@ python scripts/checks/check_doc_format.py
 **Issues**: Report at repository issue tracker
 **Discussions**: Use GitHub Discussions
 **Updates**: Submit PRs with improvements
-
----
 
 **Maintained by**: Documentation Team
 **Next Review**: 2026-Q2

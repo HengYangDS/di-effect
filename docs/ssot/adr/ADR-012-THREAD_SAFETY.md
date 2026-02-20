@@ -130,7 +130,6 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 - Use ThreadSafeInjector in multi-threaded environments.
 - Use default Injector for single-threaded or async-only workloads.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Safety invariant -> lock-free reads, locked Scope writes.

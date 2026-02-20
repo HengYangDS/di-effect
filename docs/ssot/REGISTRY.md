@@ -71,7 +71,6 @@ Rules:
 
 ## 4. Registry
 
-
 ### 4.1 Root
 
 | Doc ID | Path | Role | Status | Notes |
@@ -264,7 +263,6 @@ Rules:
 | DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md | Plan | Active |  |
 | DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md | Plan | Active |  |
 | DOC-PLAN-005 | planning/README.md | Index | Active |  |
-
 
 ---
 

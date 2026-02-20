@@ -178,7 +178,6 @@ class ScopeManager:
         state.scope = ScopeContext()
 ```
 
-
 ContextBuilder (scope binding helper):
 
 ```python

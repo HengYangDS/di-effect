@@ -71,19 +71,19 @@ This ADR resolves the placement question definitively.
 ### Functional Requirements
 
 1. **Core package** must include:
-   - Denial-of-service prevention (depth limits, graph size limits)
-   - Contract validation (version checks, type safety)
-   - Resource exceptions for limit violations
+  - Denial-of-service prevention (depth limits, graph size limits)
+  - Contract validation (version checks, type safety)
+  - Resource exceptions for limit violations
 
 2. **Perf package** must include:
-   - Operational resilience patterns (circuit breaker, retry, timeout, bulkhead)
-   - Performance optimization (caching, batching, parallel execution)
-   - Integration with external resilience libraries (tenacity)
+  - Operational resilience patterns (circuit breaker, retry, timeout, bulkhead)
+  - Performance optimization (caching, batching, parallel execution)
+  - Integration with external resilience libraries (tenacity)
 
 3. **Observability package** must include:
-   - Metrics collection (Prometheus, OpenTelemetry)
-   - Structured logging integration (structlog)
-   - Resource monitoring (psutil)
+  - Metrics collection (Prometheus, OpenTelemetry)
+  - Structured logging integration (structlog)
+  - Resource monitoring (psutil)
 
 ### Assumptions
 

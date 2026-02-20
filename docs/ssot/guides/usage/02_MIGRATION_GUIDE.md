@@ -1025,6 +1025,5 @@ See:
 - **Implementation details**: [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Issue tracking**: GitHub Issues (to be created)
 
-
 - **Last updated**: 2026-01-22 (P2-12 Fix)
 - **Contributors**: Submit your migration notes and best practices.

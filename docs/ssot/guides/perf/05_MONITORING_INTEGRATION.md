@@ -58,7 +58,6 @@ compilation_duration = Histogram(
     buckets=(0.01, 0.05, 0.1, 0.5, 1.0, 2.0, 5.0)
 )
 
-
 def record_resolution(metrics: ResolutionMetrics, service_name: str, success: bool):
     """Record resolution metrics to Prometheus."""
     resolution_duration.labels(
@@ -91,7 +90,6 @@ app = FastAPI()
 # Mount Prometheus metrics endpoint
 metrics_app = make_asgi_app()
 app.mount("/metrics", metrics_app)
-
 
 @app.get("/api/service")
 async def get_service():

@@ -41,5 +41,4 @@
 
 - [data-platform/README.md](data-platform/README.md) - index for the split data platform guide
 
-
 Back: [../README.md](../README.md)

@@ -105,15 +105,15 @@ git commit -m "docs: Update inline documentation and docstrings"
 **Tasks**:
 1. Add to `.pre-commit-config.yaml`:
    ```yaml
-   - repo: local
+  - repo: local
      hooks:
-       - id: check-doc-links
+      - id: check-doc-links
          name: Check documentation links
          entry: python scripts/lint/check_doc_links.py
          language: system
          pass_filenames: false
 
-       - id: check-doc-size
+      - id: check-doc-size
          name: Check documentation size
          entry: python scripts/checks/check_doc_size.py
          language: system
@@ -128,12 +128,12 @@ git commit -m "docs: Update inline documentation and docstrings"
      validate-docs:
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v3
-         - name: Validate links
+        - uses: actions/checkout@v3
+        - name: Validate links
            run: python scripts/lint/check_doc_links.py
-         - name: Check sizes
+        - name: Check sizes
            run: python scripts/checks/check_doc_size.py
-         - name: Generate metrics
+        - name: Generate metrics
            run: python scripts/checks/check_doc_metrics.py
    ```
 
@@ -267,19 +267,19 @@ docs/
 
 **Options**:
 1. **Algolia DocSearch** (recommended)
-   - Free for open source
-   - Excellent search UX
-   - Easy integration
+  - Free for open source
+  - Excellent search UX
+  - Easy integration
 
 2. **Local search** (MkDocs/Docusaurus)
-   - No external dependencies
-   - Works offline
-   - Slower indexing
+  - No external dependencies
+  - Works offline
+  - Slower indexing
 
 3. **Elasticsearch**
-   - Self-hosted
-   - Powerful search
-   - More complex setup
+  - Self-hosted
+  - Powerful search
+  - More complex setup
 
 ### 4. API Documentation
 
@@ -429,30 +429,30 @@ pytest --doctest-modules docs/
 ### High Priority Risks
 
 1. **Uncommitted Changes Conflict**
-   - **Risk**: Merge conflicts when committing
-   - **Mitigation**: Commit in logical groups, test each
+  - **Risk**: Merge conflicts when committing
+  - **Mitigation**: Commit in logical groups, test each
 
 2. **Documentation Drift**
-   - **Risk**: Docs become outdated as code changes
-   - **Mitigation**: CI checks, automated updates
+  - **Risk**: Docs become outdated as code changes
+  - **Mitigation**: CI checks, automated updates
 
 3. **Contributor Friction**
-   - **Risk**: Contributors avoid updating docs
-   - **Mitigation**: Clear guidelines, automation
+  - **Risk**: Contributors avoid updating docs
+  - **Mitigation**: Clear guidelines, automation
 
 ### Medium Priority Risks
 
 1. **Tool Maintenance**
-   - **Risk**: Custom scripts need updates
-   - **Mitigation**: Good test coverage, documentation
+  - **Risk**: Custom scripts need updates
+  - **Mitigation**: Good test coverage, documentation
 
 2. **Search Quality**
-   - **Risk**: Poor search results frustrate users
-   - **Mitigation**: Regular search analytics review
+  - **Risk**: Poor search results frustrate users
+  - **Mitigation**: Regular search analytics review
 
 3. **Performance**
-   - **Risk**: Large doc site becomes slow
-   - **Mitigation**: Lazy loading, CDN, optimization
+  - **Risk**: Large doc site becomes slow
+  - **Mitigation**: Lazy loading, CDN, optimization
 
 ---
 
@@ -574,7 +574,6 @@ The documentation system is **production-ready** with a solid foundation:
 | Version | Date | Summary |
 |---------|------|---------|
 | 1.0 | 2026-02-20 | Initial roadmap creation |
-
 
 **Prepared by**: Documentation Optimization Team
 **Review by**: Architecture Committee

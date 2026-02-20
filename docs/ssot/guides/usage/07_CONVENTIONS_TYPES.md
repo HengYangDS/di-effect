@@ -87,7 +87,6 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 3. **Maintainability**: naming and variance strategies are centralized
 4. **Automated checks**: pre-commit hooks can detect violations
 
-
 ### 10.2 Variance Decision Rules
 
 - **Example ID**: `VARIANCE-001`

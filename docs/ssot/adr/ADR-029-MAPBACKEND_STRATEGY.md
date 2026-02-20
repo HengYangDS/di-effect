@@ -143,7 +143,6 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 - Use `select_map_backend()` to pin a backend explicitly and pass the selection
   into `map_backend()`/`map_backend_info()`; global selection is removed.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Deterministic choice -> explicit selection per injector or call.
@@ -433,7 +432,6 @@ payload = {
     'registry_version': 42,
 }
 ```
-
 
 ### B. Performance and Test Results
 

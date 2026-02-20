@@ -145,7 +145,6 @@ Notes:
 - Credentials stay in config loaders or secret managers.
 - Parameter binding stays outside core for flexibility.
 
-
 ### SQL Output Mapping - IO Managers
 
 | Dataset           | Sink           | Format  | Example                          |
@@ -191,7 +190,6 @@ Notes:
 - The dataset registry lives in config, not pipeline code.
 - IO managers resolve dataset ids to locations and formats.
 
-
 ### Extract and Load Skeleton - Code-as-Config
 
 ```python
@@ -216,7 +214,6 @@ Notes:
 - For SQL-only, remove `transform`.
 - For in-db ELT, replace `transform` + `load_step` with `dolphindb_step`.
 
-
 ### Connector Type Matrix
 
 | Type        | Role   | Required Keys                | Optional Keys                | Notes               |
@@ -239,7 +236,6 @@ Notes:
 - For RDBMS, prefer `sql.path` to keep SQL in files.
 - For any source type, `source.candidates` and `source.degrade.*` enable failover and bounded degradation.
 - When `ddb.script.path` is present, `ddb.target.table` is required (source or sink).
-
 
 ### DolphinDB Warehouse Metadata (SSOT)
 
@@ -273,7 +269,6 @@ Notes:
 - `ddb.table.partition` and `ddb.table.options` are intentionally generic to keep SSOT stable.
 - Runtime merges `ddb.*` table intent keys into `ddb.params` when invoking scripts; explicit `ddb.params` keys take precedence.
 
-
 ### DolphinDB Ecosystem Constraints (SSOT)
 
 > **Goal**: Keep connectors and plugins aligned with server baselines.
@@ -288,7 +283,6 @@ Notes:
 
 - Connector and plugin baselines are tracked in research and promoted when validated.
 - Record plugin inventory and connector versions in PoC and E2E evidence packs.
-
 
 ### ETL Recipes - Minimal DSL
 
@@ -307,7 +301,6 @@ Notes:
 - `source.params` applies to API queries.
 - `sink.database` and `sink.mode` are optional for DuckDB/DolphinDB.
 - IO managers can map JSON to parquet.
-
 
 ### API Reliability (HTTP Source)
 
@@ -343,7 +336,6 @@ extract_step(
 )
 ```
 
-
 ### Connector Contract - Minimal
 
 ```python
@@ -376,7 +368,6 @@ Notes:
 - Connectors live in extensions (for example `di-effect-db`, `di-effect-cloud`, `di-effect-api`).
 - Use `sql_step` + `dolphindb_step` for RDBMS -> DolphinDB ELT.
 
-
 ### SQL-to-DolphinDB - ELT Pattern
 
 ```python
@@ -393,7 +384,6 @@ Notes:
 
 - `orders_stage` must be in a staging location readable by DolphinDB.
 - Use `sql.mode='execute'` for DDL or merge operations when needed.
-
 
 ### Multi-source Fusion - Minimal DSL
 
@@ -551,7 +541,6 @@ Notes:
 
 - `{{dataset(...)}}` is adapter-templated to a physical table/view.
 - Use `merge_key` and `merge_ts` names consistent with `source.params`.
-
 
 ### Multi-Source Merge and Conflict Policy
 
@@ -810,7 +799,6 @@ Notes:
 
 - `DolphinDbSession` comes from `di-effect-db` (dolphindb adapter module).
 - Load secrets via config or env, never inline in code.
-
 
 ### DolphinDB Layered Transform - ODS to DWD to DM
 

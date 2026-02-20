@@ -65,11 +65,11 @@ Ordering:
 
 1) If no current row exists, insert with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`.
 2) If current row exists and payload changes:
- - close current row: `valid_to_ts = source_ts`, `is_current = false`
- - insert new version with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
+- close current row: `valid_to_ts = source_ts`, `is_current = false`
+- insert new version with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
 3) For deletes:
- - close current row: `valid_to_ts = source_ts`, `is_current = false`
- - insert tombstone with `op` = `d`, `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
+- close current row: `valid_to_ts = source_ts`, `is_current = false`
+- insert tombstone with `op` = `d`, `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
 
 ### CDC Merge Skeleton - DolphinDB
 

@@ -58,7 +58,6 @@ stats = injector.plan_cache_stats()
 
 **Performance targets**: see guides/perf/01_BENCHMARKS.md (numbers are workload-dependent).
 
-
 ### 6.2 Signature Cache
 
 - **Example ID**: `PERF-CACHE-001`
@@ -139,7 +138,6 @@ except DependencyNotFoundError as e:
 - Explicitly names the missing dependency
 - Shows the call chain (who requires it)
 - Provides fix suggestions
-
 
 ### 7.2 Circular Dependency Error
 

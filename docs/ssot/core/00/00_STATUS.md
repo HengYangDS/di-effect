@@ -316,8 +316,8 @@ RUN-94
   - ADR-035: parity tests + deterministic export ordering + policy registry lint
 3. **Release prep**
 
- - [OK] Update version + changelog (2026-01-31, v0.3.0)
- - [ ] Publish packages
+- [OK] Update version + changelog (2026-01-31, v0.3.0)
+- [ ] Publish packages
 
 ### Short-term goals - 2 weeks
 
@@ -373,7 +373,6 @@ RUN-94
 - [Effect Systems](https://www.microsoft.com/en-us/research/publication/effect-handlers/)
 - [networkx Documentation](https://networkx.org/documentation/stable/)
 - [graphlib Documentation](https://docs.python.org/3/library/graphlib.html)
-
 
 - **Project Contact**: [Your Team]
 - **Last Review**: 2026-02-08 (Matrix smoke logs refreshed; fast run)

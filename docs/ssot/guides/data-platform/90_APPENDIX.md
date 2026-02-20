@@ -312,7 +312,6 @@ Notes:
 - CI should lint the policy registry (SSOT-11 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md)).
 - Verify Appendix A mirror alignment. Optional JSON export generation uses SSOT-12 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
 
-
 ### B.2 Semantic Validation Rules - Summary
 
 Summary:
@@ -329,7 +328,6 @@ Notes:
 - Run semantic checks in CI or at pipeline registration time.
 - Keep semantic lint in adapters to avoid core coupling.
 - Validate `source.*` and `sink.*` completeness for connector steps.
-
 
 ### B.2.1 Semantic Validation Rules - Detail
 
@@ -378,7 +376,6 @@ Notes:
 - `source.failover.mode` in {none,auto,manual}.
 - `source.degrade.policy` in {stop,last_success}.
 - If `source.degrade.policy` is set, require `source.degrade.max_staleness_s`.
-
 
 #### `sink.*`
 
@@ -917,7 +914,6 @@ Notes:
 
 - `impact_score` thresholds align with the governance section in 06_GOVERNANCE_OBSERVABILITY.md.
 - Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin reproducibility.
-
 
 ### Appendix N.1: Data Map Snapshot Schema (Minimal)
 

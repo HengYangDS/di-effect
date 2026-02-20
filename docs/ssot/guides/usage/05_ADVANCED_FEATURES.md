@@ -71,7 +71,6 @@ values = sorted(result.value for result in results if result.is_success())
 - Singletons need internal synchronization (e.g., Lock)
 - Scope write paths are locked; read paths are lock-free
 
-
 ### 3.2 Async Execution
 
 - **Example ID**: `ASYNC-001`
@@ -115,7 +114,6 @@ async def run_async() -> Any:
 - `async_injector.run()`: async entry point (awaitable Result)
 - `@di.injectable`: can decorate async functions
 - `asyncio.gather()`: concurrent execution of Effects
-
 
 ### 3.3 Constructor Injection
 
@@ -216,7 +214,6 @@ outcome = result.fold(
 - Supports static analysis (dependency graph)
 - Deferred execution (declarative programming)
 
-
 ### 4.2 Custom Effect Type
 
 - **Example ID**: `CUSTOM-EFFECT-001`
@@ -308,7 +305,6 @@ def test_notify_with_mock() -> Any:
 
 - `Injector.register(Database, lambda: FakeDatabase(), override=True)`: temporary dependency override (test double)
 - `Injector()` fixture: create a fresh injector per test (isolation)
-
 
 ### 5.2 Effect Testing
 

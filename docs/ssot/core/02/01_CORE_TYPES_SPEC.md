@@ -32,7 +32,6 @@ Developers who need to understand the framework type system and monad implementa
 - Understand basic monad concepts
 - Familiar with Python type annotations
 
-
 - **Version**: 6.1 Final (ADR-driven)
 - **Date**: 2026-01-26
 - **Status**: Implementation Ready
@@ -769,7 +768,6 @@ class ResourceLimits:
     resolution_timeout_ms: Optional[int] = 30000
     factory_timeout_ms: Optional[int] = 5000
 
-
 @frozen(slots=True)
 class DIConfig:
     """Injector configuration."""
@@ -949,7 +947,6 @@ Read [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) for:
 - Type constraints and generic rules
 - Variance rules
 - Type system summary
-
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

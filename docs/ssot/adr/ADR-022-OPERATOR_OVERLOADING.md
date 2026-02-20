@@ -411,7 +411,7 @@ Using `&` or `+` is misleading:
 ### C. Non-Operator Magic Methods
 
 - Optional ergonomics (not part of the algebraic set):
- - `__call__` (alias `.run()`), `__getitem__` (read-only resolve), `__await__` (async).
+- `__call__` (alias `.run()`), `__getitem__` (read-only resolve), `__await__` (async).
 - These must be thin aliases and must not introduce new composition semantics.
 - These are accessors, not combinators; they do not count toward operator choices.
 - Avoid `__bool__`, `__len__`, `__iter__`, `__contains__` to prevent implicit control-flow semantics.

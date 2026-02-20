@@ -131,7 +131,6 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 - If reuse appears in three or more places, introduce a type-specific Protocol.
 - If cross-type reuse remains unsatisfied, record for 2.x evaluation.
 
-
 ### Derivation Steps - From Invariants to Design
 
 1. Toolchain compatibility -> no HKT simulation in core.

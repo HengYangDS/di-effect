@@ -481,7 +481,6 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 | ADR decisions       | [adr/README.md](../../adr/README.md)                                            |
 | Project status      | [00_STATUS.md](../../core/00/00_STATUS.md)                         |
 
-
 - **App-layer minimization**: see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
 - **Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).
 **SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).

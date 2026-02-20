@@ -56,7 +56,6 @@ injector = Injector()
 register_data_access(injector, dsn='postgresql://localhost')
 ```
 
-
 ### 11.2 Typed Config Adapter Boundary
 
 - **Example ID**: `APP-CONFIG-001`
@@ -83,7 +82,6 @@ injector = Injector()
 injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 ```
 
-
 ### 11.3 Layered BaseConfig Loader
 
 - **Example ID**: `APP-CONFIG-002`
@@ -105,7 +103,6 @@ config = load_config(
     overrides={'PORT': 9000},
 )
 ```
-
 
 ### 11.4 DepKey Alias Map - TypeKey <-> NameKey
 
@@ -134,7 +131,6 @@ def resolve_with_aliases(injector: Injector, key: DepKey, aliases: Dict[DepKey, 
 
 db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 ```
-
 
 ### 11.5 Provider Template + Lifecycle Protocol
 
@@ -165,7 +161,6 @@ injector = Injector()
 injector.register(Database, lambda: Database('sqlite:///:memory:'), scope=Scope.SINGLETON)
 ```
 
-
 ### 11.6 Result Pipeline Composition
 
 - **Example ID**: `APP-RESULT-001`
@@ -184,7 +179,6 @@ def load_user(user_id: int) -> Result[Exception, dict]:
 
 result = validate_user_id(42).flat_map(load_user)
 ```
-
 
 ### 11.7 Data-Only Hooks for Debugging
 
@@ -208,7 +202,6 @@ class DebugHooks:
 global_hooks = get_global_hooks()
 global_hooks.register(DebugHooks())
 ```
-
 
 ### 11.8 Registry Overlays - Environment/Test
 
@@ -239,7 +232,6 @@ register_base(injector)
 register_test_overrides(injector)
 ```
 
-
 ### 11.9 Test Harness Pack
 
 - **Example ID**: `APP-TEST-001`
@@ -264,7 +256,6 @@ def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Inject
     return injector
 ```
 
-
 ### 11.10 Optional Adapter Skeleton - Extension-Only
 
 - **Example ID**: `APP-ADAPTER-001`
@@ -286,7 +277,6 @@ def build_dataframe_adapter() -> Any:
         return pandas.DataFrame(rows)
     return to_frame
 ```
-
 
 ### 11.11 Dataframe IO Helpers - CSV/Parquet/Feather
 
@@ -311,7 +301,6 @@ arrow_tbl = read_feather('data.feather')  # falls back to pyarrow if installed
 write_feather(arrow_tbl, 'snapshot.feather')
 ```
 
-
 ### 11.12 Connector Helpers - DB and Streaming
 
 - **Example ID**: `APP-CONNECTOR-001`
@@ -329,7 +318,6 @@ consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
 
 **Notes**:
 - Redis URLs can target Redis-protocol engines (for example, Dragonfly).
-
 
 ### 11.13 Package Capability Reuse - Curated Dependencies
 
@@ -356,7 +344,6 @@ class UserService:
 injector = Injector()
 injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 ```
-
 
 ### 11.14 Provider Manifest - Data-Driven Registration
 
@@ -395,7 +382,6 @@ injector = Injector()
 register_manifest(injector, manifest)
 ```
 
-
 ### 11.15 Hook Pack - Single Registration
 
 - **Example ID**: `APP-HOOK-PACK-001`
@@ -419,7 +405,6 @@ class ObservabilityPack:
 
 get_global_hooks().register(ObservabilityPack())
 ```
-
 
 ### 11.16 Bootstrap Blueprint - Explicit Assembly
 
@@ -463,7 +448,6 @@ spec = BootSpec(
 
 injector = build_injector(spec)
 ```
-
 
 ### 11.17 Declarative SystemSpec - Composition Root
 
@@ -539,7 +523,6 @@ cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
 ```
 
-
 ### 11.18 SystemSpec Validation - Deterministic Checks
 
 - **Example ID**: `APP-SPEC-VALID-001`
@@ -564,7 +547,6 @@ issues = [SpecIssue('duplicate_provider', 'db at 0')]
 filtered = filter_issues(issues, ['duplicate_provider'])
 messages = format_issues(filtered)
 ```
-
 
 ### 11.19 Spec Pack Builder - Pure Data
 
@@ -597,7 +579,6 @@ def data_access_spec(dsn: str) -> SystemSpec:
         providers=[ProviderSpec(Database, lambda: Database(dsn), scope=Scope.SINGLETON)]
     )
 ```
-
 
 ### 11.20 Spec Composition Order - Base -> Env -> Test
 
@@ -634,7 +615,6 @@ test = SystemSpec(providers=[ProviderSpec('db', lambda: 'test', override=True)])
 
 final_spec = merge_in_order([base, env, test]) # base -> env -> test
 ```
-
 
 ### 11.21 Validate + Compile - Minimal Pipeline
 
@@ -720,7 +700,6 @@ if not is_valid:
     raise RuntimeError('; '.join(f"{issue.code}:{issue.message}" for issue in issues))
 injector = compile_spec(spec)
 ```
-
 
 ### 11.22 Spec Overlay + Validate + Compile
 
@@ -818,7 +797,6 @@ if not is_valid:
 injector = compile_spec(final_spec)
 ```
 
-
 ### 11.23 SpecIssue Filter + Format - Minimal Example
 
 - **Example ID**: `APP-SPEC-ISSUE-001`
@@ -843,7 +821,6 @@ issues = [SpecIssue('duplicate_provider', 'db at 0')]
 filtered = filter_issues(issues, ['duplicate_provider'])
 messages = format_issues(filtered)
 ```
-
 
 ### 11.24 Spec Fingerprint + Injector Cache - Minimal Example
 
