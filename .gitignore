@@ -45,3 +45,9 @@ tools/datahub/.datahub/
 build/
 dist/
 docs/_build/
+
+# Intermediate process documents (cleanup 2026-02-20)
+docs/ssot/00_AUDIT_REPORT.md
+docs/ssot/00_PROGRESS_SUMMARY.md
+docs/ssot/.archive/
+docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md
