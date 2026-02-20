@@ -38,7 +38,6 @@ LEGACY_DIR_MAP = {
     'airflow': 'tools/airflow',
     'airflow-artifacts': 'artifacts/e2e/airflow',
     'artifacts/evidence': 'evidence',
-    'reports/benchmarks': 'benchmarks',
     'e2e-artifacts': 'artifacts/e2e',
     'e2e-artifacts-py312': 'artifacts/e2e/py312',
     'pip-wheels': 'cache/pip/wheels',
