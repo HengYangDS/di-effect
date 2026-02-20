@@ -3,7 +3,7 @@
 Uses git history to determine last modification date for each file.
 
 Usage:
-    python scripts/maintenance/add_doc_dates.py [--check] [--file FILE]
+    python scripts/maintenance/add_doc_dates.py [--check] [--file FILE] [--include-archive]
 """
 
 import datetime
@@ -42,6 +42,10 @@ INCLUDE_ARCHIVE_OPTION = typer.Option(
     False, '--include-archive', help='Include docs/ssot/.archive in the scan.'
 )
 VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 DATE_FIELD_PATTERNS = (
     re.compile(r'^-\s+\*\*Date:\*\*', re.MULTILINE),
@@ -158,6 +162,11 @@ def _iter_doc_files(docs_root: Path, *, include_archive: bool) -> list:
     if include_archive:
         return files
     return [path for path in files if '.archive' not in path.parts]
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 @app.command()

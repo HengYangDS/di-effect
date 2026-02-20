@@ -7,7 +7,7 @@ Automatically repairs:
 - Line endings (LF only)
 
 Usage:
-    python scripts/maintenance/fix_doc_format.py [--check] [--file FILE]
+    python scripts/maintenance/fix_doc_format.py [--check] [--file FILE] [--include-archive]
 """
 
 import pathlib
@@ -15,6 +15,7 @@ import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 from typing import Optional
 
 from scripts._shared._bootstrap import configure_pycache_prefix
@@ -53,8 +54,12 @@ FIX_TYPES = (
     'line_endings',
 )
 
+# ============================================================================
+# Helpers
+# ============================================================================
 
-def _collect_files(file: Optional[pathlib.Path], *, include_archive: bool) -> list[pathlib.Path]:
+
+def _collect_files(file: Optional[pathlib.Path], *, include_archive: bool) -> List[pathlib.Path]:
     """Return the list of docs to process."""
     if file:
         return [file]
@@ -208,6 +213,11 @@ def fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
     except Exception as e:
         print(f'Error processing {filepath}: {e}', file=sys.stderr)
         return {}
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 @app.command()
