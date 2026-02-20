@@ -86,7 +86,7 @@ Rules:
 | DOC-ROOT-008 | 00_PHASE6_FINAL_SUMMARY.md | Report | Complete | Phase 6 final optimization summary |
 | DOC-ROOT-009 | 00_OPTIMIZATION_COMPLETE.md | Report | Complete | Phase 1-7 comprehensive optimization summary |
 | DOC-ROOT-010 | 00_COMPREHENSIVE_DOCUMENTATION_REVIEW.md | Report | Active | Full cross-project documentation audit |
-| DOC-ROOT-011 | 00_FORMAT_ANALYSIS_REPORT.md | Report | Active | Format validation and 信达雅 analysis |
+| DOC-ROOT-011 | 00_FORMAT_ANALYSIS_REPORT.md | Report | Active | Format validation and fidelity/clarity/elegance analysis |
 | DOC-ROOT-012 | 00_NEXT_STEPS_ROADMAP.md | Planning | Active | Future enhancements and roadmap |
 
 ### 4.2 Core

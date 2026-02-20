@@ -148,13 +148,13 @@ All tables maintain consistent column counts and proper markdown syntax.
 - **Consistent spacing**: Yes
 
 
-### 8. Chinese-English Spacing (信达雅 Analysis)
+### 8. Chinese-English Spacing (Fidelity/Clarity/Elegance Analysis)
 **Status**: Not fully validated
 
-**Note**: The 信达雅 principle primarily applies to:
-- **信 (Fidelity)**: Accurate technical content ✅
-- **达 (Clarity)**: Clear expression ✅
-- **雅 (Elegance)**: Refined presentation ⚠️
+**Note**: The fidelity/clarity/elegance principle primarily applies to:
+- **Fidelity**: Accurate technical content (ok)
+- **Clarity**: Clear expression (ok)
+- **Elegance**: Refined presentation (needs improvement)
 
 **Spacing between Chinese and English**:
 - Not systematically enforced across all docs
@@ -163,8 +163,8 @@ All tables maintain consistent column counts and proper markdown syntax.
 
 **Example ideal spacing**:
 ```markdown
-这是中文 English 内容    # Good: spaces around English
-这是中文English内容      # Acceptable in code/tech docs
+Chinese English content    # Good: spaces around English
+ChineseEnglishContent      # Acceptable in code/tech docs
 ```
 
 ---
@@ -253,9 +253,9 @@ All tables maintain consistent column counts and proper markdown syntax.
 
 ---
 
-## 信达雅 Assessment (Fidelity, Clarity, Elegance)
+## Fidelity/Clarity/Elegance Assessment
 
-### 信 (Fidelity) - Accuracy ✅
+### Fidelity - Accuracy
 **Rating**: 5/5
 
 - Technical content accurate
@@ -263,7 +263,7 @@ All tables maintain consistent column counts and proper markdown syntax.
 - Links and references valid
 - Terminology consistent
 
-### 达 (Clarity) - Expression ✅
+### Clarity - Expression
 **Rating**: 5/5
 
 - Clear structure and organization
@@ -271,7 +271,7 @@ All tables maintain consistent column counts and proper markdown syntax.
 - Code blocks well-formatted
 - Tables readable and consistent
 
-### 雅 (Elegance) - Presentation ⚠️
+### Elegance - Presentation
 **Rating**: 4.5/5
 
 - **Strengths**:
@@ -285,7 +285,7 @@ All tables maintain consistent column counts and proper markdown syntax.
   - List indentation (visual)
   - Chinese-English spacing (optional)
 
-**Overall 信达雅 Score**: 4.8/5 - EXCELLENT
+**Overall Fidelity/Clarity/Elegance Score**: 4.8/5 - EXCELLENT
 
 ---
 

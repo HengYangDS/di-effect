@@ -17,7 +17,7 @@
 - Structure documentation added
 - Comprehensive audit report created
 
-**Phase 3**: Document Splitting (信达雅)
+**Phase 3**: Document Splitting (Fidelity/Clarity/Elegance)
 - 2 critical oversized docs split
 - 9 reference docs accepted as exceptions
 
@@ -47,7 +47,7 @@
 
 **Phase 9**: Format Validation
 - Format checker tool created
-- 信达雅 analysis completed
+- Fidelity/Clarity/Elegance analysis completed
 - 239 non-critical issues documented
 
 ---
@@ -359,8 +359,8 @@ pytest --doctest-modules docs/
 
 **Languages to consider**:
 - English (primary) ✅
-- Chinese (简体中文)
-- Japanese (日本語)
+- Chinese (Simplified)
+- Japanese
 
 **Tools**:
 - Sphinx i18n

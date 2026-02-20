@@ -60,7 +60,7 @@ All 9 oversized documents are **acceptable exceptions**:
 - Reference nature: Documents serve as comprehensive references (glossary-like)
 - Usability: Keeping content together improves findability
 - MECE compliance: Current structure maintains MECE principles
-- Phase 3 precedent: Already successfully split 2 critical docs (信达雅 principle applied)
+- Phase 3 precedent: Already successfully split 2 critical docs (fidelity/clarity/elegance principle applied)
 
 **Decision**: **ACCEPT** current structure as optimal for reference material
 
@@ -153,7 +153,7 @@ Status: ⚠️ 9 acceptable exceptions
 Phase 6 maintained the conservative approach from Phase 5:
 
 1. **Respect Existing Quality**: Documentation was already 4.5/5 stars after Phase 1-4
-2. **信达雅 Principle**: Phase 3 refactoring applied fidelity/clarity/elegance successfully
+2. **Fidelity/Clarity/Elegance Principle**: Phase 3 refactoring applied fidelity/clarity/elegance successfully
 3. **MECE Preservation**: Current structure maintains MECE principles
 4. **Reference Material**: Many large docs are comprehensive references (intentionally comprehensive)
 5. **Sustainable Automation**: Tools added in Phase 5 prevent future degradation
@@ -221,7 +221,7 @@ Phase 6 successfully completed the comprehensive optimization initiative started
 | Phase | Date | Focus | Status |
 |-------|------|-------|--------|
 | **Phase 1-2** | 2026-02-20 | Architecture & Audit | ✅ Complete |
-| **Phase 3** | 2026-02-20 | Document Splitting (信达雅) | ✅ Complete |
+| **Phase 3** | 2026-02-20 | Document Splitting (Fidelity/Clarity/Elegance) | Complete |
 | **Phase 4** | 2026-02-20 | Registry & Polish | ✅ Complete |
 | **Phase 5** | 2026-02-20 | Automation Tools | ✅ Complete |
 | **Phase 6** | 2026-02-20 | Final Optimization | ✅ Complete |

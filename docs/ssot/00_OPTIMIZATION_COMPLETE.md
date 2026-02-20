@@ -62,7 +62,7 @@ The di-effect documentation system has been comprehensively reviewed, optimized,
 **Impact**: Established solid foundation for optimization
 
 
-### Phase 3: Document Splitting (信达雅) ✅
+### Phase 3: Document Splitting (Fidelity/Clarity/Elegance)
 **Date**: 2026-02-20
 **Focus**: Apply fidelity, clarity, elegance principles
 
@@ -239,7 +239,7 @@ python scripts/checks/check_doc_metrics.py --json
    - Documentation was already 4.5/5 stars after Phase 1-4
    - Avoided unnecessary disruption
 
-2. **信达雅 (Fidelity, Clarity, Elegance)**
+2. **Fidelity/Clarity/Elegance**
    - Applied to Phase 3 document splitting
    - Maintained content integrity
 
@@ -264,7 +264,7 @@ python scripts/checks/check_doc_metrics.py --json
 - All serve as comprehensive references (glossaries, specs, blueprints)
 - Splitting would reduce usability
 - Content has high internal cohesion
-- Phase 3 already applied 信达雅 to 2 critical documents
+- Phase 3 already applied fidelity/clarity/elegance to 2 critical documents
 
 **Result**: Conservative approach validated as optimal
 
@@ -302,7 +302,7 @@ python scripts/checks/check_doc_metrics.py --json
 2. **Automation Focus**: Tools provide long-term value
 3. **Conservative Strategy**: Avoided unnecessary disruption
 4. **Quality Metrics**: Data-driven decision making
-5. **信达雅 Principle**: Applied thoughtfully to critical documents
+5. **Fidelity/Clarity/Elegance Principle**: Applied thoughtfully to critical documents
 
 ### What We Avoided
 
