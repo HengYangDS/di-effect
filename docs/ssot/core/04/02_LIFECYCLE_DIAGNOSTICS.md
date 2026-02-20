@@ -184,7 +184,7 @@ class Cache:
     pass
 
 injector = Injector()
-di.use(injector)
+di = di.use(injector)
 
 @di.register
 class UserService:
@@ -213,7 +213,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
 injector = Injector()
-di.use(injector)
+di = di.use(injector)
 
 @di.register
 class UserService:

@@ -172,7 +172,7 @@ order_message = result.fold(
 ```
 
 **Note**: Bare Python types are shorthand for `TypeKey`. Use `NameKey` for named/config dependencies; no implicit type/name conversion.
-**Note**: `@di.register` uses the global facade; call `di.use(Injector())` before decorating classes.
+**Note**: `@di.register` uses a bound facade; bind first with `di = di.use(Injector())`.
 
 ---
 

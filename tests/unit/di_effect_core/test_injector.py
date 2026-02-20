@@ -159,16 +159,15 @@ def test_circular_dependency_detection():
         injector.resolve(Foo)
 
 
-def test_di_register_uses_default_injector():
+def test_di_register_uses_bound_injector():
     injector = Injector()
-    di.use(injector)
+    di_ctx = di.use(injector)
 
-    @di.register
+    @di_ctx.register
     class Baz:
         pass
 
     assert isinstance(injector.resolve(Baz), Baz)
-    di.reset()
 
 
 def test_name_key_resolution():
@@ -860,16 +859,6 @@ def test_injector_is_cached_for_scopes():
     with ScopeManager.enter_session():
         ScopeManager.set_session_instance(key, None)
         assert _is_cached(scope, key, reg_session)
-
-
-def test_injector_does_not_set_default_for_di_instance():
-    previous = di._default_injector
-    di._default_injector = None
-    try:
-        Injector()
-        assert di._default_injector is None
-    finally:
-        di._default_injector = previous
 
 
 def test_injector_register_decorator_with_parentheses():

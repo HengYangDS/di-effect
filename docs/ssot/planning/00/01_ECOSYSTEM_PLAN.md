@@ -174,7 +174,7 @@ Path normalization:
 - Core exposes Result and Effect as the only FP abstractions today; no additional monad types or runtime layers (ADR-003).
 - Computation is a policy wrapper over Effect, not an FP abstraction.
 - IO/State/Reader/Writer live in extensions as thin wrappers compiled to Effect.
-- Future: core may absorb IO/State/Reader if enterprise adoption and benchmarks justify it; otherwise keep in di-effect-fp.
+- Future: core may absorb IO/State/Reader if enterprise adoption and performance checks justify it; otherwise keep in di-effect-fp.
 - No HKT or typeclass machinery in core (ADR-017); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.
 
@@ -379,7 +379,6 @@ packages/
 docs/
 examples/
 tests/
-  benchmarks/
 scripts/ (see guides/reference/05_RUNBOOK_REGISTRY.md)
 ```
 

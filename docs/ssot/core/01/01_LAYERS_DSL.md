@@ -308,7 +308,7 @@ from di_effect_core.result.core import Result
 from di_effect_core.markers.injection import Inject, Param
 
 injector = Injector()
-di.use(injector)
+di = di.use(injector)
 
 class User:
     def __init__(self, user_id: int) -> None:

@@ -1,20 +1,23 @@
-"""DI DSL helpers for composition and markers.
+"""DI DSL helpers for composition and explicit injector binding.
 
 Responsibility: Provide ergonomic helpers for DI and computations so call sites stay consistent.
-Usage: Use in user code to annotate dependencies.
-Boundary: No injector execution.
+Usage: Use in user code to annotate dependencies and bind an Injector explicitly.
+Boundary: No implicit injector state.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
 from typing import Optional
+from typing import Type
+from typing import overload
 
 from di_effect_core.computation.core import Computation
-from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================
@@ -22,36 +25,98 @@ from di_effect_core.registry.scope import Scope
 # ============================================================================
 
 __all__ = [
+    'DiContext',
     'di',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_core.injector.core import Injector
+
+    InjectorLike = Injector
+else:
+    InjectorLike = Any
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-class _DI:
-    """Lightweight DSL facade."""
+class DiContext:
+    """Bound DI facade with an explicit Injector."""
 
-    def __init__(self) -> None:
-        self._default_injector = None
+    __slots__ = ('_injector',)
 
-    def _set_default_if_none(self, injector) -> None:
-        """Return set default if none."""
-        if self._default_injector is None:
-            self._default_injector = injector
+    def __init__(self, injector: InjectorLike) -> None:
+        self._injector = injector
 
-    def use(self, injector):
-        self._default_injector = injector
-        return injector
+    @property
+    def injector(self) -> InjectorLike:
+        """Return the bound Injector instance."""
+        return self._injector
 
-    def reset(self) -> None:
-        self._default_injector = None
+    @overload
+    def register(
+        self,
+        dep_key: None = ...,
+        factory: None = ...,
+        *,
+        scope: Scope = ...,
+        override: bool = ...,
+    ) -> Callable[[Type[Any]], DepKey]: ...  # pragma: no cover
 
-    def injector(self):
-        if self._default_injector is None:
-            raise ContractError('Default injector not set. Call di.use(Injector())')
-        return self._default_injector
+    @overload
+    def register(
+        self,
+        dep_key: DepKey,
+        factory: Optional[Callable[[], Any]] = ...,
+        *,
+        scope: Scope = ...,
+        override: bool = ...,
+    ) -> DepKey: ...  # pragma: no cover
+
+    def register(
+        self,
+        dep_key: Optional[DepKey] = None,
+        factory: Optional[Callable[[], Any]] = None,
+        *,
+        scope: Scope = Scope.SINGLETON,
+        override: bool = False,
+    ):
+        """Register a dependency or use as a class decorator."""
+        return self._injector.register(
+            dep_key,  # type: ignore[arg-type]
+            factory,  # type: ignore[arg-type]
+            scope=scope,
+            override=override,
+        )
+
+    def register_cached(
+        self,
+        dep_key: Any,
+        factory: Callable[[], Any],
+        *,
+        cache_key: Optional[Callable[[], Any]] = None,
+        override: bool = False,
+    ) -> Any:
+        return self._injector.register_cached(
+            dep_key,
+            factory,
+            cache_key=cache_key,
+            override=override,
+        )
+
+    def run(self, computation: Any, **overrides: Any) -> Any:
+        return self._injector.run(computation, **overrides)
+
+    def resolve(self, dep_key: Any) -> Any:
+        return self._injector.resolve(dep_key)
+
+    def alias(self, alias_key: Any, target_key: Any, *, override: bool = False) -> None:
+        return self._injector.alias(alias_key, target_key, override=override)
 
     def injectable(self, fn: Callable[..., Any]) -> Computation:
         return Computation.from_function(fn)
@@ -62,43 +127,28 @@ class _DI:
     def value(self, fn: Callable[..., Any]) -> Computation:
         return self.pure(fn)
 
-    def register(
-        self,
-        dep_type: Optional[Any] = None,
-        factory: Optional[Callable[[], Any]] = None,
-        *,
-        scope: Scope = Scope.SINGLETON,
-        override: bool = False,
-    ):
-        if dep_type is None:
 
-            def decorator(cls):
-                return self.register(cls, factory=factory, scope=scope, override=override)
+class _DI:
+    """Lightweight DSL facade."""
 
-            return decorator
+    __slots__ = ()
 
-        injector = self.injector()
-        return injector.register(dep_type, factory, scope=scope, override=override)
+    def use(self, injector: InjectorLike) -> DiContext:
+        """Bind to an Injector and return a context facade."""
+        return DiContext(injector)
 
-    def register_cached(
-        self,
-        dep_key: Any,
-        factory: Callable[[], Any],
-        *,
-        cache_key: Optional[Callable[[], Any]] = None,
-        override: bool = False,
-    ):
-        injector = self.injector()
-        return injector.register_cached(dep_key, factory, cache_key=cache_key, override=override)
+    def bind(self, injector: InjectorLike) -> DiContext:
+        """Alias for use() to emphasize explicit binding."""
+        return DiContext(injector)
 
-    def run(self, computation: Any, **overrides: Any):
-        return self.injector().run(computation, **overrides)
+    def injectable(self, fn: Callable[..., Any]) -> Computation:
+        return Computation.from_function(fn)
 
-    def resolve(self, dep_key: Any):
-        return self.injector().resolve(dep_key)
+    def pure(self, fn: Callable[..., Any]) -> Computation:
+        return Computation.from_pure(fn)
 
-    def alias(self, alias_key: Any, target_key: Any, *, override: bool = False):
-        return self.injector().alias(alias_key, target_key, override=override)
+    def value(self, fn: Callable[..., Any]) -> Computation:
+        return self.pure(fn)
 
 
 # ============================================================================

@@ -34,7 +34,7 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE
 
 - **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime params.
 - **Result-only computations**: `Computation.from_function` requires `Result`; use `Computation.from_pure` or `di.pure` for pure functions.
-- **Default injector**: `di.injector()` now requires `di.use(Injector())` before use.
+- **Bound DI facade**: `di.use(Injector())` now returns a bound facade; assign it (e.g., `di = di.use(Injector())`) before `@di.register`, `di.resolve`, or `di.run`.
 - **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or pass `map_backend_selection` to `Computation`.
 - **Config sources are explicit**: stdlib config source registries were removed; pass sources directly or use `build_config_sources()`.
 - **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass them to `load_config_file()`/`load_config()`.
@@ -349,7 +349,7 @@ class UserController:
         self.service = service
 
 injector = Injector()
-di.use(injector)
+di = di.use(injector)
 
 # Register dependencies used by controllers
 injector.register(UserService, lambda: UserService())

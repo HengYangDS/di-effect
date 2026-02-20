@@ -522,7 +522,7 @@ Naming rules:
 - Critical paths are a subset of failure paths; apply the stricter requirement where they overlap.
 
 #### Test Layers and Gates
-- Unit + integration are default; property/E2E/benchmarks are opt-in.
+- Unit + integration are default; property/E2E are opt-in.
 - Opt-in suites are gated by env flags (Appendix C); do not import opt-in deps at module import time (import inside the test/fixture).
 - Real connector runs require explicit opt-in plus service env vars (Appendix C).
 - Legacy tests are opt-in; mark with `@pytest.mark.legacy`.
@@ -832,7 +832,6 @@ All generated outputs live under the artifact root (`var/`). This map is project
 | Path | Purpose |
 | --- | --- |
 | `var/artifacts/` | Generated assets (docs, E2E outputs). |
-| `var/benchmarks/` | Benchmark storage and baselines. |
 | `var/cache/` | Pycache, pytest, Hypothesis, ruff, mypy caches. |
 | `var/data/` | Local DBs and snapshots (DuckDB/SQLite). |
 | `var/evidence/` | Evidence logs from policy/tests/examples. |
@@ -845,7 +844,6 @@ Root artifact examples (do not place at repo root; keep under `var/`):
 - `.pytest_cache`
 - `.coverage*`
 - `.hypothesis`
-- `.benchmarks`
 - `.mypy_cache`
 - `.ruff_cache`
 - `.tox`

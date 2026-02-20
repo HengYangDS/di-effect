@@ -169,29 +169,25 @@ def test_scope_manager_errors_and_parent_lookup():
 
 def test_di_global_register_and_alias():
     injector = Injector()
-    di.reset()
-    di.use(injector)
+    di_ctx = di.use(injector)
 
-    @di.register
+    @di_ctx.register
     class Widget:
         pass
 
-    di.register(NameKey('service.widget'), Widget)
-    di.alias(NameKey('alias.widget'), NameKey('service.widget'))
+    di_ctx.register(NameKey('service.widget'), Widget)
+    di_ctx.alias(NameKey('alias.widget'), NameKey('service.widget'))
 
-    assert isinstance(di.resolve(Widget), Widget)
-    assert isinstance(di.resolve(NameKey('alias.widget')), Widget)
-    di.reset()
+    assert isinstance(di_ctx.resolve(Widget), Widget)
+    assert isinstance(di_ctx.resolve(NameKey('alias.widget')), Widget)
 
 
 def test_di_register_decorator_factory():
     injector = Injector()
-    di.reset()
-    di.use(injector)
+    di_ctx = di.use(injector)
 
-    @di.register()
+    @di_ctx.register()
     class Gadget:
         pass
 
-    assert isinstance(di.resolve(Gadget), Gadget)
-    di.reset()
+    assert isinstance(di_ctx.resolve(Gadget), Gadget)

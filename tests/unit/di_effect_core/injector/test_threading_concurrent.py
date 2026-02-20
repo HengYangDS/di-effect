@@ -2,7 +2,7 @@
 
 Responsibility: Validate thread safety under realistic and extreme concurrent loads.
 Usage: Run as part of CI/CD pipeline to verify thread safety guarantees.
-Boundary: Focuses on concurrency correctness, not performance benchmarks.
+Boundary: Focuses on concurrency correctness, not performance checks.
 """
 
 # ============================================================================

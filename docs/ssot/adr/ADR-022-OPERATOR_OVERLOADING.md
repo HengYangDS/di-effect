@@ -195,11 +195,11 @@ flowchart LR
 
 ### Performance Conclusion
 
-No benchmarks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
-1. Operator dispatch and overhead targets meet CI benchmarks.
+1. Operator dispatch and overhead targets meet CI performance checks.
 2. Property tests validate Functor/Monad/Applicative/Alternative laws.
 3. Operator mappings remain 1:1 with method combinators.
 

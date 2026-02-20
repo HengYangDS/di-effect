@@ -587,7 +587,7 @@ from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 
-di.use(Injector())
+di = di.use(Injector())
 
 class Database:
     def query(self, sql: str) -> list:
@@ -772,5 +772,5 @@ Read [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) for:
 - Testing best practices
 - Multi-threaded and async usage
 - App-layer minimization patterns (guides/usage/03_ENTERPRISE_POSITIONING.md Section 9)
-- Performance benchmarks
+- Performance checks
 - FAQ

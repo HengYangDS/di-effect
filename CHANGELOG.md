@@ -54,7 +54,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Ecosystem plan dependency tables now reflect compat/stdlib usage across tiers.
 - Internal package dependencies aligned with actual imports (add compat where used, drop unused deps).
 - Benchmark baseline refreshed on Python 3.13.
-- Cycle detection benchmark now excludes import overhead for steadier timing.
+- Cycle detection measurement now excludes import overhead for steadier timing.
 - Policy runner now regenerates the policy appendix from the in-repo registry.
 - SSOT docs are maintained in-repo; upstream tooling and flags removed.
 - Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
@@ -62,6 +62,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Policy registry JSON export now skips rewrites when unchanged.
 - Computation now carries `map_backend_selection` and rebuilds metadata/dep maps with explicit backend selection.
 - Global MapBackend selection and stdlib config registries were removed; pass selections/sources/loaders explicitly.
+- DI DSL binding is explicit: `di.use(...)` now returns a bound facade; assign it (e.g., `di = di.use(injector)`) before `@di.register`, `di.resolve`, or `di.run`.
 
 ### Fixed
 - Fix orchestration minimal example annotations to avoid runtime NameError for PipelineSpec.

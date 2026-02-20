@@ -35,4 +35,4 @@ Hardware guidance:
 Notes:
 
 - Decide hot/warm/cold ratios before memory/disk sizing.
-- Bind estimates to benchmark baselines.
+- Bind estimates to performance baselines.

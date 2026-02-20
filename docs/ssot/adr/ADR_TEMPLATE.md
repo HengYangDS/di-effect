@@ -37,7 +37,7 @@ Non-goals:
 SSOT owner and references:
 Compatibility impact:
 Migration + rollback plan:
-Acceptance gates (tests/benchmarks):
+Acceptance gates (performance checks):
 ```
 
 Trigger checklist (create an ADR if any apply):
@@ -105,7 +105,7 @@ Trigger checklist (create an ADR if any apply):
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply; do not duplicate target values here.
+**Budget note**: Targets are centralized in the SSOT performance targets. This ADR defines which budgets apply; do not duplicate target values here.
 
 ---
 
@@ -245,9 +245,9 @@ flowchart LR
 
 ### Performance Conclusion
 
-System and microbenchmark results are in [B. Performance and Test Results](#b-performance-and-test-results).
-If there are no performance targets or benchmarks, remove this section and "Acceptance".
-If only partial benchmarks exist, state coverage and gaps; keep targets as SSOT here.
+System and performance check results are in [B. Performance and Test Results](#b-performance-and-test-results).
+If there are no performance targets or checks, remove this section and "Acceptance".
+If only partial performance checks exist, state coverage and gaps; keep targets as SSOT here.
 If you use estimates, label them explicitly and describe the method; prefer measured data.
 
 **Acceptance**: Implementation stage only.
@@ -307,7 +307,7 @@ Remove this section if scoring is not needed.
 **Scoring prerequisites (design stage)**:
 
 - [Compatibility strategy and consistency constraints defined]
-- [Benchmark process and regression gates defined]
+- [Performance check process and regression gates defined]
 - [Ops acceptance checklist defined]
 - [Each score item maps to "Key Properties Coverage" or test evidence]
 
@@ -339,7 +339,7 @@ Remove this section if scoring is not needed.
 
 ## Appendix
 
-> Keep the main body concise. Put prototypes, benchmarks, and proofs here.
+> Keep the main body concise. Put prototypes, performance checks, and proofs here.
 
 ### A. Design Prototypes
 
@@ -356,18 +356,18 @@ Remove this section if scoring is not needed.
 
 **Reproduction Steps**:
 - [Install dependencies]
-- [Run benchmark script/command]
+- [Run performance check script/command]
 
 **Statistics**:
 - [Sample size/repeats/metrics (e.g., median/p95)]
 
 **Measured Results**:
 
-| Benchmark | Measured | Status    |
-| --------- | -------: | --------- |
-| [Item A]  | [Result] | PASS/FAIL |
+| Performance check | Measured | Status    |
+| ----------------- | -------: | --------- |
+| [Item A]          | [Result] | PASS/FAIL |
 
-**Microbenchmark** (unit: us/op):
+**Micro performance check** (unit: us/op):
 
 | Operation     | Time (us/op) | Notes   |
 | ------------- | -----------: | ------- |

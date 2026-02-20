@@ -384,7 +384,7 @@ Notes:
 
 ### B. Performance and Test Results
 
-No benchmarks yet. Targets are defined in `guides/perf/01_BENCHMARKS.md`.
+No performance checks yet. Targets are defined in "Performance and Stability Targets".
 
 ### C. Other Notes
 

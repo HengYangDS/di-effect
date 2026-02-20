@@ -217,18 +217,6 @@ tests/
 - **Coverage targets**: Line >= 95%, Branch >= 90%
 - **Current results**: 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 
-### Performance benchmarks
-
-| Scenario                        | Target                                            | Design target                            |
-| ------------------------------- | ------------------------------------------------- | ---------------------------------------- |
-| Basic resolve                   | Baseline                                          | Measured against Python version baseline |
-| Resolve after compilation       | Targeted speedup (see `guides/perf/01_BENCHMARKS.md`) | Relative to basic resolve                |
-| 100-thread concurrency          | No races                                          | Lock-free reads + locked Scope writes    |
-| Async 10-dependency concurrency | Targeted speedup (see `guides/perf/01_BENCHMARKS.md`) | I/O overlap scenario                     |
-| Signature cache                 | Targeted speedup (see `guides/perf/01_BENCHMARKS.md`) | Depends on signature complexity          |
-
-**Latest benchmark note (2026-02-01)**: Python 3.12.12 baseline reports `compilation_speedup ~= 4.57x`, above the 2.8x target in BENCHMARK_SPEC after hook short-circuit optimization for no-listener scenarios.
-
 ### Code quality
 
 ```bash
@@ -302,19 +290,11 @@ RUN-94
 
 ### Immediate actions - release readiness
 
-1. **Benchmark validation**
-
-   ```bash
-   # Run benchmark suite (if enabled)
-   RUN-30
-   # Optional smoke: RUN-31 (uses `python -B` plus `--benchmark-storage=var/benchmarks` for -o addopts=; `.benchmarks` normalized)
-   ```
-
-2. **ADR gate follow-ups**
+1. **ADR gate follow-ups**
 
   - ADR-034: determinism tests + policy registry lint
   - ADR-035: parity tests + deterministic export ordering + policy registry lint
-3. **Release prep**
+2. **Release prep**
 
 - [OK] Update version + changelog (2026-01-31, v0.3.0)
 - [ ] Publish packages
@@ -412,7 +392,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 7.41 | 2026-02-04 | Add data API contract helper + extend Stage 2 governance PoC with BI/data API contracts, DataHub payloads, data map view |
 | 7.40 | 2026-02-04 | Add BI contract helper + register `bi.*` metadata keys; extend Stage 2 governance PoC/test; sync policy appendix |
 | 7.39 | 2026-02-04 | Add binlog IO connector + binlog CDC helper; enforce source.pk for binlog; update binlog docs |
-| 7.38 | 2026-02-04 | Normalize observability metric labels (dependency/computation) + benchmark compile/cache metadata |
+| 7.38 | 2026-02-04 | Normalize observability metric labels (dependency/computation) + performance compile/cache metadata |
 | 7.37 | 2026-02-04 | Matrix run py36-py313 green (zero skips) + Allure single-file report generated via py313 |
 | 7.36 | 2026-02-04 | Enforce zero-skip policy in status/docs; integration tests default to stubs (`DI_EFFECT_IT_REAL=1` enables real connectors) |
 | 7.35 | 2026-02-03 | Add data-platform IO connectors (S3/OSS/FTP/Redis/RDBMS) via dataeng + object store ingestion PoC |
@@ -452,7 +432,7 @@ Note: Some entries mention skipped tests from the legacy env-gated regime; zero-
 | 7.1 | 2026-02-01 | Add governance (DataHub/OpenLineage) + event (Kafka/Postgres) adapters; refresh tests (870 passed), maintain 100% coverage |
 | 7.0 | 2026-02-01 | Add data quality check catalog (row_count/schema/drift); refresh tests (836 passed), maintain 100% coverage |
 | 6.9 | 2026-01-31 | Consolidate compat shims into patches; add ContextBuilder for scope bindings; reuse core normalize in stdlib casting/typeguards; add compat import lint |
-| 6.8 | 2026-01-31 | Remove legacy alias + re-exports; OpenAI adapter new interface only; version bump to 0.3.0; Allure + benchmarks refreshed |
+| 6.8 | 2026-01-31 | Remove legacy alias + re-exports; OpenAI adapter new interface only; version bump to 0.3.0; Allure + performance checks refreshed |
 | 6.7 | 2026-01-31 | Fast-path hook suppression when no listeners; plan resolver pre-splitting; tests 822 passed; compilation speedup back above target |
 | 6.6 | 2026-01-31 | Add lazy override plan coverage; reduce redundant override dict copies; matrix green (763 passed) |
 | 6.5 | 2026-01-31 | Refresh matrix logs (py36-py313) after compatibility updates |

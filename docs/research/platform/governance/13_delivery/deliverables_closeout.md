@@ -3,7 +3,7 @@
 ## GOV-13.01 Deliverables and Archival
 
 - Archive in `docs/research` and object storage.
-- Preserve evidence packs, runbooks, and benchmarks.
+- Preserve evidence packs, runbooks, and performance checks.
 
 - **Last Updated**: 2026-02-20
 

@@ -13,7 +13,7 @@
 ## This Document Covers
 
 - Section 6. End-to-end examples
-- Section 7. Performance benchmarks
+- Section 7. Performance checks
 - Section 8. FAQ
 - Section 9. Next steps
 
@@ -412,7 +412,7 @@ class ANoCycle:
 
 - **DI resolution**: baseline (not compiled), targets in `guides/perf/01_BENCHMARKS.md` (compiled)
 - **Compilation cost**: one-time and low (depends on dependency graph size)
-- **Effect cost**: in-memory scale (linear to chain length); measure with BENCHMARK_SPEC-style microbenchmarks
+- **Effect cost**: in-memory scale (linear to chain length); measure with performance-target micro measurements
 
 **Conclusion**: Compare DI overhead against your real workload and confirm with `guides/perf/01_BENCHMARKS.md`.
 

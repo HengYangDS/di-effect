@@ -22,7 +22,7 @@ Scope:
 
 Deliverables:
 
-- POC pipelines and benchmarks
+- POC pipelines and performance checks
 - evidence pack (DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`) with SLA, quality, lineage, and drill results
 - POC report with risks and remediation plan
 

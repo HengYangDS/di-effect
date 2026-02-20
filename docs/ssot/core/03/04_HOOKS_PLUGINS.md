@@ -317,5 +317,5 @@ Coverage target: >85%
 Read [../03/05_TESTING.md](../03/05_TESTING.md) for:
 
 - Failure scenario testing (P1-5)
-- Performance benchmarks (P1-6)
+- Performance checks (P1-6)
 - Completeness checks (ADR coverage, code stats)

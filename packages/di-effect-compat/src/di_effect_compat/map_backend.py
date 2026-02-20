@@ -9,6 +9,7 @@ Boundary: No business logic or persistence policy.
 # Imports
 # ============================================================================
 
+import functools
 from collections.abc import Mapping as MappingABC
 from typing import TYPE_CHECKING
 from typing import Callable
@@ -278,6 +279,7 @@ class _MapBackend(Generic[KMap, V], MappingABC):
         return dict(self._data)
 
 
+@functools.lru_cache(maxsize=3)
 def _select_backend(
     mode: str,
 ) -> Tuple[Callable[[Optional[TypingMapping[KMap, V]]], MapBackend[KMap, V]], dict]:

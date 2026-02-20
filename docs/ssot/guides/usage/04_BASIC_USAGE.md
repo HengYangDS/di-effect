@@ -64,7 +64,7 @@ result = injector.run(notify_user, user_id=123)
 ```
 
 **Key concepts**:
-- `@injector.register` (or `@di.register` after `di.use`): Register injectable class components
+- `@injector.register` (or `@di.register` after `di = di.use(injector)`): Register injectable class components
 - `@di.injectable`: Mark injectable functions (Computation policy wrapper)
 - `injector.run()`: Entry point; auto-resolves and injects dependencies
 - Return type: `Result[Exception, T]` (Success/Failure)

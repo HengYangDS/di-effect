@@ -180,7 +180,7 @@ when the underlying evidence changes.
 | Daily evidence snapshots | Complete | var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log | Policy + golden path + examples/e2e captured under snapshot evidence. |
 | Integration + e2e Allure | Complete | var/evidence/2026-02-06_114927/allure-integration-e2e.log | Single-file Allure report |
 | Full test Allure | Complete | var/evidence/2026-02-06_204747/allure-full.log | Unit + integration + e2e + property |
-| Perf benchmarks + compile/cache profiling | Complete | var/evidence/2026-02-06_115334/benchmark_results.json | Benchmarks include plan cache stats |
+| Performance checks + compile/cache profiling | Complete | var/evidence/2026-02-06_115334/ | Performance checks include plan cache stats |
 | Observability label normalization | Complete | var/evidence/2026-02-06_115430/label-tests.log | Core + observability label parity |
 
 ---

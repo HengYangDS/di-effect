@@ -125,7 +125,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 
 injector = Injector()
-di.use(injector)
+di = di.use(injector)
 
 @di.register
 class UserService:
@@ -155,7 +155,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-di.use(Injector())
+di = di.use(Injector())
 
 # Correct
 @di.register(scope=Scope.SINGLETON)
@@ -381,7 +381,7 @@ class AppContext:
         self.db = db
 
 injector = Injector()
-di.use(injector)
+di = di.use(injector)
 
 @di.register
 class UserService:
@@ -498,7 +498,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-di.use(Injector())
+di = di.use(Injector())
 
 @di.register(scope=Scope.SINGLETON)
 class Service:

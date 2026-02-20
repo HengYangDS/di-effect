@@ -1018,5 +1018,5 @@ Read [../03/03_UTILITIES.md](../03/03_UTILITIES.md) for:
 
 - Scope/Lazy/Registry utilities
 - Hooks/Plugins extension mechanisms
-- Testing standards (failure scenarios, benchmarks)
+- Testing standards (failure scenarios, performance checks)
 - Completeness checks (ADR coverage, code stats)

@@ -399,7 +399,7 @@ class CachingInjector(Injector):
 | Progressive compilation | 013 | BENCHMARK_SPEC target | Memory   |
 | GlobalCache             | 016 | Depends on I/O        | Memory   |
 
-### Performance benchmarks
+### Performance checks
 
 | Scenario                  | Time          | Target                |
 | ------------------------- | ------------- | --------------------- |

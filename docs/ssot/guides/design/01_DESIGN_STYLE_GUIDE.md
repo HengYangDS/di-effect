@@ -311,7 +311,7 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Score                   | Model + deductions                                             | As needed      |
 | Alternatives            | Why not chosen                                                 | Optional       |
 | References              | Related ADRs/official links                                    | Required       |
-| Notes                   | Prototypes/benchmarks/proofs                                   | Optional       |
+| Notes                   | Prototypes/performance checks/proofs                          | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
 Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Keep a blank line before thematic breaks (`---`, `***`, `___`) to avoid accidental setext headings in GitLab. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.

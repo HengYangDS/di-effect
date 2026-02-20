@@ -17,7 +17,7 @@
 
 ### DDB-05.05.03 Mitigations
 
-- Partition reviews with baseline benchmarks.
+- Partition reviews with baseline performance checks.
 - Batch/stream isolation and quota enforcement.
 - Pre-upgrade regression and staged rollout.
 

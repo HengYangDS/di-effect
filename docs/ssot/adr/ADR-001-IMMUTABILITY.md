@@ -251,7 +251,7 @@ flowchart LR
 
 ### Performance Conclusion
 
-MapBackend microbenchmark evidence is in ADR-029; system-level targets are defined in Performance and Stability Targets and validated at implementation stage.
+MapBackend micro performance evidence is in ADR-029; system-level targets are defined in Performance and Stability Targets and validated at implementation stage.
 
 **Acceptance**: Implementation stage only.
 

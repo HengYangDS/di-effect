@@ -126,7 +126,7 @@ class OpenTelemetryPlugin:
 | API Reference     | All public APIs with examples           | Developers |
 | User Guide        | Getting started + common patterns       | Users      |
 | Architecture      | Five-layer design + ADR decisions       | Advanced   |
-| Performance Guide | Benchmarks + optimization tips          | Advanced   |
+| Performance Guide | Performance checks + optimization tips | Advanced   |
 | Troubleshooting   | Common issues + solutions               | Support    |
 
 #### Example Documentation
@@ -184,7 +184,7 @@ print(service.db.query("SELECT * FROM users"))
 - [OK] API reference covers all public APIs
 - [OK] 10+ working examples in examples/ directory
 - [OK] Architecture guide documents five-layer design
-- [OK] Performance guide includes benchmark results
+- [OK] Performance guide includes profiling results
 - [OK] Troubleshooting guide covers common issues
 
 ### Day 5: Performance Tuning
@@ -194,8 +194,8 @@ print(service.db.query("SELECT * FROM users"))
 #### Profiling Workflow
 
 ```bash
-# 1. Run profiler on benchmark suite
-python -m cProfile -o profile.stats tests/benchmark/test_resolution.py
+# 1. Run profiler on a representative test run
+python -m cProfile -o profile.stats -m pytest tests/unit/di_effect_core
 
 # 2. Analyze results
 python -m pstats profile.stats
@@ -212,8 +212,6 @@ python -m pstats profile.stats
 # - Reduce object creation in hot paths
 # - Optimize cache lookup algorithms
 
-# 5. Re-run benchmarks to validate
-python -m pytest tests/benchmark/ --benchmark-only
 ```
 
 #### Common Optimizations
@@ -254,7 +252,7 @@ def sorted_nodes(self):
 **Acceptance criteria**:
 
 - [OK] Profiling identifies no obvious bottlenecks
-- [OK] Benchmark results meet BENCHMARK_SPEC targets
+- [OK] Performance checks meet target budgets
 - [OK] Memory usage stable under load
 - [OK] No performance regressions vs Phase 3
 
@@ -277,12 +275,12 @@ Status note (2026-01-28): [OK] items verified in monorepo; remaining items are v
 
 - [OK] Five-layer architecture complete
 - [OK] Concurrency tests 100% pass
-- [ ] Performance benchmarks met
+- [ ] Performance checks met
 - [OK] Documentation updated
 
 **Phase 3 (Advanced Features)**:
 
-- [ ] Compilation speedup meets BENCHMARK_SPEC targets
+- [ ] Compilation speedup meets performance targets
 - [OK] All advanced features available
 - [ ] Example code complete
 - [ ] User feedback collected
@@ -311,8 +309,7 @@ RUN-94  # Coverage report
 # Required: Line >=95%, Branch >=90%
 ```
 
-**3. Performance benchmarks**:
-- Canonical runner: RUN-30 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md)
+**3. Performance checks**:
 - Required: No performance regression
 
 **4. Documentation check**:
@@ -375,7 +372,7 @@ flowchart LR
 
 1. **Functional**: All ADR decisions implemented
 2. **Quality**: Coverage >=95%, all tests pass
-3. **Performance**: Compilation targets in `guides/perf/01_BENCHMARKS.md`, thread-safe overhead within benchmark targets
+3. **Performance**: Compilation targets and thread-safe overhead within performance targets
 4. **Documentation**: API reference, examples, guides complete
 5. **Production**: Monitoring integrated, release ready
 

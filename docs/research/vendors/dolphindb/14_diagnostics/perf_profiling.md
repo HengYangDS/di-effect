@@ -16,7 +16,7 @@ Key strategies:
 Notes:
 
 - Optimization must follow access patterns and measured hotspots.
-- Always pair with benchmarks and regression baselines.
+- Always pair with performance checks and regression baselines.
 
 ---
 

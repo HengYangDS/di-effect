@@ -171,7 +171,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 - Use `serde.safe_encode` for logging, diagnostics, and exception serialization.
 - Use marshmallow or pydantic in application code when strict API schemas are required.
 - Use cattrs for attrs-based structured internal payloads (no dataclasses).
-- Use optional performance backends (orjson for JSON, msgpack for binary) only when benchmarks prove value.
+- Use optional performance backends (orjson for JSON, msgpack for binary) only when performance checks prove value.
 
 ### Decision Tree
 
@@ -234,7 +234,7 @@ flowchart LR
 | ------------------------------ | --------------------------- | ------ | ------------------------------------ |
 | Users expect schema validation | Misuse of safe_encode       | Medium | Documentation and selection guidance |
 | Optional adapters drift        | Inconsistent behavior       | Low    | Keep adapters thin; test hooks       |
-| Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with benchmarks   |
+| Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with performance checks   |
 
 ---
 

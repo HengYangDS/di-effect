@@ -228,7 +228,7 @@ class Cache:
     pass
 
 injector = Injector()
-di.use(injector)
+di = di.use(injector)
 
 @di.register
 class UserService:

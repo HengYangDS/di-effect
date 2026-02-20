@@ -437,18 +437,18 @@ payload = {
 
 **Test Environment**:
 - System baseline (historical): Python 3.6.13, conda env, immutables C extension available.
-- Microbenchmark (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent available.
+- Micro performance check (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent available.
 - Hardware and OS (this update): Windows 11 Pro Education 10.0.26100 64-bit.
 - CPU and memory (this update): Intel Core i5-14600KF; RAM 31.79 GB.
 
 **Reproduction Steps**:
 - Python 3.6 dependency install (fallback path): ENV-12
 - Fast path dependency: ENV-13
-- Microbenchmark (Python 3.6): run the MapBackend benchmark harness with size=1000, loops=50000, repeats=15.
+- Micro performance check (Python 3.6): run the MapBackend performance harness with size=1000, loops=50000, repeats=15.
 
 **Statistics**: median; 50,000 ops/run x 15 repeats, single-threaded.
 
-**Microbenchmark Summary** (unit: us/op, median):
+**Micro performance summary** (unit: us/op, median):
 
 | Operation               | Time (us/op, median) | Notes              |
 | ----------------------- | -------------------: | ------------------ |

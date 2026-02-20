@@ -174,7 +174,7 @@ Historical ADR documents are non-SSOT and include pre-final assumptions. Only it
 Rationale highlights for each historical signal:
 
 - Dependency capability reuse: Adopted as implementation guidance only. The behavior is already governed by ADR-020 (reuse policy), ADR-029 (MapBackend), ADR-006 (constructor injection signature integrity), and ADR-027 (hooks). No new ADR needed.
-- Immutables hot-path optimization: Adopted as an optional MapBackend for hot paths; pyrsistent remains the default for portability. Promotion to default requires benchmark evidence.
+- Immutables hot-path optimization: Adopted as an optional MapBackend for hot paths; pyrsistent remains the default for portability. Promotion to default requires performance evidence.
 - makefun + hypothesis: makefun is retained where constructor injection requires signature preservation; hypothesis is required in di-effect-test but remains test-only (no runtime dependency).
 - Observability in core: Rejected for core; keep as extension-only per ADR-011/ADR-015 to avoid core bloat and preserve data-only diagnostics.
 - Retry/resilience in core: Rejected for core; belongs in extensions or stdlib to keep Injector semantics deterministic (ADR-020/ADR-025).
@@ -304,7 +304,7 @@ Obligations:
 - Pipeline and adapter exports are deterministic, preserve metadata, and enforce precedence/conflict rules with parity tests against local runs.
 - Metadata keys are stable and documented in the policy registry; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
 - Validation profiles are enforced in CI; default profile is base, governance profile requires `audit.sink` and `ownership.team` (with `ownership.contact` recommended).
-- Performance claims are backed by benchmarks and law checks across Python 3.6-3.13.
+- Performance claims are backed by performance checks and law checks across Python 3.6-3.13.
 - Core exposes Result and Effect as the only FP abstractions; no extra FP runtime types or typeclass machinery in core.
 - Core emits data-only diagnostics; no printing or side effects in core error paths.
 
@@ -326,7 +326,7 @@ Quantified gates:
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
 | Laws                                       | Property tests for Result and Effect                                                                                                                                           | pytest + hypothesis                    |
 | Coverage                                   | Line >= 95%, branch >= 90%                                                                                                                                                     | pytest-cov                             |
-| Performance                                | Hot path and thread-safe budgets                                                                                                                                               | benchmarks                             |
+| Performance                                | Hot path and thread-safe budgets                                                                                                                                               | performance checks                    |
 | Compatibility                              | Python 3.6-3.13 matrix                                                                                                                                                             | tox                                    |
 | Concurrency correctness                    | ThreadSafeInjector and AsyncInjector resolve under contention without duplicate singleton creation                                                                             | pytest                                 |
 | Boundary integrity                         | No core imports from di-effect-stdlib or extensions; no core re-exports                                                                                                        | static import scan                     |
@@ -514,7 +514,7 @@ Notes:
 ### Integration and Performance
 
 - Integration: core exposes stable adapter points; adapters live in extensions.
-- Performance budgets are enforced via BENCHMARK_SPEC (benchmark test spec referenced by ADR-013/022/023); hot paths avoid abstraction overhead.
+- Performance budgets are enforced via performance targets referenced by ADR-013/022/023; hot paths avoid abstraction overhead.
 - Rigor: Result and Effect laws are validated and reviewed.
 
 ### Integration Topology - Extension Tiers
@@ -765,7 +765,7 @@ SSOT owner and references:
 Compatibility impact:
 App-layer impact:
 Migration + rollback plan:
-Acceptance gates (tests/benchmarks):
+Acceptance gates (performance checks):
 ```
 
 Trigger checklist (create an ADR if any apply):
@@ -800,7 +800,7 @@ Trigger checklist (create an ADR if any apply):
 
 ### Phase 3: Long-horizon quality
 
-- Maintain benchmark baselines and law checks.
+- Maintain performance checks and law checks.
 - Preserve Python 3.6-3.13 compatibility and keep coverage/quality gates green.
 
 ---
@@ -822,7 +822,7 @@ The optimal balance is a minimal, deterministic core (five-layer runtime, Result
 - Metadata policy precedence is explicit; CI is strict; runtime warns and preserves unknown keys.
 
 **Continued**:
-- Performance and law checks are enforced across Python 3.6-3.13 (benchmarks defined in BENCHMARK_SPEC and referenced by ADR-013/022/023).
+- Performance and law checks are enforced across Python 3.6-3.13 (performance targets referenced by ADR-013/022/023).
 - Core exposes Result and Effect only; FP adapters remain extension-only.
 - Core diagnostics are data-only; no printing or logging side effects in core.
 - Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md`; Appendix A is generated from the policy registry and mirrors it.
