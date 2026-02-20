@@ -178,7 +178,7 @@ def fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
     try:
         content = filepath.read_text(encoding='utf-8')
 
-        fixes = {fix_type: 0 for fix_type in FIX_TYPES}
+        fixes = dict.fromkeys(FIX_TYPES, 0)
 
         # Apply fixes
         content, fixes['line_endings'] = fix_line_endings(content)
@@ -219,7 +219,7 @@ def run(
         script_path=Path(__file__),
     )
     files = _collect_files(file)
-    total_fixes_by_type = {fix_type: 0 for fix_type in FIX_TYPES}
+    total_fixes_by_type = dict.fromkeys(FIX_TYPES, 0)
     files_fixed = 0
 
     print(f'{"Checking" if check else "Fixing"} {len(files)} files...\n')

@@ -259,7 +259,6 @@ These governance standards apply to DolphinDB integration. See corresponding Dol
 - **[Research Main](../../README.md)** - Complete research documentation
 - **[DolphinDB Evaluation](../../vendors/dolphindb/README.md)** - Vendor-specific docs
 - **[SSOT Documentation](../../../ssot/README.md)** - Normative standards
-- **[Migration Status](../../MIGRATION_STATUS.md)** - Reorganization history
 
 **Need Help?** Start with the [Executive Summary](00_EXECUTIVE_SUMMARY.md) or use the [Quick Navigation](#-quick-navigation-by-need) above.
 :::{toctree}

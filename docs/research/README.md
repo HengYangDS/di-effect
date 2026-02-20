@@ -315,14 +315,11 @@ graph LR
 | 2026-02-19 | Phase 1: 98 core files migrated, executive summaries created |
 | 2026-02-12 | DolphinDB evaluation baseline established |
 
-**Full History**: See [MIGRATION_STATUS.md](MIGRATION_STATUS.md)
-
 ---
 
 ## 🔗 Quick Links
 
 - **[SSOT Documentation](../ssot/README.md)** - Normative standards and specifications
-- **[Migration Status](MIGRATION_STATUS.md)** - Complete reorganization history
 - **[DolphinDB Full README](vendors/dolphindb/README.md)** - Complete DolphinDB docs
 - **[Governance Full README](platform/governance/README.md)** - Complete governance framework
 
@@ -331,7 +328,6 @@ graph LR
 :hidden:
 :maxdepth: 1
 
-MIGRATION_STATUS
 platform/governance/README
 vendors/dolphindb/README
 :::

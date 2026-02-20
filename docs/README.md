@@ -100,7 +100,7 @@ Research (Exploration) → POC Validation → Evidence Pack → SSOT Proposal �
 
 #### **Evaluate a New Technology**
 1. Create research doc in: [research/](research/README.md)
-2. Follow structure: [Research Migration Guide](research/MIGRATION_STATUS.md)
+2. Follow structure: See existing research documents for reference
 3. Prepare evidence pack: [POC Planning](research/vendors/dolphindb/02_poc_planning/README.md)
 4. Promote to SSOT: Follow governance workflow
 
@@ -190,7 +190,7 @@ python -m scripts.run.run_policy_gate
 ### Documentation Guidelines
 
 - **SSOT**: Follow [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
-- **Research**: Follow [Research Structure](research/MIGRATION_STATUS.md)
+- **Research**: See existing [research documents](research/README.md) for structure reference
 - **ADRs**: Use [ADR Template](ssot/adr/ADR_TEMPLATE.md)
 - **All docs**: Register in [REGISTRY.md](ssot/REGISTRY.md)
 

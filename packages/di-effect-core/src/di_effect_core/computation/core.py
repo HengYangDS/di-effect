@@ -79,7 +79,7 @@ class Computation(Generic[R, E, T]):
     _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
     metadata: MapBackend = attrs.field(factory=map_backend)
-    map_backend_selection: MapBackendSelection = attrs.field(
+    map_backend_selection: Optional[MapBackendSelection] = attrs.field(
         factory=lambda: select_map_backend(_DEFAULT_MAP_BACKEND_MODE),
         kw_only=True,
         repr=False,
