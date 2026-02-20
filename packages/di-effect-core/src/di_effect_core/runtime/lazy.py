@@ -106,7 +106,6 @@ class Lazy(Generic[T]):
             self._async_lock = asyncio.Lock()
 
         pending: Optional[asyncio.Future] = None
-        creator = False
 
         async with self._async_lock:
             if self._instance is not _LAZY_UNRESOLVED:
@@ -119,7 +118,6 @@ class Lazy(Generic[T]):
                     loop = get_event_loop_safe()
                     pending = loop.create_task(cast(Coroutine[Any, Any, T], value))
                     self._pending = pending
-                    creator = True
                 else:
                     self._instance = value
                     return value
@@ -127,22 +125,27 @@ class Lazy(Generic[T]):
         assert pending is not None
 
         try:
-            result = await pending
-        finally:
-            if creator and pending.done():
+            # Shield shared resolution from per-await cancellation.
+            result = await asyncio.shield(pending)
+        except BaseException:
+            if pending.done():
                 # Reset pending on failure/cancellation to allow retries.
                 if pending.cancelled():
                     async with self._async_lock:
-                        self._pending = None
+                        if self._pending is pending:
+                            self._pending = None
                 else:
                     exc = pending.exception()
                     if exc is not None:
                         async with self._async_lock:
-                            self._pending = None
+                            if self._pending is pending:
+                                self._pending = None
+            raise
 
-        if creator:
-            async with self._async_lock:
+        async with self._async_lock:
+            if self._instance is _LAZY_UNRESOLVED:
                 self._instance = result
+            if self._pending is pending:
                 self._pending = None
         return result
 

@@ -10,8 +10,8 @@ import types
 import attrs
 import pytest
 from graphlib import CycleError
-from pyrsistent import pmap
-from pyrsistent import pset
+from di_effect_core.collections.pmap import pmap
+from di_effect_core.collections.pset import pset
 
 import di_effect_core.graph._shared as graph_shared
 import di_effect_core.graph.core as graph_module

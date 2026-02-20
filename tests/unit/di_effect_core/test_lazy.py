@@ -123,3 +123,28 @@ async def test_lazy_aget_cancellation_resets_pending():
     gate.set()
     resolved = await lazy.aget()
     assert resolved.value == 3
+
+
+@pytest.mark.asyncio
+async def test_lazy_aget_creator_cancelled_still_sets_instance():
+    gate = asyncio.Event()
+    started = asyncio.Event()
+
+    async def factory():
+        started.set()
+        await gate.wait()
+        return Service()
+
+    lazy = Lazy(TypeKey(Service), factory, is_async=True)
+    task_factory = asyncio.create_task if hasattr(asyncio, 'create_task') else asyncio.ensure_future
+    creator_task = task_factory(lazy.aget())
+    await started.wait()
+    follower_task = task_factory(lazy.aget())
+    creator_task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await creator_task
+
+    gate.set()
+    resolved = await follower_task
+    assert resolved.value == 3
+    assert lazy.value == 3

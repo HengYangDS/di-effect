@@ -58,6 +58,8 @@ def test_writer_merge_logs_and_map_flat_map():
     assert _merge_logs(None, 'a') == 'a'
     assert _merge_logs('a', None) == 'a'
     assert _merge_logs('a', 'b') == 'ab'
+    assert _merge_logs({'a': 1}, {'b': 2}) == {'a': 1, 'b': 2}
+    assert _merge_logs({'a': 1}, {'a': 2}) == {'a': 2}
 
     class BadLog:
         def __add__(self, _other):

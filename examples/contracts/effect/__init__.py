@@ -1,1 +1,1 @@
-"""02_effect examples."""
+"""Effect examples."""

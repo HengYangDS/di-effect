@@ -1,1 +1,1 @@
-"""01_result examples."""
+"""Result examples."""

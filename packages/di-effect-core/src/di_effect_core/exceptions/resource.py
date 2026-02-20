@@ -12,9 +12,8 @@ Boundary: No recovery logic; callers decide how to handle limits.
 from typing import Any
 from typing import Optional
 
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
-
+from di_effect_core.collections.pmap import PMap
+from di_effect_core.collections.pmap import pmap
 from di_effect_core.exceptions.contract import ContractError
 
 # ============================================================================

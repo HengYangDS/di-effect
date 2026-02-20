@@ -249,3 +249,10 @@ def test_merge_mappings_skips_empty():
 def test_mapping_source_returns_none_for_missing_key():
     source = MappingSource(mapping={'present': 1})
     assert source.get('missing', object, {}) is None
+
+
+def test_merge_mappings_deep_merges_mapping_values():
+    base = {'nested': types.MappingProxyType({'a': 1})}
+    overlay = {'nested': {'b': 2}}
+    merged = merge_mappings(base, overlay)
+    assert merged['nested'] == {'a': 1, 'b': 2}

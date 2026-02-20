@@ -1,1 +1,1 @@
-"""data_platform examples."""
+"""Data platform example modules."""

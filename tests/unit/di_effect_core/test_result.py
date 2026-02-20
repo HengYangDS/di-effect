@@ -68,6 +68,11 @@ def test_result_success_paths_and_error_chain():
     assert success.error_chain == []
 
 
+def test_result_equality_with_metadata():
+    assert Result.success(1) == Result.success(1)
+    assert Result.success(1, tracing={'a': 1}) != Result.success(1, tracing={'a': 2})
+
+
 def test_unwrap_failure_raises():
     failure = Result.failure(ValueError('boom'))
     with pytest.raises(UnwrapError):

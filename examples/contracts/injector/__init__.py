@@ -1,1 +1,1 @@
-"""04_injector examples."""
+"""Injector examples."""

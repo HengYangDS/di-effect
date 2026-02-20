@@ -158,6 +158,8 @@ def map_backend(
     Examples:
         >>> map_backend({'k': 'v'})
     """
+    if values is not None and _is_map_backend(values):
+        return cast(MapBackend[KMap, V], values)
     if selection is not None:
         return selection.factory(values)
     factory, _ = _select_backend(mode)
@@ -230,7 +232,11 @@ class _MapBackend(Generic[KMap, V], MappingABC):
     """Persistent map wrapper to keep backend selection out of call sites."""
 
     _data: MapData = attrs.field(factory=pyrsistent.pmap)
-    _delete: Optional[Callable[[KMap], MapData]] = attrs.field(init=False, repr=False)
+    _delete: Optional[Callable[[KMap], MapData]] = attrs.field(
+        init=False,
+        repr=False,
+        eq=False,
+    )
 
     def __attrs_post_init__(self) -> None:
         delete = getattr(self._data, 'delete', None)
@@ -255,9 +261,13 @@ class _MapBackend(Generic[KMap, V], MappingABC):
     def delete(self, key: KMap) -> '_MapBackend[KMap, V]':
         if self._delete is None:
             raise TypeError('MapBackend data does not support delete or remove')
+        if key not in self._data:
+            raise KeyError(key)
         return cast(_MapBackend[KMap, V], _MapBackend(self._delete(key)))
 
     def update(self, values: TypingMapping[KMap, V]) -> '_MapBackend[KMap, V]':
+        if _is_map_backend(values):
+            values = cast(MapBackend[KMap, V], values).to_dict()
         return cast(_MapBackend[KMap, V], _MapBackend(self._data.update(values)))
 
     def items(self) -> TypingItemsView[KMap, V]:
@@ -319,3 +329,11 @@ def _select_backend(
         'version': getattr(pyrsistent, '__version__', None),
     }
     return pyrsistent_factory, info
+
+
+def _is_map_backend(value: object) -> bool:
+    """Return True when value already matches the MapBackend protocol."""
+    if not isinstance(value, MappingABC):
+        return False
+    required = ('set', 'delete', 'update', 'to_dict')
+    return all(hasattr(value, attr) for attr in required)

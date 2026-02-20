@@ -91,6 +91,10 @@ def _merge_logs(left: W, right: W) -> W:
         return right
     if right_opt is None:
         return left
+    if isinstance(left, dict) and isinstance(right, dict):
+        merged = dict(left)
+        merged.update(right)
+        return cast(W, merged)
     try:
         return left + right  # type: ignore[operator]
     except TypeError:

@@ -37,6 +37,17 @@ def test_resolve_env_key_and_raw_value():
     assert env_module.get_env_raw('missing', environ=env) is None
 
 
+def test_resolve_env_key_cache_same_size_updates():
+    original_cache = dict(env_module._ENV_KEY_CACHE)
+    original_size = env_module._ENV_KEY_CACHE_SIZE
+    try:
+        env_module._set_env_key_cache({'foo': 'Foo'}, 1)
+        assert env_module._resolve_env_key_cached('foo', {'BAR': '1'}) is None
+        assert env_module._resolve_env_key_cached('foo', {'FOO': '1'}) == 'FOO'
+    finally:
+        env_module._set_env_key_cache(original_cache, original_size)
+
+
 def test_read_env_value_missing_and_empty():
     env = {'EMPTY': '', 'VALUE': 'x'}
     assert env_module.read_env_value('MISSING', environ=env) is env_module.ENV_MISSING

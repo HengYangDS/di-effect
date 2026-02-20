@@ -1,1 +1,1 @@
-"""05_concurrency examples."""
+"""Concurrency examples."""

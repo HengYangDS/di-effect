@@ -178,6 +178,18 @@ def test_map_backend_delete_uses_delete_or_remove():
     assert updated.get('c') == 3
 
 
+def test_map_backend_delete_requires_present_key():
+    backend = map_backend_module._MapBackend(_DeleteOnlyMap({'a': 1}))
+    backend.delete('a')
+    with pytest.raises(KeyError):
+        backend.delete('missing')
+
+    backend = map_backend_module._MapBackend(_RemoveOnlyMap({'b': 2}))
+    backend.delete('b')
+    with pytest.raises(KeyError):
+        backend.delete('missing')
+
+
 def test_map_backend_explicit_pyrsistent():
     backend = map_backend(mode='pyrsistent')
     assert backend.set('k', 'v').get('k') == 'v'
@@ -193,6 +205,8 @@ def test_map_backend_explicit_immutables(monkeypatch):
 
 def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
     _force_import_error(monkeypatch, 'immutables')
+    monkeypatch.delitem(sys.modules, 'immutables', raising=False)
+    map_backend_module._select_backend.cache_clear()
     with pytest.raises(ImportError):
         map_backend(mode='immutables')
 

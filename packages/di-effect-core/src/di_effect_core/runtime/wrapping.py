@@ -51,7 +51,7 @@ def is_async_callable(func: Any) -> bool:
         True if the callable is async or wraps an async callable.
     """
     target = func
-    with contextlib.suppress(Exception):
+    with contextlib.suppress(AttributeError, TypeError, ValueError):
         target = inspect.unwrap(target)
     while isinstance(target, functools.partial):
         target = target.func

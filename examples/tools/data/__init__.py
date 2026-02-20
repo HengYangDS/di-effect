@@ -1,1 +1,1 @@
-"""data examples."""
+"""Pipeline examples."""

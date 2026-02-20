@@ -1,7 +1,7 @@
 """Persistent map utilities for core usage.
 
-Responsibility: Provide helpers for pmap interoperability so call sites stay consistent.
-Usage: Use when working with persistent maps.
+Responsibility: Provide helpers for persistent map interoperability so call sites stay consistent.
+Usage: Use when working with persistent maps in core structures.
 Boundary: No DI or policy logic.
 """
 
@@ -13,18 +13,16 @@ from typing import Mapping
 from typing import Optional
 from typing import TypeVar
 
-from pyrsistent import pmap as _pmap
-from pyrsistent.typing import PMap
+from typing_extensions import TypeAlias
+
+from di_effect_compat.map_backend import MapBackend
+from di_effect_compat.map_backend import map_backend
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-__all__ = [
-    'PMap',
-    'pmap',
-    'to_pmap',
-]
+__all__ = ['PMap', 'pmap', 'to_pmap']
 
 # ============================================================================
 # Types and Constants
@@ -32,6 +30,7 @@ __all__ = [
 
 KMap = TypeVar('KMap')
 VMap = TypeVar('VMap')
+PMap: TypeAlias = MapBackend
 
 # ============================================================================
 # Public API
@@ -46,9 +45,7 @@ def pmap(value: Optional[Mapping[KMap, VMap]] = None) -> PMap[KMap, VMap]:
     Returns:
         Persistent map with the provided contents.
     """
-    if value is None:
-        return _pmap()
-    return _pmap(value)
+    return map_backend(value)
 
 
 def to_pmap(value: Optional[Mapping[KMap, VMap]]) -> PMap[KMap, VMap]:

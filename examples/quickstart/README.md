@@ -23,11 +23,11 @@ pip install -e packages/di-effect-core
 
 ## Files
 
-- `01_basic_di.py` - Basic dependency injection
-- `02_scoped_services.py` - Scoped services (singleton, transient)
-- `03_result_handling.py` - Result type for error handling
-- `04_effect_composition.py` - Effect composition and chaining
-- `05_real_world_example.py` - Realistic application example
+- `basic_di.py` - Basic dependency injection
+- `scoped_services.py` - Scoped services (singleton, transient)
+- `result_handling.py` - Result type for error handling
+- `effect_composition.py` - Effect composition and chaining
+- `real_world_example.py` - Realistic application example
 
 ---
 
@@ -37,18 +37,18 @@ pip install -e packages/di-effect-core
 cd examples/quickstart
 
 # Run all examples
-python 01_basic_di.py
-python 02_scoped_services.py
-python 03_result_handling.py
-python 04_effect_composition.py
-python 05_real_world_example.py
+python basic_di.py
+python scoped_services.py
+python result_handling.py
+python effect_composition.py
+python real_world_example.py
 ```
 
 ---
 
 ## Example 1: Basic Dependency Injection
 
-See [01_basic_di.py](01_basic_di.py) for full code.
+See [basic_di.py](basic_di.py) for full code.
 
 ```python
 from di_effect_core import Injector
@@ -82,7 +82,7 @@ print(user_service.get_user(1))
 
 ## Example 2: Scoped Services
 
-See [02_scoped_services.py](02_scoped_services.py) for full code.
+See [scoped_services.py](scoped_services.py) for full code.
 
 **Singleton** (shared instance):
 ```python
@@ -100,7 +100,7 @@ injector.register(Logger, scope=Scope.TRANSIENT)
 
 ## Example 3: Result Type
 
-See [03_result_handling.py](03_result_handling.py) for full code.
+See [result_handling.py](result_handling.py) for full code.
 
 ```python
 from di_effect_core import Result, Ok, Err
@@ -129,7 +129,7 @@ else:
 
 ## Example 4: Effect Composition
 
-See [04_effect_composition.py](04_effect_composition.py) for full code.
+See [effect_composition.py](effect_composition.py) for full code.
 
 ```python
 from di_effect_core import Result
@@ -153,7 +153,7 @@ result = (
 
 ## Example 5: Real-World Application
 
-See [05_real_world_example.py](05_real_world_example.py) for full code.
+See [real_world_example.py](real_world_example.py) for full code.
 
 Complete order processing system demonstrating:
 
