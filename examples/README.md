@@ -23,21 +23,12 @@ Solutions   → Application scenarios (data platform, web services, microservice
 # Install core
 pip install -e packages/di-effect-core
 
-# Test all core examples (no extra dependencies)
-python -m examples.test_runner
-
-# Test with dependency checking
-python -m examples.test_runner_full
-
-# Run individual examples
+# Run examples
 python -m examples.quickstart.basic_di
 python -m examples.contracts.result.basics
+python -m examples.contracts.injector.registration
 python -m examples.tools.patterns.factory_pattern
 ```
-
-**Test Status**: ✅ **40/40 examples passing** (100% coverage)
-- Runnable: 17/17 ✅
-- Importable: 23/23 ✅
 
 ---
 

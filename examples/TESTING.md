@@ -56,66 +56,40 @@ These examples only require `di-effect-core` and can be tested immediately:
 
 **Total: 24 examples** (23 importable PoC + 1 runnable) - ✅ All passing
 
-## Running Tests
+## Running Examples
 
-### Quick Test (Core Examples Only)
+### Core Examples (No Extra Dependencies)
 
 ```bash
-# Run test runner
-python -m examples.test_runner
-
-# Run in Docker
-docker build -f examples/Dockerfile.test -t di-effect-test .
-docker run --rm di-effect-test
-```
-
-### Full Test (All Examples)
-
-Requires installing all packages:
-```bash
+# Install core package
 pip install -e packages/di-effect-core
-pip install -e packages/di-effect-compat
-pip install -e packages/di-effect-data
-pip install -e packages/di-effect-dataframe
-pip install -e packages/di-effect-db
-pip install -e packages/di-effect-stream
-pip install -e packages/di-effect-web
+
+# Run individual examples
+python -m examples.contracts.result.basics
+python -m examples.contracts.injector.registration
+python -m examples.quickstart.basic_di
 ```
 
-Then run individual examples:
+### Examples Requiring Additional Packages
+
+Install required packages:
+```bash
+pip install -e packages/di-effect-data        # For tools/data/
+pip install -e packages/di-effect-dataframe   # For tools/io/
+pip install -e packages/di-effect-db          # For tools/connectors/
+pip install -e packages/di-effect-web         # For solutions/web_services/
+```
+
+Run examples:
 ```bash
 python -m examples.tools.data.pipeline_spec
-python -m examples.solutions.data_platform.ingestion.memmap_poc
+python -m examples.tools.io.dataframe_io_basic
+python -m examples.solutions.web_services.wsgi_service
 ```
-
-## Test Status
-
-| Category | Count | Status | Notes |
-|----------|-------|--------|-------|
-| Core (contracts + quickstart + patterns) | 12 | ✅ All passing | No extra deps |
-| Tools (data + io + connectors) | 4 | ✅ All passing | With extra deps |
-| Solutions (web + data_platform) | 24 | ✅ All passing | With extra deps |
-| **Total** | **40** | **40/40 tested** | ✅ 100% coverage |
-
-## Test Results
-
-```
-Runnable:    17/17 passed  (examples with main())
-Importable:  23/23 passed  (PoC examples)
-Total:       40/40 passed  ✅
-Time:        0.62s
-```
-
-## Next Steps
-
-1. ✅ All 40 examples fully tested and passing
-2. ✅ Core examples (12) - no extra dependencies
-3. ✅ Tools examples (4) - with di-effect-data, dataframe, db, stream
-4. ✅ Solutions examples (24) - with di-effect-dataeng, governance, web
 
 ## Notes
 
-- Core examples are production-ready and fully tested
-- Tools/Solutions examples are production-grade but require additional setup
-- Many solutions examples are PoC (Proof of Concept) for real-world scenarios
-- Some examples may require external services (databases, Kafka, etc.)
+- **Core examples** (contracts + quickstart): No extra dependencies required
+- **Tools examples**: Require specific di-effect extension packages
+- **Solutions examples**: Many are PoC (Proof of Concept) for real-world scenarios
+- Some examples may require external services (databases, Kafka, DataHub, etc.)
