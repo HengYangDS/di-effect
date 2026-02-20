@@ -8,9 +8,24 @@ Validates:
 - Chinese/English spacing
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pathlib
 import re
 import sys
+
+# ============================================================================
+# Config
+# ============================================================================
+
+MAX_ISSUES_PER_FILE = 10
+MAX_FILES = 30
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def check_tables(content: str, filepath: str) -> list[str]:
@@ -20,15 +35,14 @@ def check_tables(content: str, filepath: str) -> list[str]:
 
     for i, line in enumerate(lines, 1):
         # Check for table separator lines
-        if re.match(r'^\|[\s\-:|]+\|$', line):
+        if re.match(r'^\|[\s\-:|]+\|$', line) and i > 1:
             # Check column count consistency
-            if i > 1:
-                prev_line = lines[i-2]
-                if prev_line.startswith('|') and '---' not in prev_line:
-                    prev_cols = prev_line.count('|')
-                    curr_cols = line.count('|')
-                    if prev_cols != curr_cols:
-                        issues.append(f'{filepath}:{i} - Table column mismatch')
+            prev_line = lines[i - 2]
+            if prev_line.startswith('|') and '---' not in prev_line:
+                prev_cols = prev_line.count('|')
+                curr_cols = line.count('|')
+                if prev_cols != curr_cols:
+                    issues.append(f'{filepath}:{i} - Table column mismatch')
 
     return issues
 
@@ -112,7 +126,12 @@ def check_chinese_english_spacing(content: str, filepath: str) -> list[str]:
     return issues
 
 
-def main():
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> None:
     """Run all format checks."""
     docs_dir = pathlib.Path('docs/ssot')
     all_issues = []
@@ -150,15 +169,15 @@ def main():
 
         print(f'Found {len(all_issues)} formatting issues in {len(by_file)} files:\n')
 
-        for file in sorted(by_file.keys())[:30]:
+        for file in sorted(by_file.keys())[:MAX_FILES]:
             print(f'\n{file}:')
-            for issue in by_file[file][:10]:
+            for issue in by_file[file][:MAX_ISSUES_PER_FILE]:
                 print(f'  {issue.split(":", 1)[1]}')
-            if len(by_file[file]) > 10:
-                print(f'  ... and {len(by_file[file]) - 10} more')
+            if len(by_file[file]) > MAX_ISSUES_PER_FILE:
+                print(f'  ... and {len(by_file[file]) - MAX_ISSUES_PER_FILE} more')
 
-        if len(by_file) > 30:
-            print(f'\n... and {len(by_file) - 30} more files')
+        if len(by_file) > MAX_FILES:
+            print(f'\n... and {len(by_file) - MAX_FILES} more files')
 
         sys.exit(1)
     else:

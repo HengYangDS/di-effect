@@ -49,3 +49,15 @@ repos:
         entry: python -m scripts.checks.check_module_layout --changed-only
         language: system
         pass_filenames: false
+      - id: check-doc-links
+        name: Check documentation links
+        entry: python scripts/lint/check_doc_links.py
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: check-doc-size
+        name: Check documentation size limits
+        entry: python scripts/checks/check_doc_size.py
+        language: system
+        pass_filenames: false
+        files: \.md$
