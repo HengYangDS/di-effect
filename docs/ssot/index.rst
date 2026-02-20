@@ -107,6 +107,9 @@ SSOT Index
    guides/perf/01_BENCHMARKS
    guides/perf/02_RESOURCE_LIMITS_TUNING
    guides/perf/03_METRICS_AGGREGATION
+   guides/perf/04_CI_INTEGRATION
+   guides/perf/05_MONITORING_INTEGRATION
+   guides/perf/06_TROUBLESHOOTING
 
 .. toctree::
    :maxdepth: 2

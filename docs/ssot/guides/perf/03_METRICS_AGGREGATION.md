@@ -14,7 +14,6 @@ The `MetricsAggregator` provides statistical analysis of resolution metrics acro
 
 ```python
 from di_effect_core.injector.metrics import MetricsAggregator
-from di_effect_core.injector.resolve_ops import resolve_with_metrics
 
 # Initialize aggregator
 aggregator = MetricsAggregator()
@@ -22,7 +21,7 @@ aggregator = MetricsAggregator()
 # Resolve multiple services and collect metrics
 services = [UserService, OrderService, PaymentService, NotificationService]
 for service_type in services:
-    instance, metrics = resolve_with_metrics(injector, service_type)
+    instance, metrics = injector.resolve_with_metrics(service_type)
     aggregator.record(metrics)
 
 # Get aggregated statistics
@@ -49,7 +48,7 @@ def initialize_services(injector, service_types):
     instances = []
 
     for service_type in service_types:
-        instance, metrics = resolve_with_metrics(injector, service_type)
+        instance, metrics = injector.resolve_with_metrics(service_type)
         aggregator.record(metrics)
         instances.append(instance)
 
@@ -75,7 +74,7 @@ def run_performance_benchmark(injector, service_types):
     aggregator = MetricsAggregator()
 
     for service_type in service_types:
-        instance, metrics = resolve_with_metrics(injector, service_type)
+        instance, metrics = injector.resolve_with_metrics(service_type)
         aggregator.record(metrics)
 
     summary = aggregator.summary()
@@ -104,7 +103,6 @@ logger = logging.getLogger(__name__)
 def monitor_resolution_health(aggregator, injector):
     """Alert on unhealthy resolution patterns."""
     summary = aggregator.summary()
-    config = injector._config
 
     # Check P99 latency
     if summary.p99_resolution_time_ms > 100.0:
@@ -206,7 +204,7 @@ Initialize a new metrics aggregator.
 Record metrics from a resolution operation.
 
 ```python
-instance, metrics = resolve_with_metrics(injector, Service)
+instance, metrics = injector.resolve_with_metrics(Service)
 aggregator.record(metrics)
 ```
 
@@ -341,7 +339,7 @@ last_report = time.time()
 
 while True:
     # Collect metrics
-    instance, metrics = resolve_with_metrics(injector, service)
+    instance, metrics = injector.resolve_with_metrics(service)
     aggregator.record(metrics)
 
     # Report every minute
@@ -444,7 +442,7 @@ def test_batch_resolution_metrics(injector):
     services = [ServiceA, ServiceB, ServiceC]
 
     for service_type in services:
-        instance, metrics = resolve_with_metrics(injector, service_type)
+        instance, metrics = injector.resolve_with_metrics(service_type)
         aggregator.record(metrics)
 
     summary = aggregator.summary()

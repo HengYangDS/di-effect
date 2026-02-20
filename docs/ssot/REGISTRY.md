@@ -253,6 +253,7 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.6 | 2026-02-19 | Update core specs for resource limits and metrics; clarify ADR-036 rationale |
 | 0.5 | 2026-02-19 | Add perf guide entries for resource limits and metrics aggregation |
 | 0.4 | 2026-02-19 | Register ADR-036 and refresh registry timestamp |
 | 0.3 | 2026-02-14 | Update tooling/metadata docs and refresh registry timestamp |

@@ -6,7 +6,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Decision Date**: 2026-02-19
-- **Latest Version**: 1.1
+- **Latest Version**: 1.3
 - **Scope**: di-effect-core / Architecture / package boundaries
 - **Constraints**: See [Constraints](#constraints)
 
@@ -199,7 +199,7 @@ resources.py         # psutil resource monitoring
 ### Why Resource Limits Stay in Core
 
 1. **Defense in depth**: Core must protect itself from denial-of-service without requiring extensions
-2. **Fail-safe defaults**: MAX_RESOLUTION_DEPTH and MAX_DEPENDENCY_GRAPH_SIZE are enforced regardless of user configuration
+2. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector via `DIConfig` (set to `None`)
 3. **Zero coordination**: These limits prevent pathological behavior even when perf package is not installed
 4. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
 
@@ -332,7 +332,7 @@ flowchart TB
 - `DIConfig` allows per-injector overrides; defaults remain the constants
 - Existing `di-effect-perf` resilience patterns remain (unchanged)
 - Existing `di-effect-observability` monitoring remains (unchanged)
-- No breaking changes required
+- Breaking change: remove global resource limit helpers in favor of per-injector DIConfig
 
 ---
 
@@ -364,16 +364,21 @@ flowchart TB
 #### A1. Core Resource Limit Enforcement
 
 ```python
-# packages/di-effect-core/src/di_effect_core/compiler/core.py
-from di_effect_core.constants import MAX_RESOLUTION_DEPTH
+# packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
+from typing import List, Optional
+
 from di_effect_core.exceptions.resource import ResolutionDepthExceededError
 
-def _validate_resolution_depth(current_depth: int, resolution_path: List[DepKey]) -> None:
+def _validate_resolution_depth(
+    current_depth: int,
+    resolution_path: List[str],
+    max_depth: Optional[int],
+) -> None:
     """Validate resolution depth does not exceed maximum."""
-    if current_depth > MAX_RESOLUTION_DEPTH:
+    if max_depth is not None and current_depth > max_depth:
         raise ResolutionDepthExceededError(
             depth=current_depth,
-            limit=MAX_RESOLUTION_DEPTH,
+            limit=max_depth,
             resolution_path=resolution_path,
         )
 ```
@@ -418,5 +423,7 @@ class MetricsPlugin:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.3 | 2026-02-19 | Clarify opt-out behavior and config-based enforcement example |
+| 1.2 | 2026-02-19 | Note breaking change for global resource limit helpers |
 | 1.1 | 2026-02-19 | Document configurable limits and align exception names |
 | 1.0 | 2026-02-19 | Initial version defining resource limits placement |

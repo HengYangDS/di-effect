@@ -58,11 +58,16 @@ jobs:
           name: benchmark-results
           path: var/benchmarks/latest.json
 
+      - name: Restore baseline
+        run: |
+          # Fetch baseline from your artifact store (S3, GCS, etc.)
+          # Example: aws s3 cp s3://benchmarks/current.json var/benchmarks/.baseline/current.json
+
       - name: Compare against baseline
         run: |
-          python scripts/benchmarks/compare.py \
+          python -m scripts.benchmarks.compare \
             --threshold 0.20 \
-            --fail-on-regression
+            --fail
 
       - name: Comment on PR
         if: github.event_name == 'pull_request' && failure()
@@ -73,7 +78,7 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: '⚠️ Performance regression detected! Check benchmark results.'
+              body: 'WARNING: Performance regression detected. Check benchmark results.'
             })
 ```
 
@@ -111,16 +116,14 @@ jobs:
 
       - name: Save new baseline
         run: |
-          python scripts/benchmarks/baseline.py save \
+          python -m scripts.benchmarks.baseline save \
             ${{ github.event.inputs.baseline_name }}
 
-      - name: Commit baseline
-        run: |
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-          git add var/benchmarks/.baseline/
-          git commit -m "Update benchmark baseline: ${{ github.event.inputs.baseline_name }}"
-          git push
+      - name: Upload baseline artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-baseline
+          path: var/benchmarks/.baseline
 ```
 
 ---
@@ -149,9 +152,9 @@ benchmark:
         --benchmark-json=var/benchmarks/latest.json
         --benchmark-only
         -v
-    - python scripts/benchmarks/compare.py
+    - python -m scripts.benchmarks.compare
         --threshold 0.20
-        --fail-on-regression
+        --fail
 
   artifacts:
     paths:
@@ -174,7 +177,7 @@ update_baseline:
     - pytest tests/benchmarks/
         --benchmark-json=var/benchmarks/latest.json
         --benchmark-only
-    - python scripts/benchmarks/baseline.py save release
+    - python -m scripts.benchmarks.baseline save release
     - git add var/benchmarks/.baseline/
     - git commit -m "Update benchmark baseline"
     - git push origin HEAD:$CI_COMMIT_REF_NAME
@@ -217,9 +220,9 @@ pipeline {
                 script {
                     def result = sh(
                         script: '''
-                            python scripts/benchmarks/compare.py \
+                            python -m scripts.benchmarks.compare \
                                 --threshold 0.20 \
-                                --json-output
+                                --fail
                         ''',
                         returnStatus: true
                     )
@@ -273,14 +276,14 @@ Choose baseline update strategy:
 
 1. **Manual**: Update baseline on each release
    ```bash
-   python scripts/benchmarks/baseline.py save v1.2.0
+   python -m scripts.benchmarks.baseline save v1.2.0
    ```
 
 2. **Automatic on main**: Auto-update when merging to main
    ```yaml
    - name: Auto-save baseline
      if: github.ref == 'refs/heads/main'
-     run: python scripts/benchmarks/baseline.py save main
+     run: python -m scripts.benchmarks.baseline save main
    ```
 
 3. **Weekly snapshot**: Scheduled baseline updates
@@ -304,7 +307,7 @@ Choose baseline update strategy:
     webhook-url: ${{ secrets.SLACK_WEBHOOK }}
     payload: |
       {
-        "text": "⚠️ Performance regression detected in ${{ github.repository }}",
+        "text": "WARNING: Performance regression detected in ${{ github.repository }}",
         "blocks": [
           {
             "type": "section",
@@ -406,7 +409,7 @@ pytest tests/benchmarks/ \
 ```yaml
 - name: Fetch baseline for CI
   run: |
-    python scripts/benchmarks/baseline.py set ci-baseline
+    python -m scripts.benchmarks.baseline set 1
 ```
 
 ### Issue: Timeout in CI

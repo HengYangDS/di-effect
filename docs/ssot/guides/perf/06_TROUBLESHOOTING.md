@@ -17,9 +17,7 @@
 
 **Diagnosis**:
 ```python
-from di_effect_core.injector.resolve_ops import resolve_with_metrics
-
-service, metrics = resolve_with_metrics(injector, MyService)
+service, metrics = injector.resolve_with_metrics(MyService)
 print(f"Resolution time: {metrics.resolution_time_ms}ms")
 print(f"Cache hits: {metrics.cache_hits}")
 print(f"Cache misses: {metrics.cache_misses}")
@@ -37,13 +35,10 @@ config = DIConfig(auto_compile=True)
 injector = Injector(config=config)
 ```
 
-#### B. Pre-compile dependency graph
+#### B. Warm critical services
 ```python
 # At application startup
-injector.compile()
-
-# Then resolve (much faster)
-service = injector.resolve(MyService)
+injector.resolve(MyService)
 ```
 
 #### C. Check for deep dependency chains
@@ -97,12 +92,12 @@ injector.register(Repository, Repository)  # Then dependent
 # Avoid this pattern (creates new instances every time)
 class BadService:
     def get_dependency(self):
-        return injector.resolve(SomeService)  # ❌ Not cached
+        return injector.resolve(SomeService)  # Not cached
 
 # Use this pattern instead
 @attrs.define
 class GoodService:
-    some_service: SomeService = field()  # ✅ Injected and cached
+    some_service: SomeService = field()  # Injected and cached
 ```
 
 ---
@@ -116,8 +111,9 @@ class GoodService:
 
 **Diagnosis**:
 ```python
-print(f"Graph size: {metrics.graph_size}")
-print(f"Singleton count: {len(injector._singletons)}")
+stats = injector.dependency_graph.get_statistics()
+print(f"Graph size: {stats.node_count}")
+print(f"Cache pressure: {metrics.cache_pressure:.1%}")
 
 # Check for leaks
 import gc
@@ -178,12 +174,9 @@ if metrics.compilation_time_ms > 1000:
 
 #### A. Compile incrementally
 ```python
-# Compile in stages
-injector.register(CoreServices)
-injector.compile()  # Compile core first
-
-injector.register(FeatureServices)
-injector.compile()  # Then features
+# Compile in stages for critical computations
+plan_core = injector.compile_spec(core_computation)
+plan_feature = injector.compile_spec(feature_computation)
 ```
 
 #### B. Use lazy compilation
@@ -193,7 +186,7 @@ injector = Injector(config=config)
 
 # Only compile when needed
 if need_performance:
-    injector.compile()
+    injector.compile_spec(computation)
 ```
 
 #### C. Profile compilation
@@ -203,7 +196,7 @@ import cProfile
 pr = cProfile.Profile()
 pr.enable()
 
-injector.compile()
+injector.compile_spec(computation)
 
 pr.disable()
 pr.print_stats(sort='cumulative')
@@ -232,12 +225,12 @@ if metrics.dependencies_resolved > 50:
 ```python
 # Instead of depending on concrete types
 class ServiceA:
-    def __init__(self, db: Database, cache: Cache, logger: Logger):  # ❌
+    def __init__(self, db: Database, cache: Cache, logger: Logger):  # Not recommended
         ...
 
 # Depend on interfaces/protocols
 class ServiceB:
-    def __init__(self, storage: StorageProtocol):  # ✅
+    def __init__(self, storage: StorageProtocol):  # Recommended
         # storage could be Database or Cache
         ...
 ```
@@ -317,8 +310,8 @@ class ServiceB:
 #### C. Refactor dependency chain
 ```python
 # Flatten deep chains
-# Before: A → B → C → D → E (depth 5)
-# After: A → [B, C, D, E] (depth 2 with proper design)
+# Before: A -> B -> C -> D -> E (depth 5)
+# After: A -> [B, C, D, E] (depth 2 with proper design)
 ```
 
 ---
@@ -397,7 +390,7 @@ from di_effect_core.injector.metrics import MetricsAggregator
 aggregator = MetricsAggregator()
 
 for i in range(100):
-    service, metrics = resolve_with_metrics(injector, MyService)
+    service, metrics = injector.resolve_with_metrics(MyService)
     aggregator.record(metrics)
 
 summary = aggregator.summary()
@@ -471,7 +464,7 @@ print_diagnostics(injector)
 ### 2. Share Metrics
 
 ```python
-service, metrics = resolve_with_metrics(injector, MyService)
+service, metrics = injector.resolve_with_metrics(MyService)
 print(f"Metrics: {metrics}")
 ```
 

@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-16
+- **Last Updated**: 2026-02-19
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -33,8 +33,8 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 <!-- CLI-INVENTORY:START -->
 | Command | Purpose | Source |
 | --- | --- | --- |
-| `python -m scripts.benchmarks.compare_benchmarks` | Compare benchmark results against a baseline JSON report. | `scripts/benchmarks/compare_benchmarks.py` |
-| `python -m scripts.benchmarks.run_benchmarks` | Run benchmarks with the repo PYTHONPATH. | `scripts/benchmarks/run_benchmarks.py` |
+| `python -m scripts.benchmarks.baseline` | Manage benchmark baseline snapshots. | `scripts/benchmarks/baseline.py` |
+| `python -m scripts.benchmarks.compare` | Compare benchmark results against baseline. | `scripts/benchmarks/compare.py` |
 | `python -m scripts.checks.check_cli_completions` | Check that CLI completion scripts are up to date. | `scripts/checks/check_cli_completions.py` |
 | `python -m scripts.checks.check_cli_config` | Check CLI scripts for config option wiring. | `scripts/checks/check_cli_config.py` |
 | `python -m scripts.checks.check_cli_framework` | Ensure repo CLI scripts do not use argparse. | `scripts/checks/check_cli_framework.py` |
@@ -258,9 +258,10 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-30 | `python -m scripts.benchmarks.run_benchmarks` | Canonical benchmark suite | `var/benchmarks/` | Writes `benchmark_results.json`. |
-| RUN-31 | `python -B -m pytest -o addopts= benchmarks/ --benchmark-storage=var/benchmarks --benchmark-json=var/benchmarks/benchmark_results.json` | Smoke benchmark | `var/benchmarks/` | Storage defaults to `var/benchmarks` via pyproject config; `.benchmarks` overrides are normalized to `var/benchmarks`. |
-| RUN-32 | `python -m scripts.benchmarks.compare_benchmarks var/benchmarks/benchmark_results.json benchmarks/baseline.json --fail` | Compare benchmarks vs baseline | stdout | Positional args; add `--max=0.20` to change regression threshold. |
+| RUN-30 | `python -B -m pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json --benchmark-only -v` | Canonical benchmark suite | `var/benchmarks/` | Writes `latest.json`. |
+| RUN-30A | `python -m scripts.benchmarks.baseline save <name>` | Save a baseline snapshot | `var/benchmarks/.baseline/` | Updates `current.json` and `current.txt`. |
+| RUN-31 | `python -B -m pytest tests/benchmarks/test_compilation.py::test_compilation_with_cache --benchmark-json=var/benchmarks/latest.json --benchmark-only -v` | Smoke benchmark | `var/benchmarks/` | Use for quick regression checks. |
+| RUN-32 | `python -m scripts.benchmarks.compare --fail --threshold 0.20` | Compare benchmarks vs baseline | stdout | Defaults to `latest.json` and `.baseline/current.json`; use `--current` and `--baseline` to override. |
 
 ---
 

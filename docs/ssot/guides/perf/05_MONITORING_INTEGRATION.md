@@ -88,7 +88,7 @@ app.mount("/metrics", metrics_app)
 @app.get("/api/service")
 async def get_service():
     # Resolve with metrics
-    service, metrics = resolve_with_metrics(injector, MyService)
+    service, metrics = injector.resolve_with_metrics(MyService)
 
     # Record to Prometheus
     record_resolution(metrics, "MyService", success=True)
@@ -417,7 +417,7 @@ Pre-aggregate metrics before export:
 aggregator = MetricsAggregator()
 
 for _ in range(100):
-    instance, metrics = resolve_with_metrics(injector, service)
+    instance, metrics = injector.resolve_with_metrics(service)
     aggregator.record(metrics)
 
 summary = aggregator.summary()

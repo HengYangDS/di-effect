@@ -101,7 +101,7 @@ pytest tests/benchmarks/ -v
 pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
 
 # Compare against baseline
-python scripts/benchmarks/compare.py
+python -m scripts.benchmarks.compare
 ```
 
 ### Configure Resource Limits
@@ -124,11 +124,10 @@ injector = Injector(config=config)
 
 ```python
 from di_effect_core.injector.metrics import MetricsAggregator
-from di_effect_core.injector.resolve_ops import resolve_with_metrics
 
 aggregator = MetricsAggregator()
 for service in services:
-    instance, metrics = resolve_with_metrics(injector, service)
+    instance, metrics = injector.resolve_with_metrics(service)
     aggregator.record(metrics)
 
 summary = aggregator.summary()
@@ -142,26 +141,27 @@ print(f"P99 latency: {summary.p99_resolution_time_ms:.2f}ms")
 ### Tests
 ```
 tests/benchmarks/              # Benchmark tests
-├── conftest.py                # Shared fixtures
-├── test_compilation.py        # Compilation benchmarks
-├── test_cache.py              # Cache performance
-└── test_resolution.py         # Resolution performance
+|-- conftest.py                # Shared fixtures
+|-- test_compilation.py        # Compilation benchmarks
+|-- test_cache.py              # Cache performance
+`-- test_resolution.py         # Resolution performance
 ```
 
 ### Tools
 ```
 scripts/benchmarks/            # Benchmark utilities
-├── baseline.py                # Manage baseline snapshots
-└── compare.py                 # Regression detection
+|-- baseline.py                # Manage baseline snapshots
+`-- compare.py                 # Regression detection
 ```
 
 ### Data
 ```
 var/benchmarks/                # Generated data (gitignored)
-├── .baseline/                 # Versioned baselines
-│   ├── 0001_initial.json
-│   └── current.json           # Symlink
-└── latest.json                # Latest run results
+|-- .baseline/                 # Versioned baselines
+|   |-- 0001_initial.json
+|   |-- current.json           # Pointer to active baseline (symlink or copy)
+|   `-- current.txt            # Active baseline name
+`-- latest.json                # Latest run results
 ```
 
 ---

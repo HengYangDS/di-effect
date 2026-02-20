@@ -56,6 +56,7 @@ LEGACY_PATTERNS = [
     'packages/**/__pycache__',
     'scripts/**/__pycache__',
     'tests/**/__pycache__',
+    'docs/_build',
     'htmlcov',
     'test-reports',
     'allure-results',

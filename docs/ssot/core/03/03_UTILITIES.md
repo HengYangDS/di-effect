@@ -5,7 +5,7 @@
 - **Next**: [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-19
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -79,6 +79,7 @@ import contextvars
 from contextlib import contextmanager
 from typing import Any, Optional
 
+from di_effect_compat import attrs
 from di_effect_core.exceptions.contract import ContractError
 
 class ScopeContext:
@@ -97,79 +98,84 @@ class ScopeContext:
         self._instances[dep_type] = instance
         return self
 
+@attrs.frozen
+class SessionToken:
+    _state: '_SessionState' = attrs.field(alias='_state')
+
+    @property
+    def scope(self) -> ScopeContext:
+        return self._state.scope
+
+@attrs.mutable
+class _SessionState:
+    scope: ScopeContext
+
+_current_request_scope: contextvars.ContextVar[Optional[ScopeContext]] = contextvars.ContextVar(
+    'request_scope', default=None
+)
+_current_session_scope: contextvars.ContextVar[Optional[_SessionState]] = contextvars.ContextVar(
+    'session_scope', default=None
+)
+
 class ScopeManager:
     """Scope manager."""
 
     def __init__(self, version_id: int) -> None:
         self._version_id = version_id
-        self._request_var: contextvars.ContextVar[Optional[ScopeContext]] = contextvars.ContextVar(
-            'request_scope', default=None
-        )
-        self._session_var: contextvars.ContextVar[Optional[ScopeContext]] = contextvars.ContextVar(
-            'session_scope', default=None
-        )
 
     def assert_version(self, version_id: int) -> None:
         if version_id != self._version_id:
             raise ContractError('Scope version mismatch')
 
     def current(self) -> Optional[ScopeContext]:
-        return self._request_var.get()
+        return _current_request_scope.get()
 
     def current_session(self) -> Optional[ScopeContext]:
-        return self._session_var.get()
+        state = _current_session_scope.get()
+        return state.scope if state is not None else None
 
     @contextmanager
     def enter_scope(self, **bindings: Any) -> Any:
-        parent = self._request_var.get()
+        parent = _current_request_scope.get()
         scope_context = ScopeContext(_parent=parent)
         for key, value in bindings.items():
             scope_context = scope_context.set(key, value)
-        token = self._request_var.set(scope_context)
+        token = _current_request_scope.set(scope_context)
         try:
             yield scope_context
         finally:
-            self._request_var.reset(token)
+            _current_request_scope.reset(token)
+
+    def new_session(self, **bindings: Any) -> SessionToken:
+        parent_state = _current_session_scope.get()
+        parent_scope = parent_state.scope if parent_state is not None else None
+        scope_context = ScopeContext(_parent=parent_scope)
+        for key, value in bindings.items():
+            scope_context = scope_context.set(key, value)
+        return SessionToken(_SessionState(scope=scope_context))
+
+    @contextmanager
+    def bind_session(self, token: SessionToken) -> Any:
+        token_var = _current_session_scope.set(token._state)
+        try:
+            yield token._state.scope
+        finally:
+            _current_session_scope.reset(token_var)
 
     @contextmanager
     def enter_session_scope(self, **bindings: Any) -> Any:
-        parent = self._session_var.get()
-        scope_context = ScopeContext(_parent=parent)
-        for key, value in bindings.items():
-            scope_context = scope_context.set(key, value)
-        token = self._session_var.set(scope_context)
-        try:
-            yield scope_context
-        finally:
-            self._session_var.reset(token)
+        token = self.new_session(**bindings)
+        with self.bind_session(token) as scope_context:
+            try:
+                yield scope_context
+            finally:
+                self.clear_session(token)
 
-    def get_request_instance(self, dep_type: Any) -> Optional[Any]:
-        current_scope = self._request_var.get()
-        if current_scope:
-            return current_scope.get(dep_type)
-        return None
-
-    def set_request_instance(self, dep_type: Any, instance: Any) -> Any:
-        current_scope = self._request_var.get()
-        if current_scope is None:
-            raise RuntimeError('No active scope. Use scope_manager.enter_scope().')
-        self._request_var.set(current_scope.set(dep_type, instance))
-
-    def get_session_instance(self, dep_type: Any) -> Optional[Any]:
-        current_scope = self._session_var.get()
-        if current_scope:
-            return current_scope.get(dep_type)
-        return None
-
-    def set_session_instance(self, dep_type: Any, instance: Any) -> Any:
-        current_scope = self._session_var.get()
-        if current_scope is None:
-            raise RuntimeError('No active session scope. Use scope_manager.enter_session_scope().')
-        self._session_var.set(current_scope.set(dep_type, instance))
-
-    def clear_session(self) -> None:
-        if self._session_var.get() is not None:
-            self._session_var.set(ScopeContext())
+    def clear_session(self, token: Optional[SessionToken] = None) -> None:
+        state = token._state if token is not None else _current_session_scope.get()
+        if state is None:
+            return
+        state.scope = ScopeContext()
 ```
 
 

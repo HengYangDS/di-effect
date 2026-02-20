@@ -2,7 +2,7 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-14
+- **Last Updated**: 2026-02-19
 - **Status**: Active
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -45,22 +45,22 @@ docs/ssot/
 │ │ ├── 01_QUICK_START.md # quick start (776 lines)
 │ │ └── 02_EXAMPLES_FAQ.md # examples and FAQ (611 lines)
 │ ├── 01/ # architecture design
-│ │ ├── 01_LAYERS_DSL.md # layers and DSL (935 lines)
+│ │ ├── 01_LAYERS_DSL.md # layers and DSL (994 lines)
 │ │ └── 02_CONCURRENCY_GRAPH.md # concurrency and graph algorithms (322 lines)
 │ ├── 02/ # type system
-│ │ ├── 01_CORE_TYPES_SPEC.md # core types (937 lines)
+│ │ ├── 01_CORE_TYPES_SPEC.md # core types (950 lines)
 │ │ └── 02_ADVANCED_TYPES.md # advanced types + type system management (incl. §5.1.1) (338 lines)
 │ ├── 03/ # implementation
 │ │ ├── 01_CORE_TYPES_IMPLEMENTATION.md # core types implementation (587 lines)
-│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (1004 lines)
-│ │ ├── 03_UTILITIES.md # utilities implementation (478 lines)
+│ │ ├── 02_DI_SYSTEM.md # DI system implementation (incl. ADR-011) (1017 lines)
+│ │ ├── 03_UTILITIES.md # utilities implementation (484 lines)
 │ │ ├── 04_HOOKS_PLUGINS.md # extension mechanisms (321 lines)
 │ │ └── 05_TESTING.md # testing specification (700 lines)
 │ ├── 04/ # advanced features
 │ │ ├── 01_COMPILATION_CACHE.md # compilation cache (438 lines)
 │ │ └── 02_LIFECYCLE_DIAGNOSTICS.md # lifecycle diagnostics (751 lines)
 │ ├── 05/ # implementation guide
-│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1825 lines)
+│ │ └── 01_IMPLEMENTATION_GUIDE.md # implementation guide + type system (incl. Appendix B) (1871 lines)
 │ └── 06/ # optimization and policy
 │   ├── 01_OPTIMIZATION_STRATEGY.md # optimization strategy (143 lines)
 │   └── 02_POLICY_ENGINE.md # policy engine (105 lines)
@@ -85,7 +85,7 @@ docs/ssot/
 │ │ ├── 02_DEVELOPER_CHEATSHEET.md # developer cheat sheet (680 lines)
 │ │ ├── 03_GLOSSARY.md # glossary v2.9 (944 lines)
 │ │ ├── 04_TESTING_STRATEGY.md # testing strategy (188 lines)
-│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (353 lines)
+│ │ ├── 05_RUNBOOK_REGISTRY.md # run/test command registry (354 lines)
 │ │ ├── 06_REPO_LAYOUT.md # repo layout and artifact policy (103 lines)
 │ │ ├── 07_PACKAGE_METADATA_POLICY.md # package metadata policy (253 lines)
 │ │ ├── 08_CLI_CONFIG_PRECEDENCE.md # CLI config precedence (107 lines)
@@ -104,10 +104,10 @@ docs/ssot/
 │ │ ├── README.md # fp index (11 lines)
 │ │ └── 01_MONAD_DECISION.md # monad selection guide (186 lines)
 │ ├── perf/ # performance
-│ │ ├── README.md # perf index (175 lines)
-│ │ ├── 01_BENCHMARKS.md # benchmark guide (368 lines)
-│ │ ├── 02_RESOURCE_LIMITS_TUNING.md # resource limits tuning (343 lines)
-│ │ └── 03_METRICS_AGGREGATION.md # metrics aggregation (484 lines)
+│ │ ├── README.md # perf index (210 lines)
+│ │ ├── 01_BENCHMARKS.md # benchmark guide (370 lines)
+│ │ ├── 02_RESOURCE_LIMITS_TUNING.md # resource limits tuning (344 lines)
+│ │ └── 03_METRICS_AGGREGATION.md # metrics aggregation (482 lines)
 │ ├── data-platform/ # data platform guide (41 docs, incl. README index)
 │ │ ├── README.md # data platform index (76 lines)
 │ │ ├── 00_INTRO/ # intro and orientation (2 docs)
@@ -440,11 +440,11 @@ Project status overview, suitable for project managers and new team members.
 
 | Category                   | Files  | Total Lines | Notes                                                                                                                                           |
 | -------------------------- | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core design (core/) | 18 | 10799 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
-| ADR (adr/) | 41 | 12972 | 36 ADRs + README + template + audit report + index/dependency map |
-| Developer guides (guides/) | 76 | 26521 | Quick reference, glossary, code examples, benchmark guide (3 docs), data-platform split, guide organization, etc. + guides/README index |
-| Planning docs (planning/) | 6 | 1789 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README + next actions |
-| **Active docs total** | **141** | **52081** | **Complete design system, production-ready** |
+| Core design (core/) | 18 | 10936 | Project Status + Series 00 (2 docs), Series 01 (2 docs), Series 02 (2 docs), Series 03 (5 docs), Series 04 (2 docs), Series 05 (1 doc), Series 06 (2 docs) + core/README index |
+| ADR (adr/) | 41 | 12982 | 36 ADRs + README + template + audit report + index/dependency map |
+| Developer guides (guides/) | 77 | 26523 | Quick reference, glossary, code examples, benchmark guide (3 docs), data-platform split, guide organization, etc. + guides/README index |
+| Planning docs (planning/) | 5 | 1180 | Ecosystem plan + alignment checklist + closed-loop checklist + progress ledger + README + next actions |
+| **Active docs total** | **141** | **51621** | **Complete design system, production-ready** |
 
 ---
 

@@ -1,7 +1,7 @@
 # 05 - Implementation Guide
 
 - **Version**: 6.3 Final (based on 35 ADR decisions, including extension contracts)
-- **Date**: 2026-02-16
+- **Date**: 2026-02-19
 - **Status**: Complete
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -721,30 +721,62 @@ def test_thread_safety() -> Any:
 
 **Day 9-10: REQUEST/SESSION Scopes (ADR-005)**
 ```python
-from typing import Any
+from typing import Any, Optional
 import contextvars
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
+
+from di_effect_compat import attrs
 from di_effect_compat.map_backend import map_backend
+from di_effect_core.scope.context import ScopeContext
+
+@attrs.frozen
+class SessionToken:
+    _state: '_SessionState' = attrs.field(alias='_state')
+
+    @property
+    def scope(self) -> ScopeContext:
+        return self._state.scope
+
+@attrs.mutable
+class _SessionState:
+    scope: ScopeContext
 
 class ScopeManager:
     def __init__(self) -> None:
+        self._singletons = map_backend()
         self._request_var = contextvars.ContextVar(
             'request_scope',
-            default=map_backend(),
+            default=None,
         )
         self._session_var = contextvars.ContextVar(
             'session_scope',
-            default=map_backend(),
+            default=None,
         )
+
+    def new_session(self, **bindings: Any) -> SessionToken:
+        parent_state = self._session_var.get()
+        parent_scope = parent_state.scope if parent_state is not None else None
+        scope_context = ScopeContext(_parent=parent_scope)
+        for key, value in bindings.items():
+            scope_context = scope_context.set(key, value)
+        return SessionToken(_SessionState(scope=scope_context))
+
+    @contextmanager
+    def bind_session(self, token: SessionToken) -> Any:
+        token_var = self._session_var.set(token._state)
+        try:
+            yield token._state.scope
+        finally:
+            self._session_var.reset(token_var)
 
     @asynccontextmanager # ADR-008
     async def request_scope(self, **bindings: Any) -> Any:
-        current = self._request_var.get()
-        token = self._request_var.set(current)
+        parent = self._request_var.get()
+        scope_context = ScopeContext(_parent=parent)
+        for key, value in bindings.items():
+            scope_context = scope_context.set(key, value)
+        token = self._request_var.set(scope_context)
         try:
-            for key, value in bindings.items():
-                current = current.set(key, value)
-            self._request_var.set(current)
             yield
         finally:
             self._request_var.reset(token)
@@ -752,19 +784,19 @@ class ScopeManager:
 
     @asynccontextmanager # ADR-008
     async def session_scope(self, **bindings: Any) -> Any:
-        current = self._session_var.get()
-        token = self._session_var.set(current)
-        try:
-            for key, value in bindings.items():
-                current = current.set(key, value)
-            self._session_var.set(current)
-            yield
-        finally:
-            self._session_var.reset(token)
-            await self._cleanup()
+        token = self.new_session(**bindings)
+        with self.bind_session(token):
+            try:
+                yield
+            finally:
+                self.clear_session(token)
+                await self._cleanup()
 
-    def clear_session(self) -> Any:
-        self._session_var.set(map_backend())
+    def clear_session(self, token: Optional[SessionToken] = None) -> Any:
+        state = token._state if token is not None else self._session_var.get()
+        if state is None:
+            return
+        state.scope = ScopeContext()
 ```
 
 **Acceptance**:
@@ -1192,15 +1224,29 @@ class GraphStatistics:
 @frozen
 class ResolutionMetrics:
     """Dependency resolution metrics."""
-    resolved_count: int
+    resolution_time_ms: float
     cache_hits: int
     cache_misses: int
-    total_time_ms: float
+    dependencies_resolved: int
+    compilation_time_ms: float
+    max_stack_depth: int = 0
+    graph_size: int = 0
+    cache_pressure: float = 0.0
 
-    @property
-    def cache_hit_rate(self) -> float:
+    def to_dict(self) -> Mapping[str, object]:
         total = self.cache_hits + self.cache_misses
-        return self.cache_hits / total if total > 0 else 0.0
+        hit_rate = (self.cache_hits / total) if total else 0.0
+        return {
+            'resolution_time_ms': self.resolution_time_ms,
+            'cache_hits': self.cache_hits,
+            'cache_misses': self.cache_misses,
+            'dependencies_resolved': self.dependencies_resolved,
+            'compilation_time_ms': self.compilation_time_ms,
+            'cache_hit_rate': hit_rate,
+            'max_stack_depth': self.max_stack_depth,
+            'graph_size': self.graph_size,
+            'cache_pressure': self.cache_pressure,
+        }
 ```
 
 #### Phase 3: Optional Formatters

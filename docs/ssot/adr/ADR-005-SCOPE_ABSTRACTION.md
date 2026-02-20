@@ -4,8 +4,8 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-26
-- **Latest Version**: 2.2
+- **Updated**: 2026-02-19
+- **Latest Version**: 2.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -223,64 +223,74 @@ flowchart LR
 #### A1. ScopeManager Sketch - Illustrative Only
 
 ```python
+from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import Lock
-from typing import Any, Callable, Type
+from typing import Any, Optional
 
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat import attrs
+from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.scope.context import ScopeContext
+
+@attrs.frozen
+class SessionToken:
+    _state: '_SessionState' = attrs.field(alias='_state')
+
+    @property
+    def scope(self) -> ScopeContext:
+        return self._state.scope
+
+@attrs.mutable
+class _SessionState:
+    scope: ScopeContext
+
+_current_request_scope: ContextVar[Optional[ScopeContext]] = ContextVar(
+    'request_scope',
+    default=None,
+)
+_current_session_scope: ContextVar[Optional[_SessionState]] = ContextVar(
+    'session_scope',
+    default=None,
+)
 
 class ScopeManager:
     def __init__(self, version_id: int) -> None:
         self._version_id = version_id
         self._singletons = map_backend()
         self._lock = Lock()
-        self._request_var: ContextVar[MapBackend] = ContextVar(
-            'request_scope',
-            default=map_backend(),
-        )
-        self._session_var: ContextVar[MapBackend] = ContextVar(
-            'session_scope',
-            default=map_backend(),
-        )
 
     def assert_version(self, version_id: int) -> None:
         if version_id != self._version_id:
             raise ContractError('Scope version mismatch')
 
-    def get_singleton(self, typ: Type, factory: Callable[[], Any]) -> Any:
-        if typ in self._singletons:
-            return self._singletons[typ]
-        with self._lock:
-            if typ in self._singletons:
-                return self._singletons[typ]
-            instance = factory()
-            self._singletons = self._singletons.set(typ, instance)
-            return instance
+    def new_session(self, **bindings: Any) -> SessionToken:
+        parent_state = _current_session_scope.get()
+        parent_scope = parent_state.scope if parent_state else None
+        scope_context = ScopeContext(_parent=parent_scope)
+        for key, value in bindings.items():
+            scope_context = scope_context.set(key, value)
+        return SessionToken(_SessionState(scope=scope_context))
 
-    def get_request(self, typ: Type, factory: Callable[[], Any]) -> Any:
-        current = self._request_var.get()
-        if typ in current:
-            return current[typ]
-        instance = factory()
-        self._request_var.set(current.set(typ, instance))
-        return instance
+    @contextmanager
+    def bind_session(self, token: SessionToken) -> Any:
+        token_var = _current_session_scope.set(token._state)
+        try:
+            yield token._state.scope
+        finally:
+            _current_session_scope.reset(token_var)
 
-    def get_session(self, typ: Type, factory: Callable[[], Any]) -> Any:
-        current = self._session_var.get()
-        if typ in current:
-            return current[typ]
-        instance = factory()
-        self._session_var.set(current.set(typ, instance))
-        return instance
-
-    def clear_session(self) -> None:
-        self._session_var.set(map_backend())
+    def clear_session(self, token: Optional[SessionToken] = None) -> None:
+        state = token._state if token is not None else _current_session_scope.get()
+        if state is None:
+            return
+        state.scope = ScopeContext()
 ```
 
 Notes:
 
 - Request scope uses contextvars (stdlib or backport with the same import path).
+- Session scope is bound explicitly via SessionToken for cross-thread sharing.
 - Scope binds to a version; new versions require a new Scope or explicit reset.
 
 #### A2. Request Scope Context Manager - Illustrative Only
@@ -291,34 +301,24 @@ from typing import Any
 
 @contextmanager
 def request_scope(scope_manager: Any, **bindings: Any) -> Any:
-    current = scope_manager._request_var.get()
-    token = scope_manager._request_var.set(current)
-    try:
-        for key, value in bindings.items():
-            current = current.set(key, value)
-        scope_manager._request_var.set(current)
-        yield
-    finally:
-        scope_manager._request_var.reset(token)
+    with scope_manager.enter_scope(**bindings) as scope_context:
+        yield scope_context
 
 @contextmanager
 def session_scope(scope_manager: Any, **bindings: Any) -> Any:
-    current = scope_manager._session_var.get()
-    token = scope_manager._session_var.set(current)
-    try:
-        for key, value in bindings.items():
-            current = current.set(key, value)
-        scope_manager._session_var.set(current)
-        yield
-    finally:
-        scope_manager._session_var.reset(token)
+    token = scope_manager.new_session(**bindings)
+    with scope_manager.bind_session(token):
+        try:
+            yield
+        finally:
+            scope_manager.clear_session(token)
 ```
 
 Notes:
 
 - Always reset ContextVar tokens to avoid leaking request state.
 - Use this helper inside async task boundaries to keep request scope isolated.
-- Session scope uses the same pattern; `clear_session()` resets stored session instances.
+- Session scope uses explicit session tokens so threads can opt in to sharing.
 
 ---
 
@@ -326,5 +326,6 @@ Notes:
 
 | Version | Date | Change |
 | ------- | ---------- | ----------------------------------------------- |
+| 2.3 | 2026-02-19 | Document session tokens for explicit propagation |
 | 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0 | 2026-01-21 | Initial scope model |

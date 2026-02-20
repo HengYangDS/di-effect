@@ -24,21 +24,22 @@ Performance benchmarks validate that di-effect meets performance targets and det
 
 ```
 di-effect/
-├── tests/benchmarks/          # Benchmark tests (pytest + pytest-benchmark)
-│   ├── conftest.py            # Shared fixtures
-│   ├── test_compilation.py    # Compilation benchmarks
-│   ├── test_cache.py          # Cache performance benchmarks
-│   └── test_resolution.py     # Resolution benchmarks
-│
-├── scripts/benchmarks/        # Benchmark utilities
-│   ├── baseline.py            # Manage baseline snapshots
-│   └── compare.py             # Compare results against baseline
-│
-└── var/benchmarks/            # Generated data (gitignored)
-    ├── .baseline/             # Versioned baseline snapshots
-    │   ├── 0001_initial.json
-    │   └── current.json       # Symlink to active baseline
-    └── latest.json            # Latest benchmark run
+|-- tests/benchmarks/          # Benchmark tests (pytest + pytest-benchmark)
+|   |-- conftest.py            # Shared fixtures
+|   |-- test_compilation.py    # Compilation benchmarks
+|   |-- test_cache.py          # Cache performance benchmarks
+|   `-- test_resolution.py     # Resolution benchmarks
+|
+|-- scripts/benchmarks/        # Benchmark utilities
+|   |-- baseline.py            # Manage baseline snapshots
+|   `-- compare.py             # Compare results against baseline
+|
+`-- var/benchmarks/            # Generated data (gitignored)
+    |-- .baseline/             # Versioned baseline snapshots
+    |   |-- 0001_initial.json
+    |   |-- current.json       # Pointer to active baseline (symlink or copy)
+    |   `-- current.txt        # Active baseline name
+    `-- latest.json            # Latest benchmark run
 ```
 
 ---
@@ -154,7 +155,7 @@ After running benchmarks, save results as a baseline:
 pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
 
 # Save as baseline
-python scripts/benchmarks/baseline.py save initial
+python -m scripts.benchmarks.baseline save initial
 ```
 
 This creates a versioned snapshot: `var/benchmarks/.baseline/0001_initial_YYYYMMDD.json`
@@ -162,7 +163,7 @@ This creates a versioned snapshot: `var/benchmarks/.baseline/0001_initial_YYYYMM
 ### List Baselines
 
 ```bash
-python scripts/benchmarks/baseline.py list
+python -m scripts.benchmarks.baseline list
 ```
 
 Output:
@@ -177,7 +178,7 @@ Available baselines:
 
 ```bash
 # Set baseline #1 as current
-python scripts/benchmarks/baseline.py set 1
+python -m scripts.benchmarks.baseline set 1
 ```
 
 ---
@@ -188,7 +189,7 @@ python scripts/benchmarks/baseline.py set 1
 
 ```bash
 # Compare latest results against current baseline
-python scripts/benchmarks/compare.py
+python -m scripts.benchmarks.compare
 ```
 
 Output:
@@ -222,10 +223,10 @@ Fail build on regressions:
 
 ```bash
 # Exit code 1 if any regressions found
-python scripts/benchmarks/compare.py --fail
+python -m scripts.benchmarks.compare --fail
 
 # Allow up to 15% regression
-python scripts/benchmarks/compare.py --threshold 0.15 --fail
+python -m scripts.benchmarks.compare --threshold 0.15 --fail
 ```
 
 ---
@@ -283,7 +284,7 @@ pytest tests/benchmarks/ --benchmark-min-rounds=500
 pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
 
 # Create initial baseline
-python scripts/benchmarks/baseline.py save initial
+python -m scripts.benchmarks.baseline save initial
 ```
 
 ### Issue: All tests show regression
@@ -294,7 +295,7 @@ python scripts/benchmarks/baseline.py save initial
 ```bash
 # Create new baseline for this environment
 pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
-python scripts/benchmarks/baseline.py save $(hostname)_$(python --version)
+python -m scripts.benchmarks.baseline save ci_py311
 ```
 
 ---

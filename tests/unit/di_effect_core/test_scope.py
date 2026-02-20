@@ -249,6 +249,17 @@ def test_scope_clear_session_disposes_current():
         assert instance.closed is True
 
 
+def test_scope_clear_session_token_disposes_instances():
+    token = ScopeManager.new_session()
+    instance = Closable()
+
+    with ScopeManager.bind_session(token):
+        ScopeManager.set_session_instance(NameKey('session'), instance)
+
+    ScopeManager.clear_session(token)
+    assert instance.closed is True
+
+
 def test_scope_dispose_exit_and_close_errors():
     with ScopeManager.enter_scope():
         resource = ExitResource()

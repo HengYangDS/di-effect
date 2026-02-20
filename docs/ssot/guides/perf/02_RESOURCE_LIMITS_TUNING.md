@@ -175,13 +175,15 @@ injector = Injector(config=config)
 
 ### Monitoring Metrics
 
-Use `resolve_with_metrics()` to track resource utilization:
+Use `Injector.resolve_with_metrics()` to track resource utilization:
 
 ```python
-from di_effect_core.injector.resolve_ops import resolve_with_metrics
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.core import Injector
 
-instance, metrics = resolve_with_metrics(injector, MyService)
-config = injector._config
+config = DIConfig(max_resolution_depth=150, max_graph_size=20000, max_singletons=20000)
+injector = Injector(config=config)
+instance, metrics = injector.resolve_with_metrics(MyService)
 
 print(f"Resolution depth: {metrics.max_stack_depth}/{config.max_resolution_depth}")
 print(f"Graph size: {metrics.graph_size}/{config.max_graph_size}")
@@ -194,10 +196,8 @@ print(f"Resolution time: {metrics.resolution_time_ms:.2f}ms")
 Set up monitoring alerts when metrics approach limits:
 
 ```python
-def check_resource_pressure(metrics: ResolutionMetrics, injector) -> None:
+def check_resource_pressure(metrics: ResolutionMetrics, config: DIConfig) -> None:
     """Alert if resource usage exceeds 80% of limits."""
-    config = injector._config
-
     if config.max_resolution_depth and metrics.max_stack_depth / config.max_resolution_depth > 0.8:
         log.warning("Resolution depth at 80% of limit")
 
@@ -276,7 +276,7 @@ injector = Injector(config=config)
 **Root cause**: Too many dependencies or unbounded registration.
 
 **Solution**:
-1. Audit total registrations: `len(injector._registry.all_keys())`
+1. Audit total registrations: `len(injector.registry.all_keys())`
 2. Partition into multiple injectors by domain
 3. If monolithic is required, increase limit
 

@@ -5,7 +5,7 @@
 - **Next**: [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
 - **Reading Time**: 35 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-19
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -692,16 +692,23 @@ class ResolutionMetrics:
     cache_misses: int
     dependencies_resolved: int
     compilation_time_ms: float
+    max_stack_depth: int = 0
+    graph_size: int = 0
+    cache_pressure: float = 0.0
 
     def to_dict(self) -> dict:
+        total = self.cache_hits + self.cache_misses
+        hit_rate = (self.cache_hits / total) if total else 0.0
         return {
             'resolution_time_ms': self.resolution_time_ms,
             'cache_hits': self.cache_hits,
             'cache_misses': self.cache_misses,
             'dependencies_resolved': self.dependencies_resolved,
             'compilation_time_ms': self.compilation_time_ms,
-            'cache_hit_rate': self.cache_hits / (self.cache_hits + self.cache_misses)
-            if (self.cache_hits + self.cache_misses) > 0 else 0.0
+            'cache_hit_rate': hit_rate,
+            'max_stack_depth': self.max_stack_depth,
+            'graph_size': self.graph_size,
+            'cache_pressure': self.cache_pressure,
         }
 
 @frozen(slots=True)
@@ -745,7 +752,10 @@ class Injector:
             cache_hits=1 if cached_before else 0,
             cache_misses=0 if cached_before else 1,
             dependencies_resolved=1,
-            compilation_time_ms=0.0
+            compilation_time_ms=0.0,
+            max_stack_depth=0,
+            graph_size=0,
+            cache_pressure=0.0,
         )
 
         return result, metrics
@@ -774,7 +784,10 @@ class Injector:
             cache_hits=0,
             cache_misses=1,
             dependencies_resolved=dep_count,
-            compilation_time_ms=0.0
+            compilation_time_ms=0.0,
+            max_stack_depth=0,
+            graph_size=0,
+            cache_pressure=0.0,
         )
         return result, metrics
 
