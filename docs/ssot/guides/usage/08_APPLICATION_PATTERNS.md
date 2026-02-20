@@ -1,7 +1,7 @@
 # Core Code Examples - Application Patterns
 
 - **Document version**: 2.0
-- **Last updated**: 2026-02-20
+- **Last Updated**: 2026-02-20
 - **Purpose**: Application-Layer Minimization Patterns (21 patterns)
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)

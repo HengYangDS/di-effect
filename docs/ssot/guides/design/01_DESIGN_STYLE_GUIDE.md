@@ -1,7 +1,7 @@
 # Design Document Style Guide
 
 - **Version**: 1.24
-- **Date**: 2026-02-08
+- **Last Updated**: 2026-02-08
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 

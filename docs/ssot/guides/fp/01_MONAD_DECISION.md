@@ -1,7 +1,7 @@
 # Monad Decision Guide
 
 - **Version**: 0.1
-- **Date**: 2026-02-03
+- **Last Updated**: 2026-02-03
 - **Scope**: di-effect-core / di-effect-fp / monad selection
 - **Audience**: architects, library designers, advanced users
 - **Status**: Active

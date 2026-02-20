@@ -33,7 +33,6 @@ Developers who need to understand the framework type system and monad implementa
 - Familiar with Python type annotations
 
 - **Version**: 6.1 Final (ADR-driven)
-- **Date**: 2026-01-26
 - **Status**: Implementation Ready
 
 ---

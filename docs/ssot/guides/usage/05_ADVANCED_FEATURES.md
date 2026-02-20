@@ -1,7 +1,7 @@
 # Core Code Examples - Advanced Features
 
 - **Document version**: 2.0
-- **Last updated**: 2026-02-20
+- **Last Updated**: 2026-02-20
 - **Purpose**: Advanced features including concurrency, async, type system, and testing
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)

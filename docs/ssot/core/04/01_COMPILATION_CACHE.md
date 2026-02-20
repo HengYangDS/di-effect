@@ -29,7 +29,6 @@ Developers focused on performance optimization who want to understand compilatio
 - Understand DI injector basics
 
 - **Version**: 6.7 Final (based on 35 ADRs, including extension contracts)
-- **Date**: 2026-01-31
 
 ---
 

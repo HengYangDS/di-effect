@@ -1,6 +1,6 @@
 # Guides Index
 
-- **Last updated**: 2026-02-12
+- **Last Updated**: 2026-02-12
 - **Scope**: current guides and reference materials
 - **Status**: Active
 - **Reference map**: [data platform SSOT](data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)

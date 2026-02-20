@@ -1,7 +1,7 @@
 # Glossary
 
 - **Version**: 2.9 - dataset identifiers and artifact terminology
-- **Last updated**: 2026-02-11
+- **Last Updated**: 2026-02-11
 - **Purpose**: Standard terminology for the di-effect-core enterprise framework
 - **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
 - **Status**: Active

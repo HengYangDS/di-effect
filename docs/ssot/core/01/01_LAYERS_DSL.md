@@ -32,7 +32,6 @@ Developers who have finished the quick start and want a deeper understanding of 
 - Understand basic Monad and DI concepts
 
 - **Version**: 6.1 Final (ADR-aligned)
-- **Date**: 2026-01-26
 - **Status**: Implementation Ready
 
 ---

@@ -1028,5 +1028,5 @@ See:
 - **Implementation details**: [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Issue tracking**: GitHub Issues (to be created)
 
-- **Last updated**: 2026-02-20
+- **Last Updated**: 2026-02-20
 - **Contributors**: Submit your migration notes and best practices.

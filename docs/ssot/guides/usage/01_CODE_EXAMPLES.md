@@ -1,7 +1,7 @@
 # Core Code Examples - Index
 
 - **Document version**: 2.2
-- **Last updated**: 2026-02-20
+- **Last Updated**: 2026-02-20
 - **Purpose**: Navigation hub for canonical code examples referenced by all design documents
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)

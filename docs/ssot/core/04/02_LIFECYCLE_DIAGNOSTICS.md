@@ -32,7 +32,6 @@ Developers who need advanced DI features and production-readiness capabilities.
 - Understand DI fundamentals
 
 - **Version**: 6.2 Final (based on 35 ADRs, including extension contracts)
-- **Date**: 2026-01-25
 
 ---
 

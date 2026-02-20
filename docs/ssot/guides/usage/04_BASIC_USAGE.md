@@ -1,7 +1,7 @@
 # Core Code Examples - Basic Usage
 
 - **Document version**: 2.0
-- **Last updated**: 2026-02-20
+- **Last Updated**: 2026-02-20
 - **Purpose**: Basic DI, Scope Management, and Effect Monad examples
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
