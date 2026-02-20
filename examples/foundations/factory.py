@@ -4,7 +4,7 @@ Architecture Layer: Tools (Composition Utilities)
 Pattern: Factory pattern combined with dependency injection
 Reference: ADR-012 (DI boundaries)
 
-Run: python -m examples.tools.patterns.factory_pattern
+Run: python -m examples.foundations.factory
 """
 
 from typing import Protocol

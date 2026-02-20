@@ -319,4 +319,5 @@ class AsyncInjector:
 # ============================================================================
 
 _async_resolution_stack = async_resolver._async_resolution_stack
+_async_resolution_set = async_resolver._async_resolution_set
 _resolve_lazy_async = async_resolver._resolve_lazy_async

@@ -4,7 +4,7 @@ Architecture Layer: Contracts (Core Runtime)
 Contract: Computation[R, E, T] - function with dependency metadata
 Reference: ADR-012 (DI boundaries), Computation wraps Effect
 
-Run: python -m examples.contracts.computation.basics
+Run: python -m examples.foundations.computation_basics
 """
 
 # ============================================================================

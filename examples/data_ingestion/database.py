@@ -4,7 +4,7 @@ Architecture Layer: Tools (Composition Utilities)
 Tool: Connector factory functions for databases and streams
 Reference: di-effect-db, di-effect-stream packages
 
-Run: python -m examples.tools.connectors.database_and_stream
+Run: python -m examples.data_ingestion.database
 """
 
 # ============================================================================

@@ -6,7 +6,7 @@ Demonstrates the different types of dependency markers beyond Inject[T]:
 - Value[str]: Named value resolution (by parameter name)
 - ConfigKey[str]: Configuration value (with "config." prefix)
 
-Run: python -m examples.basics.markers_advanced
+Run: python -m examples.foundations.markers_advanced
 """
 
 from di_effect_core.injector.core import Injector

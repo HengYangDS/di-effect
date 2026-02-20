@@ -6,7 +6,7 @@ Architecture Layer: Fa (Runtime Contracts)
 Contract: Injector - dependency graph resolution
 Reference: ADR-010, ADR-012
 
-Run: python -m examples.contracts.injector.registration
+Run: python -m examples.foundations.injector_dependencies
 """
 
 # ============================================================================

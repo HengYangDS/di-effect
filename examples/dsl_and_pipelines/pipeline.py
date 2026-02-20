@@ -4,7 +4,7 @@ Architecture Layer: Tools (Composition Utilities)
 Tool: PipelineSpec DSL for declarative data pipelines
 Reference: ADR-023 (Spec/Plan/Runner separation)
 
-Run: python -m examples.tools.data.pipeline_spec
+Run: python -m examples.dsl_and_pipelines.pipeline
 """
 
 # ============================================================================

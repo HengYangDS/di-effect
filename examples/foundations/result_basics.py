@@ -6,7 +6,7 @@ Architecture Layer: Contracts (Core Runtime)
 Contract: Result[E, T] - business error boundary
 Reference: ADR-023, ADR-028
 
-Run: python -m examples.contracts.result.basics
+Run: python -m examples.foundations.result_basics
 """
 
 # ============================================================================

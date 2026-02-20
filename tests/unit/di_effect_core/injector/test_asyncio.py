@@ -15,6 +15,7 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.asyncio import _async_resolution_set
 from di_effect_core.injector.asyncio import _async_resolution_stack
 from di_effect_core.injector.asyncio import _resolve_lazy_async
 from di_effect_core.injector.config import DIConfig
@@ -90,11 +91,13 @@ async def test_async_injector_lazy_resolution_and_cycle_guard():
 
     target = TypeKey(Foo)
     token = _async_resolution_stack.set((target,))
+    set_token = _async_resolution_set.set(frozenset({target}))
     try:
         with pytest.raises(DependencyCycleError):
             await _resolve_lazy_async(injector, target)
     finally:
         _async_resolution_stack.reset(token)
+        _async_resolution_set.reset(set_token)
 
 
 @pytest.mark.asyncio
@@ -119,11 +122,13 @@ async def test_async_injector_resolve_cycle_detection():
     injector = AsyncInjector()
     target = TypeKey(Foo)
     token = _async_resolution_stack.set((target,))
+    set_token = _async_resolution_set.set(frozenset({target}))
     try:
         with pytest.raises(DependencyCycleError):
             await injector.resolve(target)
     finally:
         _async_resolution_stack.reset(token)
+        _async_resolution_set.reset(set_token)
 
 
 @pytest.mark.asyncio

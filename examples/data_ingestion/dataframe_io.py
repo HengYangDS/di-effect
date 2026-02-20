@@ -4,7 +4,7 @@ Architecture Layer: Tools (Composition Utilities)
 Tool: DataFrame I/O helpers for CSV, Parquet, Feather
 Reference: di-effect-dataframe package
 
-Run: python -m examples.tools.io.dataframe_io_basic
+Run: python -m examples.data_ingestion.dataframe_io
 """
 
 # ============================================================================

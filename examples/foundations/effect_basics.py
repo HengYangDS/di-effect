@@ -4,7 +4,7 @@ Architecture Layer: Contracts (Core Runtime)
 Contract: Effect[R, E, T] - context-dependent computation
 Reference: ADR-023 (Effect boundaries), Reader + Result monad
 
-Run: python -m examples.contracts.effect.basics
+Run: python -m examples.foundations.effect_basics
 """
 
 # ============================================================================

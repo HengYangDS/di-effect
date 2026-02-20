@@ -4,7 +4,7 @@ Architecture Layer: Solutions (Application Scenarios)
 Scenario: Building a WSGI web service with REQUEST scope
 Reference: ADR-012 (DI boundaries), ADR-010 (Concurrency)
 
-Run: python -m examples.solutions.web_services.wsgi_service
+Run: python -m examples.orchestration.web_flask
 """
 
 # ============================================================================

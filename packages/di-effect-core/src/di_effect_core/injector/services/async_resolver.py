@@ -84,8 +84,18 @@ class AsyncResolver:
         key = normalize_dep_key(dep_key)
         key = self._ctx._registry.resolve_alias(key)
         stack = _async_resolution_stack.get()
+        resolution_set = _async_resolution_set.get()
 
-        if key in stack:
+        if resolution_set:
+            if key in resolution_set:
+                raise DependencyCycleError(
+                    [*list(stack), key],
+                    entrypoint=key,
+                    registry_version=self._ctx._version,
+                    scope=current_scope_name(),
+                    path=[*list(stack), key],
+                )
+        elif key in stack:
             raise DependencyCycleError(
                 [*list(stack), key],
                 entrypoint=key,
@@ -106,6 +116,7 @@ class AsyncResolver:
             )
 
         token = _async_resolution_stack.set((*stack, key))
+        set_token = _async_resolution_set.set(resolution_set | {key})
         try:
             reg = self._ctx._registry.get(key, resolve_alias=False)
             if reg is None:
@@ -171,6 +182,7 @@ class AsyncResolver:
             return instance
         finally:
             _async_resolution_stack.reset(token)
+            _async_resolution_set.reset(set_token)
 
     async def resolve_all(
         self,
@@ -238,7 +250,18 @@ async def _resolve_lazy_async(
 ) -> Any:
     """Resolve lazy dependency asynchronously."""
     stack = _async_resolution_stack.get()
-    if target_key in stack:
+    resolution_set = _async_resolution_set.get()
+    if resolution_set:
+        if target_key in resolution_set:
+            raise DependencyCycleError(
+                [*list(stack), target_key],
+                entrypoint=target_key,
+                registry_version=injector._version,
+                scope=current_scope_name(),
+                path=[*list(stack), target_key],
+                lazy=True,
+            )
+    elif target_key in stack:
         raise DependencyCycleError(
             [*list(stack), target_key],
             entrypoint=target_key,
@@ -271,4 +294,9 @@ async def _to_thread(factory):
 _async_resolution_stack: contextvars.ContextVar[Tuple[keys.DepKey, ...]] = contextvars.ContextVar(
     '_async_resolution_stack',
     default=(),
+)
+
+_async_resolution_set: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
+    '_async_resolution_set',
+    default=frozenset(),
 )

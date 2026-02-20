@@ -6,8 +6,8 @@
 
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import OrchestrationAdapter
-from examples.patterns.pipeline import build_export
-from examples.patterns.pipeline import build_strict_issues
+from examples.dsl_and_pipelines.pipeline import build_export
+from examples.dsl_and_pipelines.pipeline import build_strict_issues
 
 # ============================================================================
 # Tests

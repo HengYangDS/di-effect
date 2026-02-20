@@ -6,7 +6,7 @@ Architecture Layer: Contracts (Core Runtime)
 Contract: Railway-oriented programming with Result
 Reference: ADR-023
 
-Run: python -m examples.contracts.result.composition
+Run: python -m examples.foundations.result_patterns
 """
 
 # ============================================================================

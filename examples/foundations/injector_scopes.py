@@ -6,7 +6,7 @@ Architecture Layer: Contracts (Core Runtime)
 Contract: Service lifecycle with scopes
 Reference: ADR-010, ADR-016
 
-Run: python -m examples.contracts.injector.scopes
+Run: python -m examples.foundations.injector_scopes
 """
 
 # ============================================================================

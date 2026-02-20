@@ -5,7 +5,7 @@ Demonstrates how to use Lazy[T] to break circular dependencies:
 - Why: Services that reference each other
 - How: Lazy[T] marker defers resolution
 
-Run: python -m examples.basics.lazy_dependencies
+Run: python -m examples.foundations.lazy_dependencies
 """
 
 from di_effect_core.injector.core import Injector

@@ -6,7 +6,7 @@ Architecture Layer: Contracts (Core Runtime)
 Contract: Async dependency resolution
 Reference: ADR-010, ADR-012
 
-Run: python -m examples.contracts.concurrency.async_injector
+Run: python -m examples.foundations.injector_async
 """
 
 # ============================================================================

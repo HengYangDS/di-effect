@@ -62,18 +62,18 @@ Work through these examples in 4 phases:
 ### Individual Example
 
 ```bash
-python -m examples.basics.injector_basics
-python -m examples.basics.result_basics
+python -m examples.foundations.injector_basics
+python -m examples.foundations.result_basics
 ```
 
-### All Basics (Recommended Order)
+### All Foundations (Recommended Order)
 
 ```bash
-cd examples/basics
+cd examples/foundations
 for f in injector_basics injector_dependencies injector_scopes injector_async \
          result_basics result_patterns effect_basics effect_patterns \
          computation_basics markers_advanced lazy_dependencies; do
-    python -m examples.basics.$f
+    python -m examples.foundations.$f
 done
 ```
 
@@ -82,22 +82,22 @@ done
 ```bash
 # Phase 1: DI
 for f in injector_basics injector_dependencies injector_scopes injector_async; do
-    python -m examples.basics.$f
+    python -m examples.foundations.$f
 done
 
 # Phase 2: Result
 for f in result_basics result_patterns; do
-    python -m examples.basics.$f
+    python -m examples.foundations.$f
 done
 
 # Phase 3: Effects
 for f in effect_basics effect_patterns computation_basics; do
-    python -m examples.basics.$f
+    python -m examples.foundations.$f
 done
 
 # Phase 4: Advanced
 for f in markers_advanced lazy_dependencies; do
-    python -m examples.basics.$f
+    python -m examples.foundations.$f
 done
 ```
 
@@ -119,9 +119,9 @@ done
 ## Next Steps
 
 After completing basics:
-- Study [../patterns/](../patterns/) for design patterns
-- Check [../integrations/](../integrations/) for framework integration
-- Build with [../real_world/](../real_world/) as reference
+- Study [../dsl_and_pipelines/](../dsl_and_pipelines/) for Pipeline DSL
+- Check [../data_ingestion/](../data_ingestion/) for data connectors
+- Explore [../quant_scenarios/](../quant_scenarios/) for real-world quantitative finance examples
 
 ## Tips
 
