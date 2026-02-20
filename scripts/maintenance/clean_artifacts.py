@@ -38,7 +38,6 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 LEGACY_PATTERNS = [
-    '.benchmarks',
     '.coverage',
     '.coverage.*',
     'coverage.xml',
@@ -63,7 +62,6 @@ LEGACY_PATTERNS = [
 ]
 VAR_PATTERNS = [
     'var/artifacts',
-    'var/benchmarks',
     'var/cache',
     'var/data',
     'var/evidence',
@@ -79,7 +77,6 @@ VAR_LEGACY_PATTERNS = [
     'var/airflow-artifacts',
     'var/e2e-artifacts*',
     'var/pip-wheels',
-    'var/reports/benchmarks',
     'var/test-reports',
     'var/*.duckdb',
     'var/*.html',

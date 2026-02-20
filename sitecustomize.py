@@ -5,7 +5,6 @@ This is a no-op unless COVERAGE_PROCESS_START is set in the environment.
 
 import atexit
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -52,37 +51,6 @@ def _configure_hypothesis_storage() -> None:
     except OSError:
         return
     os.environ['HYPOTHESIS_STORAGE_DIRECTORY'] = str(target)
-
-
-def _configure_benchmark_storage() -> None:
-    """Configure benchmark storage."""
-    current = os.environ.get('PYTEST_BENCHMARK_STORAGE')
-    if current:
-        normalized = current.replace('\\', '/')
-        if '/.benchmarks' not in normalized and not normalized.endswith('.benchmarks'):
-            return
-    repo_root = Path(__file__).resolve().parent
-    target = repo_root / 'var' / 'benchmarks'
-    try:
-        target.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        return
-    os.environ['PYTEST_BENCHMARK_STORAGE'] = str(target)
-
-
-def _cleanup_root_benchmarks() -> None:
-    """Clean up root benchmarks."""
-    repo_root = Path(__file__).resolve().parent
-    candidate = repo_root / '.benchmarks'
-    if not candidate.exists():
-        return
-    if candidate.is_dir():
-        shutil.rmtree(candidate, ignore_errors=True)
-        return
-    try:
-        candidate.unlink()
-    except OSError:
-        return
 
 
 def _cleanup_self_pycache() -> None:
@@ -136,25 +104,6 @@ def _register_pycache_cleanup() -> None:
     atexit.register(_cleanup)
 
 
-def _register_benchmark_cleanup() -> None:
-    """Register benchmark cleanup."""
-    repo_root = Path(__file__).resolve().parent
-    benchmark_dir = repo_root / '.benchmarks'
-
-    def _cleanup() -> None:
-        if not benchmark_dir.exists():
-            return
-        if benchmark_dir.is_dir():
-            shutil.rmtree(benchmark_dir, ignore_errors=True)
-            return
-        try:
-            benchmark_dir.unlink()
-        except OSError:
-            return
-
-    atexit.register(_cleanup)
-
-
 def _start_coverage() -> None:
     """Start coverage."""
     if not os.environ.get('COVERAGE_PROCESS_START'):
@@ -172,9 +121,6 @@ def _start_coverage() -> None:
 _configure_bytecode_policy()
 _configure_pycache_prefix()
 _configure_hypothesis_storage()
-_configure_benchmark_storage()
-_cleanup_root_benchmarks()
 _cleanup_self_pycache()
 _register_pycache_cleanup()
-_register_benchmark_cleanup()
 _start_coverage()

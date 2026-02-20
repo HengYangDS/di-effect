@@ -6,7 +6,6 @@
 
 VAR_CANONICAL_DIRS = (
     'artifacts',
-    'benchmarks',
     'cache',
     'data',
     'evidence',

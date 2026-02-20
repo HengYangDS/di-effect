@@ -28,20 +28,10 @@ def _configure_pycache_prefix() -> None:
         os.environ.setdefault('PYTHONPYCACHEPREFIX', str(sys.pycache_prefix))
 
 
-def _needs_benchmark_override(value: str) -> bool:
-    """Return whether benchmark override."""
-    normalized = value.replace('\\', '/')
-    return '/.benchmarks' in normalized or normalized.endswith('.benchmarks')
-
-
 def _needs_hypothesis_override(value: str) -> bool:
     """Return whether hypothesis override."""
     normalized = value.replace('\\', '/')
     return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')
-
-
-def _benchmark_storage_value(path: Path) -> str:
-    return str(path)
 
 
 def repo_root() -> Path:
@@ -87,11 +77,6 @@ def apply_pythonpath(
     if hasattr(sys, 'pycache_prefix') and not sys.pycache_prefix:
         with suppress(AttributeError, TypeError, ValueError):
             sys.pycache_prefix = str(pycache_root)
-    benchmark_root = base / 'var' / 'benchmarks'
-    benchmark_root.mkdir(parents=True, exist_ok=True)
-    current_storage = target_env.get('PYTEST_BENCHMARK_STORAGE')
-    if not current_storage or _needs_benchmark_override(current_storage):
-        target_env['PYTEST_BENCHMARK_STORAGE'] = _benchmark_storage_value(benchmark_root)
     hypothesis_root = base / 'var' / 'cache' / 'hypothesis'
     hypothesis_root.mkdir(parents=True, exist_ok=True)
     current_hypothesis = target_env.get('HYPOTHESIS_STORAGE_DIRECTORY')
