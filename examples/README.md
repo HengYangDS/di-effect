@@ -21,25 +21,31 @@ python -m examples.basics.hello_di
 1. **`hello_di.py`** - Your first DI example
    *Concepts: Service registration, Inject[T], resolution*
 
-2. **`result.py`** - Error handling without exceptions
+2. **`injector_graph.py`** - DI dependency graph construction
+   *Concepts: Dependency chains, auto-wiring, graph resolution*
+
+3. **`result.py`** - Error handling without exceptions
    *Concepts: Result[E, T], Success/Failure, is_success()*
 
-3. **`result_composition.py`** - Railway-oriented programming
+4. **`result_composition.py`** - Railway-oriented programming
    *Concepts: map(), flat_map(), error propagation*
 
-4. **`scopes.py`** - Service lifecycle management
+5. **`scopes.py`** - Service lifecycle management
    *Concepts: SINGLETON vs TRANSIENT scopes*
 
-5. **`effect.py`** - Deferred computation with context
+6. **`effect.py`** - Deferred computation with context
    *Concepts: Effect[R, E, T], lazy evaluation, context passing*
 
-6. **`computation.py`** - Wrapping functions for DI
+7. **`effect_composition.py`** - Composing effects for complex workflows
+   *Concepts: Effect chains, error handling, practical patterns*
+
+8. **`computation.py`** - Wrapping functions for DI
    *Concepts: Computation[R, E, T], dependency metadata*
 
-7. **`async_di.py`** - Concurrent dependency resolution
+9. **`async_di.py`** - Concurrent dependency resolution
    *Concepts: AsyncInjector, parallel execution*
 
-**Time investment**: ~30-45 minutes
+**Time investment**: ~45-60 minutes
 **Prerequisites**: Basic Python knowledge
 
 ### 🎨 Patterns
@@ -58,6 +64,7 @@ python -m examples.basics.hello_di
 
 - **`web_flask.py`** - Flask/WSGI application integration
 - **`database.py`** - Database connection factories with DI
+- **`dataframe_io.py`** - DataFrame I/O with DI patterns
 
 **When to study**: When building real applications
 **Prerequisites**: Basics + Patterns

@@ -9,27 +9,33 @@ Work through these examples in order. Each introduces 1-2 new concepts:
 1. **`hello_di.py`** - Your first DI example
    *Learn: Service registration, Inject[T], resolution*
 
-2. **`result.py`** - Error handling without exceptions
+2. **`injector_graph.py`** - DI dependency graph construction
+   *Learn: Dependency chains, auto-wiring, graph resolution*
+
+3. **`result.py`** - Error handling without exceptions
    *Learn: Result[E, T], Success/Failure, is_success()*
 
-3. **`result_composition.py`** - Railway-oriented programming
+4. **`result_composition.py`** - Railway-oriented programming
    *Learn: map(), flat_map(), error propagation*
 
-4. **`scopes.py`** - Service lifecycle management
+5. **`scopes.py`** - Service lifecycle management
    *Learn: SINGLETON vs TRANSIENT scopes*
 
-5. **`effect.py`** - Deferred computation with context
+6. **`effect.py`** - Deferred computation with context
    *Learn: Effect[R, E, T], lazy evaluation, context passing*
 
-6. **`computation.py`** - Wrapping functions for DI
+7. **`effect_composition.py`** - Composing effects for complex workflows
+   *Learn: Effect chains, error handling, practical patterns*
+
+8. **`computation.py`** - Wrapping functions for DI
    *Learn: Computation[R, E, T], dependency metadata*
 
-7. **`async_di.py`** - Concurrent dependency resolution
+9. **`async_di.py`** - Concurrent dependency resolution
    *Learn: AsyncInjector, parallel execution*
 
 ## Time Investment
 
-**~30-45 minutes** to complete all 7 examples.
+**~45-60 minutes** to complete all 9 examples.
 
 ## Running Examples
 

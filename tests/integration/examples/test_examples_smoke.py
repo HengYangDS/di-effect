@@ -8,12 +8,13 @@ import json
 
 import pytest
 
-from examples.connectors.connectors_basic import build_connector_demo
-from examples.io.dataframe_io_basic import build_dataframe_io_demo
-from examples.orchestration.orchestration_minimal import build_export
-from examples.orchestration.orchestration_minimal import build_strict_issues
-from examples.pipeline.pipeline_mermaid import build_mermaid
-from examples.web.web_service_wsgi import app as wsgi_app
+from examples.basics.effect import Config
+from examples.basics.effect import build_url
+from examples.integrations.database import build_connector_demo
+from examples.integrations.web_flask import app as wsgi_app
+from examples.patterns.pipeline import build_export
+from examples.patterns.pipeline import build_strict_issues
+from examples.real_world.data_pipeline import build_mermaid
 
 # ============================================================================
 # Helpers
@@ -39,14 +40,14 @@ def _run_wsgi(app, environ):
 # ============================================================================
 
 
-def test_orchestration_minimal_export():
+def test_pipeline_export():
     payload = build_export()
     assert payload['name'] == 'a_share_daily_etl'
     assert payload['order'] == ('extract', 'transform')
     assert payload['edges'] == (('extract', 'transform'),)
 
 
-def test_orchestration_minimal_strict_issues_returns_list():
+def test_pipeline_strict_issues_returns_list():
     issues = build_strict_issues()
     assert isinstance(issues, list)
 
@@ -57,14 +58,11 @@ def test_pipeline_mermaid_export():
     assert 'extract_bars --> compute_factors' in diagram
 
 
-def test_dataframe_io_example():
-    payload = build_dataframe_io_demo()
-    assert payload['csv_read'][0] in ('pandas', 'polars')
-    assert payload['csv_write'][0] in ('pandas', 'polars')
-    assert payload['parquet_read'][0] in ('pandas', 'polars')
-    assert payload['parquet_write'][0] in ('pandas', 'polars')
-    assert payload['feather_read'][0] == 'arrow'
-    assert payload['feather_write'][0] in ('pandas', 'polars')
+def test_effect_example_builds_url():
+    effect = build_url('key123')
+    result = effect.run(Config(api_key='key123', timeout=1))
+    assert result.is_success()
+    assert result.value.endswith('key=key123')
 
 
 def test_connector_example():

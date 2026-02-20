@@ -200,7 +200,7 @@ def test_postgres_event_store_append_and_list():
     assert len(events) == 1
     assert events[0].event_id == event.event_id
     assert events[0].payload == {'x': 1}
-    assert events[0].metadata == {'source': 'unit'}
+    assert events[0].metadata.to_dict() == {'source': 'unit'}
 
 
 def test_postgres_event_store_list_filters():
