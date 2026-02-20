@@ -61,3 +61,15 @@ repos:
         language: system
         pass_filenames: false
         files: \.md$
+      - id: check-doc-format
+        name: Check documentation format (heading levels, etc.)
+        entry: python scripts/checks/check_doc_format.py
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: check-doc-metrics
+        name: Generate documentation metrics
+        entry: python scripts/checks/check_doc_metrics.py
+        language: system
+        pass_filenames: false
+        files: \.md$
