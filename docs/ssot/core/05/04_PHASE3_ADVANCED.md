@@ -134,7 +134,7 @@ class Injector:
 3. **Subsequent calls**: Execute compiled plan (fast path)
 4. **Invalidation**: Recompile when registry/graph versions change
 
-**Performance targets** (see `guides/perf/01_BENCHMARKS.md`):
+**Performance targets**:
 
 | Scenario | Interpretation | Compiled | Speedup |
 | -------- | -------------- | -------- | ------- |
@@ -146,7 +146,7 @@ class Injector:
 
 - [OK] Compilation threshold configurable
 - [OK] Plan invalidation on registry/graph changes
-- [OK] Speedup meets benchmark targets
+- [OK] Speedup meets performance targets
 - [OK] Memory overhead acceptable (<10% for typical workloads)
 
 #### Day 3: GlobalCache (ADR-016)
@@ -422,24 +422,18 @@ class DiagnosticInjector(Injector):
 | DX features           | Constructor injection + Lazy[T]   |
 | Lifecycle management  | Post-init and pre-destroy hooks   |
 | Diagnostics           | Resolution tracing and debugging  |
-| Benchmark results     | Performance validation            |
+| Performance results   | Performance validation            |
 | Examples              | examples/advanced/*.py            |
 
 ---
 
 ## 4. Performance Validation
 
-After Phase 3 completion, validate against benchmark targets:
+After Phase 3 completion, validate against performance targets:
 
-```bash
-# Run benchmark suite
-python -m pytest tests/benchmark/ --benchmark-only
-
-# Expected results (see guides/perf/01_BENCHMARKS.md)
-# - Compilation speedup: 10x for hot paths
-# - Memory overhead: <10% for typical workloads
-# - Async speedup: 2-3x for independent dependencies
-```
+- Compilation speedup: 10x for hot paths
+- Memory overhead: <10% for typical workloads
+- Async speedup: 2-3x for independent dependencies
 
 ---
 
