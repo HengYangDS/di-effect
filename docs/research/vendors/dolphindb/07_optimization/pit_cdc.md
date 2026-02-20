@@ -1,5 +1,6 @@
 # 09 Ops Foundation: PIT and CDC
 
+- **Last Updated**: 2026-02-20
 ## DDB-09.04 PIT/CDC Template
 
 ### DDB-09.04.01 PIT table design

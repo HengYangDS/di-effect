@@ -2,6 +2,8 @@
 
 Technical specifications, baselines, and infrastructure standards
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents

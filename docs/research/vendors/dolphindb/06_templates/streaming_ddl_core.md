@@ -1,5 +1,6 @@
 # 08 Streaming Templates: Core DDL
 
+- **Last Updated**: 2026-02-20
 ## DDB-08.01 Core DDL Templates (Trades, Orders, Positions)
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.

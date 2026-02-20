@@ -1,5 +1,6 @@
 # 10 Cross-Region and Lifecycle: Key Lifecycle
 
+- **Last Updated**: 2026-02-20
 ## GOV-10.10 Access Credentials and Key Lifecycle
 
 - Rotate credentials and keys on schedule.

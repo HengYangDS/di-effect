@@ -1,5 +1,6 @@
 # 05 Implementation Core: Reference Blueprint
 
+- **Last Updated**: 2026-02-20
 ## DDB-05.02 Reference Implementation Blueprint
 
 ### DDB-05.02.01 Cluster layers

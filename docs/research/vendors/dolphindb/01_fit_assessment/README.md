@@ -4,6 +4,8 @@
 - **Purpose**: Evaluate DolphinDB's fit for quant platform use cases
 - **Audience**: Architects, decision makers
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Overview

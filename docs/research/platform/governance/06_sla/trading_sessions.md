@@ -1,5 +1,6 @@
 # 06 SLA and Supplier Management: Trading Sessions
 
+- **Last Updated**: 2026-02-20
 ## GOV-06.03 Asset Sessions and Trading Hours Strategy
 
 Session templates:

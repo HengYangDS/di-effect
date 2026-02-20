@@ -1,5 +1,6 @@
 # 07 Quality and Reliability: Backup and Restore
 
+- **Last Updated**: 2026-02-20
 ## GOV-07.03 Backup/Snapshot/Restore Strategy
 
 Goal: define RPO/RTO and drill frequency by tier.

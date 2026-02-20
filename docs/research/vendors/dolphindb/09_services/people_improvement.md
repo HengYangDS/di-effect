@@ -7,6 +7,8 @@
 - Quant team: factor logic and strategy consumption.
 - Security team: access and audit.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## DDB-11.04 Continuous Improvement Loop

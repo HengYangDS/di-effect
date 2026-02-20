@@ -1,5 +1,6 @@
 # 02 Access and Standards: Research vs Production Consistency
 
+- **Last Updated**: 2026-02-20
 ## GOV-02.04 Research vs Production Consistency Check
 
 Steps:

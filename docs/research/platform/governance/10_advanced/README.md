@@ -2,6 +2,8 @@
 
 Advanced governance procedures, cross-region strategies, and lifecycle management
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents

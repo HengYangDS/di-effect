@@ -6,6 +6,8 @@
 - Data contracts and quality gates enforced.
 - Pilot datasets meet L1/L2 targets.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## GOV-13.12 Phase 2 Pilot Required Config (Short)

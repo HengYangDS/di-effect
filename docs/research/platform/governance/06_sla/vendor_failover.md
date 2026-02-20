@@ -1,5 +1,6 @@
 # 06 SLA and Supplier Management: Vendor Strategy
 
+- **Last Updated**: 2026-02-20
 ## GOV-06.04 External Vendor SLA and Failover Strategy
 
 Vendor registry (example):

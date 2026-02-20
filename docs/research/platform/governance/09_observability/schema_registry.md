@@ -1,5 +1,6 @@
 # 09 Observability and Contracts: Schema Registry
 
+- **Last Updated**: 2026-02-20
 ## GOV-09.02 Schema Registry and Contract Validation
 
 Flow:

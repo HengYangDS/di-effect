@@ -1,5 +1,6 @@
 # 04 Performance and Cost: Billing and Capacity
 
+- **Last Updated**: 2026-02-20
 ## GOV-04.06 Multi-Tenant Billing and Capacity Forecasting
 
 Billing fields:

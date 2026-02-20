@@ -1,5 +1,6 @@
 # 07 Quality and Reliability: Reconciliation Pipeline
 
+- **Last Updated**: 2026-02-20
 ## GOV-07.02 End-to-End Reconciliation Pipeline
 
 Scope:

@@ -1,5 +1,6 @@
 # 10 Cross-Region and Lifecycle: Retention and Legal Hold
 
+- **Last Updated**: 2026-02-20
 ## GOV-10.04 Retention, Deletion, and Legal Hold
 
 Lifecycle states:

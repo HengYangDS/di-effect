@@ -1,5 +1,6 @@
 # 01 Overview and Fit: Streaming and Unified Batch
 
+- **Last Updated**: 2026-02-20
 ## DDB-01.04 Streaming and Unified Batch
 
 ### DDB-01.04.01 Streaming engines

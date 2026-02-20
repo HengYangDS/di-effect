@@ -6,6 +6,8 @@
 - Capture responsibilities in `ownership.team` and RACI.
 - Ensure shared datasets have clear SLA and quality owners.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## GOV-12.02 Break-Glass Access Policy

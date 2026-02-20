@@ -1,5 +1,6 @@
 # 09 Observability and Contracts: Chaos Drills
 
+- **Last Updated**: 2026-02-20
 ## GOV-09.04 Fault Injection and Chaos Drills
 
 Goal: verify HA, replay, degradation, and recovery in controlled conditions.

@@ -1,5 +1,6 @@
 # 01 Data Products and Examples: Hot Path Products
 
+- **Last Updated**: 2026-02-20
 ## GOV-01.01 L1 Hot Path Data Products (tick/snapshot/minute)
 
 | dataset_id | tier | sla_s (freshness/publish) | storage (retention/partition) | notes |

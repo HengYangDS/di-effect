@@ -1,5 +1,6 @@
 # 10 Cross-Region and Lifecycle: Dependency Drills
 
+- **Last Updated**: 2026-02-20
 ## GOV-10.07 Critical Dependency List and Drills
 
 Dependency fields:

@@ -1,5 +1,6 @@
 # 08 ML and Research Governance: Event-Driven Orchestration
 
+- **Last Updated**: 2026-02-20
 ## GOV-08.04 Event-Driven Governance Orchestration
 
 Goal: automate governance actions with events.

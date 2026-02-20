@@ -1,5 +1,6 @@
 # 04 Performance and Cost: Performance and Replay
 
+- **Last Updated**: 2026-02-20
 ## GOV-04.01 Serving Performance and Query Acceleration
 
 Goal: pull hot queries out of analytical paths and stabilize P95/P99.

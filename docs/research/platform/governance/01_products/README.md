@@ -4,6 +4,8 @@
 - **Purpose**: Define standards for data product development and management
 - **Audience**: Data engineers, product managers
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents

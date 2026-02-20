@@ -1,5 +1,6 @@
 # 16 Advanced Optimizations: Script Versioning
 
+- **Last Updated**: 2026-02-20
 ## DDB-16.04 Script and UDF Versioning
 
 Goal: reproducible logic across scripts and UDFs.

@@ -1,5 +1,6 @@
 # 10 Ops Productization: Operations Runbook
 
+- **Last Updated**: 2026-02-20
 ## DDB-10.07 Operations Runbook (High-Frequency Actions)
 
 ### DDB-10.07.01 Daily health checks

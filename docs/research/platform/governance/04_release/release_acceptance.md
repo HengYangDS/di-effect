@@ -1,5 +1,6 @@
 # 04 Performance and Cost: Release Acceptance
 
+- **Last Updated**: 2026-02-20
 ## GOV-04.07 Data Product Release Acceptance Checklist
 
 Gates:

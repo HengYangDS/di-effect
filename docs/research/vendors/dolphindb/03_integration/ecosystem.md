@@ -1,5 +1,6 @@
 # 03 Architecture and Models: Ecosystem Integrations
 
+- **Last Updated**: 2026-02-20
 ## DDB-03.09 Ecosystem Integration and Extensions
 
 Goal: define DolphinDB integration surfaces and extension points for the quant data platform.

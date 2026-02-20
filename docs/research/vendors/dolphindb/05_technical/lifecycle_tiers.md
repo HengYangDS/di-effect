@@ -1,5 +1,6 @@
 # 04 Governance and Quality: Lifecycle and Tiers
 
+- **Last Updated**: 2026-02-20
 ## DDB-04.01 Data Lifecycle and Storage Tiers
 
 ### DDB-04.01.01 Tiering strategy

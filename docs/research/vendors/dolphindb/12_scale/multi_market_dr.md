@@ -6,6 +6,8 @@
 - Store original timezone metadata.
 - Serve standardized timezone in outputs.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## DDB-14.06 DR and Active-Active Strategy (Concept)

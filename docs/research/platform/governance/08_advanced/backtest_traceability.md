@@ -1,5 +1,6 @@
 # 08 ML and Research Governance: Backtest Traceability
 
+- **Last Updated**: 2026-02-20
 ## GOV-08.02 Backtest Traceability and Experiment Management
 
 Goal: make research results reproducible, auditable, and rollback-safe.

@@ -1,5 +1,6 @@
 # 06 SLA and Supplier Management: SLA Contracts
 
+- **Last Updated**: 2026-02-20
 ## GOV-06.02 Data Product SLA Contract and API Rate Limits
 
 SLA contract (JSON):

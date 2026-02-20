@@ -1,5 +1,6 @@
 # 12 Ops Tooling: Domain Dictionary
 
+- **Last Updated**: 2026-02-20
 ## DDB-12.02 Data Domain Dictionary (Example)
 
 | Domain | Table | Key fields | Quality rule IDs |

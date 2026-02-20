@@ -1,5 +1,6 @@
 # 10 Ops Productization: Data Productization and Service Layer
 
+- **Last Updated**: 2026-02-20
 ## DDB-10.04 Data Productization and Service Layer
 
 - Separate feature tables from serving tables.

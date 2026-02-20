@@ -1,5 +1,6 @@
 # 07 Quality and Reliability: Quality Profiles and Drift
 
+- **Last Updated**: 2026-02-20
 ## GOV-07.01 Data Quality Profiles and Drift Monitoring
 
 Goal: monitor distribution drift beyond rule checks.

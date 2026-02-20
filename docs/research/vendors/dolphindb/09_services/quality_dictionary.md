@@ -1,5 +1,6 @@
 # 11 Ops Serving and Quality: Quality Dictionary
 
+- **Last Updated**: 2026-02-20
 ## DDB-11.06 Data Dictionary and Quality Rules
 
 ### DDB-11.06.01 Field dictionary template

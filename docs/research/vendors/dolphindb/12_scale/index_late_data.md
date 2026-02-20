@@ -7,6 +7,8 @@
 - Queries must include partition keys for pruning.
 - Avoid high-cardinality sort keys that hurt ingest.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## DDB-14.11 Late/Out-of-Order Data Handling

@@ -1,5 +1,6 @@
 # 10 Cross-Region and Lifecycle: Retirement
 
+- **Last Updated**: 2026-02-20
 ## GOV-10.09 Data Product Retirement and Replacement
 
 Retirement flow:

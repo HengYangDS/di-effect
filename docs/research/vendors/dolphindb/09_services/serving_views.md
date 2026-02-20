@@ -1,5 +1,6 @@
 # 11 Ops Serving and Quality: Serving and Views
 
+- **Last Updated**: 2026-02-20
 ## DDB-11.01 Serving and Materialized Views
 
 - Serve high-frequency queries from serving tables or materialized views.

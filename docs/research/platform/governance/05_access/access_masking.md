@@ -1,5 +1,6 @@
 # 02 Access and Standards: Access and Masking
 
+- **Last Updated**: 2026-02-20
 ## GOV-02.01 Field-Level Access and Masking Template
 
 | role | allow_fields | mask_fields | notes |

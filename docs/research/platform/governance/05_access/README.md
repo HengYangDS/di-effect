@@ -5,6 +5,8 @@
 - **Audience**: Security teams, compliance officers, data stewards
 - **Parent**: [../README.md](../README.md)
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Overview

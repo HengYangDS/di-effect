@@ -1,5 +1,6 @@
 # 10 Ops Productization: Metadata and Isolation
 
+- **Last Updated**: 2026-02-20
 ## DDB-10.01 Naming and Metadata Standards
 
 ### DDB-10.01.01 Dataset naming

@@ -1,5 +1,6 @@
 # 05 Isolation and Ops: Access and Enforcement
 
+- **Last Updated**: 2026-02-20
 ## GOV-05.01 Multi-Tenant Isolation and Field-Level Enforcement
 
 Execution flow:

@@ -1,5 +1,6 @@
 # 09 Observability and Contracts: Data Map Sync
 
+- **Last Updated**: 2026-02-20
 ## GOV-09.03 Data Map Sync and Lineage Updates
 
 Triggers:

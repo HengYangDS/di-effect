@@ -6,6 +6,8 @@
 - Trigger degradation or throttling on budget overrun.
 - Use burn metrics to prioritize reliability work.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## GOV-12.04 Lineage Coverage and Integrity Checks

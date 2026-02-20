@@ -1,5 +1,6 @@
 # 02 POC and Strategy: Learning Path
 
+- **Last Updated**: 2026-02-20
 ## DDB-02.02 Learning Path
 
 1. Architecture overview: About + Distributed Architecture + Multi-Model.

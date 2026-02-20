@@ -1,5 +1,6 @@
 # 03 Metadata and Runbooks: Runbook Template
 
+- **Last Updated**: 2026-02-20
 ## GOV-03.02 L1/L2/L3 Runbook Template
 
 | Tier | Trigger | Action | Rollback/Degrade | Owner |

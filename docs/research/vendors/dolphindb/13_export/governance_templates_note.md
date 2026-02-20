@@ -1,5 +1,6 @@
 # 15 Downstream and Exchange: Governance Templates
 
+- **Last Updated**: 2026-02-20
 ## DDB-15.05 Governance Templates (Migrated)
 
 - This file keeps DolphinDB-specific evaluation only.

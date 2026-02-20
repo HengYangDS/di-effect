@@ -1,5 +1,6 @@
 # 05 Implementation Core: Observability and Alerting
 
+- **Last Updated**: 2026-02-20
 ## DDB-05.03 Observability and Alerting (Minimum Viable)
 
 ### DDB-05.03.01 System metrics

@@ -1,5 +1,6 @@
 # 05 Isolation and Ops: Audit Report
 
+- **Last Updated**: 2026-02-20
 ## GOV-05.08 Security and Compliance Audit Report
 
 Audit scope:

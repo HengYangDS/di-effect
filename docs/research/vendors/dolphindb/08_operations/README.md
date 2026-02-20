@@ -2,6 +2,8 @@
 
 Operational procedures, release management, and production workflows
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents

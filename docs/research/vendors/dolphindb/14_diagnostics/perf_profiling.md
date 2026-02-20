@@ -1,5 +1,6 @@
 # 16 Advanced Optimizations: Performance and Profiling
 
+- **Last Updated**: 2026-02-20
 ## DDB-16.01 Performance Limits (Specialized)
 
 Goal: push ingest and query throughput to hardware limits while keeping stability.

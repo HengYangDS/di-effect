@@ -1,5 +1,6 @@
 # 07 Core Templates: Source Onboarding
 
+- **Last Updated**: 2026-02-20
 ## DDB-07.07 Source Onboarding Mapping (Current Environment)
 
 | Upstream source | Recommended ingest | DolphinDB capability | Notes |

@@ -1,5 +1,6 @@
 # 07 Core Templates: Load Test Script
 
+- **Last Updated**: 2026-02-20
 ## DDB-07.03 Load Test Script (Skeleton)
 
 ```text

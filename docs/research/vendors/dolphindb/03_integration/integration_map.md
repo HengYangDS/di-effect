@@ -1,5 +1,6 @@
 # 17 Closeout Summary: Integration Map
 
+- **Last Updated**: 2026-02-20
 ## DDB-17.01 External System Integration Map
 
 Goal: define the boundary of DolphinDB integrations within the quant platform.

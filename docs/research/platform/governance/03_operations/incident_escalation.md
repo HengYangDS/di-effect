@@ -1,5 +1,6 @@
 # 06 SLA and Supplier Management: Incident Response
 
+- **Last Updated**: 2026-02-20
 ## GOV-06.01 Alert Escalation and On-Call Coordination
 
 Severity and response:

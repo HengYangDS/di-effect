@@ -6,6 +6,8 @@
 - Apply masking policies per role.
 - Record policy versions with audit events.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## GOV-12.08 Sampling and Test Dataset Construction

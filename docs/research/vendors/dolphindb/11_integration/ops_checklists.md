@@ -6,6 +6,8 @@
 - Query jitter: verify partition pruning and resource contention.
 - Write failures: check permissions and disk capacity.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## DDB-13.02 Production Go-Live Checklist (Short)

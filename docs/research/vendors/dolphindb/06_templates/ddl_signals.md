@@ -1,5 +1,6 @@
 # 08 Streaming Templates: DDL (Signals)
 
+- **Last Updated**: 2026-02-20
 ## DDB-08.07 Strategy Signals
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.

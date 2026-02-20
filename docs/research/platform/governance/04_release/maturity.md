@@ -1,5 +1,6 @@
 # 04 Performance and Cost: Maturity and Asset Partitioning
 
+- **Last Updated**: 2026-02-20
 ## GOV-04.04 Capability Maturity Model
 
 - L0: data available (ingest only).

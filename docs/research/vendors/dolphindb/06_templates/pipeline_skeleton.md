@@ -1,5 +1,6 @@
 # 08 Streaming Templates: Pipeline Skeleton
 
+- **Last Updated**: 2026-02-20
 ## DDB-08.08 End-to-End Streaming Pipeline (Skeleton)
 
 ```text

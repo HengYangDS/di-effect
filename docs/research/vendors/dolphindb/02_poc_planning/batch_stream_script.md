@@ -1,5 +1,6 @@
 # 07 Core Templates: Batch/Stream Consistency Script
 
+- **Last Updated**: 2026-02-20
 ## DDB-07.02 Batch/Stream Consistency Script (Skeleton)
 
 ```text

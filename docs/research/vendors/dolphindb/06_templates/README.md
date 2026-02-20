@@ -2,6 +2,8 @@
 
 DDL templates, stream processing examples, and code skeletons
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents

@@ -1,5 +1,6 @@
 # 08 Streaming Templates: DDL (Risk and NAV)
 
+- **Last Updated**: 2026-02-20
 ## DDB-08.06 Risk Metrics and NAV
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.

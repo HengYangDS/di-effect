@@ -6,6 +6,8 @@
 - Provide migration guides and deprecation windows.
 - Run contract tests across SDK versions.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## GOV-12.10 Audit Retention and Immutable Logs

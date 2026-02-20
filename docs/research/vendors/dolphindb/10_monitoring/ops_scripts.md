@@ -1,5 +1,6 @@
 # 12 Ops Tooling: Operations Scripts
 
+- **Last Updated**: 2026-02-20
 ## DDB-12.01 Operations Script Templates
 
 ### DDB-12.01.01 Subscription rebuild

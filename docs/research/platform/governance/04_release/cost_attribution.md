@@ -1,5 +1,6 @@
 # 04 Performance and Cost: Cost Attribution
 
+- **Last Updated**: 2026-02-20
 ## GOV-04.03 Cost Attribution and Usage Metrics
 
 Goal: make cost and value measurable.

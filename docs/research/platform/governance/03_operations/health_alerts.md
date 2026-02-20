@@ -1,5 +1,6 @@
 # 04 Performance and Cost: Health Alerts
 
+- **Last Updated**: 2026-02-20
 ## GOV-04.08 Data Map Health Score and Alert Routing
 
 Score bands follow GOV-03.01 in `docs/research/platform/governance/sections/03_health_score.md`; this table focuses on routing actions.

@@ -6,6 +6,8 @@
 - Keep high-value features hot; move historical raw data cold.
 - Use aggregation and downsampling to reduce storage cost.
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## DDB-14.07 Error Budget and SLA Governance

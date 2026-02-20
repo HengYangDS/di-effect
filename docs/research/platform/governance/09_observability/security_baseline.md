@@ -1,5 +1,6 @@
 # 09 Observability and Contracts: Security Baseline
 
+- **Last Updated**: 2026-02-20
 ## GOV-09.06 Security Baseline and Audit Automation
 
 Security baseline:

@@ -4,6 +4,8 @@
 - **Purpose**: Technical integration patterns and architecture guidelines
 - **Audience**: Architects, senior engineers
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents

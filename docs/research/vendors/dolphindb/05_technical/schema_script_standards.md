@@ -1,5 +1,6 @@
 # 06 Implementation Delivery Readiness: Schema and Script Standards
 
+- **Last Updated**: 2026-02-20
 ## DDB-06.05 Schema and Script Standards
 
 ### DDB-06.05.01 Schema conventions

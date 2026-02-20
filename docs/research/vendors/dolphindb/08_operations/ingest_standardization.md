@@ -1,5 +1,6 @@
 # 10 Ops Productization: Ingest Standardization
 
+- **Last Updated**: 2026-02-20
 ## DDB-10.08 Data Ingest and Standardization
 
 ### DDB-10.08.01 Unified event fields

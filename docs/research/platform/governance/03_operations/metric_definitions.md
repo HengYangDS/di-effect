@@ -1,5 +1,6 @@
 # 05 Isolation and Ops: Metric Definitions
 
+- **Last Updated**: 2026-02-20
 ## GOV-05.05 Semantic Metric Definitions and Versioning
 
 Goal: unify metric semantics across research/risk/trading.

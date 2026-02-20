@@ -1,5 +1,6 @@
 # 01 Data Products and Examples: Consumer Mapping
 
+- **Last Updated**: 2026-02-20
 ## GOV-01.04 Consumer Scenario Mapping
 
 | Consumer | Tier | Access | Latency target | Notes |

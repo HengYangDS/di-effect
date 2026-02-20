@@ -1,5 +1,6 @@
 # 03 Metadata and Runbooks: Feature Service Consistency
 
+- **Last Updated**: 2026-02-20
 ## GOV-03.08 Feature Service and Online/Offline Consistency
 
 Goal: use the same feature logic for research and online inference.

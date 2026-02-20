@@ -1,5 +1,6 @@
 # 07 Quality and Reliability: Streaming HA
 
+- **Last Updated**: 2026-02-20
 ## GOV-07.04 Streaming HA and Subscription Failover
 
 Mechanisms:

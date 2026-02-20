@@ -1,5 +1,6 @@
 # 05 Implementation Core: Risk and Migration
 
+- **Last Updated**: 2026-02-20
 ## DDB-05.05 Risk Register and Mitigations
 
 ### DDB-05.05.01 Technical risks

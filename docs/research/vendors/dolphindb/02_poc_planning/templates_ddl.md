@@ -1,5 +1,6 @@
 # 07 Core Templates: DDL
 
+- **Last Updated**: 2026-02-20
 ## DDB-07.01 DDL Template Conventions
 
 - Note: `date` is the partition column; set `date = date(ts)` before write.

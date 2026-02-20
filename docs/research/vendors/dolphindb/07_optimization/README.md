@@ -2,6 +2,8 @@
 
 Performance tuning, query optimization, and advanced techniques
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents

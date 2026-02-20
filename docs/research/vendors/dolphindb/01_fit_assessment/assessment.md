@@ -1,5 +1,6 @@
 # 01 Overview and Fit: Platform Fit
 
+- **Last Updated**: 2026-02-20
 ## DDB-01.08 Quant Data Platform Fit
 
 ### DDB-01.08.01 Strengths

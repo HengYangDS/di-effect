@@ -1,5 +1,6 @@
 # 02 Access and Standards: Lineage Events
 
+- **Last Updated**: 2026-02-20
 ## GOV-02.06 Lineage and Governance Event Format
 
 Event types:

@@ -2,6 +2,8 @@
 
 Integration with DI+Effect, promotion checklists, and end-to-end flows
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents

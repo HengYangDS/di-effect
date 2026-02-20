@@ -1,5 +1,6 @@
 # 01 Data Products and Examples: Batch Products
 
+- **Last Updated**: 2026-02-20
 ## GOV-01.05 Batch Data Product Examples
 
 | dataset_id | tier | update_cycle | freshness_sla_s | storage (retention/partition/notes) |

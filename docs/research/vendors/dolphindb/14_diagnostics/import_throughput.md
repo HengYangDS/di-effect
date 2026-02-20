@@ -1,5 +1,6 @@
 # 16 Advanced Optimizations: Import Throughput
 
+- **Last Updated**: 2026-02-20
 ## DDB-16.03 Large-Scale Import and Write Throughput
 
 Goal: preserve linear scaling for bulk import and historical backfill.

@@ -1,5 +1,6 @@
 # 08 Streaming Templates: Quality Validation
 
+- **Last Updated**: 2026-02-20
 ## DDB-08.04 Data Quality Validation Templates
 
 ```text

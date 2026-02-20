@@ -2,6 +2,8 @@
 
 Observability, monitoring, security baselines, and data management
 
+- **Last Updated**: 2026-02-20
+
 ---
 
 ## Documents
