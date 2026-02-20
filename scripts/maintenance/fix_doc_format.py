@@ -10,10 +10,31 @@ Usage:
     python scripts/maintenance/fix_doc_format.py [--check] [--file FILE]
 """
 
-import argparse
 import pathlib
 import re
 import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Fix common SSOT documentation formatting issues.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def fix_list_indentation(content: str) -> tuple[str, int]:
@@ -132,21 +153,31 @@ def fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
         return {}
 
 
-def main():
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check only, do not modify files.'),
+    file: Optional[pathlib.Path] = typer.Option(
+        None, '--file', help='Fix specific file instead of all SSOT docs.'
+    ),
+    verbose: bool = typer.Option(False, '--verbose', '-v', help='Verbose output.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
     """Main entry point."""
-    parser = argparse.ArgumentParser(description='Fix documentation formatting issues')
-    parser.add_argument('--check', action='store_true',
-                       help='Check only, do not modify files')
-    parser.add_argument('--file', type=str,
-                       help='Fix specific file instead of all SSOT docs')
-    parser.add_argument('--verbose', '-v', action='store_true',
-                       help='Verbose output')
-
-    args = parser.parse_args()
-
-    # Determine which files to process
-    if args.file:
-        files = [pathlib.Path(args.file)]
+    args = SimpleNamespace(check=check, file=file, verbose=verbose)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    # Determine which files to process.
+    if file:
+        files = [file]
     else:
         docs_dir = pathlib.Path('docs/ssot')
         files = sorted(docs_dir.rglob('*.md'))
@@ -160,10 +191,10 @@ def main():
 
     files_fixed = 0
 
-    print(f'{"Checking" if args.check else "Fixing"} {len(files)} files...\n')
+    print(f'{"Checking" if check else "Fixing"} {len(files)} files...\n')
 
     for filepath in files:
-        fixes = fix_file(filepath, check_only=args.check)
+        fixes = fix_file(filepath, check_only=check)
 
         if not fixes:
             continue
@@ -173,7 +204,7 @@ def main():
         if total_file_fixes > 0:
             files_fixed += 1
 
-            if args.verbose:
+            if verbose:
                 print(f'{filepath.relative_to("docs/ssot")}:')
                 for fix_type, count in fixes.items():
                     if count > 0:
@@ -182,11 +213,11 @@ def main():
             for fix_type, count in fixes.items():
                 total_fixes_by_type[fix_type] += count
 
-    # Summary
+    # Summary.
     print('\n' + '=' * 80)
     print('SUMMARY')
     print('=' * 80)
-    print(f'Files {"checked" if args.check else "fixed"}: {files_fixed}')
+    print(f'Files {"checked" if check else "fixed"}: {files_fixed}')
     print('\nFixes by type:')
     for fix_type, count in sorted(total_fixes_by_type.items()):
         if count > 0:
@@ -195,16 +226,19 @@ def main():
     total_all = sum(total_fixes_by_type.values())
     print(f'\nTotal fixes: {total_all}')
 
-    if args.check and total_all > 0:
+    if check and total_all > 0:
         print('\n[CHECK MODE] Run without --check to apply fixes')
-        sys.exit(1)
-    elif total_all > 0:
+        return 1
+    if total_all > 0:
         print('\n[OK] Formatting fixes applied successfully')
-        sys.exit(0)
-    else:
-        print('\n[OK] No formatting issues found')
-        sys.exit(0)
+        return 0
+    print('\n[OK] No formatting issues found')
+    return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

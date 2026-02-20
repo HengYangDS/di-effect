@@ -6,12 +6,33 @@ Usage:
     python scripts/maintenance/add_doc_dates.py [--check] [--file FILE]
 """
 
-import argparse
 import datetime
 import pathlib
 import re
 import subprocess
 import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Add missing date fields to SSOT docs.', add_completion=False)
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
 
 
 def get_git_last_modified(filepath: pathlib.Path) -> str:
@@ -123,52 +144,66 @@ def process_file(filepath: pathlib.Path, check_only: bool = False) -> bool:
         return False
 
 
-def main():
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check only, do not modify files.'),
+    file: Optional[pathlib.Path] = typer.Option(
+        None, '--file', help='Process specific file instead of all SSOT docs.'
+    ),
+    verbose: bool = typer.Option(False, '--verbose', '-v', help='Verbose output.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
     """Main entry point."""
-    parser = argparse.ArgumentParser(description='Add date fields to documentation')
-    parser.add_argument('--check', action='store_true',
-                       help='Check only, do not modify files')
-    parser.add_argument('--file', type=str,
-                       help='Process specific file instead of all SSOT docs')
-    parser.add_argument('--verbose', '-v', action='store_true',
-                       help='Verbose output')
-
-    args = parser.parse_args()
-
-    # Determine which files to process
-    if args.file:
-        files = [pathlib.Path(args.file)]
+    args = SimpleNamespace(check=check, file=file, verbose=verbose)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    # Determine which files to process.
+    if file:
+        files = [file]
     else:
         docs_dir = pathlib.Path('docs/ssot')
         files = sorted(docs_dir.rglob('*.md'))
 
-    print(f'{"Checking" if args.check else "Processing"} {len(files)} files...\n')
+    print(f'{"Checking" if check else "Processing"} {len(files)} files...\n')
 
     modified_files = []
 
     for filepath in files:
-        if process_file(filepath, check_only=args.check):
+        if process_file(filepath, check_only=check):
             modified_files.append(filepath)
 
-            if args.verbose:
-                print(f'  {"Would add" if args.check else "Added"} date to: {filepath.relative_to("docs/ssot")}')
+            if verbose:
+                action = 'Would add' if check else 'Added'
+                print(f'  {action} date to: {filepath.relative_to("docs/ssot")}')
 
-    # Summary
+    # Summary.
     print('\n' + '=' * 80)
     print('SUMMARY')
     print('=' * 80)
-    print(f'Files {"that need dates" if args.check else "updated"}: {len(modified_files)}')
+    print(f'Files {"that need dates" if check else "updated"}: {len(modified_files)}')
 
-    if args.check and modified_files:
-        print(f'\n[CHECK MODE] Run without --check to add date fields')
-        sys.exit(1)
-    elif modified_files:
-        print(f'\n[OK] Date fields added successfully')
-        sys.exit(0)
-    else:
-        print(f'\n[OK] All files already have date fields')
-        sys.exit(0)
+    if check and modified_files:
+        print('\n[CHECK MODE] Run without --check to add date fields')
+        return 1
+    if modified_files:
+        print('\n[OK] Date fields added successfully')
+        return 0
+    print('\n[OK] All files already have date fields')
+    return 0
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
