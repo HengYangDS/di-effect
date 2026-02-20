@@ -26,8 +26,18 @@ Project delivery, operations handover, pilot launches, and training
 
 - **[Training Enablement](training_enablement.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+deliverables_closeout
+metrics_risks_cadence
+operations_handover
+pilot_launch
+training_enablement
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)

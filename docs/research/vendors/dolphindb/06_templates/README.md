@@ -31,9 +31,24 @@ DDL templates, stream processing examples, and code skeletons
 - **[Pipeline Skeleton](pipeline_skeleton.md)**
 - **[Query Templates](query_templates.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+ddl_cash_corp_actions
+ddl_risk_nav
+ddl_signals
+load_test_skeleton
+pipeline_skeleton
+query_templates
+stream_engine_examples
+streaming_ddl_core
+streaming_quality
+streaming_sql_cep
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

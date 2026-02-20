@@ -28,9 +28,21 @@ Service contracts, APIs, quality standards, and testing
 
 - **[People Improvement](people_improvement.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+audit_isolation
+contracts_versioning
+people_improvement
+quality_dictionary
+service_interfaces
+serving_views
+testing_gates
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

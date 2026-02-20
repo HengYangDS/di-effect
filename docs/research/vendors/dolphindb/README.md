@@ -141,8 +141,29 @@ See **[platform/governance](../../platform/governance/README.md)** for:
 - **Coverage**: Complete evaluation from fit assessment to production optimization
 - **Organized**: 2026-02-20 (Phase 2 migration complete)
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+00_EXECUTIVE_SUMMARY
+01_fit_assessment/README
+02_poc_planning/README
+03_integration/README
+04_phase_execution/README
+05_technical/README
+06_templates/README
+07_optimization/README
+08_operations/README
+09_services/README
+10_monitoring/README
+11_integration/README
+12_scale/README
+13_export/README
+14_diagnostics/README
+90_references/README
+:::
+
+---
 ## Navigation
 
 - [← Back to Research](../../README.md)

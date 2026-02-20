@@ -18,17 +18,22 @@ Data export, downstream consumption, and training data pipelines
 
 - **[Training Data](training_data.md)**
 
-### Scale Strategy
-
-- **[Scale Out Strategy](scale_out_strategy.md)**
-
 ### Governance Notes
 
 - **[Governance Templates Note](governance_templates_note.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+downstream_consumption
+exchange_formats
+governance_templates_note
+training_data
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

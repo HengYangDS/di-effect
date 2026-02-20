@@ -108,9 +108,9 @@ graph TB
 | **How do I run a POC?** | [POC Validation Plan](vendors/dolphindb/02_poc_planning/validation_plan.md) → [L1 Checklist](vendors/dolphindb/02_poc_planning/l1_checklist.md) |
 | **What are the DDL templates?** | [Templates](vendors/dolphindb/06_templates/README.md) → [DDL Examples](vendors/dolphindb/06_templates/ddl_cash_corp_actions.md) |
 | **How do I optimize performance?** | [Performance Tuning](vendors/dolphindb/07_optimization/performance_tuning.md) → [Query Optimization](vendors/dolphindb/07_optimization/query_optimization.md) |
-| **What are our SLA standards?** | [SLA Baselines](platform/governance/06_sla/README.md) → [SLA Contracts](platform/governance/06_sla/contracts.md) |
+| **What are our SLA standards?** | [SLA Baselines](platform/governance/06_sla/README.md) → [SLA Contracts](platform/governance/06_sla/sla_contracts.md) |
 | **How do I create a runbook?** | [Operations Runbook](vendors/dolphindb/08_operations/runbook.md) → [Governance Operations](platform/governance/03_operations/README.md) |
-| **What quality gates exist?** | [Quality Gates](platform/governance/02_quality/gates.md) → [Quality Drift](platform/governance/02_quality/drift.md) |
+| **What quality gates exist?** | [Quality Gates](platform/governance/02_quality/quality_gates.md) → [Quality Drift](platform/governance/02_quality/quality_drift.md) |
 | **How do I handle compliance?** | [Compliance Standards](platform/governance/07_compliance/README.md) → [Audit Trails](platform/governance/12_audit/README.md) |
 | **What monitoring is needed?** | [Monitoring Dashboard](vendors/dolphindb/10_monitoring/dashboard.md) → [Observability](platform/governance/09_observability/README.md) |
 | **How do I troubleshoot?** | [Diagnostics](vendors/dolphindb/14_diagnostics/README.md) → [Performance Profiling](vendors/dolphindb/14_diagnostics/perf_profiling.md) |
@@ -159,7 +159,6 @@ graph TB
 
 **DolphinDB Cross-References**: See [Platform Governance](#-platform-governance-87-files) for quality gates, SLA baselines, and compliance standards that apply to DolphinDB integration.
 
----
 
 ### 🏛️ Platform Governance (87 files)
 
@@ -196,8 +195,10 @@ graph TB
 
 **Governance Cross-References**: See [DolphinDB Evaluation](#-dolphindb-evaluation-128-files) for vendor-specific applications of these governance standards.
 
----
 
+(decision-tree-dolphindb-adoption)=
+
+---
 ## 🌲 Decision Tree: DolphinDB Adoption
 
 ```mermaid
@@ -292,7 +293,7 @@ graph LR
 - **SSOT** ([docs/ssot](../ssot/README.md)): Normative, binding - defines standards
 - **Promotion Path**: Research → POC validation → SSOT (with evidence pack)
 
-**See also**: [SSOT Promotion Map](vendors/dolphindb/90_references/ssot_promotion_map.md)
+**See also**: [SSOT Promotion Map](vendors/dolphindb/90_references/ssot_promotion.md)
 
 ---
 
@@ -327,6 +328,13 @@ graph LR
 - **[DolphinDB Full README](vendors/dolphindb/README.md)** - Complete DolphinDB docs
 - **[Governance Full README](platform/governance/README.md)** - Complete governance framework
 
----
 
 **Need Help?** Start with the [Quick Navigation Index](#-quick-navigation-index) or jump to the relevant [Executive Summary](#-fast-track--5-minutes).
+:::{toctree}
+:hidden:
+:maxdepth: 1
+
+MIGRATION_STATUS
+platform/governance/README
+vendors/dolphindb/README
+:::

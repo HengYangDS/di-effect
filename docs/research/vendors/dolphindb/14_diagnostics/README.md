@@ -27,9 +27,20 @@ Performance diagnostics, profiling, and troubleshooting
 
 - **[Script Versioning](script_versioning.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+capacity
+import_throughput
+multi_model_mapping
+perf_profiling
+script_versioning
+streaming_cep
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

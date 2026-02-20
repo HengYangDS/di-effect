@@ -23,9 +23,19 @@ Integration with DI+Effect, promotion checklists, and end-to-end flows
 - **[Ops Checklists](ops_checklists.md)**
 - **[Promotion Checklist](promotion_checklist.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+alignment_di_effect
+catalog_security
+end_to_end_path
+ops_checklists
+promotion_checklist
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

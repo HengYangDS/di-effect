@@ -26,8 +26,18 @@ Audit trails, data masking, compliance reporting, and accountability
 
 - **[Masking Sampling](masking_sampling.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+accountability_access
+api_compat_retention
+data_map_export
+error_budget_lineage
+masking_sampling
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)

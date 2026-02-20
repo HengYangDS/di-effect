@@ -131,3 +131,26 @@ This category contains POC execution plans, validation criteria, acceptance metr
 
 - [DolphinDB POC](../../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
 - [Quant Daily E2E](../../../../ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md)
+:::{toctree}
+:hidden:
+:maxdepth: 1
+
+acceptance_metrics
+batch_stream_script
+evidence_pack
+execution_cadence
+forward_plan
+l1_checklist
+learning_path
+load_test_script
+source_onboarding
+strategy_batch_stream
+strategy_ecosystem
+strategy_engine
+strategy_modeling
+strategy_pipeline
+strategy_roadmap
+templates_ddl
+test_matrix
+validation_plan
+:::

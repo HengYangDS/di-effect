@@ -27,8 +27,19 @@ Cost optimization, workload classification, and resource tiering
 - **[Tier Rules](tier_rules.md)**
 - **[Workload Classification](workload_classification.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+anomaly_alerts
+canary_dual_write
+change_announcements
+requirements_backlog
+tier_rules
+workload_classification
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)

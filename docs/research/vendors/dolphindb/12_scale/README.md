@@ -29,9 +29,22 @@ Scaling strategies, multi-asset models, and multi-market deployments
 - **[Cost Ops Governance](cost_ops_governance.md)**
 - **[Sla Budget Gates](sla_budget_gates.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+assumptions
+cost_ops_governance
+environment_release
+index_late_data
+multi_asset_models
+multi_market_dr
+scale_out_strategy
+sla_budget_gates
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

@@ -47,9 +47,31 @@ Technical specifications, baselines, and infrastructure standards
 
 - **[Schema Script Standards](schema_script_standards.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+acceptance_optimizations
+baseline_load_test
+canary_rollback
+capacity_baselines
+consistency_quality
+execution_checklist
+lifecycle_tiers
+observability_alerting
+org_raci
+reference_blueprint
+reliability_recovery
+risk_migration
+risks_capacity
+schema_script_standards
+security_access
+tactical_plan
+validation_matrix
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

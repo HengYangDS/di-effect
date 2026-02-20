@@ -68,3 +68,14 @@
 - **Quality**: [02. Quality](../02_quality/README.md) - Quality gates and lineage
 - **Operations**: [03. Operations](../03_operations/README.md) - Runbooks and health monitoring
 - **Release**: [04. Release](../04_release/README.md) - Release management
+:::{toctree}
+:hidden:
+:maxdepth: 1
+
+batch
+consumer_mapping
+data_map_entity
+e2e_example
+hot_path
+pit_semantics
+:::

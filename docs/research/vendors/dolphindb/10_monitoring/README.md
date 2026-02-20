@@ -34,9 +34,24 @@ Monitoring dashboards, capacity planning, and resource governance
 - **[Interface Contracts](interface_contracts.md)**
 - **[Domain Dictionary](domain_dictionary.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+capacity_estimation
+dashboard
+domain_dictionary
+interface_contracts
+multi_cluster_collab
+ops_scripts
+partition_tuning
+regression_scenarios
+release_mechanism
+resource_governance
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

@@ -33,8 +33,22 @@ Observability, monitoring, security baselines, and data management
 
 - **[Sla Metrics](sla_metrics.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+anomaly_self_healing
+caching_nearline
+chaos_drills
+data_map_sync
+feature_model_monitoring
+schema_registry
+security_baseline
+sla_metrics
+tenant_onboarding
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)

@@ -20,9 +20,19 @@ Performance tuning, query optimization, and advanced techniques
 
 - **[Subscription Fault Tolerance](subscription_fault_tolerance.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+patch_backfill
+performance_tuning
+pit_cdc
+query_optimization
+subscription_fault_tolerance
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

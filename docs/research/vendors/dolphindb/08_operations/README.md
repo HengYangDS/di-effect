@@ -26,9 +26,22 @@ Operational procedures, release management, and production workflows
 - **[Runbook](runbook.md)**
 - **[Sli Slo](sli_slo.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+delivery_flow
+ingest_standardization
+metadata_isolation
+productization_service
+release_management
+runbook
+schema_evolution
+sli_slo
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)
-- [← Back to research](../../README.md)
+- [← Back to research](../../../README.md)

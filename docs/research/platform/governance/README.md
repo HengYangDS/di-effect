@@ -22,7 +22,6 @@
 |----------|---------|----------|------|
 | [00. Executive Summary](00_EXECUTIVE_SUMMARY.md) ⭐ | Framework overview, navigation by role | All | 3 min |
 
----
 
 ### 📋 Level 1: Core Standards (46 files)
 
@@ -50,7 +49,6 @@
 | [07. Compliance](07_compliance/README.md) | 5 | Reconciliation pipelines, backup/restore, streaming HA | Compliance, Data Engineers |
 | [08. Advanced](08_advanced/README.md) | 3 | Market structure, calendar alignment, feature service consistency | Advanced Users, Quant Teams |
 
----
 
 ### 🔧 Level 2: Advanced Topics (35 files)
 
@@ -67,7 +65,6 @@
 | [12. Audit & Compliance](12_audit/README.md) | 5 | Accountability, API compatibility, data masking/sampling | Compliance, Security |
 | [13. Delivery](13_delivery/README.md) | 5 | Project deliverables, operations handover, pilot launch, training | Project Managers, Delivery Teams |
 
----
 
 ### 📖 References
 | Category | Files | Purpose |
@@ -83,15 +80,15 @@
 | Task | Documents to Read |
 |------|-------------------|
 | **Define a new data product** | [Products: Hot Path](01_products/hot_path.md) → [Products: Batch](01_products/batch.md) |
-| **Set up quality gates** | [Quality: Gates](02_quality/gates.md) → [Quality: Drift Detection](02_quality/drift.md) |
-| **Create an SLA** | [SLA: Baselines](06_sla/baselines.md) → [SLA: Contracts](06_sla/contracts.md) |
-| **Write a runbook** | [Operations: Runbooks](03_operations/runbooks.md) → [Operations: Health Score](03_operations/health_score.md) |
-| **Plan a release** | [Release: Acceptance](04_release/acceptance.md) → [Release: Performance Replay](04_release/performance.md) |
+| **Set up quality gates** | [Quality: Gates](02_quality/quality_gates.md) → [Quality: Drift Detection](02_quality/quality_drift.md) |
+| **Create an SLA** | [SLA: Baselines](06_sla/sla_baselines.md) → [SLA: Contracts](06_sla/sla_contracts.md) |
+| **Write a runbook** | [Operations: Runbooks](03_operations/runbook_template.md) → [Operations: Health Score](03_operations/health_score.md) |
+| **Plan a release** | [Release: Acceptance](04_release/release_acceptance.md) → [Release: Performance Replay](04_release/performance_replay.md) |
 | **Implement access controls** | [Access: Isolation](05_access/isolation.md) → [Access: Query Governance](05_access/query_governance.md) |
 | **Handle compliance requirements** | [Compliance](07_compliance/README.md) → [Audit](12_audit/README.md) |
 | **Set up monitoring** | [Observability](09_observability/README.md) → [Operations: Health Score](03_operations/health_score.md) |
 | **Manage costs** | [Cost: Anomaly Alerts](11_cost/anomaly_alerts.md) → [Cost: Tier Rules](11_cost/tier_rules.md) |
-| **Handle incidents** | [Advanced: Incident Response](10_advanced/incident_response.md) → [Operations: Runbooks](03_operations/runbooks.md) |
+| **Handle incidents** | [Advanced: Incident Response](10_advanced/incident_response.md) → [Operations: Runbooks](03_operations/runbook_template.md) |
 
 ---
 
@@ -207,7 +204,7 @@ These governance standards apply to DolphinDB integration. See corresponding Dol
 | **Monitoring** | [DolphinDB: Monitoring](../../vendors/dolphindb/10_monitoring/README.md) |
 | **Compliance** | [DolphinDB: Integration](../../vendors/dolphindb/11_integration/README.md) |
 
-**Evidence Pack Mapping**: [DolphinDB Evidence Pack](../../vendors/dolphindb/02_poc_planning/evidence_pack.md) aligns with governance gates documented in [Release Acceptance](04_release/acceptance.md).
+**Evidence Pack Mapping**: [DolphinDB Evidence Pack](../../vendors/dolphindb/02_poc_planning/evidence_pack.md) aligns with governance gates documented in [Release Acceptance](04_release/release_acceptance.md).
 
 ---
 
@@ -267,6 +264,25 @@ These governance standards apply to DolphinDB integration. See corresponding Dol
 - **[SSOT Documentation](../../../ssot/README.md)** - Normative standards
 - **[Migration Status](../../MIGRATION_STATUS.md)** - Reorganization history
 
----
 
 **Need Help?** Start with the [Executive Summary](00_EXECUTIVE_SUMMARY.md) or use the [Quick Navigation](#-quick-navigation-by-need) above.
+:::{toctree}
+:hidden:
+:maxdepth: 1
+
+00_EXECUTIVE_SUMMARY
+01_products/README
+02_quality/README
+03_operations/README
+04_release/README
+05_access/README
+06_sla/README
+07_compliance/README
+08_advanced/README
+09_observability/README
+10_advanced/README
+11_cost/README
+12_audit/README
+13_delivery/README
+90_references/README
+:::

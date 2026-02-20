@@ -38,8 +38,24 @@ Advanced governance procedures, cross-region strategies, and lifecycle managemen
 
 - **[Retention Legal Hold](retention_legal_hold.md)**
 
----
+:::{toctree}
+:hidden:
+:maxdepth: 1
 
+change_freeze
+contract_tests
+cross_region_strategy
+dependency_drills
+incident_response
+key_lifecycle
+platform_value
+portal_self_service
+retention_legal_hold
+retirement
+retirement_notice_windows
+:::
+
+---
 ## Navigation
 
 - [← Back to parent](../README.md)

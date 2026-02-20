@@ -75,3 +75,16 @@ This category contains assessment documents for evaluating DolphinDB against pla
 
 - [SQL DolphinDB Connector](../../../../ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
 - [DolphinDB POC](../../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
+:::{toctree}
+:hidden:
+:maxdepth: 1
+
+assessment
+capabilities
+compatibility_risks
+overview
+release_highlights
+sdk_plugins
+streaming_batch
+version_facts
+:::
