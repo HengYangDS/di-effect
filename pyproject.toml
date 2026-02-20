@@ -17,6 +17,7 @@ base = [
 [tool.di_effect.dev_requirements.markers]
 "python_version < '3.7'" = [
   "mypy==0.971",
+  "pytest-benchmark>=3.4,<4.0",
   "pytest-asyncio>=0.16,<0.21",
   "allure-pytest>=2.12.0,<2.13",
   "hypothesis>=5.0,<6.0",
@@ -24,6 +25,7 @@ base = [
 "python_version >= '3.7'" = [
   "ruff==0.15.1",
   "mypy==0.991",
+  "pytest-benchmark>=4.0",
   "pytest-asyncio>=0.21",
   "allure-pytest>=2.13.0",
   "hypothesis>=6.0",
@@ -74,11 +76,13 @@ testpaths = ["packages", "tests"]
 cache_dir = "var/cache/pytest_cache"
 timeout = 120
 log_level = "INFO"
+benchmark_storage = "var/benchmarks"
 markers = [
   "unit: unit tests (pure logic, fast, deterministic)",
   "slow: marks tests as slow (deselect with '-m \"not slow\"')",
   "integration: marks tests as integration tests",
   "e2e: end-to-end scenario tests (env + services)",
+  "benchmark: marks tests as performance benchmarks",
   "asyncio: marks tests as asyncio tests",
   "property: property-based tests (Hypothesis)",
   "legacy: legacy or non-mainline examples (deselected unless DI_EFFECT_LEGACY_TESTS=1)",
@@ -369,8 +373,9 @@ max-complexity = 10
   "PT017", "PLW1641", "F811", "DTZ001", "DTZ005",
   "DTZ011", "RUF043", "RUF012", "PT012", "N806",
   "F841", "B904", "PLR0124", "N813", "ARG005",
-  "N801", "E741", "E731", "N818", "B018",
+  "N801", "E741", "E731", "N818", "B018", "B023",
 ]
+"scripts/benchmarks/*.py" = ["DTZ005", "PLR2004"]
 "__init__.py" = ["F401", "F403", "F405"]
 "examples/**/*.py" = ["T201", "INP001"]
 

@@ -38,6 +38,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 LEGACY_PATTERNS = [
+    '.benchmarks',
     '.coverage',
     '.coverage.*',
     'coverage.xml',
@@ -50,6 +51,7 @@ LEGACY_PATTERNS = [
     '.venv',
     'venv',
     '__pycache__',
+    'benchmarks',
     'examples/**/__pycache__',
     'packages/**/__pycache__',
     'scripts/**/__pycache__',
@@ -62,6 +64,7 @@ LEGACY_PATTERNS = [
 ]
 VAR_PATTERNS = [
     'var/artifacts',
+    'var/benchmarks',
     'var/cache',
     'var/data',
     'var/evidence',

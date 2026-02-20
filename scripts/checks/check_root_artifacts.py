@@ -21,6 +21,7 @@ configure_pycache_prefix(SCRIPT_ROOT)
 
 
 ROOT_ARTIFACTS = (
+    '.benchmarks',
     '.pytest_cache',
     '.hypothesis',
     '.mypy_cache',
@@ -34,6 +35,7 @@ ROOT_ARTIFACTS = (
     'coverage.json',
     'htmlcov',
     'junit.xml',
+    'benchmarks',
     'test-reports',
     'allure-results',
     'allure-report',
