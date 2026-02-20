@@ -36,6 +36,57 @@ if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
 
+CHECK_OPTION = typer.Option(False, '--check', help='Check only, do not modify files.')
+FILE_OPTION = typer.Option(None, '--file', help='Fix specific file instead of all SSOT docs.')
+VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')
+
+FIX_TYPES = (
+    'list_indentation',
+    'trailing_whitespace',
+    'multiple_blank_lines',
+    'line_endings',
+)
+
+
+def _collect_files(file: Optional[pathlib.Path]) -> list[pathlib.Path]:
+    """Return the list of docs to process."""
+    if file:
+        return [file]
+    docs_dir = pathlib.Path('docs/ssot')
+    return sorted(docs_dir.rglob('*.md'))
+
+
+def _print_file_fixes(filepath: pathlib.Path, fixes: dict) -> None:
+    """Print per-file fixes."""
+    print(f'{filepath.relative_to("docs/ssot")}:')
+    for fix_type, count in fixes.items():
+        if count > 0:
+            print(f'  {fix_type}: {count}')
+
+
+def _print_summary(check: bool, files_fixed: int, total_fixes_by_type: dict) -> int:
+    """Print summary and return exit code."""
+    print('\n' + '=' * 80)
+    print('SUMMARY')
+    print('=' * 80)
+    print(f'Files {"checked" if check else "fixed"}: {files_fixed}')
+    print('\nFixes by type:')
+    for fix_type, count in sorted(total_fixes_by_type.items()):
+        if count > 0:
+            print(f'  {fix_type}: {count}')
+
+    total_all = sum(total_fixes_by_type.values())
+    print(f'\nTotal fixes: {total_all}')
+
+    if check and total_all > 0:
+        print('\n[CHECK MODE] Run without --check to apply fixes')
+        return 1
+    if total_all > 0:
+        print('\n[OK] Formatting fixes applied successfully')
+        return 0
+    print('\n[OK] No formatting issues found')
+    return 0
+
 
 def fix_list_indentation(content: str) -> tuple[str, int]:
     """Fix list indentation to use 2-space increments.
@@ -126,14 +177,8 @@ def fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
     """
     try:
         content = filepath.read_text(encoding='utf-8')
-        original_content = content
 
-        fixes = {
-            'list_indentation': 0,
-            'trailing_whitespace': 0,
-            'multiple_blank_lines': 0,
-            'line_endings': 0,
-        }
+        fixes = {fix_type: 0 for fix_type in FIX_TYPES}
 
         # Apply fixes
         content, fixes['line_endings'] = fix_line_endings(content)
@@ -156,11 +201,9 @@ def fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
 @app.command()
 def run(
     ctx: typer.Context,
-    check: bool = typer.Option(False, '--check', help='Check only, do not modify files.'),
-    file: Optional[pathlib.Path] = typer.Option(
-        None, '--file', help='Fix specific file instead of all SSOT docs.'
-    ),
-    verbose: bool = typer.Option(False, '--verbose', '-v', help='Verbose output.'),
+    check: bool = CHECK_OPTION,
+    file: Optional[pathlib.Path] = FILE_OPTION,
+    verbose: bool = VERBOSE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -175,65 +218,29 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    # Determine which files to process.
-    if file:
-        files = [file]
-    else:
-        docs_dir = pathlib.Path('docs/ssot')
-        files = sorted(docs_dir.rglob('*.md'))
-
-    total_fixes_by_type = {
-        'list_indentation': 0,
-        'trailing_whitespace': 0,
-        'multiple_blank_lines': 0,
-        'line_endings': 0,
-    }
-
+    files = _collect_files(file)
+    total_fixes_by_type = {fix_type: 0 for fix_type in FIX_TYPES}
     files_fixed = 0
 
     print(f'{"Checking" if check else "Fixing"} {len(files)} files...\n')
 
     for filepath in files:
         fixes = fix_file(filepath, check_only=check)
-
         if not fixes:
             continue
 
         total_file_fixes = sum(fixes.values())
+        if total_file_fixes == 0:
+            continue
 
-        if total_file_fixes > 0:
-            files_fixed += 1
+        files_fixed += 1
+        if verbose:
+            _print_file_fixes(filepath, fixes)
 
-            if verbose:
-                print(f'{filepath.relative_to("docs/ssot")}:')
-                for fix_type, count in fixes.items():
-                    if count > 0:
-                        print(f'  {fix_type}: {count}')
+        for fix_type, count in fixes.items():
+            total_fixes_by_type[fix_type] += count
 
-            for fix_type, count in fixes.items():
-                total_fixes_by_type[fix_type] += count
-
-    # Summary.
-    print('\n' + '=' * 80)
-    print('SUMMARY')
-    print('=' * 80)
-    print(f'Files {"checked" if check else "fixed"}: {files_fixed}')
-    print('\nFixes by type:')
-    for fix_type, count in sorted(total_fixes_by_type.items()):
-        if count > 0:
-            print(f'  {fix_type}: {count}')
-
-    total_all = sum(total_fixes_by_type.values())
-    print(f'\nTotal fixes: {total_all}')
-
-    if check and total_all > 0:
-        print('\n[CHECK MODE] Run without --check to apply fixes')
-        return 1
-    if total_all > 0:
-        print('\n[OK] Formatting fixes applied successfully')
-        return 0
-    print('\n[OK] No formatting issues found')
-    return 0
+    return _print_summary(check, files_fixed, total_fixes_by_type)
 
 
 def main() -> int:

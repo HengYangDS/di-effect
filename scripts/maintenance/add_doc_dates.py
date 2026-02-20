@@ -34,6 +34,15 @@ if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 configure_pycache_prefix(SCRIPT_ROOT)
 
+CHECK_OPTION = typer.Option(False, '--check', help='Check only, do not modify files.')
+FILE_OPTION = typer.Option(None, '--file', help='Process specific file instead of all SSOT docs.')
+VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')
+
+
+def _today_iso() -> str:
+    """Return today's date as an ISO string (UTC)."""
+    return datetime.datetime.now(tz=datetime.timezone.utc).date().isoformat()
+
 
 def get_git_last_modified(filepath: pathlib.Path) -> str:
     """Get last modification date from git history.
@@ -51,15 +60,13 @@ def get_git_last_modified(filepath: pathlib.Path) -> str:
 
         if result.stdout.strip():
             # Parse git date (format: 2026-02-20 12:34:56 +0800)
-            date_str = result.stdout.strip().split()[0]
-            return date_str
-        else:
-            # File not in git yet, use today
-            return datetime.date.today().isoformat()
+            return result.stdout.strip().split()[0]
+        # File not in git yet, use today
+        return _today_iso()
 
     except (subprocess.CalledProcessError, FileNotFoundError):
         # Git not available or other error, use today
-        return datetime.date.today().isoformat()
+        return _today_iso()
 
 
 def has_date_field(content: str) -> bool:
@@ -71,11 +78,7 @@ def has_date_field(content: str) -> bool:
         r'^-\s+\*\*Updated:\*\*',
     ]
 
-    for pattern in patterns:
-        if re.search(pattern, content, re.MULTILINE):
-            return True
-
-    return False
+    return any(re.search(pattern, content, re.MULTILINE) for pattern in patterns)
 
 
 def add_date_field(content: str, date: str) -> str:
@@ -96,14 +99,15 @@ def add_date_field(content: str, date: str) -> str:
         new_lines.append(line)
 
         # Look for Status field
-        if not date_added and re.match(r'^-\s+\*\*Status:\*\*', line):
-            # Check if next line is already a date field
-            if i + 1 < len(lines):
-                next_line = lines[i + 1]
-                if not re.match(r'^-\s+\*\*(?:Date|Last Updated|Updated):\*\*', next_line):
-                    # Add date field after status
-                    new_lines.append(f'- **Last Updated**: {date}')
-                    date_added = True
+        if (
+            not date_added
+            and re.match(r'^-\s+\*\*Status:\*\*', line)
+            and i + 1 < len(lines)
+            and not re.match(r'^-\s+\*\*(?:Date|Last Updated|Updated):\*\*', lines[i + 1])
+        ):
+            # Add date field after status
+            new_lines.append(f'- **Last Updated**: {date}')
+            date_added = True
 
     return '\n'.join(new_lines)
 
@@ -147,11 +151,9 @@ def process_file(filepath: pathlib.Path, check_only: bool = False) -> bool:
 @app.command()
 def run(
     ctx: typer.Context,
-    check: bool = typer.Option(False, '--check', help='Check only, do not modify files.'),
-    file: Optional[pathlib.Path] = typer.Option(
-        None, '--file', help='Process specific file instead of all SSOT docs.'
-    ),
-    verbose: bool = typer.Option(False, '--verbose', '-v', help='Verbose output.'),
+    check: bool = CHECK_OPTION,
+    file: Optional[pathlib.Path] = FILE_OPTION,
+    verbose: bool = VERBOSE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
