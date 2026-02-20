@@ -135,7 +135,7 @@ def build_addopts(existing: str, modules: Sequence[str]) -> str:
 
     cov_tokens = [f'--cov={module}' for module in modules]
     new_tokens = cleaned[:insert_at] + cov_tokens + cleaned[insert_at:]
-    return ' '.join(new_tokens)
+    return ' '.join(shlex.quote(token) for token in new_tokens)
 
 
 def find_section(lines: List[str], section: str) -> Tuple[int, int]:

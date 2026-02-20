@@ -323,7 +323,7 @@ def _strip_addopts(
         if strip_basetemp and token.startswith('--basetemp='):
             continue
         cleaned.append(token)
-    return ' '.join(cleaned)
+    return ' '.join(shlex.quote(token) for token in cleaned)
 
 
 def resolve_allure_command(root: Path) -> Optional[List[str]]:
