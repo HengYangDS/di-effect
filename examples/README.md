@@ -101,7 +101,7 @@ examples/
 │   ├── data/               # Data platform DSL (PipelineSpec, Mermaid)
 │   ├── connectors/         # Database/stream factories
 │   ├── io/                 # DataFrame I/O
-│   └── cli_plugin/         # CLI plugin example
+│   └── patterns/           # Reusable composition patterns
 └── solutions/              # Solution scenarios
     ├── data_platform/      # Production examples (CDC, PIT, governance, ingestion, etc.)
     └── web_services/       # WSGI integration
