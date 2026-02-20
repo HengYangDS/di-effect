@@ -17,6 +17,7 @@ from typing import Optional
 
 from di_effect_compat import attrs
 from di_effect_compat.map_backend import MapBackend
+from di_effect_compat.map_backend import MapBackendFactory
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 from di_effect_core.exceptions.contract import ContractError
@@ -47,7 +48,7 @@ __all__ = [
 # Scope cleanup boundary: narrower than DEFAULT_SAFE_EXCEPTIONS to avoid
 # swallowing OSError/ArithmeticError during resource disposal.
 _SCOPE_CLEANUP_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
-_DISPOSE_CATCH_EXCEPTIONS = (ContractError,) + _SCOPE_CLEANUP_EXCEPTIONS
+_DISPOSE_CATCH_EXCEPTIONS = (ContractError, *_SCOPE_CLEANUP_EXCEPTIONS)
 
 # ============================================================================
 # Public API
@@ -82,9 +83,11 @@ class ScopeManager:
         lock: Optional[Any] = None,
         *,
         max_singletons: Optional[int] = MAX_SINGLETON_CACHE_SIZE,
+        map_backend_factory: Optional[MapBackendFactory] = None,
     ) -> None:
         self._version_id = version_id
-        self._singletons: MapBackend = map_backend()
+        self._map_backend_factory = map_backend_factory or map_backend
+        self._singletons: MapBackend = self._map_backend_factory()
         self._lock = lock
         self._max_singletons = max_singletons
 
@@ -112,7 +115,7 @@ class ScopeManager:
         if self.current() is not None or self.current_session() is not None:
             raise ContractError('Cannot update scope version with active scope')
         self._version_id = version_id
-        self._singletons = map_backend()
+        self._singletons = self._map_backend_factory()
 
     @staticmethod
     def current() -> Optional[ScopeContext]:

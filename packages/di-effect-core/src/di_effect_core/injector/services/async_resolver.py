@@ -94,7 +94,7 @@ class AsyncResolver:
                 path=[*list(stack), key],
             )
 
-        max_depth = self._ctx._config.max_resolution_depth
+        max_depth = self._ctx._config.limits.max_resolution_depth
         if max_depth is not None and len(stack) + 1 > max_depth:
             from di_effect_core.exceptions.resource import ResolutionDepthExceededError
 
@@ -130,6 +130,7 @@ class AsyncResolver:
                 self._ctx._graph_version,
                 path,
                 reg.scope.value,
+                backend_info=self._ctx._map_backend_info,
             )
             self._ctx._hooks.emit_event(
                 dependency_event(

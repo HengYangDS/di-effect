@@ -91,6 +91,7 @@ async def _scope_context_async(
             injector._graph_version,
             [],
             scope_name,
+            backend_info=injector._map_backend_info,
         )
         injector._hooks.emit_event(
             scope_event(

@@ -87,6 +87,7 @@ class AsyncExecutor:
             self._ctx._graph_version,
             [],
             current_scope_name(),
+            backend_info=self._ctx._map_backend_info,
         )
         self._ctx._hooks.emit_event(
             computation_event(

@@ -14,8 +14,6 @@ import pytest
 import di_effect_compat.map_backend as map_backend_module
 from di_effect_compat.map_backend import map_backend
 from di_effect_compat.map_backend import map_backend_info
-from di_effect_compat.map_backend import reset_map_backend_selection
-from di_effect_compat.map_backend import set_map_backend_mode
 
 # ============================================================================
 # Helpers
@@ -77,12 +75,6 @@ class _RemoveOnlyMap(_BaseMap):
         data = dict(self.data)
         data.pop(key, None)
         return self._clone(data)
-
-
-def _reset_backend_cache(monkeypatch):
-    """Reset backend cache."""
-    monkeypatch.setattr(map_backend_module, '_BACKEND_FACTORY', None)
-    monkeypatch.setattr(map_backend_module, '_BACKEND_INFO', None)
 
 
 def _force_import_error(monkeypatch, name):
@@ -205,19 +197,14 @@ def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
         map_backend(mode='immutables')
 
 
-def test_set_map_backend_mode_updates_default(monkeypatch):
-    _reset_backend_cache(monkeypatch)
-    info = set_map_backend_mode('pyrsistent')
-    assert info['selected'] == 'pyrsistent'
-    assert map_backend_info()['selected'] == 'pyrsistent'
-    assert map_backend().set('k', 'v').get('k') == 'v'
+def test_set_map_backend_mode_removed():
+    with pytest.raises(RuntimeError, match='Global map backend selection was removed'):
+        map_backend_module.set_map_backend_mode('pyrsistent')
 
 
-def test_reset_map_backend_selection_clears_cache():
-    set_map_backend_mode('pyrsistent')
-    reset_map_backend_selection()
-    assert map_backend_module._BACKEND_FACTORY is None
-    assert map_backend_module._BACKEND_INFO is None
+def test_reset_map_backend_selection_removed():
+    with pytest.raises(RuntimeError, match='Global map backend selection was removed'):
+        map_backend_module.reset_map_backend_selection()
 
 
 def test_map_backend_invalid_mode_raises():
@@ -241,31 +228,13 @@ def test_map_backend_info():
     assert info.get('mode') in ('auto', 'immutables', 'pyrsistent')
 
 
-def test_map_backend_info_bootstrap(monkeypatch):
-    _reset_backend_cache(monkeypatch)
-    info = map_backend_info()
-    assert info.get('selected') in ('immutables', 'pyrsistent')
-
-
-def test_map_backend_auto_uses_cached_factory(monkeypatch):
-    _reset_backend_cache(monkeypatch)
-    first = map_backend()
-    assert map_backend_module._BACKEND_FACTORY is not None
-    second = map_backend()
-    assert first.set('k', 'v').get('k') == 'v'
-    assert second.set('k2', 'v2').get('k2') == 'v2'
-
-
-def test_map_backend_info_uses_cached_info(monkeypatch):
-    _reset_backend_cache(monkeypatch)
-    info = map_backend_info()
-    cached = map_backend_info()
-    assert info == cached
+def test_map_backend_info_mode_override():
+    info = map_backend_info(mode='pyrsistent')
+    assert info.get('selected') in ('pyrsistent',)
 
 
 def test_map_backend_auto_falls_back_when_immutables_missing(monkeypatch):
     _force_import_error(monkeypatch, 'immutables')
-    _reset_backend_cache(monkeypatch)
     backend = map_backend(mode='auto')
     assert backend.set('k', 'v').get('k') == 'v'
 

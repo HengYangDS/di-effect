@@ -155,6 +155,17 @@ def _wrap_attrs_factory(factory: Callable[..., Any]) -> Callable[..., Any]:
 # Module State
 # ============================================================================
 
-_DEFINE = _wrap_attrs_factory(attrs.define)
-_FROZEN = _wrap_attrs_factory(attrs.frozen)
-_MUTABLE = _wrap_attrs_factory(attrs.mutable)
+
+class _AttrsFacade:
+    """Facade for patchable attrs factories."""
+
+    def __init__(self) -> None:
+        self.define = attrs.define
+        self.frozen = attrs.frozen
+        self.mutable = attrs.mutable
+
+
+_attrs = _AttrsFacade()
+_DEFINE = _wrap_attrs_factory(_attrs.define)
+_FROZEN = _wrap_attrs_factory(_attrs.frozen)
+_MUTABLE = _wrap_attrs_factory(_attrs.mutable)

@@ -169,7 +169,7 @@ def resolve_with_metrics(
 
     # Calculate cache pressure (singleton cache utilization)
     singleton_count = len(injector._scope._singletons)  # pylint: disable=protected-access
-    max_singletons = injector._config.max_singletons
+    max_singletons = injector._config.limits.max_singletons
     cache_pressure = singleton_count / max_singletons if max_singletons else 0.0
 
     metrics = ResolutionMetrics(
@@ -314,7 +314,7 @@ def resolve_registered(
 
     # Check resolution depth before proceeding
     stack_depth = len(stack) + 1
-    max_depth = injector._config.max_resolution_depth
+    max_depth = injector._config.limits.max_resolution_depth
     if max_depth is not None and stack_depth > max_depth:
         resolution_path = [key_display(k) for k in (*stack, key)]
         raise ResolutionDepthExceededError(
@@ -349,6 +349,7 @@ def resolve_registered(
             injector._graph_version,
             path,
             reg.scope.value,
+            backend_info=injector._map_backend_info,
         )
         injector._hooks.emit_event(
             dependency_event(

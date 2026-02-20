@@ -63,6 +63,7 @@ class InjectorContext(Protocol):
     _call_counts: Dict[object, int]
     _version: int
     _graph_version: int
+    _map_backend_info: dict
     _global_cache: Optional[GlobalCache]
 
 
@@ -105,6 +106,9 @@ class AsyncInjectorContext(Protocol):
 
     @property
     def _graph_version(self) -> int: ...
+
+    @property
+    def _map_backend_info(self) -> dict: ...
 
     def resolve(self, dep_key: DepKey) -> Awaitable[Any]: ...
 

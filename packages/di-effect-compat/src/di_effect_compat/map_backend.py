@@ -46,9 +46,13 @@ except ImportError as exc:
 
 __all__ = [
     'MapBackend',
+    'MapBackendFactory',
+    'MapBackendSelection',
     'map_backend',
     'map_backend_info',
+    'map_backend_info_for',
     'reset_map_backend_selection',
+    'select_map_backend',
     'set_map_backend_mode',
 ]
 
@@ -59,7 +63,7 @@ __all__ = [
 KMap = TypeVar('KMap')
 V = TypeVar('V')
 D = TypeVar('D')
-_BackendFactory = Callable[
+MapBackendFactory = Callable[
     [Optional[TypingMapping[KMap, V]]],
     'MapBackend[KMap, V]',
 ]
@@ -71,6 +75,15 @@ if TYPE_CHECKING:
     MapData = Union[TypingMapping[KMap, V], PMap[KMap, V]]
 else:
     MapData = MappingABC
+
+
+@attrs.frozen
+class MapBackendSelection(Generic[KMap, V]):
+    """Selected backend factory with metadata."""
+
+    factory: MapBackendFactory[KMap, V]
+    info: dict
+
 
 # ============================================================================
 # Protocols
@@ -127,7 +140,10 @@ class MapBackend(Protocol[KMap, V]):
 
 
 def map_backend(
-    values: Optional[TypingMapping[KMap, V]] = None, mode: str = 'auto'
+    values: Optional[TypingMapping[KMap, V]] = None,
+    *,
+    mode: str = 'auto',
+    selection: Optional[MapBackendSelection[KMap, V]] = None,
 ) -> MapBackend[KMap, V]:
     """Create a MapBackend from optional values.
 
@@ -137,36 +153,45 @@ def map_backend(
     Returns:
         MapBackend instance.
     Notes:
-        Auto mode selects the first available backend and caches the choice.
+        Auto mode selects the first available backend each call.
     Examples:
         >>> map_backend({'k': 'v'})
     """
-    global _BACKEND_FACTORY, _BACKEND_INFO
-
-    if mode == 'auto':
-        if _BACKEND_FACTORY is None:
-            _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
-        return _BACKEND_FACTORY(values)
-
+    if selection is not None:
+        return selection.factory(values)
     factory, _ = _select_backend(mode)
     return factory(values)
 
 
-def map_backend_info() -> dict:
+def map_backend_info(
+    *,
+    mode: str = 'auto',
+    selection: Optional[MapBackendSelection] = None,
+) -> dict:
     """Return metadata about the selected backend.
 
     Returns:
         Dict describing the backend mode and version.
     Notes:
-        Auto mode triggers backend selection if none has occurred yet.
+        Auto mode selects the first available backend.
     Examples:
         >>> map_backend_info()
     """
-    global _BACKEND_FACTORY, _BACKEND_INFO
+    if selection is not None:
+        return dict(selection.info)
+    _, info = _select_backend(mode)
+    return dict(info)
 
-    if _BACKEND_INFO is None or _BACKEND_FACTORY is None:
-        _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
-    return dict(_BACKEND_INFO or {})
+
+def map_backend_info_for(selection: MapBackendSelection) -> dict:
+    """Return metadata for an explicit backend selection."""
+    return dict(selection.info)
+
+
+def select_map_backend(mode: str) -> MapBackendSelection[KMap, V]:
+    """Return a backend selection without mutating global cache."""
+    factory, info = _select_backend(mode)
+    return MapBackendSelection(factory=factory, info=info)
 
 
 def set_map_backend_mode(mode: str) -> dict:
@@ -177,25 +202,21 @@ def set_map_backend_mode(mode: str) -> dict:
     Returns:
         Dict describing the selected backend.
     Notes:
-        This updates the cached backend factory used by map_backend() when
-        called without an explicit mode.
+        Global backend selection was removed; use select_map_backend() and
+        pass the selection explicitly.
     Examples:
         >>> set_map_backend_mode('pyrsistent')
     """
-    global _BACKEND_FACTORY, _BACKEND_INFO  # noqa: PLW0603
-
-    factory, info = _select_backend(mode)
-    _BACKEND_FACTORY = factory
-    _BACKEND_INFO = info
-    return dict(info)
+    del mode
+    raise RuntimeError(
+        'Global map backend selection was removed. '
+        'Use select_map_backend(...) and pass selection to map_backend().'
+    )
 
 
 def reset_map_backend_selection() -> None:
     """Reset cached backend selection for map_backend()."""
-    global _BACKEND_FACTORY, _BACKEND_INFO  # noqa: PLW0603
-
-    _BACKEND_FACTORY = None
-    _BACKEND_INFO = None
+    raise RuntimeError('Global map backend selection was removed; nothing to reset.')
 
 
 # ============================================================================
@@ -296,11 +317,3 @@ def _select_backend(
         'version': getattr(pyrsistent, '__version__', None),
     }
     return pyrsistent_factory, info
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_BACKEND_FACTORY = None  # type: Optional[_BackendFactory]
-_BACKEND_INFO = None  # type: Optional[dict]

@@ -252,6 +252,8 @@ def build_hook_context(
     graph_version: int,
     path: List[Any],
     scope_name: str,
+    *,
+    backend_info: Optional[dict] = None,
 ) -> dict:
     """Build the shared hook context payload.
 
@@ -263,12 +265,13 @@ def build_hook_context(
     Returns:
         Context dictionary merged with ambient event context.
     """
+    backend = dict(backend_info) if backend_info is not None else map_backend_info()
     context = {
         'registry_version': registry_version,
         'graph_version': graph_version,
         'path': path,
         'scope_name': scope_name,
-        'backend.map': map_backend_info(),
+        'backend.map': backend,
     }
     context.update(current_event_context())
     return context

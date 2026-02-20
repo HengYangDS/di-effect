@@ -48,6 +48,7 @@ class Scopes:
             self._ctx._hooks,
             self._ctx._version,
             self._ctx._graph_version,
+            backend_info=self._ctx._map_backend_info,
             **bindings,
         )
 
@@ -57,6 +58,7 @@ class Scopes:
             self._ctx._hooks,
             self._ctx._version,
             self._ctx._graph_version,
+            backend_info=self._ctx._map_backend_info,
             **bindings,
         )
 

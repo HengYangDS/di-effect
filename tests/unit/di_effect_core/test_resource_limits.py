@@ -17,6 +17,7 @@ from di_effect_core.exceptions.resource import CacheSizeExceededError
 from di_effect_core.exceptions.resource import GraphSizeExceededError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.scope.manager import ScopeManager
 
@@ -209,7 +210,7 @@ def test_resolution_depth_limit_with_mocked_stack():
         def __init__(self):
             self._hooks = MockHooks()
             self._scope = MockScope()
-            self._config = DIConfig(max_resolution_depth=2)
+            self._config = DIConfig(limits=ResourceLimits(max_resolution_depth=2))
 
     class MockHooks:
         def has_listeners(self):

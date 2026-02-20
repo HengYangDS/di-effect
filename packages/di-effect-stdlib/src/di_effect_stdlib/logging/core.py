@@ -41,10 +41,12 @@ except ImportError:
 
 __all__ = [
     'configure',
+    'configure_defaults',
     'get_logger',
     'reset_defaults',
     'configure_production',
     'configure_development',
+    'set_auto_configure',
 ]
 
 # ============================================================================
@@ -112,6 +114,46 @@ def configure(
     _state.configured = True
 
 
+def configure_defaults(
+    log_level: str = 'INFO',
+    json_output: bool = True,
+    pretty: bool = False,
+    stream: TextIO = sys.stdout,
+    processors: Optional[List[Processor]] = None,
+    safe_encode_values: bool = True,
+    *,
+    auto_configure: bool = True,
+    **kwargs: Any,
+) -> None:
+    """Set default logging configuration for auto-configure.
+
+    Args:
+        log_level: Logging level ('DEBUG', 'INFO', 'WARNING', 'ERROR')
+        json_output: Use JSON renderer (True) or console renderer (False)
+        pretty: Pretty-print JSON (only if json_output=True)
+        stream: Output stream (default: stdout)
+        processors: Custom processor list (overrides defaults)
+        safe_encode_values: Encode event values via core safe_encode.
+        auto_configure: Whether get_logger should auto-configure.
+        **kwargs: Additional arguments passed to structlog.configure().
+    """
+    _state.default_config = dict(
+        log_level=log_level,
+        json_output=json_output,
+        pretty=pretty,
+        stream=stream,
+        processors=processors,
+        safe_encode_values=safe_encode_values,
+        **kwargs,
+    )
+    _state.auto_configure = auto_configure
+
+
+def set_auto_configure(enabled: bool) -> None:
+    """Enable or disable auto-configuration for get_logger()."""
+    _state.auto_configure = bool(enabled)
+
+
 def configure_production(
     log_level: str = 'INFO', stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
@@ -158,13 +200,21 @@ def reset_defaults() -> None:
     structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core.reset_defaults')
     structlog_mod.reset_defaults()
     _state.configured = False
+    _state.auto_configure = True
+    _state.default_config = None
 
 
-def get_logger(name: Optional[str] = None, **initial_context: Any) -> BoundLogger:
+def get_logger(
+    name: Optional[str] = None,
+    *,
+    auto_configure: Optional[bool] = None,
+    **initial_context: Any,
+) -> BoundLogger:
     """Get a structlog bound logger.
 
     Args:
         name: Logger name (usually __name__)
+        auto_configure: Override auto-configure behavior for this call.
         **initial_context: Initial context to bind
 
     Example:
@@ -174,7 +224,14 @@ def get_logger(name: Optional[str] = None, **initial_context: Any) -> BoundLogge
     """
     # Auto-configure with defaults if not configured
     if not _state.configured:
-        configure_production()
+        if auto_configure is None:
+            auto_configure = _state.auto_configure
+        if not auto_configure:
+            raise RuntimeError('Logging not configured; call configure() first.')
+        if _state.default_config:
+            configure(**dict(_state.default_config))
+        else:
+            configure_production()
 
     structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core.get_logger')
     logger = structlog_mod.get_logger(name)

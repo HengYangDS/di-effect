@@ -124,8 +124,7 @@ class Lazy(Generic[T]):
                     self._instance = value
                     return value
 
-        if pending is None:
-            return self._instance
+        assert pending is not None
 
         try:
             result = await pending

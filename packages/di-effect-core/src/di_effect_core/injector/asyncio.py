@@ -55,7 +55,8 @@ class AsyncInjector:
         self._sync._scope = ScopeManager(
             self._sync._version,
             lock=asyncio.Lock(),
-            max_singletons=self._sync._config.max_singletons,
+            max_singletons=self._sync._config.limits.max_singletons,
+            map_backend_factory=self._sync._map_backend_factory,
         )
         self._async_resolver = async_resolver.AsyncResolver(self)
         self._async_executor = AsyncExecutor(self, self._async_resolver)
@@ -71,6 +72,11 @@ class AsyncInjector:
     def dependency_graph(self) -> DependencyGraph:
         """Return the dependency graph snapshot."""
         return self._sync.dependency_graph
+
+    @property
+    def _map_backend_info(self) -> dict:
+        """Return map backend metadata for hook contexts."""
+        return self._sync._map_backend_info
 
     # Registration
     def add_dependency(

@@ -9,9 +9,11 @@ Boundary: No public API.
 # Imports
 # ============================================================================
 
+from typing import Any
+from typing import Dict
+from typing import Optional
+
 from di_effect_compat import attrs
-from di_effect_stdlib.logging._shared import _get_current_pid
-from di_effect_stdlib.logging._shared import _get_node_name
 
 # ============================================================================
 # Exports
@@ -35,8 +37,8 @@ class _LoggingState:
     """
 
     configured: bool = False
-    node: str = attrs.field(factory=_get_node_name)
-    pid: int = attrs.field(factory=_get_current_pid)
+    auto_configure: bool = True
+    default_config: Optional[Dict[str, Any]] = None
 
 
 # ============================================================================

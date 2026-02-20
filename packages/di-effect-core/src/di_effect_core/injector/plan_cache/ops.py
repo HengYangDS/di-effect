@@ -236,6 +236,7 @@ def emit_plan_cache_event(
         injector._graph_version,
         [],
         current_scope_name(),
+        backend_info=injector._map_backend_info,
     )
     injector._hooks.emit_event(
         plan_cache_event(

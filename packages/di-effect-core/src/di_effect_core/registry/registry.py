@@ -14,6 +14,7 @@ from typing import Callable
 from typing import Optional
 
 from di_effect_compat.map_backend import MapBackend
+from di_effect_compat.map_backend import MapBackendFactory
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.keys.core import DepKey
@@ -35,9 +36,14 @@ __all__ = ['Registry']
 class Registry:
     """Dependency registry with version tracking."""
 
-    def __init__(self) -> None:
-        self._entries: MapBackend = map_backend()
-        self._aliases: MapBackend = map_backend()
+    def __init__(
+        self,
+        *,
+        map_backend_factory: Optional[MapBackendFactory] = None,
+    ) -> None:
+        backend_factory = map_backend_factory or map_backend
+        self._entries: MapBackend = backend_factory()
+        self._aliases: MapBackend = backend_factory()
         self._global_version = 0
         self._lock = threading.RLock()
         self._frozen = False

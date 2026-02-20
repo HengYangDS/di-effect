@@ -148,6 +148,7 @@ def execute_plan(
         injector._graph_version,
         [],
         current_scope_name(),
+        backend_info=injector._map_backend_info,
     )
     start = time.perf_counter()
     try:

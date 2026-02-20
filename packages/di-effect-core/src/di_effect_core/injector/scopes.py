@@ -40,7 +40,14 @@ __all__ = []
 
 
 @contextmanager
-def _scope_context(hooks: HookManager, registry_version: int, graph_version: int, **bindings: Any):
+def _scope_context(
+    hooks: HookManager,
+    registry_version: int,
+    graph_version: int,
+    *,
+    backend_info: Optional[dict] = None,
+    **bindings: Any,
+):
     """Return scope context."""
     with _scope_context_base(
         hooks,
@@ -48,6 +55,7 @@ def _scope_context(hooks: HookManager, registry_version: int, graph_version: int
         graph_version,
         scope_name='request',
         enter_scope=ScopeManager.enter_scope,
+        backend_info=backend_info,
         bindings=bindings,
     ) as scope_context:
         yield scope_context
@@ -55,7 +63,12 @@ def _scope_context(hooks: HookManager, registry_version: int, graph_version: int
 
 @contextmanager
 def _session_context(
-    hooks: HookManager, registry_version: int, graph_version: int, **bindings: Any
+    hooks: HookManager,
+    registry_version: int,
+    graph_version: int,
+    *,
+    backend_info: Optional[dict] = None,
+    **bindings: Any,
 ):
     """Return session context."""
     with _scope_context_base(
@@ -64,6 +77,7 @@ def _session_context(
         graph_version,
         scope_name='session',
         enter_scope=ScopeManager.enter_session,
+        backend_info=backend_info,
         bindings=bindings,
     ) as scope_context:
         yield scope_context
@@ -77,6 +91,7 @@ def _scope_context_base(
     *,
     scope_name: str,
     enter_scope: Callable[..., Any],
+    backend_info: Optional[dict],
     bindings: Mapping[str, Any],
 ):
     """Return scope context base."""
@@ -87,6 +102,7 @@ def _scope_context_base(
             graph_version,
             [],
             scope_name,
+            backend_info=backend_info,
         )
         hooks.emit_event(
             scope_event(

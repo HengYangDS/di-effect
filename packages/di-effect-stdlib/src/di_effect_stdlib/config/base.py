@@ -71,8 +71,6 @@ class BaseConfig:
     ) -> None:
         self._populate(overrides, sources=_sources)
 
-    sources: ClassVar[StrategyRegistry[ConfigSource]] = _sources._DEFAULT_SOURCES
-
     def _populate(
         self,
         overrides: Dict[str, Any],
@@ -81,11 +79,7 @@ class BaseConfig:
     ) -> None:
         """Populate instance fields using centralized environment logic."""
         hints = get_type_hints_cached(self.__class__)
-        if sources is None:
-            _sources._ensure_default_sources()
-            registry = self.sources
-        else:
-            registry = sources
+        registry = _sources.build_config_sources() if sources is None else sources
 
         for name, hint in hints.items():
             if name.startswith('_') or _is_classvar(hint):
@@ -120,9 +114,13 @@ class BaseConfig:
         Args:
             data: Mapping of field names to values.
         Returns:
-            Config instance built from the data.
+            Config instance built from the data (defaults applied, env excluded).
         """
-        return cls(**data)
+        sources = _sources.build_config_sources(
+            include_env=False,
+            include_defaults=True,
+        )
+        return cls(_sources=sources, **data)
 
     @classmethod
     def from_env(cls: Type[C]) -> C:
@@ -133,7 +131,12 @@ class BaseConfig:
         Returns:
             Config instance resolved from environment sources.
         """
-        return cls()
+        sources = _sources.build_config_sources(
+            include_overrides=False,
+            include_env=True,
+            include_defaults=False,
+        )
+        return cls(_sources=sources)
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert configuration to a dictionary."""

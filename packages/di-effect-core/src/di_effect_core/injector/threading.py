@@ -50,7 +50,8 @@ class ThreadSafeInjector(Injector):
         self._scope = ScopeManager(
             self._version,
             lock=threading.RLock(),
-            max_singletons=self._config.max_singletons,
+            max_singletons=self._config.limits.max_singletons,
+            map_backend_factory=self._map_backend_factory,
         )
 
     def session_scope(self, **bindings):
@@ -77,6 +78,7 @@ class ThreadSafeInjector(Injector):
             self._graph_version,
             scope_name='session',
             enter_scope=_enter_session,
+            backend_info=self._map_backend_info,
             bindings=bindings,
         )
 

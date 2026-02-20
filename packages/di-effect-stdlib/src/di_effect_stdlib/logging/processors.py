@@ -18,8 +18,9 @@ from typing import List
 
 from di_effect_core.serde.core import safe_encode
 from di_effect_stdlib.context import get_context_value
+from di_effect_stdlib.logging._shared import _get_current_pid
+from di_effect_stdlib.logging._shared import _get_node_name
 from di_effect_stdlib.logging._shared import _get_thread_info
-from di_effect_stdlib.logging._state import _state
 
 # ============================================================================
 # Dependency Guard
@@ -61,8 +62,8 @@ def add_system_metadata(_logger: Any, _method_name: str, event_dict: dict) -> di
     tid, thread_name = _get_thread_info()
     correlation_id = get_context_value('correlation_id')
 
-    event_dict['node'] = _state.node
-    event_dict['pid'] = _state.pid
+    event_dict['node'] = _get_node_name()
+    event_dict['pid'] = _get_current_pid()
     event_dict['tid'] = tid
     event_dict['thread'] = thread_name
 

@@ -53,16 +53,16 @@ def test_deep_resolution(benchmark):
         if i == 0:
 
             class Service(object):
-                def __init__(self):
-                    self.level = i
+                def __init__(self, _level=i):
+                    self.level = _level
 
         else:
             prev = services[-1]
 
             class Service(object):
-                def __init__(self, dep: prev):
+                def __init__(self, dep: prev, _level=i):
                     self.dep = dep
-                    self.level = i
+                    self.level = _level
 
         Service.__name__ = f'Service{i}'
         Service.__qualname__ = f'Service{i}'
@@ -93,8 +93,8 @@ def test_wide_resolution(benchmark):
     for i in range(10):
 
         class Dep(object):
-            def __init__(self):
-                self.value = i
+            def __init__(self, _value=i):
+                self.value = _value
 
         Dep.__name__ = f'Dep{i}'
         Dep.__qualname__ = f'Dep{i}'

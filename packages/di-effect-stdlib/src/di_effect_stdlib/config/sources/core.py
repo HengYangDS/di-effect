@@ -9,9 +9,7 @@ Boundary: No parsing implementation.
 # Imports
 # ============================================================================
 
-from typing import List
 from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_stdlib.config.sources.defaults import DefaultSource
@@ -46,14 +44,19 @@ def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
     Returns:
         None.
     """
-    _ensure_default_sources()
-    _DEFAULT_SOURCES.register(source, priority=priority)
+    del source, priority
+    raise RuntimeError(
+        'Global config source registry was removed. '
+        'Use build_config_sources() to create an explicit registry.'
+    )
 
 
-def list_config_sources() -> List[ConfigSource]:
+def list_config_sources() -> Sequence[ConfigSource]:
     """Return global config sources in execution order."""
-    _ensure_default_sources()
-    return _DEFAULT_SOURCES.snapshot()
+    raise RuntimeError(
+        'Global config source registry was removed. '
+        'Use build_config_sources() to create an explicit registry.'
+    )
 
 
 def reset_config_sources() -> None:
@@ -62,9 +65,7 @@ def reset_config_sources() -> None:
     Notes:
         Restores the built-in source registry and marks it ready.
     """
-    global _DEFAULT_SOURCES_READY  # noqa: PLW0603
-    _install_default_sources()
-    _DEFAULT_SOURCES_READY = True
+    raise RuntimeError('Global config source registry was removed; nothing to reset.')
 
 
 def build_config_sources(
@@ -103,38 +104,3 @@ def build_config_sources(
     if include_defaults:
         sources.register(DefaultSource(), priority=10)
     return sources
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _ensure_default_sources() -> None:
-    """Ensure default sources."""
-    global _DEFAULT_SOURCES_READY  # noqa: PLW0603
-    if _DEFAULT_SOURCES_READY:
-        return
-    _install_default_sources()
-    _DEFAULT_SOURCES_READY = True
-
-
-def _install_default_sources() -> None:
-    """Return install default sources."""
-    _DEFAULT_SOURCES.clear()
-    for priority, source in _DEFAULT_SOURCE_SPECS:
-        _DEFAULT_SOURCES.register(source, priority=priority)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_DEFAULT_SOURCE_SPECS: List[Tuple[int, ConfigSource]] = [
-    (30, OverrideSource()),
-    (20, EnvironmentSource()),
-    (10, DefaultSource()),
-]
-
-_DEFAULT_SOURCES: StrategyRegistry[ConfigSource] = StrategyRegistry()
-_DEFAULT_SOURCES_READY = False

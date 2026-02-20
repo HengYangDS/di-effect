@@ -22,7 +22,9 @@ from typing import overload
 
 import di_effect_core.injector.config as injector_config
 import di_effect_core.injector.plan_cache.core as plan_cache_core
-from di_effect_compat.map_backend import set_map_backend_mode
+from di_effect_compat.map_backend import MapBackendSelection
+from di_effect_compat.map_backend import map_backend_info_for
+from di_effect_compat.map_backend import select_map_backend
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.graph.core import DependencyGraph
@@ -81,18 +83,24 @@ class Injector:
         graph: Optional[DependencyGraph] = None,
         hooks: Optional[HookManager] = None,
         config: Optional[injector_config.DIConfig] = None,
+        map_backend_selection: Optional[MapBackendSelection] = None,
     ) -> None:
         self._config = config or injector_config.DIConfig()
-        if self._config.map_backend_mode is not None:
-            set_map_backend_mode(self._config.map_backend_mode)
-        self._registry = registry or Registry()
-        self._graph = graph or DependencyGraph(_max_size=self._config.max_graph_size)
+        if map_backend_selection is None:
+            mode = self._config.map_backend_mode or 'auto'
+            map_backend_selection = select_map_backend(mode)
+        self._map_backend_selection = map_backend_selection
+        self._map_backend_factory = map_backend_selection.factory
+        self._map_backend_info = map_backend_info_for(map_backend_selection)
+        self._registry = registry or Registry(map_backend_factory=self._map_backend_factory)
+        self._graph = graph or DependencyGraph(_max_size=self._config.limits.max_graph_size)
         self._hooks = hooks or HookManager()
         self._version = self._registry.get_global_version()
         self._graph_version = self._graph.get_version()
         self._scope = ScopeManager(
             self._version,
-            max_singletons=self._config.max_singletons,
+            max_singletons=self._config.limits.max_singletons,
+            map_backend_factory=self._map_backend_factory,
         )
         self._global_cache = None
         if self._config.use_global_cache:
@@ -102,18 +110,30 @@ class Injector:
             )
         if self._config.compile_cache_size <= 0:
             raise ValueError('compile_cache_size must be positive')
-        if self._config.max_resolution_depth is not None and self._config.max_resolution_depth <= 0:
+        if (
+            self._config.limits.max_resolution_depth is not None
+            and self._config.limits.max_resolution_depth <= 0
+        ):
             raise ValueError('max_resolution_depth must be positive or None')
-        if self._config.max_graph_size is not None and self._config.max_graph_size <= 0:
+        if (
+            self._config.limits.max_graph_size is not None
+            and self._config.limits.max_graph_size <= 0
+        ):
             raise ValueError('max_graph_size must be positive or None')
-        if self._config.max_singletons is not None and self._config.max_singletons <= 0:
+        if (
+            self._config.limits.max_singletons is not None
+            and self._config.limits.max_singletons <= 0
+        ):
             raise ValueError('max_singletons must be positive or None')
         if (
-            self._config.resolution_timeout_ms is not None
-            and self._config.resolution_timeout_ms <= 0
+            self._config.limits.resolution_timeout_ms is not None
+            and self._config.limits.resolution_timeout_ms <= 0
         ):
             raise ValueError('resolution_timeout_ms must be positive or None')
-        if self._config.factory_timeout_ms is not None and self._config.factory_timeout_ms <= 0:
+        if (
+            self._config.limits.factory_timeout_ms is not None
+            and self._config.limits.factory_timeout_ms <= 0
+        ):
             raise ValueError('factory_timeout_ms must be positive or None')
         self._plan_cache_policy = plan_cache_core.normalize_plan_cache_policy(
             self._config.plan_cache_policy,
