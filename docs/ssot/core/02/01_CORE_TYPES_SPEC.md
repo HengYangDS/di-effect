@@ -333,6 +333,7 @@ flowchart LR
 | `effect`        | `Effect[R, E, T]`                            | Underlying computation         |
 | `dep`           | `MapBackend`                                 | Dependency map (immutable)     |
 | `metadata`      | `MapBackend`                                 | Extension metadata (immutable) |
+| `map_backend_selection` | `MapBackendSelection`                | Explicit backend selection     |
 | `policies`      | `Tuple[Policy, ...]`                         | Policy hooks                   |
 | `hooks`         | `Tuple[Hook, ...]`                           | Hook hooks                     |
 | `from_function` | `Callable[..., Result[E, T]] -> Computation` | Factory                        |
@@ -350,7 +351,7 @@ from typing import Generic, Callable, Dict, Any, Tuple
 import inspect
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
@@ -363,6 +364,11 @@ class Computation(Generic[R, E, T]):
     """Policy wrapper over Effect + dependency metadata + extension hooks."""
     _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
+    map_backend_selection: MapBackendSelection = field(
+        factory=lambda: select_map_backend('auto'),
+        kw_only=True,
+        repr=False,
+    )
     metadata: MapBackend = field(factory=map_backend)
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
@@ -384,7 +390,7 @@ class Computation(Generic[R, E, T]):
         sig = inspect.signature(self._fn)
         hints = get_type_hints(self._fn)
 
-        dep_map = map_backend()
+        dep_map = map_backend(selection=self.map_backend_selection)
         for name, _param in sig.parameters.items():
             if name not in hints:
                 continue

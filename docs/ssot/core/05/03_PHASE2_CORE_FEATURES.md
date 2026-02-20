@@ -127,7 +127,7 @@ import inspect
 from typing import Callable, Dict, Any, Union, Generic, get_type_hints
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
@@ -137,6 +137,11 @@ class Computation(Generic[R, E, T]):
     """Policy wrapper over Effect + dependency metadata."""
     _fn: Callable[..., Union[T, Result[E, T]]]
     effect: Effect[R, E, T]
+    map_backend_selection: MapBackendSelection = field(
+        factory=lambda: select_map_backend('auto'),
+        kw_only=True,
+        repr=False,
+    )
     metadata: MapBackend = field(factory=map_backend)
 
     @classmethod
@@ -160,7 +165,7 @@ class Computation(Generic[R, E, T]):
             if dep_type in primitives:
                 continue
             deps[name] = dep_type
-        return map_backend(deps)
+        return map_backend(deps, selection=self.map_backend_selection)
 ```
 
 **Key features**:

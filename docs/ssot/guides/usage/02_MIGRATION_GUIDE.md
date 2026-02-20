@@ -4,7 +4,7 @@
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-02-16
+- **Last Updated**: 2026-02-20
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -35,6 +35,8 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE
 - **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime params.
 - **Result-only computations**: `Computation.from_function` requires `Result`; use `Computation.from_pure` or `di.pure` for pure functions.
 - **Default injector**: `di.injector()` now requires `di.use(Injector())` before use.
+- **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or pass `map_backend_selection` to `Computation`.
+- **Config sources are explicit**: stdlib config source registries were removed; pass sources directly or use `build_config_sources()`.
 
 ---
 
@@ -1025,5 +1027,5 @@ See:
 - **Implementation details**: [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Issue tracking**: GitHub Issues (to be created)
 
-- **Last updated**: 2026-01-22 (P2-12 Fix)
+- **Last updated**: 2026-02-20
 - **Contributors**: Submit your migration notes and best practices.

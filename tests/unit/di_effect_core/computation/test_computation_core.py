@@ -17,6 +17,7 @@ from di_effect_core.markers.injection import Param
 from di_effect_core.markers.values import ConfigKey
 from di_effect_core.markers.values import Value
 from di_effect_core.result.base import Result
+from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
@@ -99,6 +100,19 @@ def test_computation_map_preserves_metadata_policies_and_hooks():
     assert mapped.metadata.to_dict() == comp.metadata.to_dict()
     assert mapped.policies == comp.policies
     assert mapped.hooks == comp.hooks
+
+
+def test_computation_defaults_map_backend_selection_when_none():
+    def handler() -> Result[Exception, int]:
+        return Result.success(1)
+
+    comp = Computation(
+        fn=handler,
+        effect=Effect(lambda _ctx: Result.success(1)),
+        map_backend_selection=None,
+    )
+
+    assert comp.map_backend_selection.info['mode'] == 'auto'
 
 
 def test_computation_validate_dependencies_reports_issues():

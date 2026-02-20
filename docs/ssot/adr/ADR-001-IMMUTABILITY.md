@@ -4,8 +4,8 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-23
-- **Updated**: 2026-01-31
-- **Latest Version**: 2.9
+- **Updated**: 2026-02-20
+- **Latest Version**: 2.10
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
@@ -309,7 +309,7 @@ MapBackend selection, semantics, and diagnostics are defined in ADR-029. This AD
 ```python
 from typing import Any, Callable, Type
 
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
 
 Provider = Callable[[], Any]
 
@@ -409,6 +409,11 @@ class Registration:
 
 @frozen(slots=True)
 class Computation:
+    map_backend_selection: MapBackendSelection = field(
+        factory=lambda: select_map_backend('auto'),
+        kw_only=True,
+        repr=False,
+    )
     dep: MapBackend = field(factory=map_backend)
     metadata: MapBackend = field(factory=map_backend)
     hooks: Tuple[Any, ...] = ()
@@ -480,6 +485,7 @@ MapBackend microbench results are defined in ADR-029. System-level targets remai
 
 | Version | Date | Change |
 | ------- | ---------- | -------------------------------------------------- |
+| 2.10 | 2026-02-20 | Add explicit MapBackend selection to computation examples |
 | 2.9 | 2026-01-31 | Align canonicalization test wording with version-based stability |
 | 2.8 | 2026-01-31 | Clarify deterministic plan normalization acceptance criteria |
 | 2.7 | 2026-01-31 | Align immutability examples with attrs/tuples and graph pmap/pset |

@@ -58,8 +58,10 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python -m scripts.generate.generate_package_requirements` | Generate package requirements. | `scripts/generate/generate_package_requirements.py` |
 | `python -m scripts.generate.generate_policy_appendix` | Generate the policy appendix table from the registry. | `scripts/generate/generate_policy_appendix.py` |
 | `python -m scripts.generate.generate_pyproject_layout` | Generate canonical pyproject. | `scripts/generate/generate_pyproject_layout.py` |
+| `python -m scripts.maintenance.add_doc_dates` | Add 'Last Updated' field to documents missing it. | `scripts/maintenance/add_doc_dates.py` |
 | `python -m scripts.maintenance.autonomous_evolve` | Run an unattended auto-repair and evolution cycle. | `scripts/maintenance/autonomous_evolve.py` |
 | `python -m scripts.maintenance.clean_artifacts` | Clean legacy artifacts from the repository root. | `scripts/maintenance/clean_artifacts.py` |
+| `python -m scripts.maintenance.fix_doc_format` | Fix common documentation formatting issues. | `scripts/maintenance/fix_doc_format.py` |
 | `python -m scripts.maintenance.normalize_module_layout` | Normalize module layout section ordering and divider spacing. | `scripts/maintenance/normalize_module_layout.py` |
 | `python -m scripts.maintenance.normalize_tools_state` | Normalize tool state from tools/ into var/tools. | `scripts/maintenance/normalize_tools_state.py` |
 | `python -m scripts.maintenance.normalize_var_layout` | Normalize var/ layout into canonical subdirectories. | `scripts/maintenance/normalize_var_layout.py` |

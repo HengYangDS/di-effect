@@ -5,7 +5,7 @@
 - **Next**: [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-20
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -400,7 +400,7 @@ import inspect
 import di_effect_compat.attrs as attrs
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property, cache # ADR-008
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.injection import Inject
@@ -428,6 +428,11 @@ class Computation(Generic[R, E, T]):
     """
     _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
+    map_backend_selection: MapBackendSelection = field(
+        factory=lambda: select_map_backend('auto'),
+        kw_only=True,
+        repr=False,
+    )
     metadata: MapBackend = field(factory=map_backend)
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
@@ -440,13 +445,14 @@ class Computation(Generic[R, E, T]):
         strict: Union[bool, str] = True,
         diagnostics_level: str = 'summary',
         diagnostics: Optional[Mapping[str, Any]] = None,
+        map_backend_selection: Optional[MapBackendSelection] = None,
     ) -> 'Computation[Dict[str, Any], E, T]':
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
             if not is_result_instance(value):
                 raise ContractError('Computation must return Result')
             return value
-        comp = cls(fn=fn, effect=Effect(_run))
+        comp = cls(fn=fn, effect=Effect(_run), map_backend_selection=map_backend_selection)
         mode = _normalize_marker_mode(strict)
         if mode == _MARKER_MODE_STRICT:
             comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
@@ -473,7 +479,7 @@ class Computation(Generic[R, E, T]):
         sig = _cached_signature(self._fn)
         hints = get_type_hints(self._fn)
 
-        dep = map_backend()
+        dep = map_backend(selection=self.map_backend_selection)
         for name, param in sig.parameters.items():
             if name in ('self', 'cls'):
                 continue

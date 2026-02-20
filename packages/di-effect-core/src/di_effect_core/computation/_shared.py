@@ -17,6 +17,7 @@ from typing import Optional
 
 from di_effect_compat.cache import cache
 from di_effect_compat.map_backend import MapBackend
+from di_effect_compat.map_backend import MapBackendSelection
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import ValidationReport
@@ -64,12 +65,16 @@ def _cached_signature(fn: Callable) -> inspect.Signature:
     return inspect.signature(fn)
 
 
-def _infer_dep_map(fn: Callable[..., Any]) -> MapBackend:
+def _infer_dep_map(
+    fn: Callable[..., Any],
+    *,
+    selection: Optional[MapBackendSelection] = None,
+) -> MapBackend:
     """Build a MapBackend of {param_name: target_type} from annotated params of *fn*."""
     sig = _cached_signature(fn)
     hints = get_type_hints_cached(fn)
 
-    dep_map = map_backend()
+    dep_map = map_backend(selection=selection)
     for name, param in sig.parameters.items():
         if name in ('self', 'cls'):
             continue

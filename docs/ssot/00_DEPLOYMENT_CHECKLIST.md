@@ -2,6 +2,7 @@
 
 - **Status**: Ready for Deployment
 - **Last Updated**: 2026-02-20
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Doc ID**: DOC-ROOT-013
 - **Version**: 1.0
 
@@ -403,6 +404,8 @@ python -m scripts.run.run_policy_gate
 
 ---
 
-**Prepared by**: Documentation Optimization Team
-**Status**: Ready for Deployment
-**Next**: Execute ReadTheDocs setup (Section: "ReadTheDocs Setup")
+## Checklist Metadata
+
+- **Prepared by**: Documentation Optimization Team
+- **Status**: Ready for Deployment
+- **Next**: Execute ReadTheDocs setup (Section: "ReadTheDocs Setup")

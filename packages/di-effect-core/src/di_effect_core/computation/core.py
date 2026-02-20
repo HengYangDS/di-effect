@@ -23,7 +23,9 @@ from typing import cast
 
 from di_effect_compat import attrs
 from di_effect_compat.map_backend import MapBackend
+from di_effect_compat.map_backend import MapBackendSelection
 from di_effect_compat.map_backend import map_backend
+from di_effect_compat.map_backend import select_map_backend
 from di_effect_core.computation._shared import _MARKER_MODE_STRICT
 from di_effect_core.computation._shared import _MARKER_MODE_WARN
 from di_effect_core.computation._shared import _cached_signature
@@ -63,6 +65,7 @@ __all__ = [
 # ============================================================================
 
 U = TypeVar('U')
+_DEFAULT_MAP_BACKEND_MODE = 'auto'
 
 # ============================================================================
 # Public API
@@ -76,6 +79,11 @@ class Computation(Generic[R, E, T]):
     _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
     metadata: MapBackend = attrs.field(factory=map_backend)
+    map_backend_selection: MapBackendSelection = attrs.field(
+        factory=lambda: select_map_backend(_DEFAULT_MAP_BACKEND_MODE),
+        kw_only=True,
+        repr=False,
+    )
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
     dep: MapBackend = attrs.field(init=False, repr=False)
@@ -88,6 +96,7 @@ class Computation(Generic[R, E, T]):
         strict: Any = True,
         diagnostics_level: str = 'summary',
         diagnostics: Optional[Mapping[str, Any]] = None,
+        map_backend_selection: Optional[MapBackendSelection] = None,
     ) -> 'Computation[Dict[str, Any], E, T]':
         """Create a Computation from a Result-returning callable.
 
@@ -96,6 +105,7 @@ class Computation(Generic[R, E, T]):
             strict: Marker enforcement mode (truthy/falsey or "warn").
             diagnostics_level: Diagnostics verbosity ("summary" or "debug").
             diagnostics: Optional extra diagnostic context.
+            map_backend_selection: Optional MapBackend selection override.
         Returns:
             Computation wrapping the callable.
         Raises:
@@ -110,7 +120,14 @@ class Computation(Generic[R, E, T]):
                 raise ContractError('Computation must return Result')
             return value
 
-        comp = cls(fn=fn, effect=Effect(_run))
+        init_kwargs = {}
+        if map_backend_selection is not None:
+            init_kwargs['map_backend_selection'] = map_backend_selection
+        comp = cls(
+            fn=fn,
+            effect=Effect(_run),
+            **init_kwargs,
+        )
         mode = _normalize_marker_mode(strict)
         if mode == _MARKER_MODE_STRICT:
             comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
@@ -119,11 +136,17 @@ class Computation(Generic[R, E, T]):
         return cast('Computation[Dict[str, Any], E, T]', comp)
 
     @classmethod
-    def from_pure(cls, fn: Callable[..., T]) -> 'Computation[Dict[str, Any], E, T]':
+    def from_pure(
+        cls,
+        fn: Callable[..., T],
+        *,
+        map_backend_selection: Optional[MapBackendSelection] = None,
+    ) -> 'Computation[Dict[str, Any], E, T]':
         """Create a Computation from a pure callable.
 
         Args:
             fn: Callable returning a raw value.
+            map_backend_selection: Optional MapBackend selection override.
         Returns:
             Computation that wraps the callable in a Success Result.
         """
@@ -131,11 +154,24 @@ class Computation(Generic[R, E, T]):
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             return Result.success(fn(**ctx))
 
-        comp = cls(fn=fn, effect=Effect(_run))
+        init_kwargs = {}
+        if map_backend_selection is not None:
+            init_kwargs['map_backend_selection'] = map_backend_selection
+        comp = cls(
+            fn=fn,
+            effect=Effect(_run),
+            **init_kwargs,
+        )
         return cast('Computation[Dict[str, Any], E, T]', comp)
 
     def __attrs_post_init__(self) -> None:
-        object.__setattr__(self, 'dep', _infer_dep_map(self._fn))
+        selection = self.map_backend_selection
+        if selection is None:
+            selection = select_map_backend(_DEFAULT_MAP_BACKEND_MODE)
+            object.__setattr__(self, 'map_backend_selection', selection)
+        metadata = map_backend(self.metadata.to_dict(), selection=selection)
+        object.__setattr__(self, 'metadata', metadata)
+        object.__setattr__(self, 'dep', _infer_dep_map(self._fn, selection=selection))
 
     def require_markers(
         self,

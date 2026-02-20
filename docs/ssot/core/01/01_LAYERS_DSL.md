@@ -4,7 +4,7 @@
 - **Previous**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
 - **Next**: [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
 - **Reading Time**: 25 minutes
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-20
 - **Status**: Complete
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
@@ -224,17 +224,17 @@ import inspect
 from typing import Any, Callable, Generic, Tuple, get_type_hints
 
 from di_effect_compat.attrs import frozen, field
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
 from di_effect_compat.cache import cached_property
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.types import R, E, T
 
-def analyze_signature(fn: Callable[..., Any]) -> MapBackend:
+def analyze_signature(fn: Callable[..., Any], selection: MapBackendSelection) -> MapBackend:
     sig = inspect.signature(fn)
     hints = get_type_hints(fn)
-    deps = map_backend()
+    deps = map_backend(selection=selection)
     for name, param in sig.parameters.items():
         if name not in hints:
             continue
@@ -247,6 +247,11 @@ def analyze_signature(fn: Callable[..., Any]) -> MapBackend:
 class Computation(Generic[R, E, T]):
     _fn: Callable[..., Any]
     effect: Effect[R, E, T]
+    map_backend_selection: MapBackendSelection = field(
+        factory=lambda: select_map_backend('auto'),
+        kw_only=True,
+        repr=False,
+    )
     metadata: MapBackend = field(factory=map_backend)
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
@@ -254,7 +259,7 @@ class Computation(Generic[R, E, T]):
     @cached_property # ADR-008: compat cache
     def dep(self) -> MapBackend:
         # Lazy analysis of self._fn signature
-        return analyze_signature(self._fn)
+        return analyze_signature(self._fn, self.map_backend_selection)
 ```
 
 ### 2.5 Layer 3: Dependency management
