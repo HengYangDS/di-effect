@@ -866,7 +866,7 @@ Env flags (opt-in suites and overrides):
 - `DI_EFFECT_SNAPSHOT_UPDATE=1` (snapshot updates)
 
 Cache-routing hooks:
-- `sitecustomize.py` routes pycache/Hypothesis/benchmark storage into `var/`.
+- `sitecustomize.py` routes pycache/Hypothesis storage into `var/`.
 - `PYTHONPYCACHEPREFIX=var/cache/pycache` must be propagated to tool containers.
 
 Fallback commands (when runbook registry is unavailable):

@@ -252,7 +252,7 @@ Path (single runtime truth throughout):
 | 2.38 | 2026-02-08 | Refresh data platform examples + e2e evidence. |
 | 2.37 | 2026-02-08 | Refresh daily snapshot evidence (policy + golden path). |
 | 2.36 | 2026-02-08 | Refresh integration suite evidence (MSSQL enabled). |
-| 2.35 | 2026-02-08 | Replace placeholder evidence IDs for Allure/benchmark/labels. |
+| 2.35 | 2026-02-08 | Replace placeholder evidence IDs for Allure/performance/labels. |
 | 2.34 | 2026-02-08 | Refresh matrix evidence (py36-py313). |
 | 2.33 | 2026-02-08 | Refresh data platform e2e evidence (DolphinDB optional). |
 | 2.32 | 2026-02-08 | Capture real integration suite evidence (MSSQL skipped). |
@@ -303,7 +303,7 @@ Path (single runtime truth throughout):
 | 0.8 | 2026-02-06 | Refresh policy gate evidence after script path update |
 | 0.7 | 2026-02-06 | Refresh policy gate evidence after label changes |
 | 0.6 | 2026-02-06 | Add full Allure evidence for complete test suite |
-| 0.5 | 2026-02-06 | Add Allure, perf benchmark, and label normalization evidence |
+| 0.5 | 2026-02-06 | Add Allure, performance checks, and label normalization evidence |
 | 0.4 | 2026-02-06 | Add policy gate evidence after doc count refresh |
 | 0.3 | 2026-02-06 | Add integration + data platform example evidence |
 | 0.1 | 2026-02-03 | Add full-picture map + progress ledger |
