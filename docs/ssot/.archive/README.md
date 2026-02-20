@@ -1,11 +1,19 @@
 # SSOT Archive
 
+- **Status**: Active
+- **Last Updated**: 2026-02-20
+- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
 This directory contains historical documentation that has been superseded by more current versions.
+
+---
 
 ## Purpose
 
 Documents here are preserved for historical reference but are not part of the active documentation set.
 They represent intermediate states during the documentation optimization process (Phases 1-9).
+
+---
 
 ## Archive Structure
 
@@ -22,6 +30,8 @@ Intermediate phase summaries and analysis reports that have been consolidated in
 4. `00_COMPREHENSIVE_DOCUMENTATION_REVIEW.md` - Initial review (superseded by AUDIT_REPORT)
 5. `00_FORMAT_ANALYSIS_REPORT.md` - Format analysis (issues resolved in Phase 9)
 
+---
+
 ## Current Active Documents
 
 The current SSOT root contains only essential, actively-maintained documents:
@@ -33,13 +43,17 @@ The current SSOT root contains only essential, actively-maintained documents:
 - `00_NEXT_STEPS_ROADMAP.md` - Future development roadmap
 - `00_DEPLOYMENT_CHECKLIST.md` - ReadTheDocs deployment guide
 
+---
+
 ## Why Archive?
 
 **Rationale**: Reducing root-level clutter while preserving history
 
-- **信 (Fidelity)**: Maintain complete historical record
-- **达 (Clarity)**: Present clean, current documentation to users
-- **雅 (Elegance)**: Remove redundancy, keep essential documents only
+- **Fidelity**: Maintain complete historical record
+- **Clarity**: Present clean, current documentation to users
+- **Elegance**: Remove redundancy, keep essential documents only
+
+---
 
 ## Access
 
@@ -49,6 +63,8 @@ These documents remain in git history and can be referenced if needed:
 
 ---
 
-**Date Archived**: 2026-02-20
-**Reason**: Consolidation of phase reports into unified summaries
-**Impact**: No information loss, improved navigation
+## Archive Metadata
+
+- **Date Archived**: 2026-02-20
+- **Reason**: Consolidation of phase reports into unified summaries
+- **Impact**: No information loss, improved navigation

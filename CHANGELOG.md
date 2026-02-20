@@ -60,6 +60,8 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 - Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
 - Env bootstrap and layout now route virtualenvs under `var/venvs` (root `.venv`/`venv` guarded).
 - Policy registry JSON export now skips rewrites when unchanged.
+- Computation now carries `map_backend_selection` and rebuilds metadata/dep maps with explicit backend selection.
+- Global MapBackend selection and stdlib config-source registries were removed; pass selections/sources explicitly.
 
 ### Fixed
 - Fix orchestration minimal example annotations to avoid runtime NameError for PipelineSpec.
