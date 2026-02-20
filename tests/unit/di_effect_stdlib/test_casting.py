@@ -5,6 +5,7 @@
 # ============================================================================
 
 import datetime
+from decimal import Decimal
 from typing import Dict
 from typing import List
 from typing import Sequence
@@ -39,6 +40,12 @@ def test_cast_numeric_and_bool_paths():
     assert cast('2.0', int) == 2
     with pytest.raises(ValueError):
         cast('2.5', int)
+    with pytest.raises(TypeError):
+        cast(True, int)
+    with pytest.raises(TypeError):
+        cast(False, float)
+    with pytest.raises(TypeError):
+        cast(True, Decimal)
     with pytest.raises(ValueError):
         cast(2, bool)
     with pytest.raises(ValueError):
@@ -48,6 +55,8 @@ def test_cast_numeric_and_bool_paths():
 def test_cast_bytes_and_collections():
     with pytest.raises(TypeError):
         cast(5, bytes)
+    with pytest.raises(TypeError):
+        cast(True, bytes)
     assert cast(None, dict) == {}
     assert cast('1|2|3', list, delim='|') == ['1', '2', '3']
     assert cast('{"a": 1}', dict) == {'a': 1}

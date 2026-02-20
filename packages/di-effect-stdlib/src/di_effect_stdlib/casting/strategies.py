@@ -217,6 +217,8 @@ def _try_identity_cast(value: Any, target: Type[Any]) -> Tuple[bool, Any]:
     """Try identity cast (value already matches type). Returns (success, value)."""
     if target is datetime.date and isinstance(value, datetime.datetime):
         return False, value
+    if isinstance(value, bool) and target in (int, float):
+        return False, value
 
     try:
         if isinstance(value, target):
