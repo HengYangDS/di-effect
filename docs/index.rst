@@ -8,6 +8,8 @@ The SSOT corpus lives under ``docs/ssot`` in the repository.
    :maxdepth: 2
    :caption: Docs
 
+   QUICKSTART
+   ARCHITECTURE
    README
    rules/guidelines
    research/README

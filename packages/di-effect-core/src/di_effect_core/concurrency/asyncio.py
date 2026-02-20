@@ -10,6 +10,7 @@ Boundary: No DI semantics or business logic.
 # ============================================================================
 
 import asyncio
+import contextvars
 import functools
 from typing import Any
 from typing import Callable
@@ -62,4 +63,5 @@ async def to_thread(func: Callable[..., Any], *args, **kwargs) -> Any:
     """
     loop = get_event_loop_safe()
     bound = functools.partial(func, *args, **kwargs)
-    return await loop.run_in_executor(None, bound)
+    context = contextvars.copy_context()
+    return await loop.run_in_executor(None, context.run, bound)

@@ -319,7 +319,7 @@ flowchart TB
 | Duplicate implementations | Maintenance burden | High | This ADR prevents future duplication |
 
 **Acceptance**: Documentation stage.
-1. Update `ARCHITECTURE.md` to reference this ADR
+1. Update `docs/ARCHITECTURE.md` to reference this ADR
 2. Add package responsibility matrix to `docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md`
 3. Verify no duplicate resilience implementations exist in core
 

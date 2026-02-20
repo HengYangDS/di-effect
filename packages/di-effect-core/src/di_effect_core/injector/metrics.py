@@ -10,6 +10,7 @@ Boundary: No resolution logic; only metric aggregation.
 # ============================================================================
 
 from typing import List
+from typing import Optional
 
 from di_effect_compat import attrs
 from di_effect_core.injector.config import ResolutionMetrics
@@ -42,6 +43,8 @@ class AggregatedMetrics:
         max_stack_depth: Maximum stack depth observed across all operations.
         max_graph_size: Maximum graph size observed across all operations.
         max_cache_pressure: Maximum cache pressure observed across all operations.
+        max_singleton_count: Maximum singleton cache size observed.
+        max_singletons_limit: Maximum configured singleton limit observed (None when disabled).
         avg_resolution_time_ms: Average resolution time per operation.
         avg_cache_hit_rate: Average cache hit rate across all operations.
         p50_resolution_time_ms: 50th percentile (median) resolution time.
@@ -58,6 +61,8 @@ class AggregatedMetrics:
     max_stack_depth: int
     max_graph_size: int
     max_cache_pressure: float
+    max_singleton_count: int
+    max_singletons_limit: Optional[int]
     avg_resolution_time_ms: float
     avg_cache_hit_rate: float
     p50_resolution_time_ms: float
@@ -80,6 +85,8 @@ class AggregatedMetrics:
             'max_stack_depth': self.max_stack_depth,
             'max_graph_size': self.max_graph_size,
             'max_cache_pressure': self.max_cache_pressure,
+            'max_singleton_count': self.max_singleton_count,
+            'max_singletons_limit': self.max_singletons_limit,
             'avg_resolution_time_ms': self.avg_resolution_time_ms,
             'avg_cache_hit_rate': self.avg_cache_hit_rate,
             'p50_resolution_time_ms': self.p50_resolution_time_ms,
@@ -181,6 +188,9 @@ class MetricsAggregator:
         max_depth = max(m.max_stack_depth for m in self._metrics)
         max_graph = max(m.graph_size for m in self._metrics)
         max_pressure = max(m.cache_pressure for m in self._metrics)
+        max_singleton_count = max(m.singleton_count for m in self._metrics)
+        limit_values = [m.max_singletons for m in self._metrics if m.max_singletons is not None]
+        max_singletons_limit = max(limit_values) if limit_values else None
 
         # Compute averages
         avg_time = total_time / total_ops
@@ -203,6 +213,8 @@ class MetricsAggregator:
             max_stack_depth=max_depth,
             max_graph_size=max_graph,
             max_cache_pressure=max_pressure,
+            max_singleton_count=max_singleton_count,
+            max_singletons_limit=max_singletons_limit,
             avg_resolution_time_ms=avg_time,
             avg_cache_hit_rate=avg_hit_rate,
             p50_resolution_time_ms=p50,

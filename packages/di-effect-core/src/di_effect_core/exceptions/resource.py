@@ -81,7 +81,7 @@ class ResolutionDepthExceededError(ResourceLimitError):
     Recovery strategies:
     - Flatten the dependency graph
     - Use lazy dependencies to break cycles
-    - Increase MAX_RESOLUTION_DEPTH if legitimately needed (rare)
+    - Increase max_resolution_depth if legitimately needed (rare)
 
     Example:
         >>> injector.resolve(DeepService)  # 101 levels deep
@@ -98,7 +98,7 @@ class ResolutionDepthExceededError(ResourceLimitError):
         resolution_path = resolution_path or []
         super().__init__(
             f'Resolution depth {depth} exceeds limit {limit}',
-            limit_name='MAX_RESOLUTION_DEPTH',
+            limit_name='max_resolution_depth',
             limit_value=limit,
             actual_value=depth,
             context={'resolution_path': resolution_path},
@@ -177,7 +177,7 @@ class FactoryTimeoutError(ResourceLimitError):
     ) -> None:
         super().__init__(
             f'Factory execution exceeded {max_time_ms}ms (took {elapsed_ms:.1f}ms)',
-            limit_name='MAX_FACTORY_EXECUTION_TIME_MS',
+            limit_name='factory_timeout_ms',
             limit_value=max_time_ms,
             actual_value=elapsed_ms,
             context={
@@ -218,7 +218,7 @@ class CacheSizeExceededError(ResourceLimitError):
     ) -> None:
         super().__init__(
             f'Singleton cache size {cache_size} exceeds limit {limit}',
-            limit_name='MAX_SINGLETON_CACHE_SIZE',
+            limit_name='max_singletons',
             limit_value=limit,
             actual_value=cache_size,
         )
@@ -238,7 +238,7 @@ class GraphSizeExceededError(ResourceLimitError):
     - Partition graph into multiple injectors (bounded contexts)
     - Use lazy dependencies to defer graph construction
     - Remove unnecessary dependencies
-    - Increase limit if legitimately needed (rare)
+    - Increase max_graph_size if legitimately needed (rare)
 
     Example:
         >>> injector.register(Service1)
@@ -253,7 +253,7 @@ class GraphSizeExceededError(ResourceLimitError):
     ) -> None:
         super().__init__(
             f'Dependency graph size {graph_size} exceeds limit {limit}',
-            limit_name='MAX_DEPENDENCY_GRAPH_SIZE',
+            limit_name='max_graph_size',
             limit_value=limit,
             actual_value=graph_size,
         )

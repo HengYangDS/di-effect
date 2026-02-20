@@ -14,6 +14,8 @@ import pytest
 import di_effect_compat.map_backend as map_backend_module
 from di_effect_compat.map_backend import map_backend
 from di_effect_compat.map_backend import map_backend_info
+from di_effect_compat.map_backend import reset_map_backend_selection
+from di_effect_compat.map_backend import set_map_backend_mode
 
 # ============================================================================
 # Helpers
@@ -201,6 +203,21 @@ def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
     _force_import_error(monkeypatch, 'immutables')
     with pytest.raises(ImportError):
         map_backend(mode='immutables')
+
+
+def test_set_map_backend_mode_updates_default(monkeypatch):
+    _reset_backend_cache(monkeypatch)
+    info = set_map_backend_mode('pyrsistent')
+    assert info['selected'] == 'pyrsistent'
+    assert map_backend_info()['selected'] == 'pyrsistent'
+    assert map_backend().set('k', 'v').get('k') == 'v'
+
+
+def test_reset_map_backend_selection_clears_cache():
+    set_map_backend_mode('pyrsistent')
+    reset_map_backend_selection()
+    assert map_backend_module._BACKEND_FACTORY is None
+    assert map_backend_module._BACKEND_INFO is None
 
 
 def test_map_backend_invalid_mode_raises():

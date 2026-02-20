@@ -181,6 +181,8 @@ def resolve_with_metrics(
         max_stack_depth=max_depth,
         graph_size=graph_size,
         cache_pressure=cache_pressure,
+        singleton_count=singleton_count,
+        max_singletons=max_singletons,
     )
     return instance, metrics
 

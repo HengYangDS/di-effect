@@ -1,7 +1,7 @@
 # Quick Start
 
 This repository is a monorepo for the di-effect ecosystem packages.
-Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Getting Started
 
@@ -10,7 +10,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 3) Install dev requirements.
 4) Run the policy gate and tests.
 
-Tip: use ENV-00 in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the commands for uv/conda/poetry.
+Tip: use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the commands for uv/conda/poetry.
 
 ---
 
@@ -94,7 +94,7 @@ poetry add --editable ../../../../packages/di-effect-compat
 
 ## Run Checks
 
-See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
+See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Policy gate: RUN-01
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
@@ -107,16 +107,16 @@ See RUN-16 in the runbook for the canonical command.
 
 Example:
 ```bash
-python -m pip install -r docs/requirements.txt
+python -m pip install -r requirements.txt
 python -m scripts.run.run_docs
 ```
-Note: `docs/requirements.txt` is an install helper, not SSOT.
+Note: `requirements.txt` is an install helper, not SSOT.
 
 ---
 
 ## Explore Examples
 
-See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
+See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Core examples: RUN-20
 - Data platform examples: RUN-21
 
@@ -125,5 +125,5 @@ See `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 ## Next Pointers
 
 - Architecture overview: ARCHITECTURE.md
-- Design SSOT index: docs/ssot/README.md
-- Contribution guide: CONTRIBUTING.md
+- Design SSOT index: ssot/README.md
+- Contribution guide: ../CONTRIBUTING.md

@@ -22,6 +22,7 @@ from typing import overload
 
 import di_effect_core.injector.config as injector_config
 import di_effect_core.injector.plan_cache.core as plan_cache_core
+from di_effect_compat.map_backend import set_map_backend_mode
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.graph.core import DependencyGraph
@@ -82,6 +83,8 @@ class Injector:
         config: Optional[injector_config.DIConfig] = None,
     ) -> None:
         self._config = config or injector_config.DIConfig()
+        if self._config.map_backend_mode is not None:
+            set_map_backend_mode(self._config.map_backend_mode)
         self._registry = registry or Registry()
         self._graph = graph or DependencyGraph(_max_size=self._config.max_graph_size)
         self._hooks = hooks or HookManager()

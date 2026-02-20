@@ -27,6 +27,8 @@ def test_metrics_aggregator_single_metric():
         max_stack_depth=3,
         graph_size=100,
         cache_pressure=0.15,
+        singleton_count=12,
+        max_singletons=100,
     )
     aggregator.record(metrics)
 
@@ -41,6 +43,8 @@ def test_metrics_aggregator_single_metric():
     assert summary.max_stack_depth == 3
     assert summary.max_graph_size == 100
     assert summary.max_cache_pressure == 0.15
+    assert summary.max_singleton_count == 12
+    assert summary.max_singletons_limit == 100
     assert summary.avg_resolution_time_ms == 10.5
     assert summary.avg_cache_hit_rate == pytest.approx(5 / 7, rel=1e-6)
     assert summary.p50_resolution_time_ms == 10.5
@@ -63,6 +67,8 @@ def test_metrics_aggregator_multiple_metrics():
             max_stack_depth=2,
             graph_size=50,
             cache_pressure=0.10,
+            singleton_count=10,
+            max_singletons=100,
         ),
         ResolutionMetrics(
             resolution_time_ms=2.0,
@@ -73,6 +79,8 @@ def test_metrics_aggregator_multiple_metrics():
             max_stack_depth=3,
             graph_size=75,
             cache_pressure=0.20,
+            singleton_count=20,
+            max_singletons=200,
         ),
         ResolutionMetrics(
             resolution_time_ms=5.0,
@@ -83,6 +91,8 @@ def test_metrics_aggregator_multiple_metrics():
             max_stack_depth=5,
             graph_size=100,
             cache_pressure=0.30,
+            singleton_count=30,
+            max_singletons=150,
         ),
         ResolutionMetrics(
             resolution_time_ms=10.0,
@@ -93,6 +103,8 @@ def test_metrics_aggregator_multiple_metrics():
             max_stack_depth=7,
             graph_size=150,
             cache_pressure=0.40,
+            singleton_count=40,
+            max_singletons=None,
         ),
         ResolutionMetrics(
             resolution_time_ms=20.0,
@@ -103,6 +115,8 @@ def test_metrics_aggregator_multiple_metrics():
             max_stack_depth=10,
             graph_size=200,
             cache_pressure=0.50,
+            singleton_count=50,
+            max_singletons=120,
         ),
     ]
 
@@ -123,6 +137,8 @@ def test_metrics_aggregator_multiple_metrics():
     assert summary.max_stack_depth == 10
     assert summary.max_graph_size == 200
     assert summary.max_cache_pressure == 0.50
+    assert summary.max_singleton_count == 50
+    assert summary.max_singletons_limit == 200
 
     # Verify averages
     assert summary.avg_resolution_time_ms == pytest.approx(7.6, rel=1e-6)  # 38/5
@@ -199,6 +215,8 @@ def test_aggregated_metrics_to_dict():
             max_stack_depth=4,
             graph_size=150,
             cache_pressure=0.25,
+            singleton_count=15,
+            max_singletons=300,
         )
     )
 
@@ -214,6 +232,8 @@ def test_aggregated_metrics_to_dict():
     assert data['max_stack_depth'] == 4
     assert data['max_graph_size'] == 150
     assert data['max_cache_pressure'] == 0.25
+    assert data['max_singleton_count'] == 15
+    assert data['max_singletons_limit'] == 300
     assert data['avg_resolution_time_ms'] == 5.0
     assert data['avg_cache_hit_rate'] == pytest.approx(0.6, rel=1e-6)
     assert data['p50_resolution_time_ms'] == 5.0

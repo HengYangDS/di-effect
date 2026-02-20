@@ -20,9 +20,11 @@ from di_effect_core.injector.asyncio import _resolve_lazy_async
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
+from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
 # Helpers
@@ -193,6 +195,46 @@ async def test_async_injector_session_scope_context():
     async with injector.tenant_scope():
         resolved = await injector.resolve(Foo)
         assert isinstance(resolved, Foo)
+
+
+@pytest.mark.asyncio
+async def test_async_injector_sync_factory_receives_request_scope():
+    injector = AsyncInjector()
+
+    class RequestValue:
+        pass
+
+    def factory():
+        current = ScopeManager.current()
+        if current is None:
+            return None
+        return current.get(NameKey('request_id'))
+
+    injector.register(RequestValue, factory=factory, scope=Scope.REQUEST)
+
+    async with injector.scope(request_id='req-1'):
+        resolved = await injector.resolve(RequestValue)
+        assert resolved == 'req-1'
+
+
+@pytest.mark.asyncio
+async def test_async_injector_sync_factory_receives_session_scope():
+    injector = AsyncInjector()
+
+    class SessionValue:
+        pass
+
+    def factory():
+        current = ScopeManager.current_session()
+        if current is None:
+            return None
+        return current.get(NameKey('tenant'))
+
+    injector.register(SessionValue, factory=factory, scope=Scope.SESSION)
+
+    async with injector.session_scope(tenant='acme'):
+        resolved = await injector.resolve(SessionValue)
+        assert resolved == 'acme'
 
 
 @pytest.mark.asyncio

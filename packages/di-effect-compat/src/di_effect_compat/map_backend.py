@@ -48,6 +48,8 @@ __all__ = [
     'MapBackend',
     'map_backend',
     'map_backend_info',
+    'reset_map_backend_selection',
+    'set_map_backend_mode',
 ]
 
 # ============================================================================
@@ -165,6 +167,35 @@ def map_backend_info() -> dict:
     if _BACKEND_INFO is None or _BACKEND_FACTORY is None:
         _BACKEND_FACTORY, _BACKEND_INFO = _select_backend('auto')
     return dict(_BACKEND_INFO or {})
+
+
+def set_map_backend_mode(mode: str) -> dict:
+    """Set the default backend selection for map_backend().
+
+    Args:
+        mode: Backend mode ('auto', 'immutables', or 'pyrsistent').
+    Returns:
+        Dict describing the selected backend.
+    Notes:
+        This updates the cached backend factory used by map_backend() when
+        called without an explicit mode.
+    Examples:
+        >>> set_map_backend_mode('pyrsistent')
+    """
+    global _BACKEND_FACTORY, _BACKEND_INFO  # noqa: PLW0603
+
+    factory, info = _select_backend(mode)
+    _BACKEND_FACTORY = factory
+    _BACKEND_INFO = info
+    return dict(info)
+
+
+def reset_map_backend_selection() -> None:
+    """Reset cached backend selection for map_backend()."""
+    global _BACKEND_FACTORY, _BACKEND_INFO  # noqa: PLW0603
+
+    _BACKEND_FACTORY = None
+    _BACKEND_INFO = None
 
 
 # ============================================================================
