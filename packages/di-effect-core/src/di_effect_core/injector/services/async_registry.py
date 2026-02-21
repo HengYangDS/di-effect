@@ -13,6 +13,7 @@ from typing import Any
 from typing import Callable
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 import di_effect_core.keys.core as keys
 from di_effect_core.exceptions.missing import DependencyNotFoundError
@@ -59,12 +60,12 @@ class AsyncRegistryOps:
         """
         dependent_key = normalize_dep_key(dependent)
         dependency_key = normalize_dep_key(dependency)
-        self._ctx._graph = self._ctx._graph.add_edge(
+        self._ctx._graph = self._ctx._graph.add_edge(  # type: ignore[misc]
             dependent_key,
             dependency_key,
             lazy=lazy,
         )
-        self._ctx._graph_version = self._ctx._graph.get_version()
+        self._ctx._graph_version = self._ctx._graph.get_version()  # type: ignore[misc]
 
     def register(
         self,
@@ -106,6 +107,7 @@ class AsyncRegistryOps:
             factory, dep_map = build_ctor_factory_async(self._ctx, factory)
         else:
             factory, dep_map = build_provider_factory_async(self._ctx, factory)
+        factory = cast(Callable[..., Any], factory)
         self._ctx._registry.register(key, factory, scope=scope, override=override)
         reg = self._ctx._registry.get(key, resolve_alias=False)
         if reg is None:
@@ -117,19 +119,19 @@ class AsyncRegistryOps:
                 current_scope_name(),
             )
 
-        self._ctx._graph = self._ctx._graph.with_registration(key, reg)
+        self._ctx._graph = self._ctx._graph.with_registration(key, reg)  # type: ignore[misc]
         if dep_map:
             for _, dep_type in dep_map.items():
                 lazy_dep = lazy_target(dep_type)
                 dep_target = lazy_dep or dep_type
                 dependency_key = normalize_dep_key(dep_target)
-                self._ctx._graph = self._ctx._graph.add_edge(
+                self._ctx._graph = self._ctx._graph.add_edge(  # type: ignore[misc]
                     key,
                     dependency_key,
                     lazy=lazy_dep is not None,
                 )
-        self._ctx._version = self._ctx._registry.get_global_version()
-        self._ctx._graph_version = self._ctx._graph.get_version()
+        self._ctx._version = self._ctx._registry.get_global_version()  # type: ignore[misc]
+        self._ctx._graph_version = self._ctx._graph.get_version()  # type: ignore[misc]
         self._ctx._scope.update_version(self._ctx._version)
         return dep_key
 
@@ -150,5 +152,5 @@ class AsyncRegistryOps:
         alias_dep = normalize_dep_key(alias_key)
         target_dep = normalize_dep_key(target_key)
         self._ctx._registry.alias(alias_dep, target_dep, override=override)
-        self._ctx._version = self._ctx._registry.get_global_version()
+        self._ctx._version = self._ctx._registry.get_global_version()  # type: ignore[misc]
         self._ctx._scope.update_version(self._ctx._version)

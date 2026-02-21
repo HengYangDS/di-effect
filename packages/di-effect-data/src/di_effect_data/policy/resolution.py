@@ -12,8 +12,10 @@ Boundary: No runtime behavior beyond definitions.
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import Union
 from typing import cast
 
+from di_effect_compat.map_backend import MapBackend
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.diagnostics.validation import issue
@@ -116,12 +118,13 @@ def _is_number(value: object) -> bool:
 
 
 def _apply_lower_bounds(
-    merged: Mapping[str, object],
+    merged: Union[Mapping[str, object], MapBackend[str, object]],
     pipeline_meta: Mapping[str, object],
     step_meta: Mapping[str, object],
 ) -> dict:
     """Apply lower bounds."""
-    resolved = dict(merged)
+    to_dict = getattr(merged, 'to_dict', None)
+    resolved = to_dict() if callable(to_dict) else dict(cast(Mapping[str, object], merged))
     for key in MIN_POLICY_KEYS:
         pipeline_value = pipeline_meta.get(key)
         step_value = step_meta.get(key)

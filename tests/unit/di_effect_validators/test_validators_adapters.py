@@ -59,6 +59,59 @@ def test_validate_pydantic_failure(monkeypatch):
     assert result.error.issues[0].message == 'bad'
 
 
+def test_validate_pydantic2_missing_dependency(monkeypatch):
+    class Missing:
+        available = False
+
+        def require(self, _feature):
+            raise RuntimeError('missing')
+
+    monkeypatch.setattr(adapters_module, '_PYDANTIC_V2', Missing())
+    with pytest.raises(RuntimeError):
+        adapters_module.validate_pydantic2(object, {'x': 1})
+
+
+def test_validate_pydantic2_success(monkeypatch):
+    class DummyModel:
+        @classmethod
+        def model_validate(cls, data):
+            return dict(data)
+
+    stub = types.SimpleNamespace(available=True)
+    stub.require = lambda _feature: stub
+    monkeypatch.setattr(adapters_module, '_PYDANTIC_V2', stub)
+    result = adapters_module.validate_pydantic2(DummyModel, {'x': 2})
+    assert result.is_success()
+    assert result.value['x'] == 2
+
+
+def test_validate_pydantic2_failure(monkeypatch):
+    class DummyError(RuntimeError):
+        def errors(self):
+            return [{'loc': ('x',), 'msg': 'bad', 'type': 'value_error'}]
+
+    class DummyModel:
+        @classmethod
+        def model_validate(cls, _data):
+            raise DummyError('bad')
+
+    stub = types.SimpleNamespace(available=True)
+    stub.require = lambda _feature: stub
+    monkeypatch.setattr(adapters_module, '_PYDANTIC_V2', stub)
+    result = adapters_module.validate_pydantic2(DummyModel, {'x': 2})
+    assert result.is_failure()
+    assert result.error.issues[0].message == 'bad'
+
+
+def test_report_from_pydantic2_error_fallback():
+    class DummyError(Exception):
+        def errors(self):
+            raise RuntimeError('boom')
+
+    report = adapters_module.report_from_pydantic2_error(DummyError('oops'))
+    assert report.ok is False
+
+
 def test_report_from_pydantic_error_fallback():
     class DummyError(Exception):
         def errors(self):

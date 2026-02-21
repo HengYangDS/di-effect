@@ -67,6 +67,12 @@ repos:
         language: system
         pass_filenames: false
         files: \.md$
+      - id: mdformat
+        name: Markdown format (check-only)
+        entry: python -m scripts.run.run_markdown_format --check
+        language: system
+        files: \.md$
+        exclude: ^docs/ssot/
       - id: check-doc-metrics
         name: Generate documentation metrics
         entry: python scripts/checks/check_doc_metrics.py

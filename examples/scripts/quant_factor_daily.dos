@@ -1,0 +1,22 @@
+// Quant factor daily script (example).
+// Assumes DolphinDB database: dfs://warehouse
+
+if (!existsDatabase("dfs://warehouse")) {
+    db = database("dfs://warehouse", VALUE, 2026.01.01..2026.12.31)
+} else {
+    db = database("dfs://warehouse")
+}
+
+if (!existsTable(db, "a_share_daily_zipper")) {
+    t = table(0:0, `trade_date`symbol`close`volume, [DATE, SYMBOL, DOUBLE, LONG])
+} else {
+    t = loadTable(db, "a_share_daily_zipper")
+}
+
+factors = select trade_date, symbol, close, volume from t
+
+if (existsTable(db, "a_share_factor_daily")) {
+    dropTable(db, "a_share_factor_daily")
+}
+
+saveTable(db, factors, "a_share_factor_daily")

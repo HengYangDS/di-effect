@@ -280,6 +280,10 @@ class AsyncInjector:
     def _graph(self) -> DependencyGraph:
         return self._sync._graph
 
+    @_graph.setter
+    def _graph(self, value: DependencyGraph) -> None:
+        self._sync._graph = value
+
     @property
     def _hooks(self) -> HookManager:
         return self._sync._hooks
@@ -304,9 +308,17 @@ class AsyncInjector:
     def _version(self) -> int:
         return self._sync._version
 
+    @_version.setter
+    def _version(self, value: int) -> None:
+        self._sync._version = value
+
     @property
     def _graph_version(self) -> int:
         return self._sync._graph_version
+
+    @_graph_version.setter
+    def _graph_version(self, value: int) -> None:
+        self._sync._graph_version = value
 
     # Internal Helpers
     async def _resolve_dependency(self, dep_type: Any) -> Any:

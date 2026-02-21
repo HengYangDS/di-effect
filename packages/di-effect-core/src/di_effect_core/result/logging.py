@@ -45,6 +45,12 @@ def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None
     """
     keys = set(redact_keys or ())
 
+    def _as_dict(meta: Any) -> Dict[str, Any]:
+        to_dict = getattr(meta, 'to_dict', None)
+        if callable(to_dict):
+            return to_dict()
+        return dict(meta)
+
     def _redact(meta: Dict[str, Any]) -> Dict[str, Any]:
         if not keys:
             return {k: safe_encode(v) for k, v in meta.items()}
@@ -54,19 +60,19 @@ def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None
         return {
             'success': True,
             'value': safe_encode(result.value),
-            'tracing': _redact(dict(result.tracing_context)),
-            'audit': _redact(dict(result.audit_metadata)),
+            'tracing': _redact(_as_dict(result.tracing_context)),
+            'audit': _redact(_as_dict(result.audit_metadata)),
         }
     if isinstance(result, Failure):
         return {
             'success': False,
             'error': safe_encode(result.error),
-            'tracing': _redact(dict(result.tracing_context)),
-            'audit': _redact(dict(result.audit_metadata)),
+            'tracing': _redact(_as_dict(result.tracing_context)),
+            'audit': _redact(_as_dict(result.audit_metadata)),
         }
     return {
         'success': False,
         'error': 'Invalid Result',
-        'tracing': _redact(dict(result.tracing_context)),
-        'audit': _redact(dict(result.audit_metadata)),
+        'tracing': _redact(_as_dict(result.tracing_context)),
+        'audit': _redact(_as_dict(result.audit_metadata)),
     }

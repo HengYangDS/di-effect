@@ -113,7 +113,10 @@ class MapBackend(Protocol[KMap, V]):
     def delete(self, key: KMap) -> 'MapBackend[KMap, V]':
         """Return a new backend with the key removed."""
 
-    def update(self, values: TypingMapping[KMap, V]) -> 'MapBackend[KMap, V]':
+    def update(
+        self,
+        values: Union[TypingMapping[KMap, V], 'MapBackend[KMap, V]'],
+    ) -> 'MapBackend[KMap, V]':
         """Return a new backend updated with provided values."""
 
     def items(self) -> TypingItemsView[KMap, V]:
@@ -227,6 +230,33 @@ def reset_map_backend_selection() -> None:
 # ============================================================================
 
 
+def _build_backend_info(*, mode: str, selected: str, version: Optional[str]) -> dict:
+    """Build backend metadata payload."""
+    return {
+        'mode': mode,
+        'selected': selected,
+        'version': version,
+    }
+
+
+def _immutables_factory(
+    values: Optional[TypingMapping[KMap, V]] = None,
+) -> MapBackend[KMap, V]:
+    """Build a MapBackend using immutables.Map."""
+    import immutables
+
+    data = values if values is not None else {}
+    return cast(MapBackend[KMap, V], _MapBackend(immutables.Map(data)))
+
+
+def _pyrsistent_factory(
+    values: Optional[TypingMapping[KMap, V]] = None,
+) -> MapBackend[KMap, V]:
+    """Build a MapBackend using pyrsistent.pmap."""
+    data = values if values is not None else {}
+    return cast(MapBackend[KMap, V], _MapBackend(pyrsistent.pmap(data)))
+
+
 @attrs.frozen
 class _MapBackend(Generic[KMap, V], MappingABC):
     """Persistent map wrapper to keep backend selection out of call sites."""
@@ -301,34 +331,22 @@ def _select_backend(
         try:
             import immutables
 
-            def immutables_factory(
-                values: Optional[TypingMapping[KMap, V]] = None,
-            ) -> MapBackend[KMap, V]:
-                data = values if values is not None else {}
-                return cast(MapBackend[KMap, V], _MapBackend(immutables.Map(data)))
-
-            info = {
-                'mode': mode,
-                'selected': 'immutables',
-                'version': getattr(immutables, '__version__', None),
-            }
-            return immutables_factory, info
+            info = _build_backend_info(
+                mode=mode,
+                selected='immutables',
+                version=getattr(immutables, '__version__', None),
+            )
+            return _immutables_factory, info
         except _IMMUTABLES_EXCEPTIONS:
             if mode == 'immutables':
                 raise
 
-    def pyrsistent_factory(
-        values: Optional[TypingMapping[KMap, V]] = None,
-    ) -> MapBackend[KMap, V]:
-        data = values if values is not None else {}
-        return cast(MapBackend[KMap, V], _MapBackend(pyrsistent.pmap(data)))
-
-    info = {
-        'mode': mode,
-        'selected': 'pyrsistent',
-        'version': getattr(pyrsistent, '__version__', None),
-    }
-    return pyrsistent_factory, info
+    info = _build_backend_info(
+        mode=mode,
+        selected='pyrsistent',
+        version=getattr(pyrsistent, '__version__', None),
+    )
+    return _pyrsistent_factory, info
 
 
 def _is_map_backend(value: object) -> bool:

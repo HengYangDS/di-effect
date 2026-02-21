@@ -65,3 +65,43 @@ def test_orjson_usage(monkeypatch):
     monkeypatch.setattr(ser_module, '_ORJSON', FakeOptional(True, DummyOrjson()))
     assert ser_module.json_dumps({'x': 2}) == b"json:{'x': 2}"
     assert ser_module.json_loads(b'json:demo') == {'raw': 'json:demo'}
+
+
+def test_msgspec_json_usage(monkeypatch):
+    class DummyJson:
+        @staticmethod
+        def encode(value):
+            return b'json:' + str(value).encode('utf-8')
+
+        @staticmethod
+        def decode(payload):
+            if isinstance(payload, (bytes, bytearray)):
+                payload = payload.decode('utf-8')
+            return {'raw': payload}
+
+    class DummyMsgspec:
+        json = DummyJson
+
+    monkeypatch.setattr(ser_module, '_MSGSPEC', FakeOptional(True, DummyMsgspec()))
+    assert ser_module.msgspec_json_dumps({'x': 2}) == b"json:{'x': 2}"
+    assert ser_module.msgspec_json_loads(b'json:demo') == {'raw': 'json:demo'}
+
+
+def test_msgspec_msgpack_usage(monkeypatch):
+    class DummyMsgpack:
+        @staticmethod
+        def encode(value):
+            return b'packed:' + str(value).encode('utf-8')
+
+        @staticmethod
+        def decode(payload):
+            if isinstance(payload, (bytes, bytearray)):
+                payload = payload.decode('utf-8')
+            return {'raw': payload}
+
+    class DummyMsgspec:
+        msgpack = DummyMsgpack
+
+    monkeypatch.setattr(ser_module, '_MSGSPEC', FakeOptional(True, DummyMsgspec()))
+    assert ser_module.msgspec_msgpack_dumps({'y': 3}) == b"packed:{'y': 3}"
+    assert ser_module.msgspec_msgpack_loads(b"packed:{'y': 3}") == {'raw': "packed:{'y': 3}"}

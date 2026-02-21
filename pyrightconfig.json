@@ -1,0 +1,22 @@
+{
+  "include": [
+    "packages/*/src",
+    "tests",
+    "examples",
+    "scripts",
+    "tools"
+  ],
+  "exclude": [
+    "**/__pycache__",
+    "var",
+    ".git",
+    ".idea",
+    ".venv",
+    ".tox",
+    "build",
+    "dist"
+  ],
+  "pythonVersion": "3.6",
+  "typeCheckingMode": "basic",
+  "reportMissingTypeStubs": "none"
+}

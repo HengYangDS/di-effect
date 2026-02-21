@@ -1,0 +1,204 @@
+"""ADBC helpers.
+
+Responsibility: Provide ADBC DBAPI connection and SQL execution adapters.
+Usage: Use to run Arrow-native SQL execution via ADBC.
+Boundary: No connection pooling or transaction management.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Any
+from typing import Mapping
+from typing import Optional
+
+from di_effect_compat.attrs import frozen
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import optional
+from di_effect_db.sql import read_sql_file
+
+# ============================================================================
+# Dependency Guard
+# ============================================================================
+
+_ADBC_DRIVER_MANAGER = optional(
+    'adbc-driver-manager',
+    import_path='adbc_driver_manager',
+)
+_ADBC_POSTGRES = optional(
+    'adbc-driver-postgresql',
+    import_path='adbc_driver_postgresql',
+)
+_ADBC_SQLITE = optional(
+    'adbc-driver-sqlite',
+    import_path='adbc_driver_sqlite',
+)
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'AdbcExecutor',
+    'connect_adbc',
+    'create_adbc_executor',
+    'load_adbc_dbapi',
+    'load_adbc_postgres_dbapi',
+    'load_adbc_sqlite_dbapi',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@frozen
+class AdbcExecutor:
+    """SQL executor backed by an ADBC DBAPI connection."""
+
+    connection: Any
+
+    def execute_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> Optional[int]:
+        sql = normalize_non_empty_str(sql, field='sql')
+        params = _normalize_params(params)
+        cursor = _open_cursor(self.connection)
+        try:
+            cursor.execute(sql, params)
+            return getattr(cursor, 'rowcount', None)
+        finally:
+            _close_cursor(cursor)
+
+    def fetch_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+        sql = normalize_non_empty_str(sql, field='sql')
+        params = _normalize_params(params)
+        cursor = _open_cursor(self.connection)
+        try:
+            cursor.execute(sql, params)
+            fetch_arrow = getattr(cursor, 'fetch_arrow_table', None)
+            if callable(fetch_arrow):
+                return fetch_arrow()
+            fetchall = getattr(cursor, 'fetchall', None)
+            if callable(fetchall):
+                return fetchall()
+        finally:
+            _close_cursor(cursor)
+        raise AttributeError('adbc cursor fetch method not found')
+
+    def execute_path(self, path: str, params: Mapping[str, object]) -> Optional[int]:
+        return self.execute_sql(read_sql_file(path), params)
+
+    def fetch_path(self, path: str, params: Mapping[str, object]) -> object:
+        return self.fetch_sql(read_sql_file(path), params)
+
+
+def create_adbc_executor(connection: Any) -> AdbcExecutor:
+    """Create an ADBC-backed SqlExecutor."""
+    return AdbcExecutor(connection=connection)
+
+
+def load_adbc_dbapi(module: Optional[object] = None) -> object:
+    """Load the ADBC driver manager DBAPI module."""
+    if module is not None:
+        return module
+    manager = _ADBC_DRIVER_MANAGER.require('di_effect_db.adbc')
+    dbapi = getattr(manager, 'dbapi', None)
+    if dbapi is None:
+        raise AttributeError('adbc_driver_manager.dbapi not found')
+    return dbapi
+
+
+def load_adbc_postgres_dbapi(module: Optional[object] = None) -> object:
+    """Load the ADBC PostgreSQL DBAPI module."""
+    if module is not None:
+        return module
+    driver = _ADBC_POSTGRES.require('di_effect_db.adbc')
+    dbapi = getattr(driver, 'dbapi', None)
+    if dbapi is None:
+        raise AttributeError('adbc_driver_postgresql.dbapi not found')
+    return dbapi
+
+
+def load_adbc_sqlite_dbapi(module: Optional[object] = None) -> object:
+    """Load the ADBC SQLite DBAPI module."""
+    if module is not None:
+        return module
+    driver = _ADBC_SQLITE.require('di_effect_db.adbc')
+    dbapi = getattr(driver, 'dbapi', None)
+    if dbapi is None:
+        raise AttributeError('adbc_driver_sqlite.dbapi not found')
+    return dbapi
+
+
+def connect_adbc(
+    *,
+    driver: Optional[str] = None,
+    uri: Optional[str] = None,
+    db_kwargs: Optional[Mapping[str, object]] = None,
+    conn_kwargs: Optional[Mapping[str, object]] = None,
+    dbapi: Optional[object] = None,
+    autocommit: bool = False,
+) -> object:
+    """Connect using ADBC DBAPI.
+
+    Notes:
+        - When using adbc_driver_manager.dbapi, driver is required.
+        - For driver-specific DBAPI modules, pass dbapi and omit driver.
+    """
+    dbapi = load_adbc_dbapi(dbapi)
+    connect = getattr(dbapi, 'connect', None)
+    if not callable(connect):
+        raise TypeError('adbc dbapi connect not found')
+    if uri is not None:
+        uri = normalize_non_empty_str(uri, field='uri')
+
+    dbapi_name = str(getattr(dbapi, '__name__', ''))
+    if driver is None and 'adbc_driver_manager' in dbapi_name:
+        raise ValueError('driver is required when using adbc_driver_manager.dbapi')
+    if driver is not None:
+        driver = normalize_non_empty_str(driver, field='driver')
+        return connect(
+            driver=driver,
+            uri=uri,
+            db_kwargs=dict(db_kwargs or {}),
+            conn_kwargs=dict(conn_kwargs or {}),
+            autocommit=autocommit,
+        )
+    if uri is None:
+        return connect()
+    return connect(uri)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_params(params: Optional[Mapping[str, object]]) -> Mapping[str, object]:
+    """Normalize params."""
+    if params is None:
+        return {}
+    if not isinstance(params, Mapping):
+        raise TypeError('params must be a mapping')
+    return dict(params)
+
+
+def _open_cursor(connection: Any) -> Any:
+    """Open a DBAPI cursor."""
+    cursor_factory = getattr(connection, 'cursor', None)
+    if not callable(cursor_factory):
+        raise TypeError('adbc connection cursor not found')
+    cursor = cursor_factory()
+    if cursor is None:
+        raise AttributeError('adbc connection cursor not available')
+    return cursor
+
+
+def _close_cursor(cursor: Any) -> None:
+    """Close cursor when possible."""
+    closer = getattr(cursor, 'close', None)
+    if callable(closer):
+        try:
+            closer()
+        except (AttributeError, RuntimeError, TypeError, ValueError):
+            return

@@ -108,7 +108,7 @@ def bi_contract_from_spec(spec: PipelineSpec) -> BiContract:
     """Build a BI contract from a PipelineSpec."""
     if not isinstance(spec, PipelineSpec):
         raise TypeError('spec must be a PipelineSpec')
-    return build_bi_contract(spec.metadata)
+    return build_bi_contract(spec.metadata.to_dict())
 
 
 # ============================================================================

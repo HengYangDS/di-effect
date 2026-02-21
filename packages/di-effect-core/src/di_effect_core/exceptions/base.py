@@ -63,7 +63,7 @@ class Error(Exception):
         Returns:
             New error instance with merged context.
         """
-        merged = dict(self.context)
+        merged = self.context.to_dict()
         merged.update(context)
         return self.__class__(self.message, code=self.code, **_limit_context(merged))
 
@@ -75,7 +75,11 @@ class Error(Exception):
         Returns:
             New error instance with updated code.
         """
-        return self.__class__(self.message, code=code, **_limit_context(dict(self.context)))
+        return self.__class__(
+            self.message,
+            code=code,
+            **_limit_context(self.context.to_dict()),
+        )
 
     def to_log_dict(self) -> Dict[str, Any]:
         """Serialize error details for structured logging.
@@ -83,7 +87,7 @@ class Error(Exception):
         Returns:
             Mapping with type, message, code, and context.
         """
-        context = dict(self.context)
+        context = self.context.to_dict()
         diagnostics = context.get('diagnostics')
         if isinstance(diagnostics, DiagnosticsReport):
             context['diagnostics'] = diagnostics.to_dict()

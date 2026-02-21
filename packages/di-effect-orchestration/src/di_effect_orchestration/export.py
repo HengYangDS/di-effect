@@ -101,21 +101,21 @@ def build_export_payload(  # noqa: PLR0913
         policy_engine=policy_engine,
     )
 
-    pipeline_meta = merge_metadata(None, spec.metadata, defaults=defaults)
-    run_id = derive_run_id(pipeline_meta, context)
+    pipeline_meta = merge_metadata(None, spec.metadata.to_dict(), defaults=defaults)
+    run_id = derive_run_id(pipeline_meta.to_dict(), context)
 
     tasks = []
     conflict_issues = []
     for step in spec.ordered_steps():
         merged, step_issues = resolve_step_metadata(
-            spec.metadata,
-            step.metadata,
+            spec.metadata.to_dict(),
+            step.metadata.to_dict(),
             defaults=defaults,
             step_timeout_s=step.timeout_s,
             strict=strict,
         )
         conflict_issues.extend(step_issues)
-        tasks.append(step_exporter(step, merged))
+        tasks.append(step_exporter(step, merged.to_dict()))
 
     if conflict_issues:
         issues.extend(conflict_issues)
@@ -130,7 +130,7 @@ def build_export_payload(  # noqa: PLR0913
         'name': spec.name,
         'order': spec.ordered_step_names(),
         'edges': spec.deterministic_edges(),
-        'pipeline_metadata': dict(pipeline_meta),
+        'pipeline_metadata': pipeline_meta.to_dict(),
         'run_context': spec.run_context.to_payload() if spec.run_context else None,
         'tasks': tuple(tasks),
         'context': {
@@ -144,6 +144,7 @@ def build_export_payload(  # noqa: PLR0913
     }
 
     if pipeline_policy:
-        payload['pipeline_policy'] = dict(pipeline_policy)
+        to_dict = getattr(pipeline_policy, 'to_dict', None)
+        payload['pipeline_policy'] = to_dict() if callable(to_dict) else dict(pipeline_policy)
 
     return payload

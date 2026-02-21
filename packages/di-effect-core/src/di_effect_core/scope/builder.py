@@ -80,7 +80,7 @@ class ContextBuilder:
         Yields:
             The provided context value.
         """
-        merged = dict(self.bindings)
+        merged = self.bindings.to_dict()
         if context is not None:
             merged[self.key] = context
         with ScopeManager.enter_scope(**merged):

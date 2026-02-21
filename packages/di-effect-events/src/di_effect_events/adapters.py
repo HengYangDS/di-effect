@@ -11,12 +11,15 @@ Boundary: No orchestration, retries, or ordering guarantees beyond the adapter s
 
 import json
 import re
+from collections.abc import Mapping as MappingABC
 from typing import Any
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import Union
 
+from di_effect_compat.map_backend import MapBackend
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import require_optional
@@ -133,8 +136,8 @@ class PostgresEventStore:
                 (
                     event.event_id,
                     event.event_type,
-                    json.dumps(dict(event.payload)),
-                    json.dumps(dict(event.metadata)),
+                    json.dumps(_mapping_to_dict(event.payload)),
+                    json.dumps(_mapping_to_dict(event.metadata)),
                     event.occurred_at,
                 ),
             )
@@ -223,10 +226,17 @@ def _event_to_dict(event: Event) -> Mapping[str, Any]:
     return {
         'event_id': event.event_id,
         'event_type': event.event_type,
-        'payload': dict(event.payload),
-        'metadata': dict(event.metadata),
+        'payload': _mapping_to_dict(event.payload),
+        'metadata': _mapping_to_dict(event.metadata),
         'occurred_at': event.occurred_at.isoformat(),
     }
+
+
+def _mapping_to_dict(value: Union[Mapping[str, Any], MapBackend[str, Any]]) -> dict:
+    """Return a plain dict from Mapping or MapBackend."""
+    if isinstance(value, MappingABC):
+        return dict(value)
+    return value.to_dict()
 
 
 def _serialize_event(event: Event) -> bytes:

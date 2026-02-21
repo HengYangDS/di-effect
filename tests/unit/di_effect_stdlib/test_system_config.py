@@ -377,3 +377,44 @@ def test_pydantic_loader_success(monkeypatch):
     monkeypatch.setattr(loaders_core, '_PYDANTIC', stub)
     model = loaders_core.load_pydantic_model(DummyModel, {'value': 2})
     assert model.value == 2
+
+
+def test_pydantic2_loader_missing_dependency(monkeypatch):
+    class MissingPydantic:
+        available = False
+
+    class DummyModel:
+        @classmethod
+        def model_validate(cls, _data):
+            return cls()
+
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_V2', MissingPydantic())
+    with pytest.raises(ConfigError):
+        loaders_core.load_pydantic2_model(DummyModel, {'value': 1})
+
+
+def test_pydantic2_loader_validation_failure(monkeypatch):
+    class DummyModel:
+        @classmethod
+        def model_validate(cls, _data):
+            raise ValueError('bad')
+
+    stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_V2', stub)
+    with pytest.raises(ConfigError):
+        loaders_core.load_pydantic2_model(DummyModel, {'value': 1})
+
+
+def test_pydantic2_loader_success(monkeypatch):
+    class DummyModel:
+        def __init__(self, value):
+            self.value = value
+
+        @classmethod
+        def model_validate(cls, data):
+            return cls(data['value'])
+
+    stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_V2', stub)
+    model = loaders_core.load_pydantic2_model(DummyModel, {'value': 3})
+    assert model.value == 3

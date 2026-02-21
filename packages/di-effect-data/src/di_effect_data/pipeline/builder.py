@@ -129,7 +129,7 @@ class PipelineBuilder:
         return self
 
     def metadata(self, values: Mapping[str, object]) -> 'PipelineBuilder':
-        current = dict(self._metadata)
+        current = self._metadata.to_dict()
         current.update(values)
         self._metadata = pmap(current)
         return self
