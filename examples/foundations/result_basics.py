@@ -110,7 +110,7 @@ def main() -> None:
     print('  - Exceptions reserved for platform failures')
     print('  - .fold() handles both branches explicitly')
     print()
-    print('Next: composition.py for map/flat_map')
+    print('Next: result_patterns.py for map/flat_map composition')
     print('=' * 70)
 
 

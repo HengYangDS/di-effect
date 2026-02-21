@@ -1,6 +1,6 @@
 # Jupyter Notebooks - Interactive Learning
 
-**Status**: 🧪 **Proof of Concept** (1 notebook)
+**Status**: 🚀 **Active** (3 notebooks covering foundations)
 
 Interactive Jupyter notebooks for hands-on learning of di-effect patterns.
 
@@ -48,31 +48,64 @@ Start with: **`quickstart/01_hello_di.ipynb`**
 
 ## Available Notebooks
 
-### Quickstart Series
+### Quickstart Series (⭐ START HERE)
 
-#### 📓 01_hello_di.ipynb (⭐ START HERE)
-**Time**: 20 minutes | **Level**: Beginner
+Complete these 3 notebooks in order for a solid foundation:
+
+#### 📓 01_hello_di.ipynb
+**Time**: 20 minutes | **Level**: Beginner | **Status**: ✅ Complete
 
 Your first dependency injection example. Learn to:
 - Register services with an Injector
 - Resolve dependencies automatically
 - Use `Inject[T]` markers
+- Apply fluent API patterns
 
-**Try it**: Modify code cells and see results immediately!
+**Interactive features**:
+- ✅ Runnable code cells
+- ✅ Inline exercises with solutions
+- ✅ Real-time feedback
+
+---
+
+#### 📓 02_result_patterns.ipynb
+**Time**: 25 minutes | **Level**: Beginner | **Status**: ✅ Complete
+
+Error handling without exceptions using `Result[E, T]`. Learn to:
+- Use Success/Failure instead of try/catch
+- Transform values with map()
+- Chain operations with flat_map()
+- Build railway-oriented programming patterns
+
+**Interactive features**:
+- ✅ 6 progressive examples
+- ✅ Validation pipeline exercise
+- ✅ Real-world error handling patterns
+
+---
+
+#### 📓 03_first_pipeline.ipynb
+**Time**: 30 minutes | **Level**: Intermediate | **Status**: ✅ Complete
+
+Build your first data transformation pipeline. Learn to:
+- Define steps with @step decorator
+- Automatic dependency resolution
+- Parallel execution of independent steps
+- Optional parameters and DAG visualization
+
+**Interactive features**:
+- ✅ 5 realistic examples (ETL, stock analysis)
+- ✅ Performance comparison of parallel execution
+- ✅ Complex DAG with multiple dependencies
+- ✅ Text processing exercise
 
 ---
 
 ### Coming Soon
 
-We're evaluating the notebook approach. If you find them useful, we'll add:
-
-#### 📓 02_result_basics.ipynb
-**Time**: 15 minutes | **Level**: Beginner
-Error handling without exceptions using `Result[E, T]`.
-
-#### 📓 03_first_pipeline.ipynb
-**Time**: 20 minutes | **Level**: Beginner
-Build your first data transformation pipeline.
+#### 📓 04_effect_patterns.ipynb
+**Time**: 25 minutes | **Level**: Intermediate
+Combine Result with dependency injection using Effect[R, E, T].
 
 #### 📓 Advanced: pipeline_dsl.ipynb
 **Time**: 60 minutes | **Level**: Intermediate
@@ -236,4 +269,5 @@ A: Yes! VS Code has excellent notebook support.
 
 ---
 
-**Status**: Proof of concept - [Give Feedback](https://github.com/your-org/di-effect/issues/new?labels=notebook,feedback)
+**Total Learning Time**: ~75 minutes for quickstart series
+**Status**: Active development - [Give Feedback](https://github.com/your-org/di-effect/issues/new?labels=notebook,feedback)

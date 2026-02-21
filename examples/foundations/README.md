@@ -15,7 +15,7 @@ Work through these examples in 4 phases:
    *Learn: Dependency chains, auto-wiring, graph resolution*
 
 3. **`injector_providers.py`** - Provider pattern with factory functions
-   *Learn: register_provider(), factory functions, lazy initialization*
+   *Learn: register(factory=...), provider functions, lazy initialization*
 
 4. **`injector_scopes.py`** - Service lifecycle management
    *Learn: SINGLETON vs TRANSIENT scopes*
@@ -45,7 +45,7 @@ Work through these examples in 4 phases:
 ### Phase 4: Advanced Techniques (3 examples)
 
 11. **`factory.py`** - Factory pattern with protocols
-    *Learn: Protocol types, register_provider(), implementation swapping*
+    *Learn: Protocol types, factory lambdas, implementation swapping*
 
 12. **`markers_advanced.py`** - Beyond Inject[T]
     *Learn: Param[T], Value[str], ConfigKey[str]*
