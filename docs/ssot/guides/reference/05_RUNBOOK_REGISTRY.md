@@ -84,7 +84,6 @@ and assumption schema.
 | `python -m scripts.run.run_mutation_tests`                        | Run mutation tests using mutmut (optional).                              | `scripts/run/run_mutation_tests.py`                        |
 | `python -m scripts.run.run_mypy`                                  | Run mypy with SSOT Python target.                                        | `scripts/run/run_mypy.py`                                  |
 | `python -m scripts.run.run_policy`                                | Run policy gates for SSOT alignment and dependency hygiene.              | `scripts/run/run_policy.py`                                |
-| `python -m scripts.run.run_pyright`                               | Run pyright for the repo.                                                | `scripts/run/run_pyright.py`                               |
 | `python -m scripts.run.run_tests`                                 | Cross-platform test runner for di-effect.                                | `scripts/run/run_tests.py`                                 |
 | `python -m scripts.run.run_wsgi_service`                          | Run or smoke-test the WSGI service example with repo PYTHONPATH.         | `scripts/run/run_wsgi_service.py`                          |
 | `python -m scripts.sync.sync_cli_inventory`                       | Sync CLI inventory block in the runbook registry.                        | `scripts/sync/sync_cli_inventory.py`                       |
