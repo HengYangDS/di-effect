@@ -19,8 +19,6 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Run data map snapshot generation locally.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
@@ -38,18 +36,10 @@ if packages_dir.is_dir():
             sys.path.insert(0, str(src))
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
 
-
-def _resolve_path(raw: Optional[str], default: Path) -> Path:
-    """Resolve path."""
-    if raw:
-        path = Path(raw)
-        if not path.is_absolute():
-            path = REPO_ROOT / path
-        return path
-    return default
+app = typer.Typer(help='Run data map snapshot generation locally.', add_completion=False)
 
 
 @app.command()
@@ -100,6 +90,21 @@ def run(  # noqa: PLR0913
         script_path=Path(__file__),
     )
     return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _resolve_path(raw: Optional[str], default: Path) -> Path:
+    """Resolve path."""
+    if raw:
+        path = Path(raw)
+        if not path.is_absolute():
+            path = REPO_ROOT / path
+        return path
+    return default
 
 
 def _run_overrides(args, out_dir: Path) -> Optional[Path]:

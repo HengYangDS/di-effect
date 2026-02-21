@@ -7,10 +7,6 @@
 import importlib.util
 
 import pytest
-
-if importlib.util.find_spec('examples.data_platform') is None:
-    pytest.skip('data platform examples are not available', allow_module_level=True)
-
 from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_payload
 from examples.data_platform.cdc.cdc_pit_poc import build_cdc_pit_payload
 from examples.data_platform.fusion.multi_sink_poc import build_multi_sink_payload
@@ -47,6 +43,7 @@ from examples.data_platform.stages.stage4_compliance_cost_poc import (
 from examples.data_platform.stages.stage5_feature_store_poc import (
     build_stage5_feature_store_payload_summary,
 )
+
 from tests._allure import attach_json
 from tests._allure import attach_markdown
 from tests._allure import epic
@@ -54,6 +51,9 @@ from tests._allure import feature
 from tests._allure import severity
 from tests._allure import step
 from tests._allure import story
+
+if importlib.util.find_spec('examples.data_platform') is None:
+    pytest.skip('data platform examples are not available', allow_module_level=True)
 
 # ============================================================================
 # Helpers

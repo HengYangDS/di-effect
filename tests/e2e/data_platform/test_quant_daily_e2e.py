@@ -8,13 +8,10 @@ import importlib.util
 import os
 
 import pytest
-
-if importlib.util.find_spec('examples.data_platform') is None:
-    pytest.skip('data platform examples are not available', allow_module_level=True)
+from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_e2e_payload
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_e2e_payload
 from tests._allure import attach_csv_rows
 from tests._allure import attach_json
 from tests._allure import attach_markdown
@@ -23,6 +20,9 @@ from tests._allure import feature
 from tests._allure import severity
 from tests._allure import step
 from tests._allure import story
+
+if importlib.util.find_spec('examples.data_platform') is None:
+    pytest.skip('data platform examples are not available', allow_module_level=True)
 
 # ============================================================================
 # Helpers

@@ -83,12 +83,12 @@ def _apply_health_overrides(
 
 
 @step(outputs=('raw_bars',))
-def extract_raw() -> int:
+def _extract_raw() -> int:
     return 1
 
 
 @step(inputs=('raw_bars',), outputs=('factor_daily',))
-def compute_factor(value: int) -> int:
+def _compute_factor(value: int) -> int:
     return value + 1
 
 
@@ -103,7 +103,7 @@ def main() -> int:
                 'release.version': 'v1',
             },
         )
-        .steps(extract_raw, compute_factor)
+        .steps(_extract_raw, _compute_factor)
         .build()
     )
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

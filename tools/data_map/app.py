@@ -34,5 +34,5 @@ def _load_snapshot() -> Mapping[str, object]:
 
 
 @app.get('/data-map')
-def get_data_map() -> Mapping[str, object]:
+def _get_data_map() -> Mapping[str, object]:
     return _load_snapshot()

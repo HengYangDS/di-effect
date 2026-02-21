@@ -80,7 +80,7 @@ def _build_tasks(spec: PipelineSpec) -> Mapping[str, object]:
 
 
 @flow(name='a_share_daily_e2e_skeleton')
-def quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
+def _quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
     spec = build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date=trade_date,
@@ -94,7 +94,7 @@ def quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
 # ============================================================================
 
 if __name__ == '__main__':
-    quant_daily_flow()
+    _quant_daily_flow()
 
 # ============================================================================
 # Module State

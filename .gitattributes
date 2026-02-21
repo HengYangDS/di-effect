@@ -1,32 +1,29 @@
 # ==============================================================================
-# Git Attributes Configuration
+# Git Attributes
 # ==============================================================================
-# Normalizes line endings across different operating systems
+# Normalize line endings and file handling across platforms.
 # ==============================================================================
 
-# Auto detect text files and normalize line endings to LF
+# ==============================================================================
+# Line Ending Normalization
+# ==============================================================================
 * text=auto eol=lf
 
-# Explicitly declare text files
+# ==============================================================================
+# Source Code
+# ==============================================================================
 *.py text eol=lf
 *.pyi text eol=lf
 *.pyx text eol=lf
 *.pxd text eol=lf
 *.pxi text eol=lf
+
+# ==============================================================================
+# Documentation and Text
+# ==============================================================================
 *.txt text eol=lf
 *.md text eol=lf
 *.rst text eol=lf
-*.yaml text eol=lf
-*.yml text eol=lf
-*.json text eol=lf
-*.toml text eol=lf
-*.cfg text eol=lf
-*.ini text eol=lf
-*.sh text eol=lf
-*.bat text eol=lf
-*.ps1 text eol=lf
-
-# Documentation
 *.markdown text eol=lf
 *.mdx text eol=lf
 CHANGELOG* text eol=lf
@@ -35,13 +32,34 @@ LICENSE* text eol=lf
 README* text eol=lf
 SECURITY* text eol=lf
 
-# Configuration files
+# ==============================================================================
+# Data and Config
+# ==============================================================================
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.cfg text eol=lf
+*.ini text eol=lf
+
+# ==============================================================================
+# Scripts
+# ==============================================================================
+*.sh text eol=lf
+*.bat text eol=lf
+*.ps1 text eol=lf
+
+# ==============================================================================
+# Repo Control Files
+# ==============================================================================
 .editorconfig text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
 .githooks/* text eol=lf
 
-# Binary files
+# ==============================================================================
+# Binary Files
+# ==============================================================================
 *.pkl binary
 *.pickle binary
 *.npy binary
@@ -68,7 +86,9 @@ SECURITY* text eol=lf
 *.ttf binary
 *.eot binary
 
-# Archive files
+# ==============================================================================
+# Archive Files
+# ==============================================================================
 *.zip binary
 *.tar binary
 *.gz binary
@@ -76,18 +96,22 @@ SECURITY* text eol=lf
 *.xz binary
 *.7z binary
 
-# Export-ignore (files excluded from release archives)
+# ==============================================================================
+# Export Ignore (exclude from release archives)
+# ==============================================================================
 # Platform-specific directories
 .github/ export-ignore
 .gitlab/ export-ignore
 .gitea/ export-ignore
 .ci/ export-ignore
+
 # Configuration files
 .config/ export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore
 .editorconfig export-ignore
 .readthedocs.yml export-ignore
+
 # Development files
 tests/ export-ignore
 docs/ export-ignore
@@ -95,19 +119,24 @@ scripts/ export-ignore
 examples/ export-ignore
 tox.ini export-ignore
 Makefile export-ignore
-# Documentation (except README)
+
+# Documentation (except README/CHANGELOG/LICENSE)
 *.md export-ignore
 README.md -export-ignore
 CHANGELOG.md -export-ignore
 docs/release/CHANGELOG.md -export-ignore
 LICENSE -export-ignore
 
-# Diff settings for specific files
+# ==============================================================================
+# Diff Drivers
+# ==============================================================================
 *.ipynb diff=jupyternotebook
 *.py diff=python
 *.md diff=markdown
 
-# Linguist overrides (for GitHub language statistics)
+# ==============================================================================
+# Linguist Overrides (GitHub language stats)
+# ==============================================================================
 *.py linguist-language=Python
 *.pyx linguist-language=Python
 docs/** linguist-documentation

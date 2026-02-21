@@ -94,7 +94,7 @@ def _resolve_output_path() -> Path:
     return REPO_ROOT / 'var' / 'tools' / 'data_map' / 'health_overrides.json'
 
 
-def build_health_overrides() -> Dict[str, Mapping[str, object]]:
+def _build_health_overrides() -> Dict[str, Mapping[str, object]]:
     dataset_ids = _parse_dataset_ids(_env('DI_EFFECT_DATA_MAP_HEALTH_DATASETS'))
     template = copy.deepcopy(DEFAULT_HOT_PATH_HEALTH)
     overrides: Dict[str, Mapping[str, object]] = {}
@@ -116,7 +116,7 @@ def build_health_overrides() -> Dict[str, Mapping[str, object]]:
 
 
 def main() -> int:
-    payload = build_health_overrides()
+    payload = _build_health_overrides()
     output_path = _resolve_output_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')

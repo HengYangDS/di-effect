@@ -20,8 +20,6 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Export DolphinScheduler payload', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
@@ -36,6 +34,50 @@ if packages_dir.is_dir():
         src = entry / 'src'
         if src.is_dir():
             sys.path.insert(0, str(src))
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Export DolphinScheduler payload', add_completion=False)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    trade_date: Optional[str] = typer.Option(None, '--trade-date', help='Trade date to export.'),
+    output: Optional[str] = typer.Option(None, '--output', help='Output JSON path.'),
+    base_url: Optional[str] = typer.Option(None, '--base-url', help='DolphinScheduler base URL.'),
+    project_code: Optional[str] = typer.Option(
+        None, '--project-code', help='DolphinScheduler project code.'
+    ),
+    token: Optional[str] = typer.Option(None, '--token', help='DolphinScheduler token.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    trade_date = trade_date or _env('DI_EFFECT_E2E_TRADE_DATE', '2026-01-02')
+    output = output or _env('DI_EFFECT_DS_EXPORT_PATH', str(DEFAULT_OUTPUT))
+    base_url = base_url or _env('DI_EFFECT_DS_BASE_URL')
+    project_code = project_code or _env('DI_EFFECT_DS_PROJECT_CODE')
+    token = token or _env('DI_EFFECT_DS_TOKEN')
+    args = SimpleNamespace(
+        trade_date=trade_date,
+        output=output,
+        base_url=base_url,
+        project_code=project_code,
+        token=token,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
 
 # ============================================================================
 # Helpers
@@ -56,56 +98,6 @@ def _build_spec(trade_date: str) -> object:
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date=trade_date,
     )
-
-
-@app.command()
-def run(  # noqa: PLR0913
-    ctx: typer.Context,
-    trade_date: str = typer.Option(
-        _env('DI_EFFECT_E2E_TRADE_DATE', '2026-01-02'),
-        '--trade-date',
-        help='Trade date to export.',
-    ),
-    output: str = typer.Option(
-        _env('DI_EFFECT_DS_EXPORT_PATH', str(DEFAULT_OUTPUT)),
-        '--output',
-        help='Output JSON path.',
-    ),
-    base_url: Optional[str] = typer.Option(
-        _env('DI_EFFECT_DS_BASE_URL'),
-        '--base-url',
-        help='DolphinScheduler base URL.',
-    ),
-    project_code: Optional[str] = typer.Option(
-        _env('DI_EFFECT_DS_PROJECT_CODE'),
-        '--project-code',
-        help='DolphinScheduler project code.',
-    ),
-    token: Optional[str] = typer.Option(
-        _env('DI_EFFECT_DS_TOKEN'),
-        '--token',
-        help='DolphinScheduler token.',
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(
-        trade_date=trade_date,
-        output=output,
-        base_url=base_url,
-        project_code=project_code,
-        token=token,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    return _run(args)
 
 
 def _run(args) -> int:

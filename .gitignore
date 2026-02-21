@@ -1,16 +1,30 @@
+# ==============================================================================
+# Python Artifacts
+# ==============================================================================
 __pycache__/
 *.py[cod]
 *.egg-info/
-.dist-info/
+*.dist-info/
 
+# ==============================================================================
+# Virtual Environments
+# ==============================================================================
 .venv/
 venv/
+
+# ==============================================================================
+# IDE / Editor Settings
+# ==============================================================================
 .idea/
 
-# Canonical artifact root
+# ==============================================================================
+# Canonical Artifact Root
+# ==============================================================================
 /var/
 
-# Legacy root artifacts (cleanup with scripts/maintenance/clean_artifacts.py)
+# ==============================================================================
+# Legacy Root Artifacts (cleanup with scripts/maintenance/clean_artifacts.py)
+# ==============================================================================
 /.benchmarks/
 .pytest_cache/
 .hypothesis/
@@ -28,7 +42,9 @@ test-reports/
 allure-results/
 allure-report/
 
-# Tool binaries/state (legacy locations; prefer var/tools/*)
+# ==============================================================================
+# Tool Binaries/State (legacy locations; prefer var/tools/*)
+# ==============================================================================
 tools/allure/
 tools/bi/metabase-data/
 tools/bi/superset_home/
@@ -41,7 +57,14 @@ tools/dagster/dagster_home/logs/
 tools/dagster/dagster_home/storage/
 tools/datahub/.datahub/
 
+# ==============================================================================
+# Local Env Overrides (untracked)
+# ==============================================================================
 .config/env/.env.integration.local
+
+# ==============================================================================
+# Build Output
+# ==============================================================================
 .build/
 build/
 dist/

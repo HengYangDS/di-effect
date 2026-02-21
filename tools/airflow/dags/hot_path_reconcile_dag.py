@@ -61,7 +61,7 @@ def _bootstrap_repo_paths() -> None:
         'resource.queue': 'cold_path',
     },
 )
-def reconcile_minute_patch() -> None:
+def _reconcile_minute_patch() -> None:
     return None
 
 
@@ -77,7 +77,7 @@ def reconcile_minute_patch() -> None:
         'resource.queue': 'cold_path',
     },
 )
-def pit_finalize() -> None:
+def _pit_finalize() -> None:
     return None
 
 
@@ -92,14 +92,14 @@ def pit_finalize() -> None:
         'resource.queue': 'cold_path',
     },
 )
-def data_map_snapshot() -> None:
+def _data_map_snapshot() -> None:
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(_SPEC, snapshot_time=snapshot_time)
     apply_health_template(snapshot, 'ds://market/minute_rt')
     write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
 
 
-def build_hot_path_reconcile_pipeline():
+def _build_hot_path_reconcile_pipeline():
     return (
         pipeline(
             'hot_path_reconcile',
@@ -116,19 +116,19 @@ def build_hot_path_reconcile_pipeline():
             },
         )
         .schedule('0 3 * * *')
-        .steps(reconcile_minute_patch, pit_finalize, data_map_snapshot)
+        .steps(_reconcile_minute_patch, _pit_finalize, _data_map_snapshot)
         .build()
     )
 
 
-def run_hot_path_reconcile_step(step_name: str) -> Dict[str, object]:
+def _run_hot_path_reconcile_step(step_name: str) -> Dict[str, object]:
     return {'step': step_name, 'status': 'ok'}
 
 
 def _task_factory(_spec, step, _payload):
     """Return task factory."""
     return {
-        'python_callable': run_hot_path_reconcile_step,
+        'python_callable': _run_hot_path_reconcile_step,
         'op_kwargs': {'step_name': step.name},
     }
 
@@ -140,7 +140,7 @@ def _task_factory(_spec, step, _payload):
 _BOOTSTRAP = _bootstrap_repo_paths()
 
 
-_SPEC = build_hot_path_reconcile_pipeline()
+_SPEC = _build_hot_path_reconcile_pipeline()
 
 
 dag = AirflowAdapter(export_format='dag', task_factory=_task_factory).export(_SPEC)

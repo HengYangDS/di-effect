@@ -1,19 +1,25 @@
 # ==============================================================================
-# EditorConfig Configuration
+# EditorConfig
 # ==============================================================================
-# EditorConfig helps developers define and maintain consistent coding styles
-# between different editors and IDEs.
 # https://editorconfig.org
 # ==============================================================================
 
+# ==============================================================================
+# Root
+# ==============================================================================
 root = true
 
+# ==============================================================================
+# Global Defaults
+# ==============================================================================
 [*]
 charset = utf-8
 end_of_line = lf
 insert_final_newline = true
 
-# Python files
+# ==============================================================================
+# Python
+# ==============================================================================
 [*.{py,pyi}]
 indent_style = space
 indent_size = 4
@@ -26,23 +32,32 @@ ij_python_optimize_imports_sort_by_type_first = false
 ij_python_optimize_imports_join_from_imports_with_same_source = false
 ij_python_optimize_imports_always_split_from_imports = true
 
-# Config files
+# ==============================================================================
+# Config Files
+# ==============================================================================
 [*.{ini,cfg}]
 indent_style = space
 indent_size = 4
 trim_trailing_whitespace = true
 
-# YAML, JSON, TOML files
+# ==============================================================================
+# Data Files
+# ==============================================================================
 [*.{yml,yaml,json,toml}]
 indent_style = space
 indent_size = 2
 trim_trailing_whitespace = true
 
-# Markdown files
+# ==============================================================================
+# Markdown
+# ==============================================================================
 [*.md]
 indent_style = space
 indent_size = 2
 trim_trailing_whitespace = false
 
+# ==============================================================================
+# Makefile
+# ==============================================================================
 [Makefile]
 indent_style = tab

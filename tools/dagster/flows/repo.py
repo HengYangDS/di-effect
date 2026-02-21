@@ -100,7 +100,7 @@ def _job_from_spec(spec: PipelineSpec) -> GraphDefinition:
     )
 
 
-def quant_daily_skeleton_job():
+def _quant_daily_skeleton_job():
     spec = build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date='2026-01-02',
@@ -127,7 +127,7 @@ def quant_daily_skeleton_job():
         'resource.queue': 'hot_path',
     },
 )
-def ingest_tick_events() -> None:
+def _ingest_tick_events() -> None:
     return None
 
 
@@ -143,7 +143,7 @@ def ingest_tick_events() -> None:
         'resource.queue': 'hot_path',
     },
 )
-def minute_base_v0() -> None:
+def _minute_base_v0() -> None:
     return None
 
 
@@ -159,7 +159,7 @@ def minute_base_v0() -> None:
         'resource.queue': 'hot_path',
     },
 )
-def minute_patch() -> None:
+def _minute_patch() -> None:
     return None
 
 
@@ -172,7 +172,7 @@ def minute_patch() -> None:
         'resource.queue': 'hot_path',
     },
 )
-def hot_sla_monitor() -> None:
+def _hot_sla_monitor() -> None:
     return None
 
 
@@ -184,7 +184,7 @@ def hot_sla_monitor() -> None:
         'resource.queue': 'hot_path',
     },
 )
-def hot_health_score() -> None:
+def _hot_health_score() -> None:
     return None
 
 
@@ -199,15 +199,15 @@ def hot_health_score() -> None:
         'resource.queue': 'hot_path',
     },
 )
-def data_map_snapshot() -> None:
-    spec = build_hot_path_pipeline()
+def _data_map_snapshot() -> None:
+    spec = _build_hot_path_pipeline()
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
     apply_health_template(snapshot, 'ds://market/minute_rt')
     write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
 
 
-def build_hot_path_pipeline() -> PipelineSpec:
+def _build_hot_path_pipeline() -> PipelineSpec:
     return (
         pipeline(
             'hot_path_l1_skeleton',
@@ -225,24 +225,24 @@ def build_hot_path_pipeline() -> PipelineSpec:
             },
         )
         .steps(
-            ingest_tick_events,
-            minute_base_v0,
-            minute_patch,
-            hot_sla_monitor,
-            hot_health_score,
-            data_map_snapshot,
+            _ingest_tick_events,
+            _minute_base_v0,
+            _minute_patch,
+            _hot_sla_monitor,
+            _hot_health_score,
+            _data_map_snapshot,
         )
-        .connect(ingest_tick_events, minute_base_v0)
-        .connect(minute_base_v0, minute_patch)
-        .connect(minute_base_v0, hot_sla_monitor)
-        .connect(hot_sla_monitor, hot_health_score)
-        .connect(hot_health_score, data_map_snapshot)
+        .connect(_ingest_tick_events, _minute_base_v0)
+        .connect(_minute_base_v0, _minute_patch)
+        .connect(_minute_base_v0, _hot_sla_monitor)
+        .connect(_hot_sla_monitor, _hot_health_score)
+        .connect(_hot_health_score, _data_map_snapshot)
         .build()
     )
 
 
-def hot_path_skeleton_job():
-    spec = build_hot_path_pipeline()
+def _hot_path_skeleton_job():
+    spec = _build_hot_path_pipeline()
     graph = _job_from_spec(spec)
     return graph.to_job(name='hot_path_l1_skeleton')
 
@@ -256,7 +256,7 @@ _BOOTSTRAP = _bootstrap_pythonpath()
 
 defs = Definitions(
     jobs=[
-        quant_daily_skeleton_job(),
-        hot_path_skeleton_job(),
+        _quant_daily_skeleton_job(),
+        _hot_path_skeleton_job(),
     ]
 )

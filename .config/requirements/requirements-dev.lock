@@ -13,7 +13,11 @@ attrs==25.4.0
 black==26.1.0
     # via mdformat-black
 cachetools==7.0.1
-    # via -r .config/requirements/requirements-dev.txt
+    # via
+    #   -r .config/requirements/requirements-dev.txt
+    #   tox
+chardet==5.2.0
+    # via tox
 click==8.3.1
     # via
     #   -r .config/requirements/requirements-dev.txt
@@ -36,7 +40,7 @@ filelock==3.24.3
     # via
     #   tox
     #   virtualenv
-hypothesis==6.151.6
+hypothesis==6.151.9
     # via -r .config/requirements/requirements-dev.txt
 iniconfig==2.3.0
     # via pytest
@@ -75,12 +79,11 @@ mypy-extensions==1.1.0
     # via
     #   black
     #   mypy
-numpy==2.4.2
-    # via -r .config/requirements/requirements-dev.txt
 packaging==26.0
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   black
+    #   pyproject-api
     #   pytest
     #   tox
 pathspec==1.0.4
@@ -88,6 +91,7 @@ pathspec==1.0.4
 platformdirs==4.9.2
     # via
     #   black
+    #   tox
     #   virtualenv
 pluggy==1.6.0
     # via
@@ -96,14 +100,14 @@ pluggy==1.6.0
     #   pytest
     #   pytest-cov
     #   tox
-py==1.11.0
-    # via tox
 py-cpuinfo==9.0.0
     # via pytest-benchmark
 pygments==2.19.2
     # via
     #   pytest
     #   rich
+pyproject-api==1.10.0
+    # via tox
 pyrsistent==0.20.0
     # via -r .config/requirements/requirements-dev.txt
 pytest==9.0.2
@@ -134,7 +138,7 @@ python-dotenv==1.2.1
     # via pytest-env
 pytokens==0.4.1
     # via black
-rich==14.3.2
+rich==14.3.3
     # via typer
 ruamel-yaml==0.19.1
     # via mdformat-frontmatter
@@ -143,16 +147,14 @@ ruff==0.15.1
 shellingham==1.5.4
     # via typer
 six==1.17.0
-    # via
-    #   python-dateutil
-    #   tox
+    # via python-dateutil
 sortedcontainers==2.4.0
     # via hypothesis
 tenacity==9.1.4
     # via -r .config/requirements/requirements-dev.txt
-tox==3.28.0
+tox==4.44.0
     # via -r .config/requirements/requirements-dev.txt
-typer==0.23.1
+typer==0.24.1
     # via -r .config/requirements/requirements-dev.txt
 typing-extensions==4.15.0
     # via

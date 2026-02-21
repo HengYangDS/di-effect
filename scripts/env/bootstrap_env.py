@@ -43,8 +43,6 @@ MIN_CD_ARGS = 2
 
 app = typer.Typer(help='Print environment bootstrap commands.', add_completion=False)
 
-# Helpers
-
 
 _DEFAULTS = SimpleNamespace(
     tool='all',
