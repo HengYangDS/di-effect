@@ -18,7 +18,7 @@ pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@
 pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
 ```
 
-##### Option 2: Clone + Editable Install
+#### Option 2: Clone + Editable Install
 
 ```bash
 git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
@@ -30,7 +30,7 @@ pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
 ```
 
-###### Option 3: Internal PyPI (if configured)
+#### Option 3: Internal PyPI (if configured)
 
 ```bash
 pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
