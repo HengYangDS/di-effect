@@ -237,15 +237,51 @@ Step 8: streaming.py (40min) - Real-time streaming
 | tick_snapshot.py | 🔴 | 30min | Tick-level data processing |
 | fundamental_pit.py | 🔴 | 30min | Financial statement PIT |
 
+See [quant_scenarios/README.md](quant_scenarios/README.md) for complete documentation.
 
-### Governance
+
+### Orchestration
 
 | Example | Level | Time | Key Feature |
 |---------|-------|------|-------------|
-| quality_lineage.py | 🔴 | 30min | Quality checks + DataHub lineage |
-| datahub_integration.py | 🔴 | 25min | DataHub metadata integration |
-| hotpath_monitoring.py | 🔴 | 20min | Critical path monitoring |
-| compliance.py | 🔴 | 25min | Compliance auditing |
+| factor_scheduler.py | 🔴 | 30min | Multi-service orchestration with DI |
+
+See [orchestration/README.md](orchestration/README.md) for Airflow/Dagster integration patterns.
+
+
+### Data Fusion
+
+| Example | Level | Time | Key Feature |
+|---------|-------|------|-------------|
+| multi_source_fusion.py | 🔴 | 30min | Multi-source conflict resolution |
+| multi_source_pit.py | 🔴 | 40min | Fusion + CDC/PIT zipper |
+| multi_sink.py | 🟡 | 10min | Fan-out to multiple destinations |
+
+See [data_fusion/README.md](data_fusion/README.md) for vendor consolidation patterns.
+
+
+### Governance & Quality
+
+| Example | Level | Time | Key Feature |
+|---------|-------|------|-------------|
+| quality_lineage.py | 🔴 | 40min | Quality checks + lineage tracking |
+| hotpath_monitoring.py | 🟡 | 20min | Critical path SLA monitoring |
+| datahub_integration.py | 🟡 | 10min | DataHub catalog emission |
+
+See [governance_and_quality/README.md](governance_and_quality/README.md) for complete governance patterns.
+
+
+### Advanced Production
+
+| Example | Level | Time | Key Feature |
+|---------|-------|------|-------------|
+| monitoring.py | 🟡 | 25min | Multi-layer monitoring with CDC |
+| governance.py | 🔴 | 40min | Complete governance workflow |
+| streaming.py | 🔴 | 35min | Kafka micro-batches + PIT parity |
+| compliance.py | 🟡 | 20min | PII redaction + cost guardrails |
+| feature_store.py | 🔴 | 30min | ML feature store integration |
+
+See [advanced_production/README.md](advanced_production/README.md) for 5-stage production architecture.
 
 
 ### Performance
