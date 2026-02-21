@@ -106,6 +106,11 @@ def run(
             raise SystemExit(1)
         python_exe = selected
     env = apply_pythonpath()
+    _add_warning_filter(env, 'ignore::DeprecationWarning')
+    _add_warning_filter(
+        env,
+        'ignore:mypy_extensions\\.TypedDict is deprecated.*:DeprecationWarning',
+    )
     _add_warning_filter(env, 'ignore::DeprecationWarning:mypy_extensions')
     return _run_mypy(root, env, python_exe)
 
