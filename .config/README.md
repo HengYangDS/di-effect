@@ -32,8 +32,9 @@ Local hooks:
 - run-package-metadata-policy (RUN-65): keep package metadata extras tables synced.
 - check-typevar-imports (SSOT-13): enforce canonical TypeVar imports in di-effect-core.
 - markdownlint: markdownlint-cli2 for non-SSOT Markdown.
-- mermaid-render: render Mermaid blocks to validate syntax (honors `DI_EFFECT_MERMAID_JOBS` and
-  `DI_EFFECT_MERMAID_CACHE`, accepts `--mermaid-config`).
+- mermaid-render: render Mermaid blocks to validate syntax (honors `DI_EFFECT_MERMAID_JOBS`,
+  `DI_EFFECT_MERMAID_JOBS_MIN`, `DI_EFFECT_MERMAID_JOBS_MAX`, and `DI_EFFECT_MERMAID_CACHE`; accepts
+  `--mermaid-config`).
 
 ---
 

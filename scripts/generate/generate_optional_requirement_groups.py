@@ -44,6 +44,8 @@ HEADER = [
     '# Internal di-effect packages are excluded by default.',
 ]
 
+GROUP_HEADER_PREFIX = '# Group: '
+
 # ============================================================================
 # CLI
 # ============================================================================
@@ -111,9 +113,9 @@ def _iter_optional_dependencies(pyproject: dict, source: Path) -> Iterable[Tuple
     return pairs
 
 
-def _format_requirements(requirements: List[str]) -> str:
+def _format_requirements(requirements: List[str], group_label: str) -> str:
     """Format requirements."""
-    lines = [*HEADER, '', *requirements, '']
+    lines = [*HEADER, f'{GROUP_HEADER_PREFIX}{group_label}', '', *requirements, '']
     return '\n'.join(lines)
 
 
@@ -223,11 +225,22 @@ def _collect_requirements(
     return pydantic1_requirements, pydantic2_requirements
 
 
-def _check_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
+def _requirement_sort_key(requirement: str) -> Tuple[str, str]:
+    """Return requirement sort key."""
+    name = parse_requirement_name(requirement) or requirement
+    return name.casefold(), requirement
+
+
+def _sort_requirements(requirements: List[str]) -> List[str]:
+    """Return sorted requirements."""
+    return sorted(requirements, key=_requirement_sort_key)
+
+
+def _check_outputs(outputs: List[Tuple[Path, str, List[str]]]) -> int:
     """Return check outputs."""
     mismatched = False
-    for path, payload in outputs:
-        content = _format_requirements(payload)
+    for path, group_label, payload in outputs:
+        content = _format_requirements(payload, group_label)
         existing = read_text_optional(path, encoding='utf-8')
         if existing != content:
             print(f'{path} is out of date.', file=sys.stderr)
@@ -237,10 +250,10 @@ def _check_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
     return 1 if mismatched else 0
 
 
-def _write_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
+def _write_outputs(outputs: List[Tuple[Path, str, List[str]]]) -> int:
     """Write outputs."""
-    for path, payload in outputs:
-        content = _format_requirements(payload)
+    for path, group_label, payload in outputs:
+        content = _format_requirements(payload, group_label)
         write_text(path, content, encoding='utf-8', newline='\n', ensure_parent=True)
         print(f'Wrote {path}')
     return 0
@@ -258,10 +271,20 @@ def _run(args) -> int:
         pydantic2_names=group_sets[2],
         pydantic1_exclude_names=group_sets[3],
     )
+    pydantic1_requirements = _sort_requirements(pydantic1_requirements)
+    pydantic2_requirements = _sort_requirements(pydantic2_requirements)
 
     outputs = [
-        (requirements_dir / 'requirements-optional-pydantic1.txt', pydantic1_requirements),
-        (requirements_dir / 'requirements-optional-pydantic2.txt', pydantic2_requirements),
+        (
+            requirements_dir / 'requirements-optional-pydantic1.txt',
+            'optional-pydantic1',
+            pydantic1_requirements,
+        ),
+        (
+            requirements_dir / 'requirements-optional-pydantic2.txt',
+            'optional-pydantic2',
+            pydantic2_requirements,
+        ),
     ]
 
     if args.check:

@@ -41,6 +41,9 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_ROOT = Path('docs')
 DEFAULT_CONFIG = Path('.config/markdown/mermaid.json')
 DEFAULT_OUTPUT = Path('var/artifacts/docs/mermaid')
+DEFAULT_MIN_JOBS = 4
+DEFAULT_MAX_JOBS = 16
+DEFAULT_CI_MAX_JOBS = 8
 
 FENCE_START_RE = re.compile(r'^\s*([`~]{3,})\s*mermaid(?:\s+.*)?$')
 FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
@@ -252,13 +255,28 @@ def _block_hash(block: str, config_hash: str) -> str:
     return digest.hexdigest()
 
 
-def _resolve_jobs(jobs: int) -> int:
-    if jobs <= 0:
-        cpu_count = os.cpu_count() or 1
-        if os.getenv('CI'):
-            return max(4, min(8, cpu_count))
-        return max(4, min(16, cpu_count))
-    return max(1, jobs)
+def _read_int_env(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        print(f'Invalid {name}: {raw}', file=sys.stderr)
+        return default
+
+
+def _resolve_jobs(jobs: int, total_jobs: int) -> int:
+    if jobs > 0:
+        return max(1, jobs)
+    cpu_count = os.cpu_count() or 1
+    min_jobs = max(1, _read_int_env('DI_EFFECT_MERMAID_JOBS_MIN', DEFAULT_MIN_JOBS))
+    default_max = DEFAULT_CI_MAX_JOBS if os.getenv('CI') else DEFAULT_MAX_JOBS
+    max_jobs = max(1, _read_int_env('DI_EFFECT_MERMAID_JOBS_MAX', default_max))
+    target = min(cpu_count, max_jobs, max(1, total_jobs))
+    if total_jobs < min_jobs:
+        return max(1, total_jobs)
+    return max(min_jobs, target)
 
 
 def _render_block(
@@ -340,7 +358,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         return 0
 
     if render_jobs:
-        jobs_count = _resolve_jobs(args.jobs)
+        jobs_count = _resolve_jobs(args.jobs, len(render_jobs))
         with ThreadPoolExecutor(max_workers=jobs_count) as executor:
             future_map = {
                 executor.submit(_render_block, cmd, config_path, job[3], job[4], repo): job

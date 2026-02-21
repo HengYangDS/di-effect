@@ -2,12 +2,16 @@
 
 Tracked IDE templates for consistent, cross-platform settings.
 
+---
+
 ## PyCharm
 
 - Template: `.config/ide/pycharm`
 - Sync template from SSOT: `make ide-sync`
 - Apply to local `.idea` after opening the project: `python -m scripts.run.run_ide_apply` (or
   `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`)
+
+---
 
 ## References
 

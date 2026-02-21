@@ -102,7 +102,8 @@ Notes:
 - Pre-commit hooks are configured in `.config/.pre-commit-config.yaml`.
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
-  force full re-renders.
+  force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune
+  auto-scaling defaults when `--jobs`/`DI_EFFECT_MERMAID_JOBS` are not set.
 - `run_doc_checks`/`run_policy` accept `--mermaid-jobs` and `--mermaid-cache/--no-mermaid-cache`
   passthroughs.
 - Override Mermaid CLI config with `--mermaid-config` when needed.

@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -43,6 +44,11 @@ DEV_REQUIREMENTS_SECTION = ('tool', 'di_effect', 'dev_requirements')
 DEV_REQUIREMENTS_KEY = 'requirements'
 DEV_REQUIREMENTS_BASE = 'base'
 DEV_REQUIREMENTS_MARKERS = 'markers'
+
+SECTION_PACKAGE_DEPS = '# Package dependencies (from packages/*/pyproject.toml)'
+SECTION_TOOLING_DEPS = (
+    '# Dev tooling requirements (from pyproject.toml tool.di_effect.dev_requirements)'
+)
 
 # ============================================================================
 # CLI
@@ -193,7 +199,7 @@ def _append_requirement(
     include_internal: bool,
     internal: set,
     seen: set,
-    ordered: List[str],
+    target: List[str],
 ) -> None:
     """Return append requirement."""
     if not requirement or requirement in seen:
@@ -203,12 +209,24 @@ def _append_requirement(
         if name and name in internal:
             return
     seen.add(requirement)
-    ordered.append(requirement)
+    target.append(requirement)
 
 
-def _build_requirements(root: Path, include_internal: bool) -> List[str]:
+def _requirement_sort_key(requirement: str) -> Tuple[str, str]:
+    """Return requirement sort key."""
+    name = parse_requirement_name(requirement) or requirement
+    return name.casefold(), requirement
+
+
+def _sort_requirements(requirements: List[str]) -> List[str]:
+    """Return sorted requirements."""
+    return sorted(requirements, key=_requirement_sort_key)
+
+
+def _build_requirements(root: Path, include_internal: bool) -> Tuple[List[str], List[str]]:
     seen = set()
-    ordered: List[str] = []
+    package_requirements: List[str] = []
+    tooling_requirements: List[str] = []
     internal = _collect_internal_packages(root)
     for pyproject_path in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
@@ -218,7 +236,7 @@ def _build_requirements(root: Path, include_internal: bool) -> List[str]:
                 include_internal=include_internal,
                 internal=internal,
                 seen=seen,
-                ordered=ordered,
+                target=package_requirements,
             )
     for requirement in _load_dev_tool_requirements(root):
         _append_requirement(
@@ -226,13 +244,18 @@ def _build_requirements(root: Path, include_internal: bool) -> List[str]:
             include_internal=include_internal,
             internal=internal,
             seen=seen,
-            ordered=ordered,
+            target=tooling_requirements,
         )
-    return ordered
+    return _sort_requirements(package_requirements), _sort_requirements(tooling_requirements)
 
 
-def _format_requirements(requirements: List[str]) -> str:
-    lines = [*HEADER, '', *requirements, '']
+def _format_requirements(package_requirements: List[str], tooling_requirements: List[str]) -> str:
+    lines = list(HEADER)
+    if package_requirements:
+        lines.extend(['', SECTION_PACKAGE_DEPS, *package_requirements])
+    if tooling_requirements:
+        lines.extend(['', SECTION_TOOLING_DEPS, *tooling_requirements])
+    lines.append('')
     return '\n'.join(lines)
 
 
@@ -240,8 +263,8 @@ def _run(args) -> int:
     """Run."""
     root = repo_root()
     output_path = (root / args.output).resolve()
-    requirements = _build_requirements(root, args.include_internal)
-    content = _format_requirements(requirements)
+    package_requirements, tooling_requirements = _build_requirements(root, args.include_internal)
+    content = _format_requirements(package_requirements, tooling_requirements)
 
     if args.check:
         existing = read_text_optional(output_path, encoding='utf-8')
