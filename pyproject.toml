@@ -12,7 +12,6 @@ base = [
   "pytest-env>=0.6",
   "pytest-xdist>=2.5",
   "pytest-timeout>=1.4",
-  "tox<4",
   "faker>=8.0.0,<15.0.0",
 ]
 
@@ -33,12 +32,10 @@ base = [
   "hypothesis>=6.0",
 ]
 "python_version < '3.8'" = [
-  "numpy>=1.19",
-  "packaging>=20.0",
+  "tox<4",
 ]
 "python_version >= '3.8'" = [
-  "numpy>=1.21",
-  "packaging>=23.0",
+  "tox>=4",
 ]
 "python_version >= '3.9'" = [
   "mdformat==0.7.22",
