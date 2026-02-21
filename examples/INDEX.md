@@ -380,7 +380,7 @@ For comprehensive understanding:
 - multi_sink.py
 
 ### Airflow/Dagster
-- web_flask.py (orchestration)
+- factor_scheduler.py (orchestration with DI)
 - spec_plan_runner.py (adapter pattern)
 
 ### DataHub

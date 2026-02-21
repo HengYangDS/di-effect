@@ -1,10 +1,22 @@
 """Contracts Layer: Result Contract - Basics.
 
-Demonstrates the Result[E, T] contract for explicit error handling.
-
 Architecture Layer: Contracts (Core Runtime)
-Contract: Result[E, T] - business error boundary
-Reference: ADR-023, ADR-028
+Contract: Result[E, T] - explicit error handling without exceptions
+Reference: ADR-023 (Result boundaries), ADR-028 (Error taxonomy)
+
+This example demonstrates Result[E, T] monad for explicit error handling:
+- Success(value: T) for successful operations
+- Failure(error: E) for business errors (not exceptions)
+- Type-safe error handling without try/catch
+- Railway-oriented programming foundation
+
+Key Concepts:
+    - Business Errors vs Platform Exceptions: Business logic errors (invalid input,
+      not found, etc.) use Result. Platform failures (network, disk) use exceptions.
+    - Explicit vs Implicit: Result forces explicit handling at compile time.
+      No silent failures or forgotten error checks.
+    - Composition: Result supports map/flat_map for functional composition
+      (see result_patterns.py).
 
 Run: python -m examples.foundations.result_basics
 """
@@ -23,11 +35,33 @@ from di_effect_core.result.outcomes import Success
 
 
 def divide(a: float, b: float) -> Result[str, float]:
-    """Divide two numbers, returning Result.
+    """Divide two numbers with explicit error handling.
+
+    Args:
+        a: Dividend (numerator).
+        b: Divisor (denominator).
 
     Returns:
-        Success(value) if b != 0
-        Failure(error) if b == 0
+        Result[str, float]: Success(value) if division succeeds,
+                           Failure(error) if division by zero.
+
+    Example:
+        >>> result = divide(10, 2)
+        >>> result.is_success()
+        True
+        >>> result.unwrap()
+        5.0
+
+        >>> result = divide(10, 0)
+        >>> result.is_failure()
+        True
+        >>> result.error
+        'Division by zero'
+
+    Note:
+        Division by zero is a **business error** (invalid input),
+        not a platform exception. Use Result for business logic errors,
+        exceptions for platform failures (network, disk, etc.).
     """
     if b == 0:
         return Failure(error='Division by zero')
@@ -35,7 +69,28 @@ def divide(a: float, b: float) -> Result[str, float]:
 
 
 def parse_int(value: str) -> Result[str, int]:
-    """Parse string to int, returning Result."""
+    """Parse string to integer with explicit error handling.
+
+    Args:
+        value: String to parse (whitespace trimmed automatically).
+
+    Returns:
+        Result[str, int]: Success(int_value) if parsing succeeds,
+                         Failure(error_msg) if parsing fails.
+
+    Example:
+        >>> parse_int('42').unwrap()
+        42
+        >>> parse_int('abc').error
+        'Cannot parse "abc" as integer'
+
+    Note:
+        Invalid input is a **business error** (user provided bad data),
+        not an exception. This enables:
+        - Type-safe error handling
+        - No try/catch needed
+        - Composable with map/flat_map
+    """
     try:
         return Success(value=int(value.strip()))
     except ValueError:
@@ -48,7 +103,37 @@ def parse_int(value: str) -> Result[str, int]:
 
 
 def main() -> None:
-    """Demonstrate Result contract basics."""
+    """Demonstrate Result contract basics with comprehensive examples.
+
+    This function shows the complete Result workflow:
+    1. Success case: Returning values wrapped in Success
+    2. Failure case: Returning errors wrapped in Failure
+    3. Explicit handling: Using fold() for both branches
+    4. Type safety: Compiler ensures both branches are handled
+
+    Key Learning Points:
+        - Result[E, T] is a sum type: Success(value: T) | Failure(error: E)
+        - No silent failures: Cannot access .value without checking is_success()
+        - No forgotten errors: Type system forces explicit handling
+        - Composable: Chainable with map/flat_map (see result_patterns.py)
+        - Railway-oriented: Success/Failure flow like railway tracks
+
+    Error Handling Philosophy:
+        - Business Errors → Result: Division by zero, parse errors, not found
+        - Platform Exceptions → Exceptions: Network errors, disk full, OOM
+        - Boundary: Result for expected errors, exceptions for unexpected failures
+
+    Example Output:
+        Example 1: Successful operation
+          divide(10, 2): Success(value=5.0)
+          is_success: True
+          unwrap: 5.0
+
+        Example 2: Business error (not exception)
+          divide(10, 0): Failure(error='Division by zero')
+          is_failure: True
+          error: Division by zero
+    """
     print('=' * 70)
     print('Contracts Layer: Result Contract - Basics')
     print('=' * 70)
@@ -79,6 +164,15 @@ def main() -> None:
     print('Example 3: Explicit handling with fold')
 
     def format_result(r: Result[str, float]) -> str:
+        """Format Result for display using fold.
+
+        fold() is the primary way to handle Result:
+        - on_success: Function to apply to Success value
+        - on_failure: Function to apply to Failure error
+        - Both branches MUST be provided (exhaustive handling)
+
+        This eliminates forgotten error checks at compile time.
+        """
         return r.fold(
             on_failure=lambda err: f'[BUSINESS ERROR] {err}',
             on_success=lambda val: f'[SUCCESS] {val}',

@@ -238,9 +238,9 @@ Layer 9: Advanced Topics (advanced_production/)
 
 | File | Orchestrator | Pattern | Lines |
 |------|--------------|---------|-------|
-| `web_flask.py` | Flask/WSGI | Web service integration | ~130 |
+| `factor_scheduler.py` | Quantitative Platform | Daily factor calculation | ~400 |
 
-**Note**: Airflow/Dagster exports are handled via `di-effect-orchestration` package adapters
+**Note**: Demonstrates realistic quant platform orchestration with multi-service DI, caching, and error handling. Airflow/Dagster exports are handled via `di-effect-orchestration` package adapters
 
 **Time Investment**: ~30 minutes
 

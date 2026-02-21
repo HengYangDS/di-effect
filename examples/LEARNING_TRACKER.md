@@ -284,7 +284,7 @@ Total Time Invested: ___ hours
 
 | ✓ | Example | Time | Completed | Notes |
 |---|---------|------|-----------|-------|
-| [ ] | web_flask.py | 25min | ___/___/___ | |
+| [ ] | factor_scheduler.py | 30min | ___/___/___ | Daily factor orchestration |
 
 **Progress**: ___/1 completed (___%)
 **Time Spent**: ___ min / 25 min target
