@@ -682,7 +682,7 @@ Before contributing, review:
 1. **Existing Examples**: Study `foundations/` directory
 2. **Guidelines**: Read `guidelines.md`
 3. **INDEX**: Review `examples/INDEX.md` for organization
-4. **Quick Reference**: Check `QUICK_REFERENCE.md` for patterns
+4. **Quick Reference**: Check `REFERENCE.md` for patterns
 
 ---
 

@@ -151,7 +151,7 @@ def retry_with_backoff(func, max_attempts=3, base_delay=1.0):
     return Failure(error="Max retries exceeded")
 ```
 
-**See**: `notebooks/quickstart/04_production_patterns.ipynb`
+**See**: `notebooks/quickstart/production_patterns.ipynb`
 
 ---
 
@@ -171,7 +171,7 @@ if checkpoint:
     start_from = checkpoint["last_id"]
 ```
 
-**See**: `quant_scenarios/daily_factor_pipeline.py`, `notebooks/quickstart/04_production_patterns.ipynb`
+**See**: `quant_scenarios/daily_factor_pipeline.py`, `notebooks/quickstart/production_patterns.ipynb`
 
 ---
 
@@ -214,7 +214,7 @@ def log(level, message, **context):
 log("INFO", "Pipeline started", trade_date="2026-01-02", rows=1000)
 ```
 
-**See**: `notebooks/quickstart/04_production_patterns.ipynb`
+**See**: `notebooks/quickstart/production_patterns.ipynb`
 
 ---
 
@@ -249,7 +249,7 @@ class A:
         self.b = b
 ```
 
-**See**: `foundations/lazy_dependencies.py`, `notebooks/quickstart/01_hello_di.ipynb`
+**See**: `foundations/lazy_dependencies.py`, `notebooks/quickstart/hello_di.ipynb`
 
 ---
 
@@ -329,18 +329,18 @@ result = effect.run(context)
 1. `foundations/injector_basics.py` - DI fundamentals
 2. `foundations/result_basics.py` - Error handling
 3. `foundations/effect_basics.py` - Context-aware computation
-4. `notebooks/quickstart/01_hello_di.ipynb` - Interactive DI
+4. `notebooks/quickstart/hello_di.ipynb` - Interactive DI
 
 ### Intermediate (4-5 hours)
 5. `foundations/result_patterns.py` - Composition patterns
 6. `foundations/effect_patterns.py` - Effect chains
 7. `dsl_and_pipelines/pipeline.py` - Pipeline DSL
-8. `notebooks/quickstart/03_first_pipeline.ipynb` - Build pipelines
+8. `notebooks/quickstart/first_pipeline.ipynb` - Build pipelines
 
 ### Advanced (5-6 hours)
 9. `cdc_and_pit/cdc_to_pit.py` - CDC/PIT concepts
 10. `quant_scenarios/daily_factor_pipeline.py` - Real E2E pipeline
-11. `notebooks/quickstart/04_production_patterns.ipynb` - Production patterns
+11. `notebooks/quickstart/production_patterns.ipynb` - Production patterns
 12. `governance_and_quality/quality_lineage.py` - Quality + lineage
 
 **Total**: ~12-15 hours for mastery
@@ -373,7 +373,7 @@ result = effect.run(context)
 | Pipeline DSL | `dsl_and_pipelines/pipeline.py` | ~150 | Intermediate |
 | CDC/PIT | `cdc_and_pit/cdc_to_pit.py` | ~300 | Intermediate |
 | Quant E2E | `quant_scenarios/daily_factor_pipeline.py` | ~1940 | Advanced |
-| Production | `notebooks/quickstart/04_production_patterns.ipynb` | ~485 | Advanced |
+| Production | `notebooks/quickstart/production_patterns.ipynb` | ~485 | Advanced |
 
 ---
 
@@ -390,7 +390,7 @@ result = effect.run(context)
 ## 🎯 Next Steps After This Reference
 
 1. Run `python -m examples.foundations.injector_basics`
-2. Work through notebooks `01_hello_di.ipynb` → `04_production_patterns.ipynb`
+2. Work through notebooks `hello_di.ipynb` → `production_patterns.ipynb`
 3. Study `daily_factor_pipeline.py` for complete E2E example
 4. Read full documentation at `examples/README.md`
 

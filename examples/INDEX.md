@@ -28,7 +28,7 @@
 | **injector_basics.py** | 10min | Register services, resolve dependencies | `python -m examples.foundations.injector_basics` |
 | **result_basics.py** | 10min | Handle errors with Result[E,T] | `python -m examples.foundations.result_basics` |
 | **effect_basics.py** | 15min | Context-dependent computation | `python -m examples.foundations.effect_basics` |
-| **01_hello_di.ipynb** | 20min | Interactive DI tutorial with exercises | Jupyter: `notebooks/quickstart/01_hello_di.ipynb` |
+| **hello_di.ipynb** | 20min | Interactive DI tutorial with exercises | Jupyter: `notebooks/quickstart/hello_di.ipynb` |
 
 **Total**: ~55 minutes for solid foundation
 
@@ -45,7 +45,7 @@
 | **effect_patterns.py** | 20min | Effect chains and workflows | Beginner + context management |
 | **pipeline.py** | 20min | Declarative pipeline DSL | Beginner + spec/plan/runner |
 | **cdc_to_pit.py** | 25min | CDC events to PIT tables | Beginner + CDC concepts |
-| **03_first_pipeline.ipynb** | 30min | Build data transformation pipelines | Beginner + interactive building |
+| **first_pipeline.ipynb** | 30min | Build data transformation pipelines | Beginner + interactive building |
 
 **Total**: ~2 hours for intermediate proficiency
 
@@ -61,7 +61,7 @@
 | **quality_lineage.py** | 30min | Data quality + lineage tracking | DataHub integration, metadata |
 | **lazy_dependencies.py** | 20min | Breaking circular dependencies | Advanced DI patterns |
 | **injector_async.py** | 25min | Async dependency resolution | Concurrency, parallel execution |
-| **04_production_patterns.ipynb** | 45min | Production-ready patterns | Retry, checkpoints, monitoring |
+| **production_patterns.ipynb** | 45min | Production-ready patterns | Retry, checkpoints, monitoring |
 
 **Total**: ~3 hours for advanced mastery
 
@@ -76,7 +76,7 @@
 ```
 Step 1: injector_basics.py (10min)
   ↓
-Step 2: 01_hello_di.ipynb (20min) - Interactive practice
+Step 2: hello_di.ipynb (20min) - Interactive practice
   ↓
 Step 3: injector_dependencies.py (15min)
   ↓
@@ -104,7 +104,7 @@ Step 1: result_basics.py (10min)
   ↓
 Step 2: result_patterns.py (15min) - Railway programming
   ↓
-Step 3: 02_result_patterns.ipynb (20min) - Interactive practice
+Step 3: result_patterns.ipynb (20min) - Interactive practice
   ↓
 Step 4: effect_basics.py (15min) - Reader monad
   ↓
@@ -126,7 +126,7 @@ Step 7: factory.py (20min) - Protocol-based abstractions
 ```
 Step 1: pipeline.py (20min) - Pipeline DSL basics
   ↓
-Step 2: 03_first_pipeline.ipynb (30min) - Interactive building
+Step 2: first_pipeline.ipynb (30min) - Interactive building
   ↓
 Step 3: pipeline_steps.py (25min) - Step patterns
   ↓
@@ -140,7 +140,7 @@ Step 5: multi_source_fusion.py (30min) - Combine sources
   ↓
 Step 6: quality_lineage.py (30min) - Quality + governance
   ↓
-Step 7: 04_production_patterns.ipynb (45min) - Production deploy
+Step 7: production_patterns.ipynb (45min) - Production deploy
 ```
 
 **Outcome**: Build production-grade data pipelines
@@ -197,7 +197,7 @@ Step 8: streaming.py (40min) - Real-time streaming
 | result_patterns.py | 🟡 | 15min | map/flat_map composition |
 | effect_basics.py | 🟢 | 15min | Effect[R,E,T] basics |
 | effect_patterns.py | 🟡 | 20min | Effect chains & workflows |
-| 04_production_patterns.ipynb | 🔴 | 45min | Retry, recovery, monitoring |
+| production_patterns.ipynb | 🔴 | 45min | Retry, recovery, monitoring |
 
 ---
 
@@ -209,7 +209,7 @@ Step 8: streaming.py (40min) - Real-time streaming
 | pipeline_hello_world.py | 🟢 | 10min | Simplest pipeline |
 | pipeline_steps.py | 🟡 | 25min | @step decorator patterns |
 | spec_plan_runner.py | 🟡 | 25min | Spec/Plan/Runner separation |
-| 03_first_pipeline.ipynb | 🟡 | 30min | Interactive pipeline building |
+| first_pipeline.ipynb | 🟡 | 30min | Interactive pipeline building |
 
 ---
 
@@ -312,7 +312,7 @@ For comprehensive understanding:
 
 ### "I want to understand dependency injection"
 
-**Start**: injector_basics.py + 01_hello_di.ipynb
+**Start**: injector_basics.py + hello_di.ipynb
 **Practice**: injector_dependencies.py → injector_scopes.py
 **Master**: lazy_dependencies.py + markers_advanced.py
 
@@ -322,9 +322,9 @@ For comprehensive understanding:
 
 ### "I want to build data pipelines"
 
-**Start**: pipeline_hello_world.py + 03_first_pipeline.ipynb
+**Start**: pipeline_hello_world.py + first_pipeline.ipynb
 **Practice**: pipeline_steps.py → spec_plan_runner.py
-**Master**: daily_factor_pipeline.py + 04_production_patterns.ipynb
+**Master**: daily_factor_pipeline.py + production_patterns.ipynb
 
 **Total**: 4-5 hours
 
@@ -342,9 +342,9 @@ For comprehensive understanding:
 
 ### "I want production-ready error handling"
 
-**Start**: result_basics.py + 02_result_patterns.ipynb
+**Start**: result_basics.py + result_patterns.ipynb
 **Learn**: effect_basics.py → effect_patterns.py
-**Apply**: 04_production_patterns.ipynb
+**Apply**: production_patterns.ipynb
 
 **Total**: 2-3 hours
 
@@ -423,13 +423,13 @@ High Complexity (🔴)
 
 **Saturday** (4-5 hours):
 1. Morning: Foundations (injector_basics → result_basics → effect_basics)
-2. Afternoon: Pipelines (pipeline.py → 03_first_pipeline.ipynb)
+2. Afternoon: Pipelines (pipeline.py → first_pipeline.ipynb)
 3. Evening: Practice exercises in notebooks
 
 **Sunday** (4-5 hours):
 1. Morning: Data Engineering (data_ingestion/*)
 2. Afternoon: CDC/PIT (cdc_to_pit.py → binlog_realtime.py)
-3. Evening: Production (04_production_patterns.ipynb)
+3. Evening: Production (production_patterns.ipynb)
 
 **Outcome**: Ready to build production pipelines
 
@@ -439,9 +439,9 @@ High Complexity (🔴)
 
 **Monday**: DI fundamentals (injector_basics → injector_dependencies → injector_scopes)
 **Tuesday**: FP patterns (result_basics → effect_basics → effect_patterns)
-**Wednesday**: Pipelines (pipeline.py → pipeline_steps.py → 03_first_pipeline.ipynb)
+**Wednesday**: Pipelines (pipeline.py → pipeline_steps.py → first_pipeline.ipynb)
 **Thursday**: Data sources (data_ingestion/* → multi_source_fusion.py)
-**Friday**: Production (daily_factor_pipeline.py → 04_production_patterns.ipynb)
+**Friday**: Production (daily_factor_pipeline.py → production_patterns.ipynb)
 
 **Outcome**: Complete mastery of di-effect
 
@@ -461,7 +461,7 @@ High Complexity (🔴)
 ## 🔗 Quick Links
 
 - **Glossary**: [examples/README.md](README.md#glossary)
-- **Quick Reference**: [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
+- **Quick Reference**: [REFERENCE.md](REFERENCE.md)
 - **Troubleshooting**: [notebooks/README.md](../notebooks/README.md#troubleshooting)
 - **Performance Tips**: [examples/README.md](README.md#performance-tips)
 
