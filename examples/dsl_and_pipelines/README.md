@@ -37,6 +37,7 @@ This directory demonstrates **di-effect's declarative Pipeline DSL** for buildin
 **Run**: `python -m examples.dsl_and_pipelines.pipeline_hello_world`
 
 **Key Code**:
+
 ```python
 @step
 def fetch_ohlcv(symbol: str) -> Dict[str, List[float]]:
@@ -83,6 +84,7 @@ def calculate_momentum(ohlcv: Dict) -> float:
 **Run**: `python -m examples.dsl_and_pipelines.pipeline_steps`
 
 **Key Patterns**:
+
 ```python
 @step(tags=['data_quality'])
 def validate_data(df: DataFrame, threshold: float = 0.95) -> Result[str, DataFrame]:
@@ -164,6 +166,7 @@ If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
 ### 1. Factor Calculation Pipelines
 **Pattern**: Multi-stage factor computation with data quality checks
+
 ```python
 pipeline('factor_calculation')
     .steps(
@@ -182,6 +185,7 @@ pipeline('factor_calculation')
 
 ### 2. Data Ingestion Workflows
 **Pattern**: Extract-Transform-Load with error recovery
+
 ```python
 pipeline('data_ingestion')
     .steps(
@@ -198,6 +202,7 @@ pipeline('data_ingestion')
 
 ### 3. Real-Time Market Data Processing
 **Pattern**: Stream processing with windowing and aggregation
+
 ```python
 pipeline('market_data_stream')
     .steps(
@@ -214,6 +219,7 @@ pipeline('market_data_stream')
 
 ### 4. Backtest Data Preparation
 **Pattern**: Historical data alignment with PIT semantics
+
 ```python
 pipeline('backtest_prep')
     .steps(

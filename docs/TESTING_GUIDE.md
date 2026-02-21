@@ -759,7 +759,7 @@ Before deploying:
 ## 📚 Additional Resources
 
 - **Examples**: `examples/foundations/` for testable patterns
-- **Notebooks**: `notebooks/quickstart/04_production_patterns.ipynb` for testing strategies
+- **Notebooks**: `notebooks/quickstart/production_patterns.ipynb` for testing strategies
 - **Quick Reference**: `examples/QUICK_REFERENCE.md` for common patterns
 
 ---

@@ -58,6 +58,7 @@ Start Here
 **Scenario**: UserService needs DatabaseConnection
 
 **Decision**:
+
 ```python
 ✅ Use: Injector + Inject[T]
 📝 Example: examples/foundations/injector_basics.py
@@ -76,6 +77,7 @@ Start Here
 **Scenario**: DatabaseConnection is expensive to create
 
 **Decision**:
+
 ```python
 ✅ Use: Injector + Scope.SINGLETON
 📝 Example: examples/foundations/injector_scopes.py
@@ -94,6 +96,7 @@ Start Here
 **Scenario**: parse_json() can fail with invalid input
 
 **Decision**:
+
 ```python
 ✅ Use: Result[E, T]
 📝 Example: examples/foundations/result_basics.py
@@ -112,6 +115,7 @@ Start Here
 **Scenario**: parse → validate → transform → save
 
 **Decision**:
+
 ```python
 ✅ Use: Result[E, T] with flat_map()
 📝 Example: examples/foundations/result_patterns.py
@@ -130,6 +134,7 @@ Start Here
 **Scenario**: API calls need different configs (dev/staging/prod)
 
 **Decision**:
+
 ```python
 ✅ Use: Effect[Config, E, T]
 📝 Example: examples/foundations/effect_basics.py
@@ -148,6 +153,7 @@ Start Here
 **Scenario**: Read CSV → Transform → Write to database
 
 **Decision**:
+
 ```python
 ✅ Use: @step + pipeline()
 📝 Example: examples/dsl_and_pipelines/pipeline_hello_world.py
@@ -166,6 +172,7 @@ Start Here
 **Scenario**: Quantitative strategy backtesting with financial data
 
 **Decision**:
+
 ```python
 ✅ Use: CDC → PIT table construction
 📝 Example: examples/cdc_and_pit/cdc_to_pit.py
@@ -184,6 +191,7 @@ Start Here
 **Scenario**: ServiceA and ServiceB depend on each other
 
 **Decision**:
+
 ```python
 ✅ Use: Lazy[T]
 📝 Example: examples/foundations/lazy_dependencies.py
@@ -202,9 +210,10 @@ Start Here
 **Scenario**: API calls fail intermittently, need retry logic
 
 **Decision**:
+
 ```python
 ✅ Use: Retry with exponential backoff
-📝 Example: notebooks/quickstart/04_production_patterns.ipynb
+📝 Example: notebooks/quickstart/production_patterns.ipynb
 ⏱️ Time: 45 minutes
 ```
 
@@ -220,6 +229,7 @@ Start Here
 **Scenario**: Combine data from MySQL, Redis, and S3
 
 **Decision**:
+
 ```python
 ✅ Use: Multi-source fusion pipeline
 📝 Example: examples/data_fusion/multi_source_fusion.py
@@ -468,6 +478,7 @@ pipeline("quant_daily")
 ### ❌ Anti-Pattern 1: Global Injector
 
 **Bad**:
+
 ```python
 # Global singleton injector
 GLOBAL_INJECTOR = Injector()
@@ -482,6 +493,7 @@ def some_function():
 - Couples code to global state
 
 **Better**:
+
 ```python
 def some_function(service: Inject[MyService]):
     # Explicit dependency
@@ -493,6 +505,7 @@ def some_function(service: Inject[MyService]):
 ### ❌ Anti-Pattern 2: Result for Platform Errors
 
 **Bad**:
+
 ```python
 def read_file(path: str) -> Result[str, str]:
     try:
@@ -507,6 +520,7 @@ def read_file(path: str) -> Result[str, str]:
 - Should propagate to caller
 
 **Better**:
+
 ```python
 def read_file(path: str) -> str:
     # Let FileNotFoundError propagate
@@ -518,6 +532,7 @@ def read_file(path: str) -> str:
 ### ❌ Anti-Pattern 3: Overusing Lazy[T]
 
 **Bad**:
+
 ```python
 class Service:
     def __init__(
@@ -535,6 +550,7 @@ class Service:
 - Complicates code
 
 **Better**:
+
 ```python
 class Service:
     def __init__(
@@ -553,6 +569,7 @@ Only use Lazy[T] for breaking circular dependencies.
 ### ❌ Anti-Pattern 4: Exception-Based Flow Control
 
 **Bad**:
+
 ```python
 try:
     user = get_user(123)
@@ -567,6 +584,7 @@ except UserNotFoundError:
 - Performance overhead
 
 **Better**:
+
 ```python
 result = get_user(123)
 user = result.value if result.is_success() else create_default_user()
@@ -577,6 +595,7 @@ user = result.value if result.is_success() else create_default_user()
 ### ❌ Anti-Pattern 5: Monolithic Pipeline Steps
 
 **Bad**:
+
 ```python
 @step
 def giant_transformation(data: list) -> list:
@@ -592,6 +611,7 @@ def giant_transformation(data: list) -> list:
 - Can't reuse parts
 
 **Better**:
+
 ```python
 @step
 def parse_data(data: list) -> list:
@@ -648,17 +668,17 @@ Before choosing a pattern, ask:
 
 ### If you need DI → Start here:
 1. `examples/foundations/injector_basics.py`
-2. `notebooks/quickstart/01_hello_di.ipynb`
+2. `notebooks/quickstart/hello_di.ipynb`
 3. `examples/foundations/injector_scopes.py`
 
 ### If you need error handling → Start here:
 1. `examples/foundations/result_basics.py`
-2. `notebooks/quickstart/02_result_patterns.ipynb`
+2. `notebooks/quickstart/result_patterns.ipynb`
 3. `examples/foundations/result_patterns.py`
 
 ### If you need pipelines → Start here:
 1. `examples/dsl_and_pipelines/pipeline_hello_world.py`
-2. `notebooks/quickstart/03_first_pipeline.ipynb`
+2. `notebooks/quickstart/first_pipeline.ipynb`
 3. `examples/dsl_and_pipelines/pipeline_steps.py`
 
 ### If you need CDC/PIT → Start here:
@@ -667,7 +687,7 @@ Before choosing a pattern, ask:
 3. `examples/quant_scenarios/daily_factor_pipeline.py`
 
 ### If you need production patterns → Start here:
-1. `notebooks/quickstart/04_production_patterns.ipynb`
+1. `notebooks/quickstart/production_patterns.ipynb`
 2. `docs/TESTING_GUIDE.md`
 3. `examples/advanced_production/monitoring.py`
 

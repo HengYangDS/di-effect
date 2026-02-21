@@ -38,6 +38,7 @@
 ### Migration Example 1: Basic Service
 
 **Spring (Java)**:
+
 ```java
 @Component
 public class UserService {
@@ -60,6 +61,7 @@ public class AppConfig {
 ```
 
 **di-effect (Python)**:
+
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
@@ -93,6 +95,7 @@ service = injector.resolve(UserService)
 ### Migration Example 2: Singleton Scope
 
 **Spring**:
+
 ```java
 @Component
 @Scope("singleton")  // Default
@@ -100,6 +103,7 @@ public class ConfigService { }
 ```
 
 **di-effect**:
+
 ```python
 from di_effect_core.injector.scope import Scope
 
@@ -111,6 +115,7 @@ injector.register(ConfigService, scope=Scope.SINGLETON)  # Default
 ### Migration Example 3: Prototype Scope
 
 **Spring**:
+
 ```java
 @Component
 @Scope("prototype")
@@ -118,6 +123,7 @@ public class RequestHandler { }
 ```
 
 **di-effect**:
+
 ```python
 injector.register(RequestHandler, scope=Scope.TRANSIENT)
 ```
@@ -127,6 +133,7 @@ injector.register(RequestHandler, scope=Scope.TRANSIENT)
 ### Migration Example 4: Lazy Initialization
 
 **Spring**:
+
 ```java
 @Component
 public class ServiceA {
@@ -137,6 +144,7 @@ public class ServiceA {
 ```
 
 **di-effect**:
+
 ```python
 from di_effect_core.runtime.lazy import Lazy
 
@@ -170,6 +178,7 @@ class ServiceA:
 ### Migration Example 1: Module Configuration
 
 **Guice**:
+
 ```java
 public class AppModule extends AbstractModule {
     @Override
@@ -183,6 +192,7 @@ Injector injector = Guice.createInjector(new AppModule());
 ```
 
 **di-effect**:
+
 ```python
 from typing import Protocol
 
@@ -204,6 +214,7 @@ injector.register(CacheInterface, factory=RedisCache)
 ### Migration Example 2: Provider Pattern
 
 **Guice**:
+
 ```java
 @Inject
 Provider<ExpensiveResource> resourceProvider;
@@ -212,6 +223,7 @@ ExpensiveResource resource = resourceProvider.get();
 ```
 
 **di-effect**:
+
 ```python
 class Service:
     def __init__(self, resource: Inject[Lazy[ExpensiveResource]]):
@@ -242,6 +254,7 @@ class Service:
 ### Migration Example 1: Container to Injector
 
 **dependency_injector**:
+
 ```python
 from dependency_injector import containers, providers
 
@@ -265,6 +278,7 @@ service = container.user_service()
 ```
 
 **di-effect**:
+
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.injector.scope import Scope
@@ -295,6 +309,7 @@ service = injector.resolve(UserService)
 ### Migration Example 2: Wiring
 
 **dependency_injector**:
+
 ```python
 from dependency_injector.wiring import inject, Provide
 
@@ -309,6 +324,7 @@ container.wire(modules=[__name__])
 ```
 
 **di-effect**:
+
 ```python
 # Option 1: Explicit resolution
 def process_user(user_id: int):
@@ -344,6 +360,7 @@ result = computation.run(injector, user_id=123)
 ### Migration Example
 
 **injector (Python)**:
+
 ```python
 from injector import Injector, inject, Module, provider, singleton
 
@@ -363,6 +380,7 @@ service = injector.get(UserService)
 ```
 
 **di-effect**:
+
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.injector.scope import Scope
@@ -390,12 +408,14 @@ service = injector.resolve(UserService)
 ### 1. Type Safety with Protocol
 
 **Other frameworks**:
+
 ```python
 # Runtime type checking only
 injector.register(DatabaseInterface, MySQLDatabase)
 ```
 
 **di-effect**:
+
 ```python
 from typing import Protocol
 
@@ -416,6 +436,7 @@ injector.register(DatabaseInterface, factory=MySQLDatabase)
 ### 2. Explicit Error Handling with Result[E,T]
 
 **Other frameworks** (exceptions):
+
 ```python
 def get_user(user_id: int) -> User:
     if not user_exists(user_id):
@@ -424,6 +445,7 @@ def get_user(user_id: int) -> User:
 ```
 
 **di-effect** (Result):
+
 ```python
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success, Failure
@@ -496,6 +518,7 @@ Create inventory of:
 ### Step 2: Replace Annotations (2-4 hours)
 
 **Before** (Spring):
+
 ```java
 @Component
 @Scope("singleton")
@@ -506,6 +529,7 @@ public class MyService {
 ```
 
 **After** (di-effect):
+
 ```python
 from di_effect_core.markers.injection import Inject
 from di_effect_core.injector.scope import Scope
@@ -550,6 +574,7 @@ def configure_injector() -> Injector:
 ### Step 4: Handle Circular Dependencies (1-2 hours)
 
 **Before** (Spring handles automatically):
+
 ```java
 @Component
 class A {
@@ -563,6 +588,7 @@ class B {
 ```
 
 **After** (di-effect with Lazy):
+
 ```python
 from di_effect_core.runtime.lazy import Lazy
 
@@ -589,6 +615,7 @@ injector.register(B)
 Replace exception-based error handling:
 
 **Before**:
+
 ```python
 def process_order(order_id: int) -> Order:
     order = order_repo.find_by_id(order_id)
@@ -603,6 +630,7 @@ def process_order(order_id: int) -> Order:
 ```
 
 **After**:
+
 ```python
 def process_order(order_id: int) -> Result[str, Order]:
     return (

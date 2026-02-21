@@ -158,6 +158,7 @@ Run: python -m examples.[module.path]
 ```
 
 **Example**:
+
 ```python
 """Contracts Layer: Result Contract - Basics.
 

@@ -227,6 +227,7 @@ log("INFO", "Pipeline started", trade_date="2026-01-02", rows=1000)
 ```
 
 **Solution**: Register all dependencies before resolving
+
 ```python
 injector.register(Database)  # Add this!
 injector.register(UserService)
@@ -241,6 +242,7 @@ injector.register(UserService)
 ```
 
 **Solution**: Use `Lazy[T]` to break the cycle
+
 ```python
 from di_effect_core.runtime.lazy import Lazy
 
@@ -260,6 +262,7 @@ class A:
 ```
 
 **Solution**: Fix type annotation in `Inject[T]`
+
 ```python
 # Wrong
 def __init__(self, db: Inject[str]):

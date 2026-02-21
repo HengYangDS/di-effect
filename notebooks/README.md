@@ -52,7 +52,7 @@ Start with: **`quickstart/01_hello_di.ipynb`**
 
 Complete these 4 notebooks in order for a solid foundation:
 
-#### 📓 01_hello_di.ipynb
+#### 📓 hello_di.ipynb
 **Time**: 20 minutes | **Level**: Beginner | **Status**: ✅ Complete
 
 Your first dependency injection example. Learn to:
@@ -68,7 +68,7 @@ Your first dependency injection example. Learn to:
 
 ---
 
-#### 📓 02_result_patterns.ipynb
+#### 📓 result_patterns.ipynb
 **Time**: 25 minutes | **Level**: Beginner | **Status**: ✅ Complete
 
 Error handling without exceptions using `Result[E, T]`. Learn to:
@@ -84,7 +84,7 @@ Error handling without exceptions using `Result[E, T]`. Learn to:
 
 ---
 
-#### 📓 03_first_pipeline.ipynb
+#### 📓 first_pipeline.ipynb
 **Time**: 30 minutes | **Level**: Intermediate | **Status**: ✅ Complete
 
 Build your first data transformation pipeline. Learn to:
@@ -101,7 +101,7 @@ Build your first data transformation pipeline. Learn to:
 
 ---
 
-#### 📓 04_production_patterns.ipynb
+#### 📓 production_patterns.ipynb
 **Time**: 45 minutes | **Level**: Advanced | **Status**: ✅ Complete
 
 Production-ready patterns for robust pipelines. Learn to:
@@ -246,7 +246,7 @@ HTML(html)
 
 Run notebooks in the cloud (no setup):
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/your-org/di-effect/blob/main/notebooks/quickstart/01_hello_di.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/your-org/di-effect/blob/main/notebooks/quickstart/hello_di.ipynb)
 
 **Note**: You'll need to install di-effect in Colab:
 ```python

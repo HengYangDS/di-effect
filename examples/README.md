@@ -376,7 +376,7 @@ def merge(prices: dict, fundamentals: dict) -> dict:  # Waits for both
 
 **Impact**: 2-3x speedup for I/O-bound pipelines
 
-**See**: `notebooks/quickstart/03_first_pipeline.ipynb` (Example 3)
+**See**: `notebooks/quickstart/first_pipeline.ipynb` (Example 3)
 
 ---
 
@@ -446,7 +446,7 @@ stats.print_stats(20)  # Top 20 slowest functions
 - >10ms per call AND >100 calls/sec, OR
 - User-facing latency >100ms
 
-**See**: `notebooks/quickstart/04_production_patterns.ipynb` (Pattern 5)
+**See**: `notebooks/quickstart/production_patterns.ipynb` (Pattern 5)
 
 ---
 
@@ -488,6 +488,7 @@ Use Effect for business logic, Computation for injectable components.
 
 ### Q: How do I run examples locally?
 **A**:
+
 ```bash
 # Individual example
 python -m examples.foundations.injector_basics

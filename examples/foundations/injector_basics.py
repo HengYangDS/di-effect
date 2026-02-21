@@ -205,6 +205,6 @@ def _related_examples() -> None:
 
     Next: injector_dependencies.py - Learn dependency graph construction
     Advanced: injector_scopes.py - Understand lifecycle management (SINGLETON/TRANSIENT)
-    See also: notebooks/quickstart/01_hello_di.ipynb - Interactive learning with exercises
+    See also: notebooks/quickstart/hello_di.ipynb - Interactive learning with exercises
     Pattern: Dependency Injection basics - foundation for all other examples
     """

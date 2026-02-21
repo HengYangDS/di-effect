@@ -136,12 +136,12 @@ Each example connects to other concepts. Here's how they relate:
 ### From injector_basics.py
 - **Next**: `injector_dependencies.py` - Learn dependency graph construction
 - **Advanced**: `injector_scopes.py` - Understand lifecycle management
-- **See also**: `notebooks/quickstart/01_hello_di.ipynb` - Interactive learning
+- **See also**: `notebooks/quickstart/hello_di.ipynb` - Interactive learning
 
 ### From result_basics.py
 - **Next**: `result_patterns.py` - Composition patterns
 - **Combine with**: `effect_basics.py` - Result + Reader monad
-- **See also**: `notebooks/quickstart/02_result_patterns.ipynb` - Interactive learning
+- **See also**: `notebooks/quickstart/result_patterns.ipynb` - Interactive learning
 
 ### From effect_basics.py
 - **Prerequisites**: `result_patterns.py` - Understand Result first
@@ -155,7 +155,7 @@ Each example connects to other concepts. Here's how they relate:
 
 ### From lazy_dependencies.py
 - **Prerequisites**: `injector_dependencies.py` - Know dependency graphs
-- **See also**: `notebooks/quickstart/01_hello_di.ipynb` - Error handling section
+- **See also**: `notebooks/quickstart/hello_di.ipynb` - Error handling section
 - **Pattern**: Breaks cycles without coupling
 
 ### From markers_advanced.py
