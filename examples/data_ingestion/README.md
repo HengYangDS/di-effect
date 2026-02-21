@@ -55,7 +55,6 @@ class FactorRepository:
         self.db = db
 ```
 
----
 
 ### rdbms_connector.py
 **Time**: 20min | **Level**: 🟡 Intermediate
@@ -97,7 +96,6 @@ def fetch_fundamentals(symbols: List[str]) -> Result[str, DataFrame]:
 - Automatic retry on transient failures
 - Type-safe result parsing
 
----
 
 ### redis_snapshot.py
 **Time**: 15min | **Level**: 🟡 Intermediate
@@ -135,7 +133,6 @@ def snapshot_latest_prices(symbols: List[str]) -> Dict[str, float]:
 
 **Use Case**: High-frequency trading systems need <10ms factor calculation
 
----
 
 ### dolphindb_timeseries.py
 **Time**: 25min | **Level**: 🔴 Advanced
@@ -183,7 +180,6 @@ def query_ohlcv_range(
 
 **Key Optimization**: Partition by (date, symbol) for optimal range queries
 
----
 
 ### object_store.py
 **Time**: 20min | **Level**: 🟡 Intermediate
@@ -237,7 +233,6 @@ s3://quant-factors/
 
 **Benefits**: Hive-style partitioning enables fast range queries in Spark/Presto
 
----
 
 ### memmap_storage.py
 **Time**: 20min | **Level**: 🔴 Advanced
@@ -286,7 +281,6 @@ def load_factor_slice(dates: List[date]) -> np.array:
 
 **Use Case**: Backtest engine loading factors for 10+ years, only reading needed dates
 
----
 
 ### hybrid_storage.py
 **Time**: 25min | **Level**: 🔴 Advanced
@@ -339,7 +333,6 @@ class HybridFactorStore:
 
 **Savings**: 90% cost reduction vs all-PostgreSQL
 
----
 
 ### dataframe_io.py
 **Time**: 15min | **Level**: 🟡 Intermediate
@@ -476,7 +469,6 @@ def good_query(sql: str):
 
 **Speedup**: 50-100x for high-frequency queries
 
----
 
 ### Pattern 2: Batch Reads
 
@@ -493,7 +485,6 @@ data = db.query(f"SELECT * FROM ohlcv WHERE symbol IN ({','.join(symbols)})")
 
 **Speedup**: 500x for bulk operations
 
----
 
 ### Pattern 3: Format Selection
 
@@ -534,7 +525,6 @@ sql = "SELECT * FROM stocks WHERE symbol = %s"
 result = db.execute(sql, (symbol,))
 ```
 
----
 
 ### ❌ Pitfall 2: Loading Entire Dataset into Memory
 
@@ -554,7 +544,6 @@ df = pd.read_parquet(
 )
 ```
 
----
 
 ### ❌ Pitfall 3: Synchronous I/O in Async Context
 
@@ -588,7 +577,6 @@ async def fetch_data():
 
 **See**: `rdbms_connector.py` (connection pool configuration)
 
----
 
 ### Q: DolphinDB query is slow despite partitioning
 
@@ -599,7 +587,6 @@ async def fetch_data():
 
 **See**: `dolphindb_timeseries.py` (optimization section)
 
----
 
 ### Q: S3 multipart upload fails intermittently
 
@@ -631,7 +618,6 @@ def upload_with_retry(bucket, key, data):
 - psycopg2: https://www.psycopg.org/docs/
 - boto3 (S3): https://boto3.amazonaws.com/v1/documentation/api/latest/index.html
 
----
 
 **Total Examples**: 8 files (~1,500 lines)
 **Time Investment**: 2 hours for complete mastery

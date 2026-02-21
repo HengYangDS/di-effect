@@ -121,7 +121,6 @@ Layer 9: Advanced Topics (advanced_production/)
 
 **Time Investment**: ~2 hours
 
----
 
 ### dsl_and_pipelines/ - Pipeline DSL Core ⭐
 
@@ -137,7 +136,6 @@ Layer 9: Advanced Topics (advanced_production/)
 
 **Time Investment**: ~1 hour
 
----
 
 ### data_ingestion/ - Data Ingestion Layer
 
@@ -156,7 +154,6 @@ Layer 9: Advanced Topics (advanced_production/)
 
 **Time Investment**: ~2 hours
 
----
 
 ### cdc_and_pit/ - CDC & Point-in-Time Data ⭐ QUANT CORE
 
@@ -177,7 +174,6 @@ Layer 9: Advanced Topics (advanced_production/)
 
 **Time Investment**: ~2.5 hours
 
----
 
 ### quant_scenarios/ - Quantitative Business Scenarios ⭐ PRACTICAL
 
@@ -202,7 +198,6 @@ Layer 9: Advanced Topics (advanced_production/)
 
 **Time Investment**: ~4 hours
 
----
 
 ### data_fusion/ - Data Fusion Layer
 
@@ -216,7 +211,6 @@ Layer 9: Advanced Topics (advanced_production/)
 
 **Time Investment**: ~2 hours
 
----
 
 ### governance_and_quality/ - Governance & Quality
 
@@ -230,7 +224,6 @@ Layer 9: Advanced Topics (advanced_production/)
 
 **Time Investment**: ~1.5 hours
 
----
 
 ### orchestration/ - Production Orchestration
 
@@ -244,7 +237,6 @@ Layer 9: Advanced Topics (advanced_production/)
 
 **Time Investment**: ~30 minutes
 
----
 
 ### advanced_production/ - Advanced Production Topics
 
@@ -353,7 +345,6 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 
 **See**: `foundations/injector_scopes.py`
 
----
 
 ### Tip 2: Leverage Parallel Pipeline Execution
 
@@ -378,7 +369,6 @@ def merge(prices: dict, fundamentals: dict) -> dict:  # Waits for both
 
 **See**: `notebooks/quickstart/first_pipeline.ipynb` (Example 3)
 
----
 
 ### Tip 3: Use Lazy[T] Only When Necessary
 
@@ -399,7 +389,6 @@ class Service:
 
 **See**: `foundations/lazy_dependencies.py`
 
----
 
 ### Tip 4: Batch CDC Event Processing
 
@@ -420,7 +409,6 @@ for i in range(0, len(cdc_events), batch_size):
 
 **See**: `quant_scenarios/daily_factor_pipeline.py` (apply_cdc_events)
 
----
 
 ### Tip 5: Profile Before Optimizing
 
@@ -448,7 +436,6 @@ stats.print_stats(20)  # Top 20 slowest functions
 
 **See**: `notebooks/quickstart/production_patterns.ipynb` (Pattern 5)
 
----
 
 ### Performance Benchmarks
 
@@ -527,7 +514,6 @@ When adding new examples:
 4. Update this README with new examples
 5. Add tests to `tests/integration/examples/`
 
----
 
 **Total Examples**: 39 Python files (~9400 lines)
 **Test Coverage**: 8/8 integration tests passing (100%)

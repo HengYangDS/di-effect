@@ -48,7 +48,6 @@ Example: UPDATE stock_fundamentals SET pe_ratio = 25.3 WHERE symbol = 'AAPL'
 - Event sourcing for data lineage
 - Enables PIT table construction
 
----
 
 ### Point-in-Time (PIT) Semantics
 
@@ -183,7 +182,6 @@ Result: {'symbol': 'AAPL', 'pe_ratio': 25.3, 'roe': 0.35}
 - Duplicate events (deduplicate by event ID)
 - DELETE operations (close validity window)
 
----
 
 ### binlog_realtime.py
 **Time**: 30min | **Level**: 🔴 Advanced
@@ -325,7 +323,6 @@ def load_checkpoint() -> BinlogPosition:
 - Alert on lag >5 seconds (indicates downstream bottleneck)
 - Use separate MySQL user with REPLICATION SLAVE privilege
 
----
 
 ### fundamental_pit.py
 **Time**: 30min | **Level**: 🔴 Advanced
@@ -552,7 +549,6 @@ WHERE publish_date <= '2024-01-15'
 
 **Impact**: 10-30% overstatement of backtest returns
 
----
 
 ### ❌ Pitfall 2: Not handling late-arriving events
 
@@ -574,7 +570,6 @@ for event in cdc_stream:
 
 **Why**: Network delays, clock skew, multiple sources → events arrive out of order
 
----
 
 ### ❌ Pitfall 3: Not checkpointing binlog position
 
@@ -619,7 +614,6 @@ CREATE TABLE fundamentals_zipper (
 ALTER TABLE fundamentals_zipper DROP PARTITION p2020;
 ```
 
----
 
 ### 2. PIT Query Performance
 
@@ -640,7 +634,6 @@ CREATE INDEX idx_pit_lookup ON fundamentals_pit (publish_date, valid_from, valid
 -- Query now uses index seek → 100x faster
 ```
 
----
 
 ### 3. CDC Processing Throughput
 
@@ -689,7 +682,6 @@ print(f"Average difference: {diff.mean():.2%}")  # Should be ~0%
 print(f"Max difference: {diff.max():.2%}")       # Investigate if >5%
 ```
 
----
 
 ### Q: CDC replication lag increasing (>10 seconds)
 
@@ -707,7 +699,6 @@ if lag > timedelta(seconds=10):
     alert('CDC replication lag high', lag_seconds=lag.total_seconds())
 ```
 
----
 
 ### Q: Binlog stream disconnected, how to resume?
 
@@ -747,7 +738,6 @@ except Exception as e:
 - SCD Type 2: https://en.wikipedia.org/wiki/Slowly_changing_dimension
 - MySQL Binlog: https://dev.mysql.com/doc/internals/en/binary-log.html
 
----
 
 **Total Examples**: 3 files (~800 lines)
 **Time Investment**: 1.5 hours for complete mastery

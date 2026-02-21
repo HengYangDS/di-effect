@@ -179,7 +179,6 @@ def neutralize_factors(
 - Data completeness: 99.9% (average 4995/5000 stocks have data)
 - IC stability: Factor ICs correlate 0.7+ with previous month
 
----
 
 ### minute_bars.py
 **Time**: 30min | **Level**: 🔴 Advanced
@@ -271,7 +270,6 @@ def aggregate_ticks_to_bars(
 
 **Use Case**: High-frequency strategies need minute bars within 100ms of bar close
 
----
 
 ### tick_snapshot.py
 **Time**: 30min | **Level**: 🔴 Advanced
@@ -405,7 +403,6 @@ def detect_momentum_signal(
 
 **Use Case**: Market making (provide liquidity), statistical arbitrage (mean reversion)
 
----
 
 ### fundamental_pit.py
 **Time**: 30min | **Level**: 🔴 Advanced
@@ -569,7 +566,6 @@ universe = db.query(f"""
 
 **Impact**: 5-10% overstatement (excludes delisted losers)
 
----
 
 ### ❌ Pitfall 2: Corporate Actions Not Adjusted
 
@@ -589,7 +585,6 @@ momentum = prices[-1] / prices[-20] - 1  # CORRECT
 
 **Impact**: Momentum factors broken after stock splits
 
----
 
 ### ❌ Pitfall 3: Industry Classification Lag
 
@@ -642,7 +637,6 @@ with ThreadPoolExecutor(max_workers=4) as executor:
 # Total: 10 seconds (3x speedup)
 ```
 
----
 
 ### 2. Incremental Updates
 
@@ -666,7 +660,6 @@ factors_all = merge_with_cache(factors_new, factors_cached)
 
 **Speedup**: 60s → 2s (30x faster for typical day)
 
----
 
 ### 3. Database Indexing
 
@@ -719,7 +712,6 @@ corr = factors['value_pe'].corr(factors_yesterday['value_pe'])
 print(f"Correlation with yesterday: {corr:.2f}")  # Should be >0.9
 ```
 
----
 
 ### Q: Pipeline taking 5 minutes instead of 1 minute
 
@@ -747,7 +739,6 @@ factors = profile_step("Factor calculation", lambda: calculate_factors(prices))
 # Output identifies bottleneck
 ```
 
----
 
 ### Q: Backtest returns differ significantly from paper trading
 
@@ -790,7 +781,6 @@ backtest = BacktestEngine(
 - "Point-in-Time Data and Look-ahead Bias" (Quantitative Finance, 2019)
 - "Market Microstructure in Chinese Equity Markets" (2020)
 
----
 
 **Total Examples**: 4 files (~2,500 lines)
 **Time Investment**: 3-4 hours for complete mastery

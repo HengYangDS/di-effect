@@ -32,7 +32,6 @@
 
 **Total**: ~55 minutes for solid foundation
 
----
 
 ### 🟡 Intermediate (Build Skills)
 
@@ -49,7 +48,6 @@
 
 **Total**: ~2 hours for intermediate proficiency
 
----
 
 ### 🔴 Advanced (Master Level)
 
@@ -93,7 +91,6 @@ Step 8: markers_advanced.py (20min) - Param/Value/ConfigKey
 
 **Outcome**: Master all DI patterns in di-effect
 
----
 
 ### Path 2: Functional Programming (3-4 hours)
 
@@ -117,7 +114,6 @@ Step 7: factory.py (20min) - Protocol-based abstractions
 
 **Outcome**: Master Result/Effect monads and railway-oriented programming
 
----
 
 ### Path 3: Data Engineering (6-8 hours)
 
@@ -145,7 +141,6 @@ Step 7: production_patterns.ipynb (45min) - Production deploy
 
 **Outcome**: Build production-grade data pipelines
 
----
 
 ### Path 4: Quantitative Finance (8-10 hours)
 
@@ -187,7 +182,6 @@ Step 8: streaming.py (40min) - Real-time streaming
 | lazy_dependencies.py | 🔴 | 20min | Circular dependency breaking |
 | markers_advanced.py | 🔴 | 20min | Param[T], Value[str], ConfigKey |
 
----
 
 ### Error Handling
 
@@ -199,7 +193,6 @@ Step 8: streaming.py (40min) - Real-time streaming
 | effect_patterns.py | 🟡 | 20min | Effect chains & workflows |
 | production_patterns.ipynb | 🔴 | 45min | Retry, recovery, monitoring |
 
----
 
 ### Data Pipelines
 
@@ -211,7 +204,6 @@ Step 8: streaming.py (40min) - Real-time streaming
 | spec_plan_runner.py | 🟡 | 25min | Spec/Plan/Runner separation |
 | first_pipeline.ipynb | 🟡 | 30min | Interactive pipeline building |
 
----
 
 ### Data Ingestion
 
@@ -225,7 +217,6 @@ Step 8: streaming.py (40min) - Real-time streaming
 | memmap_storage.py | 🔴 | 20min | Memory-mapped files |
 | hybrid_storage.py | 🔴 | 25min | Multi-tier storage |
 
----
 
 ### CDC & PIT (Quantitative Finance Core)
 
@@ -236,7 +227,6 @@ Step 8: streaming.py (40min) - Real-time streaming
 | fundamental_pit.py | 🔴 | 30min | Financial fundamentals PIT |
 | daily_factor_pipeline.py | 🔴 | 45min | Complete E2E with factors |
 
----
 
 ### Quantitative Finance
 
@@ -247,7 +237,6 @@ Step 8: streaming.py (40min) - Real-time streaming
 | tick_snapshot.py | 🔴 | 30min | Tick-level data processing |
 | fundamental_pit.py | 🔴 | 30min | Financial statement PIT |
 
----
 
 ### Governance
 
@@ -258,7 +247,6 @@ Step 8: streaming.py (40min) - Real-time streaming
 | hotpath_monitoring.py | 🔴 | 20min | Critical path monitoring |
 | compliance.py | 🔴 | 25min | Compliance auditing |
 
----
 
 ### Performance
 
@@ -283,7 +271,6 @@ Perfect for lunch break learning:
 - database.py
 - redis_snapshot.py
 
----
 
 ### Standard Session (20-30 minutes)
 
@@ -296,7 +283,6 @@ Ideal for focused learning session:
 - minute_bars.py
 - 03_first_pipeline.ipynb
 
----
 
 ### Deep Dive (40-60 minutes)
 
@@ -318,7 +304,6 @@ For comprehensive understanding:
 
 **Total**: 4-5 hours
 
----
 
 ### "I want to build data pipelines"
 
@@ -328,7 +313,6 @@ For comprehensive understanding:
 
 **Total**: 4-5 hours
 
----
 
 ### "I want to avoid look-ahead bias in backtesting"
 
@@ -338,7 +322,6 @@ For comprehensive understanding:
 
 **Total**: 3-4 hours
 
----
 
 ### "I want production-ready error handling"
 
@@ -348,7 +331,6 @@ For comprehensive understanding:
 
 **Total**: 2-3 hours
 
----
 
 ### "I want to integrate with DataHub"
 
@@ -433,7 +415,6 @@ High Complexity (🔴)
 
 **Outcome**: Ready to build production pipelines
 
----
 
 ### Week-Long Deep Dive (5 days, 2 hours/day)
 
@@ -445,7 +426,6 @@ High Complexity (🔴)
 
 **Outcome**: Complete mastery of di-effect
 
----
 
 ### One Month to Expert (4 weeks, 3-4 hours/week)
 
@@ -493,7 +473,6 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 3. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)
 4. **Still stuck**: Open GitHub issue with `examples` label
 
----
 
 **Last Updated**: 2026-02-21
 **Examples Count**: 39+ files across 9 categories

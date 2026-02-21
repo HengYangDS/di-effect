@@ -53,6 +53,7 @@ Work through these examples in 4 phases:
 13. **`lazy_dependencies.py`** - Breaking circular dependencies
     *Learn: Lazy[T], cycle resolution strategies*
 
+---
 ## Time Investment
 
 **~75-90 minutes** to complete all 13 examples.
@@ -63,6 +64,7 @@ Work through these examples in 4 phases:
 - Phase 3 (Effects): ~20 min
 - Phase 4 (Advanced): ~20 min
 
+---
 ## Running Examples
 
 ### Individual Example
@@ -107,6 +109,7 @@ for f in markers_advanced lazy_dependencies; do
 done
 ```
 
+---
 ## Concepts Covered
 
 ### Core Contracts
@@ -122,6 +125,7 @@ done
 - ✅ ConfigKey[str] - Configuration
 - ✅ Lazy[T] - Circular dependency breaking
 
+---
 ## Next Steps
 
 After completing foundations:
@@ -129,6 +133,7 @@ After completing foundations:
 - Check [../data_ingestion/](../data_ingestion/) for data connectors
 - Explore [../quant_scenarios/](../quant_scenarios/) for real-world quantitative finance examples
 
+---
 ## Cross-References: Related Examples
 
 Each example connects to other concepts. Here's how they relate:

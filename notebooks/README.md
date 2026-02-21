@@ -66,7 +66,6 @@ Your first dependency injection example. Learn to:
 - ✅ Inline exercises with solutions
 - ✅ Real-time feedback
 
----
 
 #### 📓 result_patterns.ipynb
 **Time**: 25 minutes | **Level**: Beginner | **Status**: ✅ Complete
@@ -82,7 +81,6 @@ Error handling without exceptions using `Result[E, T]`. Learn to:
 - ✅ Validation pipeline exercise
 - ✅ Real-world error handling patterns
 
----
 
 #### 📓 first_pipeline.ipynb
 **Time**: 30 minutes | **Level**: Intermediate | **Status**: ✅ Complete
@@ -99,7 +97,6 @@ Build your first data transformation pipeline. Learn to:
 - ✅ Complex DAG with multiple dependencies
 - ✅ Text processing exercise
 
----
 
 #### 📓 production_patterns.ipynb
 **Time**: 45 minutes | **Level**: Advanced | **Status**: ✅ Complete
@@ -118,7 +115,6 @@ Production-ready patterns for robust pipelines. Learn to:
 - ✅ Result-based error pipeline
 - ✅ Performance monitoring decorator
 
----
 
 ### Coming Soon
 
@@ -277,7 +273,6 @@ pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
 ```
 
----
 
 #### Issue 2: Kernel Dies When Running Cells
 
@@ -289,7 +284,6 @@ pip install -e packages/di-effect-data
 3. **Check memory**: Large datasets may exhaust RAM
 4. **Update packages**: `pip install --upgrade jupyter ipykernel`
 
----
 
 #### Issue 3: Cells Execute Out of Order
 
@@ -299,7 +293,6 @@ pip install -e packages/di-effect-data
 - Use: Cell → Run All Above
 - Or: Kernel → Restart & Run All
 
----
 
 #### Issue 4: Mermaid Diagrams Don't Render
 
@@ -321,7 +314,6 @@ pip install -e packages/di-effect-data
 
 4. **Alternative**: Copy Mermaid code to https://mermaid.live for rendering
 
----
 
 #### Issue 5: Import Errors in Notebook Cells
 
@@ -338,7 +330,6 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.injector import Injector  # Missing .core
 ```
 
----
 
 ### Getting Help
 
@@ -384,7 +375,6 @@ A: Yes, but you'll need to install packages first:
 - [Jupyter Notebook Tutorial](https://jupyter-notebook.readthedocs.io/)
 - [VS Code Jupyter Extension](https://code.visualstudio.com/docs/datascience/jupyter-notebooks)
 
----
 
 **Total Learning Time**: ~2 hours for complete quickstart series (4 notebooks)
 **Status**: Active development - [Give Feedback](https://github.com/your-org/di-effect/issues/new?labels=notebook,feedback)

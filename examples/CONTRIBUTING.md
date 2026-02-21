@@ -170,7 +170,6 @@ Run: python -m examples.foundations.result_basics
 """
 ```
 
----
 
 ### Function Docstrings (Google Style)
 
@@ -222,7 +221,6 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 - `result_basics.py`
 - `effect_basics.py`
 
----
 
 ### 🟡 Intermediate Examples
 
@@ -241,7 +239,6 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 - `cdc_to_pit.py`
 - `multi_source_fusion.py`
 
----
 
 ### 🔴 Advanced Examples
 
@@ -306,7 +303,6 @@ Update `examples/INDEX.md` in appropriate sections:
 | **your_example.py** | 15min | Your description | `python -m examples.category.your_example` |
 ```
 
----
 
 ### 2. Update Category README
 
@@ -319,7 +315,6 @@ X. **`your_example.py`** - [Brief description]
    *Learn: [Key concepts]*
 ```
 
----
 
 ### 3. Add Related Examples Footer
 
@@ -351,7 +346,6 @@ def process_data(input_data, config):
     pass
 ```
 
----
 
 ### Error Handling (Use Result[E,T])
 
@@ -369,7 +363,6 @@ def divide(a: float, b: float) -> float:
     return a / b
 ```
 
----
 
 ### Print Statements for Pedagogy
 
@@ -385,7 +378,6 @@ print(service)
 print(service.db)
 ```
 
----
 
 ### Constants vs Magic Numbers
 
@@ -473,7 +465,6 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 injector.register(DatabaseConnection)
 ```
 
----
 
 ### Example Progression
 
@@ -515,7 +506,6 @@ def mega_example():
 # - effect_basics.py (Effect only)
 ```
 
----
 
 ### ❌ Pitfall 2: Missing Context
 
@@ -539,7 +529,6 @@ user = service.get_user(123)
 print(f'✓ User fetched: {user.name}')
 ```
 
----
 
 ### ❌ Pitfall 3: Inconsistent Style
 
@@ -594,13 +583,11 @@ When improving an existing example:
 git checkout -b examples/your-example-name
 ```
 
----
 
 ### 2. Create Your Example
 
 Follow all checklists and templates above.
 
----
 
 ### 3. Update Documentation
 
@@ -609,7 +596,6 @@ Follow all checklists and templates above.
 - Add Related Examples footer
 - Update main `examples/README.md` if adding new category
 
----
 
 ### 4. Self-Review Checklist
 
@@ -627,7 +613,6 @@ Follow all checklists and templates above.
 - [ ] Guidelines.md compliant
 - [ ] English only (no Chinese)
 
----
 
 ### 5. Submit Pull Request
 
@@ -784,11 +769,9 @@ Before submitting:
 - [ ] Self-reviewed code
 - [ ] Ready for PR submission
 
----
 
 **Thank you for contributing to di-effect examples! Your work helps developers worldwide learn better practices.**
 
----
 
 **Last Updated**: 2026-02-21
 **Maintainer**: di-effect team

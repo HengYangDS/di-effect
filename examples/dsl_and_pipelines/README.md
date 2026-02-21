@@ -48,7 +48,6 @@ def calculate_momentum(ohlcv: Dict) -> float:
     """Calculate momentum factor"""
 ```
 
----
 
 ### pipeline.py
 **Time**: 20min | **Level**: 🟡 Intermediate
@@ -68,7 +67,6 @@ def calculate_momentum(ohlcv: Dict) -> float:
 - Parallel execution of independent steps
 - Built-in error propagation with Result monad
 
----
 
 ### pipeline_steps.py
 **Time**: 25min | **Level**: 🟡 Intermediate
@@ -91,7 +89,6 @@ def validate_data(df: DataFrame, threshold: float = 0.95) -> Result[str, DataFra
     """Step with default parameters and error handling"""
 ```
 
----
 
 ### spec_plan_runner.py
 **Time**: 25min | **Level**: 🟡 Intermediate
@@ -181,7 +178,6 @@ pipeline('factor_calculation')
 ```
 **See**: `quant_scenarios/daily_factor_pipeline.py`
 
----
 
 ### 2. Data Ingestion Workflows
 **Pattern**: Extract-Transform-Load with error recovery
@@ -198,7 +194,6 @@ pipeline('data_ingestion')
 ```
 **See**: `data_ingestion/database.py`, `data_fusion/multi_source_fusion.py`
 
----
 
 ### 3. Real-Time Market Data Processing
 **Pattern**: Stream processing with windowing and aggregation
@@ -215,7 +210,6 @@ pipeline('market_data_stream')
 ```
 **See**: `quant_scenarios/minute_bars.py`, `quant_scenarios/tick_snapshot.py`
 
----
 
 ### 4. Backtest Data Preparation
 **Pattern**: Historical data alignment with PIT semantics
@@ -252,7 +246,6 @@ def merge(prices: Dict, fundamentals: Dict) -> Dict:
 **Speedup**: 2-3x for I/O-bound operations
 **See**: `notebooks/quickstart/first_pipeline.ipynb` (Example 3)
 
----
 
 ### Pattern 2: Error Propagation with Result
 ```python
@@ -270,7 +263,6 @@ def process(data: Dict) -> Dict:
 **Benefit**: Explicit error handling, no exceptions
 **See**: `pipeline_steps.py` (Error Handling section)
 
----
 
 ### Pattern 3: Configurable Pipelines
 ```python
@@ -328,7 +320,6 @@ def bad_step(data: List) -> List:
 **Problem**: Non-deterministic behavior, hard to debug
 **Solution**: Return new objects, treat inputs as immutable
 
----
 
 ### ❌ Pitfall 2: Blocking I/O in Steps
 ```python
@@ -341,7 +332,6 @@ def slow_step(symbol: str) -> Dict:
 **Problem**: Serializes I/O, no parallelization benefit
 **Solution**: Use async/await or batch queries
 
----
 
 ### ❌ Pitfall 3: Hidden Dependencies
 ```python
@@ -388,7 +378,6 @@ def uses_cache(key: str) -> str:
 ### Q: Pipeline is slower than sequential code
 **A**: Overhead of pipeline framework (5-10ms per step). Only worth it for steps >50ms or when parallelization provides speedup. Profile with `spec_plan_runner.py` techniques.
 
----
 
 **Total Examples**: 4 files (~800 lines)
 **Time Investment**: 80 minutes for complete mastery

@@ -50,7 +50,6 @@ service = injector.resolve(UserService)  # Automatic wiring!
 
 **See**: `foundations/injector_basics.py`
 
----
 
 ### Result Type (Error Handling)
 
@@ -78,7 +77,6 @@ else:
 
 **See**: `foundations/result_basics.py`, `foundations/result_patterns.py`
 
----
 
 ### Effect Type (Context + Result)
 
@@ -105,7 +103,6 @@ print(result.value)  # "secret123"
 
 **See**: `foundations/effect_basics.py`, `foundations/effect_patterns.py`
 
----
 
 ### Pipeline DSL
 
@@ -153,7 +150,6 @@ def retry_with_backoff(func, max_attempts=3, base_delay=1.0):
 
 **See**: `notebooks/quickstart/production_patterns.ipynb`
 
----
 
 ### Pattern 2: Checkpoint & Recovery
 
@@ -173,7 +169,6 @@ if checkpoint:
 
 **See**: `quant_scenarios/daily_factor_pipeline.py`, `notebooks/quickstart/production_patterns.ipynb`
 
----
 
 ### Pattern 3: CDC to PIT Conversion
 
@@ -194,7 +189,6 @@ zipper_state = apply_cdc_events(
 
 **See**: `cdc_and_pit/cdc_to_pit.py`, `quant_scenarios/daily_factor_pipeline.py`
 
----
 
 ### Pattern 4: Structured Logging
 
@@ -233,7 +227,6 @@ injector.register(Database)  # Add this!
 injector.register(UserService)
 ```
 
----
 
 ### Error: Circular Dependency
 
@@ -253,7 +246,6 @@ class A:
 
 **See**: `foundations/lazy_dependencies.py`, `notebooks/quickstart/hello_di.ipynb`
 
----
 
 ### Error: Type Mismatch
 
@@ -286,7 +278,6 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 
 **See**: `foundations/injector_scopes.py`
 
----
 
 ### Tip 2: Parallel Pipeline Steps
 
@@ -306,7 +297,6 @@ def combine(a: dict, b: dict) -> dict:  # Waits for both
 
 **See**: `notebooks/quickstart/03_first_pipeline.ipynb`
 
----
 
 ### Tip 3: Lazy Evaluation with Effect
 
@@ -397,7 +387,6 @@ result = effect.run(context)
 3. Study `daily_factor_pipeline.py` for complete E2E example
 4. Read full documentation at `examples/README.md`
 
----
 
 **Last Updated**: 2026-02-21
 **Version**: 1.0
