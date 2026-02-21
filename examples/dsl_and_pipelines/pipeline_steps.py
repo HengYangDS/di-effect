@@ -1,12 +1,19 @@
 """
 Pipeline Steps - Step Composition and Dependencies
 
-This example demonstrates:
-- How steps declare dependencies through type signatures
-- Multiple input dependencies
-- Optional dependencies
-- Step execution order
-- Intermediate results
+This example demonstrates advanced pipeline concepts:
+- Automatic dependency resolution from type signatures
+- Parallel execution of independent steps
+- Multiple input dependencies with automatic wiring
+- Optional parameters with sensible defaults
+- DAG-based execution order optimization
+- Intermediate results flow between steps
+
+Architecture: Steps form a Directed Acyclic Graph (DAG) where:
+- Source steps depend only on pipeline inputs
+- Intermediate steps depend on outputs of source steps
+- Sink steps depend on outputs of all prior steps
+- Independent steps execute in parallel for efficiency
 
 Run: python -m examples.dsl_and_pipelines.pipeline_steps
 """
@@ -29,11 +36,18 @@ from di_effect_data.pipeline.steps import step
 @step
 def fetch_stock_price(symbol: str) -> float:
     """
-    Fetch current stock price.
+    Fetch current stock price (Source Step).
+
+    Dependencies:
+        symbol: str - Pipeline input parameter
+
+    Returns:
+        float - Current stock price
 
     This is a source step - it only depends on pipeline inputs.
+    Can execute immediately when pipeline starts.
     """
-    # Simulate fetching price
+    # Simulate fetching price from market data API
     prices = {'AAPL': 150.0, 'GOOGL': 2800.0, 'MSFT': 300.0}
     price = prices.get(symbol, 100.0)
     print(f'  [fetch_stock_price] {symbol} = ${price}')
@@ -43,9 +57,16 @@ def fetch_stock_price(symbol: str) -> float:
 @step
 def fetch_market_index() -> float:
     """
-    Fetch market index value.
+    Fetch market index value (Source Step).
+
+    Dependencies:
+        None - Pure source step with no dependencies
+
+    Returns:
+        float - Market index value
 
     Another source step - independent of other steps.
+    Executes in parallel with fetch_stock_price for efficiency.
     """
     index = 4500.0  # Simulate S&P 500
     print(f'  [fetch_market_index] S&P 500 = {index}')
@@ -55,15 +76,19 @@ def fetch_market_index() -> float:
 @step
 def calculate_pe_ratio(symbol: str, price: float) -> float:
     """
-    Calculate P/E ratio.
+    Calculate P/E ratio (Intermediate Step).
 
-    This step depends on:
-    - symbol (from pipeline input)
-    - price (from fetch_stock_price step)
+    Dependencies:
+        symbol: str - Pipeline input parameter
+        price: float - Output from fetch_stock_price step
 
-    Notice: Dependencies are declared through parameter types.
+    Returns:
+        float - Price-to-earnings ratio
+
+    This step waits for fetch_stock_price to complete before executing.
+    Dependencies are automatically wired by matching parameter types.
     """
-    # Simulate earnings data
+    # Simulate earnings data lookup from fundamentals database
     earnings = {'AAPL': 6.0, 'GOOGL': 100.0, 'MSFT': 10.0}
     eps = earnings.get(symbol, 5.0)
     pe_ratio = price / eps
@@ -74,13 +99,19 @@ def calculate_pe_ratio(symbol: str, price: float) -> float:
 @step
 def calculate_relative_strength(price: float, market_index: float) -> float:
     """
-    Calculate relative strength vs market.
+    Calculate relative strength vs market (Intermediate Step).
 
-    This step depends on:
-    - price (from fetch_stock_price)
-    - market_index (from fetch_market_index)
+    Dependencies:
+        price: float - Output from fetch_stock_price step
+        market_index: float - Output from fetch_market_index step
 
-    Multiple dependencies are automatically resolved.
+    Returns:
+        float - Relative strength indicator (normalized ratio)
+
+    This step demonstrates multi-dependency resolution:
+    - Waits for BOTH fetch_stock_price AND fetch_market_index
+    - Executes once both dependencies are available
+    - Shows automatic dependency graph traversal
     """
     relative = (price / 100.0) / (market_index / 4000.0)
     print(f'  [calculate_relative_strength] Relative strength = {relative:.4f}')
@@ -95,15 +126,20 @@ def generate_recommendation(
     risk_tolerance: Optional[str] = None,
 ) -> dict:
     """
-    Generate investment recommendation.
+    Generate investment recommendation (Sink Step).
 
-    This step depends on:
-    - symbol (pipeline input)
-    - pe_ratio (from calculate_pe_ratio)
-    - relative_strength (from calculate_relative_strength)
-    - risk_tolerance (optional pipeline input with default)
+    Dependencies:
+        symbol: str - Pipeline input parameter
+        pe_ratio: float - Output from calculate_pe_ratio step
+        relative_strength: float - Output from calculate_relative_strength step
+        risk_tolerance: Optional[str] - Optional pipeline input (defaults to None)
 
-    This is a sink step - it produces the final output.
+    Returns:
+        dict - Investment recommendation with action and metrics
+
+    This is a sink step - it produces the final pipeline output.
+    Demonstrates optional parameters with default values.
+    Executes only after all prior steps complete.
     """
     risk = risk_tolerance or 'medium'
 

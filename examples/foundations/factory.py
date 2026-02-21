@@ -8,10 +8,15 @@ Run: python -m examples.foundations.factory
 """
 
 from typing import Protocol
+from typing import TypeVar
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
+
+# Type variables for generic factory pattern
+ConfigT = TypeVar('ConfigT')
+DatabaseT = TypeVar('DatabaseT')
 
 # ============================================================================
 # Abstract Interfaces
@@ -133,6 +138,36 @@ class DataService:
 # ============================================================================
 
 
+def create_database_injector(
+    config_type: type[ConfigT],
+    database_type: type[DatabaseT],
+) -> Injector:
+    """
+    Factory helper to create injector with specific database implementation.
+
+    This eliminates code duplication and demonstrates clean configuration patterns.
+
+    Args:
+        config_type: The configuration class type
+        database_type: The database implementation type
+
+    Returns:
+        Configured Injector instance ready to resolve services
+    """
+    injector = (
+        Injector()
+        .register(config_type, scope=Scope.SINGLETON)
+        .register(database_type, scope=Scope.SINGLETON)
+        .register(
+            Database,
+            factory=lambda: injector.resolve(database_type),
+            scope=Scope.SINGLETON,
+        )
+        .register(DataService, scope=Scope.SINGLETON)
+    )
+    return injector
+
+
 def main() -> None:
     """Demonstrate factory pattern with DI."""
     print('=' * 70)
@@ -143,17 +178,7 @@ def main() -> None:
     # Example 1: PostgreSQL implementation using factory lambda
     print('Example 1: Using PostgreSQL via Factory Lambda')
     print('-' * 70)
-    injector_pg = Injector()
-    injector_pg.register(PostgresConfig, scope=Scope.SINGLETON)
-    injector_pg.register(PostgresDatabase, scope=Scope.SINGLETON)
-    # Register Database protocol using factory lambda
-    injector_pg.register(
-        Database,
-        factory=lambda: injector_pg.resolve(PostgresDatabase),
-        scope=Scope.SINGLETON,
-    )
-    injector_pg.register(DataService)
-
+    injector_pg = create_database_injector(PostgresConfig, PostgresDatabase)
     service_pg = injector_pg.resolve(DataService)
     print(f'Result:\n  {service_pg.process()}')
     print()
@@ -161,17 +186,7 @@ def main() -> None:
     # Example 2: MySQL implementation using factory lambda
     print('Example 2: Using MySQL via Factory Lambda')
     print('-' * 70)
-    injector_my = Injector()
-    injector_my.register(MySQLConfig, scope=Scope.SINGLETON)
-    injector_my.register(MySQLDatabase, scope=Scope.SINGLETON)
-    # Register Database protocol using factory lambda
-    injector_my.register(
-        Database,
-        factory=lambda: injector_my.resolve(MySQLDatabase),
-        scope=Scope.SINGLETON,
-    )
-    injector_my.register(DataService)
-
+    injector_my = create_database_injector(MySQLConfig, MySQLDatabase)
     service_my = injector_my.resolve(DataService)
     print(f'Result:\n  {service_my.process()}')
     print()
@@ -191,11 +206,12 @@ def main() -> None:
     print()
     print('Key Takeaways:')
     print('  1. Use Protocol types for abstractions (Database, DatabaseConfig)')
-    print('  2. Register concrete implementations first')
+    print('  2. Use fluent API for clean injector configuration')
     print('  3. Use register(Protocol, factory=lambda: injector.resolve(Concrete))')
-    print('  4. Factory lambda resolves dependencies automatically')
+    print('  4. Extract common configuration patterns into helper functions')
     print('  5. Services depend on protocols, not concrete implementations')
     print('  6. Easy to swap implementations without changing service code')
+    print('  7. Configuration helpers eliminate code duplication')
     print()
     print('Next: markers_advanced.py')
     print('=' * 70)

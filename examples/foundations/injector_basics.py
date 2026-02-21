@@ -68,27 +68,18 @@ def main():
     print('=' * 70)
     print()
 
-    # Step 1: Create injector
-    print('Step 1: Create injector')
-    injector = Injector()
-    print('[OK] Injector created\n')
+    # Step 1: Create injector and register services (fluent API)
+    print('Step 1: Create injector and register services (fluent API)')
+    injector = Injector().register(Database).register(UserRepository).register(UserService)
+    print('[OK] Created injector with 3 services registered\n')
 
-    # Step 2: Register services
-    print('Step 2: Register services')
-    injector.register(Database)
-    print('[OK] Database registered')
-    injector.register(UserRepository)
-    print('[OK] UserRepository registered')
-    injector.register(UserService)
-    print('[OK] UserService registered\n')
-
-    # Step 3: Resolve services
-    print('Step 3: Resolve UserService (dependencies auto-injected)')
+    # Step 2: Resolve services
+    print('Step 2: Resolve UserService (dependencies auto-injected)')
     user_service = injector.resolve(UserService)
     print(f'[OK] Resolved: {user_service}\n')
 
-    # Step 4: Use the service
-    print('Step 4: Use the service')
+    # Step 3: Use the service
+    print('Step 3: Use the service')
     result = user_service.get_user(1)
     print(f'[OK] Result: {result}\n')
 

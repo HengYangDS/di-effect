@@ -14,9 +14,11 @@ Run: python -m examples.foundations.injector_providers
 # Imports
 # ============================================================================
 
+from typing import Optional
+
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
-from di_effect_core.scope import Scope
+from di_effect_core.registry.scope import Scope
 
 # ============================================================================
 # Service Definitions
@@ -65,7 +67,7 @@ class Cache:
         self.data = {}
         print(f'  [Cache.__init__] Created cache with max_size={max_size}')
 
-    def get(self, key: str) -> str | None:
+    def get(self, key: str) -> Optional[str]:
         """Get value from cache."""
         return self.data.get(key)
 
