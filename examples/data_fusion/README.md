@@ -124,7 +124,6 @@ python -m examples.data_fusion.multi_source_fusion
 
 **Production Use Case**: Daily close price updates with multiple vendor feeds
 
----
 
 ### 2. multi_source_pit.py
 
@@ -205,7 +204,6 @@ python -m examples.data_fusion.multi_source_pit
 - Maintaining full history of revisions (vendor A's 13.4 → vendor B's 13.6)
 - Producing checkpoint for incremental updates (only process new data)
 
----
 
 ### 3. multi_sink.py
 
@@ -359,7 +357,6 @@ See [`data_ingestion/connector_postgres.py`](../data_ingestion/README.md#1-conne
 - Storage: 3x raw data size (full history in zipper)
 - Accuracy: 99.97% match with manual verification
 
----
 
 ### 2. Fundamental Data Aggregation (Extend Example)
 
@@ -395,7 +392,6 @@ def normalize_events_multi(rdbms, csv, api) -> Dict[str, object]:
 - Fusion → 6,000 consolidated records (conflicts resolved)
 - Processing time: 5 minutes (parallel extraction)
 
----
 
 ### 3. Alternative Data Integration (Design Pattern)
 
@@ -490,7 +486,6 @@ def merge_bars_db(rdbms_rows, csv_rows) -> List[Row]:
 - Multiple daily runs (can reuse temp tables)
 - Database has sufficient resources
 
----
 
 ### 2. Parallel Source Extraction
 
@@ -514,7 +509,6 @@ pipeline('fusion').steps(extract_rdbms, extract_csv, extract_api, merge_bars, lo
 
 **Note**: Speedup is linear with number of independent sources.
 
----
 
 ### 3. Sink Fan-Out Parallelism
 
@@ -565,7 +559,6 @@ normalize_events(
 
 **See Also**: [`cdc_and_pit/README.md`](../cdc_and_pit/README.md#critical-insight-publish_date-vs-report_date)
 
----
 
 ### Pitfall 2: Key Field Cardinality Mismatch
 
@@ -595,7 +588,6 @@ def normalize_keys(rdbms, csv) -> List[Row]:
     return [add_exchange_suffix(r) for r in rdbms + csv]
 ```
 
----
 
 ### Pitfall 3: Missing Conflict Resolution
 
@@ -646,7 +638,6 @@ def add_timestamp(rows: List[Row]) -> List[Row]:
     return [{**row, 'updated_at': current_ts} for row in rows]
 ```
 
----
 
 ### Issue 2: "Fewer fused rows than expected"
 
@@ -672,7 +663,6 @@ def deduplicate(rows: List[Row]) -> List[Row]:
     return list(seen.values())
 ```
 
----
 
 ### Issue 3: "DolphinDB sink failed: connection refused"
 
@@ -748,6 +738,5 @@ After mastering data fusion:
    - Validate fusion output
    - Track data lineage across vendors
 
----
 
 **Questions?** Open an issue with the `data-fusion` label: [di-effect Issues](https://github.com/your-org/di-effect/issues)

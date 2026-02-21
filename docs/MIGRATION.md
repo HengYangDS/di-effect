@@ -33,7 +33,6 @@
 | `@Qualifier` | `Value[str]` or custom marker | Named dependencies |
 | `ApplicationContext` | `Injector` | Container |
 
----
 
 ### Migration Example 1: Basic Service
 
@@ -90,7 +89,6 @@ injector.register(UserService)
 service = injector.resolve(UserService)
 ```
 
----
 
 ### Migration Example 2: Singleton Scope
 
@@ -110,7 +108,6 @@ from di_effect_core.injector.scope import Scope
 injector.register(ConfigService, scope=Scope.SINGLETON)  # Default
 ```
 
----
 
 ### Migration Example 3: Prototype Scope
 
@@ -128,7 +125,6 @@ public class RequestHandler { }
 injector.register(RequestHandler, scope=Scope.TRANSIENT)
 ```
 
----
 
 ### Migration Example 4: Lazy Initialization
 
@@ -173,7 +169,6 @@ class ServiceA:
 | `@Named` | `Value[str]` | Named binding |
 | `bind().to()` | `register(interface, factory=impl)` | Interface binding |
 
----
 
 ### Migration Example 1: Module Configuration
 
@@ -209,7 +204,6 @@ injector.register(DatabaseInterface, factory=MySQLDatabase)
 injector.register(CacheInterface, factory=RedisCache)
 ```
 
----
 
 ### Migration Example 2: Provider Pattern
 
@@ -249,7 +243,6 @@ class Service:
 | `@inject` decorator | `Inject[T]` in `__init__` | Constructor injection |
 | `Container.wire()` | `injector.resolve()` | Dependency resolution |
 
----
 
 ### Migration Example 1: Container to Injector
 
@@ -304,7 +297,6 @@ injector.register(UserService)
 service = injector.resolve(UserService)
 ```
 
----
 
 ### Migration Example 2: Wiring
 
@@ -355,7 +347,6 @@ result = computation.run(injector, user_id=123)
 | `singleton` scope | `Scope.SINGLETON` | Singleton scope |
 | `@provider` | `factory=` parameter | Factory function |
 
----
 
 ### Migration Example
 
@@ -431,7 +422,6 @@ injector.register(DatabaseInterface, factory=MySQLDatabase)
 # ✅ Mypy/Pyright will validate protocol compliance
 ```
 
----
 
 ### 2. Explicit Error Handling with Result[E,T]
 
@@ -462,7 +452,6 @@ def get_user(user_id: int) -> Result[str, User]:
 - ✅ Compiler forces error handling
 - ✅ No hidden exception paths
 
----
 
 ### 3. Context-Aware Computation with Effect[R,E,T]
 
@@ -513,7 +502,6 @@ Create inventory of:
 - [ ] Circular dependencies
 - [ ] Async dependencies
 
----
 
 ### Step 2: Replace Annotations (2-4 hours)
 
@@ -542,7 +530,6 @@ class MyService:
 injector.register(MyService, scope=Scope.SINGLETON)
 ```
 
----
 
 ### Step 3: Update Configuration (1-2 hours)
 
@@ -569,7 +556,6 @@ def configure_injector() -> Injector:
     return injector
 ```
 
----
 
 ### Step 4: Handle Circular Dependencies (1-2 hours)
 
@@ -608,7 +594,6 @@ injector.register(A)
 injector.register(B)
 ```
 
----
 
 ### Step 5: Migrate to Result/Effect (Optional, 4-8 hours)
 
@@ -640,7 +625,6 @@ def process_order(order_id: int) -> Result[str, Order]:
     )
 ```
 
----
 
 ### Step 6: Test Migration (2-4 hours)
 
@@ -776,7 +760,6 @@ else:
 - **API Docs**: `docs/api/` - Complete API reference
 - **ADRs**: `docs/ssot/adrs/` - Architecture decisions
 
----
 
 **Last Updated**: 2026-02-21
 **Supports Migration From**: Spring, Guice, dependency_injector, injector

@@ -35,6 +35,7 @@
 | Path | Purpose |
 | --- | --- |
 | `var/artifacts/` | Generated assets (docs, e2e artifacts). |
+| `var/benchmarks/` | Benchmark data and baselines. |
 | `var/cache/` | Caches (pytest, ruff, mypy, hypothesis, pycache). |
 | `var/data/` | Local data files (DuckDB, snapshots). |
 | `var/evidence/` | Evidence logs and run outputs. |
@@ -56,6 +57,7 @@ Use MECE buckets; keep each output in exactly one place:
 
 - **Evidence**: `var/evidence/` (auditable runs, logs, snapshots).
 - **Artifacts**: `var/artifacts/` (generated assets and deliverables; docs builds under `var/artifacts/docs/`).
+- **Benchmarks**: `var/benchmarks/` (pytest-benchmark outputs and baselines).
 - **Reports**: `var/reports/` (test, coverage, quality reports).
 - **Caches**: `var/cache/` (disposable caches only).
 - **Data**: `var/data/` (local DBs and snapshots).

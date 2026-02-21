@@ -8,6 +8,7 @@ Benchmark results are stored under `var/benchmarks` (not root) to keep the repos
 If you run benchmarks with `-o addopts=""`, the repository pytest hook still forces storage into
 `var/benchmarks` to avoid generating a root `.benchmarks` directory.
 
+---
 ## Why Benchmarks Are Separate
 
 Benchmarks are excluded from normal test runs because:
@@ -15,6 +16,7 @@ Benchmarks are excluded from normal test runs because:
 2. **Time intensive**: Benchmarks run multiple rounds (100-1000) to get statistically valid results
 3. **Different purpose**: Benchmarks track performance trends, not functional correctness
 
+---
 ## Running Benchmarks
 
 ### Quick Start
@@ -53,6 +55,7 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-mi
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-json=var/benchmarks/my_run.json -v
 ```
 
+---
 ## Benchmark Groups
 
 ### Resolution (`test_resolution.py`)
@@ -70,6 +73,7 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-js
 - `test_compilation_without_cache`: Fresh compilation
 - `test_shared_plan_cache`: Shared plan reuse
 
+---
 ## Baseline Management
 
 ```bash
@@ -87,6 +91,7 @@ python scripts/benchmarks/baseline.py set 1
 python scripts/benchmarks/compare.py --threshold 0.20
 ```
 
+---
 ## Understanding Results
 
 ```
@@ -102,6 +107,7 @@ test_simple_resolution     34.3000  707.7000  45.2590  58.9203  36.7000  1.6000 
 - **OPS**: Operations per second (1 / Mean)
 - **Rounds**: Number of iterations run
 
+---
 ## Performance Expectations
 
 Current baseline (Python 3.14, Windows):
@@ -110,6 +116,7 @@ Current baseline (Python 3.14, Windows):
 - Deep resolution (5 levels): ~89 μs (11K ops/sec)
 - Wide resolution (5 deps): ~59 μs (17K ops/sec)
 
+---
 ## Troubleshooting
 
 ### "Benchmarks are automatically disabled because xdist plugin is active"
@@ -136,6 +143,7 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
 python -m pytest tests/benchmarks/ --benchmark-skip -v
 ```
 
+---
 ## See Also
 
 - [Performance Guide](../../docs/ssot/guides/perf/README.md)

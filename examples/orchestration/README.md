@@ -263,7 +263,6 @@ with DAG(
 - ✅ Clean separation: orchestration (Airflow) vs business logic (di-effect)
 - ✅ Easy testing: test business logic without Airflow
 
----
 
 ### Dagster Job Integration
 
@@ -393,7 +392,6 @@ class MultiStagePipeline:
         return Success({'stages_completed': 4, 'factors': publish_result.value})
 ```
 
----
 
 ### Pattern 2: Conditional Orchestration
 
@@ -421,7 +419,6 @@ class ConditionalOrchestrator:
             return self.full_calculator.calculate_all(date)
 ```
 
----
 
 ### Pattern 3: Parallel Service Orchestration
 
@@ -511,7 +508,6 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 
 **Impact**: 10-50x faster for services with expensive initialization
 
----
 
 ### Q: Circular dependency error
 
@@ -531,7 +527,6 @@ class ServiceB:
 
 **See**: `foundations/lazy_dependencies.py`
 
----
 
 ### Q: How to add monitoring/observability?
 
@@ -582,7 +577,6 @@ class FactorScheduler:
 - Dagster: https://docs.dagster.io/
 - di-effect-orchestration package: Airflow/Dagster adapters
 
----
 
 **Total Examples**: 1 file (485 lines)
 **Time Investment**: 30 minutes

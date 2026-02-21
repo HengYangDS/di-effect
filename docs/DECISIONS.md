@@ -70,7 +70,6 @@ Start Here
 - Type-safe
 - Easy to test with mocks
 
----
 
 ### Use Case 2: Expensive Resource (DB Connection)
 
@@ -89,7 +88,6 @@ Start Here
 - Performance optimization
 - Resource conservation
 
----
 
 ### Use Case 3: Operation That Can Fail
 
@@ -108,7 +106,6 @@ Start Here
 - Forces error handling
 - Type-safe failure cases
 
----
 
 ### Use Case 4: Chain Multiple Fallible Operations
 
@@ -127,7 +124,6 @@ Start Here
 - Stops at first failure
 - Clean error propagation
 
----
 
 ### Use Case 5: Configuration-Dependent Logic
 
@@ -146,7 +142,6 @@ Start Here
 - Same code, different contexts
 - Testable with mock configs
 
----
 
 ### Use Case 6: Extract-Transform-Load Pipeline
 
@@ -165,7 +160,6 @@ Start Here
 - Automatic dependency resolution
 - Parallel execution of independent steps
 
----
 
 ### Use Case 7: Avoid Look-Ahead Bias in Backtesting
 
@@ -184,7 +178,6 @@ Start Here
 - Prevents future information leakage
 - Critical for valid backtests
 
----
 
 ### Use Case 8: Circular Dependencies (A needs B, B needs A)
 
@@ -203,7 +196,6 @@ Start Here
 - Deferred resolution
 - Maintains type safety
 
----
 
 ### Use Case 9: Production Deployment with Retries
 
@@ -222,7 +214,6 @@ Start Here
 - Exponential backoff prevents thundering herd
 - Production-tested pattern
 
----
 
 ### Use Case 10: Multi-Source Data Integration
 
@@ -264,7 +255,6 @@ class UserService:
 - Explicit error handling
 - Type-safe failures
 
----
 
 ### Combination 2: Result + Effect
 
@@ -283,7 +273,6 @@ def fetch_data(symbol: str) -> Effect[Config, str, dict]:
 - Explicit error channel
 - Deferred execution
 
----
 
 ### Combination 3: DI + Pipeline
 
@@ -304,7 +293,6 @@ def transform(data: list) -> list:
 - Declarative pipeline
 - Easy to test
 
----
 
 ### Combination 4: Pipeline + Result
 
@@ -323,7 +311,6 @@ def validate_data(data: list) -> Result[str, list]:
 - Pipeline stops on first failure
 - Clear error messages
 
----
 
 ### Combination 5: CDC + Pipeline + PIT
 
@@ -362,7 +349,6 @@ pipeline("quant_daily")
 
 **Recommendation**: Default to SINGLETON for expensive objects, TRANSIENT otherwise
 
----
 
 ### Trade-off 2: Result vs Exceptions
 
@@ -377,7 +363,6 @@ pipeline("quant_daily")
 
 **Recommendation**: Use Result[E,T] for expected errors, exceptions for unexpected failures
 
----
 
 ### Trade-off 3: Effect vs Direct Execution
 
@@ -391,7 +376,6 @@ pipeline("quant_daily")
 
 **Recommendation**: Use Effect when you need context flexibility, direct execution for simple cases
 
----
 
 ### Trade-off 4: Pipeline DSL vs Imperative Code
 
@@ -422,7 +406,6 @@ pipeline("quant_daily")
 - ❌ Complex pipeline DSL for simple ETL
 - ❌ Lazy[T] unless circular dependencies exist
 
----
 
 ### Medium Project (10-50 services)
 
@@ -437,7 +420,6 @@ pipeline("quant_daily")
 - Railway-oriented programming for business logic
 - Multi-step pipelines with dependencies
 
----
 
 ### Large Project (50-200 services)
 
@@ -454,7 +436,6 @@ pipeline("quant_daily")
 - Comprehensive error handling
 - Full observability stack
 
----
 
 ### Enterprise (200+ services)
 
@@ -500,7 +481,6 @@ def some_function(service: Inject[MyService]):
     pass
 ```
 
----
 
 ### ❌ Anti-Pattern 2: Result for Platform Errors
 
@@ -527,7 +507,6 @@ def read_file(path: str) -> str:
     return Path(path).read_text()
 ```
 
----
 
 ### ❌ Anti-Pattern 3: Overusing Lazy[T]
 
@@ -564,7 +543,6 @@ class Service:
 
 Only use Lazy[T] for breaking circular dependencies.
 
----
 
 ### ❌ Anti-Pattern 4: Exception-Based Flow Control
 
@@ -590,7 +568,6 @@ result = get_user(123)
 user = result.value if result.is_success() else create_default_user()
 ```
 
----
 
 ### ❌ Anti-Pattern 5: Monolithic Pipeline Steps
 
@@ -701,7 +678,6 @@ Before choosing a pattern, ask:
 - **Testing Guide**: `docs/TESTING_GUIDE.md`
 - **Contributing**: `examples/CONTRIBUTING.md`
 
----
 
 **Last Updated**: 2026-02-21
 **Purpose**: Help developers choose the right pattern for their use case

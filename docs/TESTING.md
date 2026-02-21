@@ -82,7 +82,6 @@ def test_basic_service_resolution():
     assert service.get_user(123) == "Result: SELECT * FROM users WHERE id=123"
 ```
 
----
 
 ### Test 2: Singleton Scope
 
@@ -119,7 +118,6 @@ def test_singleton_scope():
     assert service_a.resource.instance_id == service_b.resource.instance_id
 ```
 
----
 
 ### Test 3: Transient Scope
 
@@ -154,7 +152,6 @@ def test_transient_scope():
     assert service_a.handler.instance_id != service_b.handler.instance_id
 ```
 
----
 
 ### Test 4: Mocking Dependencies
 
@@ -220,7 +217,6 @@ def test_result_success_path():
     assert not result.is_failure()
 ```
 
----
 
 ### Test 6: Error Path
 
@@ -242,7 +238,6 @@ def test_result_error_path():
     assert not result.is_success()
 ```
 
----
 
 ### Test 7: Result Composition
 
@@ -309,7 +304,6 @@ def test_effect_with_context():
     assert result.value == "secret123"
 ```
 
----
 
 ### Test 9: Effect with Different Contexts
 
@@ -338,7 +332,6 @@ def test_effect_different_contexts():
     assert result2.value == 50
 ```
 
----
 
 ### Test 10: Effect Composition
 
@@ -404,7 +397,6 @@ def test_basic_pipeline_execution():
     assert execution_order == ['step1', 'step2']
 ```
 
----
 
 ### Test 12: Pipeline with Error Handling
 
@@ -555,7 +547,6 @@ def test_with_fixture(injector_with_mocks):
     assert len(result) == 1
 ```
 
----
 
 ### Fixture 2: Pipeline Test Helpers
 
@@ -602,7 +593,6 @@ E2E Tests (10%)
 └─ External service integrations (test endpoints)
 ```
 
----
 
 ### 2. Use Descriptive Test Names
 
@@ -619,7 +609,6 @@ def test_user_service_returns_error_when_user_not_found():
     pass
 ```
 
----
 
 ### 3. Follow AAA Pattern
 
@@ -638,7 +627,6 @@ def test_example():
     assert result.value['id'] == 123
 ```
 
----
 
 ### 4. Test Error Paths Explicitly
 
@@ -676,7 +664,6 @@ def test_error_scenarios():
 | Utilities | 70% | 80%+ |
 | Integration | 60% | 70%+ |
 
----
 
 ### Running Coverage
 
@@ -713,7 +700,6 @@ def test_divide_properties(a, b):
         assert result.value == a / b
 ```
 
----
 
 ### Testing Async Code
 
@@ -762,7 +748,6 @@ Before deploying:
 - **Notebooks**: `notebooks/quickstart/production_patterns.ipynb` for testing strategies
 - **Quick Reference**: `examples/QUICK_REFERENCE.md` for common patterns
 
----
 
 **Last Updated**: 2026-02-21
 **Coverage**: Unit, Integration, E2E, Property-Based Testing

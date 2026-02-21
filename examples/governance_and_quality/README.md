@@ -194,7 +194,6 @@ python -m examples.governance_and_quality.quality_lineage
 | **Great Expectations** | Rich expectations library | Heavy dependency | Complex validation |
 | **Soda** | YAML DSL, readable | Requires pandas | Data analyst-friendly |
 
----
 
 ### 2. hotpath_monitoring.py
 
@@ -298,7 +297,6 @@ metrics = export_prometheus_metrics(snapshot, dataset='ds://market/minute_rt')
 # - pipeline_availability{dataset="minute_rt"} 0.9999
 ```
 
----
 
 ### 3. datahub_integration.py
 
@@ -522,7 +520,6 @@ def daily_quality_validation():
 - Processing time: 10 minutes (parallel execution)
 - Incidents prevented: 15-20/month (before reaching production)
 
----
 
 ### 2. Hot Path SLA Monitoring (Extend Example)
 
@@ -569,7 +566,6 @@ apply_health_template(snapshot, 'ds://market/minute_rt', sla={
 - Mean time to detection (MTTD): 15 minutes → 30 seconds (30x improvement)
 - False positive rate: 80% → 5%
 
----
 
 ### 3. Catalog-Driven Development (Design Pattern)
 
@@ -631,7 +627,6 @@ with ThreadPoolExecutor(max_workers=8) as executor:
 | Sequential | 60 minutes | 1x |
 | Parallel (8 workers) | 8 minutes | **7.5x** |
 
----
 
 ### 2. Lineage Graph Caching
 
@@ -679,7 +674,6 @@ ge_expectations = [
 builtin_checks = resolve_quality_checks(('row_count',), params={'row_count': {'min_rows': 1}})
 ```
 
----
 
 ### Pitfall 2: Missing Lineage Metadata
 
@@ -705,7 +699,6 @@ lineage.add(
 )
 ```
 
----
 
 ### Pitfall 3: DataHub Emission Without Testing
 
@@ -740,7 +733,6 @@ pip install great-expectations
 
 **Note**: Great Expectations is optional. Builtin quality checks work without it.
 
----
 
 ### Issue 2: "DataHub emission failed: connection refused"
 
@@ -758,7 +750,6 @@ echo $DI_EFFECT_DATAHUB_URL
 
 **Workaround**: Use dry-run mode (default) to generate payloads without emission.
 
----
 
 ### Issue 3: "Lineage graph has no edges"
 
@@ -821,6 +812,5 @@ After mastering governance and quality:
    - Real-time quality monitoring
    - Streaming lineage updates
 
----
 
 **Questions?** Open an issue with the `governance` label: [di-effect Issues](https://github.com/your-org/di-effect/issues)

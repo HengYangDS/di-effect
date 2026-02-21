@@ -149,7 +149,6 @@ python -m examples.advanced_production.monitoring
 
 **Production Use Case**: Daily monitoring dashboard for batch ETL pipelines
 
----
 
 ### 2. governance.py (Stage 2: Governance & Catalog)
 
@@ -268,7 +267,6 @@ python -m examples.advanced_production.governance
    - OpenLineage: Job lineage tracking (Airflow/Dagster)
    - BI contracts: Tableau/PowerBI integration metadata
 
----
 
 ### 3. streaming.py (Stage 3: Streaming & PIT Parity)
 
@@ -383,7 +381,6 @@ python -m examples.advanced_production.streaming
    - Too large (10K+): Memory pressure, long crash recovery
    - Sweet spot (100-1000): Balance latency vs throughput
 
----
 
 ### 4. compliance.py (Stage 4: Compliance & Cost Guardrails)
 
@@ -485,7 +482,6 @@ python -m examples.advanced_production.compliance
    - Automatic rejection if over budget
    - Granular tracking (CPU, memory, row processing)
 
----
 
 ### 5. feature_store.py (Stage 5: Feature Store & ML)
 
@@ -742,7 +738,6 @@ scheduler.run_every(streaming_spec, interval_ms=100)
 - Feature count: 500+ factors
 - ML models: 20+ daily retraining
 
----
 
 ### 2. Cost Optimization Case Study
 
@@ -775,7 +770,6 @@ if decision.status != 'APPROVED':
     raise BudgetExceededError(decision.reason)
 ```
 
----
 
 ### 3. PII Compliance Case Study
 
@@ -821,7 +815,6 @@ if env != 'production':
 
 **Recommendation**: Use batch size 100-500 for balance.
 
----
 
 ### 2. Cost Estimation Overhead
 
@@ -858,7 +851,6 @@ def build_features(rows): ...
 def build_features(rows): ...
 ```
 
----
 
 ### Pitfall 2: Streaming PIT Parity Validation Skipped
 
@@ -875,7 +867,6 @@ stream_zipper = incremental_merge_with_checkpoints(all_events)
 assert batch_zipper == stream_zipper, "PIT parity violated!"
 ```
 
----
 
 ### Pitfall 3: Overly Restrictive Access Policies
 
@@ -919,7 +910,6 @@ nc -zv localhost 9092
 python -m examples.advanced_production.streaming
 ```
 
----
 
 ### Issue 2: "Cost estimation returns 0"
 
@@ -935,7 +925,6 @@ profile = CostProfile(
 )
 ```
 
----
 
 ### Issue 3: "PIT parity validation failed"
 
@@ -993,6 +982,5 @@ Share your production patterns:
 - Write domain-specific examples (energy, healthcare, etc.)
 - Submit case studies
 
----
 
 **Questions?** Open an issue with the `advanced-production` label: [di-effect Issues](https://github.com/your-org/di-effect/issues)

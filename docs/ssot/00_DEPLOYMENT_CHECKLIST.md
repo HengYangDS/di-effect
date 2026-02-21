@@ -243,6 +243,7 @@ following completion of Phase 9 (CI/CD Integration & Format Validation).
 
 **Option 1: Revert to previous version**
 ```bash
+
 # Revert last commit
 git revert HEAD
 git push origin master
@@ -260,6 +261,7 @@ git push origin master
 
 **Emergency fix**:
 ```bash
+
 # Fix content locally
 vim docs/ssot/problematic_file.md
 
@@ -333,6 +335,7 @@ Automatic on every push to master:
 ### Local Testing
 
 ```bash
+
 # HTML build
 python -m sphinx -b html docs var/artifacts/docs/html
 
@@ -347,6 +350,7 @@ python -m sphinx -b html docs var/artifacts/docs/html
 ### Quality Checks
 
 ```bash
+
 # Link validation (internal)
 python scripts/lint/check_doc_links.py
 
@@ -363,6 +367,7 @@ python scripts/checks/check_doc_metrics.py
 ### Maintenance
 
 ```bash
+
 # Automatic format fixes
 python scripts/maintenance/fix_doc_format.py
 
