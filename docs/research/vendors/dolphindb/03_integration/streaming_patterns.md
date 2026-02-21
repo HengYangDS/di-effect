@@ -1,6 +1,9 @@
 # 03 Architecture and Models: Streaming Patterns
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-03.03 Streaming Compute Patterns
 
 - Real-time aggregation: stream table to time-series/session engine to bar/metric streams.

@@ -1,6 +1,9 @@
 # 05 Isolation and Ops: Audit Report
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-05.08 Security and Compliance Audit Report
 
 Audit scope:
@@ -11,14 +14,14 @@ Audit scope:
 
 Report fields:
 
-| Field | Meaning |
-| --- | --- |
-| report_period | reporting window |
-| dataset_id | dataset |
+| Field         | Meaning                 |
+| ------------- | ----------------------- |
+| report_period | reporting window        |
+| dataset_id    | dataset                 |
 | access_events | count of access changes |
-| export_events | export count |
-| anomalies | anomaly count |
-| owner | owner |
+| export_events | export count            |
+| anomalies     | anomaly count           |
+| owner         | owner                   |
 
 Notes:
 

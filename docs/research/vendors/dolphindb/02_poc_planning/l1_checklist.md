@@ -1,6 +1,9 @@
 # 07 Core Templates: POC L1 Checklist
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-07.04 L1 SLA Implementation Checklist (Centralized, non-colo)
 
 ### DDB-07.04.01 Data path and table strategy

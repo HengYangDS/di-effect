@@ -1,6 +1,9 @@
 # 05 Implementation Core: Risk and Migration
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-05.05 Risk Register and Mitigations
 
 ### DDB-05.05.01 Technical risks
@@ -21,7 +24,7 @@
 - Batch/stream isolation and quota enforcement.
 - Pre-upgrade regression and staged rollout.
 
----
+______________________________________________________________________
 
 ## DDB-05.06 Migration and Cutover Strategy
 

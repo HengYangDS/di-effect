@@ -2,7 +2,7 @@
 
 **Fast lookup for common patterns and concepts**
 
----
+______________________________________________________________________
 
 ## 🚀 Quick Start Commands
 
@@ -21,7 +21,7 @@ for f in injector_basics injector_dependencies result_basics result_patterns \
 done
 ```
 
----
+______________________________________________________________________
 
 ## 📖 Core Concepts at a Glance
 
@@ -44,12 +44,12 @@ service = injector.resolve(UserService)  # Automatic wiring!
 ```
 
 **Key Points**:
+
 - Use `Inject[T]` for automatic dependency resolution
 - Register all dependencies before resolving
 - Supports SINGLETON and TRANSIENT scopes
 
 **See**: `foundations/injector_basics.py`
-
 
 ### Result Type (Error Handling)
 
@@ -70,13 +70,13 @@ else:
 ```
 
 **Key Points**:
+
 - `Result[E, T]` makes errors explicit (no hidden exceptions)
 - `Success(value)` for successful operations
 - `Failure(error)` for business errors
 - Chain with `.map()` and `.flat_map()`
 
 **See**: `foundations/result_basics.py`, `foundations/result_patterns.py`
-
 
 ### Effect Type (Context + Result)
 
@@ -96,13 +96,13 @@ print(result.value)  # "secret123"
 ```
 
 **Key Points**:
+
 - `Effect[R, E, T]` = Reader monad + Result monad
 - R = Context required, E = Error type, T = Success type
 - Deferred computation until `.run(context)`
 - Chain with `.flat_map()`, combine with `.zip()`
 
 **See**: `foundations/effect_basics.py`, `foundations/effect_patterns.py`
-
 
 ### Pipeline DSL
 
@@ -123,6 +123,7 @@ result = runtime.run(spec, source="data.csv")
 ```
 
 **Key Points**:
+
 - `@step` decorator for pipeline functions
 - Automatic dependency resolution from type signatures
 - Parallel execution of independent steps
@@ -130,7 +131,7 @@ result = runtime.run(spec, source="data.csv")
 
 **See**: `dsl_and_pipelines/pipeline.py`, `notebooks/quickstart/03_first_pipeline.ipynb`
 
----
+______________________________________________________________________
 
 ## 🎯 Common Patterns
 
@@ -150,7 +151,6 @@ def retry_with_backoff(func, max_attempts=3, base_delay=1.0):
 
 **See**: `notebooks/quickstart/production_patterns.ipynb`
 
-
 ### Pattern 2: Checkpoint & Recovery
 
 ```python
@@ -168,7 +168,6 @@ if checkpoint:
 ```
 
 **See**: `quant_scenarios/daily_factor_pipeline.py`, `notebooks/quickstart/production_patterns.ipynb`
-
 
 ### Pattern 3: CDC to PIT Conversion
 
@@ -188,7 +187,6 @@ zipper_state = apply_cdc_events(
 ```
 
 **See**: `cdc_and_pit/cdc_to_pit.py`, `quant_scenarios/daily_factor_pipeline.py`
-
 
 ### Pattern 4: Structured Logging
 
@@ -210,7 +208,7 @@ log("INFO", "Pipeline started", trade_date="2026-01-02", rows=1000)
 
 **See**: `notebooks/quickstart/production_patterns.ipynb`
 
----
+______________________________________________________________________
 
 ## 🔧 Troubleshooting
 
@@ -226,7 +224,6 @@ log("INFO", "Pipeline started", trade_date="2026-01-02", rows=1000)
 injector.register(Database)  # Add this!
 injector.register(UserService)
 ```
-
 
 ### Error: Circular Dependency
 
@@ -246,7 +243,6 @@ class A:
 
 **See**: `foundations/lazy_dependencies.py`, `notebooks/quickstart/hello_di.ipynb`
 
-
 ### Error: Type Mismatch
 
 ```
@@ -263,7 +259,7 @@ def __init__(self, db: Inject[str]):
 def __init__(self, db: Inject[Database]):
 ```
 
----
+______________________________________________________________________
 
 ## 📊 Performance Tips
 
@@ -277,7 +273,6 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 ```
 
 **See**: `foundations/injector_scopes.py`
-
 
 ### Tip 2: Parallel Pipeline Steps
 
@@ -297,7 +292,6 @@ def combine(a: dict, b: dict) -> dict:  # Waits for both
 
 **See**: `notebooks/quickstart/03_first_pipeline.ipynb`
 
-
 ### Tip 3: Lazy Evaluation with Effect
 
 ```python
@@ -314,79 +308,81 @@ result = effect.run(context)
 
 **See**: `foundations/effect_patterns.py`
 
----
+______________________________________________________________________
 
 ## 🗺️ Learning Path
 
 ### Beginner (2-3 hours)
+
 1. `foundations/injector_basics.py` - DI fundamentals
-2. `foundations/result_basics.py` - Error handling
-3. `foundations/effect_basics.py` - Context-aware computation
-4. `notebooks/quickstart/hello_di.ipynb` - Interactive DI
+1. `foundations/result_basics.py` - Error handling
+1. `foundations/effect_basics.py` - Context-aware computation
+1. `notebooks/quickstart/hello_di.ipynb` - Interactive DI
 
 ### Intermediate (4-5 hours)
+
 5. `foundations/result_patterns.py` - Composition patterns
-6. `foundations/effect_patterns.py` - Effect chains
-7. `dsl_and_pipelines/pipeline.py` - Pipeline DSL
-8. `notebooks/quickstart/first_pipeline.ipynb` - Build pipelines
+1. `foundations/effect_patterns.py` - Effect chains
+1. `dsl_and_pipelines/pipeline.py` - Pipeline DSL
+1. `notebooks/quickstart/first_pipeline.ipynb` - Build pipelines
 
 ### Advanced (5-6 hours)
+
 9. `cdc_and_pit/cdc_to_pit.py` - CDC/PIT concepts
-10. `quant_scenarios/daily_factor_pipeline.py` - Real E2E pipeline
-11. `notebooks/quickstart/production_patterns.ipynb` - Production patterns
-12. `governance_and_quality/quality_lineage.py` - Quality + lineage
+1. `quant_scenarios/daily_factor_pipeline.py` - Real E2E pipeline
+1. `notebooks/quickstart/production_patterns.ipynb` - Production patterns
+1. `governance_and_quality/quality_lineage.py` - Quality + lineage
 
 **Total**: ~12-15 hours for mastery
 
----
+______________________________________________________________________
 
 ## 📚 Glossary
 
-| Term | Meaning |
-|------|---------|
-| **DI** | Dependency Injection - objects receive dependencies from outside |
-| **Result[E,T]** | Type representing either error E or success value T |
-| **Effect[R,E,T]** | Context-dependent computation (R=context, E=error, T=value) |
-| **CDC** | Change Data Capture - track database changes as events |
-| **PIT** | Point-in-Time - historical data snapshot at specific moment |
-| **Zipper** | SCD Type 2 table tracking all historical versions |
-| **Pipeline** | Declarative data transformation workflow |
+| Term              | Meaning                                                          |
+| ----------------- | ---------------------------------------------------------------- |
+| **DI**            | Dependency Injection - objects receive dependencies from outside |
+| **Result[E,T]**   | Type representing either error E or success value T              |
+| **Effect[R,E,T]** | Context-dependent computation (R=context, E=error, T=value)      |
+| **CDC**           | Change Data Capture - track database changes as events           |
+| **PIT**           | Point-in-Time - historical data snapshot at specific moment      |
+| **Zipper**        | SCD Type 2 table tracking all historical versions                |
+| **Pipeline**      | Declarative data transformation workflow                         |
 
 **Full glossary**: See `examples/README.md` section "📖 Glossary"
 
----
+______________________________________________________________________
 
 ## 🔗 Key Files Reference
 
-| Topic | File | Lines | Level |
-|-------|------|-------|-------|
-| DI Basics | `foundations/injector_basics.py` | ~100 | Beginner |
-| Result Basics | `foundations/result_basics.py` | ~120 | Beginner |
-| Effect Basics | `foundations/effect_basics.py` | ~170 | Beginner |
-| Pipeline DSL | `dsl_and_pipelines/pipeline.py` | ~150 | Intermediate |
-| CDC/PIT | `cdc_and_pit/cdc_to_pit.py` | ~300 | Intermediate |
-| Quant E2E | `quant_scenarios/daily_factor_pipeline.py` | ~1940 | Advanced |
-| Production | `notebooks/quickstart/production_patterns.ipynb` | ~485 | Advanced |
+| Topic         | File                                             | Lines | Level        |
+| ------------- | ------------------------------------------------ | ----- | ------------ |
+| DI Basics     | `foundations/injector_basics.py`                 | ~100  | Beginner     |
+| Result Basics | `foundations/result_basics.py`                   | ~120  | Beginner     |
+| Effect Basics | `foundations/effect_basics.py`                   | ~170  | Beginner     |
+| Pipeline DSL  | `dsl_and_pipelines/pipeline.py`                  | ~150  | Intermediate |
+| CDC/PIT       | `cdc_and_pit/cdc_to_pit.py`                      | ~300  | Intermediate |
+| Quant E2E     | `quant_scenarios/daily_factor_pipeline.py`       | ~1940 | Advanced     |
+| Production    | `notebooks/quickstart/production_patterns.ipynb` | ~485  | Advanced     |
 
----
+______________________________________________________________________
 
 ## 🆘 Getting Help
 
 1. **Check error section**: See "🔧 Troubleshooting" above
-2. **Run examples**: All examples are runnable with `python -m examples.path.to.file`
-3. **Read docstrings**: Each file has detailed module and function documentation
-4. **Try notebooks**: Interactive learning at `notebooks/quickstart/`
-5. **Review ADRs**: Architecture decisions at `docs/ssot/adrs/`
+1. **Run examples**: All examples are runnable with `python -m examples.path.to.file`
+1. **Read docstrings**: Each file has detailed module and function documentation
+1. **Try notebooks**: Interactive learning at `notebooks/quickstart/`
+1. **Review ADRs**: Architecture decisions at `docs/ssot/adrs/`
 
----
+______________________________________________________________________
 
 ## 🎯 Next Steps After This Reference
 
 1. Run `python -m examples.foundations.injector_basics`
-2. Work through notebooks `hello_di.ipynb` → `production_patterns.ipynb`
-3. Study `daily_factor_pipeline.py` for complete E2E example
-4. Read full documentation at `examples/README.md`
-
+1. Work through notebooks `hello_di.ipynb` → `production_patterns.ipynb`
+1. Study `daily_factor_pipeline.py` for complete E2E example
+1. Read full documentation at `examples/README.md`
 
 **Last Updated**: 2026-02-21
 **Version**: 1.0

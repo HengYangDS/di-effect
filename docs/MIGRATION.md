@@ -2,37 +2,36 @@
 
 **Smooth transition from Spring, Guice, Dependency Injector, or Injector to di-effect**
 
----
+______________________________________________________________________
 
 ## 🎯 Quick Comparison Table
 
-| Feature | Spring (Java) | Google Guice | dependency_injector (Py) | di-effect |
-|---------|---------------|--------------|--------------------------|-----------|
-| **Type Safety** | ✅ Strong | ✅ Strong | ⚠️ Partial | ✅ Full (Protocol + Generic) |
-| **Async Support** | ✅ Yes | ❌ No | ✅ Yes | ✅ AsyncInjector |
-| **Functional Patterns** | ⚠️ Limited | ⚠️ Limited | ❌ No | ✅ Effect/Result monads |
-| **Explicit Error Handling** | ❌ Exceptions | ❌ Exceptions | ❌ Exceptions | ✅ Result[E,T] |
-| **Lazy Loading** | ✅ @Lazy | ✅ Provider | ✅ Singleton/Provider | ✅ Lazy[T] |
-| **Scopes** | ✅ Multiple | ✅ Multiple | ✅ Multiple | ✅ SINGLETON/TRANSIENT |
-| **Configuration** | XML/Annotations | Annotations | Python | Pure Python |
-| **Learning Curve** | Steep | Medium | Low | Low-Medium |
+| Feature                     | Spring (Java)   | Google Guice  | dependency_injector (Py) | di-effect                    |
+| --------------------------- | --------------- | ------------- | ------------------------ | ---------------------------- |
+| **Type Safety**             | ✅ Strong       | ✅ Strong     | ⚠️ Partial               | ✅ Full (Protocol + Generic) |
+| **Async Support**           | ✅ Yes          | ❌ No         | ✅ Yes                   | ✅ AsyncInjector             |
+| **Functional Patterns**     | ⚠️ Limited      | ⚠️ Limited    | ❌ No                    | ✅ Effect/Result monads      |
+| **Explicit Error Handling** | ❌ Exceptions   | ❌ Exceptions | ❌ Exceptions            | ✅ Result[E,T]               |
+| **Lazy Loading**            | ✅ @Lazy        | ✅ Provider   | ✅ Singleton/Provider    | ✅ Lazy[T]                   |
+| **Scopes**                  | ✅ Multiple     | ✅ Multiple   | ✅ Multiple              | ✅ SINGLETON/TRANSIENT       |
+| **Configuration**           | XML/Annotations | Annotations   | Python                   | Pure Python                  |
+| **Learning Curve**          | Steep           | Medium        | Low                      | Low-Medium                   |
 
----
+______________________________________________________________________
 
 ## 🚀 From Spring Framework (Java)
 
 ### Concept Mapping
 
-| Spring | di-effect | Notes |
-|--------|-----------|-------|
-| `@Autowired` | `Inject[T]` | Type-based injection |
-| `@Component` | `injector.register(Class)` | Manual registration |
-| `@Singleton` | `scope=Scope.SINGLETON` | Default scope |
-| `@Scope("prototype")` | `scope=Scope.TRANSIENT` | New instance per injection |
-| `@Lazy` | `Lazy[T]` | Deferred initialization |
-| `@Qualifier` | `Value[str]` or custom marker | Named dependencies |
-| `ApplicationContext` | `Injector` | Container |
-
+| Spring                | di-effect                     | Notes                      |
+| --------------------- | ----------------------------- | -------------------------- |
+| `@Autowired`          | `Inject[T]`                   | Type-based injection       |
+| `@Component`          | `injector.register(Class)`    | Manual registration        |
+| `@Singleton`          | `scope=Scope.SINGLETON`       | Default scope              |
+| `@Scope("prototype")` | `scope=Scope.TRANSIENT`       | New instance per injection |
+| `@Lazy`               | `Lazy[T]`                     | Deferred initialization    |
+| `@Qualifier`          | `Value[str]` or custom marker | Named dependencies         |
+| `ApplicationContext`  | `Injector`                    | Container                  |
 
 ### Migration Example 1: Basic Service
 
@@ -89,7 +88,6 @@ injector.register(UserService)
 service = injector.resolve(UserService)
 ```
 
-
 ### Migration Example 2: Singleton Scope
 
 **Spring**:
@@ -108,7 +106,6 @@ from di_effect_core.injector.scope import Scope
 injector.register(ConfigService, scope=Scope.SINGLETON)  # Default
 ```
 
-
 ### Migration Example 3: Prototype Scope
 
 **Spring**:
@@ -124,7 +121,6 @@ public class RequestHandler { }
 ```python
 injector.register(RequestHandler, scope=Scope.TRANSIENT)
 ```
-
 
 ### Migration Example 4: Lazy Initialization
 
@@ -153,22 +149,21 @@ class ServiceA:
         return self._service_b.get()
 ```
 
----
+______________________________________________________________________
 
 ## 🎯 From Google Guice (Java)
 
 ### Concept Mapping
 
-| Guice | di-effect | Notes |
-|-------|-----------|-------|
-| `@Inject` | `Inject[T]` | Constructor injection |
-| `Module` | `Injector.register()` calls | Binding configuration |
-| `Injector` | `Injector` | DI container |
-| `Provider<T>` | `Lazy[T]` or factory | Deferred creation |
-| `@Singleton` | `scope=Scope.SINGLETON` | Singleton scope |
-| `@Named` | `Value[str]` | Named binding |
-| `bind().to()` | `register(interface, factory=impl)` | Interface binding |
-
+| Guice         | di-effect                           | Notes                 |
+| ------------- | ----------------------------------- | --------------------- |
+| `@Inject`     | `Inject[T]`                         | Constructor injection |
+| `Module`      | `Injector.register()` calls         | Binding configuration |
+| `Injector`    | `Injector`                          | DI container          |
+| `Provider<T>` | `Lazy[T]` or factory                | Deferred creation     |
+| `@Singleton`  | `scope=Scope.SINGLETON`             | Singleton scope       |
+| `@Named`      | `Value[str]`                        | Named binding         |
+| `bind().to()` | `register(interface, factory=impl)` | Interface binding     |
 
 ### Migration Example 1: Module Configuration
 
@@ -204,7 +199,6 @@ injector.register(DatabaseInterface, factory=MySQLDatabase)
 injector.register(CacheInterface, factory=RedisCache)
 ```
 
-
 ### Migration Example 2: Provider Pattern
 
 **Guice**:
@@ -228,21 +222,20 @@ class Service:
         # Use resource
 ```
 
----
+______________________________________________________________________
 
 ## 🐍 From dependency_injector (Python)
 
 ### Concept Mapping
 
-| dependency_injector | di-effect | Notes |
-|---------------------|-----------|-------|
-| `Container` | `Injector` | DI container |
-| `providers.Singleton()` | `scope=Scope.SINGLETON` | Singleton provider |
-| `providers.Factory()` | `scope=Scope.TRANSIENT` | Factory provider |
-| `Provide[T]` | `Inject[T]` | Type marker |
-| `@inject` decorator | `Inject[T]` in `__init__` | Constructor injection |
-| `Container.wire()` | `injector.resolve()` | Dependency resolution |
-
+| dependency_injector     | di-effect                 | Notes                 |
+| ----------------------- | ------------------------- | --------------------- |
+| `Container`             | `Injector`                | DI container          |
+| `providers.Singleton()` | `scope=Scope.SINGLETON`   | Singleton provider    |
+| `providers.Factory()`   | `scope=Scope.TRANSIENT`   | Factory provider      |
+| `Provide[T]`            | `Inject[T]`               | Type marker           |
+| `@inject` decorator     | `Inject[T]` in `__init__` | Constructor injection |
+| `Container.wire()`      | `injector.resolve()`      | Dependency resolution |
 
 ### Migration Example 1: Container to Injector
 
@@ -297,7 +290,6 @@ injector.register(UserService)
 service = injector.resolve(UserService)
 ```
 
-
 ### Migration Example 2: Wiring
 
 **dependency_injector**:
@@ -333,20 +325,19 @@ computation = Computation.from_function(process_user)
 result = computation.run(injector, user_id=123)
 ```
 
----
+______________________________________________________________________
 
 ## 📦 From injector (Python)
 
 ### Concept Mapping
 
-| injector | di-effect | Notes |
-|----------|-----------|-------|
-| `Injector` | `Injector` | Same name! |
-| `inject` decorator | `Inject[T]` marker | Constructor annotation |
-| `Module` | Manual `register()` | Configuration |
-| `singleton` scope | `Scope.SINGLETON` | Singleton scope |
-| `@provider` | `factory=` parameter | Factory function |
-
+| injector           | di-effect            | Notes                  |
+| ------------------ | -------------------- | ---------------------- |
+| `Injector`         | `Injector`           | Same name!             |
+| `inject` decorator | `Inject[T]` marker   | Constructor annotation |
+| `Module`           | Manual `register()`  | Configuration          |
+| `singleton` scope  | `Scope.SINGLETON`    | Singleton scope        |
+| `@provider`        | `factory=` parameter | Factory function       |
 
 ### Migration Example
 
@@ -392,7 +383,7 @@ injector.register(UserService)
 service = injector.resolve(UserService)
 ```
 
----
+______________________________________________________________________
 
 ## 🎯 Key Differences & Advantages
 
@@ -422,7 +413,6 @@ injector.register(DatabaseInterface, factory=MySQLDatabase)
 # ✅ Mypy/Pyright will validate protocol compliance
 ```
 
-
 ### 2. Explicit Error Handling with Result[E,T]
 
 **Other frameworks** (exceptions):
@@ -448,10 +438,10 @@ def get_user(user_id: int) -> Result[str, User]:
 ```
 
 **Benefits**:
+
 - ✅ Errors visible in type signature
 - ✅ Compiler forces error handling
 - ✅ No hidden exception paths
-
 
 ### 3. Context-Aware Computation with Effect[R,E,T]
 
@@ -489,19 +479,19 @@ result2 = effect.run(config2)
 
 **No equivalent in Spring/Guice/dependency_injector**
 
----
+______________________________________________________________________
 
 ## 🔄 Step-by-Step Migration Process
 
 ### Step 1: Audit Dependencies (1-2 hours)
 
 Create inventory of:
+
 - [ ] All injectable services
 - [ ] Scope requirements (singleton/transient)
 - [ ] Factory functions
 - [ ] Circular dependencies
 - [ ] Async dependencies
-
 
 ### Step 2: Replace Annotations (2-4 hours)
 
@@ -530,7 +520,6 @@ class MyService:
 injector.register(MyService, scope=Scope.SINGLETON)
 ```
 
-
 ### Step 3: Update Configuration (1-2 hours)
 
 Centralize all `injector.register()` calls:
@@ -555,7 +544,6 @@ def configure_injector() -> Injector:
 
     return injector
 ```
-
 
 ### Step 4: Handle Circular Dependencies (1-2 hours)
 
@@ -594,7 +582,6 @@ injector.register(A)
 injector.register(B)
 ```
 
-
 ### Step 5: Migrate to Result/Effect (Optional, 4-8 hours)
 
 Replace exception-based error handling:
@@ -625,7 +612,6 @@ def process_order(order_id: int) -> Result[str, Order]:
     )
 ```
 
-
 ### Step 6: Test Migration (2-4 hours)
 
 ```python
@@ -644,22 +630,23 @@ def test_user_service_injection():
     assert service.db is injector.resolve(MockDatabase)  # Same instance (SINGLETON)
 ```
 
----
+______________________________________________________________________
 
 ## 📊 Migration Time Estimates
 
-| Project Size | Estimated Time | Complexity |
-|--------------|----------------|------------|
-| **Small** (<10 services) | 4-8 hours | Low |
-| **Medium** (10-50 services) | 2-3 days | Medium |
-| **Large** (50-200 services) | 1-2 weeks | High |
-| **Enterprise** (200+ services) | 2-4 weeks | Very High |
+| Project Size                   | Estimated Time | Complexity |
+| ------------------------------ | -------------- | ---------- |
+| **Small** (\<10 services)      | 4-8 hours      | Low        |
+| **Medium** (10-50 services)    | 2-3 days       | Medium     |
+| **Large** (50-200 services)    | 1-2 weeks      | High       |
+| **Enterprise** (200+ services) | 2-4 weeks      | Very High  |
 
----
+______________________________________________________________________
 
 ## ✅ Migration Checklist
 
 ### Pre-Migration
+
 - [ ] Audit all injectable dependencies
 - [ ] Identify circular dependencies
 - [ ] Document current scopes (singleton/transient)
@@ -667,6 +654,7 @@ def test_user_service_injection():
 - [ ] Review async dependencies
 
 ### During Migration
+
 - [ ] Install di-effect packages
 - [ ] Create injector configuration module
 - [ ] Migrate services one module at a time
@@ -677,6 +665,7 @@ def test_user_service_injection():
 - [ ] Update tests
 
 ### Post-Migration
+
 - [ ] Run all tests
 - [ ] Verify no circular dependency errors
 - [ ] Check singleton behavior (same instances)
@@ -684,13 +673,14 @@ def test_user_service_injection():
 - [ ] Profile performance (should be comparable or faster)
 - [ ] Update documentation
 
----
+______________________________________________________________________
 
 ## 🚀 Beyond Migration: di-effect Unique Features
 
 Once migrated, leverage di-effect's unique capabilities:
 
 ### 1. Pipeline DSL
+
 ```python
 from di_effect_data.pipeline.steps import step, pipeline
 
@@ -706,6 +696,7 @@ spec = pipeline("etl").steps(extract, transform).build()
 ```
 
 ### 2. CDC/PIT for Quantitative Finance
+
 ```python
 from di_effect_data.cdc.events import normalize_cdc_events
 from di_effect_data.cdc.zipper import apply_cdc_events
@@ -715,6 +706,7 @@ pit_table = apply_cdc_events(current_state, events, pk_cols=["symbol"])
 ```
 
 ### 3. Structured Error Handling
+
 ```python
 result = (
     parse_input(raw_data)
@@ -729,29 +721,32 @@ else:
     logger.error(f"Pipeline failed: {result.error}")
 ```
 
----
+______________________________________________________________________
 
 ## 🆘 Migration Support
 
 ### Getting Help
 
 1. **Review examples**: `examples/foundations/` for DI patterns
-2. **Check notebooks**: `notebooks/quickstart/01_hello_di.ipynb`
-3. **Read Quick Reference**: `examples/QUICK_REFERENCE.md`
-4. **Open issue**: Tag with `migration` label
+1. **Check notebooks**: `../examples/notebooks/quickstart/01_hello_di.ipynb`
+1. **Read Quick Reference**: `examples/QUICK_REFERENCE.md`
+1. **Open issue**: Tag with `migration` label
 
 ### Common Migration Issues
 
 #### Issue: "Cannot resolve circular dependency"
+
 **Solution**: Use `Lazy[T]` for at least one dependency in the cycle
 
 #### Issue: "Type annotation not recognized"
+
 **Solution**: Ensure using `Inject[T]` from `di_effect_core.markers.injection`
 
 #### Issue: "Service created multiple times (expected singleton)"
+
 **Solution**: Add `scope=Scope.SINGLETON` to `register()`
 
----
+______________________________________________________________________
 
 ## 📚 Additional Resources
 
@@ -759,7 +754,6 @@ else:
 - **Quick Reference**: `examples/QUICK_REFERENCE.md` - Common patterns
 - **API Docs**: `docs/api/` - Complete API reference
 - **ADRs**: `docs/ssot/adrs/` - Architecture decisions
-
 
 **Last Updated**: 2026-02-21
 **Supports Migration From**: Spring, Guice, dependency_injector, injector

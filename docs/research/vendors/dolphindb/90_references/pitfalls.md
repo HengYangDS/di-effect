@@ -1,6 +1,9 @@
 # 17 Closeout Summary: Pitfalls
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-17.04 Pitfall Checklist
 
 Common issues:

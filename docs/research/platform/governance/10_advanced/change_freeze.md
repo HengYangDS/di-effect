@@ -1,14 +1,17 @@
 # 10 Cross-Region and Lifecycle: Change Freeze
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-10.06 Change Freeze Windows
 
-| Window | Description | Allowed changes |
-| --- | --- | --- |
-| pre-market | defined before open (calendar) | emergency fixes only |
-| trading hours | during session | no production changes |
-| post-market | defined after close (calendar) | standard releases |
-| weekends | non-trading | major upgrades |
+| Window        | Description                    | Allowed changes       |
+| ------------- | ------------------------------ | --------------------- |
+| pre-market    | defined before open (calendar) | emergency fixes only  |
+| trading hours | during session                 | no production changes |
+| post-market   | defined after close (calendar) | standard releases     |
+| weekends      | non-trading                    | major upgrades        |
 
 Notes:
 

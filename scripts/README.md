@@ -6,6 +6,8 @@ Reference map: [../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../do
 Canonical invocation forms live in docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md.
 Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
+______________________________________________________________________
+
 ## Environment + maintenance
 
 - `scripts/env/bootstrap_env.py` (ENV-00): print environment bootstrap commands (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`.
@@ -13,7 +15,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/normalize_var_layout.py` (RUN-50): move legacy var outputs into the canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into `var/tools/`.
 
----
+______________________________________________________________________
 
 ## Run helpers
 
@@ -30,13 +32,13 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
 - `scripts/run/run_mutation_tests.py` (RUN-14): optional mutation testing (mutmut).
 
----
+______________________________________________________________________
 
 ## Ops
 
 - `scripts/ops/airflow_ops.py` (RUN-26): pause/unpause/trigger/clean Airflow DAG runs via docker compose.
 
----
+______________________________________________________________________
 
 ## Checks
 
@@ -71,7 +73,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_version_history.py` (SSOT-06): changelog/version checks.
 - `scripts/checks/validate_policy_registry.py` (SSOT-11): policy registry validation.
 
----
+______________________________________________________________________
 
 ## Generators + sync
 
@@ -86,7 +88,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
 
----
+______________________________________________________________________
 
 ## Smoke helpers (env-gated)
 

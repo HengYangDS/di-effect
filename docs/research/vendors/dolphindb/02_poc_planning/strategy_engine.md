@@ -1,6 +1,9 @@
 # 02 POC and Strategy: Full-Potential Strategy (Engine Matching)
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-02.04 Scenario Layers and Engine Matching
 
 - Market data time series: TSDB + composite partitioning (date + symbol).

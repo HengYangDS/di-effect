@@ -1,6 +1,9 @@
 # 01 Data Products and Examples: End-to-End Example
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-01.02 End-to-End Example (tick to minute to factor to memmap)
 
 - Ingest: market feeds into `st_tick_raw` with `event_time/ingest_time`, dedup and watermark control.

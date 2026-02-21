@@ -8,29 +8,30 @@
 
 Advanced production-ready patterns for **enterprise-grade quantitative data platforms**. Learn streaming micro-batch processing, cost guardrails, access control, feature store integration, comprehensive monitoring, and multi-stage governance workflows.
 
----
+______________________________________________________________________
 
 ## Why Advanced Production Patterns?
 
 **Production Reality**: Building a data platform for institutional finance requires enterprise capabilities:
 
-| Capability | Without Advanced Patterns | With di-effect Advanced |
-|------------|---------------------------|-------------------------|
-| **Streaming** | Custom Kafka consumers (500+ lines) | Declarative spec (<50 lines) |
-| **Cost Control** | Manual budget tracking | Automated guardrails + alerts |
-| **Access Control** | Ad-hoc ACLs per system | Unified policy + audit trail |
-| **Feature Store** | Custom ML data pipelines | Integrated lineage tracking |
-| **Monitoring** | Generic dashboards (too noisy) | Stage-specific SLA alerts |
-| **Compliance** | Manual redaction (error-prone) | Metadata-driven auto-redaction |
+| Capability         | Without Advanced Patterns           | With di-effect Advanced        |
+| ------------------ | ----------------------------------- | ------------------------------ |
+| **Streaming**      | Custom Kafka consumers (500+ lines) | Declarative spec (\<50 lines)  |
+| **Cost Control**   | Manual budget tracking              | Automated guardrails + alerts  |
+| **Access Control** | Ad-hoc ACLs per system              | Unified policy + audit trail   |
+| **Feature Store**  | Custom ML data pipelines            | Integrated lineage tracking    |
+| **Monitoring**     | Generic dashboards (too noisy)      | Stage-specific SLA alerts      |
+| **Compliance**     | Manual redaction (error-prone)      | Metadata-driven auto-redaction |
 
 **Real-World Impact** (institutional quant fund):
+
 - **90% reduction** in streaming code complexity
 - **60% cost savings** with automated budget guardrails
 - **Zero PII leaks** since auto-redaction deployment
 - **50% faster** ML feature development with lineage
 - **99.99% SLA** on hot paths with targeted monitoring
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -67,7 +68,7 @@ pip install acryl-datahub  # For catalog emission
 - Optional: Kafka cluster (for streaming integration)
 - Optional: Redis (for checkpoint storage)
 
----
+______________________________________________________________________
 
 ## Examples in This Directory
 
@@ -78,6 +79,7 @@ pip install acryl-datahub  # For catalog emission
 **Description**: Comprehensive monitoring with data map snapshots, CDC metrics, and watermarks
 
 **What You'll Learn**:
+
 - Generate monitoring snapshots from pipeline specs
 - Track CDC event metrics (creates, updates, deletes)
 - Build checkpoints for incremental processing
@@ -149,7 +151,6 @@ python -m examples.advanced_production.monitoring
 
 **Production Use Case**: Daily monitoring dashboard for batch ETL pipelines
 
-
 ### 2. governance.py (Stage 2: Governance & Catalog)
 
 **Time**: 40 minutes | **Level**: 🔴 Advanced | **Lines**: 186
@@ -157,6 +158,7 @@ python -m examples.advanced_production.monitoring
 **Description**: Complete governance workflow with catalog, lineage, access policies, and multi-platform integration
 
 **What You'll Learn**:
+
 - Build comprehensive data catalogs from pipeline specs
 - Track lineage graphs automatically
 - Define role-based access policies
@@ -253,20 +255,22 @@ python -m examples.advanced_production.governance
 **Critical Insights**:
 
 1. **Access Policy Evaluation**:
+
    - `allow` rules: Positive match grants access
    - `deny` rules: Negative match blocks access (takes precedence)
    - `default_allow=False`: Fail-closed security posture
 
-2. **Data Map Views**:
+1. **Data Map Views**:
+
    - Role-specific: Analyst sees gold-tier datasets only
    - Redaction: Sensitive fields (contact info) hidden
    - Audit trail: All access attempts logged
 
-3. **Multi-Platform Integration**:
+1. **Multi-Platform Integration**:
+
    - DataHub: Search and discovery UI
    - OpenLineage: Job lineage tracking (Airflow/Dagster)
    - BI contracts: Tableau/PowerBI integration metadata
-
 
 ### 3. streaming.py (Stage 3: Streaming & PIT Parity)
 
@@ -275,6 +279,7 @@ python -m examples.advanced_production.governance
 **Description**: Micro-batch streaming with Kafka, CDC zipper, checkpoint resumption, and PIT parity validation
 
 **What You'll Learn**:
+
 - Consume Kafka topics with declarative spec
 - Process micro-batches with exactly-once semantics
 - Build incremental checkpoints per batch
@@ -367,20 +372,22 @@ python -m examples.advanced_production.streaming
 **Critical Insights**:
 
 1. **Exactly-Once Semantics**:
+
    - Checkpoint stores Kafka offset after successful zipper update
    - On crash: Resume from last checkpoint offset
    - No duplicate processing (idempotent zipper merge)
 
-2. **PIT Parity Guarantee**:
+1. **PIT Parity Guarantee**:
+
    - Streaming must produce same result as batch for same events
    - Critical for backtesting accuracy (no streaming-specific bugs)
    - Validated in integration tests
 
-3. **Micro-Batch Size Tuning**:
+1. **Micro-Batch Size Tuning**:
+
    - Too small (1-10): High overhead, frequent checkpoints
    - Too large (10K+): Memory pressure, long crash recovery
    - Sweet spot (100-1000): Balance latency vs throughput
-
 
 ### 4. compliance.py (Stage 4: Compliance & Cost Guardrails)
 
@@ -389,6 +396,7 @@ python -m examples.advanced_production.streaming
 **Description**: Automated PII redaction, access control evaluation, cost estimation, and audit logging
 
 **What You'll Learn**:
+
 - Auto-redact PII fields based on metadata
 - Evaluate access policies per role
 - Estimate run costs (CPU, memory, rows)
@@ -468,20 +476,22 @@ python -m examples.advanced_production.compliance
 **Critical Insights**:
 
 1. **Redaction Strategy**:
+
    - Metadata-driven: `governance.redact_keys` defines fields to mask
    - Automatic: No manual code changes per dataset
    - Audit trail: All redactions logged
 
-2. **Access Control**:
+1. **Access Control**:
+
    - Deny rules take precedence (fail-closed security)
    - Reason codes for audit (why access was blocked)
    - Role-based: analyst vs platform vs viewer
 
-3. **Cost Guardrails**:
+1. **Cost Guardrails**:
+
    - Pre-execution cost estimation (no surprise bills)
    - Automatic rejection if over budget
    - Granular tracking (CPU, memory, row processing)
-
 
 ### 5. feature_store.py (Stage 5: Feature Store & ML)
 
@@ -490,6 +500,7 @@ python -m examples.advanced_production.compliance
 **Description**: ML feature store integration with PIT snapshots, online/offline features, and lineage
 
 **What You'll Learn**:
+
 - Build training snapshots from PIT zipper tables
 - Generate factor features with transforms
 - Publish online features (latest-only)
@@ -598,21 +609,24 @@ python -m examples.advanced_production.feature_store
 **Critical Insights**:
 
 1. **PIT Compliance**:
+
    - Training snapshot uses PIT zipper (no look-ahead bias)
    - Features computed from historical data only
    - Labels aligned with publish dates (not report dates)
 
-2. **Online vs Offline**:
+1. **Online vs Offline**:
+
    - Offline features: Full history for backtesting/training
-   - Online features: Latest-only for real-time serving (<1ms)
+   - Online features: Latest-only for real-time serving (\<1ms)
    - Lineage tracks both paths
 
-3. **Quality Checks**:
+1. **Quality Checks**:
+
    - Feature validation: All rows have required features
    - Label validation: Training dataset has targets
    - Schema validation: Columns match expectations
 
----
+______________________________________________________________________
 
 ## Learning Order
 
@@ -621,10 +635,10 @@ python -m examples.advanced_production.feature_store
 **Prerequisites**: Complete all foundation and intermediate examples first!
 
 1. **monitoring.py (25 min)** - Start with monitoring foundation
-2. **compliance.py (20 min)** - Learn PII redaction and cost guardrails
-3. **governance.py (40 min)** - Complete governance workflow
-4. **streaming.py (35 min)** - Add streaming capabilities
-5. **feature_store.py (30 min)** - ML integration patterns
+1. **compliance.py (20 min)** - Learn PII redaction and cost guardrails
+1. **governance.py (40 min)** - Complete governance workflow
+1. **streaming.py (35 min)** - Add streaming capabilities
+1. **feature_store.py (30 min)** - ML integration patterns
 
 ### For Experienced Users
 
@@ -634,7 +648,7 @@ If you've mastered all previous examples:
 - Or **feature_store.py** for ML workflows
 - Reference **governance.py** as complete governance template
 
----
+______________________________________________________________________
 
 ## Integration Points
 
@@ -687,7 +701,7 @@ streaming_spec = pipeline(
 scheduler.run_every(streaming_spec, interval_ms=100)
 ```
 
----
+______________________________________________________________________
 
 ## Real-World Applications
 
@@ -732,21 +746,23 @@ scheduler.run_every(streaming_spec, interval_ms=100)
 ```
 
 **Production Metrics**:
+
 - Datasets: 200+ across 5 stages
 - Daily volume: 50 TB raw data
 - Streaming throughput: 100K events/sec
 - Feature count: 500+ factors
 - ML models: 20+ daily retraining
 
-
 ### 2. Cost Optimization Case Study
 
 **Before Cost Guardrails** (manual tracking):
+
 - Monthly cloud bill: $120K
 - Budget overruns: 3-4x per quarter
 - Surprise charges: $40K in one month (runaway job)
 
 **After Cost Guardrails** (compliance.py pattern):
+
 - Monthly cloud bill: $70K (42% reduction)
 - Budget overruns: 0 (auto-rejection)
 - Granular tracking: Per-pipeline cost attribution
@@ -770,17 +786,18 @@ if decision.status != 'APPROVED':
     raise BudgetExceededError(decision.reason)
 ```
 
-
 ### 3. PII Compliance Case Study
 
 **Challenge**: Regulatory requirement to redact PII in all non-production environments.
 
 **Before Auto-Redaction** (manual):
+
 - 15+ datasets with PII
 - Manual redaction code per dataset
 - 2 PII leaks in 6 months (dev environment)
 
 **After Auto-Redaction** (compliance.py pattern):
+
 - 0 PII leaks in 12 months
 - Zero manual redaction code
 - Metadata-driven: Add `governance.redact_keys` to dataset
@@ -799,7 +816,7 @@ if env != 'production':
     rows = redact_from_metadata(rows, PORTFOLIO_PNL_METADATA)
 ```
 
----
+______________________________________________________________________
 
 ## Performance Considerations
 
@@ -807,29 +824,28 @@ if env != 'production':
 
 **Kafka Consumer Optimization**:
 
-| Batch Size | Latency | Throughput | Checkpoint Overhead |
-|------------|---------|------------|---------------------|
-| 10 | 50 ms | 200 msgs/sec | High (20%) |
-| 100 | 150 ms | 2K msgs/sec | Medium (5%) |
-| 1000 | 1.5 sec | 15K msgs/sec | Low (1%) |
+| Batch Size | Latency | Throughput   | Checkpoint Overhead |
+| ---------- | ------- | ------------ | ------------------- |
+| 10         | 50 ms   | 200 msgs/sec | High (20%)          |
+| 100        | 150 ms  | 2K msgs/sec  | Medium (5%)         |
+| 1000       | 1.5 sec | 15K msgs/sec | Low (1%)            |
 
 **Recommendation**: Use batch size 100-500 for balance.
-
 
 ### 2. Cost Estimation Overhead
 
 **Benchmark** (estimate_run_cost):
 
-| Operation | Time | Overhead |
-|-----------|------|----------|
-| CPU cost | 10 μs | Negligible |
-| Memory cost | 5 μs | Negligible |
-| Row cost | 20 μs | Negligible |
-| **Total** | **35 μs** | **<0.01% of run time** |
+| Operation   | Time      | Overhead                |
+| ----------- | --------- | ----------------------- |
+| CPU cost    | 10 μs     | Negligible              |
+| Memory cost | 5 μs      | Negligible              |
+| Row cost    | 20 μs     | Negligible              |
+| **Total**   | **35 μs** | **\<0.01% of run time** |
 
 **Conclusion**: Cost estimation adds no measurable overhead.
 
----
+______________________________________________________________________
 
 ## Common Pitfalls
 
@@ -851,7 +867,6 @@ def build_features(rows): ...
 def build_features(rows): ...
 ```
 
-
 ### Pitfall 2: Streaming PIT Parity Validation Skipped
 
 **Symptom**: Streaming results differ from batch (e.g., different close prices).
@@ -866,7 +881,6 @@ batch_zipper = merge_cdc_events(all_events)
 stream_zipper = incremental_merge_with_checkpoints(all_events)
 assert batch_zipper == stream_zipper, "PIT parity violated!"
 ```
-
 
 ### Pitfall 3: Overly Restrictive Access Policies
 
@@ -892,7 +906,7 @@ policy = AccessPolicy(
 )
 ```
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
@@ -910,7 +924,6 @@ nc -zv localhost 9092
 python -m examples.advanced_production.streaming
 ```
 
-
 ### Issue 2: "Cost estimation returns 0"
 
 **Cause**: CostProfile not configured.
@@ -925,7 +938,6 @@ profile = CostProfile(
 )
 ```
 
-
 ### Issue 3: "PIT parity validation failed"
 
 **Cause**: Non-deterministic zipper merge (e.g., timestamp ties).
@@ -938,7 +950,7 @@ events_sorted = sorted(events, key=lambda e: (e['op_ts'], e['source_seq']))
 zipper = merge_cdc_events(events_sorted)
 ```
 
----
+______________________________________________________________________
 
 ## Additional Resources
 
@@ -961,7 +973,7 @@ zipper = merge_cdc_events(events_sorted)
 - **Feature Stores**: [Feast Architecture](https://docs.feast.dev/getting-started/architecture)
 - **Data Governance**: [DataHub Design](https://datahubproject.io/docs/)
 
----
+______________________________________________________________________
 
 ## Next Steps
 
@@ -970,17 +982,17 @@ zipper = merge_cdc_events(events_sorted)
 ### Apply to Your Platform
 
 1. **Start with Monitoring** (Stage 1) - Add observability to existing pipelines
-2. **Add Governance** (Stage 2) - Implement catalog and lineage tracking
-3. **Enable Streaming** (Stage 3) - Migrate hot paths to real-time
-4. **Enforce Compliance** (Stage 4) - Add PII redaction and cost guardrails
-5. **Build Feature Store** (Stage 5) - Integrate ML workflows
+1. **Add Governance** (Stage 2) - Implement catalog and lineage tracking
+1. **Enable Streaming** (Stage 3) - Migrate hot paths to real-time
+1. **Enforce Compliance** (Stage 4) - Add PII redaction and cost guardrails
+1. **Build Feature Store** (Stage 5) - Integrate ML workflows
 
 ### Contribute Back
 
 Share your production patterns:
+
 - Open PRs with improvements
 - Write domain-specific examples (energy, healthcare, etc.)
 - Submit case studies
-
 
 **Questions?** Open an issue with the `advanced-production` label: [di-effect Issues](https://github.com/your-org/di-effect/issues)

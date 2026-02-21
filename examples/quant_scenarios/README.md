@@ -1,5 +1,7 @@
 # Quantitative Scenarios Examples
 
+______________________________________________________________________
+
 ## Overview
 
 This directory contains **complete end-to-end quantitative data platform scenarios** demonstrating real-world production patterns for Chinese A-share markets. These are not toy examples - they represent actual patterns used in institutional quantitative funds.
@@ -8,33 +10,37 @@ This directory contains **complete end-to-end quantitative data platform scenari
 
 **What Makes These Different**: Unlike tutorial examples that focus on single concepts, these scenarios integrate multiple technologies (DI, pipelines, CDC, PIT, data fusion) to solve real quantitative finance problems.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
 **Must Complete First**:
+
 - `foundations/` - Dependency injection and error handling
 - `dsl_and_pipelines/` - Pipeline DSL patterns
 - `data_ingestion/` - Data source connectors
 - `cdc_and_pit/` - Point-in-time semantics
 
 **Knowledge Required**:
+
 - Quantitative finance basics (factors, backtesting, alpha research)
 - Chinese A-share market structure (SSE, SZSE, tick data format)
 - Understanding of look-ahead bias and PIT semantics
 
 **Time**: 3-4 hours to complete all scenarios
 
----
+______________________________________________________________________
 
 ## Examples in This Directory
 
 ### daily_factor_pipeline.py
+
 **Time**: 45min | **Level**: 🔴 Advanced | **Lines**: 1942
 
 **Description**: Production-grade daily factor calculation pipeline for A-share market
 
 **What You'll Learn**:
+
 - Complete factor calculation workflow (data → calculate → validate → store)
 - Multi-source data fusion (OHLCV + fundamentals + market structure)
 - PIT semantics for fundamental data (prevent look-ahead bias)
@@ -167,6 +173,7 @@ def neutralize_factors(
 ```
 
 **Performance**:
+
 - Data collection: ~10 seconds (parallel queries)
 - Factor calculation: ~30 seconds (parallel by factor type)
 - Post-processing: ~5 seconds
@@ -174,23 +181,25 @@ def neutralize_factors(
 - **Total**: ~1 minute for 5000 stocks × 20 factors
 
 **Production Metrics**:
+
 - Daily run time: 09:00-09:01 (right after market data available)
 - Success rate: 99.8% (2 failures per 1000 runs)
 - Data completeness: 99.9% (average 4995/5000 stocks have data)
 - IC stability: Factor ICs correlate 0.7+ with previous month
 
-
 ### minute_bars.py
+
 **Time**: 30min | **Level**: 🔴 Advanced
 
 **Description**: Real-time minute bar aggregation from tick data
 
 **What You'll Learn**:
+
 - Stream processing with tumbling windows
 - OHLCV aggregation from tick data
 - Volume-weighted average price (VWAP) calculation
 - Handle market microstructure (bid-ask spread, trade types)
-- Low-latency processing (<100ms per bar)
+- Low-latency processing (\<100ms per bar)
 
 **Quant Use Case**: Generate minute-level bars for intraday alpha strategies
 
@@ -263,20 +272,22 @@ def aggregate_ticks_to_bars(
 ```
 
 **Performance**:
+
 - Input rate: 10,000 ticks/second (peak trading hours)
-- Processing latency: <50ms per 1-minute bar
+- Processing latency: \<50ms per 1-minute bar
 - Memory usage: ~100MB for 1-hour tick buffer
 - Output rate: 60 bars/minute × 5000 stocks = 300k bars/minute
 
 **Use Case**: High-frequency strategies need minute bars within 100ms of bar close
 
-
 ### tick_snapshot.py
+
 **Time**: 30min | **Level**: 🔴 Advanced
 
 **Description**: Level-2 market data snapshot processing
 
 **What You'll Learn**:
+
 - Parse order book snapshots (5-level bid/ask)
 - Calculate market depth metrics
 - Detect order imbalance
@@ -397,19 +408,21 @@ def detect_momentum_signal(
 ```
 
 **Performance Requirements**:
-- Snapshot processing: <1ms (single stock)
+
+- Snapshot processing: \<1ms (single stock)
 - Throughput: 5000 stocks × 4 snapshots/second = 20k snapshots/sec
-- Latency budget: <5ms from exchange → signal generation
+- Latency budget: \<5ms from exchange → signal generation
 
 **Use Case**: Market making (provide liquidity), statistical arbitrage (mean reversion)
 
-
 ### fundamental_pit.py
+
 **Time**: 30min | **Level**: 🔴 Advanced
 
 **Description**: Stock fundamental data with Point-in-Time semantics for backtesting
 
 **What You'll Learn**:
+
 - Financial statement data modeling
 - Report date vs publish date handling
 - Quarterly reporting lag simulation
@@ -455,7 +468,7 @@ print(f"Look-ahead bias: {(backtest_no_pit.annual_return - backtest_with_pit.ann
 # Output: 13% overstatement due to look-ahead bias
 ```
 
----
+______________________________________________________________________
 
 ## Learning Order
 
@@ -479,22 +492,24 @@ Step 4: daily_factor_pipeline.py (45min + 1h hands-on)
   Learn: Complete production pipeline, integrate all concepts
 ```
 
----
+______________________________________________________________________
 
 ## Integration Points
 
 ### Prerequisites (Must Complete):
+
 - `foundations/injector_basics.py` - Dependency injection
 - `dsl_and_pipelines/pipeline.py` - Pipeline DSL
 - `data_ingestion/dolphindb_timeseries.py` - Time-series queries
 - `cdc_and_pit/cdc_to_pit.py` - PIT semantics
 
 ### Related Examples:
+
 - `data_fusion/multi_source_pit.py` - Combine multiple PIT sources
 - `orchestration/factor_scheduler.py` - Schedule daily pipeline
 - `advanced_production/monitoring.py` - Production monitoring
 
----
+______________________________________________________________________
 
 ## Real-World Production Architecture
 
@@ -543,9 +558,9 @@ Step 4: daily_factor_pipeline.py (45min + 1h hands-on)
 
 **Total Time**: ~1 minute (09:00 → 09:02)
 **Success Rate**: 99.8%
-**Key Metrics**: Completeness 99.9%, IC stability 0.7+, latency <90s
+**Key Metrics**: Completeness 99.9%, IC stability 0.7+, latency \<90s
 
----
+______________________________________________________________________
 
 ## Common Pitfalls
 
@@ -566,7 +581,6 @@ universe = db.query(f"""
 
 **Impact**: 5-10% overstatement (excludes delisted losers)
 
-
 ### ❌ Pitfall 2: Corporate Actions Not Adjusted
 
 ```python
@@ -585,7 +599,6 @@ momentum = prices[-1] / prices[-20] - 1  # CORRECT
 
 **Impact**: Momentum factors broken after stock splits
 
-
 ### ❌ Pitfall 3: Industry Classification Lag
 
 ```python
@@ -603,7 +616,7 @@ industry_2020 = db.query("""
 
 **Impact**: Industry neutralization uses wrong groupings → biased factors
 
----
+______________________________________________________________________
 
 ## Performance Optimization
 
@@ -637,7 +650,6 @@ with ThreadPoolExecutor(max_workers=4) as executor:
 # Total: 10 seconds (3x speedup)
 ```
 
-
 ### 2. Incremental Updates
 
 **Full Recalculation** (slow):
@@ -659,7 +671,6 @@ factors_all = merge_with_cache(factors_new, factors_cached)
 ```
 
 **Speedup**: 60s → 2s (30x faster for typical day)
-
 
 ### 3. Database Indexing
 
@@ -683,17 +694,18 @@ CREATE INDEX idx_prices_symbol_date ON stock_prices (symbol, date);
 
 **Speedup**: 30s → 1s (30x faster)
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
 ### Q: Factor IC (information coefficient) suddenly dropped from 0.05 to 0.01
 
 **A**: Likely causes:
+
 1. Data quality issue (missing/incorrect data)
-2. Market regime change (factor stopped working)
-3. Look-ahead bias introduced (check PIT semantics)
-4. Corporate action not adjusted (check adj_factor)
+1. Market regime change (factor stopped working)
+1. Look-ahead bias introduced (check PIT semantics)
+1. Corporate action not adjusted (check adj_factor)
 
 **Debug**:
 
@@ -712,14 +724,14 @@ corr = factors['value_pe'].corr(factors_yesterday['value_pe'])
 print(f"Correlation with yesterday: {corr:.2f}")  # Should be >0.9
 ```
 
-
 ### Q: Pipeline taking 5 minutes instead of 1 minute
 
 **A**: Check bottlenecks:
+
 1. Database queries (add indexes, use connection pooling)
-2. Sequential processing (parallelize independent steps)
-3. Data transfer (use columnar formats like Parquet)
-4. Memory swapping (reduce DataFrame size, use chunking)
+1. Sequential processing (parallelize independent steps)
+1. Data transfer (use columnar formats like Parquet)
+1. Memory swapping (reduce DataFrame size, use chunking)
 
 **Profile**:
 
@@ -739,15 +751,15 @@ factors = profile_step("Factor calculation", lambda: calculate_factors(prices))
 # Output identifies bottleneck
 ```
 
-
 ### Q: Backtest returns differ significantly from paper trading
 
 **A**: Check for:
+
 1. Look-ahead bias (use PIT semantics)
-2. Survivorship bias (use historical constituents)
-3. Transaction costs (include slippage, commission)
-4. Execution timing (use realistic trade prices)
-5. Market impact (model price impact of large orders)
+1. Survivorship bias (use historical constituents)
+1. Transaction costs (include slippage, commission)
+1. Execution timing (use realistic trade prices)
+1. Market impact (model price impact of large orders)
 
 **Validation**:
 
@@ -762,25 +774,27 @@ backtest = BacktestEngine(
 ).run()
 ```
 
----
+______________________________________________________________________
 
 ## Additional Resources
 
 ### Internal Docs:
+
 - `cdc_and_pit/README.md` - Detailed PIT semantics explanation
 - `examples/REFERENCE.md` - Quick reference for factor patterns
 - `docs/ARCHITECTURE_DECISIONS.md` - System design decisions
 
 ### Related Examples:
+
 - `data_fusion/multi_source_pit.py` - Combine multiple PIT data sources
 - `orchestration/factor_scheduler.py` - Production scheduling patterns
 - `advanced_production/monitoring.py` - Pipeline monitoring and alerting
 
 ### Research Papers:
+
 - "Cross-sectional Factors in Chinese A-share Market" (2021)
 - "Point-in-Time Data and Look-ahead Bias" (Quantitative Finance, 2019)
 - "Market Microstructure in Chinese Equity Markets" (2020)
-
 
 **Total Examples**: 4 files (~2,500 lines)
 **Time Investment**: 3-4 hours for complete mastery

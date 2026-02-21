@@ -1,6 +1,9 @@
 # 04 Governance and Quality: Security and Access
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-04.05 Security and Access Governance
 
 - OAuth SSO as the unified entry point.

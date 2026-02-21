@@ -1,6 +1,9 @@
 # 03 Metadata and Runbooks: Health Score
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-03.01 Data Map Health Score Template
 
 Health score definition is canonical in SSOT:

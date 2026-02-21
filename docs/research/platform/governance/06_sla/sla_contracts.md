@@ -1,6 +1,9 @@
 # 06 SLA and Supplier Management: SLA Contracts
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-06.02 Data Product SLA Contract and API Rate Limits
 
 SLA contract (JSON):
@@ -22,10 +25,10 @@ Note: resolve `policy.sla.l1.baseline_*` to GOV-06.07 in `docs/research/platform
 
 API rate limits:
 
-| Role/tenant | sustained_qps | burst_qps | concurrency | Notes |
-| --- | --- | --- | --- | --- |
-| role:trading | `policy.tier.l1.api.qps` | `policy.tier.l1.api.burst_qps` | `policy.tier.l1.api.concurrency` | L1 priority |
-| role:research | `policy.tier.l2.api.qps` | `policy.tier.l2.api.burst_qps` | `policy.tier.l2.api.concurrency` | controlled |
+| Role/tenant   | sustained_qps                  | burst_qps                            | concurrency                            | Notes       |
+| ------------- | ------------------------------ | ------------------------------------ | -------------------------------------- | ----------- |
+| role:trading  | `policy.tier.l1.api.qps`       | `policy.tier.l1.api.burst_qps`       | `policy.tier.l1.api.concurrency`       | L1 priority |
+| role:research | `policy.tier.l2.api.qps`       | `policy.tier.l2.api.burst_qps`       | `policy.tier.l2.api.concurrency`       | controlled  |
 | role:external | `policy.tier.external.api.qps` | `policy.tier.external.api.burst_qps` | `policy.tier.external.api.concurrency` | hard limits |
 
 Rate limit guidance:

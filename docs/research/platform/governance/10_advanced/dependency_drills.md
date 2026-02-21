@@ -1,17 +1,20 @@
 # 10 Cross-Region and Lifecycle: Dependency Drills
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-10.07 Critical Dependency List and Drills
 
 Dependency fields:
 
-| Field | Meaning |
-| --- | --- |
-| dataset_id | critical dataset |
-| upstream | upstream deps |
-| downstream | key consumers |
-| tier | gold/silver/bronze |
-| rto/rpo | recovery targets |
+| Field      | Meaning            |
+| ---------- | ------------------ |
+| dataset_id | critical dataset   |
+| upstream   | upstream deps      |
+| downstream | key consumers      |
+| tier       | gold/silver/bronze |
+| rto/rpo    | recovery targets   |
 
 Drills:
 

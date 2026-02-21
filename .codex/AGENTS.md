@@ -3,6 +3,8 @@
 This file is the execution guide for AI agents working on the di-effect
 monorepo.
 
+______________________________________________________________________
+
 ## Scope
 
 - Repo root: `C:\Users\Administrator\projects\di-effect`
@@ -12,23 +14,23 @@ monorepo.
   extension packages unless an ADR explicitly moves them into core.
 - Cross-cutting rules: SSOT + MECE + DRY, SOLID, and the repo hygiene policy.
 
----
+______________________________________________________________________
 
 ## Primary references (SSOT order)
 
 1. `.codex/AGENTS.md` (this file)
-2. `.codex/AUTONOMY_DEFAULTS.md`
-3. `rules/guidelines.md`
-4. `docs/ssot/README.md`
-5. `docs/ssot/adr/ADR_INDEX.md`
-6. `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
-7. `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-8. `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
-9. `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
+1. `.codex/AUTONOMY_DEFAULTS.md`
+1. `rules/guidelines.md`
+1. `docs/ssot/README.md`
+1. `docs/ssot/adr/ADR_INDEX.md`
+1. `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
+1. `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+1. `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+1. `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
 
 If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 
----
+______________________________________________________________________
 
 ## Agent guardrails (systemic)
 
@@ -41,14 +43,14 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - If evidence conflicts or is missing, stop and ask; do not improvise.
 - Preserve established patterns unless the user explicitly requests change.
 
----
+______________________________________________________________________
 
 ## Skills
 
 - Repo-local skills: none registered yet.
 - If `.codex/skills/SKILLS_INDEX.md` exists, follow it and use skills by name.
 
----
+______________________________________________________________________
 
 ## Change boundaries
 
@@ -58,7 +60,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Do not add new top-level folders without SSOT approval.
 - Keep changes MECE and avoid duplicating facts across docs.
 
----
+______________________________________________________________________
 
 ## Core architecture summary (non-SSOT)
 
@@ -83,7 +85,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Observability: core returns data only; logging and metrics live in hooks or
   extension packages.
 
----
+______________________________________________________________________
 
 ## Design rules
 
@@ -93,7 +95,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Public APIs are fully type hinted; use `typing_extensions` backports.
 - Keep interfaces minimal and stable; push optional features to extensions.
 
----
+______________________________________________________________________
 
 ## Naming and terminology
 
@@ -103,7 +105,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Use `dep` for DI metadata and `ctx` for runtime context.
 - Avoid IoC/Container/bean terminology.
 
----
+______________________________________________________________________
 
 ## Code style
 
@@ -114,7 +116,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
   imports, __all__, types/constants, implementations.
 - Comments should be rare and only explain non-obvious logic.
 
----
+______________________________________________________________________
 
 ## Repo layout and hygiene
 
@@ -125,7 +127,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Do not add new top-level folders without SSOT approval.
 - Keep examples and scripts under `examples/` and `scripts/`.
 
----
+______________________________________________________________________
 
 ## SSOT and documentation rules
 
@@ -138,7 +140,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Do not embed raw command logs in SSOT; keep evidence under `var/evidence/`.
 - Follow SSOT markdown and lint rules from `rules/guidelines.md`.
 
----
+______________________________________________________________________
 
 ## Autonomous execution protocol
 
@@ -155,7 +157,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Batch related work to avoid micro-iterations; prefer fewer, larger passes.
 - If blocked on a decision, continue with other independent work first.
 
----
+______________________________________________________________________
 
 ## Testing and quality gates
 
@@ -165,7 +167,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Optional suites are opt-in and require env flags; do not auto-enable.
 - For doc-only changes, note that tests were not run.
 
----
+______________________________________________________________________
 
 ## Git and safety
 
@@ -173,7 +175,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Do not revert unrelated changes in a dirty worktree.
 - Prefer small, focused edits; keep diffs MECE.
 
----
+______________________________________________________________________
 
 ## Dependencies and locks
 
@@ -184,7 +186,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
   run `python -m scripts.generate.generate_pyproject_layout -p <package>` and
   verify with `python -m scripts.checks.check_pyproject_layout -p <package>`.
 
----
+______________________________________________________________________
 
 ## Autonomous evolution
 
@@ -192,7 +194,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Store evidence under `var/evidence/` and review `autonomous-evolve.json`.
 - Review `assumptions-summary.txt` and resolve any `revisit=true` entries.
 
----
+______________________________________________________________________
 
 ## Autonomy checklist
 
@@ -201,7 +203,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Evidence stored under `var/evidence/<tag>/`.
 - SSOT counts updated (SSOT-09) after doc changes.
 
----
+______________________________________________________________________
 
 ## Change checklist
 

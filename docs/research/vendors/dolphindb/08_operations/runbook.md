@@ -1,6 +1,9 @@
 # 10 Ops Productization: Operations Runbook
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-10.07 Operations Runbook (High-Frequency Actions)
 
 ### DDB-10.07.01 Daily health checks
@@ -23,13 +26,13 @@
 
 ### DDB-10.07.04 L1 hot path degradation (short list)
 
-| Trigger | Signal | Degrade action | Recovery |
-| --- | --- | --- | --- |
-| E2E P99 greater than SLO threshold (per DDB-10.06 in `docs/research/vendors/dolphindb/sections/10_ops_sli_slo.md`) | `e2e_latency_ms` | drop heavy metrics, keep OHLCV | 3 windows stable |
-| publish_delay greater than SLO threshold (per DDB-10.06 in `docs/research/vendors/dolphindb/sections/10_ops_sli_slo.md`) | `publish_delay_ms` | raise watermark or shorten window | backlog cleared |
-| patch backlog spike | `patch_backlog_rows` | bulk patch replay | backlog low |
-| subscription errors | `sub_error_rate` | restart subscription or failover | subscription stable |
-| write failures | `write_error_rate` | switch hot standby | writes stable |
+| Trigger                                                                                                                  | Signal               | Degrade action                    | Recovery            |
+| ------------------------------------------------------------------------------------------------------------------------ | -------------------- | --------------------------------- | ------------------- |
+| E2E P99 greater than SLO threshold (per DDB-10.06 in `docs/research/vendors/dolphindb/sections/10_ops_sli_slo.md`)       | `e2e_latency_ms`     | drop heavy metrics, keep OHLCV    | 3 windows stable    |
+| publish_delay greater than SLO threshold (per DDB-10.06 in `docs/research/vendors/dolphindb/sections/10_ops_sli_slo.md`) | `publish_delay_ms`   | raise watermark or shorten window | backlog cleared     |
+| patch backlog spike                                                                                                      | `patch_backlog_rows` | bulk patch replay                 | backlog low         |
+| subscription errors                                                                                                      | `sub_error_rate`     | restart subscription or failover  | subscription stable |
+| write failures                                                                                                           | `write_error_rate`   | switch hot standby                | writes stable       |
 
 Notes:
 

@@ -4,6 +4,8 @@ This repo is a monorepo for the di-effect ecosystem. The core design is
 captured in the SSOT design documentation under ssot/.
 Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
+______________________________________________________________________
+
 ## System Layers
 
 - Core runtime: packages/di-effect-core
@@ -12,7 +14,7 @@ Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/d
 - Data platform DSL: packages/di-effect-data and packages/di-effect-dataeng
 - Orchestration contract: packages/di-effect-orchestration
 
----
+______________________________________________________________________
 
 ## Dao -> Fa -> Shu -> Yong Map
 
@@ -23,7 +25,7 @@ Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/d
 
 Data platform is the reference scenario because it exercises spec -> compile -> plan -> run; see ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md.
 
----
+______________________________________________________________________
 
 ## Cross-Scenario Alignment (SSOT)
 
@@ -32,7 +34,7 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - End-state and evolution path live in ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
 - Keep this summary aligned with the SSOT map and the progress ledger.
 
----
+______________________________________________________________________
 
 ## Architectural References
 
@@ -43,7 +45,7 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - Design style guide: ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
 - Runbook registry: ssot/guides/reference/05_RUNBOOK_REGISTRY.md (canonical commands)
 
----
+______________________________________________________________________
 
 ## Repository Structure
 
@@ -55,7 +57,7 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - tools/: Tool configs and docker-compose definitions
 - sitecustomize.py: Coverage auto-start hook + routes pycache/Hypothesis storage into var/cache
 
----
+______________________________________________________________________
 
 ## Design Principles
 
@@ -64,20 +66,22 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 - Clear boundaries between core and extensions
 - SSOT documentation for all design decisions
 
----
+______________________________________________________________________
 
 ## Artifact Layout
 
 Rules:
+
 - Root is source and config only; no generated outputs should live here.
 - `var/` is the single sink for runtime artifacts (tests, caches, tool state).
 - `tools/` contains static configs only; tool state lives under `var/tools/<tool>`.
 
----
+______________________________________________________________________
 
 ## Tool Layout
 
 Rules:
+
 - `tools/<tool>/` holds static configs and source entrypoints only.
 - Workflow definitions live under `tools/<tool>/flows/` (Prefect) or `tools/<tool>/dags/` (Airflow).
 - Use one canonical file per workflow; avoid duplicate copies at the tool root.
@@ -85,6 +89,7 @@ Rules:
 - Cross-tool integration stacks live under `tools/integration/`.
 
 Common paths:
+
 - `var/artifacts/`: user-facing payloads (E2E outputs, generated docs).
 - `var/evidence/`: execution evidence logs (policy gates, test runs, example runs).
 - `var/cache/`: pytest, Hypothesis, pycache, ruff, mypy, pip caches.

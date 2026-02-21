@@ -1,6 +1,9 @@
 # 09 Observability and Contracts: Security Baseline
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-09.06 Security Baseline and Audit Automation
 
 Security baseline:
@@ -18,11 +21,11 @@ Audit automation:
 
 Checklist:
 
-| Check | Cadence | Action |
-| --- | --- | --- |
-| privileged role changes | daily | approval review |
-| stale permissions | weekly | auto revoke |
-| external exports | daily | audit archive |
+| Check                   | Cadence | Action          |
+| ----------------------- | ------- | --------------- |
+| privileged role changes | daily   | approval review |
+| stale permissions       | weekly  | auto revoke     |
+| external exports        | daily   | audit archive   |
 
 Notes:
 

@@ -1,6 +1,9 @@
 # 07 Quality and Reliability: Quality Profiles and Drift
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-07.01 Data Quality Profiles and Drift Monitoring
 
 Goal: monitor distribution drift beyond rule checks.
@@ -14,11 +17,11 @@ Profile metrics:
 
 Drift triggers (example):
 
-| Metric | Threshold | Action |
-| --- | --- | --- |
-| PSI | `policy.drift.psi_threshold` | alert + observe |
-| KS | `policy.drift.ks_threshold` | replay comparison |
-| key quantile shift | `policy.drift.quantile_multiplier` | quarantine |
+| Metric             | Threshold                          | Action            |
+| ------------------ | ---------------------------------- | ----------------- |
+| PSI                | `policy.drift.psi_threshold`       | alert + observe   |
+| KS                 | `policy.drift.ks_threshold`        | replay comparison |
+| key quantile shift | `policy.drift.quantile_multiplier` | quarantine        |
 
 Notes:
 

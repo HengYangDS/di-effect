@@ -1,6 +1,9 @@
 # 06 Implementation Delivery Readiness: Canary and Rollback
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-06.07 Canary and Rollback Playbook
 
 ### DDB-06.07.01 Canary strategy

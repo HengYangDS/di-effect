@@ -3,6 +3,8 @@
 Monorepo for the di-effect ecosystem packages.
 Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
+______________________________________________________________________
+
 ## Installation
 
 ### Internal Network (CFI)
@@ -39,8 +41,6 @@ See [docs/INSTALL.md](docs/INSTALL.md) for detailed installation guide.
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Quick Start
 
 ```python
@@ -73,8 +73,6 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Docs and Entry Points
 
 - [docs/INSTALL.md](docs/INSTALL.md) - Installation guide
@@ -84,8 +82,6 @@ ______________________________________________________________________
 - [docs/ssot/README.md](docs/ssot/README.md) - Design SSOT index
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) - Contributing guide
 - [SECURITY.md](SECURITY.md) - Security policy
-
-______________________________________________________________________
 
 ______________________________________________________________________
 
@@ -126,8 +122,6 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Layout
 
 - packages/: Python packages (src layout, hatchling).
@@ -145,8 +139,6 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Compatibility
 
 - Supported Python: 3.6-3.13 (tested on 3.6-3.13).
@@ -156,8 +148,6 @@ ______________________________________________________________________
     `di_effect_compat.dispatch`, `di_effect_compat.resources`, `di_effect_compat.toml`,
     `di_effect_compat.zoneinfo` for stdlib/backport shims.
   - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.metadata`.
-
-______________________________________________________________________
 
 ______________________________________________________________________
 
@@ -195,8 +185,6 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Autonomous workflow
 
 - Run unattended maintenance and policy checks with RUN-53.
@@ -205,8 +193,6 @@ ______________________________________________________________________
 - Example (daily):
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit`
   - `python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
-
-______________________________________________________________________
 
 ______________________________________________________________________
 

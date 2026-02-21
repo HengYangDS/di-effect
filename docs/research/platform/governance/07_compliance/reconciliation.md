@@ -1,6 +1,9 @@
 # 07 Quality and Reliability: Reconciliation Pipeline
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-07.02 End-to-End Reconciliation Pipeline
 
 Scope:
@@ -15,11 +18,11 @@ Metrics:
 
 Checklist:
 
-| Check | Grain | Threshold source |
-| --- | --- | --- |
+| Check          | Grain    | Threshold source                 |
+| -------------- | -------- | -------------------------------- |
 | row_count_diff | date+sym | SSOT 03_GOVERNANCE_COMPLIANCE.md |
-| checksum_diff | date | SSOT 03_GOVERNANCE_COMPLIANCE.md |
-| quantile_diff | date+sym | SSOT 03_GOVERNANCE_COMPLIANCE.md |
+| checksum_diff  | date     | SSOT 03_GOVERNANCE_COMPLIANCE.md |
+| quantile_diff  | date+sym | SSOT 03_GOVERNANCE_COMPLIANCE.md |
 
 Notes:
 

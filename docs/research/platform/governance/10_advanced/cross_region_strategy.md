@@ -1,6 +1,9 @@
 # 10 Cross-Region and Lifecycle: Strategy
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-10.01 Cross-Cluster and Data Sovereignty Strategy
 
 Goal: meet sovereignty and multi-region availability needs.
@@ -12,11 +15,11 @@ Goal: meet sovereignty and multi-region availability needs.
 
 Sync modes (example):
 
-| Scenario | Method | Notes |
-| --- | --- | --- |
-| Low latency | cross-cluster subscription | stream consistency |
-| Historical sync | batch export/import | nightly window |
-| Compliance isolation | masked sync | view-layer output |
+| Scenario             | Method                     | Notes              |
+| -------------------- | -------------------------- | ------------------ |
+| Low latency          | cross-cluster subscription | stream consistency |
+| Historical sync      | batch export/import        | nightly window     |
+| Compliance isolation | masked sync                | view-layer output  |
 
 Notes:
 

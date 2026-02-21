@@ -1,6 +1,9 @@
 # 16 Advanced Optimizations: Script Versioning
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-16.04 Script and UDF Versioning
 
 Goal: reproducible logic across scripts and UDFs.
@@ -14,5 +17,5 @@ Governance:
 Release flow (recommended):
 
 1. Develop/review/regression.
-2. Canary rollout with baseline comparison.
-3. Production release with rollback window.
+1. Canary rollout with baseline comparison.
+1. Production release with rollback window.

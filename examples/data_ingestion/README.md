@@ -1,10 +1,13 @@
 # Data Ingestion Examples
 
+______________________________________________________________________
+
 ## Overview
 
 This directory demonstrates **data source integration patterns** for quantitative data platforms. Learn how to connect to various databases, object stores, and data sources commonly used in financial data infrastructure.
 
 **Key Focus**:
+
 - Production-grade connection management with pooling and retry logic
 - Type-safe connector factories with dependency injection
 - Quantitative finance specific use cases (OHLCV, fundamentals, tick data)
@@ -12,7 +15,7 @@ This directory demonstrates **data source integration patterns** for quantitativ
 
 **Target Users**: Data engineers building quantitative data pipelines, infrastructure engineers setting up data sources.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -20,16 +23,18 @@ This directory demonstrates **data source integration patterns** for quantitativ
 - **Knowledge**: Basic SQL, understanding of database connections
 - **Time**: 2 hours to complete all examples
 
----
+______________________________________________________________________
 
 ## Examples in This Directory
 
 ### database.py
+
 **Time**: 15min | **Level**: 🟡 Intermediate
 
 **Description**: Database connector factory patterns for multiple database types
 
 **What You'll Learn**:
+
 - Create type-safe database connectors with factory functions
 - Use dependency injection for connection management
 - Switch between databases (PostgreSQL, MySQL, DolphinDB, DuckDB)
@@ -55,13 +60,14 @@ class FactorRepository:
         self.db = db
 ```
 
-
 ### rdbms_connector.py
+
 **Time**: 20min | **Level**: 🟡 Intermediate
 
 **Description**: Comprehensive RDBMS connector patterns (MySQL, PostgreSQL, Oracle)
 
 **What You'll Learn**:
+
 - Connection pooling configuration
 - Transaction management
 - Query parameterization for SQL injection prevention
@@ -91,18 +97,20 @@ def fetch_fundamentals(symbols: List[str]) -> Result[str, DataFrame]:
 ```
 
 **Key Features**:
+
 - Parameterized queries (prevent SQL injection)
 - Connection pooling (10-20 connections typical)
 - Automatic retry on transient failures
 - Type-safe result parsing
 
-
 ### redis_snapshot.py
+
 **Time**: 15min | **Level**: 🟡 Intermediate
 
 **Description**: Redis integration for real-time data snapshots
 
 **What You'll Learn**:
+
 - Pipeline batch reads for performance
 - Redis data structure patterns (Hash, SortedSet)
 - TTL-based cache management
@@ -127,19 +135,21 @@ def snapshot_latest_prices(symbols: List[str]) -> Dict[str, float]:
 ```
 
 **Performance**:
+
 - Single GET: ~0.5ms latency
 - Pipeline 1000 GETs: ~3ms total (vs 500ms sequential)
 - **Speedup**: 150x with pipelining
 
-**Use Case**: High-frequency trading systems need <10ms factor calculation
-
+**Use Case**: High-frequency trading systems need \<10ms factor calculation
 
 ### dolphindb_timeseries.py
+
 **Time**: 25min | **Level**: 🔴 Advanced
 
 **Description**: DolphinDB time-series database integration for quantitative data
 
 **What You'll Learn**:
+
 - Partitioned table queries (date-range, symbol-based)
 - Columnar storage optimization
 - DolphinDB script execution
@@ -173,6 +183,7 @@ def query_ohlcv_range(
 ```
 
 **Performance**:
+
 - Data size: 500GB (5000 stocks × 10 years × 1min bars)
 - Query range: 1 month × 100 stocks
 - Scan time: ~2 seconds (vs 30+ sec on PostgreSQL)
@@ -180,13 +191,14 @@ def query_ohlcv_range(
 
 **Key Optimization**: Partition by (date, symbol) for optimal range queries
 
-
 ### object_store.py
+
 **Time**: 20min | **Level**: 🟡 Intermediate
 
 **Description**: S3/OSS/MinIO object storage integration
 
 **What You'll Learn**:
+
 - Multi-part upload for large files
 - Parallel download with connection pooling
 - Versioning and lifecycle management
@@ -233,13 +245,14 @@ s3://quant-factors/
 
 **Benefits**: Hive-style partitioning enables fast range queries in Spark/Presto
 
-
 ### memmap_storage.py
+
 **Time**: 20min | **Level**: 🔴 Advanced
 
 **Description**: Memory-mapped file I/O for high-performance data access
 
 **What You'll Learn**:
+
 - Memory mapping NumPy arrays for zero-copy I/O
 - Random access to multi-GB files without loading into RAM
 - Shared memory between processes
@@ -274,6 +287,7 @@ def load_factor_slice(dates: List[date]) -> np.array:
 ```
 
 **Performance**:
+
 - File size: 10GB (5000 days × 5000 stocks × float64)
 - Load time (full): 30 seconds (read from disk)
 - Load time (memmap): 0.001 seconds (map file to memory)
@@ -281,13 +295,14 @@ def load_factor_slice(dates: List[date]) -> np.array:
 
 **Use Case**: Backtest engine loading factors for 10+ years, only reading needed dates
 
-
 ### hybrid_storage.py
+
 **Time**: 25min | **Level**: 🔴 Advanced
 
 **Description**: Multi-tier storage pattern (Hot: DB, Warm: Object Store, Cold: Tape)
 
 **What You'll Learn**:
+
 - Tiered storage architecture design
 - Automatic data migration based on access patterns
 - Cost optimization (DB vs S3 vs Glacier)
@@ -325,21 +340,22 @@ class HybridFactorStore:
 
 **Cost Comparison** (1TB factor data, 3 years):
 
-| Tier | Storage Period | Monthly Cost | Latency | Use Case |
-|------|----------------|--------------|---------|----------|
-| PostgreSQL | 30 days | $200 | <10ms | Real-time trading |
-| S3 Standard | 30-365 days | $23 | ~100ms | Backtest development |
-| S3 Glacier | >365 days | $4 | ~4 hours | Compliance archive |
+| Tier        | Storage Period | Monthly Cost | Latency  | Use Case             |
+| ----------- | -------------- | ------------ | -------- | -------------------- |
+| PostgreSQL  | 30 days        | $200         | \<10ms   | Real-time trading    |
+| S3 Standard | 30-365 days    | $23          | ~100ms   | Backtest development |
+| S3 Glacier  | >365 days      | $4           | ~4 hours | Compliance archive   |
 
 **Savings**: 90% cost reduction vs all-PostgreSQL
 
-
 ### dataframe_io.py
+
 **Time**: 15min | **Level**: 🟡 Intermediate
 
 **Description**: DataFrame I/O patterns for Pandas/Polars
 
 **What You'll Learn**:
+
 - Read/write CSV, Parquet, Feather formats
 - Format selection based on use case
 - Compression tradeoffs
@@ -351,15 +367,15 @@ class HybridFactorStore:
 
 **Format Comparison**:
 
-| Format | Read Speed | Write Speed | Size (1M rows) | Use Case |
-|--------|------------|-------------|----------------|----------|
-| CSV | Slow (1x) | Slow (1x) | 100MB | Human readable, debugging |
-| Parquet | Fast (10x) | Fast (5x) | 15MB | Production storage |
-| Feather | Fastest (15x) | Fastest (10x) | 40MB | Temp files, inter-process |
+| Format  | Read Speed    | Write Speed   | Size (1M rows) | Use Case                  |
+| ------- | ------------- | ------------- | -------------- | ------------------------- |
+| CSV     | Slow (1x)     | Slow (1x)     | 100MB          | Human readable, debugging |
+| Parquet | Fast (10x)    | Fast (5x)     | 15MB           | Production storage        |
+| Feather | Fastest (15x) | Fastest (10x) | 40MB           | Temp files, inter-process |
 
 **Recommendation**: Use Parquet for storage, Feather for IPC
 
----
+______________________________________________________________________
 
 ## Learning Order
 
@@ -399,24 +415,27 @@ Step 8: hybrid_storage.py (25min)
   Learn: Cost-optimized architecture
 ```
 
----
+______________________________________________________________________
 
 ## Integration Points
 
 ### From Foundations:
+
 - `foundations/injector_basics.py` - DI for connection management
 - `foundations/result_patterns.py` - Error handling for I/O failures
 
 ### To Pipeline DSL:
+
 - `dsl_and_pipelines/pipeline.py` - Use connectors in pipeline steps
 - `dsl_and_pipelines/pipeline_steps.py` - Compose data ingestion logic
 
 ### To Production:
+
 - `quant_scenarios/daily_factor_pipeline.py` - Complete E2E with multiple sources
 - `cdc_and_pit/binlog_realtime.py` - CDC event ingestion
 - `data_fusion/multi_source_fusion.py` - Combine multiple data sources
 
----
+______________________________________________________________________
 
 ## Real-World Quantitative Platform Architecture
 
@@ -445,7 +464,7 @@ External Sources
 
 **This Directory Covers**: All components in Storage Layer
 
----
+______________________________________________________________________
 
 ## Performance Optimization Patterns
 
@@ -469,7 +488,6 @@ def good_query(sql: str):
 
 **Speedup**: 50-100x for high-frequency queries
 
-
 ### Pattern 2: Batch Reads
 
 ```python
@@ -484,7 +502,6 @@ data = db.query(f"SELECT * FROM ohlcv WHERE symbol IN ({','.join(symbols)})")
 ```
 
 **Speedup**: 500x for bulk operations
-
 
 ### Pattern 3: Format Selection
 
@@ -504,7 +521,7 @@ df.to_feather('data.feather')
 **Use Parquet for**: Long-term storage, cross-tool compatibility
 **Use Feather for**: Temporary files, Python-to-Python IPC
 
----
+______________________________________________________________________
 
 ## Common Pitfalls
 
@@ -525,7 +542,6 @@ sql = "SELECT * FROM stocks WHERE symbol = %s"
 result = db.execute(sql, (symbol,))
 ```
 
-
 ### ❌ Pitfall 2: Loading Entire Dataset into Memory
 
 ```python
@@ -543,7 +559,6 @@ df = pd.read_parquet(
     filters=[('date', '=', target_date)]  # Only reads needed rows
 )
 ```
-
 
 ### ❌ Pitfall 3: Synchronous I/O in Async Context
 
@@ -564,29 +579,29 @@ async def fetch_data():
             return await resp.json()
 ```
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
 ### Q: "Too many connections" error from PostgreSQL
 
 **A**: Your connection pool is exhausted. Either:
+
 1. Increase max_size in ConnectionPool
-2. Reduce concurrent queries
-3. Check for connection leaks (unclosed connections)
+1. Reduce concurrent queries
+1. Check for connection leaks (unclosed connections)
 
 **See**: `rdbms_connector.py` (connection pool configuration)
-
 
 ### Q: DolphinDB query is slow despite partitioning
 
 **A**: Check your query plan with `explain` and ensure:
+
 1. Partition pruning is working (WHERE clause on partition key)
-2. You're not selecting unnecessary columns (use specific columns, not `SELECT *`)
-3. Date range is reasonable (<1 month for minute data)
+1. You're not selecting unnecessary columns (use specific columns, not `SELECT *`)
+1. Date range is reasonable (\<1 month for minute data)
 
 **See**: `dolphindb_timeseries.py` (optimization section)
-
 
 ### Q: S3 multipart upload fails intermittently
 
@@ -600,24 +615,26 @@ def upload_with_retry(bucket, key, data):
     s3.upload_fileobj(data, bucket, key)
 ```
 
----
+______________________________________________________________________
 
 ## Additional Resources
 
 ### Documentation:
+
 - `examples/REFERENCE.md` - Quick reference for connector patterns
 - `docs/ARCHITECTURE_DECISIONS.md` - Storage tier decision guide
 
 ### Related Examples:
+
 - `cdc_and_pit/binlog_realtime.py` - Real-time CDC from MySQL
 - `quant_scenarios/daily_factor_pipeline.py` - Multi-source production pipeline
 - `data_fusion/multi_source_fusion.py` - Combine multiple data sources
 
 ### External Docs:
+
 - DolphinDB: https://www.dolphindb.com/help/
 - psycopg2: https://www.psycopg.org/docs/
 - boto3 (S3): https://boto3.amazonaws.com/v1/documentation/api/latest/index.html
-
 
 **Total Examples**: 8 files (~1,500 lines)
 **Time Investment**: 2 hours for complete mastery

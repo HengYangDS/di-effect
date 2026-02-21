@@ -27,8 +27,6 @@ pip install -e packages/di-effect-core
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Development Setup (For Contributors)
 
 If you want to **develop** di-effect itself:
@@ -40,8 +38,6 @@ If you want to **develop** di-effect itself:
 
 Tip: use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the
 commands for uv/conda/poetry.
-
-______________________________________________________________________
 
 ______________________________________________________________________
 
@@ -62,8 +58,6 @@ python -m pip install -r requirements-dev.txt
 ```
 
 Note: `requirements-dev.txt` is generated from pyproject (SSOT); regenerate with RUN-61.
-
-______________________________________________________________________
 
 ______________________________________________________________________
 
@@ -95,8 +89,6 @@ Generate optional lockfiles: RUN-73.
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Setup (conda)
 
 - Create the env: ENV-01.
@@ -106,11 +98,9 @@ ______________________________________________________________________
 Example:
 
 ```bash
-conda env create -f environment.yml
+conda env create -f .config/env/environment.yml
 conda activate di-effect
 ```
-
-______________________________________________________________________
 
 ______________________________________________________________________
 
@@ -134,8 +124,6 @@ poetry add --editable ../../../../packages/di-effect-compat
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Run Checks
 
 See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
@@ -143,8 +131,6 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Policy gate: RUN-01
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
-
-______________________________________________________________________
 
 ______________________________________________________________________
 
@@ -163,8 +149,6 @@ Note: Documentation dependencies are declared in `packages/di-effect-core/pyproj
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Explore Examples
 
 See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
@@ -174,10 +158,8 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 ______________________________________________________________________
 
-______________________________________________________________________
-
 ## Next Pointers
 
 - Architecture overview: ARCHITECTURE.md
 - Design SSOT index: ssot/README.md
-- Contribution guide: ../CONTRIBUTING.md
+- Contribution guide: CONTRIBUTING.md

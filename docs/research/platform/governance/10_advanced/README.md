@@ -4,7 +4,7 @@ Advanced governance procedures, cross-region strategies, and lifecycle managemen
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -57,7 +57,8 @@ retirement
 retirement_notice_windows
 :::
 
----
+______________________________________________________________________
+
 ## Navigation
 
 - [← Back to parent](../README.md)

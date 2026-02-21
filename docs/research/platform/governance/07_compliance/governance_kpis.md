@@ -1,15 +1,18 @@
 # 07 Quality and Reliability: Governance KPIs
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-07.06 Governance KPIs
 
-| KPI | Meaning | Target |
-| --- | --- | --- |
-| gold_sla_pass_rate | Gold dataset SLA pass rate | `policy.kpi.target.gold_sla_pass_pct` |
-| quality_gate_pass | quality gate pass rate | `policy.kpi.target.quality_pass_pct` |
-| replay_success_rate | replay success rate | `policy.kpi.target.replay_success_pct` |
-| cost_per_dataset | monthly cost per dataset | decreasing |
-| incident_mttr | mean time to recover | `policy.kpi.target.incident_mttr` |
+| KPI                 | Meaning                    | Target                                 |
+| ------------------- | -------------------------- | -------------------------------------- |
+| gold_sla_pass_rate  | Gold dataset SLA pass rate | `policy.kpi.target.gold_sla_pass_pct`  |
+| quality_gate_pass   | quality gate pass rate     | `policy.kpi.target.quality_pass_pct`   |
+| replay_success_rate | replay success rate        | `policy.kpi.target.replay_success_pct` |
+| cost_per_dataset    | monthly cost per dataset   | decreasing                             |
+| incident_mttr       | mean time to recover       | `policy.kpi.target.incident_mttr`      |
 
 Notes:
 

@@ -4,7 +4,7 @@ Performance diagnostics, profiling, and troubleshooting
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -41,7 +41,8 @@ script_versioning
 streaming_cep
 :::
 
----
+______________________________________________________________________
+
 ## Navigation
 
 - [← Back to parent](../README.md)

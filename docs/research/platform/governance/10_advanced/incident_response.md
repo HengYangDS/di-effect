@@ -1,15 +1,18 @@
 # 10 Cross-Region and Lifecycle: Incident Response
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-10.05 Data Leak and Compliance Incident Response
 
 Flow:
 
 1. Detect: anomalous access/export/share alerts.
-2. Contain: revoke access and freeze exports.
-3. Assess: scope, classification, tenant impact.
-4. Notify: compliance/legal/business owners.
-5. Review: root cause and remediation plan.
+1. Contain: revoke access and freeze exports.
+1. Assess: scope, classification, tenant impact.
+1. Notify: compliance/legal/business owners.
+1. Review: root cause and remediation plan.
 
 Required evidence:
 

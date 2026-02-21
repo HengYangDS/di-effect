@@ -4,7 +4,7 @@ Service contracts, APIs, quality standards, and testing
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -43,7 +43,8 @@ serving_views
 testing_gates
 :::
 
----
+______________________________________________________________________
+
 ## Navigation
 
 - [← Back to parent](../README.md)

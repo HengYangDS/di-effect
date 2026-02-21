@@ -2,9 +2,10 @@
 
 Observability extensions for di-effect.
 
----
+______________________________________________________________________
 
 ## Modules
+
 - `di_effect_observability.contracts`
 - `di_effect_observability.decorators`
 - `di_effect_observability.formatters`
@@ -14,18 +15,20 @@ Observability extensions for di-effect.
 - `di_effect_observability.plugins`
 - `di_effect_observability.resources`
 
----
+______________________________________________________________________
 
 ## Usage
+
 ```python
 import di_effect_observability.contracts
 ```
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## Optional extras
+
 - `logging`
 - `metrics`
 - `otel`
@@ -35,8 +38,9 @@ Import explicit submodules; the package root exports no public API.
 
 See pyproject.toml for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
+
 - `docs/ssot/README.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

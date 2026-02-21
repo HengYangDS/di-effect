@@ -3,12 +3,14 @@
 ## GOV-13.11 Phase 2 Pilot Launch Checklist
 
 - HA, monitoring, and access controls in place.
+
 - Data contracts and quality gates enforced.
+
 - Pilot datasets meet L1/L2 targets.
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## GOV-13.12 Phase 2 Pilot Required Config (Short)
 

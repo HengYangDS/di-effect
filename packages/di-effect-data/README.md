@@ -2,9 +2,10 @@
 
 Pipeline DSL and metadata validation for di-effect.
 
----
+______________________________________________________________________
 
 ## Modules
+
 - `di_effect_data.backfill`
 - `di_effect_data.bi`
 - `di_effect_data.cdc`
@@ -17,18 +18,20 @@ Pipeline DSL and metadata validation for di-effect.
 - `di_effect_data.io_spec`
 - ... (and 10 more modules)
 
----
+______________________________________________________________________
 
 ## Usage
+
 ```python
 import di_effect_data.backfill
 ```
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## Optional extras
+
 - `croniter`
 - `kafka`
 - `memmap`
@@ -36,8 +39,9 @@ Import explicit submodules; the package root exports no public API.
 
 See pyproject.toml for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
+
 - `docs/ssot/README.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

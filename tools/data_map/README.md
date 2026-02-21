@@ -3,6 +3,8 @@
 Config-only stack for the data map app and helper scripts. Runtime state lives
 under `var/tools/data_map/`.
 
+______________________________________________________________________
+
 ## Scripts
 
 - `scripts/generate_snapshot.py`: Build a data map snapshot from the demo pipeline.
@@ -20,13 +22,13 @@ Optional dependencies:
 
 - `pip install -r tools/data_map/requirements.txt` (FastAPI + Uvicorn for local API).
 
----
+______________________________________________________________________
 
 ## Dependencies (Optional)
 
 - Local API server: `python -m pip install -r tools/data_map/requirements.txt`
 
----
+______________________________________________________________________
 
 ## Quickstart
 
@@ -37,7 +39,7 @@ Optional dependencies:
 - Run the local data map service:
   `docker compose -f tools/data_map/docker-compose.data-map.yml up -d`
 
----
+______________________________________________________________________
 
 ## End-to-End Example (Local)
 
@@ -46,7 +48,7 @@ Optional dependencies:
   - `python tools/data_map/scripts/run_local.py --serve --port 8000`
   - `curl http://localhost:8000/data-map`
 
----
+______________________________________________________________________
 
 ## Advanced Usage
 
@@ -57,7 +59,7 @@ Optional dependencies:
 - Generate overrides only:
   `python tools/data_map/scripts/run_local.py --skip-snapshot`
 
----
+______________________________________________________________________
 
 ## Notes
 
@@ -65,20 +67,20 @@ Optional dependencies:
 - Health fields are data map extensions, not policy keys; schema lives in
   `docs/ssot/guides/data-platform/90_APPENDIX.md` (Appendix N.2).
 
----
+______________________________________________________________________
 
 ## Environment Variables
 
-| Name | Purpose | Default |
-| --- | --- | --- |
-| `DI_EFFECT_DATA_MAP_PATH` | Snapshot path read by the service | `var/tools/data_map/data_map.json` |
-| `DI_EFFECT_DATA_MAP_OUT_DIR` | Snapshot output directory | `var/tools/data_map/` |
-| `DI_EFFECT_DATA_MAP_HEALTH_PATH` | Health overrides for snapshot generation | unset |
-| `DI_EFFECT_DATA_MAP_HEALTH_DATASETS` | Dataset ids for override generation | `ds://market/minute_rt` |
-| `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE` | Override template or mapping path | unset |
-| `DI_EFFECT_DATA_MAP_HEALTH_OUT` | Overrides output path | `var/tools/data_map/health_overrides.json` |
+| Name                                 | Purpose                                  | Default                                    |
+| ------------------------------------ | ---------------------------------------- | ------------------------------------------ |
+| `DI_EFFECT_DATA_MAP_PATH`            | Snapshot path read by the service        | `var/tools/data_map/data_map.json`         |
+| `DI_EFFECT_DATA_MAP_OUT_DIR`         | Snapshot output directory                | `var/tools/data_map/`                      |
+| `DI_EFFECT_DATA_MAP_HEALTH_PATH`     | Health overrides for snapshot generation | unset                                      |
+| `DI_EFFECT_DATA_MAP_HEALTH_DATASETS` | Dataset ids for override generation      | `ds://market/minute_rt`                    |
+| `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE` | Override template or mapping path        | unset                                      |
+| `DI_EFFECT_DATA_MAP_HEALTH_OUT`      | Overrides output path                    | `var/tools/data_map/health_overrides.json` |
 
----
+______________________________________________________________________
 
 ## State
 

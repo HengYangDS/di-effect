@@ -366,7 +366,7 @@ ______________________________________________________________________
 After installation:
 
 1. **Quick Start**: Read [QUICKSTART.md](QUICKSTART.md)
-1. **Examples**: Explore [../examples/](../examples/) directory
+1. **Examples**: Explore [../examples/](../examples/README.md) directory
 1. **Architecture**: Review [ARCHITECTURE.md](ARCHITECTURE.md)
 1. **API Docs**: See [README.md](README.md) for detailed documentation
 

@@ -1,18 +1,21 @@
 # 10 Cross-Region and Lifecycle: Contract Tests
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-10.08 Contract Test Suite and CI Gates
 
 Goal: verify contracts, quality, and compatibility before release.
 
 Test scope:
 
-| Type | Content | Output |
-| --- | --- | --- |
-| schema | field diff/compatibility | `schema_diff.json` |
-| quality | row/null/uniqueness | `quality_report.json` |
-| sla | freshness/latency | `sla_metrics.csv` |
-| contract | API/field contract | `contract_check.md` |
+| Type     | Content                  | Output                |
+| -------- | ------------------------ | --------------------- |
+| schema   | field diff/compatibility | `schema_diff.json`    |
+| quality  | row/null/uniqueness      | `quality_report.json` |
+| sla      | freshness/latency        | `sla_metrics.csv`     |
+| contract | API/field contract       | `contract_check.md`   |
 
 Gate rules:
 

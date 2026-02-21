@@ -1,6 +1,9 @@
 # 17 Closeout Summary: Configuration Baselines
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-17.03 Configuration Baselines and Parameter Templates
 
 Goal: standardize reusable configuration baselines.

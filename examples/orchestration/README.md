@@ -1,12 +1,14 @@
 # Orchestration Examples
 
+______________________________________________________________________
+
 ## Overview
 
 This directory demonstrates **production orchestration patterns** for scheduling and coordinating quantitative data platform workflows. The focus is on dependency injection-based orchestration, showing how to structure daily batch jobs, real-time processing, and multi-service coordination.
 
 **Key Pattern**: Unlike traditional orchestrators (Airflow, Dagster) that focus on task scheduling, di-effect orchestration emphasizes **service lifecycle management** and **dependency injection** for clean, testable workflows.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -17,7 +19,7 @@ This directory demonstrates **production orchestration patterns** for scheduling
 
 **Time**: 30 minutes
 
----
+______________________________________________________________________
 
 ## Example in This Directory
 
@@ -28,6 +30,7 @@ This directory demonstrates **production orchestration patterns** for scheduling
 **Description**: Daily factor calculation scheduler demonstrating production orchestration with DI
 
 **What You'll Learn**:
+
 - Multi-service orchestration with dependency injection
 - SINGLETON scope for shared infrastructure (DB, Cache, Storage)
 - Nested dependency injection (Scheduler → Calculator → Services)
@@ -196,18 +199,20 @@ Speedup: 247.3ms → 2.1ms (100x faster with cache!)
 ```
 
 **Performance**:
+
 - First run (no cache): ~800ms for 3 factors
 - Second run (cached): ~10ms for 3 factors
 - **Speedup**: 80x with caching
 
 **Production Considerations**:
+
 - Infrastructure services are SINGLETON (created once, reused)
 - Business logic services are TRANSIENT (new instance per resolve)
 - Cache TTL prevents stale data (24 hours for factors)
 - Result monad for explicit error handling (no exceptions)
 - Easy testing: swap real services with mocks via DI
 
----
+______________________________________________________________________
 
 ## Integration with Traditional Orchestrators
 
@@ -258,11 +263,11 @@ with DAG(
 ```
 
 **Benefits of This Pattern**:
+
 - ✅ Airflow handles scheduling and retry logic
 - ✅ di-effect handles service lifecycle and dependency management
 - ✅ Clean separation: orchestration (Airflow) vs business logic (di-effect)
 - ✅ Easy testing: test business logic without Airflow
-
 
 ### Dagster Job Integration
 
@@ -296,25 +301,26 @@ def daily_factor_job():
     })
 ```
 
----
+______________________________________________________________________
 
 ## Comparison: di-effect vs Traditional Orchestrators
 
-| Feature | Airflow/Dagster | di-effect Orchestration |
-|---------|-----------------|-------------------------|
-| **Scheduling** | ✅ Excellent (cron, sensors, triggers) | ❌ None (use Airflow for this) |
-| **Dependency Graph** | ✅ Task DAG | ✅ Service dependency graph |
-| **Service Lifecycle** | ❌ Manual (global state) | ✅ Automatic (DI container) |
-| **Testing** | ⚠️ Complex (mock Airflow context) | ✅ Easy (mock services) |
-| **Code Reuse** | ⚠️ Tied to orchestrator | ✅ Pure business logic |
-| **Error Handling** | ✅ Retry, alerting | ✅ Result monad + retry |
-| **Monitoring** | ✅ UI, logs, metrics | ⚠️ Manual (add logging) |
+| Feature               | Airflow/Dagster                        | di-effect Orchestration        |
+| --------------------- | -------------------------------------- | ------------------------------ |
+| **Scheduling**        | ✅ Excellent (cron, sensors, triggers) | ❌ None (use Airflow for this) |
+| **Dependency Graph**  | ✅ Task DAG                            | ✅ Service dependency graph    |
+| **Service Lifecycle** | ❌ Manual (global state)               | ✅ Automatic (DI container)    |
+| **Testing**           | ⚠️ Complex (mock Airflow context)      | ✅ Easy (mock services)        |
+| **Code Reuse**        | ⚠️ Tied to orchestrator                | ✅ Pure business logic         |
+| **Error Handling**    | ✅ Retry, alerting                     | ✅ Result monad + retry        |
+| **Monitoring**        | ✅ UI, logs, metrics                   | ⚠️ Manual (add logging)        |
 
 **Recommendation**: **Use Both Together**
+
 - **Airflow/Dagster**: Schedule jobs, manage retries, monitoring
 - **di-effect**: Implement business logic with clean DI and testing
 
----
+______________________________________________________________________
 
 ## Real-World Production Architecture
 
@@ -342,11 +348,12 @@ Airflow Success Callback (send Slack notification)
 ```
 
 **Deployment**:
+
 - Airflow: Manages scheduling, retries, monitoring
 - di-effect: Implements factor calculation logic
 - Separation: Business logic testable without Airflow
 
----
+______________________________________________________________________
 
 ## Common Patterns
 
@@ -392,7 +399,6 @@ class MultiStagePipeline:
         return Success({'stages_completed': 4, 'factors': publish_result.value})
 ```
 
-
 ### Pattern 2: Conditional Orchestration
 
 ```python
@@ -418,7 +424,6 @@ class ConditionalOrchestrator:
             # Cache miss: Full calculation
             return self.full_calculator.calculate_all(date)
 ```
-
 
 ### Pattern 3: Parallel Service Orchestration
 
@@ -450,7 +455,7 @@ class ParallelOrchestrator:
             }
 ```
 
----
+______________________________________________________________________
 
 ## Testing
 
@@ -486,11 +491,12 @@ def test_scheduler_handles_calculator_failure():
 ```
 
 **Benefits**:
+
 - ✅ No DI container needed in tests
 - ✅ Easy to mock any service
 - ✅ Fast test execution (no real services)
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
@@ -507,7 +513,6 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 ```
 
 **Impact**: 10-50x faster for services with expensive initialization
-
 
 ### Q: Circular dependency error
 
@@ -526,7 +531,6 @@ class ServiceB:
 ```
 
 **See**: `foundations/lazy_dependencies.py`
-
 
 ### Q: How to add monitoring/observability?
 
@@ -559,24 +563,26 @@ class FactorScheduler:
 
 **See**: `advanced_production/monitoring.py`
 
----
+______________________________________________________________________
 
 ## Additional Resources
 
 ### Internal Docs:
+
 - `examples/REFERENCE.md` - Quick reference for DI patterns
 - `docs/ARCHITECTURE_DECISIONS.md` - Service lifecycle decisions
 
 ### Related Examples:
+
 - `quant_scenarios/daily_factor_pipeline.py` - Complete production pipeline
 - `foundations/injector_scopes.py` - SINGLETON vs TRANSIENT
 - `advanced_production/monitoring.py` - Add observability
 
 ### External Resources:
+
 - Airflow: https://airflow.apache.org/docs/
 - Dagster: https://docs.dagster.io/
 - di-effect-orchestration package: Airflow/Dagster adapters
-
 
 **Total Examples**: 1 file (485 lines)
 **Time Investment**: 30 minutes

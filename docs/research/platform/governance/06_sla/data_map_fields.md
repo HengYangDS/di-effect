@@ -1,20 +1,23 @@
 # 06 SLA and Supplier Management: Data Map Fields
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-06.06 Data Map Required Fields (Short)
 
-| Field | Required | Meaning | Example |
-| --- | --- | --- | --- |
-| dataset_id | yes | global identifier | ds://market/minute_rt |
-| owner | yes | owner team | team:data |
-| tier | yes | gold/silver/bronze | gold |
-| schema.name | yes | schema name | minute_rt_v1 |
-| schema.version | yes | version | SCHEMA_VERSION |
-| partition | yes | partition strategy | date+sym |
-| sla.freshness_s | yes | freshness | policy.sla.l1.baseline_s |
-| lineage.inputs | no | upstream deps | ds://market/tick_rt |
-| lifecycle.retention_days | yes | retention | RETENTION_DAYS |
-| health.score | no | health score | computed |
+| Field                    | Required | Meaning            | Example                  |
+| ------------------------ | -------- | ------------------ | ------------------------ |
+| dataset_id               | yes      | global identifier  | ds://market/minute_rt    |
+| owner                    | yes      | owner team         | team:data                |
+| tier                     | yes      | gold/silver/bronze | gold                     |
+| schema.name              | yes      | schema name        | minute_rt_v1             |
+| schema.version           | yes      | version            | SCHEMA_VERSION           |
+| partition                | yes      | partition strategy | date+sym                 |
+| sla.freshness_s          | yes      | freshness          | policy.sla.l1.baseline_s |
+| lineage.inputs           | no       | upstream deps      | ds://market/tick_rt      |
+| lifecycle.retention_days | yes      | retention          | RETENTION_DAYS           |
+| health.score             | no       | health score       | computed                 |
 
 Notes:
 

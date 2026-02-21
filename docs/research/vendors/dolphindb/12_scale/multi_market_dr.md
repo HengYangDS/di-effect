@@ -3,12 +3,14 @@
 ## DDB-14.05 Multi-Market and Multi-Timezone Rules
 
 - Normalize event_time and ingest_time.
+
 - Store original timezone metadata.
+
 - Serve standardized timezone in outputs.
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## DDB-14.06 DR and Active-Active Strategy (Concept)
 

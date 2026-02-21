@@ -3,6 +3,8 @@
 This directory contains tracked IDE templates for consistent, cross-platform
 settings.
 
+______________________________________________________________________
+
 ## PyCharm
 
 - Template: `.config/ide/pycharm`

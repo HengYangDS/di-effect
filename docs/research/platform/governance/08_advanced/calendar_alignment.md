@@ -1,6 +1,9 @@
 # 03 Metadata and Runbooks: Calendar Alignment
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-03.06 Trading Calendar and Timezone Alignment
 
 Suggested tables:

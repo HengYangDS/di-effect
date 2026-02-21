@@ -1,6 +1,9 @@
 # 02 POC and Strategy: Full-Potential Strategy (Modeling)
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-02.05 Data Modeling and Partitioning
 
 - Base fact tables use time + symbol composite partitions for pruning.

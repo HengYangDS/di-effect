@@ -2,9 +2,10 @@
 
 Compatibility shims for di-effect.
 
----
+______________________________________________________________________
 
 ## Modules
+
 - `di_effect_compat.attrs`
 - `di_effect_compat.cache`
 - `di_effect_compat.contextlib`
@@ -15,25 +16,28 @@ Compatibility shims for di-effect.
 - `di_effect_compat.toml`
 - `di_effect_compat.zoneinfo`
 
----
+______________________________________________________________________
 
 ## Usage
+
 ```python
 import di_effect_compat.attrs
 ```
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## Optional extras
+
 - `immutables`
 - `all` (union of extras)
 
 See pyproject.toml for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
+
 - `docs/ssot/README.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

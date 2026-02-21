@@ -1,6 +1,9 @@
 # 05 Isolation and Ops: Delivery Package
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-05.07 Delivery Package and Self-Service Consumption
 
 Package contents:
@@ -12,14 +15,14 @@ Package contents:
 
 Checklist:
 
-| Item | Required | Notes |
-| --- | --- | --- |
-| contract | yes | aligned with `schema.version` |
-| samples | yes | 3-5 typical queries |
-| sla/quality | yes | recent trading window per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` |
-| lineage | yes | complete inputs/outputs |
-| audit/drill | optional | for gold and regulated data |
-| runbook | optional | recommended for Gold |
+| Item        | Required | Notes                                                                                                   |
+| ----------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| contract    | yes      | aligned with `schema.version`                                                                           |
+| samples     | yes      | 3-5 typical queries                                                                                     |
+| sla/quality | yes      | recent trading window per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` |
+| lineage     | yes      | complete inputs/outputs                                                                                 |
+| audit/drill | optional | for gold and regulated data                                                                             |
+| runbook     | optional | recommended for Gold                                                                                    |
 
 Notes:
 

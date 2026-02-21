@@ -1,6 +1,9 @@
 # 08 Streaming Templates: Streaming SQL and CEP
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-08.03 Streaming SQL and CEP Templates
 
 ### DDB-08.03.01 Streaming SQL

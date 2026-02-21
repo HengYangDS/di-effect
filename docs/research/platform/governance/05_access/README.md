@@ -1,72 +1,81 @@
 # Access & Security
 
 - **Category**: 05 - Access & Security
+
 - **Purpose**: Access controls, security policies, audit standards, and data governance
+
 - **Audience**: Security teams, compliance officers, data stewards
+
 - **Parent**: [../README.md](../README.md)
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Overview
 
 This category defines access control policies, data isolation strategies, query/job governance, and audit reporting standards to ensure secure and compliant data platform operations. Security is enforced at multiple layers from authentication to data masking.
 
----
+______________________________________________________________________
 
 ## Documents
 
-| Document | Description | Read Time |
-|----------|-------------|-----------|
-| [access_masking.md](access_masking.md) | Data masking and anonymization policies | 15 min |
-| [isolation.md](isolation.md) | Multi-tenant isolation strategies | 15 min |
-| [audit_report.md](audit_report.md) | Audit reporting and compliance | 10 min |
-| [job_governance.md](job_governance.md) | Job submission and resource governance | 15 min |
-| [query_governance.md](query_governance.md) | Query limits and access control | 15 min |
+| Document                                   | Description                             | Read Time |
+| ------------------------------------------ | --------------------------------------- | --------- |
+| [access_masking.md](access_masking.md)     | Data masking and anonymization policies | 15 min    |
+| [isolation.md](isolation.md)               | Multi-tenant isolation strategies       | 15 min    |
+| [audit_report.md](audit_report.md)         | Audit reporting and compliance          | 10 min    |
+| [job_governance.md](job_governance.md)     | Job submission and resource governance  | 15 min    |
+| [query_governance.md](query_governance.md) | Query limits and access control         | 15 min    |
 
----
+______________________________________________________________________
 
 ## Security Framework
 
 ### Access Control Layers
+
 - **Authentication**: Identity verification (SSO, LDAP, OAuth)
 - **Authorization**: Role-based access control (RBAC)
 - **Data masking**: Column-level and row-level security
 - **Audit logging**: Comprehensive access tracking
 
 ### Isolation Strategies
+
 - **Logical isolation**: Schema/database separation
 - **Physical isolation**: Dedicated compute resources
 - **Network isolation**: VPC/subnet segmentation
 - **Resource isolation**: CPU/memory/disk quotas
 
 ### Governance Controls
+
 - **Query governance**: Time limits, result size limits, concurrency
 - **Job governance**: Priority queues, resource allocation, scheduling
 - **Data governance**: Ownership, classification, retention
 - **Compliance governance**: GDPR, CCPA, SOX requirements
 
----
+______________________________________________________________________
 
 ## Quick Start
 
 ### For Security Teams
+
 1. Define access policies: [isolation.md](isolation.md)
-2. Implement masking: [access_masking.md](access_masking.md)
-3. Configure audit logging: [audit_report.md](audit_report.md)
+1. Implement masking: [access_masking.md](access_masking.md)
+1. Configure audit logging: [audit_report.md](audit_report.md)
 
 ### For Platform Engineers
+
 1. Set up query limits: [query_governance.md](query_governance.md)
-2. Configure job queues: [job_governance.md](job_governance.md)
-3. Implement isolation boundaries
+1. Configure job queues: [job_governance.md](job_governance.md)
+1. Implement isolation boundaries
 
 ### For Compliance Officers
-1. Review audit reports: [audit_report.md](audit_report.md)
-2. Verify data masking compliance
-3. Validate access controls
 
----
+1. Review audit reports: [audit_report.md](audit_report.md)
+1. Verify data masking compliance
+1. Validate access controls
+
+______________________________________________________________________
 
 ## Access Control Checklist
 
@@ -81,7 +90,7 @@ This category defines access control policies, data isolation strategies, query/
 - [ ] **Compliance**: Retention policies enforced
 - [ ] **Monitoring**: Security alerts configured
 
----
+______________________________________________________________________
 
 ## Related Sections
 
@@ -90,7 +99,7 @@ This category defines access control policies, data isolation strategies, query/
 - **Audit**: [12. Audit](../12_audit/README.md) - Audit trails and accountability
 - **Observability**: [09. Observability](../09_observability/README.md) - Security monitoring
 
----
+______________________________________________________________________
 
 ## Navigation
 
@@ -98,7 +107,7 @@ This category defines access control policies, data isolation strategies, query/
 - [→ Next: SLA Management](../06_sla/README.md)
 - [↑ Research Index](../../../README.md)
 
----
+______________________________________________________________________
 
 ## Statistics
 

@@ -1,15 +1,18 @@
 # 01 Data Products and Examples: Batch Products
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-01.05 Batch Data Product Examples
 
-| dataset_id | tier | update_cycle | freshness_sla_s | storage (retention/partition/notes) |
-| --- | --- | --- | --- | --- |
-| ds://fundamental/finance_quarterly | Silver | quarterly | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; report_date+sym; strict PIT |
-| ds://fundamental/valuation_daily | Silver | daily | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; trade_date+sym; unified valuation |
-| ds://news/sentiment_daily | Silver | daily | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; trade_date+sym; NLP version fixed |
-| ds://supplychain/relationship | Bronze | monthly | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; snapshot_date; graph semantics labeled |
-| ds://analyst/report_daily | Silver | daily | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; trade_date+sym; dedup + copyright |
+| dataset_id                         | tier   | update_cycle | freshness_sla_s          | storage (retention/partition/notes)                                          |
+| ---------------------------------- | ------ | ------------ | ------------------------ | ---------------------------------------------------------------------------- |
+| ds://fundamental/finance_quarterly | Silver | quarterly    | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; report_date+sym; strict PIT            |
+| ds://fundamental/valuation_daily   | Silver | daily        | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; trade_date+sym; unified valuation      |
+| ds://news/sentiment_daily          | Silver | daily        | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; trade_date+sym; NLP version fixed      |
+| ds://supplychain/relationship      | Bronze | monthly      | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; snapshot_date; graph semantics labeled |
+| ds://analyst/report_daily          | Silver | daily        | policy.sla.l3.baseline_s | `lifecycle.retention_days` + archive; trade_date+sym; dedup + copyright      |
 
 Notes:
 

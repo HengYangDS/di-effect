@@ -1,18 +1,21 @@
 # 06 SLA and Supplier Management: Change Impact
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-06.05 Change Impact Analysis Template
 
 Change record fields:
 
-| Field | Meaning |
-| --- | --- |
-| dataset_id | impacted dataset |
+| Field       | Meaning               |
+| ----------- | --------------------- |
+| dataset_id  | impacted dataset      |
 | change_type | schema/logic/backfill |
-| compat | backward compatible? |
-| downstream | impacted consumers |
-| test_plan | regression plan |
-| rollback | rollback path |
+| compat      | backward compatible?  |
+| downstream  | impacted consumers    |
+| test_plan   | regression plan       |
+| rollback    | rollback path         |
 
 Checklist:
 

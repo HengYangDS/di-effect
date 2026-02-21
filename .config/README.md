@@ -3,16 +3,20 @@
 This directory holds optional developer tooling configs to keep the repo root
 clean. These files are not required for normal development.
 
+______________________________________________________________________
+
 ## pre-commit
 
 Config: .config/.pre-commit-config.yaml
 
 Install and run:
+
 - Install: ENV-19.
 - Install hooks: RUN-93.
 - Run hooks: RUN-96.
 
 Local hooks:
+
 - ruff-check: lint (ruff check on changed files).
 - ruff-format: format check (ruff format --check).
 - mypy: type check (SSOT via scripts/run/run_mypy.py).
@@ -20,7 +24,15 @@ Local hooks:
 - run-package-metadata-policy (RUN-65): keep package metadata extras tables synced.
 - check-typevar-imports (SSOT-13): enforce canonical TypeVar imports in di-effect-core.
 
----
+______________________________________________________________________
+
+## Env templates
+
+- Conda env file: `.config/env/environment.yml` (see ENV-01 in the runbook).
+- Integration env template: `.config/env/.env.integration.example`
+  (copy to `.config/env/.env.integration.local` for local overrides).
+
+______________________________________________________________________
 
 ## IDE template
 
@@ -30,7 +42,7 @@ Tracked PyCharm template lives at `.config/ide/pycharm`.
 - Apply locally (after opening the project in PyCharm): `python -m scripts.run.run_ide_apply`
   (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`)
 
----
+______________________________________________________________________
 
 ## Notes
 

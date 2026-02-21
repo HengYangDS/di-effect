@@ -1,15 +1,18 @@
 # 04 Performance and Cost: Health Alerts
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-04.08 Data Map Health Score and Alert Routing
 
 Score bands follow GOV-03.01 in `docs/research/platform/governance/sections/03_health_score.md`; this table focuses on routing actions.
 
-| Status | Example trigger | Response |
-| --- | --- | --- |
-| green | all SLA met | routine check |
-| yellow | P99 near threshold | confirm within P1 window (per GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
-| red | SLA breach/quality fail | stabilize per runbook |
+| Status | Example trigger         | Response                                                                                                           |
+| ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| green  | all SLA met             | routine check                                                                                                      |
+| yellow | P99 near threshold      | confirm within P1 window (per GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
+| red    | SLA breach/quality fail | stabilize per runbook                                                                                              |
 
 Alert event (JSON):
 

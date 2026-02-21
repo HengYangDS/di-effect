@@ -3,6 +3,8 @@
 Purpose: reduce agent back-and-forth by codifying safe defaults for execution.
 See `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for the SSOT protocol.
 
+______________________________________________________________________
+
 ## Default behaviors
 
 - Proceed without confirmation for doc edits, refactors, sync scripts, and evidence updates.
@@ -13,7 +15,7 @@ See `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for the SSOT protoco
 - Run SSOT-09 after SSOT or guidelines changes to keep counts current.
 - Log assumptions in `var/evidence/<tag>/assumptions.json` when a decision is required.
 
----
+______________________________________________________________________
 
 ## Escalate only when
 
@@ -22,16 +24,16 @@ See `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for the SSOT protoco
 - Target scope is ambiguous across multiple packages or domains.
 - The change alters a public API or architecture contract without ADR alignment.
 
----
+______________________________________________________________________
 
 ## Batch order when told to continue
 
 1. Apply safe defaults and proceed.
-2. Batch related work into a single pass.
-3. Run sync and count updates when required.
-4. Summarize changes and assumptions.
+1. Batch related work into a single pass.
+1. Run sync and count updates when required.
+1. Summarize changes and assumptions.
 
----
+______________________________________________________________________
 
 ## Assumption log format
 

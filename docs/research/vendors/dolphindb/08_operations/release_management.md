@@ -1,6 +1,9 @@
 # 10 Ops Productization: Release and Change Management
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-10.03 Release and Change Management
 
 - Verify compatibility levels and change lists pre-upgrade.
@@ -9,12 +12,12 @@
 
 ### DDB-10.03.01 Production change gate template
 
-| Gate | Minimum requirement | Audit fields |
-| --- | --- | --- |
-| Change request | impact analysis, replay window | `release.version`, `ownership.team` |
-| Canary | policy-defined traffic share or trading-day window | `canary.percent`, `canary.window` |
-| Gate | `quality.pass` and SLA compliance | `obs.freshness_sla_s`, `quality.profile` |
-| Rollback | trigger conditions and target | `rollback.trigger`, `rollback.target` |
+| Gate           | Minimum requirement                                | Audit fields                             |
+| -------------- | -------------------------------------------------- | ---------------------------------------- |
+| Change request | impact analysis, replay window                     | `release.version`, `ownership.team`      |
+| Canary         | policy-defined traffic share or trading-day window | `canary.percent`, `canary.window`        |
+| Gate           | `quality.pass` and SLA compliance                  | `obs.freshness_sla_s`, `quality.profile` |
+| Rollback       | trigger conditions and target                      | `rollback.trigger`, `rollback.target`    |
 
 Notes:
 

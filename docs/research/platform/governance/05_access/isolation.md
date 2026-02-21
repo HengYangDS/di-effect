@@ -1,23 +1,26 @@
 # 05 Isolation and Ops: Access and Enforcement
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-05.01 Multi-Tenant Isolation and Field-Level Enforcement
 
 Execution flow:
 
 1. Submit access request with `tenant_id`, `role`, `dataset_id`.
-2. Approval generates a policy version with audit logs.
-3. Enforce field filters and masking at view/API layers.
-4. Periodic review and access revocation with compliance reports.
+1. Approval generates a policy version with audit logs.
+1. Enforce field filters and masking at view/API layers.
+1. Periodic review and access revocation with compliance reports.
 
 Isolation levels:
 
-| Level | Method | Use case |
-| --- | --- | --- |
-| Physical | dedicated cluster/db | highly sensitive data |
-| Logical | tenant_id + views | shared multi-tenant |
-| Row-level | row filters | multi-business lines |
-| Field-level | mask/allow lists | external or low-privilege |
+| Level       | Method               | Use case                  |
+| ----------- | -------------------- | ------------------------- |
+| Physical    | dedicated cluster/db | highly sensitive data     |
+| Logical     | tenant_id + views    | shared multi-tenant       |
+| Row-level   | row filters          | multi-business lines      |
+| Field-level | mask/allow lists     | external or low-privilege |
 
 Audit event (JSON):
 

@@ -1,6 +1,9 @@
 # 09 Observability and Contracts: Caching
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-09.05 Data Service Caching and Nearline Compute
 
 Goal: offload hot queries from realtime paths.
@@ -13,11 +16,11 @@ Cache layers:
 
 Cache strategy (example):
 
-| Dataset | cache.ttl_s | cache.key | Invalidation |
-| --- | --- | --- | --- |
-| minute_rt | CACHE_TTL_HOT_S | date+sym | periodic refresh |
-| snapshot_rt | CACHE_TTL_HOT_S | sym | write-triggered |
-| factor_daily | CACHE_TTL_COLD_S | date+sym | batch refresh |
+| Dataset      | cache.ttl_s      | cache.key | Invalidation     |
+| ------------ | ---------------- | --------- | ---------------- |
+| minute_rt    | CACHE_TTL_HOT_S  | date+sym  | periodic refresh |
+| snapshot_rt  | CACHE_TTL_HOT_S  | sym       | write-triggered  |
+| factor_daily | CACHE_TTL_COLD_S | date+sym  | batch refresh    |
 
 Notes:
 

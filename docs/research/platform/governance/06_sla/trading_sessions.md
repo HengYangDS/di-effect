@@ -1,17 +1,20 @@
 # 06 SLA and Supplier Management: Trading Sessions
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-06.03 Asset Sessions and Trading Hours Strategy
 
 Session templates:
 
-| Asset | Session type | Session template | trade_date mapping |
-| --- | --- | --- | --- |
-| Equity | day | `equity_day` (calendar) | same day |
-| Futures | day | `futures_day` (calendar) | same day |
-| Futures | night | `futures_night` (calendar) | next day |
-| Options | day | `options_day` (calendar) | same day |
-| FX | continuous | `fx_week` (calendar) | session slices |
+| Asset   | Session type | Session template           | trade_date mapping |
+| ------- | ------------ | -------------------------- | ------------------ |
+| Equity  | day          | `equity_day` (calendar)    | same day           |
+| Futures | day          | `futures_day` (calendar)   | same day           |
+| Futures | night        | `futures_night` (calendar) | next day           |
+| Options | day          | `options_day` (calendar)   | same day           |
+| FX      | continuous   | `fx_week` (calendar)       | session slices     |
 
 Principles:
 

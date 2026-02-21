@@ -1,5 +1,7 @@
 # CDC and Point-in-Time (PIT) Examples
 
+______________________________________________________________________
+
 ## Overview
 
 This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) data processing patterns** - critical techniques for preventing look-ahead bias in quantitative finance backtesting and ensuring data integrity.
@@ -10,7 +12,7 @@ This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) 
 
 **Why This Matters**: Institutional quantitative funds are required to prove their backtest methodology prevents look-ahead bias. PIT semantics are industry standard for compliance.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -19,7 +21,7 @@ This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) 
 - **Knowledge**: Understand SQL, database triggers, event sourcing concepts
 - **Time**: 1.5 hours to complete all examples
 
----
+______________________________________________________________________
 
 ## Key Concepts
 
@@ -43,11 +45,11 @@ Example: UPDATE stock_fundamentals SET pe_ratio = 25.3 WHERE symbol = 'AAPL'
 ```
 
 **Benefits**:
-- Near real-time data replication (<1 second latency)
+
+- Near real-time data replication (\<1 second latency)
 - Complete audit trail of all changes
 - Event sourcing for data lineage
 - Enables PIT table construction
-
 
 ### Point-in-Time (PIT) Semantics
 
@@ -77,16 +79,18 @@ def backtest_2023():
 
 **Real-World Impact**: Studies show look-ahead bias inflates returns by 10-30% annualized.
 
----
+______________________________________________________________________
 
 ## Examples in This Directory
 
 ### cdc_to_pit.py
+
 **Time**: 25min | **Level**: 🟡 Intermediate
 
 **Description**: Core CDC-to-PIT conversion algorithm using zipper table pattern
 
 **What You'll Learn**:
+
 - Parse CDC events (INSERT/UPDATE/DELETE operations)
 - Build SCD Type 2 (zipper) table with start/end timestamps
 - Convert zipper table to PIT snapshots
@@ -177,18 +181,20 @@ Result: {'symbol': 'AAPL', 'pe_ratio': 25.3, 'roe': 0.35}
 ```
 
 **Edge Cases Handled**:
+
 - Late-arriving events (event timestamp < current watermark)
 - Out-of-order events (sort by timestamp before processing)
 - Duplicate events (deduplicate by event ID)
 - DELETE operations (close validity window)
 
-
 ### binlog_realtime.py
+
 **Time**: 30min | **Level**: 🔴 Advanced
 
 **Description**: Real-time CDC from MySQL binary log (binlog) using mysql-replication
 
 **What You'll Learn**:
+
 - Connect to MySQL binlog stream
 - Parse binlog events (WRITE_ROWS, UPDATE_ROWS, DELETE_ROWS)
 - Handle schema changes (ALTER TABLE)
@@ -313,23 +319,26 @@ def load_checkpoint() -> BinlogPosition:
 ```
 
 **Performance**:
-- Latency: <1 second from source DB update to CDC event
+
+- Latency: \<1 second from source DB update to CDC event
 - Throughput: 10,000+ events/second on single stream
 - Checkpoint overhead: ~1ms per 1000 events
 
 **Production Considerations**:
+
 - Monitor replication lag (source timestamp vs processing timestamp)
 - Handle connection failures with exponential backoff
 - Alert on lag >5 seconds (indicates downstream bottleneck)
 - Use separate MySQL user with REPLICATION SLAVE privilege
 
-
 ### fundamental_pit.py
+
 **Time**: 30min | **Level**: 🔴 Advanced
 
 **Description**: Complete end-to-end example: stock fundamental data with PIT semantics
 
 **What You'll Learn**:
+
 - Real-world schema for financial fundamentals
 - Handle quarterly reporting delays (Q4 2023 published in Mar 2024)
 - Implement report_date vs publish_date logic
@@ -470,7 +479,7 @@ returns_correct = backtest_with_pit()   # 22% annualized return
 # Difference: 13% overstated due to look-ahead bias!
 ```
 
----
+______________________________________________________________________
 
 ## Learning Order
 
@@ -490,20 +499,22 @@ Step 3: fundamental_pit.py (30min)
   Learn: Real-world application, report_date vs publish_date, factor calculation
 ```
 
----
+______________________________________________________________________
 
 ## Integration Points
 
 ### From Foundations:
+
 - `foundations/result_patterns.py` - Error handling for CDC parsing failures
 - `dsl_and_pipelines/pipeline.py` - Build CDC processing pipelines
 
 ### To Production:
+
 - `quant_scenarios/daily_factor_pipeline.py` - Use PIT fundamentals in production
 - `data_fusion/multi_source_pit.py` - Combine multiple PIT sources
 - `advanced_production/streaming.py` - Real-time CDC streaming
 
----
+______________________________________________________________________
 
 ## Real-World Architecture
 
@@ -531,7 +542,7 @@ Backtest Engine (uses PIT data)
 
 **This Directory Covers**: CDC Capture + CDC Processor components
 
----
+______________________________________________________________________
 
 ## Common Pitfalls
 
@@ -548,7 +559,6 @@ WHERE publish_date <= '2024-01-15'
 ```
 
 **Impact**: 10-30% overstatement of backtest returns
-
 
 ### ❌ Pitfall 2: Not handling late-arriving events
 
@@ -570,7 +580,6 @@ for event in cdc_stream:
 
 **Why**: Network delays, clock skew, multiple sources → events arrive out of order
 
-
 ### ❌ Pitfall 3: Not checkpointing binlog position
 
 ```python
@@ -588,7 +597,7 @@ stream = BinLogStreamReader(
 
 **Impact**: Reprocess hours/days of data after crash → data loss or duplication
 
----
+______________________________________________________________________
 
 ## Performance Considerations
 
@@ -614,7 +623,6 @@ CREATE TABLE fundamentals_zipper (
 ALTER TABLE fundamentals_zipper DROP PARTITION p2020;
 ```
 
-
 ### 2. PIT Query Performance
 
 **Problem**: PIT query with range scan is slow
@@ -633,7 +641,6 @@ WHERE publish_date <= '2024-01-15'
 CREATE INDEX idx_pit_lookup ON fundamentals_pit (publish_date, valid_from, valid_to);
 -- Query now uses index seek → 100x faster
 ```
-
 
 ### 3. CDC Processing Throughput
 
@@ -659,16 +666,17 @@ with ThreadPoolExecutor(max_workers=NUM_SHARDS) as executor:
 
 **Throughput**: 10k → 80k events/sec (8-way parallelism)
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
 ### Q: Backtest results differ from production by 15%
 
 **A**: Likely look-ahead bias. Check:
+
 1. Using `publish_date` (not `report_date`) for PIT lookup
-2. CDC events are processed in timestamp order
-3. No accidental use of latest data in historical analysis
+1. CDC events are processed in timestamp order
+1. No accidental use of latest data in historical analysis
 
 **Debug**:
 
@@ -682,14 +690,14 @@ print(f"Average difference: {diff.mean():.2%}")  # Should be ~0%
 print(f"Max difference: {diff.max():.2%}")       # Investigate if >5%
 ```
 
-
 ### Q: CDC replication lag increasing (>10 seconds)
 
 **A**: Downstream processing is slower than source writes. Solutions:
+
 1. Increase parallel processing (shard by symbol)
-2. Batch commits to target database (every 100 events vs every event)
-3. Add more CDC processing workers
-4. Check for slow queries in target database (add indexes)
+1. Batch commits to target database (every 100 events vs every event)
+1. Add more CDC processing workers
+1. Check for slow queries in target database (add indexes)
 
 **Monitor**:
 
@@ -698,7 +706,6 @@ lag = datetime.now() - last_event_timestamp
 if lag > timedelta(seconds=10):
     alert('CDC replication lag high', lag_seconds=lag.total_seconds())
 ```
-
 
 ### Q: Binlog stream disconnected, how to resume?
 
@@ -720,24 +727,26 @@ except Exception as e:
     # Continue processing
 ```
 
----
+______________________________________________________________________
 
 ## Additional Resources
 
 ### Documentation:
+
 - `examples/REFERENCE.md` - Quick reference for CDC/PIT patterns
 - `docs/ARCHITECTURE_DECISIONS.md` - PIT semantics design decisions
 
 ### Related Examples:
+
 - `quant_scenarios/daily_factor_pipeline.py` - Use PIT data in production
 - `data_fusion/multi_source_pit.py` - Combine multiple PIT sources
 - `data_ingestion/dolphindb_timeseries.py` - Store PIT data in time-series DB
 
 ### External Resources:
+
 - CDC Debezium: https://debezium.io/documentation/
 - SCD Type 2: https://en.wikipedia.org/wiki/Slowly_changing_dimension
 - MySQL Binlog: https://dev.mysql.com/doc/internals/en/binary-log.html
-
 
 **Total Examples**: 3 files (~800 lines)
 **Time Investment**: 1.5 hours for complete mastery

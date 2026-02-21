@@ -2,17 +2,18 @@
 
 **Guidelines for creating, improving, and maintaining examples**
 
----
+______________________________________________________________________
 
 ## 🎯 Purpose of This Guide
 
 This document helps contributors create high-quality examples that:
+
 - Follow consistent structure and style
 - Maintain documentation excellence
 - Serve different learning levels
 - Integrate with existing materials
 
----
+______________________________________________________________________
 
 ## 📋 Example Contribution Checklist
 
@@ -30,7 +31,7 @@ Before submitting a new example:
 - [ ] **Type hints**: Complete type annotations
 - [ ] **Guidelines compliant**: Follows guidelines.md
 
----
+______________________________________________________________________
 
 ## 📐 Example Template
 
@@ -138,7 +139,7 @@ if __name__ == '__main__':
 # Pattern: [Pattern name] - [Brief description]
 ```
 
----
+______________________________________________________________________
 
 ## 📝 Docstring Requirements
 
@@ -170,7 +171,6 @@ Run: python -m examples.foundations.result_basics
 """
 ```
 
-
 ### Function Docstrings (Google Style)
 
 ```python
@@ -200,31 +200,33 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
     """
 ```
 
----
+______________________________________________________________________
 
 ## 🎓 Difficulty Classification
 
 ### 🟢 Beginner Examples
 
 **Characteristics**:
+
 - No prerequisites beyond Python basics
 - Single concept focus
 - Minimal dependencies
 - Clear, commented code
 - 50-150 lines (excluding main)
-- Run time: <1 second
+- Run time: \<1 second
 
 **Target audience**: First-time users, new to DI/FP
 
 **Examples**:
+
 - `injector_basics.py`
 - `result_basics.py`
 - `effect_basics.py`
 
-
 ### 🟡 Intermediate Examples
 
 **Characteristics**:
+
 - Requires beginner knowledge
 - Combines 2-3 concepts
 - May have external dependencies
@@ -235,14 +237,15 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 **Target audience**: Users with foundation knowledge
 
 **Examples**:
+
 - `pipeline_steps.py`
 - `cdc_to_pit.py`
 - `multi_source_fusion.py`
 
-
 ### 🔴 Advanced Examples
 
 **Characteristics**:
+
 - Requires intermediate knowledge
 - Complex real-world scenarios
 - Multiple concepts combined
@@ -253,13 +256,14 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 **Target audience**: Experienced users ready for production
 
 **Examples**:
+
 - `daily_factor_pipeline.py`
 - `quality_lineage.py`
 - `streaming.py`
 
 ⚠️ **Note**: Files >750 lines should be split (see guidelines.md)
 
----
+______________________________________________________________________
 
 ## 📂 Directory Organization
 
@@ -279,13 +283,14 @@ examples/
 ```
 
 **Decision Guide**:
-1. **Core patterns** (DI, Result, Effect) → `foundations/`
-2. **Pipeline patterns** → `dsl_and_pipelines/`
-3. **Data connectors** → `data_ingestion/`
-4. **Domain-specific** (finance, etc.) → `quant_scenarios/`
-5. **Advanced topics** → `advanced_production/`
 
----
+1. **Core patterns** (DI, Result, Effect) → `foundations/`
+1. **Pipeline patterns** → `dsl_and_pipelines/`
+1. **Data connectors** → `data_ingestion/`
+1. **Domain-specific** (finance, etc.) → `quant_scenarios/`
+1. **Advanced topics** → `advanced_production/`
+
+______________________________________________________________________
 
 ## 🔗 Cross-Reference Integration
 
@@ -303,7 +308,6 @@ Update `examples/INDEX.md` in appropriate sections:
 | **your_example.py** | 15min | Your description | `python -m examples.category.your_example` |
 ```
 
-
 ### 2. Update Category README
 
 Add to category's README (e.g., `foundations/README.md`):
@@ -315,7 +319,6 @@ X. **`your_example.py`** - [Brief description]
    *Learn: [Key concepts]*
 ```
 
-
 ### 3. Add Related Examples Footer
 
 At the end of your file:
@@ -326,11 +329,11 @@ At the end of your file:
 # ============================================================================
 # Next: next_example.py - What to learn next
 # Prerequisites: prereq.py - What to know first
-# See also: notebooks/example.ipynb - Interactive version
+# See also: notebooks/quickstart/hello_di.ipynb - Interactive version
 # Pattern: Pattern Name - Brief description
 ```
 
----
+______________________________________________________________________
 
 ## ✅ Code Quality Standards
 
@@ -345,7 +348,6 @@ def process_data(input_data: list[dict], config: Config) -> Result[str, list[dic
 def process_data(input_data, config):
     pass
 ```
-
 
 ### Error Handling (Use Result[E,T])
 
@@ -363,7 +365,6 @@ def divide(a: float, b: float) -> float:
     return a / b
 ```
 
-
 ### Print Statements for Pedagogy
 
 ```python
@@ -377,7 +378,6 @@ print()
 print(service)
 print(service.db)
 ```
-
 
 ### Constants vs Magic Numbers
 
@@ -394,7 +394,7 @@ def connect(timeout: int = 30):  # Magic number
     pass
 ```
 
----
+______________________________________________________________________
 
 ## 📊 Examples Naming Convention
 
@@ -415,7 +415,7 @@ def connect(timeout: int = 30):  # Magic number
 - Use PascalCase: `UserService`, `DatabaseConnection`
 - Descriptive nouns: `ConfigurationManager` not `Manager`
 
----
+______________________________________________________________________
 
 ## 🧪 Testing Your Example
 
@@ -423,7 +423,7 @@ def connect(timeout: int = 30):  # Magic number
 
 - [ ] Runs without errors: `python -m examples.your.example`
 - [ ] Output is readable and informative
-- [ ] Completes in reasonable time (<30s for advanced)
+- [ ] Completes in reasonable time (\<30s for advanced)
 - [ ] No external dependencies required (or documented)
 - [ ] Works on clean Python 3.11+ environment
 - [ ] No hardcoded paths (use `Path(__file__).parent`)
@@ -443,13 +443,14 @@ def test_your_example_main():
     main()
 ```
 
----
+______________________________________________________________________
 
 ## 📖 Documentation Standards
 
 ### Inline Comments
 
 Use inline comments for:
+
 - **Why** decisions, not **what** code does
 - Non-obvious logic
 - Performance optimizations
@@ -464,7 +465,6 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 # Register database connection
 injector.register(DatabaseConnection)
 ```
-
 
 ### Example Progression
 
@@ -485,7 +485,7 @@ def main() -> None:
     workflow_result = complex_workflow()
 ```
 
----
+______________________________________________________________________
 
 ## 🎯 Common Pitfalls to Avoid
 
@@ -505,7 +505,6 @@ def mega_example():
 # - result_basics.py (Result only)
 # - effect_basics.py (Effect only)
 ```
-
 
 ### ❌ Pitfall 2: Missing Context
 
@@ -529,7 +528,6 @@ user = service.get_user(123)
 print(f'✓ User fetched: {user.name}')
 ```
 
-
 ### ❌ Pitfall 3: Inconsistent Style
 
 **Problem**: Not following project conventions
@@ -548,7 +546,7 @@ print('[OK] Concept demonstrated')
 print('=' * 70)
 ```
 
----
+______________________________________________________________________
 
 ## 🔄 Updating Existing Examples
 
@@ -557,10 +555,10 @@ print('=' * 70)
 When improving an existing example:
 
 1. **Don't change the core concept** - keep original purpose
-2. **Add, don't replace** - add new examples, keep old ones
-3. **Update docstrings** - ensure documentation is current
-4. **Test thoroughly** - verify no regressions
-5. **Update cross-references** - if file moved/renamed
+1. **Add, don't replace** - add new examples, keep old ones
+1. **Update docstrings** - ensure documentation is current
+1. **Test thoroughly** - verify no regressions
+1. **Update cross-references** - if file moved/renamed
 
 ### Example Enhancement Checklist
 
@@ -573,7 +571,7 @@ When improving an existing example:
 - [ ] INDEX.md updated
 - [ ] README updated
 
----
+______________________________________________________________________
 
 ## 📦 Submission Process
 
@@ -583,11 +581,9 @@ When improving an existing example:
 git checkout -b examples/your-example-name
 ```
 
-
 ### 2. Create Your Example
 
 Follow all checklists and templates above.
-
 
 ### 3. Update Documentation
 
@@ -595,7 +591,6 @@ Follow all checklists and templates above.
 - Update category README
 - Add Related Examples footer
 - Update main `examples/README.md` if adding new category
-
 
 ### 4. Self-Review Checklist
 
@@ -613,7 +608,6 @@ Follow all checklists and templates above.
 - [ ] Guidelines.md compliant
 - [ ] English only (no Chinese)
 
-
 ### 5. Submit Pull Request
 
 **PR Title**: `feat(examples): add [your example name]`
@@ -621,9 +615,11 @@ Follow all checklists and templates above.
 **PR Description Template**:
 
 ```markdown
+---
 ## Summary
 Brief description of the example
 
+---
 ## Category
 - [ ] foundations
 - [ ] dsl_and_pipelines
@@ -635,14 +631,17 @@ Brief description of the example
 - [ ] orchestration
 - [ ] advanced_production
 
+---
 ## Difficulty
 - [ ] 🟢 Beginner
 - [ ] 🟡 Intermediate
 - [ ] 🔴 Advanced
 
+---
 ## What This Example Teaches
 - Bullet points of key concepts
 
+---
 ## Checklist
 - [ ] Follows template structure
 - [ ] Module docstring complete
@@ -654,23 +653,24 @@ Brief description of the example
 - [ ] Related Examples footer added
 - [ ] English only
 
+---
 ## Related Examples
 - Prerequisites: [list]
 - Next steps: [list]
 ```
 
----
+______________________________________________________________________
 
 ## 🎓 Learning Resources for Contributors
 
 Before contributing, review:
 
 1. **Existing Examples**: Study `foundations/` directory
-2. **Guidelines**: Read `guidelines.md`
-3. **INDEX**: Review `examples/INDEX.md` for organization
-4. **Quick Reference**: Check `REFERENCE.md` for patterns
+1. **Guidelines**: Read `guidelines.md`
+1. **INDEX**: Review `examples/INDEX.md` for organization
+1. **Quick Reference**: Check `REFERENCE.md` for patterns
 
----
+______________________________________________________________________
 
 ## 🆘 Getting Help
 
@@ -684,22 +684,25 @@ Before contributing, review:
 ### Code Review Process
 
 Expect feedback on:
+
 - Structure and organization
 - Documentation quality
 - Code style and type hints
 - Example clarity
 - Educational value
 
----
+______________________________________________________________________
 
 ## 🏆 Example Quality Standards
 
 ### Bronze (Minimum)
+
 - ✅ Runnable without errors
 - ✅ Basic docstring
 - ✅ Type hints
 
 ### Silver (Target)
+
 - ✅ All Bronze criteria
 - ✅ Complete docstrings (Google style)
 - ✅ Added to INDEX.md
@@ -707,6 +710,7 @@ Expect feedback on:
 - ✅ Related Examples footer
 
 ### Gold (Excellence)
+
 - ✅ All Silver criteria
 - ✅ Multiple progressive examples
 - ✅ Comprehensive inline comments
@@ -715,22 +719,23 @@ Expect feedback on:
 
 **Target**: All examples should be at least Silver level
 
----
+______________________________________________________________________
 
 ## 📊 Contribution Recognition
 
 Contributors who add high-quality examples will be:
+
 - Listed in CONTRIBUTORS.md
 - Mentioned in release notes
 - Credited in example docstrings (for significant contributions)
 
----
+______________________________________________________________________
 
 ## 📚 Additional Guidelines
 
 ### Performance Considerations
 
-- Keep examples fast (<30s even for advanced)
+- Keep examples fast (\<30s even for advanced)
 - Use small datasets for demonstrations
 - Mock external services when possible
 - Note: Performance is secondary to clarity
@@ -749,7 +754,7 @@ Contributors who add high-quality examples will be:
 - Avoid OS-specific commands
 - Use `os.getenv()` for environment variables
 
----
+______________________________________________________________________
 
 ## ✅ Final Checklist
 
@@ -769,9 +774,7 @@ Before submitting:
 - [ ] Self-reviewed code
 - [ ] Ready for PR submission
 
-
 **Thank you for contributing to di-effect examples! Your work helps developers worldwide learn better practices.**
-
 
 **Last Updated**: 2026-02-21
 **Maintainer**: di-effect team

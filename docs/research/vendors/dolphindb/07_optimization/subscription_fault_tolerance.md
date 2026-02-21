@@ -1,6 +1,9 @@
 # 09 Ops Foundation: Subscription Fault Tolerance
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-09.02 Subscription and Fault Tolerance
 
 ### DDB-09.02.01 Subscription strategy

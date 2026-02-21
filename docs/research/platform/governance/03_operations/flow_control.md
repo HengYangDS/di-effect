@@ -1,6 +1,9 @@
 # 05 Isolation and Ops: Flow Control
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-05.04 Flow Control and Backpressure Strategy
 
 Goal: protect L1 hot path during peak load and avoid cascading jitter.
@@ -17,12 +20,12 @@ Actions:
 
 State model:
 
-| State | Trigger | Action | Exit |
-| --- | --- | --- | --- |
-| normal | backlog below threshold | publish normally | - |
-| warning | backlog rising | watermark tuning | 3 windows stable |
-| degrade | latency exceeds | degrade output | backlog falling |
-| recover | backfill done | resume publish | quality gate pass |
+| State   | Trigger                 | Action           | Exit              |
+| ------- | ----------------------- | ---------------- | ----------------- |
+| normal  | backlog below threshold | publish normally | -                 |
+| warning | backlog rising          | watermark tuning | 3 windows stable  |
+| degrade | latency exceeds         | degrade output   | backlog falling   |
+| recover | backfill done           | resume publish   | quality gate pass |
 
 Notes:
 

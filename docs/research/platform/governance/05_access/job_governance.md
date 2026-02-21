@@ -1,6 +1,9 @@
 # 05 Isolation and Ops: Job Governance
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-05.03 Job Orchestration and Dependency Governance
 
 Goal: manage batch/replay/maintenance under unified SLA control.
@@ -11,18 +14,18 @@ Job types:
 
 Metadata template:
 
-| Field | Meaning | Example |
-| --- | --- | --- |
-| job_id | unique job id | `job_minute_aggregate` |
-| job_type | job type | `transform` |
-| schedule | schedule | `0 */1 * * *` |
-| window | processing window | `trade_date=today-1` |
-| pool | resource pool | `batch` |
-| deps | dependencies | `ingest_tick_clean` |
-| sla_s | SLA seconds | `policy.sla.l2.baseline_s` |
-| retries | retries | `policy.job.retry_default` |
-| timeout_s | timeout | `policy.job.timeout_s_default` |
-| output | output dataset | `ds://market/minute_rt` |
+| Field     | Meaning           | Example                        |
+| --------- | ----------------- | ------------------------------ |
+| job_id    | unique job id     | `job_minute_aggregate`         |
+| job_type  | job type          | `transform`                    |
+| schedule  | schedule          | `0 */1 * * *`                  |
+| window    | processing window | `trade_date=today-1`           |
+| pool      | resource pool     | `batch`                        |
+| deps      | dependencies      | `ingest_tick_clean`            |
+| sla_s     | SLA seconds       | `policy.sla.l2.baseline_s`     |
+| retries   | retries           | `policy.job.retry_default`     |
+| timeout_s | timeout           | `policy.job.timeout_s_default` |
+| output    | output dataset    | `ds://market/minute_rt`        |
 
 Registration example (JSON):
 

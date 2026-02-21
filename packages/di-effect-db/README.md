@@ -2,9 +2,10 @@
 
 Database session helpers for di-effect.
 
----
+______________________________________________________________________
 
 ## Modules
+
 - `di_effect_db.dolphindb`
 - `di_effect_db.duckdb`
 - `di_effect_db.mssql`
@@ -15,18 +16,20 @@ Database session helpers for di-effect.
 - `di_effect_db.sql`
 - `di_effect_db.sqlalchemy`
 
----
+______________________________________________________________________
 
 ## Usage
+
 ```python
 import di_effect_db.dolphindb
 ```
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## Optional extras
+
 - `dolphindb`
 - `duckdb`
 - `mssql`
@@ -38,8 +41,9 @@ Import explicit submodules; the package root exports no public API.
 
 See pyproject.toml for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
+
 - `docs/ssot/README.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

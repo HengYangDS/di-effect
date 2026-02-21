@@ -1,17 +1,20 @@
 # 09 Observability and Contracts: SLA Metrics
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-09.01 SLA/SLI Metrics and Dashboards
 
 Metric list:
 
-| Metric | Collection point | Window | Meaning |
-| --- | --- | --- | --- |
-| e2e_latency_ms_p99 | publish | `policy.metric.window.fast` | L1 end-to-end |
-| freshness_s | data map | `policy.metric.window.fast` | freshness |
-| quality_pass | gate | `policy.metric.window.hourly` | quality gate |
-| patch_backlog_rows | patch | `policy.metric.window.fast` | patch backlog |
-| pit_gap_count | audit | `policy.metric.window.daily` | PIT gaps |
+| Metric             | Collection point | Window                        | Meaning       |
+| ------------------ | ---------------- | ----------------------------- | ------------- |
+| e2e_latency_ms_p99 | publish          | `policy.metric.window.fast`   | L1 end-to-end |
+| freshness_s        | data map         | `policy.metric.window.fast`   | freshness     |
+| quality_pass       | gate             | `policy.metric.window.hourly` | quality gate  |
+| patch_backlog_rows | patch            | `policy.metric.window.fast`   | patch backlog |
+| pit_gap_count      | audit            | `policy.metric.window.daily`  | PIT gaps      |
 
 Dashboard partitions:
 

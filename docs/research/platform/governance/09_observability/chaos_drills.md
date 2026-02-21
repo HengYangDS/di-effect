@@ -1,19 +1,22 @@
 # 09 Observability and Contracts: Chaos Drills
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-09.04 Fault Injection and Chaos Drills
 
 Goal: verify HA, replay, degradation, and recovery in controlled conditions.
 
 Scenarios (examples):
 
-| Scenario | Impact | Acceptance |
-| --- | --- | --- |
-| compute node down | query jitter | RTO meets tier baseline (per GOV-07.03 in `docs/research/platform/governance/sections/07_backup_restore.md`) |
-| stream disconnect | L1 latency rise | auto reconnect + patch |
-| DFS disk full | write failures | alert + fast expansion |
-| network jitter | watermark delay | stable degraded output |
-| schema mismatch | publish failure | gate blocks |
+| Scenario          | Impact          | Acceptance                                                                                                   |
+| ----------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
+| compute node down | query jitter    | RTO meets tier baseline (per GOV-07.03 in `docs/research/platform/governance/sections/07_backup_restore.md`) |
+| stream disconnect | L1 latency rise | auto reconnect + patch                                                                                       |
+| DFS disk full     | write failures  | alert + fast expansion                                                                                       |
+| network jitter    | watermark delay | stable degraded output                                                                                       |
+| schema mismatch   | publish failure | gate blocks                                                                                                  |
 
 Drill record (JSON):
 

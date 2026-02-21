@@ -1,6 +1,9 @@
 # 08 Streaming Templates: Quality Validation
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-08.04 Data Quality Validation Templates
 
 ```text
@@ -16,14 +19,14 @@ select sym from trade where sym not in (select sym from instrument)
 
 ### DDB-08.04.01 Quality checklist (template)
 
-| Check | Description | Failure handling |
-| --- | --- | --- |
-| schema/version | field consistency and version match | block publish |
-| row_count | row count drift in key tables | quarantine |
-| null_ratio | null ratio in critical fields | alert or block |
-| key_uniqueness | primary/composite key uniqueness | block publish |
-| time_order | time series monotonicity | trigger replay |
-| pit_gap | PIT gap check | freeze + backfill |
+| Check          | Description                         | Failure handling  |
+| -------------- | ----------------------------------- | ----------------- |
+| schema/version | field consistency and version match | block publish     |
+| row_count      | row count drift in key tables       | quarantine        |
+| null_ratio     | null ratio in critical fields       | alert or block    |
+| key_uniqueness | primary/composite key uniqueness    | block publish     |
+| time_order     | time series monotonicity            | trigger replay    |
+| pit_gap        | PIT gap check                       | freeze + backfill |
 
 Notes:
 

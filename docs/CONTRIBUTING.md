@@ -1,4 +1,105 @@
 # Contributing
 
-:::{include} ../CONTRIBUTING.md
-:::
+Thanks for contributing to di-effect!
+Reference map: `ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md` (Dao -> Fa -> Shu -> Yong)
+
+______________________________________________________________________
+
+## Branching
+
+- master: release and stable integration
+- dev: active development work
+
+Open merge requests from feature branches into dev, then merge dev into master
+for releases.
+
+______________________________________________________________________
+
+## Development Setup
+
+Use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print uv/conda/poetry
+setup commands.
+
+### pip + venv
+
+- Create the venv: ENV-14.
+- Activate the venv using your shell's standard activation command.
+- Upgrade pip: ENV-15.
+- Install dev deps: ENV-04.
+
+### uv
+
+- Create the venv: ENV-02.
+- Sync dev deps: ENV-03.
+- Optional extras (additive): ENV-17 or ENV-18 (use uv's pip wrapper if needed).
+- Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
+
+Optional groups (pydantic split):
+
+- requirements-optional-pydantic1.txt
+- requirements-optional-pydantic2.txt
+
+### conda
+
+- Create the env: ENV-01.
+- Activate the env (standard conda activation).
+- Optional extras (inside the env): ENV-17 or ENV-18.
+
+### Poetry (optional)
+
+Poetry is optional and best suited for a subset of packages. Create a local
+Poetry project and add packages as editable path dependencies. Use ENV-08 to
+install Poetry. Once the project exists, use ENV-09 to install dev deps.
+
+______________________________________________________________________
+
+## IDE Alignment
+
+- See `ssot/guides/reference/10_IDE_TOOLING.md` for PyCharm + Ruff + Mypy alignment.
+- Ruff is the only formatter; reformat must match `python -m ruff format`.
+- MyPy must read `pyproject.toml` and use the same interpreter as the CLI.
+- Sync the tracked PyCharm template with `make ide-sync`, then apply locally with
+  `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or
+  `python -m scripts.sync.sync_ide_settings --ide-dir .idea`).
+
+______________________________________________________________________
+
+## Required Checks
+
+Run these before opening a merge request:
+
+See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
+
+- Policy gate: RUN-01
+- Tests: RUN-10
+- Format + lint + type-check: RUN-90/RUN-91/RUN-92
+
+______________________________________________________________________
+
+## Optional Local Hooks
+
+- Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged files).
+- Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at `.config/.pre-commit-config.yaml`).
+
+______________________________________________________________________
+
+## Documentation
+
+- SSOT lives in docs/ssot. Update the registry and counts as required.
+- Follow the design style guide: ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
+
+______________________________________________________________________
+
+## Requirements Files
+
+- requirements-dev.txt and requirements-optional-pydantic\*.txt are auto-generated.
+- SSOT is pyproject.toml (tool.di_effect.dev_requirements + package metadata).
+- Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
+
+______________________________________________________________________
+
+## Tips
+
+- Prefer `di_effect_compat.*` modules for cross-version shims.
+- Keep Python 3.6 compatibility in mind when adding syntax or dependencies.
+- Keep commit messages concise and action-oriented.

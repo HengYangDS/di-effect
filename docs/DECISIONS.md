@@ -2,7 +2,7 @@
 
 **Choose the right patterns for your use case**
 
----
+______________________________________________________________________
 
 ## 🎯 Quick Decision Tree
 
@@ -49,7 +49,7 @@ Start Here
         └─→ Monitoring → Add performance metrics
 ```
 
----
+______________________________________________________________________
 
 ## 📊 Decision Matrix by Use Case
 
@@ -66,10 +66,10 @@ Start Here
 ```
 
 **Why**:
+
 - Simple and explicit
 - Type-safe
 - Easy to test with mocks
-
 
 ### Use Case 2: Expensive Resource (DB Connection)
 
@@ -84,10 +84,10 @@ Start Here
 ```
 
 **Why**:
+
 - Single instance shared
 - Performance optimization
 - Resource conservation
-
 
 ### Use Case 3: Operation That Can Fail
 
@@ -102,10 +102,10 @@ Start Here
 ```
 
 **Why**:
+
 - Explicit error channel
 - Forces error handling
 - Type-safe failure cases
-
 
 ### Use Case 4: Chain Multiple Fallible Operations
 
@@ -120,10 +120,10 @@ Start Here
 ```
 
 **Why**:
+
 - Railway-oriented programming
 - Stops at first failure
 - Clean error propagation
-
 
 ### Use Case 5: Configuration-Dependent Logic
 
@@ -138,10 +138,10 @@ Start Here
 ```
 
 **Why**:
+
 - Deferred execution
 - Same code, different contexts
 - Testable with mock configs
-
 
 ### Use Case 6: Extract-Transform-Load Pipeline
 
@@ -156,10 +156,10 @@ Start Here
 ```
 
 **Why**:
+
 - Declarative
 - Automatic dependency resolution
 - Parallel execution of independent steps
-
 
 ### Use Case 7: Avoid Look-Ahead Bias in Backtesting
 
@@ -174,10 +174,10 @@ Start Here
 ```
 
 **Why**:
+
 - Ensures data as of specific date
 - Prevents future information leakage
 - Critical for valid backtests
-
 
 ### Use Case 8: Circular Dependencies (A needs B, B needs A)
 
@@ -192,10 +192,10 @@ Start Here
 ```
 
 **Why**:
+
 - Breaks initialization cycle
 - Deferred resolution
 - Maintains type safety
-
 
 ### Use Case 9: Production Deployment with Retries
 
@@ -205,15 +205,15 @@ Start Here
 
 ```python
 ✅ Use: Retry with exponential backoff
-📝 Example: notebooks/quickstart/production_patterns.ipynb
+📝 Example: ../examples/notebooks/quickstart/production_patterns.ipynb
 ⏱️ Time: 45 minutes
 ```
 
 **Why**:
+
 - Handles transient failures
 - Exponential backoff prevents thundering herd
 - Production-tested pattern
-
 
 ### Use Case 10: Multi-Source Data Integration
 
@@ -228,11 +228,12 @@ Start Here
 ```
 
 **Why**:
+
 - Handles heterogeneous sources
 - Type-safe integration
 - Parallel data fetching
 
----
+______________________________________________________________________
 
 ## 🔀 Pattern Combination Guide
 
@@ -251,10 +252,10 @@ class UserService:
 ```
 
 **Benefits**:
+
 - Testable with mock DB
 - Explicit error handling
 - Type-safe failures
-
 
 ### Combination 2: Result + Effect
 
@@ -269,10 +270,10 @@ def fetch_data(symbol: str) -> Effect[Config, str, dict]:
 ```
 
 **Benefits**:
+
 - Configuration flexibility
 - Explicit error channel
 - Deferred execution
-
 
 ### Combination 3: DI + Pipeline
 
@@ -289,10 +290,10 @@ def transform(data: list) -> list:
 ```
 
 **Benefits**:
+
 - Services injected into steps
 - Declarative pipeline
 - Easy to test
-
 
 ### Combination 4: Pipeline + Result
 
@@ -307,10 +308,10 @@ def validate_data(data: list) -> Result[str, list]:
 ```
 
 **Benefits**:
+
 - Explicit error handling in pipeline
 - Pipeline stops on first failure
 - Clear error messages
-
 
 ### Combination 5: CDC + Pipeline + PIT
 
@@ -329,101 +330,102 @@ pipeline("quant_daily")
 ```
 
 **Benefits**:
+
 - Complete E2E workflow
 - Look-ahead bias prevention
 - Production-ready pipeline
 
----
+______________________________________________________________________
 
 ## 🎯 Performance vs Simplicity Trade-offs
 
 ### Trade-off 1: SINGLETON vs TRANSIENT
 
-| Factor | SINGLETON | TRANSIENT |
-|--------|-----------|-----------|
-| **Performance** | ✅ Faster (reuse) | ⚠️ Slower (create each time) |
-| **Memory** | ✅ Less (single instance) | ⚠️ More (multiple instances) |
-| **Thread Safety** | ⚠️ Needs consideration | ✅ No shared state |
-| **Testing** | ⚠️ Harder (shared state) | ✅ Easier (isolated) |
-| **Use When** | DB connections, config | Request handlers, calculators |
+| Factor            | SINGLETON                 | TRANSIENT                     |
+| ----------------- | ------------------------- | ----------------------------- |
+| **Performance**   | ✅ Faster (reuse)         | ⚠️ Slower (create each time)  |
+| **Memory**        | ✅ Less (single instance) | ⚠️ More (multiple instances)  |
+| **Thread Safety** | ⚠️ Needs consideration    | ✅ No shared state            |
+| **Testing**       | ⚠️ Harder (shared state)  | ✅ Easier (isolated)          |
+| **Use When**      | DB connections, config    | Request handlers, calculators |
 
 **Recommendation**: Default to SINGLETON for expensive objects, TRANSIENT otherwise
 
-
 ### Trade-off 2: Result vs Exceptions
 
-| Factor | Result[E,T] | Exceptions |
-|--------|-------------|------------|
-| **Explicitness** | ✅ Visible in type | ❌ Hidden in implementation |
-| **Forced Handling** | ✅ Compiler enforces | ❌ Optional catch |
-| **Composition** | ✅ map/flat_map | ⚠️ Try/catch nesting |
-| **Performance** | ✅ No stack unwinding | ⚠️ Expensive for flow control |
-| **Learning Curve** | ⚠️ Requires FP knowledge | ✅ Familiar to most |
-| **Use When** | Business errors | Platform failures |
+| Factor              | Result[E,T]              | Exceptions                    |
+| ------------------- | ------------------------ | ----------------------------- |
+| **Explicitness**    | ✅ Visible in type       | ❌ Hidden in implementation   |
+| **Forced Handling** | ✅ Compiler enforces     | ❌ Optional catch             |
+| **Composition**     | ✅ map/flat_map          | ⚠️ Try/catch nesting          |
+| **Performance**     | ✅ No stack unwinding    | ⚠️ Expensive for flow control |
+| **Learning Curve**  | ⚠️ Requires FP knowledge | ✅ Familiar to most           |
+| **Use When**        | Business errors          | Platform failures             |
 
 **Recommendation**: Use Result[E,T] for expected errors, exceptions for unexpected failures
 
-
 ### Trade-off 3: Effect vs Direct Execution
 
-| Factor | Effect[R,E,T] | Direct Execution |
-|--------|---------------|------------------|
-| **Testability** | ✅ Easy (mock context) | ⚠️ Harder |
-| **Flexibility** | ✅ Multiple contexts | ❌ Single execution path |
-| **Simplicity** | ⚠️ More complex | ✅ Straightforward |
-| **Performance** | ⚠️ Lambda overhead | ✅ Direct call |
-| **Use When** | Need config flexibility | Simple, one-off operations |
+| Factor          | Effect[R,E,T]           | Direct Execution           |
+| --------------- | ----------------------- | -------------------------- |
+| **Testability** | ✅ Easy (mock context)  | ⚠️ Harder                  |
+| **Flexibility** | ✅ Multiple contexts    | ❌ Single execution path   |
+| **Simplicity**  | ⚠️ More complex         | ✅ Straightforward         |
+| **Performance** | ⚠️ Lambda overhead      | ✅ Direct call             |
+| **Use When**    | Need config flexibility | Simple, one-off operations |
 
 **Recommendation**: Use Effect when you need context flexibility, direct execution for simple cases
 
-
 ### Trade-off 4: Pipeline DSL vs Imperative Code
 
-| Factor | Pipeline DSL | Imperative Code |
-|--------|--------------|-----------------|
-| **Readability** | ✅ Declarative | ⚠️ Procedural |
-| **Parallelization** | ✅ Automatic | ❌ Manual |
-| **Debugging** | ⚠️ Abstraction layer | ✅ Direct |
-| **Orchestration** | ✅ Export to Airflow | ❌ Rewrite needed |
-| **Learning Curve** | ⚠️ DSL to learn | ✅ Standard Python |
-| **Use When** | Complex DAGs | Simple scripts |
+| Factor              | Pipeline DSL         | Imperative Code    |
+| ------------------- | -------------------- | ------------------ |
+| **Readability**     | ✅ Declarative       | ⚠️ Procedural      |
+| **Parallelization** | ✅ Automatic         | ❌ Manual          |
+| **Debugging**       | ⚠️ Abstraction layer | ✅ Direct          |
+| **Orchestration**   | ✅ Export to Airflow | ❌ Rewrite needed  |
+| **Learning Curve**  | ⚠️ DSL to learn      | ✅ Standard Python |
+| **Use When**        | Complex DAGs         | Simple scripts     |
 
 **Recommendation**: Use Pipeline DSL for workflows needing orchestration, imperative for scripts
 
----
+______________________________________________________________________
 
 ## 📐 Scaling Considerations
 
-### Small Project (<10 services)
+### Small Project (\<10 services)
 
 **Recommended**:
+
 - ✅ Injector + Inject[T]
 - ✅ Result[E,T] for errors
 - ✅ Simple pipelines with @step
 
 **Avoid**:
+
 - ❌ Over-engineering with Effect everywhere
 - ❌ Complex pipeline DSL for simple ETL
 - ❌ Lazy[T] unless circular dependencies exist
 
-
 ### Medium Project (10-50 services)
 
 **Add**:
+
 - ✅ Scope management (SINGLETON/TRANSIENT)
 - ✅ Effect[R,E,T] for configuration flexibility
 - ✅ PipelineSpec for orchestration
 - ✅ Checkpoint pattern for reliability
 
 **Patterns**:
+
 - Provider pattern for factory functions
 - Railway-oriented programming for business logic
 - Multi-step pipelines with dependencies
 
-
 ### Large Project (50-200 services)
 
 **Add**:
+
 - ✅ AsyncInjector for async dependencies
 - ✅ Lazy[T] for circular dependency resolution
 - ✅ CDC/PIT for data consistency
@@ -431,15 +433,16 @@ pipeline("quant_daily")
 - ✅ Production patterns (retry, monitoring, etc.)
 
 **Patterns**:
+
 - Modular service organization
 - Protocol-based abstractions
 - Comprehensive error handling
 - Full observability stack
 
-
 ### Enterprise (200+ services)
 
 **Add**:
+
 - ✅ Complete governance (quality + lineage + compliance)
 - ✅ Multi-team coordination patterns
 - ✅ Advanced monitoring and alerting
@@ -447,12 +450,13 @@ pipeline("quant_daily")
 - ✅ Cost optimization strategies
 
 **Patterns**:
+
 - Service mesh integration
 - Multi-region deployment
 - Advanced security patterns
 - Comprehensive testing pyramid
 
----
+______________________________________________________________________
 
 ## 🔍 Anti-Patterns to Avoid
 
@@ -469,6 +473,7 @@ def some_function():
 ```
 
 **Why Bad**:
+
 - Hidden dependency
 - Hard to test
 - Couples code to global state
@@ -480,7 +485,6 @@ def some_function(service: Inject[MyService]):
     # Explicit dependency
     pass
 ```
-
 
 ### ❌ Anti-Pattern 2: Result for Platform Errors
 
@@ -495,6 +499,7 @@ def read_file(path: str) -> Result[str, str]:
 ```
 
 **Why Bad**:
+
 - FileNotFoundError is a platform error, not business error
 - Obscures real problem
 - Should propagate to caller
@@ -506,7 +511,6 @@ def read_file(path: str) -> str:
     # Let FileNotFoundError propagate
     return Path(path).read_text()
 ```
-
 
 ### ❌ Anti-Pattern 3: Overusing Lazy[T]
 
@@ -524,6 +528,7 @@ class Service:
 ```
 
 **Why Bad**:
+
 - Adds unnecessary indirection
 - Performance overhead
 - Complicates code
@@ -543,7 +548,6 @@ class Service:
 
 Only use Lazy[T] for breaking circular dependencies.
 
-
 ### ❌ Anti-Pattern 4: Exception-Based Flow Control
 
 **Bad**:
@@ -557,6 +561,7 @@ except UserNotFoundError:
 ```
 
 **Why Bad**:
+
 - Exceptions for control flow (not errors)
 - Hard to follow logic
 - Performance overhead
@@ -567,7 +572,6 @@ except UserNotFoundError:
 result = get_user(123)
 user = result.value if result.is_success() else create_default_user()
 ```
-
 
 ### ❌ Anti-Pattern 5: Monolithic Pipeline Steps
 
@@ -583,6 +587,7 @@ def giant_transformation(data: list) -> list:
 ```
 
 **Why Bad**:
+
 - Violates SRP
 - Hard to test
 - Can't reuse parts
@@ -603,72 +608,82 @@ def enrich_data(data: list) -> list:
     pass
 ```
 
----
+______________________________________________________________________
 
 ## ✅ Decision Checklist
 
 Before choosing a pattern, ask:
 
 ### Dependency Injection
+
 - [ ] Do I need to swap implementations (e.g., testing)?
 - [ ] Is the dependency expensive to create?
 - [ ] Do I have circular dependencies?
 - [ ] Do I need async resolution?
 
 ### Error Handling
+
 - [ ] Is this error expected (business logic)?
 - [ ] Do I need to chain multiple operations?
 - [ ] Should the compiler force error handling?
 - [ ] Is this a platform error (file I/O, network)?
 
 ### Context Management
+
 - [ ] Does behavior change with configuration?
 - [ ] Do I need to defer execution?
 - [ ] Will I run with multiple contexts (dev/prod)?
 - [ ] Do I need to compose multiple context-dependent operations?
 
 ### Pipelines
+
 - [ ] Is this a multi-step transformation?
 - [ ] Can steps run in parallel?
 - [ ] Do I need orchestration (Airflow)?
 - [ ] Are there data dependencies between steps?
 
 ### CDC/PIT
+
 - [ ] Am I building a quantitative platform?
 - [ ] Do I need historical data consistency?
 - [ ] Must I avoid look-ahead bias?
 - [ ] Am I tracking data changes over time?
 
----
+______________________________________________________________________
 
 ## 🎓 Learning Path by Decision Type
 
 ### If you need DI → Start here:
+
 1. `examples/foundations/injector_basics.py`
-2. `notebooks/quickstart/hello_di.ipynb`
-3. `examples/foundations/injector_scopes.py`
+1. `../examples/notebooks/quickstart/hello_di.ipynb`
+1. `examples/foundations/injector_scopes.py`
 
 ### If you need error handling → Start here:
+
 1. `examples/foundations/result_basics.py`
-2. `notebooks/quickstart/result_patterns.ipynb`
-3. `examples/foundations/result_patterns.py`
+1. `../examples/notebooks/quickstart/result_patterns.ipynb`
+1. `examples/foundations/result_patterns.py`
 
 ### If you need pipelines → Start here:
+
 1. `examples/dsl_and_pipelines/pipeline_hello_world.py`
-2. `notebooks/quickstart/first_pipeline.ipynb`
-3. `examples/dsl_and_pipelines/pipeline_steps.py`
+1. `../examples/notebooks/quickstart/first_pipeline.ipynb`
+1. `examples/dsl_and_pipelines/pipeline_steps.py`
 
 ### If you need CDC/PIT → Start here:
+
 1. Read glossary in `examples/README.md`
-2. `examples/cdc_and_pit/cdc_to_pit.py`
-3. `examples/quant_scenarios/daily_factor_pipeline.py`
+1. `examples/cdc_and_pit/cdc_to_pit.py`
+1. `examples/quant_scenarios/daily_factor_pipeline.py`
 
 ### If you need production patterns → Start here:
-1. `notebooks/quickstart/production_patterns.ipynb`
-2. `docs/TESTING_GUIDE.md`
-3. `examples/advanced_production/monitoring.py`
 
----
+1. `../examples/notebooks/quickstart/production_patterns.ipynb`
+1. `docs/TESTING_GUIDE.md`
+1. `examples/advanced_production/monitoring.py`
+
+______________________________________________________________________
 
 ## 📚 Further Reading
 
@@ -677,7 +692,6 @@ Before choosing a pattern, ask:
 - **Migration Guide**: `docs/MIGRATION_GUIDE.md`
 - **Testing Guide**: `docs/TESTING_GUIDE.md`
 - **Contributing**: `examples/CONTRIBUTING.md`
-
 
 **Last Updated**: 2026-02-21
 **Purpose**: Help developers choose the right pattern for their use case

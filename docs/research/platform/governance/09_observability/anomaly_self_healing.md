@@ -1,6 +1,9 @@
 # 09 Observability and Contracts: Anomaly Response
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-09.07 Anomaly Detection and Self-Healing
 
 Goal: reduce MTTR through automation.
@@ -12,11 +15,11 @@ Signals:
 
 Self-healing actions (example):
 
-| Trigger | Action | Guard |
-| --- | --- | --- |
-| backlog spike | pause publish + patch | audit event |
-| subscription drop | auto reconnect | max retries 3 |
-| write failures | switch node | alert within P0 window (per GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
+| Trigger           | Action                | Guard                                                                                                            |
+| ----------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| backlog spike     | pause publish + patch | audit event                                                                                                      |
+| subscription drop | auto reconnect        | max retries 3                                                                                                    |
+| write failures    | switch node           | alert within P0 window (per GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
 
 Notes:
 

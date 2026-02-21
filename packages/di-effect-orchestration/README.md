@@ -2,9 +2,10 @@
 
 Orchestration adapter contract for di-effect.
 
----
+______________________________________________________________________
 
 ## Modules
+
 - `di_effect_orchestration.adapters`
 - `di_effect_orchestration.airflow`
 - `di_effect_orchestration.contracts`
@@ -15,18 +16,20 @@ Orchestration adapter contract for di-effect.
 - `di_effect_orchestration.prefect`
 - `di_effect_orchestration.xcom`
 
----
+______________________________________________________________________
 
 ## Usage
+
 ```python
 import di_effect_orchestration.adapters
 ```
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## Optional extras
+
 - `airflow`
 - `dagster`
 - `dolphinscheduler`
@@ -35,8 +38,9 @@ Import explicit submodules; the package root exports no public API.
 
 See pyproject.toml for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
+
 - `docs/ssot/README.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

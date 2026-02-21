@@ -1,6 +1,9 @@
 # 05 Isolation and Ops: Query Governance
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-05.06 Query Governance and Resource Limits
 
 Goal: protect clusters from low-quality queries and preserve L1.
@@ -15,10 +18,10 @@ Quota template:
 
 Resolve via tier rules GOV-11.06 in `docs/research/platform/governance/sections/11_tier_rules.md` and SLO budgets GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`.
 
-| Role | Concurrency | Max scan | Timeout | Notes |
-| --- | --- | --- | --- | --- |
-| role:trading | `policy.tier.l1.query.concurrency` | `policy.tier.l1.query.scan_gb` | `policy.tier.l1.query.timeout_s` | low latency |
-| role:research | `policy.tier.l2.query.concurrency` | `policy.tier.l2.query.scan_gb` | `policy.tier.l2.query.timeout_s` | controlled |
+| Role          | Concurrency                              | Max scan                             | Timeout                                | Notes       |
+| ------------- | ---------------------------------------- | ------------------------------------ | -------------------------------------- | ----------- |
+| role:trading  | `policy.tier.l1.query.concurrency`       | `policy.tier.l1.query.scan_gb`       | `policy.tier.l1.query.timeout_s`       | low latency |
+| role:research | `policy.tier.l2.query.concurrency`       | `policy.tier.l2.query.scan_gb`       | `policy.tier.l2.query.timeout_s`       | controlled  |
 | role:external | `policy.tier.external.query.concurrency` | `policy.tier.external.query.scan_gb` | `policy.tier.external.query.timeout_s` | hard limits |
 
 Notes:

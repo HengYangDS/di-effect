@@ -1,6 +1,9 @@
 # 10 Ops Productization: Metadata and Isolation
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-10.01 Naming and Metadata Standards
 
 ### DDB-10.01.01 Dataset naming
@@ -28,7 +31,7 @@
 - `lifecycle.retention_days`, `lifecycle.archive_uri`.
 - `lineage.emit` and `inputs/outputs` (traceability).
 
----
+______________________________________________________________________
 
 ## DDB-10.02 Multi-Tenant and Resource Isolation
 

@@ -1,13 +1,16 @@
 # 02 Access and Standards: Access and Masking
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## GOV-02.01 Field-Level Access and Masking Template
 
-| role | allow_fields | mask_fields | notes |
-| --- | --- | --- | --- |
-| role:research | * | - | internal research full access |
-| role:trading | ts,sym,price,volume | - | trading read-only |
-| role:external | ts,sym,close | close:round_2 | external access |
+| role          | allow_fields        | mask_fields   | notes                         |
+| ------------- | ------------------- | ------------- | ----------------------------- |
+| role:research | \*                  | -             | internal research full access |
+| role:trading  | ts,sym,price,volume | -             | trading read-only             |
+| role:external | ts,sym,close        | close:round_2 | external access               |
 
 Policy example (JSON):
 

@@ -2,22 +2,23 @@
 
 **Comprehensive testing strategies for DI, Result, Effect, and Pipeline patterns**
 
----
+______________________________________________________________________
 
 ## 🎯 Testing Principles
 
 ### Core Philosophy
 
 1. **Test behavior, not implementation** - Focus on contracts, not internals
-2. **Isolation** - Mock dependencies to test units independently
-3. **Explicit error paths** - Result[E,T] makes error testing straightforward
-4. **Deterministic** - Effect allows reproducible tests with fixed contexts
+1. **Isolation** - Mock dependencies to test units independently
+1. **Explicit error paths** - Result[E,T] makes error testing straightforward
+1. **Deterministic** - Effect allows reproducible tests with fixed contexts
 
----
+______________________________________________________________________
 
 ## 📋 Testing Checklist
 
 ### For Dependency Injection
+
 - [ ] Service resolves correctly
 - [ ] Dependencies injected properly
 - [ ] Singleton scope maintains single instance
@@ -26,24 +27,27 @@
 - [ ] Mock dependencies work in tests
 
 ### For Result[E,T]
+
 - [ ] Success path returns Success(value)
 - [ ] Error path returns Failure(error)
 - [ ] Composition (map/flat_map) propagates errors
 - [ ] Error messages are meaningful
 
 ### For Effect[R,E,T]
+
 - [ ] Effect runs with correct context
 - [ ] Different contexts produce different results
 - [ ] Error handling works
 - [ ] Effect composition chains correctly
 
 ### For Pipelines
+
 - [ ] Steps execute in correct order
 - [ ] Independent steps run in parallel (when applicable)
 - [ ] Pipeline handles errors gracefully
 - [ ] Metadata attached correctly
 
----
+______________________________________________________________________
 
 ## 🧪 Testing Dependency Injection
 
@@ -82,7 +86,6 @@ def test_basic_service_resolution():
     assert service.get_user(123) == "Result: SELECT * FROM users WHERE id=123"
 ```
 
-
 ### Test 2: Singleton Scope
 
 ```python
@@ -118,7 +121,6 @@ def test_singleton_scope():
     assert service_a.resource.instance_id == service_b.resource.instance_id
 ```
 
-
 ### Test 3: Transient Scope
 
 ```python
@@ -151,7 +153,6 @@ def test_transient_scope():
     assert service_a.handler is not service_b.handler  # Different instances
     assert service_a.handler.instance_id != service_b.handler.instance_id
 ```
-
 
 ### Test 4: Mocking Dependencies
 
@@ -190,7 +191,7 @@ def test_mocking_dependencies():
     mock_repo.find_by_id.assert_called_once_with(123)
 ```
 
----
+______________________________________________________________________
 
 ## ✅ Testing Result[E,T]
 
@@ -217,7 +218,6 @@ def test_result_success_path():
     assert not result.is_failure()
 ```
 
-
 ### Test 6: Error Path
 
 ```python
@@ -237,7 +237,6 @@ def test_result_error_path():
     assert result.error == "Division by zero"
     assert not result.is_success()
 ```
-
 
 ### Test 7: Result Composition
 
@@ -273,7 +272,7 @@ def test_result_composition():
     assert "Invalid integer" in result_failure.error
 ```
 
----
+______________________________________________________________________
 
 ## 🎭 Testing Effect[R,E,T]
 
@@ -304,7 +303,6 @@ def test_effect_with_context():
     assert result.value == "secret123"
 ```
 
-
 ### Test 9: Effect with Different Contexts
 
 ```python
@@ -331,7 +329,6 @@ def test_effect_different_contexts():
     assert result1.value == 20
     assert result2.value == 50
 ```
-
 
 ### Test 10: Effect Composition
 
@@ -361,7 +358,7 @@ def test_effect_composition():
     assert result.value == "https://example.com/api/users"
 ```
 
----
+______________________________________________________________________
 
 ## 🔄 Testing Pipelines
 
@@ -397,7 +394,6 @@ def test_basic_pipeline_execution():
     assert execution_order == ['step1', 'step2']
 ```
 
-
 ### Test 12: Pipeline with Error Handling
 
 ```python
@@ -424,7 +420,7 @@ def test_pipeline_error_handling():
     assert result == [2, 4, 6]
 ```
 
----
+______________________________________________________________________
 
 ## 🧩 Integration Testing
 
@@ -512,7 +508,7 @@ def test_end_to_end_user_workflow():
     assert "Welcome, Alice!" in email_service.sent_emails[0]['body']
 ```
 
----
+______________________________________________________________________
 
 ## 📦 Pytest Fixtures
 
@@ -547,7 +543,6 @@ def test_with_fixture(injector_with_mocks):
     assert len(result) == 1
 ```
 
-
 ### Fixture 2: Pipeline Test Helpers
 
 ```python
@@ -570,7 +565,7 @@ def pipeline_test_helpers():
     }
 ```
 
----
+______________________________________________________________________
 
 ## 🎯 Best Practices
 
@@ -593,7 +588,6 @@ E2E Tests (10%)
 └─ External service integrations (test endpoints)
 ```
 
-
 ### 2. Use Descriptive Test Names
 
 ```python
@@ -608,7 +602,6 @@ def test_user_service_returns_user_when_found():
 def test_user_service_returns_error_when_user_not_found():
     pass
 ```
-
 
 ### 3. Follow AAA Pattern
 
@@ -626,7 +619,6 @@ def test_example():
     assert result.is_success()
     assert result.value['id'] == 123
 ```
-
 
 ### 4. Test Error Paths Explicitly
 
@@ -650,20 +642,19 @@ def test_error_scenarios():
     assert "not found" in result3.error
 ```
 
----
+______________________________________________________________________
 
 ## 📊 Coverage Guidelines
 
 ### Minimum Coverage Targets
 
-| Code Type | Min Coverage | Recommendation |
-|-----------|-------------|----------------|
-| Services | 80% | 90%+ |
-| Result/Effect logic | 90% | 95%+ |
-| Pipeline steps | 85% | 90%+ |
-| Utilities | 70% | 80%+ |
-| Integration | 60% | 70%+ |
-
+| Code Type           | Min Coverage | Recommendation |
+| ------------------- | ------------ | -------------- |
+| Services            | 80%          | 90%+           |
+| Result/Effect logic | 90%          | 95%+           |
+| Pipeline steps      | 85%          | 90%+           |
+| Utilities           | 70%          | 80%+           |
+| Integration         | 60%          | 70%+           |
 
 ### Running Coverage
 
@@ -678,7 +669,7 @@ pytest --cov=src --cov-report=html --cov-report=term
 open htmlcov/index.html
 ```
 
----
+______________________________________________________________________
 
 ## 🚀 Advanced Testing Patterns
 
@@ -699,7 +690,6 @@ def test_divide_properties(a, b):
         assert result.is_success()
         assert result.value == a / b
 ```
-
 
 ### Testing Async Code
 
@@ -724,7 +714,7 @@ async def test_async_injector():
     assert result == "data"
 ```
 
----
+______________________________________________________________________
 
 ## ✅ Testing Checklist
 
@@ -740,14 +730,13 @@ Before deploying:
 - [ ] Performance tests for bottlenecks
 - [ ] Edge cases covered
 
----
+______________________________________________________________________
 
 ## 📚 Additional Resources
 
 - **Examples**: `examples/foundations/` for testable patterns
-- **Notebooks**: `notebooks/quickstart/production_patterns.ipynb` for testing strategies
+- **Notebooks**: `../examples/notebooks/quickstart/production_patterns.ipynb` for testing strategies
 - **Quick Reference**: `examples/QUICK_REFERENCE.md` for common patterns
-
 
 **Last Updated**: 2026-02-21
 **Coverage**: Unit, Integration, E2E, Property-Based Testing

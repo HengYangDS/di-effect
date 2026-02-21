@@ -4,7 +4,7 @@ Performance tuning, query optimization, and advanced techniques
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -33,7 +33,8 @@ query_optimization
 subscription_fault_tolerance
 :::
 
----
+______________________________________________________________________
+
 ## Navigation
 
 - [← Back to parent](../README.md)

@@ -3,6 +3,8 @@
 All notable changes to the di-effect monorepo will be documented in this file.
 Reference map: [../ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
+______________________________________________________________________
+
 ## [Unreleased]
 
 <!-- Add new changes here -->

@@ -3,15 +3,19 @@
 Configuration-only home for local tool stacks (compose files, templates).
 Runtime state belongs under `var/tools/<tool>/`.
 
+______________________________________________________________________
+
 ## Rules
+
 - Keep `tools/` config-only; never commit logs, DBs, or caches here.
 - Route tool state to `var/tools/<tool>/` (compose mounts should follow this).
 - Ensure `PYTHONPYCACHEPREFIX=var/cache/pycache` so bytecode does not land in `tools/`.
 - If state appears under `tools/`, move it with RUN-52; remove caches with RUN-51.
 
----
+______________________________________________________________________
 
 ## Folders
+
 - `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/`.
 - `tools/dagster/`: Dagster config; state in `var/tools/dagster/`.

@@ -1,6 +1,9 @@
 # 04 Governance and Quality: Reliability and Recovery
 
 - **Last Updated**: 2026-02-20
+
+______________________________________________________________________
+
 ## DDB-04.04 Reliability, Operations, and Recovery Drills
 
 - Raft HA for critical stream tables.
