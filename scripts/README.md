@@ -13,7 +13,7 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/maintenance/normalize_var_layout.py` (RUN-50): move legacy var outputs into the canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into `var/tools/`.
 
-______________________________________________________________________
+---
 
 ## Run helpers
 
@@ -30,13 +30,13 @@ ______________________________________________________________________
 - `scripts/run/run_wsgi_service.py` (RUN-23/RUN-22): run WSGI example service or smoke.
 - `scripts/run/run_mutation_tests.py` (RUN-14): optional mutation testing (mutmut).
 
-______________________________________________________________________
+---
 
 ## Ops
 
 - `scripts/ops/airflow_ops.py` (RUN-26): pause/unpause/trigger/clean Airflow DAG runs via docker compose.
 
-______________________________________________________________________
+---
 
 ## Checks
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 - `scripts/checks/check_adr_metadata.py` (SSOT-22): validate ADR metadata against Version History.
 - `scripts/checks/check_superseded_adr_refs.py` (SSOT-05): flag superseded ADR references without annotation.
 - `scripts/checks/check_mermaid_label_len.py` (SSOT-04): lint Mermaid labels for length.
-- `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, non-canonical thematic breaks (mdformat underscore line), and non-bulleted metadata blocks.
+- `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, non-canonical thematic breaks (`---`), and non-bulleted metadata blocks.
 - `scripts/checks/check_markdown_format.py` (SSOT-19): catch unclosed fences and malformed headings.
 - `scripts/checks/check_markdown_structure.py` (SSOT-25): enforce heading hierarchy and table column consistency.
 - `scripts/checks/check_ssot_metadata.py` (SSOT-26): require metadata blocks with Status, Last Updated/Date, and Reference map in SSOT docs.
@@ -71,7 +71,7 @@ ______________________________________________________________________
 - `scripts/checks/check_version_history.py` (SSOT-06): changelog/version checks.
 - `scripts/checks/validate_policy_registry.py` (SSOT-11): policy registry validation.
 
-______________________________________________________________________
+---
 
 ## Generators + sync
 
@@ -86,7 +86,7 @@ ______________________________________________________________________
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
 
-______________________________________________________________________
+---
 
 ## Smoke helpers (env-gated)
 

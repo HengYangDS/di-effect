@@ -7,7 +7,7 @@ Dataframe helpers for di-effect.
 - `di_effect_dataframe.frames`
 - `di_effect_dataframe.io`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -17,7 +17,7 @@ import di_effect_dataframe.frames
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

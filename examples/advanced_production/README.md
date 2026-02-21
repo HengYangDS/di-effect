@@ -29,7 +29,7 @@ Advanced production-ready patterns for **enterprise-grade quantitative data plat
 - **50% faster** ML feature development with lineage
 - **99.99% SLA** on hot paths with targeted monitoring
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -66,7 +66,7 @@ pip install acryl-datahub  # For catalog emission
 - Optional: Kafka cluster (for streaming integration)
 - Optional: Redis (for checkpoint storage)
 
-______________________________________________________________________
+---
 
 ## Examples in This Directory
 
@@ -624,7 +624,7 @@ python -m examples.advanced_production.feature_store
    - Label validation: Training dataset has targets
    - Schema validation: Columns match expectations
 
-______________________________________________________________________
+---
 
 ## Learning Order
 
@@ -646,7 +646,7 @@ If you've mastered all previous examples:
 - Or **feature_store.py** for ML workflows
 - Reference **governance.py** as complete governance template
 
-______________________________________________________________________
+---
 
 ## Integration Points
 
@@ -699,7 +699,7 @@ streaming_spec = pipeline(
 scheduler.run_every(streaming_spec, interval_ms=100)
 ```
 
-______________________________________________________________________
+---
 
 ## Real-World Applications
 
@@ -814,7 +814,7 @@ if env != 'production':
     rows = redact_from_metadata(rows, PORTFOLIO_PNL_METADATA)
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Considerations
 
@@ -843,7 +843,7 @@ ______________________________________________________________________
 
 **Conclusion**: Cost estimation adds no measurable overhead.
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -904,7 +904,7 @@ policy = AccessPolicy(
 )
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -948,7 +948,7 @@ events_sorted = sorted(events, key=lambda e: (e['op_ts'], e['source_seq']))
 zipper = merge_cdc_events(events_sorted)
 ```
 
-______________________________________________________________________
+---
 
 ## Additional Resources
 
@@ -971,7 +971,7 @@ ______________________________________________________________________
 - **Feature Stores**: [Feast Architecture](https://docs.feast.dev/getting-started/architecture)
 - **Data Governance**: [DataHub Design](https://datahubproject.io/docs/)
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

@@ -45,7 +45,7 @@ Observability, monitoring, security baselines, and data management
 - [sla_metrics](sla_metrics.md)
 - [tenant_onboarding](tenant_onboarding.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

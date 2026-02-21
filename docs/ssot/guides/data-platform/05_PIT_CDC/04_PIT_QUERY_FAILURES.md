@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
 - [PIT Query and Serving](#pit-query-and-serving)
 - [CDC Failure Handling and Controls](#cdc-failure-handling-and-controls)
 
-______________________________________________________________________
+---
 
 ## PIT Query and Serving
 
@@ -87,7 +87,7 @@ Notes:
 - Treat PIT keysets as derived artifacts with lineage.
 - If you use a composite database, partition `pit_keys` by `dim_id` + `as_of_ts`.
 
-______________________________________________________________________
+---
 
 ## CDC Failure Handling and Controls
 

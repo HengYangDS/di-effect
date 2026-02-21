@@ -47,7 +47,7 @@ Start Here
         └─→ Monitoring → Add performance metrics
 ```
 
-______________________________________________________________________
+---
 
 ## 📊 Decision Matrix by Use Case
 
@@ -231,7 +231,7 @@ ______________________________________________________________________
 - Type-safe integration
 - Parallel data fetching
 
-______________________________________________________________________
+---
 
 ## 🔀 Pattern Combination Guide
 
@@ -333,7 +333,7 @@ pipeline("quant_daily")
 - Look-ahead bias prevention
 - Production-ready pipeline
 
-______________________________________________________________________
+---
 
 ## 🎯 Performance vs Simplicity Trade-offs
 
@@ -387,7 +387,7 @@ ______________________________________________________________________
 
 **Recommendation**: Use Pipeline DSL for workflows needing orchestration, imperative for scripts
 
-______________________________________________________________________
+---
 
 ## 📐 Scaling Considerations
 
@@ -454,7 +454,7 @@ ______________________________________________________________________
 - Advanced security patterns
 - Comprehensive testing pyramid
 
-______________________________________________________________________
+---
 
 ## 🔍 Anti-Patterns to Avoid
 
@@ -606,7 +606,7 @@ def enrich_data(data: list) -> list:
     pass
 ```
 
-______________________________________________________________________
+---
 
 ## ✅ Decision Checklist
 
@@ -647,7 +647,7 @@ Before choosing a pattern, ask:
 - [ ] Must I avoid look-ahead bias?
 - [ ] Am I tracking data changes over time?
 
-______________________________________________________________________
+---
 
 ## 🎓 Learning Path by Decision Type
 
@@ -681,7 +681,7 @@ ______________________________________________________________________
 1. `docs/TESTING_GUIDE.md`
 1. `examples/advanced_production/monitoring.py`
 
-______________________________________________________________________
+---
 
 ## 📚 Further Reading
 

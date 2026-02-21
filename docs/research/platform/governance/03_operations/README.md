@@ -14,7 +14,7 @@
 
 This category provides operational runbooks, health scoring frameworks, incident response procedures, and monitoring standards for data platform operations. These standards ensure consistent operational excellence and rapid incident resolution.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 | [flow_control.md](flow_control.md)               | Flow control and backpressure handling | 15 min    |
 | [metric_definitions.md](metric_definitions.md)   | Standard operational metrics           | Reference |
 
-______________________________________________________________________
+---
 
 ## Operations Framework
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 - **Resolution**: Fix root cause
 - **Postmortem**: Document and improve
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -77,7 +77,7 @@ ______________________________________________________________________
 1. Implement flow control: [flow_control.md](flow_control.md)
 1. Review operational readiness
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -86,7 +86,7 @@ ______________________________________________________________________
 - **Observability**: [09. Observability](../09_observability/README.md) - Monitoring infrastructure
 - **Advanced**: [10. Advanced](../10_advanced/README.md) - Incident response playbooks
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -94,7 +94,7 @@ ______________________________________________________________________
 - [→ Next: Release Management](../04_release/README.md)
 - [↑ Research Index](../../../README.md)
 
-______________________________________________________________________
+---
 
 ## Statistics
 

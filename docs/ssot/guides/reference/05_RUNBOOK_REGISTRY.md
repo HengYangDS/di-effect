@@ -8,7 +8,7 @@
 
 Back: [README.md](README.md)
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -17,7 +17,7 @@ ______________________________________________________________________
 - Use this registry for the exact CLI forms; other docs focus on intent.
 - Evidence directories may include `assumptions.json` when defaults are applied.
 
-______________________________________________________________________
+---
 
 ## Evidence Assumptions
 
@@ -26,7 +26,7 @@ in `assumptions.json` under the evidence directory. Treat entries with
 `revisit=true` as items that need follow-up configuration or explicit flags.
 See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 
-______________________________________________________________________
+---
 
 ## CLI Inventory (Auto)
 
@@ -98,7 +98,7 @@ ______________________________________________________________________
 
 <!-- CLI-INVENTORY:END -->
 
-______________________________________________________________________
+---
 
 ## Environment Setup
 
@@ -124,7 +124,7 @@ ______________________________________________________________________
 | ENV-18 | `pip install -r .config/requirements/requirements-optional-pydantic1.txt` | Install pydantic\<2 optional deps  | venv site-packages    | Use when pydantic2 is unavailable. Generated from pyproject (not SSOT).                                             |
 | ENV-19 | `python -m pip install pre-commit`                                        | Install pre-commit                 | venv site-packages    | Optional tooling; pair with RUN-93/RUN-96.                                                                          |
 
-______________________________________________________________________
+---
 
 ## Policy + Quality Gates
 
@@ -142,54 +142,54 @@ ______________________________________________________________________
 | RUN-08  | `python -m scripts.checks.check_package_build_targets`           | Package build target consistency gate          | stdout                                               | Run after package renames or src layout changes; required before release.                                                                                                                                                                                                                                                                   |
 | RUN-09  | `python -m scripts.run.run_daily_snapshots --evidence-tag <tag>` | Daily evidence snapshot (policy + golden path) | `var/evidence/<tag>/` + `var/artifacts/golden_path/` | Add `--include-examples` for data-platform PoCs; `--include-e2e` requires integration env; use `--snapshot-id` to align artifacts.                                                                                                                                                                                                          |
 
-______________________________________________________________________
+---
 
 ## SSOT Checks (Direct)
 
 RUN-01 executes the full gate set; use the commands below for targeted checks and maintenance.
 
-| ID       | Command                                                                                     | Purpose                      | Outputs                                                           | Notes                                                                                     |
-| -------- | ------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| SSOT-01  | `python -m scripts.checks.check_doc_anchors`                                                | Doc anchor validation        | stdout                                                            |                                                                                           |
-| SSOT-02  | `python -m scripts.checks.check_doc_naming`                                                 | Doc naming validation        | stdout                                                            |                                                                                           |
-| SSOT-03  | `python -m scripts.checks.check_doc_registry`                                               | Doc registry validation      | stdout                                                            |                                                                                           |
-| SSOT-04  | `python -m scripts.checks.check_mermaid_label_len --root docs/ssot --max-len 18`            | Mermaid label lint           | stdout                                                            |                                                                                           |
-| SSOT-05  | `python -m scripts.checks.check_superseded_adr_refs`                                        | Superseded ADR ref scan      | stdout                                                            |                                                                                           |
-| SSOT-06  | `python -m scripts.checks.check_version_history`                                            | Version history lint         | stdout                                                            |                                                                                           |
-| SSOT-07  | `python -m scripts.checks.check_no_cjk`                                                     | CJK scan (SSOT)              | stdout                                                            |                                                                                           |
-| SSOT-08  | `python scripts/lint/check_doc_links.py`                                                    | Doc link validation          | stdout                                                            | Validates all markdown links and anchors (2700+ links).                                   |
-| SSOT-08A | `python scripts/checks/check_doc_size.py`                                                   | Doc size monitoring          | stdout                                                            | Checks document size limits (500/750 line thresholds).                                    |
-| SSOT-08B | `python scripts/checks/check_doc_metrics.py`                                                | Doc metrics dashboard        | stdout + JSON                                                     | Generates comprehensive documentation metrics.                                            |
-| SSOT-08C | `python scripts/checks/check_doc_format.py`                                                 | Doc format validation        | stdout                                                            | Validates heading structure, lists, and formatting.                                       |
-| SSOT-09  | `python -m scripts.sync.update_design_doc_counts --check`                                   | Doc count check              | stdout                                                            | Drop `--check` to update counts.                                                          |
-| SSOT-10  | `python -m scripts.checks.check_cli_framework`                                              | CLI framework lint           | stdout                                                            | Ensures Typer-only CLIs.                                                                  |
-| SSOT-10A | `python -m scripts.checks.check_cli_smoke`                                                  | CLI smoke help check         | stdout                                                            | Runs `--help` (and `--version` when available) across CLIs.                               |
-| SSOT-10B | `python -m scripts.sync.sync_cli_inventory --check`                                         | CLI inventory check          | stdout                                                            | Drop `--check` to update the runbook inventory block.                                     |
-| SSOT-10C | `python -m di_effect_cli.doctor doctor plugins --check`                                     | CLI plugin check             | stdout                                                            | Fails if discovered plugins do not load or use reserved names.                            |
-| SSOT-10D | `python -m scripts.checks.check_cli_completions`                                            | CLI completions check        | stdout                                                            | Runs completion generation in `--check` mode when outputs exist; generates when missing.  |
-| SSOT-10E | `python -m scripts.checks.check_cli_config`                                                 | CLI config wiring check      | stdout                                                            | Ensures `--config`, `--config-section`, `--log-json`, and `apply_cli_options` usage.      |
-| SSOT-10F | `python -m scripts.checks.check_plugin_manifest_schema`                                     | Plugin manifest schema gate  | stdout                                                            | Validates schema format and core manifest validation rules.                               |
-| SSOT-11  | `python -m scripts.checks.validate_policy_registry`                                         | Policy registry lint         | stdout                                                            |                                                                                           |
-| SSOT-12  | `python -m scripts.generate.export_policy_registry_json`                                    | Export policy registry JSON  | `packages/di-effect-data/src/di_effect_data/policy/registry.json` |                                                                                           |
-| SSOT-13  | `python -m scripts.checks.check_typevar_imports packages/di-effect-core/src/di_effect_core` | TypeVar import gate          | stdout                                                            |                                                                                           |
-| SSOT-14  | `python -m scripts.checks.check_compat_imports`                                             | Compat import gate           | stdout                                                            |                                                                                           |
-| SSOT-28  | `python -m scripts.checks.check_compat_public_api`                                          | Compat public export gate    | stdout                                                            | Enforces direct exports in compat capability modules.                                     |
-| SSOT-29  | `python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm`            | IDE settings sync check      | stdout                                                            | Ensures the tracked PyCharm template aligns with SSOT.                                    |
-| SSOT-15  | `python -m scripts.checks.check_tier_dependencies`                                          | Tier dependency gate         | stdout                                                            |                                                                                           |
-| SSOT-16  | `python -m scripts.checks.check_internal_imports`                                           | Internal import gate         | stdout                                                            |                                                                                           |
-| SSOT-17  | `python -m scripts.checks.check_bom`                                                        | BOM and LF line-ending check | stdout                                                            |                                                                                           |
-| SSOT-18  | `python -m scripts.checks.check_markdown_line_breaks`                                       | Markdown line-break lint     | stdout                                                            | Flags `<br>`, trailing `\`, and non-canonical thematic breaks (mdformat underscore line). |
-| SSOT-19  | `python -m scripts.checks.check_markdown_format`                                            | Markdown format lint         | stdout                                                            |                                                                                           |
-| SSOT-20  | `python -m scripts.checks.check_legacy_artifact_paths`                                      | Legacy artifact path lint    | stdout                                                            |                                                                                           |
-| SSOT-21  | `python -m scripts.checks.check_pipeline_specs`                                             | Pipeline spec validation     | stdout                                                            | Strict policy rules.                                                                      |
-| SSOT-22  | `python -m scripts.checks.check_adr_metadata`                                               | ADR metadata consistency     | stdout                                                            | Aligns Updated/Latest Version with Version History.                                       |
-| SSOT-23  | `python -m scripts.checks.check_root_artifacts`                                             | Root artifact guard          | stdout                                                            | Fails if legacy root artifacts exist.                                                     |
-| SSOT-24  | `python -m scripts.checks.check_tools_state`                                                | Tools state guard            | stdout                                                            | Fails if tool state exists under `tools/`.                                                |
-| SSOT-25  | `python -m scripts.checks.check_markdown_structure`                                         | Markdown structure lint      | stdout                                                            | Flags heading jumps and inconsistent table column counts; escape `\|` in table cells.     |
-| SSOT-26  | `python -m scripts.checks.check_ssot_metadata`                                              | SSOT metadata lint           | stdout                                                            | Requires metadata block after H1 with Status, Last Updated/Date, and Reference map.       |
-| SSOT-27  | `python -m scripts.checks.check_var_layout`                                                 | var layout lint              | stdout                                                            | Fails if non-canonical entries exist under `var/`.                                        |
+| ID       | Command                                                                                     | Purpose                      | Outputs                                                           | Notes                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| SSOT-01  | `python -m scripts.checks.check_doc_anchors`                                                | Doc anchor validation        | stdout                                                            |                                                                                          |
+| SSOT-02  | `python -m scripts.checks.check_doc_naming`                                                 | Doc naming validation        | stdout                                                            |                                                                                          |
+| SSOT-03  | `python -m scripts.checks.check_doc_registry`                                               | Doc registry validation      | stdout                                                            |                                                                                          |
+| SSOT-04  | `python -m scripts.checks.check_mermaid_label_len --root docs/ssot --max-len 18`            | Mermaid label lint           | stdout                                                            |                                                                                          |
+| SSOT-05  | `python -m scripts.checks.check_superseded_adr_refs`                                        | Superseded ADR ref scan      | stdout                                                            |                                                                                          |
+| SSOT-06  | `python -m scripts.checks.check_version_history`                                            | Version history lint         | stdout                                                            |                                                                                          |
+| SSOT-07  | `python -m scripts.checks.check_no_cjk`                                                     | CJK scan (SSOT)              | stdout                                                            |                                                                                          |
+| SSOT-08  | `python scripts/lint/check_doc_links.py`                                                    | Doc link validation          | stdout                                                            | Validates all markdown links and anchors (2700+ links).                                  |
+| SSOT-08A | `python scripts/checks/check_doc_size.py`                                                   | Doc size monitoring          | stdout                                                            | Checks document size limits (500/750 line thresholds).                                   |
+| SSOT-08B | `python scripts/checks/check_doc_metrics.py`                                                | Doc metrics dashboard        | stdout + JSON                                                     | Generates comprehensive documentation metrics.                                           |
+| SSOT-08C | `python scripts/checks/check_doc_format.py`                                                 | Doc format validation        | stdout                                                            | Validates heading structure, lists, and formatting.                                      |
+| SSOT-09  | `python -m scripts.sync.update_design_doc_counts --check`                                   | Doc count check              | stdout                                                            | Drop `--check` to update counts.                                                         |
+| SSOT-10  | `python -m scripts.checks.check_cli_framework`                                              | CLI framework lint           | stdout                                                            | Ensures Typer-only CLIs.                                                                 |
+| SSOT-10A | `python -m scripts.checks.check_cli_smoke`                                                  | CLI smoke help check         | stdout                                                            | Runs `--help` (and `--version` when available) across CLIs.                              |
+| SSOT-10B | `python -m scripts.sync.sync_cli_inventory --check`                                         | CLI inventory check          | stdout                                                            | Drop `--check` to update the runbook inventory block.                                    |
+| SSOT-10C | `python -m di_effect_cli.doctor doctor plugins --check`                                     | CLI plugin check             | stdout                                                            | Fails if discovered plugins do not load or use reserved names.                           |
+| SSOT-10D | `python -m scripts.checks.check_cli_completions`                                            | CLI completions check        | stdout                                                            | Runs completion generation in `--check` mode when outputs exist; generates when missing. |
+| SSOT-10E | `python -m scripts.checks.check_cli_config`                                                 | CLI config wiring check      | stdout                                                            | Ensures `--config`, `--config-section`, `--log-json`, and `apply_cli_options` usage.     |
+| SSOT-10F | `python -m scripts.checks.check_plugin_manifest_schema`                                     | Plugin manifest schema gate  | stdout                                                            | Validates schema format and core manifest validation rules.                              |
+| SSOT-11  | `python -m scripts.checks.validate_policy_registry`                                         | Policy registry lint         | stdout                                                            |                                                                                          |
+| SSOT-12  | `python -m scripts.generate.export_policy_registry_json`                                    | Export policy registry JSON  | `packages/di-effect-data/src/di_effect_data/policy/registry.json` |                                                                                          |
+| SSOT-13  | `python -m scripts.checks.check_typevar_imports packages/di-effect-core/src/di_effect_core` | TypeVar import gate          | stdout                                                            |                                                                                          |
+| SSOT-14  | `python -m scripts.checks.check_compat_imports`                                             | Compat import gate           | stdout                                                            |                                                                                          |
+| SSOT-28  | `python -m scripts.checks.check_compat_public_api`                                          | Compat public export gate    | stdout                                                            | Enforces direct exports in compat capability modules.                                    |
+| SSOT-29  | `python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm`            | IDE settings sync check      | stdout                                                            | Ensures the tracked PyCharm template aligns with SSOT.                                   |
+| SSOT-15  | `python -m scripts.checks.check_tier_dependencies`                                          | Tier dependency gate         | stdout                                                            |                                                                                          |
+| SSOT-16  | `python -m scripts.checks.check_internal_imports`                                           | Internal import gate         | stdout                                                            |                                                                                          |
+| SSOT-17  | `python -m scripts.checks.check_bom`                                                        | BOM and LF line-ending check | stdout                                                            |                                                                                          |
+| SSOT-18  | `python -m scripts.checks.check_markdown_line_breaks`                                       | Markdown line-break lint     | stdout                                                            | Flags `<br>`, trailing `\`, and non-canonical thematic breaks (`---`).                   |
+| SSOT-19  | `python -m scripts.checks.check_markdown_format`                                            | Markdown format lint         | stdout                                                            |                                                                                          |
+| SSOT-20  | `python -m scripts.checks.check_legacy_artifact_paths`                                      | Legacy artifact path lint    | stdout                                                            |                                                                                          |
+| SSOT-21  | `python -m scripts.checks.check_pipeline_specs`                                             | Pipeline spec validation     | stdout                                                            | Strict policy rules.                                                                     |
+| SSOT-22  | `python -m scripts.checks.check_adr_metadata`                                               | ADR metadata consistency     | stdout                                                            | Aligns Updated/Latest Version with Version History.                                      |
+| SSOT-23  | `python -m scripts.checks.check_root_artifacts`                                             | Root artifact guard          | stdout                                                            | Fails if legacy root artifacts exist.                                                    |
+| SSOT-24  | `python -m scripts.checks.check_tools_state`                                                | Tools state guard            | stdout                                                            | Fails if tool state exists under `tools/`.                                               |
+| SSOT-25  | `python -m scripts.checks.check_markdown_structure`                                         | Markdown structure lint      | stdout                                                            | Flags heading jumps and inconsistent table column counts; escape `\|` in table cells.    |
+| SSOT-26  | `python -m scripts.checks.check_ssot_metadata`                                              | SSOT metadata lint           | stdout                                                            | Requires metadata block after H1 with Status, Last Updated/Date, and Reference map.      |
+| SSOT-27  | `python -m scripts.checks.check_var_layout`                                                 | var layout lint              | stdout                                                            | Fails if non-canonical entries exist under `var/`.                                       |
 
-______________________________________________________________________
+---
 
 ## Tests
 
@@ -203,7 +203,7 @@ ______________________________________________________________________
 | RUN-14  | `python -m scripts.run.run_mutation_tests`                      | Mutation tests (opt-in)                 | stdout                             | Requires `mutmut`; add `--evidence-tag <tag>` for `var/evidence/<tag>/mutation-tests.log`.                                                                                                                                                                                       |
 | RUN-15  | `python -m scripts.run.run_tests --allure --allure-single-file` | Tests + Allure report                   | `var/reports/tests/allure-report/` | Writes single-file `index.html`.                                                                                                                                                                                                                                                 |
 
-______________________________________________________________________
+---
 
 ## Docs + Publishing
 
@@ -212,7 +212,7 @@ ______________________________________________________________________
 | RUN-16 | `python -m scripts.run.run_docs`                                                               | Build docs site | `var/artifacts/docs/html/`      | Wraps Sphinx; install toolchain with `python -m pip install -e "packages/di-effect-core[docs]"`. |
 | RUN-17 | `python -m scripts.run.run_docs --builder linkcheck --output-dir var/artifacts/docs/linkcheck` | Docs link check | `var/artifacts/docs/linkcheck/` | Writes `output.txt` under the output dir.                                                        |
 
-______________________________________________________________________
+---
 
 ## Code Quality (Local)
 
@@ -224,7 +224,7 @@ ______________________________________________________________________
 | RUN-94 | `python -m scripts.run.run_tests --pytest-args "--cov=packages/di-effect-core/src --cov-report=html"`   | Core coverage report                                            | `var/reports/tests/` | Produces `htmlcov/` under `var/reports/tests/`.                                                                                                      |
 | RUN-95 | `python -m scripts.checks.check_module_layout`                                                          | Module layout lint (docstring/import/__all__/ordering/dividers) | stdout               | Best-effort scan for packages/tests/scripts/examples. RUN-01 uses changed-only by default; set `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans. |
 
-______________________________________________________________________
+---
 
 ## Examples + Scenarios
 
@@ -237,7 +237,7 @@ ______________________________________________________________________
 | RUN-23  | `python -m scripts.run.run_wsgi_service`                            | Run WSGI example service                    | stdout                            | Use `--smoke-test` for smoke (RUN-22); add `--evidence-tag <tag>` for `var/evidence/<tag>/wsgi-service.log`.                                                       |
 | RUN-80  | `python -m <module>`                                                | Run a single module entrypoint              | stdout                            | Use modules under `examples.core`, `examples.data_platform`, or a CLI module such as `pipeline_runner`.                                                            |
 
-______________________________________________________________________
+---
 
 ## Smoke + Diagnostics
 
@@ -247,7 +247,7 @@ ______________________________________________________________________
 | RUN-25 | `python -m scripts.smoke.smoke_connectors`       | Connector smoke tests  | stdout  | Requires `DI_EFFECT_SMOKE_ENABLE=1`; needs integration env for real connectors. |
 | RUN-34 | `python -m scripts.smoke.smoke_artifact_hygiene` | Artifact hygiene smoke | stdout  | Fails if legacy root artifacts exist.                                           |
 
-______________________________________________________________________
+---
 
 ## Ops + Tooling
 
@@ -262,14 +262,14 @@ ______________________________________________________________________
 | RUN-36 | `python tools/data_map/scripts/run_local.py --serve --port 8000`   | Run local data map API                 | `var/tools/data_map/`        | Uses `var/tools/data_map/data_map.json` unless `--data-map-path` or `DI_EFFECT_DATA_MAP_PATH` is set.                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | RUN-37 | `python -m scripts.generate.generate_completions`                  | Generate shell completions for CLIs    | `var/artifacts/completions/` | Use `--shell bash`/`--shell zsh` (repeatable) and `--check` for validation.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
-______________________________________________________________________
+---
 
 ## Benchmarks
 
 | ID  | Command | Purpose | Outputs | Notes |
 | --- | ------- | ------- | ------- | ----- |
 
-______________________________________________________________________
+---
 
 ## Integration Stack
 
@@ -279,7 +279,7 @@ ______________________________________________________________________
 | RUN-41 | `python -m scripts.run.run_integration_suite`                                                                                                                                   | Stack + integration suite  | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`); set `DI_EFFECT_IT_REAL=1` for real connectors and `DI_EFFECT_IT_SKIP_MSSQL=1` if MSSQL is unavailable; add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence.                                                                                                                                                     |
 | RUN-42 | `docker compose -f tools/integration/docker-compose.integration.yml up -d mysql && docker compose -f tools/integration/docker-compose.integration.yml run --rm mysql-bootstrap` | Recreate MySQL users       | stdout               | Use when Airflow/E2E reports `Access denied for user 'app'`; ensures `admin` + legacy users exist. Override `MYSQL_*` and `MYSQL_LEGACY_USERS` if you use custom credentials.                                                                                                                                                                                                                                                                         |
 
-______________________________________________________________________
+---
 
 ## Maintenance
 
@@ -292,7 +292,7 @@ ______________________________________________________________________
 | RUN-54 | `python -m scripts.maintenance.summarize_assumptions --path var/evidence` | Summarize assumption logs                  | stdout                         | Use `--output var/artifacts/assumptions/summary.txt` to persist; add `--fail-on-revisit` to fail when `revisit=true` entries exist.                                                                                                                                                        |
 | RUN-55 | `python -m scripts.maintenance.generate_docs_toctree`                     | Generate docs toctree for linkcheck        | `docs/_generated/all_docs.rst` | Runs a full docs scan and writes the linkcheck input file.                                                                                                                                                                                                                                 |
 | RUN-56 | `python -m scripts.maintenance.normalize_markdown_eof`                    | Normalize trailing blank lines in Markdown | updated files                  | Add `--check` to report files without editing.                                                                                                                                                                                                                                             |
-| RUN-57 | `python -m scripts.maintenance.normalize_markdown_thematic_breaks`        | Normalize Markdown thematic breaks         | updated files                  | Normalizes thematic breaks to mdformat canonical underscores; add `--check` to report only.                                                                                                                                                                                                |
+| RUN-57 | `python -m scripts.maintenance.normalize_markdown_thematic_breaks`        | Normalize Markdown thematic breaks         | updated files                  | Normalizes thematic breaks to `---`; add `--check` to report only.                                                                                                                                                                                                                         |
 
 Default flags:
 
@@ -304,7 +304,7 @@ Example (daily):
 - `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit`
 - `python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
 
-______________________________________________________________________
+---
 
 ## Dependency + Tooling Sync
 
@@ -320,7 +320,7 @@ ______________________________________________________________________
 | RUN-68 | `python -m scripts.generate.generate_package_requirements`        | Generate package requirements.txt files      | `packages/*/requirements.txt`                                                                                          | SSOT: packages/\*/pyproject.toml (project.dependencies). Add `--package <name>` to scope; add `--check` for verification only. |
 | RUN-69 | `python -m scripts.generate.generate_pyproject_layout`            | Generate canonical package pyproject layouts | `packages/*/pyproject.toml`                                                                                            | Add `--package <name>` to scope; add `--check` for verification only.                                                          |
 
-______________________________________________________________________
+---
 
 ## Makefile Shortcuts
 
@@ -340,7 +340,7 @@ ______________________________________________________________________
 | RUN-82 | `make ide-sync`      | Sync IDE settings                   | stdout                                                                                                                                                                 | Updates the tracked template.                                                                                                                                                              |
 | RUN-83 | `make ide-apply`     | Apply IDE template locally          | stdout                                                                                                                                                                 | Preferred cross-platform: `python -m scripts.run.run_ide_apply` (wraps `sync_ide_settings.py`; supports `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, `--no-run-on-save`). |
 
-______________________________________________________________________
+---
 
 ## Packaging + CI
 
@@ -351,7 +351,7 @@ ______________________________________________________________________
 | RUN-97 | `hatch build`                                                                   | Build a package artifact         | `dist/`          | Run inside a package directory.        |
 | RUN-98 | `tox`                                                                           | Run tox matrix and quality gates | `var/cache/tox/` | Uses `tox.ini`; can be slow.           |
 
-______________________________________________________________________
+---
 
 ## Environment Flags (Selected)
 

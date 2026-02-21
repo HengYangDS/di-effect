@@ -18,7 +18,7 @@
 >
 > **Usage**: Start from first-principles invariants; do not treat existing code as authority.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ di-effect-core is a framework kernel that must keep failure semantics explicit, 
 
 A Result algebra turns failures into values, enabling deterministic composition, type-driven reasoning, and structured observability. To preserve correctness, exception capture must be explicit and separated from core composition.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -103,7 +103,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -121,7 +121,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
 - **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -184,7 +184,7 @@ ______________________________________________________________________
 - `sequence` / `traverse`: merge metadata in iteration order (right-biased).
 - `with_tracing` / `with_audit`: merge provided keys into existing metadata (right-biased).
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -219,7 +219,7 @@ ______________________________________________________________________
 - **Constraints**: Requires explicit opt-in when capturing exceptions; schema validation stays at the boundary.
 - **Serde module**: Safe encoder contract lives in ADR-026 and is used by Result logging.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -250,7 +250,7 @@ flowchart LR
 1. Closure invariant -> closed hierarchy with explicit constructors.
 1. Enterprise safety -> metadata-aware equality and audit-safe logging defaults.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -286,7 +286,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core composition remains exception-transparent; Safe API is the only capture boundary.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -315,7 +315,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 1. Metadata merge rules are verified with property tests across Success/Failure mixes.
 1. Functor/Monad law checks pass for core combinators.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -325,7 +325,7 @@ ______________________________________________________________________
 | Implicit capture  | Breaks algebraic transparency | Not adopted |
 | Heavy schema libs | Excessive dependency cost     | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -337,7 +337,7 @@ ______________________________________________________________________
 - Rust Result and Haskell Either (conceptual references)
 - PEP 484: Type Hints
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -661,7 +661,7 @@ Notes:
 - Limit keys and size at the boundary to avoid log bloat.
 - Limits are configurable at the application boundary, not in core.
 
-______________________________________________________________________
+---
 
 ## Version History
 

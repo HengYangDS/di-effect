@@ -6,7 +6,7 @@
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -17,13 +17,13 @@ ______________________________________________________________________
   - [ADR-007](../../adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md) - Error handling decisions
   - [ADR-029](../../adr/ADR-029-MAPBACKEND_STRATEGY.md) - Immutable data structures
 
-______________________________________________________________________
+---
 
 ## Document Purpose
 
 This document details the **Phase 1 MVP implementation**, covering the foundational 5 core modules that establish the basic dependency injection framework. This phase takes 10 days and produces a demonstrable minimum viable product.
 
-______________________________________________________________________
+---
 
 ## Section Goal
 
@@ -53,7 +53,7 @@ flowchart LR
 
 **Key insight**: MVP establishes the framework foundation
 
-______________________________________________________________________
+---
 
 ## 1. Scope
 
@@ -68,7 +68,7 @@ ______________________________________________________________________
 
 **Total**: 10 days
 
-______________________________________________________________________
+---
 
 ## 2. Implementation Tasks
 
@@ -405,7 +405,7 @@ def test_circular_dependency_detection() -> Any:
 - [OK] Coverage >=95%
 - [OK] MVP demonstrable
 
-______________________________________________________________________
+---
 
 ## 3. Phase 1 Deliverables
 
@@ -445,7 +445,7 @@ user_row = service.get_user(123)
 _ = user_row
 ```
 
-______________________________________________________________________
+---
 
 ## Summary
 

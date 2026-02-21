@@ -34,7 +34,7 @@ run context metadata.
 - UI and BI tooling details (see `08_BI_CONSUMPTION.md`).
 - Real-time streaming internals (see `09_STREAMING_REALTIME.md`).
 
-______________________________________________________________________
+---
 
 ## 2. Design Principles
 
@@ -48,7 +48,7 @@ Principles:
 - **PIT by default**: `effective_time` + `as_of` always available.
 - **Extension-safe**: new asset classes add type fields, not new base entities.
 
-______________________________________________________________________
+---
 
 ## 3. Time Semantics and PIT
 
@@ -69,7 +69,7 @@ Rules:
 
 Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOINT.md`.
 
-______________________________________________________________________
+---
 
 ## 4. Run Context (SSOT)
 
@@ -95,7 +95,7 @@ to enforce the requirement.
 
 `RunManifest` includes the RunContext plus execution metadata (inputs, outputs, checkpoints).
 
-______________________________________________________________________
+---
 
 ## 5. Domain Architecture Overview
 
@@ -151,7 +151,7 @@ flowchart LR
  class Feature,Factor,Signal,Port,Back layer3
 ```
 
-______________________________________________________________________
+---
 
 ## 6. Data Domain Model (SSOT)
 
@@ -201,7 +201,7 @@ Notes:
 - Backtests, training runs, and BI exports reference the same dataset ids for reproducibility.
 - PIT correctness is enforced by `effective_time` + `as_of` in all scenarios.
 
-______________________________________________________________________
+---
 
 ## 7. Unified Instrument Schema and Derivatives
 
@@ -257,7 +257,7 @@ Notes:
 - Trading calendar and timezone mapping are owned by `Calendar` and `Session`.
 - Keep asset identifiers consistent across vendors and internal symbology.
 
-______________________________________________________________________
+---
 
 ## 8. Session and Intraday Semantics
 
@@ -276,7 +276,7 @@ Rules:
 - A market can have multiple sessions per trading day.
 - `event_time` is preserved for tick/snapshot; `as_of` governs PIT queries.
 
-______________________________________________________________________
+---
 
 ## 9. Symbology, Calendar, Universe
 
@@ -299,7 +299,7 @@ ______________________________________________________________________
 
 Service contracts and interfaces are defined in [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md).
 
-______________________________________________________________________
+---
 
 ## 10. Business Domain Model
 
@@ -317,7 +317,7 @@ Rules:
 - Factors are **cross-sectional** by default; time-series factors are explicit.
 - Business artifacts must embed `run_id` and `as_of`.
 
-______________________________________________________________________
+---
 
 ## 11. Universe Construction and Composition
 
@@ -338,7 +338,7 @@ Rules:
 - Composite universes must retain provenance (source universe + rule).
 - Overrides are tracked as events with reasons and validity windows.
 
-______________________________________________________________________
+---
 
 ## 12. Multi-Market and Multi-Frequency Dimensions
 
@@ -354,7 +354,7 @@ ______________________________________________________________________
 
 Dimension keys are **always** part of RunContext or dataset metadata.
 
-______________________________________________________________________
+---
 
 ## 13. Frequency Coverage and Data Types
 
@@ -370,7 +370,7 @@ Rules:
 - Minute and daily bars are first-class.
 - Tick/snapshot are supported but not required for all workflows.
 
-______________________________________________________________________
+---
 
 ## 14. Constraints and Automation
 
@@ -389,7 +389,7 @@ Automation targets:
 - Auto-detect roll points for futures based on rule registry.
 - Auto-generate `as_of` validation checks in the pipeline compiler.
 
-______________________________________________________________________
+---
 
 ## 15. CSV Format Control (Design Baseline)
 
@@ -410,7 +410,7 @@ Rules:
 - CSV options are normalized once and mapped into pandas/polars/stdlib.
 - `CSVOptions` is SSOT; adapters only translate.
 
-______________________________________________________________________
+---
 
 ## 16. Integration with DSL and Spec
 
@@ -422,7 +422,7 @@ ______________________________________________________________________
 
 Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
 
-______________________________________________________________________
+---
 
 ## 17. Version History
 

@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -49,7 +49,7 @@ ______________________________________________________________________
 - [Appendix U: Unified Substrate Matrix](#appendix-u-unified-substrate-matrix)
 - [Appendix V: Evolution Path Matrix](#appendix-v-evolution-path-matrix)
 
-______________________________________________________________________
+---
 
 ## Appendix A: Policy DSL - Metadata Keys
 
@@ -292,7 +292,7 @@ Notes:
 - `redis` store types cover Redis protocol-compatible engines (for example, Dragonfly);
   keep `checkpoint.store.type` and `cache.store` as `redis` for portability.
 
-______________________________________________________________________
+---
 
 ## Appendix B: Policy Validation - Metadata Lint
 
@@ -398,7 +398,7 @@ Notes:
 - `memmap` requires `sink.path` + `memmap.dtype` + `memmap.shape`.
 - `sink.mode` in {append,overwrite,merge}.
 
-______________________________________________________________________
+---
 
 ## Appendix C: Policy Compatibility Matrix
 
@@ -434,7 +434,7 @@ Notes:
 - External policies are handled by adapters or integration services.
 - Mapped policies translate to native constructs where available.
 
-______________________________________________________________________
+---
 
 ## Appendix D: Adapter Policy Implementation
 
@@ -476,7 +476,7 @@ Notes:
 - External policies can be implemented via separate tasks or hooks.
 - `backfill.dedup_key` and `backfill.late_policy` are enforced in adapter logic.
 
-______________________________________________________________________
+---
 
 ## Appendix E: Metadata Example - Full ETL
 
@@ -534,7 +534,7 @@ Notes:
 - Adapters map fields into native constructs or external services.
 - DolphinDB fields can live in the same step metadata or a separate `ddb_step_meta`.
 
-______________________________________________________________________
+---
 
 ## Appendix F: Policy Enforcement Flow
 
@@ -573,7 +573,7 @@ Notes:
 - Governance runs before step execution to avoid PII exposure.
 - Quality checks may run after execution and write audit artifacts.
 
-______________________________________________________________________
+---
 
 ## Appendix G: Adapter Policy Snippets
 
@@ -595,7 +595,7 @@ Notes:
 - The mapping logic belongs in adapter packages.
 - Keep core and PipelineSpec immutable.
 
-______________________________________________________________________
+---
 
 ## Appendix H: End-to-End Metadata Threading
 
@@ -650,7 +650,7 @@ Notes:
 - `pipeline_meta` and `step_meta` follow Appendix E.
 - Adapters map policies during build or export.
 
-______________________________________________________________________
+---
 
 ## Appendix I: Policy Conflict Resolution
 
@@ -703,13 +703,13 @@ Notes:
 - Prefer fail-fast in CI and warn in runtime.
 - Schedule granularity inference uses `croniter` when available (baseline 2020-01-01 UTC), with a heuristic fallback when it is not installed.
 
-______________________________________________________________________
+---
 
 ## Appendix J: Policy Validation Workflow
 
 See Appendix B.1 for the combined type/key + semantic validation flow and `policy_mode` example.
 
-______________________________________________________________________
+---
 
 ## Appendix K: Policy Compliance Checklist
 
@@ -730,7 +730,7 @@ Checklist:
 - `obs.*` is set for tier-1 datasets.
 - `source.*` + `sink.*` are set for external IO; `governance.*` is set when PII is processed.
 
-______________________________________________________________________
+---
 
 ## Appendix L: Canonical Examples
 
@@ -788,7 +788,7 @@ Notes:
 - Precedence and conflict examples live in Appendix I.
 - Runtime context normalization rules live in the Adapter contract (ADR-035).
 
-______________________________________________________________________
+---
 
 ## Appendix M: Data Map Exports and Examples
 
@@ -857,7 +857,7 @@ Notes:
 - If code integrity is needed, capture `script.hash` via the script registry/audit events; keep data map snapshots dataset-centric.
 - Store snapshots in the audit sink for reproducible governance queries.
 
-______________________________________________________________________
+---
 
 ## Appendix N: Impact Analysis Report Template
 
@@ -999,7 +999,7 @@ Notes:
 - Missing required fields in production should block promotion.
 - `health.*` fields are computed and should not be manually edited.
 
-______________________________________________________________________
+---
 
 ## Appendix N.2: Data Map Health Extension (Optional)
 
@@ -1043,7 +1043,7 @@ Notes:
 - `backlog_limit_rows` should be defined in catalog config or data map settings, not metadata keys.
 - For hot path guidance, see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
-______________________________________________________________________
+---
 
 ## Appendix O: Access Review Template (Minimal)
 
@@ -1085,7 +1085,7 @@ Notes:
 - Store review records in the audit sink.
 - Keep the review scope dataset-centric; no script content required.
 
-______________________________________________________________________
+---
 
 ## Appendix P: Ops Report Template (Minimal)
 
@@ -1153,7 +1153,7 @@ Notes:
 - KPIs should be derived from audit + data map snapshots.
 - Leadership views stay aggregated; ops views retain drill-down.
 
-______________________________________________________________________
+---
 
 ## Appendix Q: Integration Acceptance Checklist (Minimum)
 
@@ -1176,7 +1176,7 @@ Notes:
 - Use the same dataset ids across catalog, lineage, BI, and APIs.
 - Source resilience evidence is required only when `source.candidates` is configured.
 
-______________________________________________________________________
+---
 
 ## Appendix Q.1: Signal Dictionary (Minimal)
 
@@ -1199,7 +1199,7 @@ Notes:
 - Signals are emitted metrics, not metadata keys.
 - Thresholds live in metadata (`obs.*`, `sla.*`) and in runbooks.
 
-______________________________________________________________________
+---
 
 ## Appendix Q.2: Default Thresholds (Minimal)
 
@@ -1240,7 +1240,7 @@ Notes:
 - Apply via `quality.profile`; avoid ad-hoc, per-pipeline overrides.
 - Tighten thresholds for gold datasets; relax only with approval.
 
-______________________________________________________________________
+---
 
 ## Appendix Q.3: Tier-to-Threshold Matrix (Minimal)
 
@@ -1259,7 +1259,7 @@ Notes:
 - This matrix ties tier to acceptance gates; adjust per org policy.
 - Template checklist mapping is in Appendix Q.4.
 
-______________________________________________________________________
+---
 
 ## Appendix Q.4: Template-to-Acceptance Mapping (Minimal)
 
@@ -1298,7 +1298,7 @@ Notes:
 - Store artifacts in the audit sink or CI evidence bucket.
 - Keep dataset ids and `release.version` in filenames where possible.
 
-______________________________________________________________________
+---
 
 ## Appendix R: Canary and Rollback Template (Minimal)
 
@@ -1335,7 +1335,7 @@ Notes:
 - Keep canary aligned with `obs.freshness_sla_s` and `sla.*`.
 - Store canary decisions in the audit sink.
 
-______________________________________________________________________
+---
 
 ## Appendix S: Source Failover Audit Payload (Minimal)
 
@@ -1383,7 +1383,7 @@ Notes:
 - Store payloads in append-only audit sinks.
 - Source resilience overview: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
 
-______________________________________________________________________
+---
 
 ## Appendix T: CSV Params (File/Object Store)
 
@@ -1416,7 +1416,7 @@ Notes:
 - `csv.fieldnames` overrides header inference; when provided and rows are empty, the header is still emitted.
 - If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit `csv.escapechar` unless required.
 
-______________________________________________________________________
+---
 
 ## Appendix U: Unified Substrate Matrix
 
@@ -1439,7 +1439,7 @@ Notes:
 
 - Use `feature.*` and `training.*` for ML, `universe.*`/`signal.*` for research, `bi.*` for BI, and `rag.*`/`prompt.*` for AI.
 
-______________________________________________________________________
+---
 
 ## Appendix V: Evolution Path Matrix
 

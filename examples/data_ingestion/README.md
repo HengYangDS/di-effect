@@ -13,7 +13,7 @@ This directory demonstrates **data source integration patterns** for quantitativ
 
 **Target Users**: Data engineers building quantitative data pipelines, infrastructure engineers setting up data sources.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - **Knowledge**: Basic SQL, understanding of database connections
 - **Time**: 2 hours to complete all examples
 
-______________________________________________________________________
+---
 
 ## Examples in This Directory
 
@@ -373,7 +373,7 @@ class HybridFactorStore:
 
 **Recommendation**: Use Parquet for storage, Feather for IPC
 
-______________________________________________________________________
+---
 
 ## Learning Order
 
@@ -413,7 +413,7 @@ Step 8: hybrid_storage.py (25min)
   Learn: Cost-optimized architecture
 ```
 
-______________________________________________________________________
+---
 
 ## Integration Points
 
@@ -433,7 +433,7 @@ ______________________________________________________________________
 - `cdc_and_pit/binlog_realtime.py` - CDC event ingestion
 - `data_fusion/multi_source_fusion.py` - Combine multiple data sources
 
-______________________________________________________________________
+---
 
 ## Real-World Quantitative Platform Architecture
 
@@ -462,7 +462,7 @@ External Sources
 
 **This Directory Covers**: All components in Storage Layer
 
-______________________________________________________________________
+---
 
 ## Performance Optimization Patterns
 
@@ -519,7 +519,7 @@ df.to_feather('data.feather')
 **Use Parquet for**: Long-term storage, cross-tool compatibility
 **Use Feather for**: Temporary files, Python-to-Python IPC
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -577,7 +577,7 @@ async def fetch_data():
             return await resp.json()
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -613,7 +613,7 @@ def upload_with_retry(bucket, key, data):
     s3.upload_fileobj(data, bucket, key)
 ```
 
-______________________________________________________________________
+---
 
 ## Additional Resources
 

@@ -53,7 +53,7 @@ Work through these examples in 4 phases:
 01. **`lazy_dependencies.py`** - Breaking circular dependencies
     *Learn: Lazy[T], cycle resolution strategies*
 
-______________________________________________________________________
+---
 
 ## Time Investment
 
@@ -66,7 +66,7 @@ ______________________________________________________________________
 - Phase 3 (Effects): ~20 min
 - Phase 4 (Advanced): ~20 min
 
-______________________________________________________________________
+---
 
 ## Running Examples
 
@@ -112,7 +112,7 @@ for f in markers_advanced lazy_dependencies; do
 done
 ```
 
-______________________________________________________________________
+---
 
 ## Concepts Covered
 
@@ -131,7 +131,7 @@ ______________________________________________________________________
 - ✅ ConfigKey[str] - Configuration
 - ✅ Lazy[T] - Circular dependency breaking
 
-______________________________________________________________________
+---
 
 ## Next Steps
 
@@ -141,7 +141,7 @@ After completing foundations:
 - Check [../data_ingestion/](../data_ingestion/) for data connectors
 - Explore [../quant_scenarios/](../quant_scenarios/) for real-world quantitative finance examples
 
-______________________________________________________________________
+---
 
 ## Cross-References: Related Examples
 
@@ -183,7 +183,7 @@ Each example connects to other concepts. Here's how they relate:
 - **See also**: `../data_ingestion/rdbms_connector.py` - ConfigKey in action
 - **Advanced**: Param/Value/ConfigKey semantics
 
-______________________________________________________________________
+---
 
 ## Tips
 

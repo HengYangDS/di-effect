@@ -20,13 +20,13 @@ Optional dependencies:
 
 - `pip install -r tools/data_map/requirements.txt` (FastAPI + Uvicorn for local API).
 
-______________________________________________________________________
+---
 
 ## Dependencies (Optional)
 
 - Local API server: `python -m pip install -r tools/data_map/requirements.txt`
 
-______________________________________________________________________
+---
 
 ## Quickstart
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 - Run the local data map service:
   `docker compose -f tools/data_map/docker-compose.data-map.yml up -d`
 
-______________________________________________________________________
+---
 
 ## End-to-End Example (Local)
 
@@ -46,7 +46,7 @@ ______________________________________________________________________
   - `python tools/data_map/scripts/run_local.py --serve --port 8000`
   - `curl http://localhost:8000/data-map`
 
-______________________________________________________________________
+---
 
 ## Advanced Usage
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 - Generate overrides only:
   `python tools/data_map/scripts/run_local.py --skip-snapshot`
 
-______________________________________________________________________
+---
 
 ## Notes
 
@@ -65,7 +65,7 @@ ______________________________________________________________________
 - Health fields are data map extensions, not policy keys; schema lives in
   `docs/ssot/guides/data-platform/90_APPENDIX.md` (Appendix N.2).
 
-______________________________________________________________________
+---
 
 ## Environment Variables
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
 | `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE` | Override template or mapping path        | unset                                      |
 | `DI_EFFECT_DATA_MAP_HEALTH_OUT`      | Overrides output path                    | `var/tools/data_map/health_overrides.json` |
 
-______________________________________________________________________
+---
 
 ## State
 

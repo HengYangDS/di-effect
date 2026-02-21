@@ -6,7 +6,7 @@
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## 1. Positioning Anchor
 
@@ -18,7 +18,7 @@ di-effect-core is positioned as an **enterprise-grade framework kernel** with a 
 - **Observability and compliance readiness**: tracing, audit, and safety are first-class.
 - **Infinite extensibility**: core abstractions must be stable while extension surfaces remain open-ended.
 
-______________________________________________________________________
+---
 
 ## 2. Architecture View Model - Two Views, One System
 
@@ -44,7 +44,7 @@ This view is for application developers and onboarding materials.
 
 **Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate public layers.
 
-______________________________________________________________________
+---
 
 ## 3. Infinite Extensibility Anchor: Computation
 
@@ -68,7 +68,7 @@ Computation is the **enterprise extension anchor**. It keeps Effect pure while e
 - All enterprise concerns attach to Computation, which is **non-executing** and **descriptive**.
 - This separation allows **extension without contamination** of core algebraic laws.
 
-______________________________________________________________________
+---
 
 ## 4. Boundary and Terminology Discipline
 
@@ -89,7 +89,7 @@ These terms are distinct and must not be collapsed.
 
 This two-level model is intentional and should remain explicit (ADR-028).
 
-______________________________________________________________________
+---
 
 ## 5. Enterprise Evolution Rules
 
@@ -100,7 +100,7 @@ To preserve infinite extensibility, the core must remain stable while extension 
 1. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
 1. **Observability as default**: tracing and metrics attach at Computation, not Effect.
 
-______________________________________________________________________
+---
 
 ## 6. Adoption Pattern - Functional Core, Policy Wrapper, Imperative Shell
 
@@ -112,7 +112,7 @@ The recommended enterprise integration pattern is:
 
 This preserves FP correctness while meeting enterprise operational needs.
 
-______________________________________________________________________
+---
 
 ## 7. Scenario-Driven Extension Backlog - Out of Core 1.x
 
@@ -125,7 +125,7 @@ Scenario analysis surfaced several high-value capabilities that do not belong in
 
 These items guide ecosystem planning without changing core semantics.
 
-______________________________________________________________________
+---
 
 ## 8. Matured Decisions Summary
 
@@ -135,7 +135,7 @@ ______________________________________________________________________
 - **Naming and boundaries** (dep/ctx/resolved_dependencies, Result[E, T]) are required for clarity.
 - **Infinite extensibility** is achieved by stable core + open-ended extension surfaces.
 
-______________________________________________________________________
+---
 
 ## 9. Application-Layer Minimization Patterns - SSOT
 

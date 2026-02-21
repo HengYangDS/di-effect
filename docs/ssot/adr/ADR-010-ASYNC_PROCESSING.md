@@ -16,7 +16,7 @@
 >
 > **Usage**: Async execution is opt-in; the sync path remains the default.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -37,13 +37,13 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 I/O-bound workloads benefit from async resolution and execution. The framework must provide an async path while preserving the synchronous API and semantics.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -79,7 +79,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -97,7 +97,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib and backports; avoid custom event loop wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -110,7 +110,7 @@ ______________________________________________________________________
 | Semantic parity | Async path mirrors sync resolution semantics |
 | Explicit opt-in | Separate AsyncInjector API                   |
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -124,7 +124,7 @@ ______________________________________________________________________
 - **Strengths**: I/O parallelism without altering sync semantics.
 - **Constraints**: Requires async-aware integration by users.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -136,7 +136,7 @@ ______________________________________________________________________
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
 1. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -162,7 +162,7 @@ flowchart LR
 
 **Isolation Mechanism**: AsyncInjector is the only async entrypoint; sync Injector is unchanged.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -179,7 +179,7 @@ ______________________________________________________________________
 | Version gaps               | to_thread missing on older versions | Medium | Backport and fallback strategy                 |
 | Ordering ambiguity         | Non-deterministic resolution        | Medium | Preserve gather order and stable plan ordering |
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -187,7 +187,7 @@ ______________________________________________________________________
 - **Async path**: AsyncInjector is optional and explicit.
 - **Fallback**: Provide an executor-backed `to_thread` shim on Python 3.6-3.8; any shared backport must follow ADR-008.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -196,7 +196,7 @@ ______________________________________________________________________
 | Sync-only              | Insufficient for I/O-heavy workloads | Not adopted |
 | Third-party event loop | Added dependency and complexity      | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -204,7 +204,7 @@ ______________________________________________________________________
 - **ADR-012**: Thread safety strategy
 - **ADR-013**: Progressive compilation
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -268,7 +268,7 @@ Notes:
   match signature order, ensure the dependency map preserves insertion order.
 - The to_thread shim is local (see `di_effect_core.concurrency.asyncio`) and avoids extra dependencies.
 
-______________________________________________________________________
+---
 
 ## Version History
 

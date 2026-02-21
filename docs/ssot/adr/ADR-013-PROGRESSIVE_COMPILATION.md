@@ -16,7 +16,7 @@
 >
 > **Usage**: Versioned structures allow fast invalidation without full recompilation.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -36,13 +36,13 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 Rebuilding execution plans for every request is costly. A progressive approach can reuse stable structures and only rebuild when registry or graph versions change.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -79,7 +79,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
 
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -119,7 +119,7 @@ ______________________________________________________________________
 | Consistency    | Plan stores the source version identifiers |
 | Recoverability | Immutable versions allow safe rollback     |
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -133,7 +133,7 @@ ______________________________________________________________________
 - **Strengths**: Low overhead and simple invalidation logic.
 - **Constraints**: Requires disciplined version increments.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -146,7 +146,7 @@ ______________________________________________________________________
 1. Consistency -> plans tied to registry and graph versions.
 1. Performance -> reuse cached plans when versions match.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -174,7 +174,7 @@ flowchart LR
 
 **Isolation Mechanism**: Only the compiler constructs plans; user code consumes plans through Injector APIs.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -200,7 +200,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 1. Deterministic token generation is verified with property tests.
 1. graphlib_backport path is exercised on Python < 3.9.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -209,7 +209,7 @@ ______________________________________________________________________
 | Content hashing        | Accurate but costly | Not adopted |
 | Timestamp-based checks | Non-deterministic   | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -218,7 +218,7 @@ ______________________________________________________________________
 - **ADR-008**: Backports integration
 - **ADR-032**: Compatibility base boundary
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -275,7 +275,7 @@ Notes:
 - Use stdlib graphlib when available; fall back to graphlib_backport with the same import path semantics.
 - Topological order feeds canonicalization and cache keys.
 
-______________________________________________________________________
+---
 
 ## Version History
 

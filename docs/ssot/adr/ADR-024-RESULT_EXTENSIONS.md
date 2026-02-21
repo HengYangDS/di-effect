@@ -18,7 +18,7 @@
 >
 > **Usage**: Start from invariants and assumptions, then constraints and design; keep aliases and compatibility in scope only if explicitly adopted.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ Result core is intentionally minimal to preserve explicit error boundaries, pred
 
 If these conveniences are placed in core, they expand the surface area and raise the cognitive load for enterprise users. A separate extension module allows optional ergonomics without weakening core guarantees.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -92,7 +92,7 @@ ______________________________________________________________________
 - **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
 - **Dependency reuse**: Extensions should remain dependency-free; optional adapters may reuse existing helper libs in extensions only.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -127,7 +127,7 @@ ______________________________________________________________________
 - All helpers are definable from core combinators and must not catch exceptions.
 - Metadata follows core merge rules; multi-result helpers merge tracing and audit metadata right-biased.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -146,7 +146,7 @@ ______________________________________________________________________
 - **Strengths**: Easier migration from returns.
 - **Constraints**: Adds synonym overloads and reduces readability in enterprise reviews.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -174,7 +174,7 @@ flowchart LR
 1. Behavioral invariant -> no implicit capture or truthiness.
 1. Enterprise usability -> explicit names, no synonym overloads.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -210,7 +210,7 @@ flowchart LR
 
 **Isolation Mechanism**: Extensions are opt-in and must not expand core semantics.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -227,7 +227,7 @@ ______________________________________________________________________
 | Surface fragmentation | Inconsistent usage across teams | Medium | Document and recommend core-only defaults |
 | Extension drift       | New semantics creep in          | Medium | Require ADR update for new helpers        |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -236,14 +236,14 @@ ______________________________________________________________________
 | All conveniences in core | Higher cognitive load, less explicit | Not adopted |
 | returns-style aliases    | Adds synonyms, lowers readability    | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
 - **ADR-023**: Result core definition and boundaries
 - **ADR-009**: TypeVar governance and naming
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -392,7 +392,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 
 Extensions must not add new constructors or capture exceptions implicitly.
 
-______________________________________________________________________
+---
 
 ## Version History
 

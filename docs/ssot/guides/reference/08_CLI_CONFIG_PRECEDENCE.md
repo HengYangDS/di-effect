@@ -6,14 +6,14 @@
 
 Back: [README.md](README.md)
 
-______________________________________________________________________
+---
 
 ## Goals
 
 - Provide a single, predictable precedence order for repo CLI scripts.
 - Keep config sources explicit (CLI, env, file) and easy to audit.
 
-______________________________________________________________________
+---
 
 ## Precedence Order (Highest to Lowest)
 
@@ -22,7 +22,7 @@ ______________________________________________________________________
 1. Config file values (`--config` + optional `--config-section`)
 1. Script defaults
 
-______________________________________________________________________
+---
 
 ## Environment Prefix
 
@@ -36,7 +36,7 @@ Keys map to option names (uppercased). Example:
 - CLI option: `--evidence-dir`
 - Env var: `DI_EFFECT_RUN_POLICY_EVIDENCE_DIR`
 
-______________________________________________________________________
+---
 
 ## Config File Format
 
@@ -67,7 +67,7 @@ Then invoke:
 
 - `python -m scripts.run.run_policy --config config.toml --config-section policy`
 
-______________________________________________________________________
+---
 
 ## Inspect Resolution
 
@@ -76,7 +76,7 @@ Use the doctor command to inspect resolved values and sources:
 - `di-effect doctor config --script scripts/run/run_policy.py --key evidence_dir --json`
 - Add `--check` to exit non-zero when defaults are used.
 
-______________________________________________________________________
+---
 
 ## Export Resolved Config
 
@@ -85,7 +85,7 @@ Use `--export` to emit resolved values as TOML/JSON for CI reproducibility:
 - `di-effect doctor config --script scripts/run/run_policy.py --export --export-output var/config/policy.resolved.toml`
 - Add `--export-format json` for JSON output.
 
-______________________________________________________________________
+---
 
 ## Generate Templates
 
@@ -99,7 +99,7 @@ You can also scaffold via `di-effect init`:
 
 - `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`
 
-______________________________________________________________________
+---
 
 ## JSON Logging
 

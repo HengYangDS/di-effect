@@ -13,7 +13,7 @@ system with 30 packages across 5 tiers.
 This is a **breaking release** requiring migration from previous versions.
 See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
-______________________________________________________________________
+---
 
 ## 🏛️ Architecture Principles
 
@@ -28,7 +28,7 @@ Yong (用) → Solution Verticals: data platform, ML, AI, governance
 
 **Core Invariant**: Fa (runtime) is the only execution engine. Shu and Yong compile into Fa; they do not add new runtime layers.
 
-______________________________________________________________________
+---
 
 ## 📦 Ecosystem Structure
 
@@ -77,7 +77,7 @@ ______________________________________________________________________
 - `di-effect-api`: gRPC helpers
 - `di-effect-orchestration`: Workflow engines (Airflow/Dagster/Prefect)
 
-______________________________________________________________________
+---
 
 ## 📊 Quality Metrics
 
@@ -110,7 +110,7 @@ ______________________________________________________________________
 - ✅ Benchmark guide: `tests/benchmarks/README.md`
 - ✅ Migration guide: `docs/ssot/guides/usage/02_MIGRATION_GUIDE.md`
 
-______________________________________________________________________
+---
 
 ## ⚡ Performance Baselines
 
@@ -139,7 +139,7 @@ python scripts/benchmarks/baseline.py save my-baseline
 python scripts/benchmarks/compare.py --threshold 0.20
 ```
 
-______________________________________________________________________
+---
 
 ## 🔥 Breaking Changes
 
@@ -181,7 +181,7 @@ class Service: ...
 - ❌ Package-root re-exports in ai/api/dataeng/governance → import modules directly
 - ❌ OpenAI legacy interfaces → use `client.chat.completions.create` only
 
-______________________________________________________________________
+---
 
 ## 🧪 Benchmark Infrastructure
 
@@ -204,7 +204,7 @@ ______________________________________________________________________
 
 Root artifact check prevents `.benchmarks/` in project root.
 
-______________________________________________________________________
+---
 
 ## 🐍 Python Compatibility
 
@@ -213,7 +213,7 @@ ______________________________________________________________________
 - **Default Dev**: Python 3.12
 - **Compatibility Package**: `di-effect-compat` (backports + shims)
 
-______________________________________________________________________
+---
 
 ## 📚 Documentation Highlights
 
@@ -233,7 +233,7 @@ ______________________________________________________________________
 - **Code Quality**: `docs/ssot/guides/reference/08_CODE_QUALITY_REPORT.md`
 - **Data Platform**: `docs/ssot/guides/data-platform/` (15+ guides)
 
-______________________________________________________________________
+---
 
 ## 🚀 Installation
 
@@ -267,7 +267,7 @@ pip install -e packages/di-effect-data
 pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
 ```
 
-______________________________________________________________________
+---
 
 ## 🔄 Migration from Previous Versions
 
@@ -307,7 +307,7 @@ ______________________________________________________________________
 
 **Full Migration Guide**: `docs/ssot/guides/usage/02_MIGRATION_GUIDE.md`
 
-______________________________________________________________________
+---
 
 ## 📈 Statistics
 
@@ -324,7 +324,7 @@ Documentation Files: 157 (SSOT)
 Policy Gates: 27
 ```
 
-______________________________________________________________________
+---
 
 ## 🙏 Acknowledgments
 
@@ -336,7 +336,7 @@ Python.
 **Development Team**: Implementation and testing
 **CFI Data Foundation**: Infrastructure and support
 
-______________________________________________________________________
+---
 
 ## 🔗 Resources
 
@@ -346,7 +346,7 @@ ______________________________________________________________________
 - **SSOT Index**: `docs/ssot/README.md`
 - **Issue Tracker**: GitLab Issues (internal)
 
-______________________________________________________________________
+---
 
 ## 📝 Changelog
 

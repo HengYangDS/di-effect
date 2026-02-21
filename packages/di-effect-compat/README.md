@@ -14,7 +14,7 @@ Compatibility shims for di-effect.
 - `di_effect_compat.toml`
 - `di_effect_compat.zoneinfo`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -24,7 +24,7 @@ import di_effect_compat.attrs
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

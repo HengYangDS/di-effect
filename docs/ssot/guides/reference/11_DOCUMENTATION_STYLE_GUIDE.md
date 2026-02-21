@@ -5,7 +5,7 @@
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Back**: [README.md](README.md)
 
-______________________________________________________________________
+---
 
 ## Goals
 
@@ -14,7 +14,7 @@ ______________________________________________________________________
 - Ensure docs render correctly in GitHub and Sphinx.
 - Provide a minimal toolchain that is easy to run locally and in CI.
 
-______________________________________________________________________
+---
 
 ## Structure and Layout
 
@@ -57,10 +57,10 @@ ______________________________________________________________________
 
 ### Thematic Breaks
 
-- Use mdformat canonical thematic breaks (underscore line).
+- Use canonical thematic breaks (`---`).
 - Do not mix markers; rely on normalization tooling.
 
-______________________________________________________________________
+---
 
 ## Linking Rules
 
@@ -69,14 +69,14 @@ ______________________________________________________________________
 - Avoid linking to directories; link to a specific file (e.g., `examples.md`).
 - External links should be stable, official sources.
 
-______________________________________________________________________
+---
 
 ## Sphinx Compatibility
 
 - Keep Sphinx/MyST directives out of `.md` (no toctree/include directive blocks).
 - If you need Sphinx-only features, place them in `.rst` files.
 
-______________________________________________________________________
+---
 
 ## Tooling Baseline (Repo Standard)
 
@@ -96,7 +96,7 @@ Notes:
 - mdformat excludes `docs/ssot` by default; use `--include-ssot` only with intent.
 - Pre-commit hooks are configured in `.config/.pre-commit-config.yaml`.
 
-______________________________________________________________________
+---
 
 ## Recommended Modern Tools (Optional)
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
 
 Use these if you want stricter editorial enforcement beyond the repo baseline.
 
-______________________________________________________________________
+---
 
 ## Best Practice Workflow
 

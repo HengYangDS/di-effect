@@ -4,13 +4,13 @@
 - **Last Updated**: 2026-02-19
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
-______________________________________________________________________
+---
 
 ## Overview
 
 Integrate benchmark regression detection into CI/CD pipelines to catch performance degradations before they reach production.
 
-______________________________________________________________________
+---
 
 ## GitHub Actions Example
 
@@ -126,7 +126,7 @@ jobs:
           path: var/benchmarks/.baseline
 ```
 
-______________________________________________________________________
+---
 
 ## GitLab CI Example
 
@@ -187,7 +187,7 @@ update_baseline:
     - main
 ```
 
-______________________________________________________________________
+---
 
 ## Jenkins Pipeline Example
 
@@ -251,7 +251,7 @@ pipeline {
 }
 ```
 
-______________________________________________________________________
+---
 
 ## Configuration
 
@@ -298,7 +298,7 @@ on:
  - cron: '0 0 * * 0'  # Sunday midnight
 ````
 
-______________________________________________________________________
+---
 
 ## Notifications
 
@@ -344,7 +344,7 @@ ______________________________________________________________________
     to: team@example.com
 ```
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -396,7 +396,7 @@ parallel: 3
   run: pytest tests/benchmarks/
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -432,7 +432,7 @@ timeout-minutes: 60  # Increase from 30
 - run: pytest tests/benchmarks/test_compilation.py --benchmark-only
 ```
 
-______________________________________________________________________
+---
 
 ## See Also
 

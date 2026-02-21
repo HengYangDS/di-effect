@@ -5,7 +5,7 @@
 - **Status**: Active
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -17,7 +17,7 @@ This guide provides a **phased implementation roadmap** for the DI+Effect framew
 - Documentation work: 27-33 days
 - **Total**: 65-71 days
 
-______________________________________________________________________
+---
 
 ## Implementation Principles
 
@@ -41,7 +41,7 @@ flowchart LR
 
 **Risk Mitigation**: Phased approach enables early validation and course correction.
 
-______________________________________________________________________
+---
 
 ## Phase Roadmap
 
@@ -61,7 +61,7 @@ ______________________________________________________________________
 - [04_PHASE3_ADVANCED](04_PHASE3_ADVANCED.md)
 - [05_PHASE4_PRODUCTION](05_PHASE4_PRODUCTION.md)
 
-______________________________________________________________________
+---
 
 ## Quick Navigation
 
@@ -96,7 +96,7 @@ ______________________________________________________________________
 - Focus: Phase 2 (architecture) + Phase 3 (optimization)
 - Time: 3 hours deep dive
 
-______________________________________________________________________
+---
 
 ## Coverage Standards
 
@@ -111,7 +111,7 @@ All phases must meet these quality gates (per `guidelines.md` Section 3.3):
 
 **Validation**: Run `RUN-10` (test gate) after each phase.
 
-______________________________________________________________________
+---
 
 ## Milestone Checkpoints
 
@@ -145,7 +145,7 @@ ______________________________________________________________________
 
 **Final Validation**: All 24 SSOT policy checks passing (`RUN-01`).
 
-______________________________________________________________________
+---
 
 ## Related Documents
 
@@ -167,7 +167,7 @@ ______________________________________________________________________
 - [Testing Strategy](../03/05_TESTING.md)
 - [Code Examples](../../guides/usage/01_CODE_EXAMPLES.md)
 
-______________________________________________________________________
+---
 
 ## Document History
 

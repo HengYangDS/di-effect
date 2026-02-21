@@ -17,7 +17,7 @@
 - Canonical source: docs/ssot (this repo).
 - Maintenance: update docs/ssot directly; use SSOT-09 for count checks.
 
-______________________________________________________________________
+---
 
 ## 2. Core Alignment (Docs -> Code)
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 | Compilation cache         | docs/ssot/core/04/01_COMPILATION_CACHE.md                                 | core compiler + plan cache                 | ✅     | Progressive compilation implemented            |
 | Lifecycle/diagnostics     | docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md                             | core injector/scope                        | ✅     | pre/post hooks in injector/scope               |
 
-______________________________________________________________________
+---
 
 ## 3. Extension Alignment (Docs -> Code)
 
@@ -65,7 +65,7 @@ ______________________________________________________________________
 | di-effect-ai            | Ecosystem plan | packages/di-effect-ai            | ✅     | Prompts/tools + OpenAI adapter (client.chat.completions.create only)                        |
 | di-effect-api           | Ecosystem plan | packages/di-effect-api           | ✅     | gRPC context + channel helpers                                                              |
 
-______________________________________________________________________
+---
 
 ## 4. Quality Gates Alignment (Docs -> Tooling)
 
@@ -100,13 +100,13 @@ ______________________________________________________________________
 | Doc count check           | docs/ssot/NOTICE.md                            | ✅     | [SSOT-09](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Policy runner             | 03_CLOSED_LOOP_CHECKLIST.md                    | ✅     | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                        |
 
-______________________________________________________________________
+---
 
 ## 5. Known SSOT Drift (Requires SSOT Update)
 
 Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mirror these deltas. Benchmark baseline remains environment-specific by design; compare script skips on platform/python mismatch.
 
-______________________________________________________________________
+---
 
 ## 6. Next Actions (Stage 0-6)
 
@@ -116,7 +116,7 @@ ______________________________________________________________________
 - [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
 - Next: publish packages (credentials + registry target required).
 
-______________________________________________________________________
+---
 
 ## 7. Pyproject Metadata Audit (2026-02-09)
 

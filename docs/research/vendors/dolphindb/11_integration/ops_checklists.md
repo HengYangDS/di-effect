@@ -10,7 +10,7 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## DDB-13.02 Production Go-Live Checklist (Short)
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - SLA dashboards and alerts ready (aligned to DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - Rollback path and incident plan complete.
 
-______________________________________________________________________
+---
 
 ## DDB-13.03 Rollback and Incident Playbook (Template)
 

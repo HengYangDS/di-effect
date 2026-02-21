@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-20
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -34,7 +34,7 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 - ADR-011: Observability Strategy - return data objects instead of printing
 - ADR-003: Core Effect Type Standardization - Computation is a policy wrapper over Effect (not an FP abstraction)
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 1. [injector/threading.py](#4-injectorthreadingpy) - thread safety (ADR-012)
 1. [injector/asyncio.py](#5-injectorasynciopy) - async injection (ADR-010)
 
-______________________________________________________________________
+---
 
 ## 1. Module structure
 
@@ -83,7 +83,7 @@ graph.py (standalone tool module used by injector)
 registry.py (see 03.03, used by injector)
 ```
 
-______________________________________________________________________
+---
 
 ## 2. graph.py
 
@@ -595,7 +595,7 @@ def test_dependency_graph() -> None:
         )
 ```
 
-______________________________________________________________________
+---
 
 ## 3. injector.py
 
@@ -844,7 +844,7 @@ if DEBUG:
 
 **Note**: This API is a Phase 2 optional feature. See [../05/05_PHASE4_PRODUCTION.md Appendix A](../05/05_PHASE4_PRODUCTION.md#appendix-a-observability-implementation-guide---adr-011).
 
-______________________________________________________________________
+---
 
 ## 4. injector/threading.py
 
@@ -867,7 +867,7 @@ class ThreadSafeInjector(Injector):
         self._scope = ScopeManager(self._registry.get_global_version(), lock=threading.Lock())
 ```
 
-______________________________________________________________________
+---
 
 ## 5. injector/asyncio.py
 
@@ -985,7 +985,7 @@ class AsyncInjector(Injector):
                 )
 ```
 
-______________________________________________________________________
+---
 
 ## Code Statistics
 
@@ -1000,7 +1000,7 @@ ______________________________________________________________________
 Total ~370 DI system implementation (4 modules)
 ```
 
-______________________________________________________________________
+---
 
 ## Test Coverage Requirements
 
@@ -1015,7 +1015,7 @@ Critical paths: 100%
 Failure path coverage: >80%
 ```
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

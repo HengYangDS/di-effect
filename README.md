@@ -37,7 +37,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
 
 See [docs/INSTALL.md](docs/INSTALL.md) for detailed installation guide.
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -69,7 +69,7 @@ print(user_service.get_user(1))
 
 See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 
-______________________________________________________________________
+---
 
 ## Docs and Entry Points
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) - Contributing guide
 - [SECURITY.md](SECURITY.md) - Security policy
 
-______________________________________________________________________
+---
 
 ## Packages
 
@@ -118,7 +118,7 @@ ______________________________________________________________________
 
 See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
-______________________________________________________________________
+---
 
 ## Layout
 
@@ -135,7 +135,7 @@ ______________________________________________________________________
 
 See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
 
-______________________________________________________________________
+---
 
 ## Compatibility
 
@@ -147,7 +147,7 @@ ______________________________________________________________________
     `di_effect_compat.zoneinfo` for stdlib/backport shims.
   - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.metadata`.
 
-______________________________________________________________________
+---
 
 ## Development
 
@@ -181,7 +181,7 @@ ______________________________________________________________________
 - Run tox quality gates: RUN-98.
 - Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker` (optional synthetic data), and `allure-pytest` for Allure reports.
 
-______________________________________________________________________
+---
 
 ## Autonomous workflow
 
@@ -192,7 +192,7 @@ ______________________________________________________________________
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit`
   - `python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
 
-______________________________________________________________________
+---
 
 ## Examples
 

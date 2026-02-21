@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -16,7 +16,7 @@ ______________________________________________________________________
 - [Minimal DSL and Execution](#minimal-dsl-and-execution)
 - [Result Handling Policy](#result-handling-policy)
 
-______________________________________________________________________
+---
 
 ## Contract Clarifications - DSL + Adapter
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or `.require_run_context()`; see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
 
-______________________________________________________________________
+---
 
 ## Canonical Pipeline Model
 
@@ -115,7 +115,7 @@ Notes:
 - Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
-______________________________________________________________________
+---
 
 ## Minimal DSL and Execution
 
@@ -353,7 +353,7 @@ Notes:
 
 - This shape is referenced by event triggers and adapter mappings.
 
-______________________________________________________________________
+---
 
 ## Result Handling Policy
 

@@ -11,7 +11,7 @@ Performance guides cover benchmarking, resource limits, and observability for pr
 
 **Philosophy**: Use standard tooling (pytest-benchmark) and clear separation of concerns (tests / tools / data / docs).
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -87,7 +87,7 @@ ______________________________________________________________________
 
 **Use Case**: Problem solving, optimization
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -137,7 +137,7 @@ summary = aggregator.summary()
 print(f"P99 latency: {summary.p99_resolution_time_ms:.2f}ms")
 ```
 
-______________________________________________________________________
+---
 
 ## Directory Structure
 
@@ -170,7 +170,7 @@ var/benchmarks/                # Generated data (gitignored)
 `-- latest.json                # Latest run results
 ```
 
-______________________________________________________________________
+---
 
 ## Design Principles
 
@@ -199,7 +199,7 @@ ______________________________________________________________________
 - Configurable thresholds
 - JSON output for automation
 
-______________________________________________________________________
+---
 
 ## Performance Targets
 
@@ -211,7 +211,7 @@ ______________________________________________________________________
 | Deep resolution     | < 10ms | `test_deep_resolution` (10-level graph)                           |
 | Wide resolution     | < 8ms  | `test_wide_resolution` (10 dependencies)                          |
 
-______________________________________________________________________
+---
 
 ## See Also
 

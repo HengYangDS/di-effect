@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -18,7 +18,7 @@ ______________________________________________________________________
 - [Do / Do Not](#do--do-not)
 - [Pointers](#pointers)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Use when:
 - You need bounded degradation with explicit audit.
 - You must keep app-layer changes minimal.
 
-______________________________________________________________________
+---
 
 ## Minimal Keys
 
@@ -45,7 +45,7 @@ Notes:
 
 - Key names are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT). Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) mirrors the registry for documentation.
 
-______________________________________________________________________
+---
 
 ## Decision Rules (Minimal)
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 | no healthy candidates | degrade or fail fast     | `source.degraded` signal  |
 | staleness beyond max  | fail fast + page         | freshness breach          |
 
-______________________________________________________________________
+---
 
 ## Do / Do Not
 
@@ -71,7 +71,7 @@ Do not:
 - Merge sources with incompatible keys or partitions.
 - Allow stale output beyond `source.degrade.max_staleness_s`.
 
-______________________________________________________________________
+---
 
 ## Pointers
 

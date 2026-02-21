@@ -6,7 +6,7 @@
 - **Status**: Active
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
 
-______________________________________________________________________
+---
 
 ## 🚀 Quick Start
 
@@ -18,7 +18,7 @@ ______________________________________________________________________
 
 **Recommended path**: Quick Reference → Status → Quick Start Guide → Explore by section
 
-______________________________________________________________________
+---
 
 ## 📚 Key Documents
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - **[Guides](guides/README.md)** - Developer guides (74 docs)
 - **[Planning](planning/README.md)** - Roadmap and execution (4 docs)
 
-______________________________________________________________________
+---
 
 ## 🗺️ Documentation Map
 
@@ -103,7 +103,7 @@ Key ADRs:
 
 **Entry**: [planning/README.md](planning/README.md)
 
-______________________________________________________________________
+---
 
 ## 🧭 Navigation by Role
 
@@ -135,7 +135,7 @@ ______________________________________________________________________
 1. [Performance Tuning](guides/perf/README.md) (browse)
 1. [Lifecycle Diagnostics](core/04/02_LIFECYCLE_DIAGNOSTICS.md) (reference)
 
-______________________________________________________________________
+---
 
 ## 📊 Documentation Statistics
 
@@ -153,7 +153,7 @@ ______________________________________________________________________
 - Data Platform Appendix: 1446 lines
 - DI System: 1025 lines
 
-______________________________________________________________________
+---
 
 ## 🔨 Maintenance
 
@@ -178,7 +178,7 @@ Run full policy gate: `python -m scripts.run.run_policy_gate` (RUN-01)
 
 All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linking elsewhere. See [NOTICE.md](NOTICE.md) for governance rules.
 
-______________________________________________________________________
+---
 
 ## 🔗 Related Documentation
 
@@ -187,7 +187,7 @@ ______________________________________________________________________
 - **QUICKSTART**: See [../QUICKSTART.md](../QUICKSTART.md) for environment setup
 - **ARCHITECTURE**: See [../ARCHITECTURE.md](../ARCHITECTURE.md) for system overview
 
-______________________________________________________________________
+---
 
 ## 📝 Recent Updates
 

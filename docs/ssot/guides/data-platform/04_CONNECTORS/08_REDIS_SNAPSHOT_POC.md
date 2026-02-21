@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 This PoC shows a Redis key snapshot being extracted and written to a JSON
 file sink using `source.type=redis` and `sink.type=file`.
 
-______________________________________________________________________
+---
 
 ## Capability Statement
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - The PoC uses the same low-code runner pattern as other IO examples.
 - Sink writing is handled by `register_file_io` (`sink.format=json`).
 
-______________________________________________________________________
+---
 
 ## PoC DSL (Snapshot)
 
@@ -65,7 +65,7 @@ flowchart TD
   extract_redis --> load_snapshot
 ```
 
-______________________________________________________________________
+---
 
 ## PoC ETL Run (Minimal)
 
@@ -87,7 +87,7 @@ register_file_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
-______________________________________________________________________
+---
 
 ## Execution Notes
 
@@ -97,7 +97,7 @@ ______________________________________________________________________
   keep `source.type=redis` and `source.uri` in the `redis://` scheme for portability.
 - Snapshot decoding is controlled by `source.params.decode`.
 
-______________________________________________________________________
+---
 
 ## Evidence Bundle
 

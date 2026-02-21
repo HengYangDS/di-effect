@@ -18,7 +18,7 @@
 >
 > **Usage**: Keep core data structures immutable; only `Scope` provides a mutable runtime store exception.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -47,7 +47,7 @@ di-effect-core manages the registry, dependency graph, execution plan, and Scope
 
 Immutable structures provide structural sharing, traceability, and concurrency safety, making them a reasonable core foundation.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -83,7 +83,7 @@ ______________________________________________________________________
 - **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 - **Target applicability**: Targets are absolute per backend; CI gates each backend independently.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Minimums are attrs >= 22.2.0, pyrsistent >= 0.18; MapBackend backend versions (immutables) are defined in ADR-029; pins/ranges and env markers are SSOT in [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned versions, Python 3.7+ uses compatible ranges.
 - **SSOT**: Dependencies/compatibility/versions/CI are only referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -132,7 +132,7 @@ ______________________________________________________________________
 - MapBackend selection, semantics, and diagnostics are defined in ADR-029; core components use MapBackend for hot-path maps.
 - MapBackend remains a core abstraction; keep the interface minimal and selection centralized per ADR-029.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -155,7 +155,7 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 - **Compatibility**: Use `di_effect_compat.attrs.frozen`; compat only disables slots for Generic classes when the runtime cannot support slots + Generic. `cached_property` relies on `__dict__` on older Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -190,7 +190,7 @@ flowchart LR
 1. **Deep immutability** -> `pyrsistent`
 1. **Simple value object** -> `di_effect_compat.attrs.frozen`
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -230,7 +230,7 @@ flowchart LR
 
 **Isolation Mechanism**: Effect is the only boundary; the framework manages Effect composition without intruding on Effect internals or business data structures. The user layer remains unconstrained.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -263,13 +263,13 @@ MapBackend micro performance evidence is in ADR-029; system-level targets are de
 1. Deterministic plan normalization test: identical logical plan yields the same dependency token ordering across backends and Python versions (3.6-3.13).
 1. MapBackend selection, parity, and diagnostics acceptance criteria are defined in ADR-029.
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
 MapBackend selection, semantics, and diagnostics are defined in ADR-029. This ADR focuses on immutability semantics and version retention.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -280,7 +280,7 @@ ______________________________________________________________________
 | Pure immutables | Fast but low-level API                                                          | Not suitable for complex object modeling |
 | Custom stores   | Controllable but high maintenance cost                                          | Not recommended                          |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -299,7 +299,7 @@ ______________________________________________________________________
 - Persistent data structures: https://en.wikipedia.org/wiki/Persistent_data_structure
 - HAMT: https://en.wikipedia.org/wiki/Hash_array_mapped_trie
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -482,7 +482,7 @@ Notes:
 
 MapBackend microbench results are defined in ADR-029. System-level targets remain in "Performance and Stability Targets".
 
-______________________________________________________________________
+---
 
 ## Version History
 

@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -16,7 +16,7 @@ ______________________________________________________________________
 - [Connection Pool, Parallelism, and Resource Management](#connection-pool-parallelism-and-resource-management)
 - [Backfill, Partitioning, Checkpoint, Retry](#backfill-partitioning-checkpoint-retry)
 
-______________________________________________________________________
+---
 
 ## Performance and Robustness
 
@@ -37,7 +37,7 @@ Principles:
 - Preserve Result boundaries.
 - Immutable specs for stable cache keys and reproducibility.
 
-______________________________________________________________________
+---
 
 ## Connection Pool, Parallelism, and Resource Management
 
@@ -84,7 +84,7 @@ Notes:
 - Keep shared resources isolated with scopes or external locks.
 - Avoid implicit parallelism in the sync Injector.
 
-______________________________________________________________________
+---
 
 ## Backfill, Partitioning, Checkpoint, Retry
 

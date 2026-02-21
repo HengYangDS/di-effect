@@ -13,7 +13,7 @@ Observability extensions for di-effect.
 - `di_effect_observability.plugins`
 - `di_effect_observability.resources`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -23,7 +23,7 @@ import di_effect_observability.contracts
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

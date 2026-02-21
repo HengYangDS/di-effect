@@ -26,7 +26,7 @@ Production-grade examples for **data governance, quality checks, lineage trackin
 - **90% less time** spent debugging lineage issues (auto-generated graphs)
 - **Zero manual effort** for catalog updates (auto-synced from specs)
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -61,7 +61,7 @@ pip install acryl-datahub        # For DataHub catalog emission
 - 2 GB RAM (for quality check execution)
 - Optional: DataHub instance (for catalog integration)
 
-______________________________________________________________________
+---
 
 ## Examples in This Directory
 
@@ -402,7 +402,7 @@ DataHub UI updated (no manual entry!)
 - ✅ Ownership and classification enforced
 - ✅ Search and discovery for data consumers
 
-______________________________________________________________________
+---
 
 ## Learning Order
 
@@ -435,7 +435,7 @@ Jump directly to `quality_lineage.py` for the complete pattern combining:
 - Multi-framework quality checks
 - Artifact export for visualization
 
-______________________________________________________________________
+---
 
 ## Integration Points
 
@@ -486,7 +486,7 @@ requests.post(
 )
 ```
 
-______________________________________________________________________
+---
 
 ## Real-World Applications
 
@@ -611,7 +611,7 @@ for entry in entries:
 - Catalog accuracy: 98% (synced from code)
 - Time to discovery: Real-time (searchable immediately)
 
-______________________________________________________________________
+---
 
 ## Performance Considerations
 
@@ -663,7 +663,7 @@ else:
 
 **Impact**: 5s computation → \<50ms cache hit (100x speedup)
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -726,7 +726,7 @@ if os.getenv('ENVIRONMENT') == 'production':
     emit_datahub_catalog(entry, platform='dolphindb', env='PROD', server=PROD_URL)
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -774,7 +774,7 @@ def extract_bars(): ...
 def extract_bars(): ...
 ```
 
-______________________________________________________________________
+---
 
 ## Additional Resources
 
@@ -801,7 +801,7 @@ ______________________________________________________________________
 - **Great Expectations**: [greatexpectations.io](https://greatexpectations.io)
 - **Soda**: [soda.io](https://www.soda.io)
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

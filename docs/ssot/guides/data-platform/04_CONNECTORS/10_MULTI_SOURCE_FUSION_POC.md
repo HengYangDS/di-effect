@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -29,7 +29,7 @@ This PoC is batch-first and illustrates a two-source extract
 (`source.type = rdbms` + `source.type = file`) that merges overlapping
 records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
 
-______________________________________________________________________
+---
 
 ## Capability Statement
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - Fan-out sinks use `load_step` with `sink.type = dolphindb` and `sink.type = file`.
 - Edges are inferred from `inputs/outputs`; explicit edges remain available for non-IO dependencies.
 
-______________________________________________________________________
+---
 
 ## PoC DSL (Multi-Source Fusion)
 
@@ -91,7 +91,7 @@ spec = (
 )
 ```
 
-______________________________________________________________________
+---
 
 ## PoC ETL Run (Minimal)
 
@@ -117,7 +117,7 @@ register_dolphindb_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
-______________________________________________________________________
+---
 
 ## Execution Notes
 
@@ -126,7 +126,7 @@ ______________________________________________________________________
 - Optional `faker` usage is guarded; static data is used when unavailable.
 - PIT merge follows in the CDC/PIT section (05_PIT_CDC).
 
-______________________________________________________________________
+---
 
 ## Evidence Bundle
 

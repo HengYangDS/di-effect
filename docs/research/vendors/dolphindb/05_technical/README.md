@@ -67,7 +67,7 @@ Technical specifications, baselines, and infrastructure standards
 - [tactical_plan](tactical_plan.md)
 - [validation_matrix](validation_matrix.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

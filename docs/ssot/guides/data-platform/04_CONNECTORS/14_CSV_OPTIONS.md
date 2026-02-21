@@ -35,7 +35,7 @@ Rules:
 - When `quoting=none`, `escapechar` is required.
 - Defaults are safe for embedded commas and deterministic output.
 
-______________________________________________________________________
+---
 
 ## 2. Mapping to Engines
 
@@ -57,7 +57,7 @@ Notes:
 - Some engines do not support `strict`, `extrasaction`, or `restval`; preserve them in metadata.
 - Use adapter-specific fallbacks when a field is unsupported.
 
-______________________________________________________________________
+---
 
 ## 3. Financial Data Defaults
 
@@ -76,7 +76,7 @@ Rationale:
 - Safely handles embedded commas in text fields.
 - Compatible with high-volume minute bars and day bars.
 
-______________________________________________________________________
+---
 
 ## 4. Example
 
@@ -99,7 +99,7 @@ extract_step(
 )
 ```
 
-______________________________________________________________________
+---
 
 ## 5. Version History
 

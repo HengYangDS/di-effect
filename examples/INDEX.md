@@ -13,7 +13,7 @@
 - ⚡ [Performance optimization](#performance) → Advanced topics
 - 🔍 [Data governance & quality](#governance) → Enterprise features
 
-______________________________________________________________________
+---
 
 ## 📋 By Difficulty Level
 
@@ -59,7 +59,7 @@ ______________________________________________________________________
 
 **Total**: ~3 hours for advanced mastery
 
-______________________________________________________________________
+---
 
 ## 📚 By Learning Path
 
@@ -159,7 +159,7 @@ Step 8: streaming.py (40min) - Real-time streaming
 
 **Outcome**: Build production quant data platform
 
-______________________________________________________________________
+---
 
 ## 🎯 By Use Case
 
@@ -276,7 +276,7 @@ See [advanced_production/README.md](advanced_production/README.md) for 5-stage p
 | memmap_storage.py            | 🔴    | 20min | Memory-mapped I/O               |
 | 04_production_patterns.ipynb | 🔴    | 45min | Profiling & optimization        |
 
-______________________________________________________________________
+---
 
 ## ⏱️ By Time Investment
 
@@ -309,7 +309,7 @@ For comprehensive understanding:
 - 04_production_patterns.ipynb (45min)
 - streaming.py (40min)
 
-______________________________________________________________________
+---
 
 ## 🎓 By Learning Objective
 
@@ -353,7 +353,7 @@ ______________________________________________________________________
 
 **Total**: 2 hours
 
-______________________________________________________________________
+---
 
 ## 🔍 By Technology Stack
 
@@ -388,7 +388,7 @@ ______________________________________________________________________
 - datahub_integration.py
 - quality_lineage.py
 
-______________________________________________________________________
+---
 
 ## 📊 Difficulty Matrix
 
@@ -416,7 +416,7 @@ High Complexity (🔴)
 └─ Production patterns
 ```
 
-______________________________________________________________________
+---
 
 ## 🎯 Recommended Learning Sequences
 
@@ -455,7 +455,7 @@ ______________________________________________________________________
 
 **Outcome**: Expert-level proficiency
 
-______________________________________________________________________
+---
 
 ## 🔗 Quick Links
 
@@ -464,7 +464,7 @@ ______________________________________________________________________
 - **Troubleshooting**: [notebooks/README.md](notebooks/README.md#troubleshooting)
 - **Performance Tips**: [examples/README.md](README.md#performance-tips)
 
-______________________________________________________________________
+---
 
 ## 💡 Pro Tips
 
@@ -488,7 +488,7 @@ Best way to learn is breaking examples and fixing them.
 
 Use the "Related Examples" footer in each file to navigate to connected topics.
 
-______________________________________________________________________
+---
 
 ## 🆘 Need Help?
 

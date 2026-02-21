@@ -16,7 +16,7 @@ Pipeline DSL and metadata validation for di-effect.
 - `di_effect_data.io_spec`
 - ... (and 10 more modules)
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -26,7 +26,7 @@ import di_effect_data.backfill
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

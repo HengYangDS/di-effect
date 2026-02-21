@@ -10,7 +10,7 @@
 - **For Standards Lookup**: See [Quick Navigation](#-quick-navigation-by-need) below
 - **For DolphinDB Integration**: See [Cross-References to DolphinDB](#-cross-references-dolphindb-integration) section
 
-______________________________________________________________________
+---
 
 ## 📚 Complete Framework
 
@@ -73,7 +73,7 @@ ______________________________________________________________________
 | ----------------------------------------- | ----- | -------------------------------------------------- |
 | [90. References](90_references/README.md) | 1     | Glossary, governance mappings, reference materials |
 
-______________________________________________________________________
+---
 
 ## 🗺️ Quick Navigation by Need
 
@@ -92,7 +92,7 @@ ______________________________________________________________________
 | **Manage costs**                   | [Cost: Anomaly Alerts](11_cost/anomaly_alerts.md) → [Cost: Tier Rules](11_cost/tier_rules.md)                               |
 | **Handle incidents**               | [Advanced: Incident Response](10_advanced/incident_response.md) → [Operations: Runbooks](03_operations/runbook_template.md) |
 
-______________________________________________________________________
+---
 
 ## 📊 Governance Workflows
 
@@ -194,7 +194,7 @@ graph LR
 1. **Respond**: [Operations](03_operations/README.md) runbooks
 1. **Resolve**: [Advanced](10_advanced/README.md) incident response
 
-______________________________________________________________________
+---
 
 ## 🔗 Cross-References: DolphinDB Integration
 
@@ -211,7 +211,7 @@ These governance standards apply to DolphinDB integration. See corresponding Dol
 
 **Evidence Pack Mapping**: [DolphinDB Evidence Pack](../../vendors/dolphindb/02_poc_planning/evidence_pack.md) aligns with governance gates documented in [Release Acceptance](04_release/release_acceptance.md).
 
-______________________________________________________________________
+---
 
 ## 📋 Governance Checklist
 
@@ -243,7 +243,7 @@ ______________________________________________________________________
 - [ ] Data masking implemented
 - [ ] Retention policies enforced
 
-______________________________________________________________________
+---
 
 ## 📊 Statistics
 
@@ -254,7 +254,7 @@ ______________________________________________________________________
 
 **Organization**: ✅ Complete - all governance standards documented and organized
 
-______________________________________________________________________
+---
 
 ## 📝 Recent Updates
 
@@ -264,7 +264,7 @@ ______________________________________________________________________
 | 2026-02-19 | Phase 1: Core standards migrated, executive summary created |
 | 2026-02-12 | Governance framework baseline established                   |
 
-______________________________________________________________________
+---
 
 ## 🔗 Quick Links
 

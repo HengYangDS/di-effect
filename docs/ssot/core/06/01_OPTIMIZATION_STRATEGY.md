@@ -7,7 +7,7 @@
 
 > **Section Goal**: Provide a dialectical, system-level optimization plan that deepens SSOT/MECE/DRY/SOLID while improving performance, testability, maintainability, observability, agility, convenience, and extensibility.
 
-______________________________________________________________________
+---
 
 ## 1. Dialectical Analysis (Thesis → Antithesis → Synthesis)
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 | DX vs. Purity               | Convenience helpers | Semantic drift        | **Thin stdlib on core semantics**               |
 | Extensibility vs. Stability | Plugin free-for-all | Rigid contracts       | **Small, versioned extension points**           |
 
-______________________________________________________________________
+---
 
 ## 2. Kernelized Architecture (SSOT/MECE)
 
@@ -57,7 +57,7 @@ flowchart LR
  class Std,Perf,Obs,Data layer2
 ```
 
-______________________________________________________________________
+---
 
 ## 3. Unified Mechanisms (SSOT Targets)
 
@@ -70,7 +70,7 @@ ______________________________________________________________________
 | `Spec/Plan/Runner` | Build/compile/execute  | One protocol for all flows        | DI + Data + Orchestration |
 | `Event`            | Logging/metrics/traces | One event envelope                | Policy-driven sampling    |
 
-______________________________________________________________________
+---
 
 ## 4. Optimization Matrix (7 Dimensions)
 
@@ -86,7 +86,7 @@ ______________________________________________________________________
 | Convenience     | Thin stdlib helpers            | onboarding time            |
 | Extensibility   | Versioned extension points     | plugin break rate          |
 
-______________________________________________________________________
+---
 
 ## 5. Execution Plan (Phased)
 
@@ -98,7 +98,7 @@ ______________________________________________________________________
 1. **Event Plane**: standardize event envelope and sampling policy.
 1. **Perf Guards**: merge retry/bulkhead/timeout/circuit into guard chain.
 
-______________________________________________________________________
+---
 
 ## 6. Guardrails (Non-Negotiables)
 
@@ -110,7 +110,7 @@ ______________________________________________________________________
 - **No duplicate issue creation**: only `validators.issue`.
 - **No ad-hoc execution**: all execution through Spec/Plan/Runner.
 
-______________________________________________________________________
+---
 
 ## 7. Risks and Mitigations
 
@@ -122,7 +122,7 @@ ______________________________________________________________________
 | Over-abstraction    | Performance regressions | plan cache + profiling gates |
 | Policy bloat        | Complex rules           | rule registry + audit tests  |
 
-______________________________________________________________________
+---
 
 ## 8. Breaking Change Policy (Allowed)
 
@@ -132,7 +132,7 @@ ______________________________________________________________________
 - Replace duplicated interfaces with protocol adapters.
 - Prefer removal over backward shims unless required by tests.
 
-______________________________________________________________________
+---
 
 ## 9. Acceptance Checklist
 

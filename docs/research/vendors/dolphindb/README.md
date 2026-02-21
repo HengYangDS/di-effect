@@ -23,7 +23,7 @@ Start here for a 5-minute overview:
 | **DevOps / SRE**               | [Operations](08_operations/README.md) → [Monitoring](10_monitoring/README.md)                |
 | **Developer**                  | [Templates](06_templates/README.md) → [Optimization](07_optimization/README.md)              |
 
-______________________________________________________________________
+---
 
 ## Documentation Structure
 
@@ -63,7 +63,7 @@ ______________________________________________________________________
 | --------------------------------------------- | ----- | -------------------------------------------------------- |
 | **[90. References](90_references/README.md)** | 6     | Glossary, config baselines, pitfalls, SSOT promotion map |
 
-______________________________________________________________________
+---
 
 ## Common Workflows
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
 1. Tune partitions with [Partition Tuning](10_monitoring/partition_tuning.md)
 1. Profile with [Diagnostics](14_diagnostics/perf_profiling.md)
 
-______________________________________________________________________
+---
 
 ## SSOT Cross-References
 
@@ -118,7 +118,7 @@ See **[platform/governance](../../platform/governance/README.md)** for:
 - Audit and compliance templates
 - Cost and workload management
 
-______________________________________________________________________
+---
 
 ## Key Conventions
 
@@ -143,7 +143,7 @@ ______________________________________________________________________
 - **Phase 3**: Scale - Multi-tenant, cost control, runbooks
 - **Phase 4**: Optimize - ROI, performance tuning, reliability
 
-______________________________________________________________________
+---
 
 ## Statistics
 
@@ -171,7 +171,7 @@ ______________________________________________________________________
 - [14_diagnostics/README](14_diagnostics/README.md)
 - [90_references/README](90_references/README.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

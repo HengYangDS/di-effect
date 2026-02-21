@@ -16,7 +16,7 @@ Interactive Jupyter notebooks for hands-on learning of di-effect patterns.
 | ✅ Import in your code          | 📝 Progressive tutorials                  |
 | **Use for**: Reference, testing | **Use for**: Learning, workshops          |
 
-______________________________________________________________________
+---
 
 ## Getting Started
 
@@ -42,7 +42,7 @@ Your browser will open to `http://localhost:8888`
 
 Start with: **`quickstart/01_hello_di.ipynb`**
 
-______________________________________________________________________
+---
 
 ## Available Notebooks
 
@@ -139,7 +139,7 @@ Complete DSL coverage with interactive visualizations.
 **Time**: 90 minutes | **Level**: Intermediate
 Hands-on workshop with exercises and solutions.
 
-______________________________________________________________________
+---
 
 ## Notebook vs Python Files
 
@@ -185,7 +185,7 @@ ______________________________________________________________________
 
 **Recommendation**: Start with notebooks to learn, then use Python examples as reference.
 
-______________________________________________________________________
+---
 
 ## Feedback & Contribution
 
@@ -209,7 +209,7 @@ Want to create a notebook? We'd love to see:
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines.
 
-______________________________________________________________________
+---
 
 ## Technical Notes
 
@@ -252,7 +252,7 @@ html = f'''
 HTML(html)
 ```
 
-______________________________________________________________________
+---
 
 ## Alternative Platforms
 
@@ -274,7 +274,7 @@ Launch interactive environment:
 
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/your-org/di-effect/main?filepath=examples/notebooks)
 
-______________________________________________________________________
+---
 
 ## 🔧 Troubleshooting
 
@@ -360,7 +360,7 @@ from di_effect_core.injector import Injector  # Missing .core
 1. **Check examples**: Compare with working Python examples in `examples/`
 1. **Open issue**: If problem persists, report with notebook + error
 
-______________________________________________________________________
+---
 
 ## FAQ
 
@@ -389,7 +389,7 @@ A: Yes, but you'll need to install packages first:
 !pip install git+https://github.com/your-org/di-effect.git#subdirectory=packages/di-effect-core
 ```
 
-______________________________________________________________________
+---
 
 ## Resources
 

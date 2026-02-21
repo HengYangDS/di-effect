@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - [Candidate Source Consistency Checks (Minimal)](#candidate-source-consistency-checks-minimal)
 - [Fusion Diff Template (Minimal)](#fusion-diff-template-minimal)
 
-______________________________________________________________________
+---
 
 ## Polars/Arrow Schema Alignment
 
@@ -42,7 +42,7 @@ Notes:
 - Polars can export Arrow tables.
 - IO managers validate schema before writing.
 
-______________________________________________________________________
+---
 
 ## Schema Checkpoint Helper (Minimal)
 
@@ -68,7 +68,7 @@ Notes:
 - Store the checkpoint in your schema registry or audit sink.
 - Use `schema.*` metadata as the policy surface; checkpoints are operational evidence.
 
-______________________________________________________________________
+---
 
 ## Distributed Resource Isolation - Dask/Ray
 
@@ -93,7 +93,7 @@ Notes:
 - Keep pool config in providers.
 - Avoid per-step cluster spin-up unless required.
 
-______________________________________________________________________
+---
 
 ## Distributed Checkpoint and Replay
 
@@ -119,7 +119,7 @@ Notes:
 - Redis store types include Redis-protocol engines (for example, Dragonfly);
   keep `checkpoint.store.type` as `redis` for portability.
 
-______________________________________________________________________
+---
 
 ## Multi-source Failover and Degradation (Minimal)
 
@@ -185,7 +185,7 @@ Fusion pattern (minimal):
 - Reconcile with a deterministic merge step (priority order, idempotent sink).
 - Emit lineage to all inputs and the merged output.
 
-______________________________________________________________________
+---
 
 ## Candidate Source Consistency Checks (Minimal)
 
@@ -208,7 +208,7 @@ Notes:
 - Fail the merge if key or watermark alignment cannot be guaranteed.
 - Use [05_FUSION_ACCEPTANCE_CASES.md](05_FUSION_ACCEPTANCE_CASES.md) for example evidence bundles.
 
-______________________________________________________________________
+---
 
 ## Fusion Diff Template (Minimal)
 

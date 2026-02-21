@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
 - [Point-in-Time (PIT) in ODS](#point-in-time-pit-in-ods)
 - [PIT/CDC Meta Tables - SSOT (Minimal)](#pitcdc-meta-tables---ssot-minimal)
 
-______________________________________________________________________
+---
 
 ## Point-in-Time (PIT) in ODS
 

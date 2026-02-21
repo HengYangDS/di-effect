@@ -5,7 +5,7 @@
 - **Last Updated**: 2026-02-21
 - **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Medium-term Enhancements (Quarter 1)
 
@@ -107,7 +107,7 @@ docs/
 1. Generate API reference pages
 1. Link to usage guides
 
-______________________________________________________________________
+---
 
 ## Long-term Vision (Quarter 2-4)
 
@@ -168,7 +168,7 @@ pytest --doctest-modules docs/
 1. Automated quality checks
 1. Contributor recognition
 
-______________________________________________________________________
+---
 
 ## Optional Enhancements
 

@@ -10,7 +10,7 @@
 - ✅ docs/release/CHANGELOG.md updated
 - ✅ All wheel files built (30 packages)
 
-______________________________________________________________________
+---
 
 ## Step 1: Navigate to Release Page
 
@@ -18,7 +18,7 @@ ______________________________________________________________________
 1. Click **"Deployments"** → **"Releases"** in left sidebar
 1. Click **"New release"** button (top right)
 
-______________________________________________________________________
+---
 
 ## Step 2: Configure Release
 
@@ -105,7 +105,7 @@ Download wheel files from this release and install:
 pip install di_effect_core-0.3.0-py3-none-any.whl
 ```
 
-______________________________________________________________________
+---
 
 ## 📚 Documentation
 
@@ -115,7 +115,7 @@ ______________________________________________________________________
 - [docs/QUICKSTART.md](../QUICKSTART.md) - Quick start guide
 - [docs/ssot/README.md](../ssot/README.md) - SSOT documentation
 
-______________________________________________________________________
+---
 
 ## 🔥 Breaking Changes
 
@@ -126,7 +126,7 @@ ______________________________________________________________________
 
 See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
-______________________________________________________________________
+---
 
 ## 🐍 Python Compatibility
 
@@ -134,7 +134,7 @@ ______________________________________________________________________
 - **Tested**: Full matrix (py36-py313)
 - **Default Dev**: Python 3.12
 
-______________________________________________________________________
+---
 
 ## 🙏 Acknowledgments
 
@@ -181,7 +181,7 @@ In GitLab Release form:
 1. Repeat for all packages
 1. Or drag-and-drop multiple files at once
 
-______________________________________________________________________
+---
 
 ## Step 4: Additional Configuration
 
@@ -199,14 +199,14 @@ ______________________________________________________________________
 
 - **Released at**: 2026-02-20 (auto-filled from tag)
 
-______________________________________________________________________
+---
 
 ## Step 5: Publish Release
 
 1. Review all information
 1. Click **"Create release"** button
 
-______________________________________________________________________
+---
 
 ## Step 6: Verification
 
@@ -233,7 +233,7 @@ After release creation:
 
    - Share with team: http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0
 
-______________________________________________________________________
+---
 
 ## Step 7: Team Notification
 
@@ -268,7 +268,7 @@ Best regards,
 [Your Name]
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -296,7 +296,7 @@ git push origin v0.3.0  # Push tag
 **Problem**: Markdown not rendering
 **Solution**: Ensure proper markdown syntax (no tabs, correct headers)
 
-______________________________________________________________________
+---
 
 ## Alternative: CLI Release Creation
 
@@ -316,7 +316,7 @@ gitlab release create v0.3.0 \
   ]'
 ```
 
-______________________________________________________________________
+---
 
 ## Checklist
 
@@ -335,7 +335,7 @@ After publishing:
 - [ ] Team notified
 - [ ] Documentation links updated
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

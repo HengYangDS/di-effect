@@ -28,7 +28,7 @@ calendar alignment, symbology resolution, and universe membership under PIT rule
 - Vendor-specific data fields (adapters own that).
 - Feature computation and factor logic (business layer).
 
-______________________________________________________________________
+---
 
 ## 2. Market Registry Service
 
@@ -47,7 +47,7 @@ Rules:
 - Crypto markets are modeled as 24x7 sessions.
 - Packs are explicit; they do not auto-fill missing RunContext fields.
 
-______________________________________________________________________
+---
 
 ## 3. Calendar Service
 
@@ -65,7 +65,7 @@ Rules:
 - Session windows are required to align minute bars.
 - Calendars are time-zone aware and market-specific.
 
-______________________________________________________________________
+---
 
 ## 4. Symbology Service
 
@@ -83,7 +83,7 @@ Rules:
 - No overlapping validity windows for the same symbol.
 - FX pairs and crypto symbols are resolved by `venue_id` when required.
 
-______________________________________________________________________
+---
 
 ## 5. Universe Service
 
@@ -100,7 +100,7 @@ Rules:
 - Universe is **event-based**, never a static list.
 - Membership events are stored with effective_time.
 
-______________________________________________________________________
+---
 
 ## 6. Derivatives Chains
 
@@ -117,7 +117,7 @@ Rules:
 - Roll rules are explicit and versioned.
 - Option chains are PIT-bound and instrument-type aware.
 
-______________________________________________________________________
+---
 
 ## 7. RunContext Integration
 
@@ -135,7 +135,7 @@ RunContext fields required for reference services:
 
 Adapters and runners must fail early if any required reference id is missing.
 
-______________________________________________________________________
+---
 
 ## 8. Validation and Automation
 
@@ -154,7 +154,7 @@ Automation targets:
 - Cache PIT snapshots per `as_of` to avoid recomputation.
 - Auto-reconcile symbology changes with instrument master updates.
 
-______________________________________________________________________
+---
 
 ## 9. Version History
 

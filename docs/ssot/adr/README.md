@@ -7,7 +7,7 @@
 
 This directory contains ADRs for the di-effect-core framework.
 
-______________________________________________________________________
+---
 
 ## Index
 
@@ -61,7 +61,7 @@ ______________________________________________________________________
 | [ADR-026](./ADR-026-SERIALIZATION_STRATEGY.md)         | Serde Serialization Strategy                          | Serialization          | Accepted   |
 | [ADR-035](./ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md) | Orchestration Adapter Contract                        | Orchestration adapters | Accepted   |
 
-______________________________________________________________________
+---
 
 ## How to Read
 
@@ -86,7 +86,7 @@ P0 -> P1 -> P2 to build the overall understanding.
 - **Serialization**: ADR-026 -> ADR-025 -> ADR-023
 - **Pipeline and orchestration**: ADR-034 -> ADR-035 -> ADR-020
 
-______________________________________________________________________
+---
 
 ## ADR Format
 
@@ -116,7 +116,7 @@ ______________________________________________________________________
 ## Version History
 ```
 
-______________________________________________________________________
+---
 
 ## Supporting ADR Artifacts
 
@@ -124,7 +124,7 @@ ______________________________________________________________________
 - [ADR_DEPENDENCY_MAP.md](./ADR_DEPENDENCY_MAP.md) - ADR dependency map
 - [ADR_AUDIT_REPORT.md](./ADR_AUDIT_REPORT.md) - ADR audit report and SSOT alignment review
 
-______________________________________________________________________
+---
 
 ## Related Documents
 
@@ -136,7 +136,7 @@ ______________________________________________________________________
 - [Core Types](../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 - [Injector System](../core/03/02_DI_SYSTEM.md)
 
-______________________________________________________________________
+---
 
 ## Version History
 

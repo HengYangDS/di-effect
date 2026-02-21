@@ -36,7 +36,7 @@ Performance diagnostics, profiling, and troubleshooting
 - [script_versioning](script_versioning.md)
 - [streaming_cep](streaming_cep.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

@@ -10,7 +10,7 @@ This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) 
 
 **Why This Matters**: Institutional quantitative funds are required to prove their backtest methodology prevents look-ahead bias. PIT semantics are industry standard for compliance.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - **Knowledge**: Understand SQL, database triggers, event sourcing concepts
 - **Time**: 1.5 hours to complete all examples
 
-______________________________________________________________________
+---
 
 ## Key Concepts
 
@@ -77,7 +77,7 @@ def backtest_2023():
 
 **Real-World Impact**: Studies show look-ahead bias inflates returns by 10-30% annualized.
 
-______________________________________________________________________
+---
 
 ## Examples in This Directory
 
@@ -477,7 +477,7 @@ returns_correct = backtest_with_pit()   # 22% annualized return
 # Difference: 13% overstated due to look-ahead bias!
 ```
 
-______________________________________________________________________
+---
 
 ## Learning Order
 
@@ -497,7 +497,7 @@ Step 3: fundamental_pit.py (30min)
   Learn: Real-world application, report_date vs publish_date, factor calculation
 ```
 
-______________________________________________________________________
+---
 
 ## Integration Points
 
@@ -512,7 +512,7 @@ ______________________________________________________________________
 - `data_fusion/multi_source_pit.py` - Combine multiple PIT sources
 - `advanced_production/streaming.py` - Real-time CDC streaming
 
-______________________________________________________________________
+---
 
 ## Real-World Architecture
 
@@ -540,7 +540,7 @@ Backtest Engine (uses PIT data)
 
 **This Directory Covers**: CDC Capture + CDC Processor components
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -595,7 +595,7 @@ stream = BinLogStreamReader(
 
 **Impact**: Reprocess hours/days of data after crash → data loss or duplication
 
-______________________________________________________________________
+---
 
 ## Performance Considerations
 
@@ -664,7 +664,7 @@ with ThreadPoolExecutor(max_workers=NUM_SHARDS) as executor:
 
 **Throughput**: 10k → 80k events/sec (8-way parallelism)
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -725,7 +725,7 @@ except Exception as e:
     # Continue processing
 ```
 
-______________________________________________________________________
+---
 
 ## Additional Resources
 

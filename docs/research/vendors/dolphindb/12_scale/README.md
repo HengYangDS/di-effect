@@ -40,7 +40,7 @@ Scaling strategies, multi-asset models, and multi-market deployments
 - [scale_out_strategy](scale_out_strategy.md)
 - [sla_budget_gates](sla_budget_gates.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

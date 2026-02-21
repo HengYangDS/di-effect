@@ -11,7 +11,7 @@ Reference map: `ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md` (Dao -> Fa ->
 Open merge requests from feature branches into dev, then merge dev into master
 for releases.
 
-______________________________________________________________________
+---
 
 ## Development Setup
 
@@ -49,7 +49,7 @@ Poetry is optional and best suited for a subset of packages. Create a local
 Poetry project and add packages as editable path dependencies. Use ENV-08 to
 install Poetry. Once the project exists, use ENV-09 to install dev deps.
 
-______________________________________________________________________
+---
 
 ## IDE Alignment
 
@@ -60,7 +60,7 @@ ______________________________________________________________________
   `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or
   `python -m scripts.sync.sync_ide_settings --ide-dir .idea`).
 
-______________________________________________________________________
+---
 
 ## Required Checks
 
@@ -72,21 +72,21 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
 
-______________________________________________________________________
+---
 
 ## Optional Local Hooks
 
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged files).
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at `.config/.pre-commit-config.yaml`).
 
-______________________________________________________________________
+---
 
 ## Documentation
 
 - SSOT lives in docs/ssot. Update the registry and counts as required.
 - Follow the design style guide: ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
 
-______________________________________________________________________
+---
 
 ## Requirements Files
 
@@ -94,7 +94,7 @@ ______________________________________________________________________
 - SSOT is pyproject.toml (tool.di_effect.dev_requirements + package metadata).
 - Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 
-______________________________________________________________________
+---
 
 ## Tips
 

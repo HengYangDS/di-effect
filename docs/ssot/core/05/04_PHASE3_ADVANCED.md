@@ -6,7 +6,7 @@
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -20,13 +20,13 @@ ______________________________________________________________________
   - [ADR-033](../../adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
   - [../../guides/perf/01_BENCHMARKS.md](../../guides/perf/01_BENCHMARKS.md) - Performance targets
 
-______________________________________________________________________
+---
 
 ## Document Purpose
 
 This document details the **Phase 3 Advanced Features implementation**, covering performance optimization through progressive compilation and developer experience improvements through constructor injection, lazy resolution, and lifecycle management. This phase takes 8 days and balances performance with usability.
 
-______________________________________________________________________
+---
 
 ## Section Goal
 
@@ -62,7 +62,7 @@ flowchart LR
 
 **Key insight**: Balance performance and experience
 
-______________________________________________________________________
+---
 
 ## 1. Scope
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
 
 **Total**: 8 days
 
-______________________________________________________________________
+---
 
 ## 2. Key Tasks
 
@@ -412,7 +412,7 @@ class DiagnosticInjector(Injector):
 - [OK] Diagnostic traces capture full resolution tree
 - [OK] Minimal overhead when diagnostics disabled
 
-______________________________________________________________________
+---
 
 ## 3. Phase 3 Deliverables
 
@@ -425,7 +425,7 @@ ______________________________________________________________________
 | Performance results  | Performance validation           |
 | Examples             | examples/advanced/\*.py          |
 
-______________________________________________________________________
+---
 
 ## 4. Performance Validation
 
@@ -435,7 +435,7 @@ After Phase 3 completion, validate against performance targets:
 - Memory overhead: \<10% for typical workloads
 - Async speedup: 2-3x for independent dependencies
 
-______________________________________________________________________
+---
 
 ## Summary
 

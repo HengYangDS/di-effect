@@ -12,7 +12,7 @@ monorepo.
   extension packages unless an ADR explicitly moves them into core.
 - Cross-cutting rules: SSOT + MECE + DRY, SOLID, and the repo hygiene policy.
 
-______________________________________________________________________
+---
 
 ## Primary references (SSOT order)
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 
 If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 
-______________________________________________________________________
+---
 
 ## Agent guardrails (systemic)
 
@@ -41,14 +41,14 @@ ______________________________________________________________________
 - If evidence conflicts or is missing, stop and ask; do not improvise.
 - Preserve established patterns unless the user explicitly requests change.
 
-______________________________________________________________________
+---
 
 ## Skills
 
 - Repo-local skills: none registered yet.
 - If `.codex/skills/SKILLS_INDEX.md` exists, follow it and use skills by name.
 
-______________________________________________________________________
+---
 
 ## Change boundaries
 
@@ -58,7 +58,7 @@ ______________________________________________________________________
 - Do not add new top-level folders without SSOT approval.
 - Keep changes MECE and avoid duplicating facts across docs.
 
-______________________________________________________________________
+---
 
 ## Core architecture summary (non-SSOT)
 
@@ -83,7 +83,7 @@ ______________________________________________________________________
 - Observability: core returns data only; logging and metrics live in hooks or
   extension packages.
 
-______________________________________________________________________
+---
 
 ## Design rules
 
@@ -93,7 +93,7 @@ ______________________________________________________________________
 - Public APIs are fully type hinted; use `typing_extensions` backports.
 - Keep interfaces minimal and stable; push optional features to extensions.
 
-______________________________________________________________________
+---
 
 ## Naming and terminology
 
@@ -103,7 +103,7 @@ ______________________________________________________________________
 - Use `dep` for DI metadata and `ctx` for runtime context.
 - Avoid IoC/Container/bean terminology.
 
-______________________________________________________________________
+---
 
 ## Code style
 
@@ -114,7 +114,7 @@ ______________________________________________________________________
   imports, __all__, types/constants, implementations.
 - Comments should be rare and only explain non-obvious logic.
 
-______________________________________________________________________
+---
 
 ## Repo layout and hygiene
 
@@ -125,7 +125,7 @@ ______________________________________________________________________
 - Do not add new top-level folders without SSOT approval.
 - Keep examples and scripts under `examples/` and `scripts/`.
 
-______________________________________________________________________
+---
 
 ## SSOT and documentation rules
 
@@ -138,7 +138,7 @@ ______________________________________________________________________
 - Do not embed raw command logs in SSOT; keep evidence under `var/evidence/`.
 - Follow SSOT markdown and lint rules from `rules/guidelines.md`.
 
-______________________________________________________________________
+---
 
 ## Autonomous execution protocol
 
@@ -155,7 +155,7 @@ ______________________________________________________________________
 - Batch related work to avoid micro-iterations; prefer fewer, larger passes.
 - If blocked on a decision, continue with other independent work first.
 
-______________________________________________________________________
+---
 
 ## Testing and quality gates
 
@@ -165,7 +165,7 @@ ______________________________________________________________________
 - Optional suites are opt-in and require env flags; do not auto-enable.
 - For doc-only changes, note that tests were not run.
 
-______________________________________________________________________
+---
 
 ## Git and safety
 
@@ -173,7 +173,7 @@ ______________________________________________________________________
 - Do not revert unrelated changes in a dirty worktree.
 - Prefer small, focused edits; keep diffs MECE.
 
-______________________________________________________________________
+---
 
 ## Dependencies and locks
 
@@ -184,7 +184,7 @@ ______________________________________________________________________
   run `python -m scripts.generate.generate_pyproject_layout -p <package>` and
   verify with `python -m scripts.checks.check_pyproject_layout -p <package>`.
 
-______________________________________________________________________
+---
 
 ## Autonomous evolution
 
@@ -192,7 +192,7 @@ ______________________________________________________________________
 - Store evidence under `var/evidence/` and review `autonomous-evolve.json`.
 - Review `assumptions-summary.txt` and resolve any `revisit=true` entries.
 
-______________________________________________________________________
+---
 
 ## Autonomy checklist
 
@@ -201,7 +201,7 @@ ______________________________________________________________________
 - Evidence stored under `var/evidence/<tag>/`.
 - SSOT counts updated (SSOT-09) after doc changes.
 
-______________________________________________________________________
+---
 
 ## Change checklist
 

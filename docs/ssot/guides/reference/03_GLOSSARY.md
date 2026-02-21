@@ -13,7 +13,7 @@
 - **Metadata (DI layer)**: `dep` - dependency declaration (symmetric with `ctx`)
 - **Value-level (runtime)**: `ctx` - Effect runtime context
 
-______________________________________________________________________
+---
 
 ## Usage Notes
 
@@ -38,7 +38,7 @@ Follow the classic translation triad:
 1. **Must not use** terms in the "Forbidden terms" column
 1. Prefer English terms in code; keep comments in English for consistency
 
-______________________________________________________________________
+---
 
 ## Quick Index
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 | **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand                | Section 2.2 FAQ Q3 |
 | **DI vs IoC**                    | Concrete implementation vs abstract design principle                | Section 1.1 FAQ Q7 |
 
-______________________________________________________________________
+---
 
 ## 1. Core Concepts
 
@@ -220,7 +220,7 @@ class ConsumerLegacy:
         pass
 ```
 
-______________________________________________________________________
+---
 
 ## 2. Effect System
 
@@ -408,7 +408,7 @@ result = get_user(42).run(ctx)
 
 **Reference**: ADR-002, ADR-004
 
-______________________________________________________________________
+---
 
 ## 3. Architecture Concepts
 
@@ -478,7 +478,7 @@ registry.add(UserService, factory) # unclear semantics
 registry.get(UserService) # confused with dict
 ```
 
-______________________________________________________________________
+---
 
 ## 4. Concurrency Model
 
@@ -548,7 +548,7 @@ async def run_flow() -> Any:
 # await async_injector.run_async(fetch_data)
 ```
 
-______________________________________________________________________
+---
 
 ## 5. Error Handling
 
@@ -581,7 +581,7 @@ raise DependencyCycleError(f"Cycle: {cycle}")
 raise MissingDependencyError('Database') # less precise semantics
 ```
 
-______________________________________________________________________
+---
 
 ## 6. ADR Terminology
 
@@ -613,7 +613,7 @@ Consequences: All framework errors inherit from Error; tests verify context and 
 Status: Approved # use Accepted
 ```
 
-______________________________________________________________________
+---
 
 ## 7. Performance Terminology
 
@@ -644,7 +644,7 @@ performance_result = run_performance_check()
 build_time = 10 # compilation is not build
 ```
 
-______________________________________________________________________
+---
 
 ## 8. Type System
 
@@ -699,7 +699,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 
 **Reference**: ADR-002
 
-______________________________________________________________________
+---
 
 ## 9. Testing Terminology
 
@@ -744,7 +744,7 @@ test_injector = Injector()
 | Strict validation             | strict validation             | hard validation                              | CI mode: invalid metadata -> error; runtime warns                      |
 | Runtime context               | runtime context (adapter)     | run context                                  | Normalized `run_id/task_id/schedule_time/attempt/upstream_tasks`       |
 
-______________________________________________________________________
+---
 
 ## 10. Documentation Terminology
 
@@ -763,7 +763,7 @@ ______________________________________________________________________
 | ------------------ | ---------------- | -------------------- | -------------------------------------------- |
 | Artifact           | generated output | build output, assets | Stored under `var/artifacts/`, not committed |
 
-______________________________________________________________________
+---
 
 ## 11. Forbidden Abbreviations
 
@@ -823,7 +823,7 @@ for i in range(10):
     _ = i
 ```
 
-______________________________________________________________________
+---
 
 ## 12. Terminology Quick Map - EN Gloss
 
@@ -864,7 +864,7 @@ ______________________________________________________________________
 | with_tracing | add tracing   | Result operation (enterprise feature)   |
 | with_audit   | add audit     | Result operation (enterprise extension) |
 
-______________________________________________________________________
+---
 
 ## 13. FAQ
 
@@ -910,7 +910,7 @@ ______________________________________________________________________
 
 **A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast navigation.
 
-______________________________________________________________________
+---
 
 ## 14. Version History
 
@@ -922,7 +922,7 @@ ______________________________________________________________________
 | 2.6     | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%)              |
 | 2.0     | 2026-01-23 | Enterprise upgrade: Success/Failure replace Ok/Err                         |
 
-______________________________________________________________________
+---
 
 ## 15. Terminology Review Process
 

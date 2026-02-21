@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
 - [PIT Operations and Risk Management](#pit-operations-and-risk-management)
 - [PIT Recovery Workflow](#pit-recovery-workflow)
 
-______________________________________________________________________
+---
 
 ## PIT Operations and Risk Management
 
@@ -183,7 +183,7 @@ Notes:
 - Use the same `backfill.window` and `backfill.event_window` across systems.
 - Always tag runs with `release.version` and `ownership.team`.
 
-______________________________________________________________________
+---
 
 ## PIT Recovery Workflow
 

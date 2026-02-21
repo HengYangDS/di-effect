@@ -6,7 +6,7 @@
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -20,13 +20,13 @@ ______________________________________________________________________
   - [ADR-012](../../adr/ADR-012-THREAD_SAFETY.md) - Thread safety
   - [ADR-005](../../adr/ADR-005-SCOPE_ABSTRACTION.md) - Scope management
 
-______________________________________________________________________
+---
 
 ## Document Purpose
 
 This document details the **Phase 2 Core Features implementation**, covering the five-layer architecture with async/threading support and REQUEST/SESSION scopes. This phase takes 15 days and completes the core competency of the framework.
 
-______________________________________________________________________
+---
 
 ## Section Goal
 
@@ -60,7 +60,7 @@ flowchart LR
 
 **Key insight**: Five-layer + concurrency is the core competency
 
-______________________________________________________________________
+---
 
 ## 1. Scope
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 
 **Total**: 15 days
 
-______________________________________________________________________
+---
 
 ## 2. Key Tasks
 
@@ -388,7 +388,7 @@ class ScopeManager:
 - [OK] Proper cleanup on scope exit
 - [OK] Thread-safe and async-safe
 
-______________________________________________________________________
+---
 
 ## 3. Phase 2 Deliverables
 
@@ -432,7 +432,7 @@ async def main():
 asyncio.run(main())
 ```
 
-______________________________________________________________________
+---
 
 ## Summary
 

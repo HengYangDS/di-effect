@@ -8,7 +8,7 @@
 
 This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent, and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of Three, and Zero-Overhead per `rules/guidelines.md`. It optimizes for testability, minimal app code, readability, maintainability, flexibility, extensibility, observability, and enterprise integration readiness under Python 3.6-3.13 constraints and modern Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019 superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the ecosystem plan. The analysis focuses on di-effect-core as the target runtime; legacy implementation details are used only for capability mapping and migration context. Pipeline/orchestration contracts remain extension-only. All content is English-only.
 
-______________________________________________________________________
+---
 
 ## First-Principles Frame
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 1. Performance claims require measurement; zero-overhead in hot paths is a gate, not a wish.
 1. Specifications and adapter exports are deterministic and preserve core semantics.
 
-______________________________________________________________________
+---
 
 ## Hard Constraints and Optimization Objectives
 
@@ -51,7 +51,7 @@ Optimization objectives (ranked):
 1. Performance (profiled).
 1. Integration readiness via extensions.
 
-______________________________________________________________________
+---
 
 ## Decision Precedence
 
@@ -67,7 +67,7 @@ Resolve conflicts in this order:
 
 Guides are human-facing mirrors; the data-platform guide set (`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `01_DSL.md`, `03_ADAPTERS.md`, `90_APPENDIX.md`) is the intended source for pipeline DSL and orchestration usage and mirrors ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later, it must be derived from this set and must not introduce new semantics. The policy registry (`di_effect_data/policy/registry.toml`) is the key-level SSOT for metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the generated documentation mirror and must not be edited by hand. ADR-034/ADR-035 own schema, precedence, and validation mode. Application-layer minimization patterns are documented in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; they are operational guidance aligned to ADRs. Machine-readable exports are optional and derived from the policy registry.
 
-______________________________________________________________________
+---
 
 ## Optimization Model
 
@@ -88,7 +88,7 @@ Success means a stable core that is complete within its semantic boundary, with 
 | Reuse vs reinvention                | Prefer mature packages; avoid bespoke core frameworks                                              | Lower risk and higher quality    |
 | Governance vs velocity              | Encode governance in metadata + CI profiles; runtime warns and preserves unknown keys              | Compliance without blocking      |
 
-______________________________________________________________________
+---
 
 ## Non-Goals
 
@@ -105,7 +105,7 @@ ______________________________________________________________________
 
 - Do not add IO/State/Reader/Writer monads or typeclass machinery to core; keep FP adapters in extensions.
 
-______________________________________________________________________
+---
 
 ## Scope and Inputs
 
@@ -133,7 +133,7 @@ ______________________________________________________________________
   - ADR round-1 decision notes
   - ADR snapshot (2026-01-26)
 
-______________________________________________________________________
+---
 
 ## Method Overview
 
@@ -145,7 +145,7 @@ ______________________________________________________________________
 1. Review archived ADRs and dependency analyses for gaps or contradictions.
 1. Enforce proof obligations and quality gates.
 
-______________________________________________________________________
+---
 
 ## Analysis Trace - Evidence Walkthrough
 
@@ -155,7 +155,7 @@ ______________________________________________________________________
 1. Validate data-platform DSL/orchestration guides (README.md, 00_INTRO/02_OVERVIEW.md, 01_DSL.md, 03_ADAPTERS.md, 90_APPENDIX.md) against ADR-034/ADR-035 and policy registry SSOT.
 1. Review archived ADRs and dependency capability analyses for missing or conflicting decisions; adopt only those consistent with current boundaries.
 
-______________________________________________________________________
+---
 
 ## Archive ADR Delta Analysis (Historical Inputs)
 
@@ -189,7 +189,7 @@ Rationale highlights for each historical signal:
 - No compatibility cost assumption: Superseded by ADR-032 and migration policy; breaking changes require explicit guidance.
 - Result+Computation only: Superseded by ADR-003/ADR-023; Effect remains core; FP adapters in extensions.
 
-______________________________________________________________________
+---
 
 ## Core Invariants - Non-Negotiables
 
@@ -228,7 +228,7 @@ ______________________________________________________________________
 27\. **App-layer minimization**: explicit registration packs, typed config boundaries, and minimal bootstrap patterns are mandatory and must remain extension-free by default.
 28\. **Design clarity**: new contributors should understand core flow in under 30 minutes; changes must be localized and reviewable.
 
-______________________________________________________________________
+---
 
 ## MECE Axes
 
@@ -247,7 +247,7 @@ ______________________________________________________________________
 11\. **Integration and policy governance**: adapter contracts, metadata governance/validation, optional dependencies, ecosystem alignment, DSL and orchestration boundaries.
 12\. **Functional boundary**: Result/Effect in core, FP adapters in extensions only.
 
-______________________________________________________________________
+---
 
 ## MECE and Overlap Diagnostics
 
@@ -273,7 +273,7 @@ ______________________________________________________________________
 | Pipeline DSL and orchestration       | Guides vs ADR-034/ADR-035           | ADR-034 is SSOT for the pipeline spec; ADR-035 is SSOT for adapter contracts; the data-platform guide set is the intended human-facing source and must mirror ADRs (a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md`, if created, must be derived from the guide set). |
 | DSL terminology                      | Core DI DSL vs pipeline DSL         | ADR-002 defines core DI DSL (`di.py`); ADR-034 defines pipeline DSL in extensions; avoid naming conflation.                                                                                                                                                                   |
 
-______________________________________________________________________
+---
 
 ## Merge, Split, and New ADR Assessment
 
@@ -289,7 +289,7 @@ ______________________________________________________________________
 | New ADR: app-layer minimization patterns   | Possible gap                               | No new ADR               | Patterns live in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; anchored to ADR-002/ADR-020.                                                                                                       |
 | New ADR: Field compatibility layer         | Legacy concern                             | Extension-only if needed | Avoid core bloat; only add if real migration demand appears.                                                                                                                                                                                        |
 
-______________________________________________________________________
+---
 
 ## Proof Obligations and Quality Gates
 
@@ -324,7 +324,7 @@ Quantified gates:
 - Compatibility: all `tox.ini` Python versions pass with the compat package.
 - Pipeline export: spec build/compile determinism and adapter export ordering meet ADR-034/ADR-035 targets.
 
-______________________________________________________________________
+---
 
 ## CI Verification Matrix
 
@@ -346,7 +346,7 @@ ______________________________________________________________________
 | Deterministic export ordering (extensions) | Stable export ordering and identifiers                                                                                                                                | pytest                                                |
 | Adapter parity (extensions)                | Local Injector parity with orchestrator exports                                                                                                                       | pytest                                                |
 
-______________________________________________________________________
+---
 
 ## Gap Register
 
@@ -375,7 +375,7 @@ ______________________________________________________________________
 | Policy registry file not materialized                       | Resolved | SSOT ambiguity and tooling drift      | `di_effect_data/policy/registry.toml` created; Appendix A generated from the registry; policy registry lint and optional export validation enabled in CI                                                                                                                         | N/A                                                                                                                               |
 | FP boundary unclear                                         | Resolved | Core bloat risk                       | ADR-003/017 plus Functional Abstraction Boundary in this report                                                                                                                                                                                                                  | N/A                                                                                                                               |
 
-______________________________________________________________________
+---
 
 ## SSOT Drift Scan (Core + Guides)
 
@@ -384,7 +384,7 @@ ______________________________________________________________________
 | `core/03/05_TESTING.md` (Completeness checks table) | Resolved: ADR-018 now owns graph export + visualization; ADR-019 noted as superseded | SSOT clarity     | No action required                                                                                                                  |
 | Consolidated DSL/orchestration doc                  | `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is not present                              | Reader confusion | Treat the data-platform guide set as the intended human-facing source; if a consolidated doc is added, make it a derived index only |
 
-______________________________________________________________________
+---
 
 ## Design Corrections
 
@@ -406,7 +406,7 @@ ______________________________________________________________________
 14\. Establish the policy registry (`di_effect_data/policy/registry.toml`) as the metadata key SSOT with governance keys (`audit.sink`, `ownership.team`) and strict CI validation (ADR-034/ADR-035 + policy registry lint + optional exports); Appendix A mirrors the registry.
 15\. Reaffirm curated dependency reuse and remove any zero-dependency expectation; keep optional dependencies lazy and extension-scoped (ADR-020/ADR-025/ADR-029).
 
-______________________________________________________________________
+---
 
 ## Field Metaphor Audit
 
@@ -431,7 +431,7 @@ Notes:
 - Field metaphors are removed from core to reduce cognitive load and preserve SSOT.
 - Any legacy naming or convenience helpers must live outside core and remain thin.
 
-______________________________________________________________________
+---
 
 ## Target End State - Final Design
 
@@ -542,7 +542,7 @@ ______________________________________________________________________
 - Governance and policy: PII redaction, RBAC, audit controls.
 - See [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md) for the full package panorama.
 
-______________________________________________________________________
+---
 
 ## Pipeline DSL and Orchestration Alignment - Extension-only
 
@@ -584,7 +584,7 @@ ______________________________________________________________________
 - Extension packages must provide parity tests: local Injector run vs orchestrator export.
 - Config remains external and typed; DSL stays code-as-config with no custom parser in core.
 
-______________________________________________________________________
+---
 
 ## Integration Architecture Pattern Set
 
@@ -602,7 +602,7 @@ Each adapter follows a standard contract and remains protocol-first and composit
 8\. **Deterministic export ordering**: stable ordering and identifiers; parity tests enforce equivalence.
 9\. **Metadata governance**: policy registry is the key-level SSOT; Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; validation runs in CI; optional exports are derived from the policy registry.
 
-______________________________________________________________________
+---
 
 ## Adapter Template - Canonical
 
@@ -622,7 +622,7 @@ Minimal adapter contract for extensions (operational checklist derived from the 
 10\. Preserve deterministic ordering and stable identifiers in exports.
 11\. Provide parity tests for local execution vs adapter export.
 
-______________________________________________________________________
+---
 
 ## Minimal App Workflow and Anti-Patterns
 
@@ -642,7 +642,7 @@ Anti-patterns:
 - Catching exceptions inside core combinators.
 - Metaphor-first wrappers that obscure core DI semantics.
 
-______________________________________________________________________
+---
 
 ## Constraint to ADR Traceability Matrix
 
@@ -682,7 +682,7 @@ Primary owner is listed first; secondary references follow when needed.
 | No duplicate runtime surfaces                  | ADR-031                                                                                                                                  |
 | Functional abstraction boundary                | ADR-003, ADR-017                                                                                                                         |
 
-______________________________________________________________________
+---
 
 ## Optimization Mapping - Before to After
 
@@ -711,7 +711,7 @@ ______________________________________________________________________
 | ADR-034 | Pipeline DSL specification      | Add extension SSOT for PipelineSpec/StepSpec, metadata schema, validation mode, policy registry (metadata key SSOT; Appendix A mirror; optional JSON export), and registry format rationale (TOML SSOT; YAML config-only); align with guides |
 | ADR-035 | Orchestration adapter contract  | Add extension SSOT for deterministic export ordering, policy precedence/conflict rules, runtime context normalization, and parity tests                                                                                                      |
 
-______________________________________________________________________
+---
 
 ## Post-029 ADRs - Current
 
@@ -726,7 +726,7 @@ ______________________________________________________________________
 
 All ADRs are authored in English and follow `ADR_TEMPLATE.md`.
 
-______________________________________________________________________
+---
 
 ## Final ADR Shape - Current
 
@@ -737,7 +737,7 @@ ______________________________________________________________________
 
 The current design is ADR-001 through ADR-035 with stable IDs and a reading order governed only by `ADR_INDEX.md`. Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md` and enforced at implementation stage.
 
-______________________________________________________________________
+---
 
 ## ADR Ordering Plan
 
@@ -750,7 +750,7 @@ ADR IDs never change. Reading order remains the SSOT in `ADR_INDEX.md` and is al
 1. Place ADR-034 (Pipeline DSL Specification) after ADR-020 in L3 (accepted, extension-only).
 1. Place ADR-035 (Orchestration Adapter Contract) after ADR-034 in L3 (accepted, extension-only).
 
-______________________________________________________________________
+---
 
 ## Future ADR Extension Guide
 
@@ -795,7 +795,7 @@ Trigger checklist (create an ADR if any apply):
 - Performance budget or observability contract change
 - New extension DSL or adapter contract
 
-______________________________________________________________________
+---
 
 ## Next Step Plan - Sustainment and Expansion
 
@@ -822,13 +822,13 @@ ______________________________________________________________________
 - Maintain performance checks and law checks.
 - Preserve Python 3.6-3.13 compatibility and keep coverage/quality gates green.
 
-______________________________________________________________________
+---
 
 ## Conclusion
 
 The optimal balance is a minimal, deterministic core (five-layer runtime, Result and Effect as the only FP abstractions) with explicit DI contracts and strong testability, while delegating breadth and integration to extension packages. Field metaphors are removed, compatibility is centralized in di-effect-compat, and pipeline/orchestration are extension-only with strict metadata governance and parity checks.
 
-______________________________________________________________________
+---
 
 ## Acceptance Summary
 
@@ -847,7 +847,7 @@ ______________________________________________________________________
 - Core diagnostics are data-only; no printing or logging side effects in core.
 - Implementation gates for ADR-034/ADR-035 are listed in `ADR_DEPENDENCY_MAP.md`; Appendix A is generated from the policy registry and mirrors it.
 
-______________________________________________________________________
+---
 
 ## Execution Status
 

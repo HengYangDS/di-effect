@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -17,7 +17,7 @@ ______________________________________________________________________
 - [Pipeline Outline (Daily + Fundamentals PIT)](#pipeline-outline-daily--fundamentals-pit)
 - [Evidence](#evidence)
 
-______________________________________________________________________
+---
 
 ## Why this scenario
 
@@ -28,7 +28,7 @@ We prioritize:
 - Fundamental three-statement data with publish dates (PIT).
 - Research -> backtest -> live order handoff in one pipeline.
 
-______________________________________________________________________
+---
 
 ## Example Coverage
 
@@ -41,7 +41,7 @@ ______________________________________________________________________
 
 These are not abstract demos; they emulate a realistic A-share workflow.
 
-______________________________________________________________________
+---
 
 ## Pipeline Outline (Daily + Fundamentals PIT)
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 1. Persist factors and orders (CSV + DolphinDB sink).
 1. Emit governance artifacts (data map + catalog + audit).
 
-______________________________________________________________________
+---
 
 ## Evidence
 

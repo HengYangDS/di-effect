@@ -9,7 +9,7 @@ FP adapters for di-effect.
 - `di_effect_fp.state`
 - `di_effect_fp.writer`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -19,13 +19,13 @@ import di_effect_fp.io
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
 - None
 
-______________________________________________________________________
+---
 
 ## Docs
 

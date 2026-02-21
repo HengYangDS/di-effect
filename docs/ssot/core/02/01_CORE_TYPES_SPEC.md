@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-20
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## This Document Covers
 
@@ -18,13 +18,13 @@ ______________________________________________________________________
 - Section 3. Layer 4: Injector - orchestration layer
 - Section 4. Supporting types
 
-______________________________________________________________________
+---
 
 ## Target Audience
 
 Developers who need to understand the framework type system and monad implementation.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 
 - **Status**: Implementation Ready
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -56,7 +56,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 
 **Implementation note**: Use `di_effect_compat.attrs.frozen` in code to keep slots safe across Python 3.6-3.13; examples may show `@frozen` for brevity.
 
-______________________________________________________________________
+---
 
 ## 0. Layer 0: Result - explicit error boundary
 
@@ -68,7 +68,7 @@ ______________________________________________________________________
 - Combinators do not capture exceptions (Safe API is the explicit boundary).
 - Metadata is immutable (consistent observability).
 
-______________________________________________________________________
+---
 
 ## 1. Layer 1: Effect - pure composition
 
@@ -242,7 +242,7 @@ def test_associativity() -> Any:
     assert left.run(ctx) == right.run(ctx)
 ```
 
-______________________________________________________________________
+---
 
 ## 2. Layer 2: Computation - policy wrapper over Effect + dependencies
 
@@ -406,7 +406,7 @@ class Computation(Generic[R, E, T]):
 
 > **Tip**: The full implementation includes map, flat_map, hooks, and policies. See the source.
 
-______________________________________________________________________
+---
 
 ## 3. Layer 4: Injector - orchestration layer
 
@@ -737,7 +737,7 @@ class AsyncInjector:
         return {**overrides, **resolved}
 ```
 
-______________________________________________________________________
+---
 
 ## 4. Supporting Types
 
@@ -949,7 +949,7 @@ class PlanDependency:
 
 > **Tip**: The execute method is described in the compiler section of ../04/01_COMPILATION_CACHE.md.
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

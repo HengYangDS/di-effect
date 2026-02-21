@@ -9,7 +9,7 @@
 
 > **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core Result/Effect, and where they live.
 
-______________________________________________________________________
+---
 
 ## 1. Decision Summary
 
@@ -24,7 +24,7 @@ ______________________________________________________________________
 
 > **Note**: Effect already covers IO + Reader concerns when DI context and hooks are required. IO/Reader are special-purpose only.
 
-______________________________________________________________________
+---
 
 ## 2. Decision Tree
 
@@ -52,7 +52,7 @@ flowchart LR
  class Start terminal
 ```
 
-______________________________________________________________________
+---
 
 ## 3. Monad Roles and Boundaries
 
@@ -123,7 +123,7 @@ Avoid Writer when:
 
 - You need real-time logging/observability (use hooks/observability).
 
-______________________________________________________________________
+---
 
 ## 4. Promotion Criteria (Extension -> Core)
 
@@ -138,7 +138,7 @@ Promote only if all are true:
 1. **Law coverage**: Functor/Monad laws validated by tests.
 1. **ADR approved**: New ADR documenting scope and constraints.
 
-______________________________________________________________________
+---
 
 ## 5. Testing and Observability Impact
 
@@ -151,7 +151,7 @@ ______________________________________________________________________
 | Reader | Pure context tests            | No hooks            | Wrap in Effect           |
 | Writer | Deterministic log tests       | No live logging     | Emit logs later          |
 
-______________________________________________________________________
+---
 
 ## 6. Minimal Examples
 
@@ -174,7 +174,7 @@ def inc(x: int) -> State[int, int]:
     return State(lambda s: (s + x, s + x))
 ```
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -185,7 +185,7 @@ ______________________________________________________________________
 - guides/reference/03_GLOSSARY.md (Effect/Result definitions)
 - packages/di-effect-fp (IO/State/Reader/Writer implementations)
 
-______________________________________________________________________
+---
 
 ## Version History
 

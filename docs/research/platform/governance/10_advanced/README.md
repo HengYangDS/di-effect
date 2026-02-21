@@ -52,7 +52,7 @@ Advanced governance procedures, cross-region strategies, and lifecycle managemen
 - [retirement](retirement.md)
 - [retirement_notice_windows](retirement_notice_windows.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

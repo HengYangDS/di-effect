@@ -36,7 +36,7 @@ Cost optimization, workload classification, and resource tiering
 - [tier_rules](tier_rules.md)
 - [workload_classification](workload_classification.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-20
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -33,7 +33,7 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 - ADR-007: Framework Exceptions Taxonomy
 - ADR-008: Backports Integration
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -45,7 +45,7 @@ ______________________________________________________________________
 1. [diagnostics.py](#6-diagnosticspy) - DiagnosticsReport payloads
 1. [validation.py](#7-validationpy) - ValidationIssue/ValidationReport
 
-______________________________________________________________________
+---
 
 ## 1. Module structure
 
@@ -85,7 +85,7 @@ Core types: ~870 lines of production code
 exceptions -> result/core -> effect -> computation -> injector (see 03.02)
 ```
 
-______________________________________________________________________
+---
 
 ## 2. exceptions.py
 
@@ -193,13 +193,13 @@ class InjectionError(Error):
 - `Error(..., diagnostics=payload)` stores a `DiagnosticsReport` and exposes it via `error.diagnostics`.
 - `Error.to_log_dict()` emits `diagnostics.to_dict()` for structured logging.
 
-______________________________________________________________________
+---
 
 ## 3. result/core.py
 
 Moved to [06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
 
-______________________________________________________________________
+---
 
 ## 4. effect.py
 
@@ -246,13 +246,13 @@ class Effect(Generic[R, E, T]):
         return self._fn(ctx)
 ```
 
-______________________________________________________________________
+---
 
 ## 5. computation.py
 
 Moved to [06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
 
-______________________________________________________________________
+---
 
 ## 6. diagnostics.py
 
@@ -265,7 +265,7 @@ report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payloa
 payload = report.to_dict()
 ```
 
-______________________________________________________________________
+---
 
 ## 7. validation.py
 
@@ -279,7 +279,7 @@ report = ValidationReport((item,))
 assert report.ok is False
 ```
 
-______________________________________________________________________
+---
 
 ## Code Statistics
 
@@ -296,7 +296,7 @@ ______________________________________________________________________
 Total ~867 Core type implementation (6 modules)
 ```
 
-______________________________________________________________________
+---
 
 ## Test Coverage Requirements
 
@@ -311,7 +311,7 @@ Coverage target: Line >=95%, Branch >=90%
 Critical paths: 100%
 ```
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

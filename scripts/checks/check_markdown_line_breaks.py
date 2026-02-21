@@ -29,7 +29,7 @@ BOLD_LABEL_RE = re.compile(r'^\*\*[^*]+\*\*:\s+\S')
 PLAIN_LABEL_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9 /._-]{0,60}:\s+\S')
 MIN_BREAK_LEN = 3
 SSOT_PARTS_MIN = 2
-CANONICAL_THEMATIC_BREAK = '_' * 70
+CANONICAL_THEMATIC_BREAK = '---'
 
 # ============================================================================
 # Helpers
@@ -195,7 +195,7 @@ def _check_thematic_break(
     offenders = []
     if line.strip() != CANONICAL_THEMATIC_BREAK:
         offenders.append(
-            f'{rel_path}:{line_no} thematic break must use mdformat canonical underscores'
+            f"{rel_path}:{line_no} thematic break must use '{CANONICAL_THEMATIC_BREAK}'"
         )
     if line_no > 1:
         prev_line = lines[line_no - 2]

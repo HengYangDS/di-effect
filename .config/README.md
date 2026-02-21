@@ -22,7 +22,7 @@ Local hooks:
 - run-package-metadata-policy (RUN-65): keep package metadata extras tables synced.
 - check-typevar-imports (SSOT-13): enforce canonical TypeVar imports in di-effect-core.
 
-______________________________________________________________________
+---
 
 ## CI templates
 
@@ -31,7 +31,7 @@ Tracked CI templates live under `.config/ci/` for reuse across platforms.
 - GitHub Actions: `.config/ci/github-actions.yml.template`
 - GitLab: `.config/ci/gitlab-ci.yml.template`
 
-______________________________________________________________________
+---
 
 ## Env templates
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - Integration env template: `.config/env/.env.integration.example`
   (copy to `.config/env/.env.integration.local` for local overrides).
 
-______________________________________________________________________
+---
 
 ## IDE template
 
@@ -49,7 +49,7 @@ Tracked PyCharm template lives at `.config/ide/pycharm`.
 - Apply locally (after opening the project in PyCharm): `python -m scripts.run.run_ide_apply`
   (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`)
 
-______________________________________________________________________
+---
 
 ## Requirements manifests
 
@@ -58,7 +58,7 @@ ______________________________________________________________________
   `.config/requirements/requirements-optional-pydantic2.txt` (RUN-63).
 - Lockfiles: `.config/requirements/*.lock` (RUN-72).
 
-______________________________________________________________________
+---
 
 ## Notes
 

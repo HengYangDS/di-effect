@@ -8,13 +8,13 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
 - [CDC Merge and Checkpointing](#cdc-merge-and-checkpointing)
 
-______________________________________________________________________
+---
 
 ## CDC Merge and Checkpointing
 

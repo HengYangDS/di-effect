@@ -15,7 +15,7 @@
 | **Configuration**           | XML/Annotations | Annotations   | Python                   | Pure Python                  |
 | **Learning Curve**          | Steep           | Medium        | Low                      | Low-Medium                   |
 
-______________________________________________________________________
+---
 
 ## 🚀 From Spring Framework (Java)
 
@@ -147,7 +147,7 @@ class ServiceA:
         return self._service_b.get()
 ```
 
-______________________________________________________________________
+---
 
 ## 🎯 From Google Guice (Java)
 
@@ -220,7 +220,7 @@ class Service:
         # Use resource
 ```
 
-______________________________________________________________________
+---
 
 ## 🐍 From dependency_injector (Python)
 
@@ -323,7 +323,7 @@ computation = Computation.from_function(process_user)
 result = computation.run(injector, user_id=123)
 ```
 
-______________________________________________________________________
+---
 
 ## 📦 From injector (Python)
 
@@ -381,7 +381,7 @@ injector.register(UserService)
 service = injector.resolve(UserService)
 ```
 
-______________________________________________________________________
+---
 
 ## 🎯 Key Differences & Advantages
 
@@ -477,7 +477,7 @@ result2 = effect.run(config2)
 
 **No equivalent in Spring/Guice/dependency_injector**
 
-______________________________________________________________________
+---
 
 ## 🔄 Step-by-Step Migration Process
 
@@ -628,7 +628,7 @@ def test_user_service_injection():
     assert service.db is injector.resolve(MockDatabase)  # Same instance (SINGLETON)
 ```
 
-______________________________________________________________________
+---
 
 ## 📊 Migration Time Estimates
 
@@ -639,7 +639,7 @@ ______________________________________________________________________
 | **Large** (50-200 services)    | 1-2 weeks      | High       |
 | **Enterprise** (200+ services) | 2-4 weeks      | Very High  |
 
-______________________________________________________________________
+---
 
 ## ✅ Migration Checklist
 
@@ -671,7 +671,7 @@ ______________________________________________________________________
 - [ ] Profile performance (should be comparable or faster)
 - [ ] Update documentation
 
-______________________________________________________________________
+---
 
 ## 🚀 Beyond Migration: di-effect Unique Features
 
@@ -719,7 +719,7 @@ else:
     logger.error(f"Pipeline failed: {result.error}")
 ```
 
-______________________________________________________________________
+---
 
 ## 🆘 Migration Support
 
@@ -744,7 +744,7 @@ ______________________________________________________________________
 
 **Solution**: Add `scope=Scope.SINGLETON` to `register()`
 
-______________________________________________________________________
+---
 
 ## 📚 Additional Resources
 

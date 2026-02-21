@@ -12,7 +12,7 @@ This section is split into smaller documents.
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 
-______________________________________________________________________
+---
 
 ## Sections
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - [13_A_SHARE_MIDLOW_FREQ_POC.md](13_A_SHARE_MIDLOW_FREQ_POC.md) - A-share mid/low frequency quant scenario
 - [14_CSV_OPTIONS.md](14_CSV_OPTIONS.md) - CSVOptions SSOT and engine mapping
 
-______________________________________________________________________
+---
 
 ## Selection Notes
 

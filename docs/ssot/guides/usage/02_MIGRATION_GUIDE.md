@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-20
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -28,7 +28,7 @@ This guide helps you migrate from other Python DI frameworks to di-effect-core. 
 **Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping registration explicit.
 See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
 
-______________________________________________________________________
+---
 
 ## Core migration deltas (0.3+)
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - **Config sources are explicit**: stdlib config source registries were removed; pass sources directly or use `build_config_sources()`.
 - **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass them to `load_config_file()`/`load_config()`.
 
-______________________________________________________________________
+---
 
 ## Migrating from dependency-injector
 
@@ -262,7 +262,7 @@ with open('config.yml') as f:
 - [ ] Move configuration management to a separate module
 - [ ] Update tests
 
-______________________________________________________________________
+---
 
 ## Migrating from injector
 
@@ -446,7 +446,7 @@ di.register(Database, lambda: create_database(di.resolve(Config)), scope=Scope.S
 - [ ] Update get() calls to resolve()
 - [ ] Test DI behavior
 
-______________________________________________________________________
+---
 
 ## Migrating from pinject
 
@@ -528,7 +528,7 @@ service = di.resolve(UserService)
 - [ ] Replace provide() with resolve()
 - [ ] Add type annotations (required by di-effect-core)
 
-______________________________________________________________________
+---
 
 ## Feature Comparison
 
@@ -543,7 +543,7 @@ ______________________________________________________________________
 | Learning curve           | Medium              | Low         | Low     | Medium-high (FP concepts)                     |
 | Community support        | Large               | Medium      | Small   | New framework                                 |
 
-______________________________________________________________________
+---
 
 ## Advanced Migration
 
@@ -674,7 +674,7 @@ for t in threads:
     t.join()
 ```
 
-______________________________________________________________________
+---
 
 ## FAQ
 
@@ -766,7 +766,7 @@ Recommended staged migration:
 1. Migrate legacy modules gradually
 1. Run both frameworks in parallel for a while
 
-______________________________________________________________________
+---
 
 ## Migration Strategy
 
@@ -802,7 +802,7 @@ Only for:
 - Full test coverage (>80%)
 - Can tolerate short interruptions
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -957,7 +957,7 @@ def test_user_service() -> Any:
     # Then migrate production code
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -1021,7 +1021,7 @@ def get_user_typed(user_id: int, service: UserService) -> User:
     return service.get_user(user_id)
 ```
 
-______________________________________________________________________
+---
 
 ## Next Steps
 
@@ -1038,7 +1038,7 @@ See:
 - [01_COMPILATION_CACHE.md](../../core/04/01_COMPILATION_CACHE.md)
 - [01_IMPLEMENTATION_GUIDE.md](../../core/05/01_IMPLEMENTATION_GUIDE.md)
 
-______________________________________________________________________
+---
 
 ## Get Help
 

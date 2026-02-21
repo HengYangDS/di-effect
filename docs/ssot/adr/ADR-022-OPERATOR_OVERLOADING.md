@@ -16,7 +16,7 @@
 >
 > **Usage**: Use operators sparingly for short chains; prefer methods for complex flows and preserve algebraic laws.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -36,13 +36,13 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 Operator overloading can improve readability for Effect composition, but incorrect mappings can violate Functor/Monad laws and introduce subtle bugs.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -94,7 +94,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -114,7 +114,7 @@ SSOT: The table above is authoritative for operator meaning; formal definitions 
 No operator is assigned to sequencing without a value; use `.flat_map(lambda _: ...)` or `.then()` if provided.
 No other operator overloads are permitted in core; any additions require a new ADR and must satisfy C1-C6.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -125,7 +125,7 @@ ______________________________________________________________________
 - **Migration controlled**: Breaking changes are confined to operator aliases; method APIs remain stable.
 - **Symbol fit**: See Appendix A (Mathematical Derivation) for why <code>|</code> is reserved for Alternative and why `+`, `&`, and comparisons are avoided.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -148,7 +148,7 @@ Order among these operators: `@` > `<<`/`>>` > <code>|</code>.
 
 Example: <code>a @ b >> f | g</code> parses as <code>((a @ b) >> f) | g</code>.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -174,7 +174,7 @@ flowchart LR
 
 **Isolation Mechanism**: Operators are thin aliases; method APIs remain canonical and unchanged.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -205,7 +205,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 1. Property tests validate Functor/Monad/Applicative/Alternative laws.
 1. Operator mappings remain 1:1 with method combinators.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -218,7 +218,7 @@ Selection is based on lawfulness, precedence, and operator semantics in Python.
 | Use `>=` for flat_map                                          | Comparison semantics and chaining ambiguity                                                    | Not adopted |
 | No operators                                                   | Lower readability                                                                              | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -227,7 +227,7 @@ ______________________________________________________________________
 - **ADR-023**: Result type definition
 - **ADR-021**: Configuration Adapter and Syntax Sugar Specification
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -418,7 +418,7 @@ Using `&` or `+` is misleading:
 - These are accessors, not combinators; they do not count toward operator choices.
 - Avoid `__bool__`, `__len__`, `__iter__`, `__contains__` to prevent implicit control-flow semantics.
 
-______________________________________________________________________
+---
 
 ## Version History
 

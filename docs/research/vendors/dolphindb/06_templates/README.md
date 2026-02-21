@@ -44,7 +44,7 @@ DDL templates, stream processing examples, and code skeletons
 - [streaming_quality](streaming_quality.md)
 - [streaming_sql_cep](streaming_sql_cep.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

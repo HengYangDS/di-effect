@@ -18,7 +18,7 @@
 >
 > **Usage**: Start from invariants, then apply constraints and layering rules.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ di-effect-core must balance formal FP semantics with enterprise extension needs.
 
 A stable layered architecture is required to ensure long-term evolution, clear ownership, and testable boundaries over a 10-year horizon.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -87,7 +87,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke core frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -136,7 +136,7 @@ ______________________________________________________________________
 - Runtime orchestration remains isolated from pure composition.
 - Runtime layers enforce Scope version binding and avoid mixed-version instances.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -156,7 +156,7 @@ ______________________________________________________________________
 - The DI registry resolves nominal classes at runtime; it cannot resolve arbitrary structural types.
 - `Computation.dep` enumerates concrete classes to bridge this gap, keeping runtime resolution deterministic while preserving type-level expressiveness.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -188,7 +188,7 @@ flowchart LR
 1. Extension safety -> Layer 2 isolates metadata and policies.
 1. Runtime orchestration -> Layer 3-4 manage dependencies and execution.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -221,7 +221,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core layers define semantics only; runtime layers execute them; user code remains unconstrained.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -245,7 +245,7 @@ ______________________________________________________________________
 1. Computation extensions do not alter Effect semantics.
 1. Core examples cover Layer 0-4 minimal paths.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -255,7 +255,7 @@ ______________________________________________________________________
 | Three-layer model             | Lower learning cost but weaker boundaries | Not adopted |
 | Business-layered architecture | Out of scope for core framework           | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -272,7 +272,7 @@ ______________________________________________________________________
 - **ADR-022**: Operator overloading and laws
 - **ADR-023**: Result type definition
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -315,7 +315,7 @@ Notes:
 - Layers remain explicit: Effect defines semantics, Computation adds metadata, Injector executes.
 - Runtime components are reused (no parallel stacks).
 
-______________________________________________________________________
+---
 
 ## Version History
 

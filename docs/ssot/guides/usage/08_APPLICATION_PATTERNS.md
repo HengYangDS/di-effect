@@ -7,7 +7,7 @@
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
-______________________________________________________________________
+---
 
 ## Document Navigation
 
@@ -15,7 +15,7 @@ ______________________________________________________________________
 - **Next**: None (last module)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -23,7 +23,7 @@ This section provides reusable patterns that reduce application-layer code while
 
 See guides/usage/03_ENTERPRISE_POSITIONING.md §9 for SSOT decisions.
 
-______________________________________________________________________
+---
 
 ## 11. Application-Layer Minimization Patterns
 
@@ -897,7 +897,7 @@ cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
 ```
 
-______________________________________________________________________
+---
 
 ## Document Navigation
 
@@ -905,7 +905,7 @@ ______________________________________________________________________
 - **Next**: None (last module)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
-______________________________________________________________________
+---
 
 ## Example ID Index
 
@@ -936,7 +936,7 @@ This module contains 21 Application Pattern Example IDs:
 - `APP-SPEC-ISSUE-001`: SpecIssue Filter + Format
 - `APP-SPEC-HASH-001`: Spec Fingerprint + Injector Cache
 
-______________________________________________________________________
+---
 
 ## Pattern Categories
 
@@ -968,7 +968,7 @@ ______________________________________________________________________
 
 - APP-SPEC-PIPE-001, APP-SPEC-OVERLAY-001, APP-SPEC-HASH-001
 
-______________________________________________________________________
+---
 
 ## Version History
 
@@ -977,7 +977,7 @@ ______________________________________________________________________
 | 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation; added pattern categories |
 | 1.5     | 2026-02-01 | Original Application-Layer Minimization Patterns section (Section 11)                          |
 
-______________________________________________________________________
+---
 
 ## Maintenance
 

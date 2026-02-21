@@ -34,7 +34,7 @@ Project delivery, operations handover, pilot launches, and training
 - [pilot_launch](pilot_launch.md)
 - [training_enablement](training_enablement.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

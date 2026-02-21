@@ -19,7 +19,7 @@
 | [e2e_example.md](e2e_example.md)           | End-to-end data product example              | 25 min    |
 | [data_map_entity.md](data_map_entity.md)   | Data map entity standards                    | 15 min    |
 
-______________________________________________________________________
+---
 
 ## Product Types
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 - Near-real-time aggregations
 - Mixed hot/cold data access
 
-______________________________________________________________________
+---
 
 ## Standards Checklist
 
@@ -69,7 +69,7 @@ ______________________________________________________________________
 - ✅ Reconciliation strategy
 - ✅ Backfill procedures
 
-______________________________________________________________________
+---
 
 ## Related Sections
 

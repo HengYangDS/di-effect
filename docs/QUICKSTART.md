@@ -23,7 +23,7 @@ git checkout v0.3.0
 pip install -e packages/di-effect-core
 ```
 
-______________________________________________________________________
+---
 
 ## Development Setup (For Contributors)
 
@@ -37,7 +37,7 @@ If you want to **develop** di-effect itself:
 Tip: use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the
 commands for uv/conda/poetry.
 
-______________________________________________________________________
+---
 
 ## Setup (pip + venv)
 
@@ -57,7 +57,7 @@ python -m pip install -r .config/requirements/requirements-dev.txt
 
 Note: `.config/requirements/requirements-dev.txt` is generated from pyproject (SSOT); regenerate with RUN-61.
 
-______________________________________________________________________
+---
 
 ## Setup (uv)
 
@@ -85,7 +85,7 @@ Optional dependency groups (pick one):
 
 Generate optional lockfiles: RUN-73.
 
-______________________________________________________________________
+---
 
 ## Setup (conda)
 
@@ -100,7 +100,7 @@ conda env create -f .config/env/environment.yml
 conda activate di-effect
 ```
 
-______________________________________________________________________
+---
 
 ## Setup (Poetry)
 
@@ -120,7 +120,7 @@ poetry add --editable ../../../../packages/di-effect-core
 poetry add --editable ../../../../packages/di-effect-compat
 ```
 
-______________________________________________________________________
+---
 
 ## Run Checks
 
@@ -130,7 +130,7 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
 
-______________________________________________________________________
+---
 
 ## Build Docs
 
@@ -145,7 +145,7 @@ python -m scripts.run.run_docs
 
 Note: Documentation dependencies are declared in `packages/di-effect-core/pyproject.toml` under `[project.optional-dependencies.docs]`.
 
-______________________________________________________________________
+---
 
 ## Explore Examples
 
@@ -154,7 +154,7 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 - Core examples: RUN-20
 - Data platform examples: RUN-21
 
-______________________________________________________________________
+---
 
 ## Next Pointers
 

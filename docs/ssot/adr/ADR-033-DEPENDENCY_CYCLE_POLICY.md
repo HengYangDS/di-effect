@@ -18,7 +18,7 @@
 >
 > **Usage**: Cycles are framework errors unless explicitly broken by Lazy edges.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ Dependency cycles create non-terminating resolution paths and unpredictable init
 
 Explicit lazy dependencies can break cycles safely when the dependency is truly optional at construction time. The framework must distinguish between strong and lazy edges to preserve correctness.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -99,7 +99,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib/backports and `lazy-object-proxy` where a Lazy proxy is required; avoid bespoke graph algorithms.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -127,7 +127,7 @@ ______________________________________________________________________
 - Lazy edges are removed from cycle detection but are guarded at runtime.
 - If Lazy resolution re-enters a currently resolving key, raise DependencyCycleError with a lazy marker.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -146,7 +146,7 @@ ______________________________________________________________________
 - **Strengths**: Deterministic behavior with explicit opt-in.
 - **Constraints**: Requires explicit Lazy declaration and guard logic.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -159,7 +159,7 @@ ______________________________________________________________________
 1. Determinism -> graphlib-based cycle detection.
 1. Explicit breaks -> Lazy edges only.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -187,7 +187,7 @@ flowchart LR
 
 **Isolation Mechanism**: Cycle detection is core-only; users opt into Lazy edges explicitly.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -209,7 +209,7 @@ ______________________________________________________________________
 1. Lazy guard detects re-entrant resolution and raises DependencyCycleError.
 1. Cycle diagnostics include DepKey metadata and entrypoint key.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -218,7 +218,7 @@ ______________________________________________________________________
 | Allow cycles by default | Non-deterministic runtime  | Not adopted |
 | Reject all cycles       | Blocks valid lazy patterns | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -228,7 +228,7 @@ ______________________________________________________________________
 - **ADR-030**: Dependency key policy
 - **ADR-001**: Immutability for core data structures
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -254,7 +254,7 @@ def detect_cycles(edges: Iterable[Edge]) -> List[object]:
         return cycle + [cycle[0]] if cycle else []
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

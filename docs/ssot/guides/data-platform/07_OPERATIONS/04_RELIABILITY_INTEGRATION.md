@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
 - [Other Focus Areas - Reliability and Integration](#other-focus-areas---reliability-and-integration)
 - [Data Map Operations - Refresh, Gap Detection, Ownership Sync](#data-map-operations---refresh-gap-detection-ownership-sync)
 
-______________________________________________________________________
+---
 
 ## Other Focus Areas - Reliability and Integration
 

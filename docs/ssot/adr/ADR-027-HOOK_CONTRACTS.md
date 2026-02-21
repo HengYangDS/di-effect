@@ -18,7 +18,7 @@
 >
 > **Usage**: Use this ADR as the single authority for hook interfaces, event names, and payload fields; plugins and docs must not redefine payload schemas.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ Hooks are the primary extensibility mechanism for observability, optional depend
 
 Enterprise deployments require stable, versioned hook interfaces with strict safety guarantees. A single event taxonomy reduces ambiguity and creates a predictable integration surface.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -98,7 +98,7 @@ ______________________________________________________________________
 
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -159,7 +159,7 @@ Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`
 - Event payload fields and envelope schema are additive-only; removing fields is a breaking change.
 - `context` is a mapping to keep emission overhead minimal; do not allocate large objects in hot paths.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -173,7 +173,7 @@ ______________________________________________________________________
 - **Strengths**: Stable, reviewable contracts; safe plugin interoperability.
 - **Constraints**: Requires discipline to keep hook additions additive-only.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -204,7 +204,7 @@ flowchart LR
 1. Stable contracts -> single hook list + schema in this ADR.
 1. Safety invariant -> emission wrapper suppresses exceptions.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -230,7 +230,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core emits structured events only; plugins handle sinks and side effects.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -253,7 +253,7 @@ ______________________________________________________________________
 1. Hook emission is wrapped and never raises.
 1. Payload schemas are covered by unit tests.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -262,7 +262,7 @@ ______________________________________________________________________
 | Hard-coded logging in core   | Violates neutrality and testability | Not adopted |
 | Ad-hoc hook names per module | High drift risk                     | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -272,7 +272,7 @@ ______________________________________________________________________
 - **ADR-028**: Error channel policy
 - pluggy: https://pypi.org/project/pluggy/
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -309,7 +309,7 @@ def emit_event(pm, event) -> None:
         return
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

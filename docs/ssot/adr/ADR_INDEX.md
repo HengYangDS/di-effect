@@ -9,7 +9,7 @@
 This file is the SSOT for ADR reading order and dependency navigation.
 It does not renumber ADRs or change filenames.
 
-______________________________________________________________________
+---
 
 ## Rules
 
@@ -18,7 +18,7 @@ ______________________________________________________________________
 - New ADRs append with the next available number.
 - Superseded ADRs remain but are excluded from the default reading order.
 
-______________________________________________________________________
+---
 
 ## Status Legend
 
@@ -26,7 +26,7 @@ ______________________________________________________________________
 - Draft: decision is not finalized; dependents should be Draft or explicitly provisional.
 - Superseded: replaced by another ADR, kept for history.
 
-______________________________________________________________________
+---
 
 ## Reading Order - SSOT
 
@@ -93,7 +93,7 @@ ______________________________________________________________________
 
 - ADR-019 Dependency Graph Visualization (Superseded)
 
-______________________________________________________________________
+---
 
 ## Canonical List - by ID
 

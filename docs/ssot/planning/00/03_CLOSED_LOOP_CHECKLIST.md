@@ -27,7 +27,7 @@ Key points:
 - Boundaries are explicit: adapters are thin, runtimes stay external, and optional deps remain opt-in.
 - Enhancements listed below are optional expansions, not missing contract obligations.
 
-______________________________________________________________________
+---
 
 ## 2. Closed-Loop Definition
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 
 Baseline evidence applies to all packages unless a boundary is noted in Section 4.
 
-______________________________________________________________________
+---
 
 ## 3. Status Model
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 | Partial  | At least one loop element missing                | Fill gap before release |
 | Planned  | Scope defined but not implemented                | Build from 00.01 plan   |
 
-______________________________________________________________________
+---
 
 ## 4. Verification Snapshot
 
@@ -71,7 +71,7 @@ ______________________________________________________________________
 | Matrix                | py36-py313                                     | var/reports/tests/matrix logs                                       |
 | Policy gates (RUN-01) | Pass                                           | var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log |
 
-______________________________________________________________________
+---
 
 ## 5. Package Closed-Loop Checklist
 
@@ -143,7 +143,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 | di-effect-ai            | AI adapters            | Complete | OpenAI adapter limited to chat.completions                            |
 | di-effect-api           | API adapters           | Complete | -                                                                     |
 
-______________________________________________________________________
+---
 
 ## 6. Enhancement Backlog (Post-Closure)
 
@@ -154,7 +154,7 @@ ______________________________________________________________________
 1. Expand event adapters beyond Kafka/Postgres when demand justifies it.
 1. Expand AI adapters beyond chat completions when demand justifies it.
 
-______________________________________________________________________
+---
 
 ## 7. Next Actions
 

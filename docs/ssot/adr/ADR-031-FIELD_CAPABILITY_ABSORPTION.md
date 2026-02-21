@@ -18,7 +18,7 @@
 >
 > **Usage**: Use Registry, DependencyGraph, and Injector directly; no facade is required.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ Legacy designs used a Field metaphor to group registrations and observations. Th
 
 The objective is to keep functionality while removing redundant runtime surfaces, accepting a breaking change to maximize clarity, testability, and long-term maintainability.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -99,7 +99,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -128,7 +128,7 @@ ______________________________________________________________________
 - Any legacy naming convenience belongs in extensions, not core.
 - Named registrations and graph operations emit the same core hooks.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -142,7 +142,7 @@ ______________________________________________________________________
 - **Strengths**: Single authoritative API, clearer semantics, lower maintenance cost.
 - **Constraints**: Breaking change for Field users; requires migration guidance.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -157,7 +157,7 @@ ______________________________________________________________________
 1. Explicit identity -> DepKey wrappers only.
 1. Determinism -> explicit graph APIs and ordered operations.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -188,7 +188,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core exposes a single runtime surface; any legacy naming is extension-only.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -205,7 +205,7 @@ ______________________________________________________________________
 | Breaking change | Legacy Field usage breaks | High   | Migration guide and optional extension adapters |
 | User confusion  | Transition period         | Medium | Clear docs and updated examples                 |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -214,7 +214,7 @@ ______________________________________________________________________
 | Keep facade        | Duplicate semantics and surfaces | Not adopted |
 | Full Field runtime | Parallel system and drift        | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -226,7 +226,7 @@ ______________________________________________________________________
 - **ADR-030**: Dependency key policy
 - **ADR-020**: Enterprise architecture and ecosystem layout
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -245,7 +245,7 @@ Notes:
 - Mapping is conceptual; no facade types exist in core.
 - Any legacy naming convenience belongs in extensions.
 
-______________________________________________________________________
+---
 
 ## Version History
 

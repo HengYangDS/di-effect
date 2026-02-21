@@ -7,7 +7,7 @@ Async utilities for di-effect.
 - `di_effect_async.concurrency`
 - `di_effect_async.scopes`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -17,13 +17,13 @@ import di_effect_async.concurrency
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
 - None
 
-______________________________________________________________________
+---
 
 ## Docs
 

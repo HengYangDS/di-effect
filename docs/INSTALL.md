@@ -28,7 +28,7 @@ ssh -T git@192.168.64.101 -p 1122
 pip --version
 ```
 
-______________________________________________________________________
+---
 
 ## Installation Methods
 
@@ -185,7 +185,7 @@ Or use `--find-links`:
 pip install --find-links=/path/to/wheels/ di-effect-core==0.3.0
 ```
 
-______________________________________________________________________
+---
 
 ## Package Selection Guide
 
@@ -224,7 +224,7 @@ di-effect-observability  # Monitoring (OpenTelemetry)
 See [ssot/planning/00/01_ECOSYSTEM_PLAN.md](ssot/planning/00/01_ECOSYSTEM_PLAN.md)
 for complete package list.
 
-______________________________________________________________________
+---
 
 ## Verification
 
@@ -268,7 +268,7 @@ print(service_b.message())
 # Expected: ServiceB says: Hello from ServiceA
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -326,7 +326,7 @@ pip install di-effect-core
 1. Check Python path: `python -c "import sys; print(sys.path)"`
 1. Reinstall package
 
-______________________________________________________________________
+---
 
 ## Virtual Environment Setup
 
@@ -357,7 +357,7 @@ conda activate di-effect
 pip install git+ssh://...
 ```
 
-______________________________________________________________________
+---
 
 ## Next Steps
 
@@ -368,7 +368,7 @@ After installation:
 1. **Architecture**: Review [ARCHITECTURE.md](ARCHITECTURE.md)
 1. **API Docs**: See [README.md](README.md) for detailed documentation
 
-______________________________________________________________________
+---
 
 ## Support
 
@@ -376,7 +376,7 @@ ______________________________________________________________________
 - **Documentation**: [ssot/README.md](ssot/README.md)
 - **Migration Guide**: [ssot/guides/usage/02_MIGRATION_GUIDE.md](ssot/guides/usage/02_MIGRATION_GUIDE.md)
 
-______________________________________________________________________
+---
 
 ## Version History
 

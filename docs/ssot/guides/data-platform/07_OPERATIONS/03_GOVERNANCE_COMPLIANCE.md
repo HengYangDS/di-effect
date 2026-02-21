@@ -8,13 +8,13 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
 - [Other Focus Areas - Governance and Compliance](#other-focus-areas---governance-and-compliance)
 
-______________________________________________________________________
+---
 
 ## Other Focus Areas - Governance and Compliance
 

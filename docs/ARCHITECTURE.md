@@ -12,7 +12,7 @@ Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/d
 - Data platform DSL: packages/di-effect-data and packages/di-effect-dataeng
 - Orchestration contract: packages/di-effect-orchestration
 
-______________________________________________________________________
+---
 
 ## Dao -> Fa -> Shu -> Yong Map
 
@@ -23,7 +23,7 @@ ______________________________________________________________________
 
 Data platform is the reference scenario because it exercises spec -> compile -> plan -> run; see ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md.
 
-______________________________________________________________________
+---
 
 ## Cross-Scenario Alignment (SSOT)
 
@@ -32,7 +32,7 @@ ______________________________________________________________________
 - End-state and evolution path live in ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
 - Keep this summary aligned with the SSOT map and the progress ledger.
 
-______________________________________________________________________
+---
 
 ## Architectural References
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 - Design style guide: ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
 - Runbook registry: ssot/guides/reference/05_RUNBOOK_REGISTRY.md (canonical commands)
 
-______________________________________________________________________
+---
 
 ## Repository Structure
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 - tools/: Tool configs and docker-compose definitions
 - sitecustomize.py: Coverage auto-start hook + routes pycache/Hypothesis storage into var/cache
 
-______________________________________________________________________
+---
 
 ## Design Principles
 
@@ -64,7 +64,7 @@ ______________________________________________________________________
 - Clear boundaries between core and extensions
 - SSOT documentation for all design decisions
 
-______________________________________________________________________
+---
 
 ## Artifact Layout
 
@@ -74,7 +74,7 @@ Rules:
 - `var/` is the single sink for runtime artifacts (tests, caches, tool state).
 - `tools/` contains static configs only; tool state lives under `var/tools/<tool>`.
 
-______________________________________________________________________
+---
 
 ## Tool Layout
 

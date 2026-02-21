@@ -5,7 +5,7 @@
 - **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Purpose**: Guide for writing, running, and analyzing performance benchmarks
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -18,7 +18,7 @@ Performance benchmarks validate that di-effect meets performance targets and det
 1. **Clear Separation**: Tests in `tests/benchmarks/`, tools in `scripts/benchmarks/`, data in `var/benchmarks/`
 1. **Regression Detection**: Compare against versioned baselines
 
-______________________________________________________________________
+---
 
 ## Directory Structure
 
@@ -42,7 +42,7 @@ di-effect/
     `-- latest.json            # Latest benchmark run
 ```
 
-______________________________________________________________________
+---
 
 ## Writing Benchmarks
 
@@ -99,7 +99,7 @@ def simple_services():
     return ServiceA, ServiceB, ServiceC
 ```
 
-______________________________________________________________________
+---
 
 ## Running Benchmarks
 
@@ -142,7 +142,7 @@ pytest tests/benchmarks/ --benchmark-compare
 pytest tests/benchmarks/ --benchmark-histogram=var/benchmarks/histogram
 ```
 
-______________________________________________________________________
+---
 
 ## Managing Baselines
 
@@ -182,7 +182,7 @@ Available baselines:
 python -m scripts.benchmarks.baseline set 1
 ```
 
-______________________________________________________________________
+---
 
 ## Regression Detection
 
@@ -231,7 +231,7 @@ python -m scripts.benchmarks.compare --fail
 python -m scripts.benchmarks.compare --threshold 0.15 --fail
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Targets
 
@@ -259,7 +259,7 @@ ______________________________________________________________________
 - Deep (10-level): < 10ms
 - Wide (10 deps): < 8ms
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -303,7 +303,7 @@ pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
 python -m scripts.benchmarks.baseline save ci_py311
 ```
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -366,7 +366,7 @@ def test_registry_cache(benchmark):
     ...
 ```
 
-______________________________________________________________________
+---
 
 ## See Also
 

@@ -13,7 +13,7 @@ This directory demonstrates **di-effect's declarative Pipeline DSL** for buildin
 
 **Quantitative Platform Use Case**: Build multi-stage factor calculation pipelines, data ingestion workflows, and ETL processes with type-safe composition and automatic optimization.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - **Concepts**: Understand dependency injection and Result monad patterns
 - **Time**: 2-3 hours to complete all examples in order
 
-______________________________________________________________________
+---
 
 ## Examples in This Directory
 
@@ -117,7 +117,7 @@ def validate_data(df: DataFrame, threshold: float = 0.95) -> Result[str, DataFra
 - Plan caching and reuse
 - Performance profiling
 
-______________________________________________________________________
+---
 
 ## Learning Order
 
@@ -149,7 +149,7 @@ If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 1. Study `spec_plan_runner.py` (25min deep dive)
 1. Skip to `quant_scenarios/daily_factor_pipeline.py` (real-world example)
 
-______________________________________________________________________
+---
 
 ## Integration Points
 
@@ -170,7 +170,7 @@ ______________________________________________________________________
 - `advanced_production/monitoring.py` - Add observability to pipelines
 - `../notebooks/quickstart/production_patterns.ipynb` - Production-ready patterns
 
-______________________________________________________________________
+---
 
 ## Real-World Quantitative Finance Applications
 
@@ -244,7 +244,7 @@ pipeline('backtest_prep')
 
 **See**: `cdc_and_pit/cdc_to_pit.py`, `quant_scenarios/fundamental_pit.py`
 
-______________________________________________________________________
+---
 
 ## Key Design Patterns
 
@@ -307,7 +307,7 @@ spec_60d = pipeline('momentum_60d').steps(
 **Benefit**: Reusable steps with different configurations
 **See**: `quant_scenarios/daily_factor_pipeline.py` (configure_pipeline)
 
-______________________________________________________________________
+---
 
 ## Performance Considerations
 
@@ -330,7 +330,7 @@ ______________________________________________________________________
 - **Benefit**: Avoid recompiling spec on each run (10-50ms saved)
 - **Use Case**: Production pipelines that run hourly/daily
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -374,7 +374,7 @@ def uses_cache(key: str) -> str:
 **Problem**: Non-reproducible pipelines, testing difficulty
 **Solution**: Make dependencies explicit via DI
 
-______________________________________________________________________
+---
 
 ## Additional Resources
 
@@ -398,7 +398,7 @@ ______________________________________________________________________
 - Pipeline DSL vs Airflow/Prefect: See `examples/README.md` FAQ section
 - Spec/Plan/Runner protocol: See `examples/README.md` Learning Path section
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 

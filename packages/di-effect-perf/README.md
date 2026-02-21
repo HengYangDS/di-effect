@@ -10,7 +10,7 @@ Performance and resilience extensions for di-effect.
 - `di_effect_perf.parallel`
 - `di_effect_perf.resilience`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -20,7 +20,7 @@ import di_effect_perf.async_utils
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

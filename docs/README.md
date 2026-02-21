@@ -12,7 +12,7 @@
 | 🔧 **SRE / DevOps**        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS/README.md) → [Performance Tuning](ssot/guides/perf/README.md) |
 | 🔬 **Researcher**          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) → [Governance](research/platform/governance/README.md)      |
 
-______________________________________________________________________
+---
 
 ## 📚 Documentation Structure
 
@@ -52,7 +52,7 @@ Research (Exploration) → POC Validation → Evidence Pack → SSOT Proposal �
          └─────────────────────── Feedback & Iteration ──────────────────────┘
 ```
 
-______________________________________________________________________
+---
 
 ## 🗺️ Documentation Map
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 | **DolphinDB**  | 128   | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
 | **Governance** | 87    | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
 
-______________________________________________________________________
+---
 
 ## 🧭 Navigation by Scenario
 
@@ -115,7 +115,7 @@ ______________________________________________________________________
 1. Run checks: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
 1. IDE setup: [IDE Tooling](ssot/guides/reference/10_IDE_TOOLING.md)
 
-______________________________________________________________________
+---
 
 ## 🔨 Building Documentation
 
@@ -153,7 +153,7 @@ python -m scripts.run.run_policy_gate
 # ... (see ssot/NOTICE.md for full list)
 ```
 
-______________________________________________________________________
+---
 
 ## 📋 Key Documents Index
 
@@ -175,7 +175,7 @@ ______________________________________________________________________
 - **SSOT Notice**: [NOTICE.md](ssot/NOTICE.md) - SSOT validation tools
 - **Runbook Registry**: [05_RUNBOOK_REGISTRY.md](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) - Command reference
 
-______________________________________________________________________
+---
 
 ## 📊 Documentation Statistics
 
@@ -189,7 +189,7 @@ ______________________________________________________________________
   - Code Examples: 1790 lines
   - Data Platform Appendix: 1446 lines
 
-______________________________________________________________________
+---
 
 ## 🤝 Contributing
 
@@ -210,7 +210,7 @@ ______________________________________________________________________
 
 See main [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 
-______________________________________________________________________
+---
 
 ## 🔗 External Resources
 

@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
 
-______________________________________________________________________
+---
 
 ## Triggers and Events
 
@@ -129,7 +129,7 @@ Parity rules:
 - Adapter exports must preserve `inputs/outputs` and step ordering.
 - Retry and timeout defaults are adapter-owned, never implicit in core.
 
-______________________________________________________________________
+---
 
 ## Adapter Contract and Mapping
 
@@ -246,7 +246,7 @@ Recommended keys by adapter:
 | Prefect          | `flow_run_id`, `task_run_id`, `flow_name`, `task_name`                 |
 | DolphinScheduler | `process_instance_id`, `task_instance_id`, `process_name`, `task_name` |
 
-______________________________________________________________________
+---
 
 ## Local Run Parity
 
@@ -370,7 +370,7 @@ Notes:
 - Result objects are returned for full error visibility.
 - Data movement is external; inject data via overrides for local tests.
 
-______________________________________________________________________
+---
 
 ## Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler
 
@@ -403,7 +403,7 @@ Notes:
 - These are adapter extensions.
 - Use them only when the orchestrator provides the feature.
 
-______________________________________________________________________
+---
 
 ## Pipeline Validation - Optional
 
@@ -457,7 +457,7 @@ Notes:
 - Use the returned order for local execution.
 - Place `validate_spec` in a shared module (for example `di_effect_data.validation`).
 
-______________________________________________________________________
+---
 
 ## Extension Packaging - Proposed
 
@@ -499,7 +499,7 @@ Notes:
 - The ecosystem plan treats io/sql/quality/catalog/lineage/sla/backfill/resource as future verticals.
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`, `di-effect-governance`, or `di-effect-orchestration` (see [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md)).
 
-______________________________________________________________________
+---
 
 ## Adapter Test Matrix - Minimal
 

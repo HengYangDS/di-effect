@@ -35,7 +35,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -69,7 +69,7 @@ ______________________________________________________________________
 - [Extensibility Contract](#extensibility-contract)
 - [Resolved Questions - Logic](#resolved-questions---logic)
 
-______________________________________________________________________
+---
 
 ## Goals and Non-Goals
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
 | Goals     | Deliver an enterprise data platform DSL with minimal app code; preserve core semantics and stability; integrate broadly via adapters; enforce governance, observability, and auditability; keep Python 3.6-3.13 and reuse mature packages |
 | Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines  |
 
-______________________________________________________________________
+---
 
 ## Reader Paths - Fast Track
 
@@ -121,7 +121,7 @@ end
  R4 --> D3["Runtime Alignment"]
 ```
 
-______________________________________________________________________
+---
 
 ## Terminology Alignment
 
@@ -136,7 +136,7 @@ ______________________________________________________________________
 | Runtime context               | Normalized run_id/task_id/schedule_time/attempt/upstream_tasks         | ADR-035, adapter guidance      |
 | Export artifact               | Orchestrator-neutral export summary for tests and audit                | ADR-035                        |
 
-______________________________________________________________________
+---
 
 ## Runtime Semantics Alignment
 
@@ -146,7 +146,7 @@ ______________________________________________________________________
 - Adapters must preserve Result/exception boundaries and must not reclassify errors.
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
 
-______________________________________________________________________
+---
 
 ## First Principles
 
@@ -157,7 +157,7 @@ ______________________________________________________________________
 1. Integrations are adapters. Optional dependencies never pollute the core.
 1. Observability and governance are first-class, not afterthoughts.
 
-______________________________________________________________________
+---
 
 ## Dao -> Fa -> Shu -> Yong Map
 
@@ -197,7 +197,7 @@ Common substrate across scenarios:
 - Data platform is the reference scenario because it exercises every layer.
 - See [00_04_FULL_PICTURE_PROGRESS.md](../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the full map.
 
-______________________________________________________________________
+---
 
 ## Foundations and Constraints
 
@@ -223,7 +223,7 @@ Constraints:
 - Observability returns data; no printing (ADR-011).
 - Async is opt-in; sync remains deterministic (ADR-010/014).
 
-______________________________________________________________________
+---
 
 ## Optimal Balance - Under Constraints
 
@@ -236,7 +236,7 @@ ______________________________________________________________________
 | Integration breadth vs coupling | Adapter per domain                                | Decoupled upgrades and minimal lock-in |
 | Governance vs velocity          | Policy metadata + gated promotion                 | Compliance without blocking iteration  |
 
-______________________________________________________________________
+---
 
 ## Integration Strategy
 
@@ -281,7 +281,7 @@ Patterns:
 - Schema adapters for versioning and compatibility.
 - Governance adapters for access control and redaction.
 
-______________________________________________________________________
+---
 
 ## Data Platform Positioning
 
@@ -353,7 +353,7 @@ Key takeaways:
 | Developer experience    | how fast teams can build safely        | DSL + templates + CI gates             |
 | Environment promotion   | how changes reach prod safely          | dev/test/prod gates + release/rollback |
 
-______________________________________________________________________
+---
 
 ## Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
 
@@ -402,7 +402,7 @@ Key takeaways:
 - Shu: vector store adapters, LLM clients, MCP integrations.
 - Yong: RAG workflows, policy-gated copilots, audit-ready traces.
 
-______________________________________________________________________
+---
 
 ## Unified Substrate (Shared Contracts)
 
@@ -417,7 +417,7 @@ Shared contracts (SSOT):
 - **Dataset identity**: stable dataset naming + versioning anchors lineage and audit.
 - **Adapter parity**: local run semantics match orchestration exports.
 
-______________________________________________________________________
+---
 
 ## Ultimate Form - End-State Architecture
 
@@ -438,7 +438,7 @@ Operational characteristics:
 - Observability is data-first (events, lineage, quality signals).
 - Release and promotion gates are policy-driven and automated.
 
-______________________________________________________________________
+---
 
 ## Evolution Path - From Data Platform to Multi-Scenario Fabric
 
@@ -457,7 +457,7 @@ Notes:
 - This is additive: each phase builds on the previous without changing core semantics.
 - The quant platform roadmap below is the concrete instantiation of phase 2+.
 
-______________________________________________________________________
+---
 
 ## Execution Roadmap - Quant Platform (Batch First, PIT Required)
 
@@ -514,7 +514,7 @@ Notes:
 
 Local evidence artifact: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
-______________________________________________________________________
+---
 
 ## BI and Consumption
 
@@ -528,7 +528,7 @@ Key takeaways:
 
 See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic layer contract.
 
-______________________________________________________________________
+---
 
 ## Capability Coverage (Minimum)
 
@@ -546,7 +546,7 @@ ______________________________________________________________________
 | Feature store + ML pipelines | 10_FEATURE_STORE_ML.md                          | adapters |
 | Data APIs + sharing          | 11_DATA_APIS_SHARING.md                         | adapters |
 
-______________________________________________________________________
+---
 
 ## Capability Map (Full)
 
@@ -590,7 +590,7 @@ Notes:
 - The platform owns runtime policy and secrets.
 - Users own scripts and metadata within policy bounds.
 
-______________________________________________________________________
+---
 
 ## Platform Architecture - Overview
 
@@ -659,7 +659,7 @@ Notes:
 - Runtime systems execute and store data.
 - Adapters bridge both.
 
-______________________________________________________________________
+---
 
 ## Architecture Overview
 
@@ -716,7 +716,7 @@ graph LR
  class Comp,Inj layer1
 ```
 
-______________________________________________________________________
+---
 
 ## Extensibility Contract
 
@@ -735,7 +735,7 @@ Rules:
 - Metadata schemas evolve with backward-compatible defaults.
 - Optional dependencies load at extension boundaries.
 
-______________________________________________________________________
+---
 
 ## Resolved Questions - Logic
 

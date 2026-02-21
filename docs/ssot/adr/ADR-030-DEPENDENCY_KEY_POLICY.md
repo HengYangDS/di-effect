@@ -18,7 +18,7 @@
 >
 > **Usage**: Use explicit key wrappers for identity; public APIs may accept bare Python types as shorthand for `TypeKey`. No implicit conversion between type and name keys.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ Enterprise DI systems commonly mix type-based dependencies with named configurat
 
 di-effect-core needs a single, explicit identity model that remains deterministic across codebases, supports both type and name use cases, and produces consistent diagnostics in logs and graph exports.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -94,7 +94,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; avoid bespoke identity frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -125,7 +125,7 @@ ______________________________________________________________________
 - Aliasing is explicit and stored in registry metadata; no auto-conversion between key kinds.
 - Public APIs may accept bare Python types as shorthand for `TypeKey`; internal storage is always `DepKey`.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -144,7 +144,7 @@ ______________________________________________________________________
 - **Strengths**: Deterministic identity, explicit boundaries, safe bridging between type and name namespaces.
 - **Constraints**: Slightly more verbose in user code.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -159,7 +159,7 @@ ______________________________________________________________________
 1. Deterministic identity -> explicit key wrappers.
 1. Explicitness -> deterministic normalization (type -> TypeKey) only; alias map for key bridging.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -189,7 +189,7 @@ flowchart LR
 
 **Isolation Mechanism**: Keys are immutable wrappers; runtime modules depend only on DepKey.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -206,7 +206,7 @@ ______________________________________________________________________
 | Key confusion | Wrong key kind used            | Medium | Explicit constructors and naming guidance |
 | Alias drift   | Hidden mapping inconsistencies | Medium | Centralized alias map with diagnostics    |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -216,7 +216,7 @@ ______________________________________________________________________
 | Raw string keys only             | Weak typing and collisions | Not adopted |
 | Implicit type\<->name conversion | Hidden behavior and drift  | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -228,7 +228,7 @@ ______________________________________________________________________
 - **ADR-001**: Immutability for core data structures
 - **ADR-009**: Type variable management
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -274,7 +274,7 @@ def name_key_from_path(path: Path) -> NameKey:
     return NameKey(canonical=canonical)
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

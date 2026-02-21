@@ -18,7 +18,7 @@
 >
 > **Usage**: Prefer safe, deterministic encoding for logs and diagnostics; schema validation remains outside core.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -51,7 +51,7 @@ di-effect-core favors dependency-robust choices; serde still keeps a safe stdlib
 
 This ADR evaluates marshmallow and other serialization options and sets the strategy for core and optional integrations.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -86,7 +86,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 - **Hook safety**: Hook failures must not raise (see ADR-011).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -133,7 +133,7 @@ ______________________________________________________________________
 - Schema frameworks are evaluated as optional adapters, not core.
 - Performance-oriented JSON backends may be used only as optional fast paths.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -167,7 +167,7 @@ ______________________________________________________________________
 - **Strengths**: Serializes arbitrary object graphs with minimal configuration.
 - **Constraints**: Includes type metadata, security concerns, and non-deterministic output; unsuitable for logs and telemetry.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -200,7 +200,7 @@ flowchart LR
 1. Deterministic output -> cycle detection, truncation rules, and stable ordering in core encoders.
 1. Dependency-robust core -> stdlib `json` by default; schema libs remain optional adapters.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -221,7 +221,7 @@ flowchart LR
  class adapters,py,SafeJSONEncoder terminal
 ```
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -239,7 +239,7 @@ ______________________________________________________________________
 | Optional adapters drift        | Inconsistent behavior       | Low    | Keep adapters thin; test hooks             |
 | Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with performance checks |
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -250,7 +250,7 @@ ______________________________________________________________________
 - **Adapter rules**: adapters must be lazy via `optional()` and must return `None` to defer when unsupported.
 - **Version gating**: adapters must honor the project Python support policy; no core hard-dep on libs that drop 3.6.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -263,7 +263,7 @@ ______________________________________________________________________
 | msgspec/orjson/ujson/rapidjson as core | Performance only; still need encoders and wheels        | Not adopted |
 | jsonpickle as core                     | Non-deterministic and security-sensitive                | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -275,7 +275,7 @@ ______________________________________________________________________
 - `tox.ini`
 - `SECURITY.md`
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -361,7 +361,7 @@ Notes:
 | ujson/rapidjson | High | Med               | Low          | Opt          |
 | jsonpickle      | Low  | Med               | Med/Varies   | Not for core |
 
-______________________________________________________________________
+---
 
 ## Version History
 

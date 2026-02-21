@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 # ============================================================================
@@ -28,7 +29,8 @@ EXCLUDE_DIRS = {
 
 THEMATIC_BREAK_MARKERS = {'*', '-', '_'}
 MIN_BREAK_LEN = 3
-CANONICAL_THEMATIC_BREAK = '_' * 70
+CANONICAL_THEMATIC_BREAK = '---'
+FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 
 # ============================================================================
 # Helpers
@@ -64,11 +66,29 @@ def _normalize_line(line: str) -> tuple[str, bool]:
     return normalized, True
 
 
+def _update_fence_state(
+    line: str,
+    fence: str | None,
+    fence_len: int,
+) -> tuple[str | None, int, bool]:
+    fence_match = FENCE_RE.match(line)
+    if not fence_match:
+        return fence, fence_len, False
+    fence_chars = fence_match.group(1)
+    if fence is None:
+        return fence_chars[0], len(fence_chars), True
+    if fence_chars[0] == fence and len(fence_chars) >= fence_len:
+        return None, 0, True
+    return fence, fence_len, True
+
+
 def _normalize(text: str) -> tuple[str, bool]:
     lines = text.splitlines()
     changed = False
     normalized: list[str] = []
     in_frontmatter = False
+    fence = None
+    fence_len = 0
     for idx, line in enumerate(lines):
         stripped = line.strip()
         if idx == 0 and stripped == '---':
@@ -79,6 +99,10 @@ def _normalize(text: str) -> tuple[str, bool]:
             normalized.append(line)
             if stripped == '---':
                 in_frontmatter = False
+            continue
+        fence, fence_len, is_fence = _update_fence_state(line, fence, fence_len)
+        if is_fence or fence is not None:
+            normalized.append(line)
             continue
         updated, updated_flag = _normalize_line(line)
         normalized.append(updated)
@@ -96,7 +120,7 @@ def _normalize(text: str) -> tuple[str, bool]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description='Normalize thematic breaks in markdown files to mdformat canonical underscores.',
+        description="Normalize thematic breaks in markdown files to '---'.",
     )
     parser.add_argument('--check', action='store_true', help='Check only; no files are modified.')
     args = parser.parse_args()

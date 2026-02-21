@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - [Implementation Evidence](#implementation-evidence)
 - [PIT for Overwrite Snapshots (CDC + Zipper)](#pit-for-overwrite-snapshots-cdc--zipper)
 
-______________________________________________________________________
+---
 
 ## Problem
 
@@ -31,7 +31,7 @@ alignment between fundamentals and price bars:
 - Analysts backtest on trade dates, not ingestion timestamps.
 - We need a stable "as-of" view for every trade date.
 
-______________________________________________________________________
+---
 
 ## Data Model (Three Statements)
 
@@ -47,7 +47,7 @@ We build a **fundamentals view** keyed by:
 symbol + report_end + ann_date
 ```
 
-______________________________________________________________________
+---
 
 ## PIT Window Definition
 
@@ -59,7 +59,7 @@ For each symbol:
 
 This captures the "as-of" semantics used by research and backtests.
 
-______________________________________________________________________
+---
 
 ## Join With Prices
 
@@ -71,7 +71,7 @@ valid_from <= trade_date < valid_to
 
 This produces a PIT-consistent factor dataset without CDC zipper mechanics.
 
-______________________________________________________________________
+---
 
 ## Implementation Evidence
 
@@ -80,7 +80,7 @@ See:
 - `examples/quant_scenarios/fundamental_pit.py`
 - `tests/integration/data_platform/test_data_platform_examples.py` (a-share fundamental PIT test)
 
-______________________________________________________________________
+---
 
 ## PIT for Overwrite Snapshots (CDC + Zipper)
 

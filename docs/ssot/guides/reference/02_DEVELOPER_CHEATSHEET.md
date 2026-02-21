@@ -6,7 +6,7 @@
 
 **Quick reference** | Print this page for day-to-day development
 
-______________________________________________________________________
+---
 
 ## Core Concepts - 30-Second Version
 
@@ -38,7 +38,7 @@ injector.register(Database, lambda: Database())
 db = injector.resolve(Database)
 ```
 
-______________________________________________________________________
+---
 
 ## Module Imports
 
@@ -84,7 +84,7 @@ _imports = (
 )
 ```
 
-______________________________________________________________________
+---
 
 ## Common Patterns
 
@@ -182,7 +182,7 @@ class B:
         self.a = a
 ```
 
-______________________________________________________________________
+---
 
 ## CLI Troubleshooting
 
@@ -199,7 +199,7 @@ ______________________________________________________________________
 - Bootstrap: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
 - Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 
-______________________________________________________________________
+---
 
 ## App-Layer Minimization - Quick Picks
 
@@ -230,7 +230,7 @@ ______________________________________________________________________
 - **Spec order**: merge base -> env -> test explicitly; use override=True for conflicts.
 - **Spec fingerprint cache**: compute deterministic hash and reuse compiled injectors.
 
-______________________________________________________________________
+---
 
 ## Testing Patterns
 
@@ -299,7 +299,7 @@ def test_not_found() -> Any:
     assert 'suggestions' in exc.value.context
 ```
 
-______________________________________________________________________
+---
 
 ## Integration Test Environment
 
@@ -332,7 +332,7 @@ Notes:
 - See `.env.integration.example` for a template; RUN-41 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) reads `.env.integration.local` when present.
 - Use RUN-40 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to start MSSQL/DolphinDB (optional but recommended for full coverage).
 
-______________________________________________________________________
+---
 
 ## Debugging Tips
 
@@ -390,7 +390,7 @@ except DependencyNotFoundError as e:
     # Output: Did you mean: ['Database']
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Tuning
 
@@ -465,7 +465,7 @@ async def run_request() -> Any:
     result.fold(lambda error: None, lambda value: None)
 ```
 
-______________________________________________________________________
+---
 
 ## Concurrency Safety
 
@@ -512,7 +512,7 @@ async_injector = AsyncInjector()
 result = await async_injector.run(handler)
 ```
 
-______________________________________________________________________
+---
 
 ## ADR Quick Index
 
@@ -528,7 +528,7 @@ ______________________________________________________________________
 | 013 | Progressive compilation     | `registry._version`                  |
 | 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`          |
 
-______________________________________________________________________
+---
 
 ## Documentation Consistency Checks - when updating ADR/core docs
 
@@ -537,7 +537,7 @@ ______________________________________________________________________
 - Dependency naming follows `dep` / `ctx` / `resolved_dependencies`
 - SSOT metadata block is required after H1 (SSOT-26 in `05_RUNBOOK_REGISTRY.md`)
 
-______________________________________________________________________
+---
 
 ## Package Metadata Checks - when updating pyproject.toml
 
@@ -545,7 +545,7 @@ ______________________________________________________________________
 - Extras are MECE; `all` is the full union
 - Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see `05_RUNBOOK_REGISTRY.md`)
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -620,7 +620,7 @@ async def run_request_flow() -> Any:
         await service.do_something()
 ```
 
-______________________________________________________________________
+---
 
 ## Coding Conventions
 
@@ -670,7 +670,7 @@ def resolve(self, dep_type: Type[T]) -> T:
     """
 ```
 
-______________________________________________________________________
+---
 
 ## Quick Links
 

@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## This Document Covers
 
@@ -16,20 +16,20 @@ ______________________________________________________________________
 - Section 7. Extension points
 - Section 8. Design constraints
 
-______________________________________________________________________
+---
 
 ## Target Audience
 
 Developers who need to understand the internal module layout and extension mechanisms.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
 - Read [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)
 - Understand the five-layer architecture and concurrency model
 
-______________________________________________________________________
+---
 
 ## 6. Module Dependencies
 
@@ -179,7 +179,7 @@ def normalize_name(name: str) -> str:
     return name.strip()
 ```
 
-______________________________________________________________________
+---
 
 ## 7. Extension Points
 
@@ -252,7 +252,7 @@ def my_decorator(func: Any) -> Any:
     return wrapper
 ```
 
-______________________________________________________________________
+---
 
 ## 8. Design Constraints
 
@@ -285,7 +285,7 @@ ______________________________________________________________________
 1. **typing**: use typing_extensions for generic support
 1. **Backward compatibility**: existing exceptions API preserved (ADR-007)
 
-______________________________________________________________________
+---
 
 ## Summary
 
@@ -315,7 +315,7 @@ This architecture fully implements the ADR decisions:
 - cachetools (TTL cache)
 - compat.cache.cache (signature cache)
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

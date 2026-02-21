@@ -7,7 +7,7 @@ Reference map: [../ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../ssot/gu
 
 <!-- Add new changes here -->
 
-______________________________________________________________________
+---
 
 ## [0.3.0] - 2026-02-20
 
@@ -143,7 +143,7 @@ This release represents a **complete architectural refactor** establishing the p
 - **Tested**: Python 3.6-3.13 (full matrix in tox.ini)
 - **Default dev**: Python 3.12
 
-______________________________________________________________________
+---
 
 ## [0.2.0] - 2026-01-31
 
@@ -172,7 +172,7 @@ ______________________________________________________________________
 
 - Event timestamps now use UTC-aware `now()` internally to avoid `datetime.utcnow` deprecation while preserving naive UTC output.
 
-______________________________________________________________________
+---
 
 ## [0.2.0] - 2026-01-28
 

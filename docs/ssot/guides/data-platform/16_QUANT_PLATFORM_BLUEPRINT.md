@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [Cost Model (First-Tier, Top Quant)](#cost-model-first-tier-top-quant)
 - [Next Steps](#next-steps)
 
-______________________________________________________________________
+---
 
 ## Scope and Inputs
 
@@ -60,7 +60,7 @@ Inputs (confirmed):
 
 This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and feeds the centralized hot path.
 
-______________________________________________________________________
+---
 
 ## Architecture Assessment
 
@@ -90,7 +90,7 @@ Risks to watch:
 - Governance and observability need strong versioning discipline because they cut across services.
 - Ensure adapters do not leak vendor runtime behavior into core semantics.
 
-______________________________________________________________________
+---
 
 ## Core Value and Design Highlights
 
@@ -111,7 +111,7 @@ Design highlights:
 - Multi-scenario reuse (data platform as reference scenario).
 - Structured event envelopes enable lineage and audit without ad hoc logging.
 
-______________________________________________________________________
+---
 
 ## Enterprise Value
 
@@ -125,7 +125,7 @@ Enterprise outcomes:
 - Lower incident cost: PIT + backfill make recovery deterministic.
 - Multi-tenant governance: access and redaction are policy-driven.
 
-______________________________________________________________________
+---
 
 ## Quant Scenario Fit (Pros and Cons)
 
@@ -147,7 +147,7 @@ Cons and mitigations:
 | Multi-tenant in shared DB  | row/column policy complexity          | tenant_id + dataset_id + view-level filters   |
 | Dataset growth to 1000     | metadata and lineage scale pressure   | automated catalog sync, owner enforcement     |
 
-______________________________________________________________________
+---
 
 ## Target Architecture
 
@@ -170,7 +170,7 @@ sources -> landing -> ODS (PIT) -> curated -> serving -> exports
 
 L1 is fast and minimal. L2/L3 enforce full quality and finalize PIT.
 
-______________________________________________________________________
+---
 
 ## Data Flow and Storage
 
@@ -190,7 +190,7 @@ Data flow:
 1. Build curated views and derived datasets.
 1. Export to consumers (API, memmap, BI, risk).
 
-______________________________________________________________________
+---
 
 ## Serving Strategy and Consumer SLAs
 
@@ -229,7 +229,7 @@ Serving rules:
 - Exports (memmap/files) are versioned and tied to `release.version`.
 - All serving surfaces enforce `tenant_id`, `dataset_id`, and policy metadata.
 
-______________________________________________________________________
+---
 
 ## Data Tiering and Retention
 
@@ -258,7 +258,7 @@ Notes:
 - Hot retention is tuned for SLA and query latency, not for compliance.
 - Cold storage is the audit anchor for long history and replays.
 
-______________________________________________________________________
+---
 
 ## Dataset Scale Plan (200 -> 1000)
 
@@ -299,7 +299,7 @@ Notes:
 - Use `catalog.tier` (gold/silver/bronze) to set SLO and retention by default.
 - Storage shares are directional; actuals depend on coverage and column counts.
 
-______________________________________________________________________
+---
 
 ## Retention and Cost Envelope
 
@@ -333,7 +333,7 @@ Notes:
 - Always measure actual dataset size before extending hot retention.
 - Use `resource.queue` and `resource.concurrency` caps to limit expensive backfills.
 
-______________________________________________________________________
+---
 
 ## Hot Path (5s) and Patch Semantics
 
@@ -354,7 +354,7 @@ Rules:
 
 Reference details: [09_STREAMING_REALTIME.md](09_STREAMING_REALTIME.md).
 
-______________________________________________________________________
+---
 
 ## Hot Path Metadata Template
 
@@ -411,7 +411,7 @@ Notes:
 - Keep `catalog.tier` and `dataset.tier` aligned for policy defaults.
 - Use `governance.classification` to trigger redaction and approval gates.
 
-______________________________________________________________________
+---
 
 ## L2/L3 Metadata Templates
 
@@ -486,7 +486,7 @@ Notes:
 - L2 schedules are typically 1-5 minutes; L3 is nightly.
 - Use `backfill.event_window` for intraday, `backfill.window` for daily.
 
-______________________________________________________________________
+---
 
 ## PIT Backfill Run Template
 
@@ -544,7 +544,7 @@ Notes:
 - Keep backfill windows small; avoid overlapping runs.
 - Always include `release.version` and `ownership.team` in audit payloads.
 
-______________________________________________________________________
+---
 
 ## PIT Backfill Acceptance Gates
 
@@ -572,7 +572,7 @@ Notes:
 - Thresholds follow `catalog.tier` defaults unless overridden.
 - Any `pit.gap.count > 0` blocks promotion regardless of tier.
 
-______________________________________________________________________
+---
 
 ## DolphinDB DDL (Hot Path)
 
@@ -629,7 +629,7 @@ Notes:
 - Keep tick data retention shorter; archive to object storage after PIT reconcile.
 - Patch tables are append-only; do not rewrite hot data.
 
-______________________________________________________________________
+---
 
 ## Orchestration Skeletons (Hot and Cold)
 
@@ -688,7 +688,7 @@ Reference skeletons:
 - [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton job.
 - [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) - L3 reconcile + PIT finalize DAG.
 
-______________________________________________________________________
+---
 
 ## Governance, Lineage, Data Map (Definitions)
 
@@ -712,7 +712,7 @@ Data map:
 - Searchable metadata, not just schema.
 - Used by analysts, risk, and data services.
 
-______________________________________________________________________
+---
 
 ## Multi-Tenancy and Access Control
 
@@ -762,7 +762,7 @@ from snapshot_ods
 where tenant_id = $tenant_id
 ```
 
-______________________________________________________________________
+---
 
 ## Field-Level Redaction Matrix
 
@@ -813,7 +813,7 @@ Implementation notes:
 - Keep masking deterministic for audit; avoid reversible encryption for public views.
 - Store raw PII only in restricted zones; downstream views should never expose it.
 
-______________________________________________________________________
+---
 
 ## SLA Runbook and Degradation
 
@@ -843,7 +843,7 @@ Degradation ladder (ordered):
 
 Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
-______________________________________________________________________
+---
 
 ## Concrete Examples (Framework in Action)
 
@@ -866,7 +866,7 @@ Example C: intraday news and analyst notes (L2 patch)
 - Ingest news -> enrich -> attach to symbol/time -> patch minute metadata table.
 - L1 stays fast; L2 delivers context and is corrected by PIT later.
 
-______________________________________________________________________
+---
 
 ## Team Plan (12 to 15, No Leader)
 
@@ -902,7 +902,7 @@ Ops responsibility:
 - Platform and data engineering own data incidents and backfills.
 - A shared on-call rotation is required for trading hours.
 
-______________________________________________________________________
+---
 
 ## Team With Agents and Frontier Tech
 
@@ -919,7 +919,7 @@ Suggested range:
 - 12 to 13 people (no leader) with mature automation.
 - 10 to 11 only if scope is restricted or SLAs are relaxed.
 
-______________________________________________________________________
+---
 
 ## Cost Model (First-Tier, Top Quant)
 
@@ -952,7 +952,7 @@ Leader compensation (top quant, first-tier):
 - Total comp: 13.0M to 18.0M RMB.
 - Typical target: 15M to 16M RMB with balanced seniority.
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-11
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -25,7 +25,7 @@ Notes:
 - `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB database paths (for example `ddb.database`).
 - `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
 
-______________________________________________________________________
+---
 
 ## Signals vs Metadata Keys (Canonical)
 
@@ -39,7 +39,7 @@ Key takeaways:
 - Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`, `data.freshness.s`).
 - The signal dictionary lives in Appendix Q.1; keep names stable and adapter-emitted.
 
-______________________________________________________________________
+---
 
 ## Script Parameter Contract and Binding
 
@@ -64,7 +64,7 @@ Rules:
 - Validation belongs to adapters.
 - Runtime context includes `schedule_time`, `run_id`, and `partition.key`.
 
-______________________________________________________________________
+---
 
 ## Config Overrides and Validation Order
 
@@ -87,7 +87,7 @@ Notes:
 - Unknown keys are warnings in prod and errors in CI.
 - Runtime overrides must not change graph structure.
 
-______________________________________________________________________
+---
 
 ## Runtime Policy Evaluation Order
 
@@ -112,7 +112,7 @@ Notes:
 - Fail closed on missing policies.
 - Emit `decision=deny` with reason code.
 
-______________________________________________________________________
+---
 
 ## Caching, Resources, SLA, Schema, Retention, Governance
 
@@ -160,7 +160,7 @@ Notes:
 - Use `workload.class` with `resource.queue` and `resource.concurrency`.
 - Keep legal hold decisions in audit logs.
 
-______________________________________________________________________
+---
 
 ## Config, YAML Overrides, Secrets
 

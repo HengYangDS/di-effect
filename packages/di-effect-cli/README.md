@@ -7,7 +7,7 @@ CLI helpers for di-effect.
 - `di_effect_cli.cli`
 - `di_effect_cli.doctor`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -17,7 +17,7 @@ import di_effect_cli.cli
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## CLI
 
@@ -25,7 +25,7 @@ ______________________________________________________________________
 
 Run the command with --help for usage and options.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -35,7 +35,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

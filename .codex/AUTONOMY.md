@@ -13,7 +13,7 @@ See `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for the SSOT protoco
 - Run SSOT-09 after SSOT or guidelines changes to keep counts current.
 - Log assumptions in `var/evidence/<tag>/assumptions.json` when a decision is required.
 
-______________________________________________________________________
+---
 
 ## Escalate only when
 
@@ -22,7 +22,7 @@ ______________________________________________________________________
 - Target scope is ambiguous across multiple packages or domains.
 - The change alters a public API or architecture contract without ADR alignment.
 
-______________________________________________________________________
+---
 
 ## Batch order when told to continue
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 1. Run sync and count updates when required.
 1. Summarize changes and assumptions.
 
-______________________________________________________________________
+---
 
 ## Assumption log format
 

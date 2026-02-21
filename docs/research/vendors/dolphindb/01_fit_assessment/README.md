@@ -12,7 +12,7 @@
 
 This category contains assessment documents for evaluating DolphinDB against platform requirements, including capability analysis, compatibility risks, and version baselines.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 | [sdk_plugins.md](sdk_plugins.md)                 | SDK and plugin ecosystem                    | 10 min    |
 | [streaming_batch.md](streaming_batch.md)         | Streaming and batch processing capabilities | 15 min    |
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 1. Check [streaming_batch.md](streaming_batch.md) - Processing patterns
 1. See [02_poc_planning](../02_poc_planning/README.md) - Next steps
 
-______________________________________________________________________
+---
 
 ## Key Questions Answered
 
@@ -66,7 +66,7 @@ ______________________________________________________________________
 - ✅ Which version should we baseline against?
 - ✅ How does it compare to PostgreSQL/ClickHouse alternatives?
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -74,7 +74,7 @@ ______________________________________________________________________
 - **Integration**: [03. Integration](../03_integration/README.md) - Architecture patterns
 - **Execution**: [04. Phase Execution](../04_phase_execution/README.md) - Rollout plan
 
-______________________________________________________________________
+---
 
 ## SSOT References
 

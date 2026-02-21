@@ -6,7 +6,7 @@
 - **Last Updated**: 2026-02-21
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## 6. End-to-End Examples
 
@@ -282,7 +282,7 @@ For minimal application code with strong testability and deterministic behavior:
 - Patterns SSOT: guides/usage/03_ENTERPRISE_POSITIONING.md Section 9
 - Canonical examples: guides/usage/01_CODE_EXAMPLES.md Section 11
 
-______________________________________________________________________
+---
 
 ## 8. FAQ
 
@@ -434,7 +434,7 @@ def my_function(db: Inject[Database]) -> Result[Exception, str]: # Add explicit 
 | Cycle detection         | Yes (registration time) | Runtime  | Runtime             |
 | Type safety             | Yes (100%)              | Partial  | Partial             |
 
-______________________________________________________________________
+---
 
 ## Appendix A: ADR Quick Index
 
@@ -459,7 +459,7 @@ ______________________________________________________________________
 - [ADR-007](../../adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md) - Framework Exceptions Taxonomy
 - [ADR-008](../../adr/ADR-008-BACKPORTS_INTEGRATION.md) - Backports Integration
 
-______________________________________________________________________
+---
 
 ## Appendix B: Glossary
 

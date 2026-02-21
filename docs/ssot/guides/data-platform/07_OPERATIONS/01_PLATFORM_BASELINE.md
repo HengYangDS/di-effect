@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - [Integration Rollout Runbook (Minimal)](#integration-rollout-runbook-minimal)
 - [RACI - Registry, Orchestration, Runtime](#raci---registry-orchestration-runtime)
 
-______________________________________________________________________
+---
 
 ## Platform KPIs and SLOs
 
@@ -58,7 +58,7 @@ Notes:
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
 - Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
-______________________________________________________________________
+---
 
 ## SLI/SLA Dashboard Template (Minimal)
 
@@ -80,7 +80,7 @@ Notes:
 - Use [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
 - Keep panels tagged by `catalog.tier` and `ownership.team`.
 
-______________________________________________________________________
+---
 
 ## Tier-Based Overrides (Minimal)
 
@@ -237,7 +237,7 @@ Onboarding checklist:
 
 Completion requires a clean policy lint and visible audit logs.
 
-______________________________________________________________________
+---
 
 ## Unified Resource Policy - Compute + IO
 
@@ -263,7 +263,7 @@ Notes:
 - Pool configuration stays in providers.
 - IO clients enforce `max_inflight`.
 
-______________________________________________________________________
+---
 
 ## Workload Classification and Scheduling (Minimal)
 
@@ -286,7 +286,7 @@ Notes:
 - Set `resource.queue` and `resource.concurrency` via policy, not inline overrides.
 - Backfill runs must not consume hot path pools.
 
-______________________________________________________________________
+---
 
 ## Tenant Migration and Merge
 
@@ -309,7 +309,7 @@ Notes:
 - Keep old namespace read-only during migration.
 - Re-run backfill with pinned `release.version`.
 
-______________________________________________________________________
+---
 
 ## Script Registry and Promotion
 
@@ -443,7 +443,7 @@ Notes:
 - CI in `pipeline-repo` validates script hashes and required params.
 - Prod deploy requires matching script tag and pipeline `release.version`.
 
-______________________________________________________________________
+---
 
 ## Script Hash Pinning and Rollback
 
@@ -486,7 +486,7 @@ Rules:
 - Rollback re-deploys prior `release.version` with pinned hashes.
 - Adapters validate hashes before execution; audit logs record script hash and runtime context.
 
-______________________________________________________________________
+---
 
 ## Script Registry Contract - Minimal
 
@@ -515,7 +515,7 @@ Notes:
 - Pipelines store only script id/path and hash.
 - Content access is gated by ACL.
 
-______________________________________________________________________
+---
 
 ## Integration Rollout Runbook (Minimal)
 
@@ -537,7 +537,7 @@ Notes:
 - Reference [../12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md) for landing templates.
 - Use Appendix R for canary/rollback template (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
 
-______________________________________________________________________
+---
 
 ## RACI - Registry, Orchestration, Runtime
 

@@ -7,7 +7,7 @@ Validation helpers and adapters for di-effect.
 - `di_effect_validators.adapters`
 - `di_effect_validators.decorators`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -17,7 +17,7 @@ import di_effect_validators.adapters
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

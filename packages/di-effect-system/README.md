@@ -6,7 +6,7 @@ System helpers for di-effect.
 
 - `di_effect_system.system`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -16,7 +16,7 @@ import di_effect_system.system
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -25,7 +25,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

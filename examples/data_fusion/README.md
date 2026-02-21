@@ -29,7 +29,7 @@ Comprehensive examples demonstrating **multi-source data fusion** for quantitati
 
 **Solution**: `di_effect_data.fusion.merge_latest_rows()` with timestamp-based conflict resolution.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -58,7 +58,7 @@ pip install faker
 - 500 MB disk space (for temporary SQLite databases)
 - 1 GB RAM (for multi-source in-memory merging)
 
-______________________________________________________________________
+---
 
 ## Examples in This Directory
 
@@ -261,7 +261,7 @@ python -m examples.data_fusion.multi_sink
 - **JSON**: Machine-readable for downstream APIs
 - **DolphinDB**: High-performance columnar storage for backtesting
 
-______________________________________________________________________
+---
 
 ## Learning Order
 
@@ -294,7 +294,7 @@ Jump directly to `multi_source_pit.py` for the complete pattern combining:
 - PIT zipper table generation
 - Checkpoint-based incremental processing
 
-______________________________________________________________________
+---
 
 ## Integration Points
 
@@ -341,7 +341,7 @@ extract_s3 = extract_step(
 
 See [`data_ingestion/connector_postgres.py`](../data_ingestion/README.md#1-connector_postgrespy) for production database configuration.
 
-______________________________________________________________________
+---
 
 ## Real-World Applications
 
@@ -455,7 +455,7 @@ def normalize_timestamp(row: Row, source: str) -> Row:
     return row
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Considerations
 
@@ -541,7 +541,7 @@ load_ddb = load_step(name='load_ddb', inputs=('bars_fused',), sink=dolphindb_sin
 
 **Bottleneck**: I/O bound (disk writes), not CPU bound.
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -622,7 +622,7 @@ merge_latest_rows(
 
 **Verification**: Check `source` field in output to confirm expected vendor won.
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -703,7 +703,7 @@ register_dolphindb_io_real(
 )
 ```
 
-______________________________________________________________________
+---
 
 ## Additional Resources
 
@@ -728,7 +728,7 @@ ______________________________________________________________________
 - **Data Quality**: [Data Quality Challenges in Quantitative Finance](https://www.risk.net/data-quality-challenges)
 - **Multi-Source Fusion**: [Vendor Data Consolidation Best Practices](https://www.cftc.gov/sites/default/files/2019-12/oceo_marketdata1218.pdf)
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

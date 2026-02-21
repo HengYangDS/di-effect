@@ -18,7 +18,7 @@
 >
 > **Usage**: Use this ADR as the SSOT for MapBackend selection, semantics, and diagnostic payloads.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -47,7 +47,7 @@ Core data structures use a map abstraction for high-frequency lookup and updates
 
 A single MapBackend policy avoids drift, ensures consistent semantics, and enables diagnostics that detect backend differences across nodes.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -96,7 +96,7 @@ ______________________________________________________________________
 
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -123,7 +123,7 @@ ______________________________________________________________________
 | Fallback       | `pyrsistent.pmap`            | Pure-Python deterministic fallback       |
 | Diagnostics    | MapBackend payload           | Detect backend drift across nodes        |
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -137,7 +137,7 @@ ______________________________________________________________________
 - **Strengths**: Performance where available, safe fallback where not.
 - **Constraints**: Requires parity tests and explicit selection wiring.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -151,7 +151,7 @@ ______________________________________________________________________
 1. Deterministic choice -> explicit selection per injector or call.
 1. Semantics parity -> shared contract + property tests.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -177,7 +177,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core code depends on the compat MapBackend selector; backend choice is hidden behind the compat boundary.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -201,7 +201,7 @@ ______________________________________________________________________
 1. Parity tests cover MapBackend semantics.
 1. Diagnostics payload is exposed in observability hooks.
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -214,7 +214,7 @@ ______________________________________________________________________
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global state.
 - **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports compat directly.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -224,7 +224,7 @@ ______________________________________________________________________
 | Always immutables  | C-extension availability risk | Not adopted |
 | Custom map backend | Higher maintenance cost       | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -236,7 +236,7 @@ ______________________________________________________________________
 - immutables: https://github.com/MagicStack/immutables
 - pyrsistent: https://pyrsistent.readthedocs.io/
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -468,7 +468,7 @@ payload = {
 - Numbers vary by hardware and environment; re-run in local Python 3.6.
 - System-level targets are validated during implementation.
 
-______________________________________________________________________
+---
 
 ## Version History
 

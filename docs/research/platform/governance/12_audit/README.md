@@ -34,7 +34,7 @@ Audit trails, data masking, compliance reporting, and accountability
 - [error_budget_lineage](error_budget_lineage.md)
 - [masking_sampling](masking_sampling.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

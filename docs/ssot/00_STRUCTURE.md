@@ -6,7 +6,7 @@
 
 Complete file tree and structure of SSOT design documentation.
 
-______________________________________________________________________
+---
 
 ## Directory Tree
 
@@ -24,7 +24,7 @@ docs/ssot/
 └── planning/           # Roadmap and execution (4 docs)
 ```
 
-______________________________________________________________________
+---
 
 ## Core Design (18 docs)
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - **05/** Guide (1): IMPLEMENTATION_GUIDE (comprehensive, 1875 lines)
 - **06/** Policy (3): OPTIMIZATION_STRATEGY, POLICY_ENGINE, EXECUTION_SEMANTICS
 
-______________________________________________________________________
+---
 
 ## ADRs (36 docs)
 
@@ -58,7 +58,7 @@ ______________________________________________________________________
 - ADR-034: Pipeline Orchestration
 - ADR-036: Resource Limits
 
-______________________________________________________________________
+---
 
 ## Guides (74 docs)
 
@@ -69,7 +69,7 @@ ______________________________________________________________________
 - **perf/** (6): Benchmarks, tuning, monitoring
 - **data-platform/** (50+): DSL, adapters, connectors, PIT/CDC, operations
 
-______________________________________________________________________
+---
 
 ## Statistics
 

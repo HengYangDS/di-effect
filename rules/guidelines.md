@@ -47,7 +47,7 @@
   - [Appendix G: Glossary](#appendix-g-glossary)
 - [Document Metadata](#document-metadata)
 
-______________________________________________________________________
+---
 
 ## Scope and Boundary
 
@@ -69,7 +69,7 @@ ______________________________________________________________________
 - Public API stability > internal refactor speed.
 - Explicit contracts > implicit behavior; document exceptions in the change summary.
 
-______________________________________________________________________
+---
 
 ## Quick Reference Card
 
@@ -125,7 +125,7 @@ DI markers required: Inject/Param/Value/ConfigKey
 
 Details: see Sections 3.1-3.3 and the appendices.
 
-______________________________________________________________________
+---
 
 ## Layer 1: Decision Lookup (AI Agent Quick Reference)
 
@@ -167,7 +167,7 @@ Conditional gates (run when relevant; IDs in Appendix D):
 - Mutation tests (opt-in)
 - Repo hygiene scripts (when artifacts drift)
 
-______________________________________________________________________
+---
 
 ## Layer 2: Implementation Reference
 
@@ -246,7 +246,7 @@ Rules:
 - Framework failures raise `Error` subclasses; business failures are `Result.failure`; convert only at boundaries.
 - Core returns data only; logging/metrics via hooks/plugins.
 
-______________________________________________________________________
+---
 
 ## Layer 3: Context and Rationale
 
@@ -743,7 +743,7 @@ Rationale: stable CLI contracts and precedence reduce environmental surprises.
 - Run CLI checks per policy (Appendix D).
 - Update completions per runbook; use the CLI scaffolding tool when needed (Appendix D).
 
-______________________________________________________________________
+---
 
 ## Layer 4: Advanced Topics
 
@@ -826,7 +826,7 @@ Low (< 1d) -> Tests green | Medium (1-3d) -> Integration tests + review | High (
 - MINOR: new features, backward-compatible
 - PATCH: bug fixes
 
-______________________________________________________________________
+---
 
 ## Layer 5: Quality Assurance
 
@@ -893,7 +893,7 @@ Use this checklist before merge and before refactors. If any item fails, fix it 
 
 Move to next stage when current approach creates more friction than value.
 
-______________________________________________________________________
+---
 
 ## Appendices
 
@@ -1596,7 +1596,7 @@ for stat in snapshot.statistics('lineno')[:10]:
 - **SSOT**: Single Source of Truth; one authoritative place for a fact or policy.
 - **TypeVar registry**: The central registry for shared TypeVars to prevent redefinition and drift.
 
-______________________________________________________________________
+---
 
 ## Document Metadata
 

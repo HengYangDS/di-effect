@@ -11,7 +11,7 @@
 1. **Explicit error paths** - Result[E,T] makes error testing straightforward
 1. **Deterministic** - Effect allows reproducible tests with fixed contexts
 
-______________________________________________________________________
+---
 
 ## 📋 Testing Checklist
 
@@ -45,7 +45,7 @@ ______________________________________________________________________
 - [ ] Pipeline handles errors gracefully
 - [ ] Metadata attached correctly
 
-______________________________________________________________________
+---
 
 ## 🧪 Testing Dependency Injection
 
@@ -189,7 +189,7 @@ def test_mocking_dependencies():
     mock_repo.find_by_id.assert_called_once_with(123)
 ```
 
-______________________________________________________________________
+---
 
 ## ✅ Testing Result[E,T]
 
@@ -270,7 +270,7 @@ def test_result_composition():
     assert "Invalid integer" in result_failure.error
 ```
 
-______________________________________________________________________
+---
 
 ## 🎭 Testing Effect[R,E,T]
 
@@ -356,7 +356,7 @@ def test_effect_composition():
     assert result.value == "https://example.com/api/users"
 ```
 
-______________________________________________________________________
+---
 
 ## 🔄 Testing Pipelines
 
@@ -418,7 +418,7 @@ def test_pipeline_error_handling():
     assert result == [2, 4, 6]
 ```
 
-______________________________________________________________________
+---
 
 ## 🧩 Integration Testing
 
@@ -506,7 +506,7 @@ def test_end_to_end_user_workflow():
     assert "Welcome, Alice!" in email_service.sent_emails[0]['body']
 ```
 
-______________________________________________________________________
+---
 
 ## 📦 Pytest Fixtures
 
@@ -563,7 +563,7 @@ def pipeline_test_helpers():
     }
 ```
 
-______________________________________________________________________
+---
 
 ## 🎯 Best Practices
 
@@ -640,7 +640,7 @@ def test_error_scenarios():
     assert "not found" in result3.error
 ```
 
-______________________________________________________________________
+---
 
 ## 📊 Coverage Guidelines
 
@@ -667,7 +667,7 @@ pytest --cov=src --cov-report=html --cov-report=term
 open htmlcov/index.html
 ```
 
-______________________________________________________________________
+---
 
 ## 🚀 Advanced Testing Patterns
 
@@ -712,7 +712,7 @@ async def test_async_injector():
     assert result == "data"
 ```
 
-______________________________________________________________________
+---
 
 ## ✅ Testing Checklist
 
@@ -728,7 +728,7 @@ Before deploying:
 - [ ] Performance tests for bottlenecks
 - [ ] Edge cases covered
 
-______________________________________________________________________
+---
 
 ## 📚 Additional Resources
 

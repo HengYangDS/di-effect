@@ -6,7 +6,7 @@
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -18,13 +18,13 @@ ______________________________________________________________________
   - [ADR-009](../../adr/ADR-009-TYPE_VARIABLE_MANAGEMENT.md) - Type variable management
   - [../../guides/reference/05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) - Runbook commands
 
-______________________________________________________________________
+---
 
 ## Document Purpose
 
 This document details the **Phase 4 Production Ready implementation**, covering monitoring integration, complete documentation, performance tuning, and milestone checkpoints. This phase takes 5 days and prepares the framework for production deployment.
 
-______________________________________________________________________
+---
 
 ## Section Goal
 
@@ -48,7 +48,7 @@ flowchart LR
 
 **Key insight**: Monitoring, documentation, and performance are three pillars
 
-______________________________________________________________________
+---
 
 ## 1. Tasks
 
@@ -58,7 +58,7 @@ ______________________________________________________________________
 | Complete documentation         | 2 days | API + examples + guides  |
 | Performance tuning             | 1 day  | Profiling + optimization |
 
-______________________________________________________________________
+---
 
 ## 2. Implementation Details
 
@@ -261,7 +261,7 @@ def sorted_nodes(self):
 - [OK] Memory usage stable under load
 - [OK] No performance regressions vs Phase 3
 
-______________________________________________________________________
+---
 
 ## 3. Milestone Checkpoints
 
@@ -333,7 +333,7 @@ RUN-94  # Coverage report
 | ADR decision changes                | Low         | Version management, quick rollback      |
 | Dependency package breaking upgrade | Medium      | Lock versions, periodic testing         |
 
-______________________________________________________________________
+---
 
 ## 4. Implementation Summary
 
@@ -385,7 +385,7 @@ flowchart LR
 1. **Documentation**: API reference, examples, guides complete
 1. **Production**: Monitoring integrated, release ready
 
-______________________________________________________________________
+---
 
 ## Appendix A: Observability Implementation Guide - ADR-011
 
@@ -552,7 +552,7 @@ def test_no_stdout_pollution() -> Any:
     assert stats.node_count >= 0
 ```
 
-______________________________________________________________________
+---
 
 ## Appendix B: Type System Implementation Guide
 
@@ -659,7 +659,7 @@ A: Only centralize framework-defined TypeVars. Third-party types (e.g., from typ
 **Q: Can I add new TypeVars?**
 A: Yes, add them to `types.py` with documentation. Follow the naming convention and update `__all__`.
 
-______________________________________________________________________
+---
 
 ## Summary
 

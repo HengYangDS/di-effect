@@ -38,7 +38,7 @@ Service contracts, APIs, quality standards, and testing
 - [serving_views](serving_views.md)
 - [testing_gates](testing_gates.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

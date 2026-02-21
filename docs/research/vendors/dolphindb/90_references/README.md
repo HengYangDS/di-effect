@@ -19,7 +19,7 @@
 | [pitfalls.md](pitfalls.md)                 | Common pitfalls and how to avoid them | 15 min    |
 | [query_isolation.md](query_isolation.md)   | Query isolation patterns              | 10 min    |
 
-______________________________________________________________________
+---
 
 ## Quick Reference
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
 
 See [ssot_promotion.md](ssot_promotion.md) for mapping between research findings and normative SSOT documentation.
 
-______________________________________________________________________
+---
 
 ## Related Sections
 

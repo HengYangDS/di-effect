@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -17,7 +17,7 @@ ______________________________________________________________________
 - [Case 2: Dual Vendor Feeds](#case-2-dual-vendor-feeds)
 - [Quick Evidence Bundle (Minimal)](#quick-evidence-bundle-minimal)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Use when:
 - Primary + backup sources are fused.
 - You need evidence for acceptance gates.
 
-______________________________________________________________________
+---
 
 ## Case 1: RDBMS Primary + S3 Backup
 
@@ -80,7 +80,7 @@ Notes:
 - Use the same merge key and timestamp as in `source.params`.
 - Store diff outputs in audit sink.
 
-______________________________________________________________________
+---
 
 ## Case 2: Dual Vendor Feeds
 
@@ -115,7 +115,7 @@ Notes:
 - Normalize before merge if source schemas differ.
 - Enforce `backfill.dedup_key` on the merge step.
 
-______________________________________________________________________
+---
 
 ## Quick Evidence Bundle (Minimal)
 

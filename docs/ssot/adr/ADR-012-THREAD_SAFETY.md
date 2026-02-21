@@ -16,7 +16,7 @@
 >
 > **Usage**: Lock-free reads, locked writes in Scope, and explicit thread-safe injector variants.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -36,13 +36,13 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 Injectors often run in multi-threaded environments. Full thread safety can add overhead, so the framework needs an explicit strategy that keeps the fast path lean.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -112,7 +112,7 @@ ______________________________________________________________________
 | Safe concurrency | Lock-free reads + locked Scope writes |
 | Predictability   | Explicit thread-safe variant          |
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -126,7 +126,7 @@ ______________________________________________________________________
 - **Strengths**: Users opt in to safety when needed.
 - **Constraints**: Requires user awareness and documentation.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -138,7 +138,7 @@ ______________________________________________________________________
 1. Safety invariant -> lock-free reads, locked Scope writes.
 1. Performance -> explicit ThreadSafeInjector option.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -166,7 +166,7 @@ flowchart LR
 
 **Isolation Mechanism**: Only Scope writes are locked; immutable structures remain lock-free across threads.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -181,7 +181,7 @@ ______________________________________________________________________
 | --------------------- | ---------------- | ------ | ----------------------- |
 | Wrong injector choice | Concurrency bugs | Medium | Clear docs and defaults |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -190,7 +190,7 @@ ______________________________________________________________________
 | Always thread-safe | Overhead for all users   | Not adopted |
 | Runtime switch     | Complexity and ambiguity | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -198,7 +198,7 @@ ______________________________________________________________________
 - **ADR-005**: Scope abstraction
 - **ADR-029**: MapBackend strategy and diagnostics
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -249,7 +249,7 @@ Notes:
 - Lock is only held on writes; reads remain lock-free.
 - This pattern relies on MapBackend semantics (ADR-029).
 
-______________________________________________________________________
+---
 
 ## Version History
 

@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-11
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -23,14 +23,14 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 - ADR-027: Hook Contracts and Event Taxonomy
 - ADR-015: Optional OpenTelemetry Integration
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
 1. [hooks.py](#1-hookspy) - hook system (ADR-027)
 1. [plugins/opentelemetry.py](#2-pluginsopentelemetrypy---extension-only) - telemetry plugin (ADR-015, extension-only, di-effect-observability)
 
-______________________________________________________________________
+---
 
 ## 1. hooks.py
 
@@ -204,7 +204,7 @@ class MyPlugin:
 
 - `Injector` uses `HookManager.has_listeners()` to short-circuit event emission on hot paths.
 
-______________________________________________________________________
+---
 
 ## 2. plugins/opentelemetry.py - extension-only
 
@@ -284,7 +284,7 @@ hooks.register(OpenTelemetryPlugin(service_name='my-service', slow_threshold_ms=
 - Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are present.
 - Handles events by name; see `plugins/opentelemetry.py` for full mapping.
 
-______________________________________________________________________
+---
 
 ## Code Statistics
 
@@ -297,7 +297,7 @@ ______________________________________________________________________
 Total ~360 Hooks + Plugins (2 modules)
 ```
 
-______________________________________________________________________
+---
 
 ## Test Coverage Requirements
 
@@ -312,7 +312,7 @@ tests/di_effect_observability/
 Coverage target: >85%
 ```
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

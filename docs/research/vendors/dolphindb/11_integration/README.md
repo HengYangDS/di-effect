@@ -31,7 +31,7 @@ Integration with DI+Effect, promotion checklists, and end-to-end flows
 - [ops_checklists](ops_checklists.md)
 - [promotion_checklist](promotion_checklist.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

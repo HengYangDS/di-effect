@@ -6,7 +6,7 @@
 - **Last Updated**: 2026-02-21
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Top-Level Layout
 
@@ -25,7 +25,7 @@ ______________________________________________________________________
 | `var/`             | Runtime artifacts | Canonical location below.                                                                                  |
 | `sitecustomize.py` | Runtime hook      | Routes pycache/Hypothesis to `var/cache/`.                                                                 |
 
-______________________________________________________________________
+---
 
 ## `var/` Canonical Layout
 
@@ -47,7 +47,7 @@ ______________________________________________________________________
 - Coverage: `var/reports/tests/coverage.xml`
 - Allure: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`
 
-______________________________________________________________________
+---
 
 ## Artifact Taxonomy (SSOT)
 
@@ -69,7 +69,7 @@ this; use RUN-50 to normalize and move strays into the canonical tree.
 Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are
 not committed; regenerate with RUN-16 or `make docs`.
 
-______________________________________________________________________
+---
 
 ## Tools Layout (Config vs State)
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
 - dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
 - Use RUN-52 to normalize tool state when it lands under `tools/`.
 
-______________________________________________________________________
+---
 
 ## Rules
 
@@ -93,7 +93,7 @@ ______________________________________________________________________
 - Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/`.
 - Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of `tools/`.
 
-______________________________________________________________________
+---
 
 ## Maintenance
 

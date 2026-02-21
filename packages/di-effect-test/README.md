@@ -7,7 +7,7 @@ Testing utilities for di-effect.
 - `di_effect_test.fixtures`
 - `di_effect_test.laws`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -17,13 +17,13 @@ import di_effect_test.fixtures
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
 - None
 
-______________________________________________________________________
+---
 
 ## Docs
 

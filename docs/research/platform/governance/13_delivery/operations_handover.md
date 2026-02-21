@@ -8,14 +8,14 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## GOV-13.04 Knowledge Base and Handover
 
 - Document operational procedures and key contacts.
 - Transfer ownership with training and sign-off.
 
-______________________________________________________________________
+---
 
 ## GOV-13.05 Next-Step Planning
 

@@ -12,7 +12,7 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## DDB-03.07 Acceptance Criteria and Continuous Optimization
 

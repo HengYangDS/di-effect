@@ -28,7 +28,7 @@ Performance tuning, query optimization, and advanced techniques
 - [query_optimization](query_optimization.md)
 - [subscription_fault_tolerance](subscription_fault_tolerance.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

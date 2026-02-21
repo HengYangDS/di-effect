@@ -29,7 +29,7 @@ Data export, downstream consumption, and training data pipelines
 - [governance_templates_note](governance_templates_note.md)
 - [training_data](training_data.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

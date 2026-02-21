@@ -8,7 +8,7 @@ Benchmark results are stored under `var/benchmarks` (not root) to keep the repos
 If you run benchmarks with `-o addopts=""`, the repository pytest hook still forces storage into
 `var/benchmarks` to avoid generating a root `.benchmarks` directory.
 
-______________________________________________________________________
+---
 
 ## Why Benchmarks Are Separate
 
@@ -18,7 +18,7 @@ Benchmarks are excluded from normal test runs because:
 1. **Time intensive**: Benchmarks run multiple rounds (100-1000) to get statistically valid results
 1. **Different purpose**: Benchmarks track performance trends, not functional correctness
 
-______________________________________________________________________
+---
 
 ## Running Benchmarks
 
@@ -58,7 +58,7 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-mi
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-json=var/benchmarks/my_run.json -v
 ```
 
-______________________________________________________________________
+---
 
 ## Benchmark Groups
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 - `test_compilation_without_cache`: Fresh compilation
 - `test_shared_plan_cache`: Shared plan reuse
 
-______________________________________________________________________
+---
 
 ## Baseline Management
 
@@ -99,7 +99,7 @@ python scripts/benchmarks/baseline.py set 1
 python scripts/benchmarks/compare.py --threshold 0.20
 ```
 
-______________________________________________________________________
+---
 
 ## Understanding Results
 
@@ -116,7 +116,7 @@ test_simple_resolution     34.3000  707.7000  45.2590  58.9203  36.7000  1.6000 
 - **OPS**: Operations per second (1 / Mean)
 - **Rounds**: Number of iterations run
 
-______________________________________________________________________
+---
 
 ## Performance Expectations
 
@@ -127,7 +127,7 @@ Current baseline (Python 3.14, Windows):
 - Deep resolution (5 levels): ~89 μs (11K ops/sec)
 - Wide resolution (5 deps): ~59 μs (17K ops/sec)
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -155,7 +155,7 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
 python -m pytest tests/benchmarks/ --benchmark-skip -v
 ```
 
-______________________________________________________________________
+---
 
 ## See Also
 

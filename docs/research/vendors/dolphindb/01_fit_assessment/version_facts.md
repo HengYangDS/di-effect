@@ -21,7 +21,7 @@ Notes:
 - Keep limits in sync with official release notes.
 - Keep plugin versions aligned with server versions and enforce consistency per DDB-90.01.06 in `docs/research/vendors/dolphindb/sections/90_references.md`.
 
-______________________________________________________________________
+---
 
 ## DDB-01.09.01 Baseline Change Log (Research)
 

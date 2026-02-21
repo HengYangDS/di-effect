@@ -18,7 +18,7 @@
 >
 > **Usage**: Gate optional features with `optional()` and extras; core must remain import-safe when dependencies are missing.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -49,7 +49,7 @@ The core package includes independent implementations for exceptions, backports,
 
 The existing optional loader in legacy code provides a strong baseline: lazy imports, version validation, thread safety, and hook integration. di-effect-core will implement an independent module with equivalent semantics, aligned with core exceptions and backports.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -93,7 +93,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -114,7 +114,7 @@ ______________________________________________________________________
 - **Error policy**: Optional dependency failures are framework exceptions (ADR-028).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -171,7 +171,7 @@ ______________________________________________________________________
 - Proxy `__repr__` includes name, spec, status, and version for debugging.
 - Orchestration adapters follow the extension adapter contract; pipeline policy registry (`di_effect_data/policy/registry.toml`) rules follow the pipeline spec.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -190,7 +190,7 @@ ______________________________________________________________________
 - **Strengths**: Simpler implementation.
 - **Constraints**: Breaks lazy resolution and increases startup failures.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -206,7 +206,7 @@ ______________________________________________________________________
 1. Deterministic outcome + thread safety -> single importer with lock and event.
 1. Observability -> hook emission via `optional_with_hooks`.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -228,7 +228,7 @@ flowchart LR
  class D,G,H,M,O,OH,P,S,U step
 ```
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -254,7 +254,7 @@ ______________________________________________________________________
 1. Validate version mismatch errors include installed and required versions.
 1. Validate hook exceptions do not affect dependency resolution when using `optional_with_hooks`.
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -263,7 +263,7 @@ ______________________________________________________________________
 - Keep error semantics aligned with `DependencyError`.
 - Maintain API parity with legacy optional loader to ease migration.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -274,7 +274,7 @@ ______________________________________________________________________
 | No optional hook adapter         | Loses observability                  | Not adopted |
 | Custom proxy implementation      | More maintenance, less battle-tested | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -293,7 +293,7 @@ ______________________________________________________________________
 - packaging: https://pypi.org/project/packaging/
 - lazy-object-proxy: https://pypi.org/project/lazy-object-proxy/
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -318,7 +318,7 @@ Notes:
 - `optional` resolves once per proxy instance and caches the outcome.
 - `.require()` can be used to fail fast with `DependencyError`.
 
-______________________________________________________________________
+---
 
 ## Version History
 

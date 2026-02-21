@@ -14,7 +14,7 @@ Orchestration adapter contract for di-effect.
 - `di_effect_orchestration.prefect`
 - `di_effect_orchestration.xcom`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -24,7 +24,7 @@ import di_effect_orchestration.adapters
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

@@ -28,7 +28,7 @@ Key outcomes:
 - Cross-scenario convergence is explicit (data, ML, research, BI, AI) with a single substrate.
 - Package build targets are enforced as a policy gate (Hatch wheel include/sources).
 
-______________________________________________________________________
+---
 
 ## 2. First-Principles Architecture (Dao -> Fa -> Shu -> Yong)
 
@@ -104,7 +104,7 @@ spec + compile + policy + connectors + governance + observability.
 - Observability and lineage trace the same canonical IDs and edges.
 - Adapters are replaceable; semantics stay in Fa.
 
-______________________________________________________________________
+---
 
 ## 3. Canonical SSOT Model
 
@@ -128,7 +128,7 @@ SSOT rules:
 Data platform execution protocol detail: [guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
 Reference map for Dao -> Fa -> Shu -> Yong: [guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md).
 
-______________________________________________________________________
+---
 
 ## 4. DSL Minimalism and Deterministic Compile
 
@@ -159,7 +159,7 @@ assert compiled.edge_meta[('extract', 'transform')].origin == 'flow'
 **Result**: minimal author syntax, explicit canonical graph, deterministic compile,
 and stable debugging/observability anchors.
 
-______________________________________________________________________
+---
 
 ## 5. Progress Snapshot (Single Source)
 
@@ -186,7 +186,7 @@ when the underlying evidence changes.
 | Performance checks + compile/cache profiling | Complete | var/evidence/2026-02-06_115334/                                                       | Performance checks include plan cache stats                           |
 | Observability label normalization            | Complete | var/evidence/2026-02-06_115430/label-tests.log                                        | Core + observability label parity                                     |
 
-______________________________________________________________________
+---
 
 ## 6. Progress Update Protocol
 
@@ -203,7 +203,7 @@ Update order:
 **Source of truth**: `02_SSOT_ALIGNMENT_CHECKLIST.md` for alignment and
 `03_CLOSED_LOOP_CHECKLIST.md` for closure evidence.
 
-______________________________________________________________________
+---
 
 ## 7. Next Actions (P0-P2)
 
@@ -223,7 +223,7 @@ P2:
 - Expand migration/enterprise rollout templates.
 - Maintain data-platform CDC/PIT PoC smoke tests.
 
-______________________________________________________________________
+---
 
 ## 8. Ultimate Evolution Path (Dao -> Fa -> Shu -> Yong)
 
@@ -237,7 +237,7 @@ Path (single runtime truth throughout):
 1. Yong: grow scenario templates (data platform first) without adding semantics.
 1. Feedback: evidence-driven optimization loops for policy, observability, and performance.
 
-______________________________________________________________________
+---
 
 ## 9. Version History
 

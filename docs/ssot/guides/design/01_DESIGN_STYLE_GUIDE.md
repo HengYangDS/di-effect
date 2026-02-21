@@ -7,7 +7,7 @@
 
 > This guide aligns with [guidelines.md](../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 | 9.5 Mermaid Label Length Lint            | [9.5 Mermaid Label Length Lint](#95-mermaid-label-length-lint)                       |
 | 10. Version History                      | [10. Version History](#10-version-history)                                           |
 
-______________________________________________________________________
+---
 
 ## 1. Page Layout
 
@@ -128,7 +128,7 @@ Minimal metadata block for new docs (example):
 Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use `Reference map: This document`.
 All SSOT docs must include a metadata block after the H1 with Status, Last Updated/Date, and Reference map; this is enforced by SSOT-26.
 
-______________________________________________________________________
+---
 
 ## 2. Mermaid Diagram Rules
 
@@ -217,7 +217,7 @@ flowchart LR
  class Validate decision
 ```
 
-______________________________________________________________________
+---
 
 ## 3. Table Rules
 
@@ -238,7 +238,7 @@ ______________________________________________________________________
 | `Computation[R, E, T]` | Policy wrapper          | Metadata/policy/hooks |
 | `Injector`             | Dependency resolution   | Lifecycle             |
 
-______________________________________________________________________
+---
 
 ## 4. Content Blocks
 
@@ -260,7 +260,7 @@ ______________________________________________________________________
 > **Note**: Items that need attention.
 ```
 
-______________________________________________________________________
+---
 
 ## 5. Code Blocks
 
@@ -290,7 +290,7 @@ class Effect(Generic[R]):
         return Effect(lambda: f(self._fn())._fn())
 ```
 
-______________________________________________________________________
+---
 
 ## 6. ADR Document Standards
 
@@ -316,7 +316,7 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Notes                   | Prototypes/performance checks/proofs                           | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
-Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Keep a blank line before thematic breaks (mdformat underscore line) to avoid accidental setext headings in GitLab. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
+Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Keep a blank line before thematic breaks (`---`) to avoid accidental setext headings in GitLab. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
 
 ### 6.2 Title Rules
 
@@ -345,7 +345,7 @@ The template includes:
 - Compatibility Strategy + Score (optional)
 - Alternatives + References + Version History
 
-______________________________________________________________________
+---
 
 ## 7. Architecture Diagram Principles
 
@@ -412,7 +412,7 @@ flowchart LR
  class X1,X2,X3 highlight
 ```
 
-______________________________________________________________________
+---
 
 ## 8. Document Quality Checklist
 
@@ -429,7 +429,7 @@ ______________________________________________________________________
 - [ ] Mermaid diagrams avoid wasted whitespace.
 - [ ] Table columns \<= 5.
 - [ ] No hard line breaks inside table cells.
-- [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and non-canonical thematic breaks (mdformat underscore line).
+- [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and non-canonical thematic breaks (`---`).
 - [ ] Code blocks have syntax highlighting.
 - [ ] Clear hierarchy and scannability.
 
@@ -441,7 +441,7 @@ ______________________________________________________________________
 - [ ] No repeated information (DRY).
 - [ ] Formatting is consistent.
 
-______________________________________________________________________
+---
 
 ## 9. FAQ
 
@@ -483,7 +483,7 @@ ______________________________________________________________________
 
 **Preferred check**: SSOT-04 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
 
-______________________________________________________________________
+---
 
 ## 10. Version History
 

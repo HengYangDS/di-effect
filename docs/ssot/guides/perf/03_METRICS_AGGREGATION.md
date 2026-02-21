@@ -8,7 +8,7 @@
 
 The `MetricsAggregator` provides statistical analysis of resolution metrics across multiple operations. Use it to monitor batch resolutions, analyze performance patterns, and identify outliers.
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -35,7 +35,7 @@ print(f"P99 latency: {summary.p99_resolution_time_ms:.2f}ms")
 print(f"Cache hit rate: {summary.avg_cache_hit_rate:.1%}")
 ```
 
-______________________________________________________________________
+---
 
 ## Use Cases
 
@@ -189,7 +189,7 @@ def handle_request(request):
         end_request_metrics()
 ```
 
-______________________________________________________________________
+---
 
 ## API Reference
 
@@ -305,7 +305,7 @@ Example output:
 }
 ```
 
-______________________________________________________________________
+---
 
 ## Percentile Calculation
 
@@ -324,7 +324,7 @@ For values `[1.0, 2.0, 5.0, 10.0, 20.0]`:
 - **P95**: rank = 0.95 * 4 = 3.8 -> `10.0 + 0.8 * (20.0 - 10.0)` = `18.0`
 - **P99**: rank = 0.99 * 4 = 3.96 -> `10.0 + 0.96 * (20.0 - 10.0)` = `19.6`
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -415,7 +415,7 @@ def check_anomalies(summary, baseline):
         send_alerts(alerts)
 ```
 
-______________________________________________________________________
+---
 
 ## Testing
 
@@ -468,7 +468,7 @@ def test_batch_resolution_metrics(injector):
     assert 0.0 <= summary.avg_cache_hit_rate <= 1.0
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Considerations
 
@@ -493,7 +493,7 @@ aggregator = MetricsAggregator()
 
 **Recommendation**: Call `summary()` infrequently (e.g., once per time window).
 
-______________________________________________________________________
+---
 
 ## See Also
 

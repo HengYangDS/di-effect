@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -17,7 +17,7 @@ This document is the final part of the 03 series and focuses on **testing and qu
 - **Failure scenario testing**: P1-5 priority, covering factory exceptions, concurrent failures, and async cancellations
 - **Completeness checks**: ADR coverage, code statistics, type checking
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ ______________________________________________________________________
 1. [P1-5: failure scenario tests](#2-p1-5-failure-scenario-tests)
 1. [Completeness checks](#3-completeness-checks)
 
-______________________________________________________________________
+---
 
 ## 1. Test suite overview
 
@@ -44,7 +44,7 @@ Failure path coverage: >80% (P1-5 requirement)
 
 **Global injector note**: If you rely on the default `di` injector, call `di.reset()` between tests to avoid cross-test leakage.
 
-______________________________________________________________________
+---
 
 ## 2. P1-5: failure scenario tests
 
@@ -310,7 +310,7 @@ async def test_async_partial_failure_rollback() -> Any:
 - All negative tests pass
 - Documentation updated
 
-______________________________________________________________________
+---
 
 ## 3. Completeness checks
 
@@ -361,7 +361,7 @@ RUN-90
 # Expected: 0 errors
 ```
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

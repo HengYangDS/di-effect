@@ -20,7 +20,7 @@
 >
 > **Usage**: [Start from invariants and assumptions, then constraints and design; state explicit in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references]
 
-______________________________________________________________________
+---
 
 ## ADR Seed - Minimal
 
@@ -48,7 +48,7 @@ Trigger checklist (create an ADR if any apply):
 - Performance budget or observability contract change
 - New extension DSL or adapter contract
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -70,13 +70,13 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 [2-3 short paragraphs for business/technical background and long-term evolution goals; avoid repetition]
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -109,7 +109,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in the SSOT performance targets. This ADR defines which budgets apply; do not duplicate target values here.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -120,7 +120,7 @@ ______________________________________________________________________
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
 - **SSOT**: [Dependencies/compatibility/versions/CI only referenced here, not duplicated]
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -144,7 +144,7 @@ ______________________________________________________________________
 
 **Notes**: [Scope mutability, hybrid strategy, or single-point clarifications]
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -160,7 +160,7 @@ ______________________________________________________________________
 - **Strengths**: [...]
 - **Constraints**: [...]
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -190,7 +190,7 @@ flowchart LR
 1. [Invariant/constraint] -> [Design/structure]
 1. [Invariant/constraint] -> [Design/structure]
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -229,7 +229,7 @@ flowchart LR
 
 **Isolation Mechanism**: [One sentence describing boundary rules]
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -266,7 +266,7 @@ If you use estimates, label them explicitly and describe the method; prefer meas
 - **Maintenance cost**: [...]
 - **Impact scope**: [Modules/ADRs]
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -280,7 +280,7 @@ Remove this section if not applicable.
 - **Dependency policy**: [Default uses fallback; extras enable fast path; versions per Constraints]
 - **Selection rule**: [Feature detection, caching, or explicit configuration for backend choice]
 
-______________________________________________________________________
+---
 
 ## Overall Score
 
@@ -322,7 +322,7 @@ Remove this section if scoring is not needed.
 - [Supply chain/ops risk]
 - [Acceptance not met in implementation]
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -331,14 +331,14 @@ ______________________________________________________________________
 | [Option A] | [One sentence] | [Why not adopted] |
 | [Option B] | [One sentence] | [Why not adopted] |
 
-______________________________________________________________________
+---
 
 ## References
 
 - **ADR-XXX**: [Relation/Dependency note]
 - **Official documentation**: TBD
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -385,7 +385,7 @@ ______________________________________________________________________
 
 [Migration details/proofs/extensions]
 
-______________________________________________________________________
+---
 
 ## Version History
 

@@ -11,7 +11,7 @@ This document helps contributors create high-quality examples that:
 - Serve different learning levels
 - Integrate with existing materials
 
-______________________________________________________________________
+---
 
 ## 📋 Example Contribution Checklist
 
@@ -29,7 +29,7 @@ Before submitting a new example:
 - [ ] **Type hints**: Complete type annotations
 - [ ] **Guidelines compliant**: Follows guidelines.md
 
-______________________________________________________________________
+---
 
 ## 📐 Example Template
 
@@ -137,7 +137,7 @@ if __name__ == '__main__':
 # Pattern: [Pattern name] - [Brief description]
 ```
 
-______________________________________________________________________
+---
 
 ## 📝 Docstring Requirements
 
@@ -198,7 +198,7 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
     """
 ```
 
-______________________________________________________________________
+---
 
 ## 🎓 Difficulty Classification
 
@@ -261,7 +261,7 @@ ______________________________________________________________________
 
 ⚠️ **Note**: Files >750 lines should be split (see guidelines.md)
 
-______________________________________________________________________
+---
 
 ## 📂 Directory Organization
 
@@ -288,7 +288,7 @@ examples/
 1. **Domain-specific** (finance, etc.) → `quant_scenarios/`
 1. **Advanced topics** → `advanced_production/`
 
-______________________________________________________________________
+---
 
 ## 🔗 Cross-Reference Integration
 
@@ -331,7 +331,7 @@ At the end of your file:
 # Pattern: Pattern Name - Brief description
 ```
 
-______________________________________________________________________
+---
 
 ## ✅ Code Quality Standards
 
@@ -392,7 +392,7 @@ def connect(timeout: int = 30):  # Magic number
     pass
 ```
 
-______________________________________________________________________
+---
 
 ## 📊 Examples Naming Convention
 
@@ -413,7 +413,7 @@ ______________________________________________________________________
 - Use PascalCase: `UserService`, `DatabaseConnection`
 - Descriptive nouns: `ConfigurationManager` not `Manager`
 
-______________________________________________________________________
+---
 
 ## 🧪 Testing Your Example
 
@@ -441,7 +441,7 @@ def test_your_example_main():
     main()
 ```
 
-______________________________________________________________________
+---
 
 ## 📖 Documentation Standards
 
@@ -483,7 +483,7 @@ def main() -> None:
     workflow_result = complex_workflow()
 ```
 
-______________________________________________________________________
+---
 
 ## 🎯 Common Pitfalls to Avoid
 
@@ -544,7 +544,7 @@ print('[OK] Concept demonstrated')
 print('=' * 70)
 ```
 
-______________________________________________________________________
+---
 
 ## 🔄 Updating Existing Examples
 
@@ -569,7 +569,7 @@ When improving an existing example:
 - [ ] INDEX.md updated
 - [ ] README updated
 
-______________________________________________________________________
+---
 
 ## 📦 Submission Process
 
@@ -657,7 +657,7 @@ ______________________________________________________________________
 - Next steps: [list]
 ```
 
-______________________________________________________________________
+---
 
 ## 🎓 Learning Resources for Contributors
 
@@ -668,7 +668,7 @@ Before contributing, review:
 1. **INDEX**: Review `examples/INDEX.md` for organization
 1. **Quick Reference**: Check `REFERENCE.md` for patterns
 
-______________________________________________________________________
+---
 
 ## 🆘 Getting Help
 
@@ -689,7 +689,7 @@ Expect feedback on:
 - Example clarity
 - Educational value
 
-______________________________________________________________________
+---
 
 ## 🏆 Example Quality Standards
 
@@ -717,7 +717,7 @@ ______________________________________________________________________
 
 **Target**: All examples should be at least Silver level
 
-______________________________________________________________________
+---
 
 ## 📊 Contribution Recognition
 
@@ -727,7 +727,7 @@ Contributors who add high-quality examples will be:
 - Mentioned in release notes
 - Credited in example docstrings (for significant contributions)
 
-______________________________________________________________________
+---
 
 ## 📚 Additional Guidelines
 
@@ -752,7 +752,7 @@ ______________________________________________________________________
 - Avoid OS-specific commands
 - Use `os.getenv()` for environment variables
 
-______________________________________________________________________
+---
 
 ## ✅ Final Checklist
 

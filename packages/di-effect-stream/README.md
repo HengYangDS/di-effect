@@ -8,7 +8,7 @@ Streaming helpers for di-effect.
 - `di_effect_stream.rabbitmq`
 - `di_effect_stream.scopes`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -18,7 +18,7 @@ import di_effect_stream.kafka
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

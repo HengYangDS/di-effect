@@ -18,7 +18,7 @@
 >
 > **Usage**: Start from invariants and constraints, then map adapter rules; keep core unchanged and keep adapters deterministic.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ Multiple orchestrators must be supported without changing core runtime semantics
 
 The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR defines how adapters translate that spec into orchestrator-native constructs while preserving error boundaries, observability, and dependency resolution inside task execution.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -90,7 +90,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -106,7 +106,7 @@ ______________________________________________________________________
 
 - **Optional dependencies**: Follow ADR-025; adapters are lazy and degrade gracefully.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -152,7 +152,7 @@ ______________________________________________________________________
 - **Runtime context**: AdapterContext values are normalized to stable strings (for example ISO-8601 timestamps) and must not be invented when missing.
 - **Conflict rules**: Conflict resolution follows the guide's Policy Conflict Resolution appendix; adapters must not invent new precedence.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -166,7 +166,7 @@ ______________________________________________________________________
 - **Strengths**: Deterministic export ordering, consistent policy mapping, portable tests.
 - **Constraints**: Requires adapter discipline and upfront contract definition.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -194,7 +194,7 @@ flowchart LR
 1. Parity invariant -> parity tests against local Injector behavior.
 1. Extension-only invariant -> adapter package outside core.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -230,7 +230,7 @@ flowchart LR
 
 **Isolation Mechanism**: Adapters translate PipelineSpec to orchestrator-native objects; core remains the only runtime engine.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -263,7 +263,7 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 1. Policy registry lint passes (SSOT-11 in [05_RUNBOOK_REGISTRY.md](../guides/reference/05_RUNBOOK_REGISTRY.md)).
 1. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -272,7 +272,7 @@ ______________________________________________________________________
 | Per-orchestrator ad hoc contracts | Fast but inconsistent    | Not adopted |
 | Core-owned orchestration runtime  | Violates core minimality | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -284,7 +284,7 @@ ______________________________________________________________________
 - **ADR-021**: Configuration Adapter and Syntax Sugar Specification
 - **ADR-020**: Enterprise Architecture
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -322,7 +322,7 @@ class OrchestrationAdapter(Protocol):
 1. Adapter defaults apply only when metadata is missing.
 1. Conflicts are resolved deterministically (lower of limits, fail-fast on incompatible triggers).
 
-______________________________________________________________________
+---
 
 ## Version History
 

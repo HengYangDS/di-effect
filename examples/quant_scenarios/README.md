@@ -8,7 +8,7 @@ This directory contains **complete end-to-end quantitative data platform scenari
 
 **What Makes These Different**: Unlike tutorial examples that focus on single concepts, these scenarios integrate multiple technologies (DI, pipelines, CDC, PIT, data fusion) to solve real quantitative finance problems.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 
 **Time**: 3-4 hours to complete all scenarios
 
-______________________________________________________________________
+---
 
 ## Examples in This Directory
 
@@ -466,7 +466,7 @@ print(f"Look-ahead bias: {(backtest_no_pit.annual_return - backtest_with_pit.ann
 # Output: 13% overstatement due to look-ahead bias
 ```
 
-______________________________________________________________________
+---
 
 ## Learning Order
 
@@ -490,7 +490,7 @@ Step 4: daily_factor_pipeline.py (45min + 1h hands-on)
   Learn: Complete production pipeline, integrate all concepts
 ```
 
-______________________________________________________________________
+---
 
 ## Integration Points
 
@@ -507,7 +507,7 @@ ______________________________________________________________________
 - `orchestration/factor_scheduler.py` - Schedule daily pipeline
 - `advanced_production/monitoring.py` - Production monitoring
 
-______________________________________________________________________
+---
 
 ## Real-World Production Architecture
 
@@ -558,7 +558,7 @@ ______________________________________________________________________
 **Success Rate**: 99.8%
 **Key Metrics**: Completeness 99.9%, IC stability 0.7+, latency \<90s
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -614,7 +614,7 @@ industry_2020 = db.query("""
 
 **Impact**: Industry neutralization uses wrong groupings → biased factors
 
-______________________________________________________________________
+---
 
 ## Performance Optimization
 
@@ -692,7 +692,7 @@ CREATE INDEX idx_prices_symbol_date ON stock_prices (symbol, date);
 
 **Speedup**: 30s → 1s (30x faster)
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -772,7 +772,7 @@ backtest = BacktestEngine(
 ).run()
 ```
 
-______________________________________________________________________
+---
 
 ## Additional Resources
 

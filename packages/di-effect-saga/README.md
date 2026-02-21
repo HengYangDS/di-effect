@@ -6,7 +6,7 @@ Saga orchestration helpers for di-effect.
 
 - `di_effect_saga.saga`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -16,13 +16,13 @@ import di_effect_saga.saga
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
 - None
 
-______________________________________________________________________
+---
 
 ## Docs
 

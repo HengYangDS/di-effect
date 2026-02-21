@@ -47,7 +47,7 @@ Monitoring dashboards, capacity planning, and resource governance
 - [release_mechanism](release_mechanism.md)
 - [resource_governance](resource_governance.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

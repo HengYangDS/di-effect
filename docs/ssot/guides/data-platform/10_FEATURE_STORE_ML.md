@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - [Operational Guardrails](#operational-guardrails)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
-______________________________________________________________________
+---
 
 ## Scope and Principles
 
@@ -32,7 +32,7 @@ Key takeaways:
 - Feature stores are external systems integrated through adapters.
 - Feature workflows reuse the same Spec -> Plan -> Run substrate.
 
-______________________________________________________________________
+---
 
 ## Minimal Contract
 
@@ -53,7 +53,7 @@ Notes:
 - Model training references the dataset id, not raw sources.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 
-______________________________________________________________________
+---
 
 ## Integration Patterns
 
@@ -82,7 +82,7 @@ steps:
       sink.format: parquet
 ```
 
-______________________________________________________________________
+---
 
 ## Stage 5 PoC Evidence
 
@@ -95,7 +95,7 @@ The Stage 5 feature store PoC demonstrates:
 
 Example script: `examples/advanced_production/feature_store.py`.
 
-______________________________________________________________________
+---
 
 ## Adapter Deliverables (Minimum)
 
@@ -109,7 +109,7 @@ ______________________________________________________________________
 | PIT training view | point-in-time training datasets     | leakage tests pass     |
 | Observability     | training/serving skew metrics       | skew alert thresholds  |
 
-______________________________________________________________________
+---
 
 ## Operational Guardrails
 
@@ -117,7 +117,7 @@ ______________________________________________________________________
 - Track training/serving skew via observability metrics.
 - Define release gates for feature schema changes.
 
-______________________________________________________________________
+---
 
 ## What This Guide Does Not Redesign
 

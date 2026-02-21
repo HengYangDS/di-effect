@@ -8,7 +8,7 @@
 - **Status**: Complete
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## This Document Covers
 
@@ -18,13 +18,13 @@ ______________________________________________________________________
 - Section 4. Core components
 - Section 5. Data flow
 
-______________________________________________________________________
+---
 
 ## Target Audience
 
 Developers who have finished the quick start and want a deeper understanding of the layered architecture and design principles.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 
 - **Status**: Implementation Ready
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -51,7 +51,7 @@ This document defines the complete DI + Effect framework architecture based on a
 - ADR-007: Framework Exceptions Taxonomy
 - ADR-008: Backports Integration
 
-______________________________________________________________________
+---
 
 ## 1. Architecture Overview
 
@@ -141,7 +141,7 @@ flowchart LR
 | **Layer 3**   | Dependency management (Registry/Scope) | Dependency management and lifecycle                                   | ADR-005 |
 | **Layer 4**   | Injector                               | Runtime orchestration and execution                                   | ADR-004 |
 
-______________________________________________________________________
+---
 
 ## 2. Five-Layer Architecture - User View, Three Segments
 
@@ -351,7 +351,7 @@ result.fold(handle_error, handle_success)
 -> Result[Exception, User]
 ```
 
-______________________________________________________________________
+---
 
 ## 3. Concurrency Model
 
@@ -510,7 +510,7 @@ class AsyncInjector:
 | AsyncInjector        | Slight          | High (>1000)    | FastAPI, aiohttp |
 | AsyncInjector.gather | I/O benefit     | Very high       | I/O-heavy        |
 
-______________________________________________________________________
+---
 
 ## 4. Core Components
 
@@ -906,7 +906,7 @@ logger.error(error.to_log_dict())
 #  'path': ['UserService', 'Database']}
 ```
 
-______________________________________________________________________
+---
 
 ## 5. Data Flow
 
@@ -988,7 +988,7 @@ works when you stay within core Redis commands.
 2. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
 1. **Return**: `Result[Exception, User]`
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

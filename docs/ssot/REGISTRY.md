@@ -14,7 +14,7 @@ The registry assigns stable Doc IDs and is the only authoritative index.
 All indexes reference this registry. New documents must be registered here
 before they are linked elsewhere.
 
-______________________________________________________________________
+---
 
 ## 2. Doc ID Scheme
 
@@ -35,7 +35,7 @@ Rules:
 - File names may change, but Doc IDs remain fixed.
 - Add new entries by appending to the relevant domain section.
 
-______________________________________________________________________
+---
 
 ## 2.1 Domain Map (Path Prefixes)
 
@@ -55,7 +55,7 @@ Rules:
 - Longest prefix wins when multiple prefixes match.
 - Add new aspects by appending a new row and registering the docs below.
 
-______________________________________________________________________
+---
 
 ## 3. Governance
 
@@ -69,7 +69,7 @@ ______________________________________________________________________
 - Do not auto-regenerate IDs; append new entries and preserve existing IDs.
 - Naming rules are enforced by SSOT-02 in [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md).
 
-______________________________________________________________________
+---
 
 ## 4. Registry
 
@@ -267,7 +267,7 @@ ______________________________________________________________________
 | DOC-PLAN-005 | planning/README.md                         | Index    | Active |                         |
 | DOC-PLAN-006 | planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md  | Appendix | Active | Ecosystem plan appendix |
 
-______________________________________________________________________
+---
 
 ## 5. Version History
 

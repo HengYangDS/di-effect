@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-02-19
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
-______________________________________________________________________
+---
 
 ## Common Issues
 
@@ -394,7 +394,7 @@ def test_resolution(benchmark):
     )
 ```
 
-______________________________________________________________________
+---
 
 ## Debugging Tools
 
@@ -461,7 +461,7 @@ def resolve_many():
 resolve_many()
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Checklist
 
@@ -477,7 +477,7 @@ Before deploying to production:
 - [ ] **Monitoring**: Metrics exported
 - [ ] **Alerts**: Performance alerts configured
 
-______________________________________________________________________
+---
 
 ## Getting Help
 
@@ -516,7 +516,7 @@ injector.register(SlowService, SlowService)
 service = injector.resolve(SlowService)
 ```
 
-______________________________________________________________________
+---
 
 ## See Also
 

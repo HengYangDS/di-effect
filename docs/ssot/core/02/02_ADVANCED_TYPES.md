@@ -8,20 +8,20 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## This Document Covers
 
 - Section 5. Type constraints and generic rules
 - Summary
 
-______________________________________________________________________
+---
 
 ## Target Audience
 
 Advanced developers who need a deep understanding of type constraints and generic rules.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - Understand the Python type system
 - Familiar with covariance and contravariance
 
-______________________________________________________________________
+---
 
 ## 5. Type Constraints and Generic Rules
 
@@ -285,7 +285,7 @@ flowchart LR
 | `Computation[R, E, T]` | invariant | Computation[Cat] != Computation[Animal]            |
 | `Injector`             | invariant | Type[T] invariant, resolve(Cat) != resolve(Animal) |
 
-______________________________________________________________________
+---
 
 ## Summary
 
@@ -329,7 +329,7 @@ flowchart LR
 - **Generic constraints**: R (invariant), E (Exception)
 - **Variance rules**: Effect/Computation invariant, Injector invariant
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

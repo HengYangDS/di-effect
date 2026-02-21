@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
 - [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 - [DolphinDB In-Database Transform](#dolphindb-in-database-transform)
 
-______________________________________________________________________
+---
 
 ## SQL-First Extraction and Loading
 
@@ -644,7 +644,7 @@ Merge observability (minimal):
 | Coverage      | `merge.coverage_pct` | >= 0.99 | P1 if < 0.95 |
 | Late updates  | `merge.late_count`   | 0       | P2 if > 0    |
 
-______________________________________________________________________
+---
 
 ## DolphinDB In-Database Transform
 

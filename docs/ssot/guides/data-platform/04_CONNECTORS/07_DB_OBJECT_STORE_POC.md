@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 This PoC runs a full ETL that reads from an object store-like source (`s3`/`oss` metadata),
 loads to a database (`rdbms` metadata), then reads back and exports to object store.
 
-______________________________________________________________________
+---
 
 ## Capability Statement
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - The same spec is runnable locally via `IOManager` and portable to adapters.
 - Linear ETL can omit explicit `connect`; the spec auto-chains steps in order.
 
-______________________________________________________________________
+---
 
 ## PoC DSL (Object Store to DB)
 
@@ -73,7 +73,7 @@ spec = pipeline('orders_object_store_to_db').steps(
 ).build()
 ```
 
-______________________________________________________________________
+---
 
 ## PoC DSL (DB to Object Store)
 
@@ -95,7 +95,7 @@ spec = pipeline('orders_db_to_object_store').steps(
 ).build()
 ```
 
-______________________________________________________________________
+---
 
 ## PoC DSL (Object Store Ingestion)
 
@@ -124,7 +124,7 @@ register_object_store_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
-______________________________________________________________________
+---
 
 ## PoC ETL Run (Minimal)
 
@@ -147,7 +147,7 @@ register_rdbms_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
-______________________________________________________________________
+---
 
 ## Execution Notes
 
@@ -156,7 +156,7 @@ ______________________________________________________________________
 - `rdbms` is implemented with SQLite for a dependency-free demo; production adapters map to real DBs.
 - For multi-sink, add multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional.
 
-______________________________________________________________________
+---
 
 ## Evidence Bundle
 

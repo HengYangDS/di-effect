@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -18,7 +18,7 @@ This document defines the **policy engine** used to unify semantic validation un
 - **Injectable context** to avoid hidden state.
 - **Shared issue model** (`di_effect_core.diagnostics.validation`) across core and extensions.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 1. [Data metadata integration](#4-data-metadata-integration)
 1. [Extension guidance](#5-extension-guidance)
 
-______________________________________________________________________
+---
 
 ## 1. Overview
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
 | **MECE**          | Rules are registered once and scoped explicitly        |
 | **Injectability** | Policies are passed in, not hidden globals             |
 
-______________________________________________________________________
+---
 
 ## 2. Core primitives
 
@@ -52,7 +52,7 @@ ______________________________________________________________________
 | `PolicyRule`    | Single rule unit      | Optional `scopes` filtering                |
 | `PolicyEngine`  | Registry + executor   | Priority-ordered, stable iteration         |
 
-______________________________________________________________________
+---
 
 ## 3. Evaluation flow
 
@@ -72,7 +72,7 @@ flowchart LR
  class Engine,RuleA,RuleB step
 ```
 
-______________________________________________________________________
+---
 
 ## 4. Data metadata integration
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
 - `DEFAULT_POLICY_ENGINE` is composed of scoped rules (pipeline + step).
 - `validate_policy_semantics(...)` delegates to the engine and returns issues only.
 
-______________________________________________________________________
+---
 
 ## 5. Extension guidance
 

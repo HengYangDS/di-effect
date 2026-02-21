@@ -37,7 +37,7 @@ Operational procedures, release management, and production workflows
 - [schema_evolution](schema_evolution.md)
 - [sli_slo](sli_slo.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

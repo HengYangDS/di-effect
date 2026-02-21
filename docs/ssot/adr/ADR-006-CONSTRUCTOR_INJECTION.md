@@ -16,7 +16,7 @@
 >
 > **Usage**: Dependencies are explicit in constructors; registration is a separate concern.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -44,7 +44,7 @@ Injection must balance explicit dependency declaration with usability. Hidden in
 
 Constructor injection keeps dependencies explicit and alignable with static type checking, which is required for long-term maintainability.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -83,7 +83,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -102,7 +102,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -115,7 +115,7 @@ ______________________________________________________________________
 | Explicitness | Dependencies appear in constructor parameters |
 | Testability  | Manual construction uses the same signature   |
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 - **Strengths**: Explicit dependencies and strong static typing.
 - **Constraints**: More verbose signatures.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -142,7 +142,7 @@ ______________________________________________________________________
 1. Explicitness -> constructor injection for dependencies.
 1. Testability -> avoid service locator and hidden dependencies.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -170,7 +170,7 @@ flowchart LR
 
 **Isolation Mechanism**: Only provider registration bridges user constructors into core; core never inspects user objects outside registration.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -186,7 +186,7 @@ ______________________________________________________________________
 | Boilerplate growth       | Larger signatures | Medium | Provide registration helpers and examples |
 | Implicit injection creep | Reduced clarity   | Medium | Code review and documentation rules       |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -195,14 +195,14 @@ ______________________________________________________________________
 | Service locator    | Hidden dependencies | Not adopted |
 | Property injection | Breaks immutability | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
 - **ADR-005**: Scope abstraction
 - **ADR-009**: TypeVar management
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -249,7 +249,7 @@ Notes:
 - Use signature capture once at registration to avoid per-call reflection.
 - Preserve constructor parameter names for deterministic resolution and overrides.
 
-______________________________________________________________________
+---
 
 ## Version History
 

@@ -5,7 +5,7 @@
 - **Project Status**: Implementation complete; core + extension packages shipped; SSOT checks automated; tests green (1437 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Executive Summary
 
@@ -20,7 +20,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 - SSOT checks automated via policy gates; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
 
-______________________________________________________________________
+---
 
 ## Document List
 
@@ -41,7 +41,7 @@ ______________________________________________________________________
 
 **Counts**: see [../README.md](../README.md) Document Statistics
 
-______________________________________________________________________
+---
 
 ## ADR Decision Summary
 
@@ -59,7 +59,7 @@ SSOT: [adr/ADR_INDEX.md](../../adr/ADR_INDEX.md) (README is a reading guide)
 - **Draft**: None (all extension contracts accepted)
 - **Superseded**: Merged or replaced, kept as historical record
 
-______________________________________________________________________
+---
 
 ## Technical Architecture
 
@@ -143,7 +143,7 @@ flowchart LR
 | Observability | hooks + optional sinks (extensions/caller) | Structured logging/metrics          |
 | Extension     | opentelemetry                              | Optional telemetry (extension-only) |
 
-______________________________________________________________________
+---
 
 ## Implementation Status - Completed
 
@@ -195,7 +195,7 @@ Total: 38 days (code implementation, completed)
 | **Documentation subtotal**    | **27-33 days** |                                                                      |
 | **Total effort**              | **65-71 days** |                                                                      |
 
-______________________________________________________________________
+---
 
 ## Quality Assurance
 
@@ -234,7 +234,7 @@ RUN-92 # Ruff format check (Python 3.7+)
 RUN-94
 ```
 
-______________________________________________________________________
+---
 
 ## Risks and Challenges
 
@@ -255,7 +255,7 @@ ______________________________________________________________________
 | Insufficient resources  | Low         | High   | Phased delivery, clear priorities |
 | Testing gaps            | Medium      | High   | TDD, tests first                  |
 
-______________________________________________________________________
+---
 
 ## P0 Fixes Summary
 
@@ -287,7 +287,7 @@ ______________________________________________________________________
 - All critical issues resolved
 - Estimated score: 7.06/10 -> 8.2/10
 
-______________________________________________________________________
+---
 
 ## Next Actions
 
@@ -317,7 +317,7 @@ ______________________________________________________________________
 - Enterprise rollout playbook + adoption guides
 - Observability integrations validated in production-like environments
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -368,7 +368,7 @@ ______________________________________________________________________
 
 - **Next Review**: Release readiness review
 
-______________________________________________________________________
+---
 
 ## Change Log (Minor)
 

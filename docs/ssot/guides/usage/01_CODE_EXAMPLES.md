@@ -6,7 +6,7 @@
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -14,7 +14,7 @@ This document serves as the **Single Source of Truth (SSOT)** navigation index f
 
 The examples have been organized into 5 focused modules for better maintainability and navigation.
 
-______________________________________________________________________
+---
 
 ## Module Structure
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 | **Conventions & Types**  | [07_CONVENTIONS_TYPES.md](07_CONVENTIONS_TYPES.md)       | Naming Standards, Advanced Type System                          | ~250  |
 | **Application Patterns** | [08_APPLICATION_PATTERNS.md](08_APPLICATION_PATTERNS.md) | Application-Layer Minimization Patterns                         | ~900  |
 
-______________________________________________________________________
+---
 
 ## Quick Navigation by Category
 
@@ -89,7 +89,7 @@ See [08_APPLICATION_PATTERNS.md](08_APPLICATION_PATTERNS.md) for comprehensive a
 - Spec-Based Composition
 - And 16 more patterns...
 
-______________________________________________________________________
+---
 
 ## Usage Notes
 
@@ -116,7 +116,7 @@ See example `BASIC-DI-001` in CODE_EXAMPLES 04
 1. Keep Example IDs unique across all modules
 1. Update version history in each affected module
 
-______________________________________________________________________
+---
 
 ## Document Navigation
 
@@ -131,7 +131,7 @@ ______________________________________________________________________
 - [07_CONVENTIONS_TYPES](07_CONVENTIONS_TYPES.md)
 - [08_APPLICATION_PATTERNS](08_APPLICATION_PATTERNS.md)
 
-______________________________________________________________________
+---
 
 ## Version History
 
@@ -146,7 +146,7 @@ ______________________________________________________________________
 | 1.2     | 2026-01-26 | Normalize SystemSpec version + validation across spec examples         |
 | 1.0     | 2026-01-22 | Initial version, extracted from 00-05 docs                             |
 
-______________________________________________________________________
+---
 
 ## Maintenance Checklist
 

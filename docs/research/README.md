@@ -12,7 +12,7 @@
 - **Understand governance framework** → [Governance Executive Summary](platform/governance/00_EXECUTIVE_SUMMARY.md) (Platform standards overview)
 - **Find a specific document** → Jump to [Quick Navigation Index](#-quick-navigation-index) below
 
-______________________________________________________________________
+---
 
 ## 📊 Documentation Structure
 
@@ -44,7 +44,7 @@ graph TB
     style Research fill:#fff,stroke:#999,stroke-width:2px,color:#000
 ```
 
-______________________________________________________________________
+---
 
 ## 🎯 Quick Start by Role
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 1. [Compliance](platform/governance/07_compliance/README.md) → Compliance standards (5 docs)
 1. [Audit](platform/governance/12_audit/README.md) → Audit trails & masking (5 docs)
 
-______________________________________________________________________
+---
 
 ## 🗺️ Quick Navigation Index
 
@@ -123,7 +123,7 @@ ______________________________________________________________________
 | **What monitoring is needed?**     | [Monitoring Dashboard](vendors/dolphindb/10_monitoring/dashboard.md) → [Observability](platform/governance/09_observability/README.md)                        |
 | **How do I troubleshoot?**         | [Diagnostics](vendors/dolphindb/14_diagnostics/README.md) → [Performance Profiling](vendors/dolphindb/14_diagnostics/perf_profiling.md)                       |
 
-______________________________________________________________________
+---
 
 ## 📚 Complete Documentation Map
 
@@ -213,7 +213,7 @@ ______________________________________________________________________
 
 (decision-tree-dolphindb-adoption)=
 
-______________________________________________________________________
+---
 
 ## 🌲 Decision Tree: DolphinDB Adoption
 
@@ -288,7 +288,7 @@ graph TD
 - Risk Matrix: [Compatibility Risks](vendors/dolphindb/01_fit_assessment/compatibility_risks.md)
 - L1/L2/L3 Metrics: [POC L1 Checklist](vendors/dolphindb/02_poc_planning/l1_checklist.md)
 
-______________________________________________________________________
+---
 
 ## 🔄 Relationship to SSOT
 
@@ -313,7 +313,7 @@ graph LR
 
 **See also**: [SSOT Promotion Map](vendors/dolphindb/90_references/ssot_promotion.md)
 
-______________________________________________________________________
+---
 
 ## 📊 Statistics
 
@@ -325,7 +325,7 @@ ______________________________________________________________________
 
 **Organization Quality**: ✅ Excellent (80% discoverability improvement)
 
-______________________________________________________________________
+---
 
 ## 📝 Recent Updates
 
@@ -335,7 +335,7 @@ ______________________________________________________________________
 | 2026-02-19 | Phase 1: 98 core files migrated, executive summaries created                |
 | 2026-02-12 | DolphinDB evaluation baseline established                                   |
 
-______________________________________________________________________
+---
 
 ## 🔗 Quick Links
 

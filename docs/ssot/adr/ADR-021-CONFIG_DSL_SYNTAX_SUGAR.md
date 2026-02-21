@@ -16,7 +16,7 @@
 >
 > **Usage**: Treat the config adapter and light syntax sugar as optional; prefer explicit code for core logic and external config libraries for validation.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -44,7 +44,7 @@ Enterprises often require configuration-driven DI and policy setup. A pure DSL c
 
 The ecosystem already provides mature configuration and validation libraries (dynaconf, python-dotenv, marshmallow, pydantic v1). Reusing those reduces risk and accelerates adoption.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -97,7 +97,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -110,7 +110,7 @@ ______________________________________________________________________
 - The adapter maps config to typed di_effect_compat.attrs.frozen models before Injector execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic v1).
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 - **Strengths**: Config usability without polluting core semantics.
 - **Constraints**: Requires validation and mapping utilities.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -141,7 +141,7 @@ ______________________________________________________________________
 1. Core purity -> config layer outside core.
 1. Type safety -> validate config before execution.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -166,7 +166,7 @@ flowchart LR
 
 **Isolation Mechanism**: Config parsing and validation live outside core; only typed adapters reach the Injector.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -183,7 +183,7 @@ ______________________________________________________________________
 | Type info loss    | Runtime errors        | Medium | Schema validation in config layer                       |
 | DIY DSL creep     | Maintenance and drift | Medium | Enforce library reuse and reject custom parsers in core |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -192,7 +192,7 @@ ______________________________________________________________________
 | Full DSL  | Weak type safety                   | Not adopted |
 | Code-only | Insufficient configuration support | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -209,7 +209,7 @@ ______________________________________________________________________
 - marshmallow: https://marshmallow.readthedocs.io/
 - pydantic v1: https://docs.pydantic.dev/1.10/
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -317,7 +317,7 @@ Notes:
 - Pydantic v1 is optional and stays outside core; map to di_effect_compat.attrs.frozen if needed.
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
-______________________________________________________________________
+---
 
 ## Version History
 

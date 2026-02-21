@@ -18,7 +18,7 @@
 >
 > **Usage**: Use this ADR as the single policy for error channel selection and boundary conversion.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ di-effect-core uses both exceptions and Result. Without a single policy, differe
 
 Enterprise systems require explicit error channels for consistent handling, auditability, and observability. This policy centralizes those rules and prevents drift across modules.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -79,7 +79,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -97,7 +97,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 - Result failures are values; exceptions are control flow only for framework errors.
 - Framework error payloads must include key identity and resolution path when available.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -148,7 +148,7 @@ ______________________________________________________________________
 - **Strengths**: Clear separation, composability for business errors, fast failure for framework issues.
 - **Constraints**: Requires strict discipline and documentation.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -175,7 +175,7 @@ flowchart LR
 1. Boundary clarity -> framework failures are exceptions.
 1. Explicit conversion -> Safe APIs only.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -199,7 +199,7 @@ flowchart LR
 
 **Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise exceptions by default.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -222,7 +222,7 @@ ______________________________________________________________________
 1. Framework exceptions inherit from `Error`.
 1. Safe APIs are the only exception capture boundary.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -231,7 +231,7 @@ ______________________________________________________________________
 | Exceptions for everything | Not composable          | Not adopted |
 | Result for everything     | Hides framework failure | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -243,7 +243,7 @@ ______________________________________________________________________
 - **ADR-026**: Serde safe encoding contract
 - **ADR-027**: Hook contracts and event taxonomy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -270,7 +270,7 @@ def price_handler() -> Result[Exception, int]:
     return Result.failure(ValueError('invalid price'))
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

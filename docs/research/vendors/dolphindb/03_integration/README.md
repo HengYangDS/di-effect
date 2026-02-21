@@ -21,7 +21,7 @@
 | [streaming_patterns.md](streaming_patterns.md)     | Streaming integration patterns              | 20 min    |
 | [integration_map.md](integration_map.md)           | Complete integration topology               | 15 min    |
 
-______________________________________________________________________
+---
 
 ## Integration Patterns
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 - CSV export for reporting
 - API serving for applications
 
-______________________________________________________________________
+---
 
 ## Related Sections
 

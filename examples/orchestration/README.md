@@ -6,7 +6,7 @@ This directory demonstrates **production orchestration patterns** for scheduling
 
 **Key Pattern**: Unlike traditional orchestrators (Airflow, Dagster) that focus on task scheduling, di-effect orchestration emphasizes **service lifecycle management** and **dependency injection** for clean, testable workflows.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ ______________________________________________________________________
 
 **Time**: 30 minutes
 
-______________________________________________________________________
+---
 
 ## Example in This Directory
 
@@ -210,7 +210,7 @@ Speedup: 247.3ms → 2.1ms (100x faster with cache!)
 - Result monad for explicit error handling (no exceptions)
 - Easy testing: swap real services with mocks via DI
 
-______________________________________________________________________
+---
 
 ## Integration with Traditional Orchestrators
 
@@ -299,7 +299,7 @@ def daily_factor_job():
     })
 ```
 
-______________________________________________________________________
+---
 
 ## Comparison: di-effect vs Traditional Orchestrators
 
@@ -318,7 +318,7 @@ ______________________________________________________________________
 - **Airflow/Dagster**: Schedule jobs, manage retries, monitoring
 - **di-effect**: Implement business logic with clean DI and testing
 
-______________________________________________________________________
+---
 
 ## Real-World Production Architecture
 
@@ -351,7 +351,7 @@ Airflow Success Callback (send Slack notification)
 - di-effect: Implements factor calculation logic
 - Separation: Business logic testable without Airflow
 
-______________________________________________________________________
+---
 
 ## Common Patterns
 
@@ -453,7 +453,7 @@ class ParallelOrchestrator:
             }
 ```
 
-______________________________________________________________________
+---
 
 ## Testing
 
@@ -494,7 +494,7 @@ def test_scheduler_handles_calculator_failure():
 - ✅ Easy to mock any service
 - ✅ Fast test execution (no real services)
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -561,7 +561,7 @@ class FactorScheduler:
 
 **See**: `advanced_production/monitoring.py`
 
-______________________________________________________________________
+---
 
 ## Additional Resources
 

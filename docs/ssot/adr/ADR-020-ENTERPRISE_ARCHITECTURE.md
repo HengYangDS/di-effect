@@ -16,7 +16,7 @@
 >
 > **Usage**: Keep core dependency-robust and focused, then place enterprise features in layered packages aligned to this layout.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -36,13 +36,13 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 Enterprise users need a dependency-robust core with optional extensions. A monolithic distribution increases dependency risk, while a fragmented ecosystem can fracture documentation and support.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -85,7 +85,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -126,7 +126,7 @@ ______________________________________________________________________
 - Extension packages follow semantic versioning and publish compatibility ranges for core versions.
 - Compatibility backports and backend selectors live in `di-effect-compat`; core depends on compat directly (ADR-032).
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -140,7 +140,7 @@ ______________________________________________________________________
 - **Strengths**: Focused core, controlled optionality, clear governance.
 - **Constraints**: Requires documentation discipline.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -156,7 +156,7 @@ ______________________________________________________________________
 1. Core independence -> layered ecosystem.
 1. Discoverability -> extension index and governance.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -194,7 +194,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core remains dependency-robust and does not depend on stdlib or extensions; stdlib and extensions may depend on core/compat and integrate via hooks and explicit extras.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -210,7 +210,7 @@ ______________________________________________________________________
 | Fragmented docs            | Confusion        | Medium | Central extension index and version matrix  |
 | Extension quality variance | Maintenance risk | Medium | Reference implementations and certification |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -219,7 +219,7 @@ ______________________________________________________________________
 | All-in-one package     | Heavy dependencies   | Not adopted |
 | Fully community-driven | Uncontrolled quality | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -229,7 +229,7 @@ ______________________________________________________________________
 - **ADR-025**: Optional dependencies
 - **ADR-032**: Compatibility base boundary
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -292,7 +292,7 @@ Notes:
 - Publish a compatibility matrix in docs to reduce integration risk.
 - Breaking hook changes require a major version bump in extensions.
 
-______________________________________________________________________
+---
 
 ## Version History
 

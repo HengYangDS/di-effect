@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Quick Navigation
 
@@ -18,7 +18,7 @@ ______________________________________________________________________
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)     | Full architecture, concurrency model      | 30 minutes   |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) | Type system details                       | 25 minutes   |
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 1. [ADR Decision Summary](#4-adr-decision-summary)
 1. [API Reference](#5-api-reference)
 
-______________________________________________________________________
+---
 
 ## 1. Why This Framework
 
@@ -283,7 +283,7 @@ else:
 | **Performance**           | N/A                      | Targets in `guides/perf/01_BENCHMARKS.md` (progressive compilation) |
 | **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                               |
 
-______________________________________________________________________
+---
 
 ## 2. Core Concepts
 
@@ -390,7 +390,7 @@ handler_message = result.fold(
 - **Decision**: Framework errors inherit from `di_effect_core.exceptions.Error`.
 - **Benefit**: Structured context and consistent observability; business errors stay in Result.
 
-______________________________________________________________________
+---
 
 ## 3. Quick Start
 
@@ -494,7 +494,7 @@ result = injector.run(process_user, user_id=-1)
 failure_error = result.error # Example: error case
 ```
 
-______________________________________________________________________
+---
 
 ## 4. ADR Decision Summary
 
@@ -567,7 +567,7 @@ ______________________________________________________________________
 | **034** | Pipeline DSL specification     | Extension-only PipelineSpec/StepSpec + metadata schema             |
 | **035** | Orchestration adapter contract | Deterministic export ordering + parity tests; adapter policy rules |
 
-______________________________________________________________________
+---
 
 ## 5. API Reference
 
@@ -766,7 +766,7 @@ class Scope(Enum):
     SESSION = 'session' # One instance per session/tenant
 ```
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

@@ -19,7 +19,7 @@ for f in injector_basics injector_dependencies result_basics result_patterns \
 done
 ```
 
-______________________________________________________________________
+---
 
 ## 📖 Core Concepts at a Glance
 
@@ -129,7 +129,7 @@ result = runtime.run(spec, source="data.csv")
 
 **See**: `dsl_and_pipelines/pipeline.py`, `notebooks/quickstart/03_first_pipeline.ipynb`
 
-______________________________________________________________________
+---
 
 ## 🎯 Common Patterns
 
@@ -206,7 +206,7 @@ log("INFO", "Pipeline started", trade_date="2026-01-02", rows=1000)
 
 **See**: `notebooks/quickstart/production_patterns.ipynb`
 
-______________________________________________________________________
+---
 
 ## 🔧 Troubleshooting
 
@@ -257,7 +257,7 @@ def __init__(self, db: Inject[str]):
 def __init__(self, db: Inject[Database]):
 ```
 
-______________________________________________________________________
+---
 
 ## 📊 Performance Tips
 
@@ -306,7 +306,7 @@ result = effect.run(context)
 
 **See**: `foundations/effect_patterns.py`
 
-______________________________________________________________________
+---
 
 ## 🗺️ Learning Path
 
@@ -333,7 +333,7 @@ ______________________________________________________________________
 
 **Total**: ~12-15 hours for mastery
 
-______________________________________________________________________
+---
 
 ## 📚 Glossary
 
@@ -349,7 +349,7 @@ ______________________________________________________________________
 
 **Full glossary**: See `examples/README.md` section "📖 Glossary"
 
-______________________________________________________________________
+---
 
 ## 🔗 Key Files Reference
 
@@ -363,7 +363,7 @@ ______________________________________________________________________
 | Quant E2E     | `quant_scenarios/daily_factor_pipeline.py`       | ~1940 | Advanced     |
 | Production    | `notebooks/quickstart/production_patterns.ipynb` | ~485  | Advanced     |
 
-______________________________________________________________________
+---
 
 ## 🆘 Getting Help
 
@@ -373,7 +373,7 @@ ______________________________________________________________________
 1. **Try notebooks**: Interactive learning at `notebooks/quickstart/`
 1. **Review ADRs**: Architecture decisions at `docs/ssot/adrs/`
 
-______________________________________________________________________
+---
 
 ## 🎯 Next Steps After This Reference
 

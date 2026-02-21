@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## This Document Covers
 
@@ -18,13 +18,13 @@ ______________________________________________________________________
 - Section 6. Enhanced diagnostics (errors, marker validation, plan cache)
 - Sections 7-9. Completeness checks and health monitoring
 
-______________________________________________________________________
+---
 
 ## Target Audience
 
 Developers who need advanced DI features and production-readiness capabilities.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 
 - **Version**: 6.2 Final (based on 35 ADRs, including extension contracts)
 
-______________________________________________________________________
+---
 
 ## 3. Constructor injection
 
@@ -198,7 +198,7 @@ class UserService:
 user_service = injector.resolve(UserService) # db and cache injected automatically
 ```
 
-______________________________________________________________________
+---
 
 ## 4. Lazy[T] cycle handling
 
@@ -334,7 +334,7 @@ cycles = injector.dependency_graph.detect_cycles()
 # Example: cycles == []
 ```
 
-______________________________________________________________________
+---
 
 ## 5. Lifecycle protocol
 
@@ -488,7 +488,7 @@ db = injector.resolve(Database) # triggers __post_init__
 injector.shutdown() # triggers __pre_destroy__
 ```
 
-______________________________________________________________________
+---
 
 ## 6. Enhanced error diagnostics
 
@@ -627,7 +627,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 - `plan_cache_snapshot()` includes plan compatibility and auto-prune results.
 - `di-effect doctor plan --check` fails on incompatible plans; `--prune` applies the policy.
 
-______________________________________________________________________
+---
 
 ## 7. Completeness checks
 
@@ -653,7 +653,7 @@ ______________________________________________________________________
 | `test_lazy.py`         | cycles, transparent proxy                     |
 | `test_lifecycle.py`    | hook calls, exception handling                |
 
-______________________________________________________________________
+---
 
 ## 8. Health checks - P2-13
 
@@ -738,7 +738,7 @@ class HealthCheck:
 | Liveness  | `/health/live`  | process liveness      | restart pod               |
 | Readiness | `/health/ready` | readiness for traffic | remove from load balancer |
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

@@ -16,7 +16,7 @@
 >
 > **Usage**: Scope governs object lifetime and isolation without constraining user data structures.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -44,7 +44,7 @@ Different dependencies require different lifetimes: singletons for shared servic
 
 A unified Scope abstraction ensures consistency, thread safety, and predictable cleanup across the framework.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -86,7 +86,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -103,7 +103,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml` (no custom context stacks).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -125,7 +125,7 @@ ______________________________________________________________________
 - `tenant_scope` is an alias for Session semantics to keep terminology consistent across enterprise deployments.
 - Scope exit calls cleanup hooks and disposes resources that implement `close()` or context manager protocols.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -139,7 +139,7 @@ ______________________________________________________________________
 - **Strengths**: Single entry point and consistent lifecycle rules.
 - **Constraints**: Requires clear documentation for scope semantics.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -153,7 +153,7 @@ ______________________________________________________________________
 1. Lifecycle consistency -> define Singleton/Transient/Request.
 1. Isolation invariant -> Request uses contextvars or backport.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -181,7 +181,7 @@ flowchart LR
 
 **Isolation Mechanism**: ScopeManager is the only access point to scoped instances; user code never manipulates scope storage directly.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -198,7 +198,7 @@ ______________________________________________________________________
 | Misused scope            | Resource leaks                      | Medium | Documentation and cleanup hooks           |
 | Version mixing           | Inconsistent instances              | Medium | Scope version binding + reset rules       |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -207,7 +207,7 @@ ______________________________________________________________________
 | Separate scope classes | More moving parts          | Not adopted |
 | Decorator-based scope  | Hard to switch dynamically | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -217,7 +217,7 @@ ______________________________________________________________________
 - **ADR-012**: Thread safety strategy
 - **ADR-032**: Compatibility base boundary
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -323,7 +323,7 @@ Notes:
 - Use this helper inside async task boundaries to keep request scope isolated.
 - Session scope uses explicit session tokens so threads can opt in to sharing.
 
-______________________________________________________________________
+---
 
 ## Version History
 

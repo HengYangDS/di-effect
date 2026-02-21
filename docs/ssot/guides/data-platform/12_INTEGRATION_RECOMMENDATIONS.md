@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 - [Anti-Patterns (Avoid)](#anti-patterns-avoid)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
-______________________________________________________________________
+---
 
 ## Selection Principles
 
@@ -40,7 +40,7 @@ Key takeaways:
 - Start with one tool per layer and integrate via adapters.
 - Keep recommendations aligned with the data platform reference substrate.
 
-______________________________________________________________________
+---
 
 ## Adapter Contract Quick Map
 
@@ -63,7 +63,7 @@ Notes:
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 - Signals (for example, `quality.pass`, `data.freshness.s`) are emitted metrics, not metadata keys.
 
-______________________________________________________________________
+---
 
 ## Recommended Stacks by Capability
 
@@ -80,7 +80,7 @@ Notes:
 - Options are examples, not endorsements.
 - Choose based on your governance and deployment model.
 
-______________________________________________________________________
+---
 
 ## Reference Service Bundles (Local)
 
@@ -122,7 +122,7 @@ Notes:
 - Superset uses `dockerproxy.com/apache/superset:latest` because the Huawei mirror does not carry Superset tags; swap the image if your registry has direct Docker Hub access.
 - Dagster base image uses `dockerproxy.com/library/python:3.10-slim` to avoid Docker Hub timeouts in restricted networks.
 
-______________________________________________________________________
+---
 
 ## Selection Matrix (Quick)
 
@@ -136,7 +136,7 @@ ______________________________________________________________________
 | Need shared metric layer?     | dbt Semantic Layer or Cube      | if metrics are app-owned            |
 | Need quality checks in CI/CD? | Great Expectations or Soda Core | if runtime-only checks suffice      |
 
-______________________________________________________________________
+---
 
 ## Redis vs Dragonfly (Cache and Checkpoint Stores)
 
@@ -186,7 +186,7 @@ Decision checklist:
 - Need maximum single-node throughput with simple key/value semantics -> choose Dragonfly.
 - Want strict portability across teams/environments -> choose Redis as the default.
 
-______________________________________________________________________
+---
 
 ## Landing Paths (Minimum Viable)
 
@@ -197,7 +197,7 @@ ______________________________________________________________________
 | Quality + observability | Quality checks -> metrics + audit events -> alerting + dashboards            |
 | API exposure            | Catalog dataset -> apply governance -> publish via API gateway               |
 
-______________________________________________________________________
+---
 
 ## Landing Checklist (Minimum)
 
@@ -226,7 +226,7 @@ Notes:
 
 - Align tier-specific acceptance with Appendix Q.3 when landing Gold/Silver/Bronze datasets.
 
-______________________________________________________________________
+---
 
 ## Evaluation Matrix (Minimum)
 
@@ -245,7 +245,7 @@ Notes:
 - Use Appendix R for canary and rollback templates.
 - Store validation evidence alongside PoC runs (see RUN-21).
 
-______________________________________________________________________
+---
 
 ## Landing Templates (Minimal)
 
@@ -334,7 +334,7 @@ Notes:
 
 - Gold tier APIs require audit + SLA compliance.
 
-______________________________________________________________________
+---
 
 ## Template Checklist (Minimal)
 
@@ -357,7 +357,7 @@ Notes:
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 
-______________________________________________________________________
+---
 
 ## Anti-Patterns (Avoid)
 
@@ -366,7 +366,7 @@ ______________________________________________________________________
 - Omitting idempotency keys for replayable pipelines.
 - Skipping HA for critical stream tables or checkpoint stores.
 
-______________________________________________________________________
+---
 
 ## What This Guide Does Not Redesign
 

@@ -39,7 +39,7 @@ Key outcomes:
 - Result and Effect are the only FP abstractions in core today; IO/State/Reader/Writer live in di-effect-fp with a promotion path after evidence and review.
 - DolphinDB is a first-class data-platform connector via `dolphindb_step` (di-effect-data) and adapter support (di-effect-db).
 
-______________________________________________________________________
+---
 
 ## 2. Goals
 
@@ -49,7 +49,7 @@ ______________________________________________________________________
 - Provide a migration path from legacy systems.
 - Define package boundaries that keep dependencies predictable.
 
-______________________________________________________________________
+---
 
 ## 3. Non-goals
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 - Forcing a single dependency profile for all users.
 - Embedding heavy integration dependencies into core.
 
-______________________________________________________________________
+---
 
 ## 4. Alignment with Final Design SSOT
 
@@ -74,7 +74,7 @@ Core stays aligned with the SSOT design set:
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across docs is required.
 
-______________________________________________________________________
+---
 
 ## 5. Core Architecture Overview
 
@@ -95,7 +95,7 @@ Core invariants:
 - TypeVar registry is centralized (ADR-009).
 - Optional integrations are implemented as plugins, not hard deps (ADR-015).
 
-______________________________________________________________________
+---
 
 ## 6. Core Scope (di-effect-core)
 
@@ -192,7 +192,7 @@ Path normalization:
 - No HKT or typeclass machinery in core (ADR-017); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.
 
-______________________________________________________________________
+---
 
 ## 7. Core Dependency Policy
 
@@ -213,7 +213,7 @@ Compatibility is extracted into a minimal, stable package:
 - compat is the only public import path for these symbols.
 - import from `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}` (no root-level re-exports).
 
-______________________________________________________________________
+---
 
 ## 8. Stdlib Scope (di-effect-stdlib)
 
@@ -240,7 +240,7 @@ stays focused on higher-level utilities. Optional extras include
 python-dateutil, structlog, python-dotenv, dynaconf, and pydantic\<2.
 Validation adapters (pydantic\<2, marshmallow) are in di-effect-validators.
 
-______________________________________________________________________
+---
 
 ## 9. Extension Panorama (Full Ecosystem)
 
@@ -335,7 +335,7 @@ only when the adapter surface justifies separate packages.
 - Tiered packages allow staged adoption in regulated environments.
 - The extension topology supports growth into governance, AI, and orchestration.
 
-______________________________________________________________________
+---
 
 ## 10. Observability Package Detail
 
@@ -349,7 +349,7 @@ Package: di-effect-observability
 Core provides hook contracts and data payloads only; the extension owns all
 exporters and sinks.
 
-______________________________________________________________________
+---
 
 ## 11. Testing Package Detail
 
@@ -360,7 +360,7 @@ Package: di-effect-test
 - Concurrency regression tests for thread-safe and async injectors.
 - Failure scenario matrix for DI graph cycles, missing deps, and timeouts.
 
-______________________________________________________________________
+---
 
 ## 12. Functional and Data Package Detail
 
@@ -384,7 +384,7 @@ Package: di-effect-dataeng
 - ETL workflows, data quality checks, BI integration, time-series systems.
 - Platform IO connectors (RDBMS/Redis/object store) for data-platform pipelines.
 
-______________________________________________________________________
+---
 
 ## 13. Monorepo Layout
 
@@ -408,7 +408,7 @@ scripts/ (see guides/reference/05_RUNBOOK_REGISTRY.md)
 
 Core documentation embeds final design documents under docs/ for SSOT.
 
-______________________________________________________________________
+---
 
 ## 14. Versioning and Release
 
@@ -424,7 +424,7 @@ Release flow:
 1. Integration tests for tier 3+ packages.
 1. Publish core first, then extensions.
 
-______________________________________________________________________
+---
 
 ## 15. Migration guidance
 
@@ -440,7 +440,7 @@ Compatibility policy:
 - No re-export shims. Migrations update import paths directly to the owning
   package (for example `di_effect_compat.*`).
 
-______________________________________________________________________
+---
 
 ## 16. Risk Register
 
@@ -452,7 +452,7 @@ ______________________________________________________________________
 | Observability coupling | Hidden deps                      | Keep exporters in extension packages |
 | Compat sprawl          | Extra package overhead           | Keep compat minimal and stable       |
 
-______________________________________________________________________
+---
 
 ## 17. Expert Committee Review (Summary)
 
@@ -487,13 +487,13 @@ Open review items:
 
 - None (HybridCache activation policy implemented in di-effect-perf).
 
-______________________________________________________________________
+---
 
 ## 18. Open Decisions
 
 1. None (HybridCache activation thresholds implemented; see di_effect_perf.caching.policy).
 
-______________________________________________________________________
+---
 
 ## 19. Next Actions
 
@@ -509,7 +509,7 @@ ______________________________________________________________________
 - Expand migration/enterprise guidance with concrete roll-out templates.
 - Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and Allure metadata.
 
-______________________________________________________________________
+---
 
 ## 20. Execution Roadmap (Stages 0-5)
 

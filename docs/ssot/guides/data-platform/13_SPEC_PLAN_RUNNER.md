@@ -6,7 +6,7 @@
 - **Last Updated**: 2026-02-09
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -17,7 +17,7 @@ ______________________________________________________________________
 - [00_04 Coverage Matrix](#00_04-coverage-matrix)
 - [Next Steps](#next-steps)
 
-______________________________________________________________________
+---
 
 ## Spec/Plan/Runner Protocol
 
@@ -48,7 +48,7 @@ Key points:
 - Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.
 - RunContext is required for PIT-sensitive runs; enforce with `run.context.required=true` (or `pipeline(..., require_run_context=True)`) and adapters must preserve it in exports.
 
-______________________________________________________________________
+---
 
 ## Data Platform Canonical Mapping
 
@@ -64,7 +64,7 @@ ______________________________________________________________________
 | Observability signals | event envelope + hook schema                               | `docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md`, `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md`                                                            |
 | Run context           | `RunContext` (PIT, calendar, symbology, universe)          | `docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md`                                                                                                                |
 
-______________________________________________________________________
+---
 
 ## Cross-Scenario Alignment
 
@@ -76,7 +76,7 @@ Key takeaways:
 - Deterministic compile and Result boundaries remain the invariant regardless of orchestration target.
 - See Appendix U in [90_APPENDIX.md](90_APPENDIX.md) for the shared contract matrix.
 
-______________________________________________________________________
+---
 
 ## Deterministic Compile Rules
 
@@ -96,7 +96,7 @@ Canonical references:
 - `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`
 - `packages/di-effect-data/src/di_effect_data/policy/registry.toml`
 
-______________________________________________________________________
+---
 
 ## 00_04 Coverage Matrix
 
@@ -109,7 +109,7 @@ ______________________________________________________________________
 | Progress snapshot + update protocol        | Alignment + closed-loop checklists                                | `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/ssot/planning/00/03_CLOSED_LOOP_CHECKLIST.md`                                                        |
 | Doc registry                               | Single doc index                                                  | `docs/ssot/REGISTRY.md`                                                                                                                                            |
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

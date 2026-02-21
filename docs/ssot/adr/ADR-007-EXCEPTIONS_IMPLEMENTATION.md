@@ -16,7 +16,7 @@
 >
 > **Usage**: Framework failures are exceptions; business failures use Result (ADR-028, ADR-023).
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -44,7 +44,7 @@ A coherent exception taxonomy drives consistent error codes, logging, and observ
 
 Implementing a dedicated exception base inside di-effect-core ensures stable semantics for the injector, backends, serde, and optional modules without relying on external implementations.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -86,7 +86,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -133,7 +133,7 @@ ______________________________________________________________________
 - Subclass depth is limited to 2 (Error -> category -> specific) to keep taxonomies flat.
 - DI errors include structured fields: `key`, `key_type`, `path`, `registry_version`, `scope`, `cycle`, and `suggestions` when applicable.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -147,7 +147,7 @@ ______________________________________________________________________
 - **Strengths**: Self-contained, stable contract, and clear ownership.
 - **Constraints**: Requires ongoing maintenance and tests.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -179,7 +179,7 @@ flowchart LR
 1. Ownership and consistency -> define a core `Error` base in `di_effect_core.exceptions`.
 1. Observability requirements -> add stable error codes, immutable context, and hook emission.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -207,7 +207,7 @@ flowchart LR
 
 **Isolation Mechanism**: Framework exceptions remain inside core; domain errors flow through Result.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -223,7 +223,7 @@ ______________________________________________________________________
 | Maintenance burden  | More core code to support  | Medium | Contract tests and ADR updates   |
 | Behavior divergence | Cross-module inconsistency | Low    | Shared base class and guidelines |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -232,7 +232,7 @@ ______________________________________________________________________
 | Reuse external exception base     | Coupling and drift risk             | Not adopted |
 | Minimal exceptions (strings only) | Poor observability and auditability | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -242,7 +242,7 @@ ______________________________________________________________________
 - **ADR-023**: Result type definition
 - **ADR-028**: Error channel policy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -288,7 +288,7 @@ Notes:
 - Context is persistent and shallow; prefer small, stable keys.
 - Error codes are stable identifiers for metrics and support playbooks.
 
-______________________________________________________________________
+---
 
 ## Version History
 

@@ -6,7 +6,7 @@
 - **Last Updated**: 2026-02-21
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## 3. result/core.py
 
@@ -154,7 +154,7 @@ class Failure(Result[E, T]):
 
 Safe boundaries (attempt/safe/map_safe/flat_map_safe) live in `di_effect_core.result.safe`. Extension combinators (map_or/map_or_else, apply, zip/zip_with, swap, ensure, inspect\_\*) live in `di_effect_core.result.extensions` and do not enter the core namespace. `swap` only applies when the Success value is an Exception to preserve the E: Exception constraint.
 
-______________________________________________________________________
+---
 
 ## 5. computation.py
 

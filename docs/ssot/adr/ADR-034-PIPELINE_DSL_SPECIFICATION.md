@@ -16,7 +16,7 @@
 >
 > **Usage**: Treat the DSL as code-as-config; start from invariants, then constraints, then design.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -42,7 +42,7 @@ Enterprise data workflows require a minimal, deterministic pipeline DSL that can
 
 The DSL must remain an extension: core runtime contracts (Result, Effect, Computation, Injector) stay unchanged. The pipeline spec must compile to core constructs and preserve strict boundaries around error handling and observability.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
 - **Metadata SSOT**: The policy registry (`di_effect_data/policy/registry.toml`) is the SSOT for approved metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; ADR-034/ADR-035 define validation profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived from the policy registry.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -151,7 +151,7 @@ ______________________________________________________________________
 - **JSON (optional export)**: Deterministic but unfriendly for human authoring (no comments, verbose); keep as derived export only.
 - **YAML (config-only)**: YAML remains acceptable for environment overrides via ADR-021; it is not used for policy registry SSOT.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -165,7 +165,7 @@ ______________________________________________________________________
 - **Strengths**: Spec determinism, portable tests, minimal application code.
 - **Constraints**: Requires disciplined adapters and validation gates.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -193,7 +193,7 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 1. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by ADR-035).
 1. Policy registry lint passes in CI (strict); runtime warns and preserves unknown keys.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -202,7 +202,7 @@ ______________________________________________________________________
 | Orchestrator-native DSLs | Fragmented and non-portable | Not adopted |
 | Config-only pipelines    | Less type safety            | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -213,7 +213,7 @@ ______________________________________________________________________
 - **ADR-030**: Dependency key policy
 - **ADR-020**: Enterprise architecture and ecosystem layout
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -244,7 +244,7 @@ class PipelineSpec:
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

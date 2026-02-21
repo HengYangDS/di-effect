@@ -12,7 +12,7 @@ Optional utilities for di-effect.
 - `di_effect_stdlib.logging`
 - `di_effect_stdlib.typeguards`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -22,7 +22,7 @@ import di_effect_stdlib.casting
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

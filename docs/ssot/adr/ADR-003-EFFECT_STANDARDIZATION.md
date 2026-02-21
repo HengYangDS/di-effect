@@ -18,7 +18,7 @@
 >
 > **Usage**: Keep the core type set minimal and stable; advanced types belong to extensions.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ Python ecosystems offer many effect variants (IO, State, Reader). In a DI-driven
 
 A standardized, minimal core type set keeps the 1.x surface area stable while preserving room for extension in 2.x or user space.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -79,7 +79,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -96,7 +96,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke core abstractions.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -115,7 +115,7 @@ ______________________________________________________________________
 - Result and Effect are the only FP abstractions in core; Computation carries metadata and policies.
 - IO/State/Reader variants are not part of the core type set and should be implemented in extensions or user code.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 - **Strengths**: Clear semantics, lower cognitive cost, stable API.
 - **Constraints**: Specialized effects require user-level extensions.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -143,7 +143,7 @@ ______________________________________________________________________
 1. Minimality invariant -> limit core to Result/Effect/Computation.
 1. Evolution requirement -> move specialized effects to extensions.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -169,7 +169,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core types are fixed; specialized effects live outside the core; Computation remains a core policy wrapper rather than an FP abstraction.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -186,7 +186,7 @@ ______________________________________________________________________
 | Advanced abstractions missing | Reduced expressiveness | Medium | Provide extension guidance and patterns |
 | Duplicate combinators         | Some reuse loss        | Low    | Protocol-based combinators on demand    |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -195,7 +195,7 @@ ______________________________________________________________________
 | Full effect type catalog | High complexity and maintenance | Not adopted |
 | User-only types          | No standard semantics for core  | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -205,7 +205,7 @@ ______________________________________________________________________
 - **ADR-023**: Result type definition
 - **ADR-027**: Hook contracts and event taxonomy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -260,7 +260,7 @@ Notes:
 
 - Extensions reuse mature FP helpers (toolz/funcy) instead of creating new core types.
 
-______________________________________________________________________
+---
 
 ## Version History
 

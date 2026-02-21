@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-19
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -27,7 +27,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 - ADR-013: Progressive Execution Plan Compilation
 - B-3 decision: Lazy[T] as cycle-breaking solution
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 1. [normalize.py](#4-normalizepy) - canonicalization helpers (SSOT)
 1. [pmap_utils.py](#5-pmap_utilspy) - pmap conversion helper (SSOT)
 
-______________________________________________________________________
+---
 
 ## 1. scope.py
 
@@ -200,7 +200,7 @@ from di_effect_core.scope.builder import context_builder
 builder = context_builder('web.request', bindings={'tenant': tenant_id})
 ```
 
-______________________________________________________________________
+---
 
 ## 2. lazy.py
 
@@ -281,7 +281,7 @@ def make_lazy(dep_type: Type[T], injector) -> Lazy[T]:
     return Lazy(dep_type, lambda: injector.resolve(dep_type))
 ```
 
-______________________________________________________________________
+---
 
 ## 3. registry.py
 
@@ -408,7 +408,7 @@ builder.alias(NameKey('service'), TypeKey(Service))
 registry = builder.freeze()  # returns frozen Registry
 ```
 
-______________________________________________________________________
+---
 
 ## 4. normalize.py
 
@@ -429,7 +429,7 @@ mode = normalize_choice('BATCH', field='mode', allowed=('batch', 'stream'))
 path = normalize_path(['data', 'raw'], field='Path')
 ```
 
-______________________________________________________________________
+---
 
 ## 5. pmap_utils.py
 
@@ -443,7 +443,7 @@ metadata = to_pmap({'owner': 'data-platform'})
 empty = to_pmap(None)
 ```
 
-______________________________________________________________________
+---
 
 ## Code Statistics
 
@@ -459,7 +459,7 @@ ______________________________________________________________________
 Total ~360 Utility implementations (5 modules)
 ```
 
-______________________________________________________________________
+---
 
 ## Test Coverage Requirements
 
@@ -475,7 +475,7 @@ tests/di_effect_core/advanced/
 Coverage target: Line >=95%, Branch >=90%
 ```
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

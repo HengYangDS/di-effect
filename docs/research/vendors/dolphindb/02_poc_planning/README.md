@@ -12,7 +12,7 @@
 
 This category contains POC execution plans, validation criteria, acceptance metrics, and evidence pack templates for systematic DolphinDB evaluation.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -54,7 +54,7 @@ ______________________________________________________________________
 | [load_test_script.md](load_test_script.md)       | Load testing scripts   | Script   |
 | [source_onboarding.md](source_onboarding.md)     | Data source onboarding | Guide    |
 
-______________________________________________________________________
+---
 
 ## POC Phases
 
@@ -84,7 +84,7 @@ ______________________________________________________________________
 - Go/No-go decision
 - **Key Document**: [evidence_pack.md](evidence_pack.md)
 
-______________________________________________________________________
+---
 
 ## Success Criteria
 
@@ -106,7 +106,7 @@ ______________________________________________________________________
 - ✅ Streaming integration works
 - ✅ HA/DR validated
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 1. Execute [acceptance_metrics.md](acceptance_metrics.md) - Measure success
 1. Document in [evidence_pack.md](evidence_pack.md) - Compile results
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -137,7 +137,7 @@ ______________________________________________________________________
 - **Next**: [04. Phase Execution](../04_phase_execution/README.md) - Full rollout
 - **Integration**: [03. Integration](../03_integration/README.md) - Architecture details
 
-______________________________________________________________________
+---
 
 ## SSOT References
 

@@ -14,7 +14,7 @@ Database session helpers for di-effect.
 - `di_effect_db.sql`
 - `di_effect_db.sqlalchemy`
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -24,7 +24,7 @@ import di_effect_db.dolphindb
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

@@ -18,7 +18,7 @@
 >
 > **Usage**: Import runtime backports and backend selection from the compatibility package; core depends on compat directly.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -47,7 +47,7 @@ di-effect-core must support Python 3.6+ while minimizing conditional logic scatt
 
 The ecosystem also includes stdlib-like modules and extensions that should rely on a stable compat package instead of duplicating fallback logic.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -92,7 +92,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -121,7 +121,7 @@ ______________________________________________________________________
 - `contextvars` and `graphlib` use the stdlib import path; backport packages provide the same module name on older Python.
 - Core modules import compat symbols directly from `di_effect_compat` to avoid indirection.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -135,7 +135,7 @@ ______________________________________________________________________
 - **Strengths**: Clear responsibility boundary and reduced duplication.
 - **Constraints**: Requires packaging discipline and compat stability.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -150,7 +150,7 @@ ______________________________________________________________________
 1. Centralization -> dedicated compat package.
 1. Zero overhead -> stdlib-first imports with no wrappers.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -174,7 +174,7 @@ flowchart LR
 
 **Isolation Mechanism**: Compat owns runtime backports/backends; core depends on compat directly.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -190,7 +190,7 @@ ______________________________________________________________________
 | Split package drift | Inconsistent behavior | Medium | Shared CI matrix and contract tests          |
 | Import confusion    | Incorrect module path | Low    | Documentation and migration shim (if needed) |
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -201,7 +201,7 @@ ______________________________________________________________________
 - **Public import paths**: `di_effect_compat.<capability>` + `di_effect_compat.metadata`; core does not re-export.
 - **Asyncio shims**: For missing `asyncio.run`/`create_task` (3.6), use local shims as documented in ADR-008.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -210,7 +210,7 @@ ______________________________________________________________________
 | Keep compat in core   | Blurs boundary and spreads logic | Not adopted |
 | Ad-hoc version checks | Drift and inconsistency          | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -218,7 +218,7 @@ ______________________________________________________________________
 - **ADR-009**: Type variable management
 - **ADR-029**: MapBackend strategy and diagnostics
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -241,7 +241,7 @@ from di_effect_compat.metadata import metadata
 current = metadata.version('di-effect-core')
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

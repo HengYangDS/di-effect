@@ -16,7 +16,7 @@ Core runtime for di-effect.
 - `di_effect_core.graph`
 - ... (and 14 more modules)
 
-______________________________________________________________________
+---
 
 ## Usage
 
@@ -26,7 +26,7 @@ import di_effect_core.collections
 
 Import explicit submodules; the package root exports no public API.
 
-______________________________________________________________________
+---
 
 ## Optional extras
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 
 See pyproject.toml for exact requirements.
 
-______________________________________________________________________
+---
 
 ## Docs
 

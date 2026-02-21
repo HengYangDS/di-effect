@@ -15,7 +15,7 @@
 
 **Key Value**: Accelerate platform maturity, reduce operational risk, ensure compliance
 
-______________________________________________________________________
+---
 
 ## Quick Navigation
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 | Plan data product release  | [Release Acceptance](04_release/release_acceptance.md) | 4h    |
 | Configure access controls  | [Access Masking](05_access/access_masking.md)          | 2h    |
 
-______________________________________________________________________
+---
 
 ## Framework Overview
 

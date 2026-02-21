@@ -5,7 +5,7 @@
 - **Scope**: SSOT planning docs (ecosystem + alignment + closure + progress)
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -14,7 +14,7 @@ ______________________________________________________________________
 - [00/03_CLOSED_LOOP_CHECKLIST.md](00/03_CLOSED_LOOP_CHECKLIST.md): Closed-loop completion checklist and boundaries.
 - [00/04_FULL_PICTURE_PROGRESS.md](00/04_FULL_PICTURE_PROGRESS.md): Full-picture architecture map and progress ledger.
 
-______________________________________________________________________
+---
 
 ## Related SSOT
 

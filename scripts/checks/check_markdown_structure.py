@@ -27,7 +27,7 @@ FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?[-]+:?\s*(\|\s*:?[-]+:?\s*)+\|?\s*$')
 SETEXT_RE = re.compile(r'^\s*=+\s*$')
 MAX_HEADING_LEVEL = 6
-THEMATIC_BREAK_MARKERS = {'*', '-', '_'}
+THEMATIC_BREAK_MARKERS = {'-'}
 MIN_BREAK_LEN = 3
 
 # ============================================================================

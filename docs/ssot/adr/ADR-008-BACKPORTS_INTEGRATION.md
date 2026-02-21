@@ -18,7 +18,7 @@
 >
 > **Usage**: Use the compatibility layer for stdlib backports; prefer stdlib implementations on newer Python and keep version gates centralized.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -50,7 +50,7 @@ The framework therefore needs a dedicated compat layer that provides stable impo
 `di_effect_compat.zoneinfo`, `di_effect_compat.toml`, `di_effect_compat.attrs`), uses stdlib when available, and falls
 back to proven backport packages only when needed.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -111,7 +111,7 @@ ______________________________________________________________________
 
 - **Compat boundary**: Runtime backports live in `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}`; importlib metadata helpers live in `di_effect_compat.metadata`; core depends on compat directly (ADR-032).
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -158,7 +158,7 @@ ______________________________________________________________________
 - `graphlib` is intentionally not wrapped because `graphlib_backport` provides the stdlib import path on Python < 3.9.
 - `asyncio.to_thread` compatibility is provided by a local shim in the async module, not in compat modules.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -177,7 +177,7 @@ ______________________________________________________________________
 - **Strengths**: Full control over behavior.
 - **Constraints**: High maintenance and security burden.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -193,7 +193,7 @@ ______________________________________________________________________
 1. Zero-overhead invariant -> stdlib-first imports.
 1. Deterministic selection -> feature detection with fallback.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -222,7 +222,7 @@ flowchart LR
 
 **Isolation Mechanism**: Compatibility logic is confined to `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (runtime backports) and `di_effect_compat.metadata`; core modules import compat directly.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -246,7 +246,7 @@ ______________________________________________________________________
 1. `entry_points` parameter support is validated on old and new versions.
 1. Backport dependencies resolve via `pyproject.toml` markers.
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -259,7 +259,7 @@ ______________________________________________________________________
 - **Graphlib import path**: `graphlib_backport` supplies stdlib import semantics on Python < 3.9; do not re-export.
 - **Asyncio helpers**: For Python 3.6, replace `asyncio.run` with `loop.run_until_complete` and `asyncio.create_task` with `asyncio.ensure_future` in local shims (tests/tools). No new compat module is introduced unless reused widely.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -269,7 +269,7 @@ ______________________________________________________________________
 | Per-version branching    | High maintenance and drift risk | Not adopted |
 | Vendor custom shims      | High ongoing maintenance        | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -286,7 +286,7 @@ ______________________________________________________________________
 - async_generator: https://pypi.org/project/async-generator/
 - tomli: https://pypi.org/project/tomli/
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -378,7 +378,7 @@ Notes:
 - Imports are stable across versions; stdlib is used when available.
 - Feature detection avoids explicit version checks in call sites.
 
-______________________________________________________________________
+---
 
 ## Version History
 

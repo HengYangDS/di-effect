@@ -16,7 +16,7 @@
 >
 > **Usage**: Use this ADR to determine whether a safety feature belongs in core, perf, or observability packages.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -58,7 +58,7 @@ Two legitimate perspectives exist:
 
 This ADR resolves the placement question definitively.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply to each package tier.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -117,7 +117,7 @@ ______________________________________________________________________
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist`
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -199,7 +199,7 @@ logging.py           # Structured logging (structlog)
 resources.py         # psutil resource monitoring
 ```
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -223,7 +223,7 @@ ______________________________________________________________________
 1. **Heavy dependencies**: Prometheus, OpenTelemetry, structlog are large dependencies
 1. **Hook-based integration**: Observability consumes core hooks without modifying core behavior
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -277,7 +277,7 @@ Examples:
 1. Extension autonomy + operational concerns -> Resilience in perf
 1. Hook-based extensibility + monitoring -> Observability separate
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -312,7 +312,7 @@ flowchart TB
 
 **Isolation Mechanism**: Core enforces basic safety without depending on extensions; extensions add operational resilience and monitoring via hooks.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -337,7 +337,7 @@ ______________________________________________________________________
 1. Add package responsibility matrix to `docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md`
 1. Verify no duplicate resilience implementations exist in core
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -348,7 +348,7 @@ ______________________________________________________________________
 - Existing `di-effect-observability` monitoring remains (unchanged)
 - Breaking change: remove global resource limit helpers in favor of per-injector `DIConfig.limits`
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -359,7 +359,7 @@ ______________________________________________________________________
 | Create unified safety package     | Unnecessary abstraction, complicates versioning    | Not adopted |
 | **Status quo with clarification** | Preserves existing boundaries, documents rationale | **Adopted** |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -369,7 +369,7 @@ ______________________________________________________________________
 - **ADR-027**: Hook Contracts and Event Taxonomy
 - **ADR-028**: Error Channel Policy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -431,7 +431,7 @@ class MetricsPlugin:
         self.resolution_duration.labels(key=str(dep_key)).observe(duration_ms / 1000.0)
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

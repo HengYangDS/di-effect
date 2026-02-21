@@ -34,7 +34,7 @@ This directory contains the split Data Platform guide.
 
 - [90_APPENDIX.md](90_APPENDIX.md) - appendices and extended matrices
 
-______________________________________________________________________
+---
 
 ## Reference Scenario
 
@@ -46,7 +46,7 @@ Dao -> Fa -> Shu -> Yong narrative in a concrete, auditable workflow. See
 The overview also captures cross-scenario convergence and the evolution path
 from data platform baseline to ML/BI/AI surfaces.
 
-______________________________________________________________________
+---
 
 ## Organization Rules (Minimal)
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 - Update this index and reader paths whenever a new document is added.
 - Keep cross-links relative and stable.
 
-______________________________________________________________________
+---
 
 ## Reader Paths
 

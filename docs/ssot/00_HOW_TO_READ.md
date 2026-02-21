@@ -6,7 +6,7 @@
 
 Navigate and read SSOT documentation efficiently based on your role, time, and goals.
 
-______________________________________________________________________
+---
 
 ## 🎯 By Time Available
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 1. [Layers & DSL](core/01/01_LAYERS_DSL.md) (40 min)
 1. [Core Types](core/02/01_CORE_TYPES_SPEC.md) (35 min)
 
-______________________________________________________________________
+---
 
 ## 👤 By Role
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
 1. [Performance Tuning](guides/perf/README.md) (30 min)
 1. [Troubleshooting](guides/perf/06_TROUBLESHOOTING.md) (20 min)
 
-______________________________________________________________________
+---
 
 ## 🎓 By Goal
 
@@ -110,7 +110,7 @@ ______________________________________________________________________
 1. [PIT Foundations](guides/data-platform/05_PIT_CDC/01_FOUNDATIONS.md) (50 min)
 1. [ADR-034: Pipeline DSL Specification](adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md) (30 min)
 
-______________________________________________________________________
+---
 
 ## 📖 Reading Tips
 

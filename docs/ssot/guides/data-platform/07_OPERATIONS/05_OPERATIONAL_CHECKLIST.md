@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-11
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -24,7 +24,7 @@ ______________________________________________________________________
 - [Troubleshooting - Airflow DAG Serialization](#troubleshooting---airflow-dag-serialization)
 - [Troubleshooting - Airflow Logical Date](#troubleshooting---airflow-logical-date)
 
-______________________________________________________________________
+---
 
 ## Operational Checklist
 
@@ -53,7 +53,7 @@ Detail checklist:
 - **Dependency map**: maintain critical dependency list + owners; drill annually; store evidence in the audit sink.
 - **Adapter compatibility**: preserve order + edges; map retries/timeouts; preserve Result boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
 
-______________________________________________________________________
+---
 
 ## Data Product Acceptance Checklist (Minimal)
 
@@ -77,7 +77,7 @@ Notes:
 - For non-L1 datasets, apply tier thresholds via Appendix Q.3.
 - Any active P1 incident defaults to no-go.
 
-______________________________________________________________________
+---
 
 ## Data Product Tier Change Checklist (Minimal)
 
@@ -105,7 +105,7 @@ Notes:
 - Record tier changes in the data map with reasons and timestamps.
 - Notify subscribers before tier changes.
 
-______________________________________________________________________
+---
 
 ## Data Product Retirement Checklist (Minimal)
 
@@ -124,7 +124,7 @@ Notes:
 - Apply legal hold rules before purge.
 - Tie retirement to `dataset_id` and `release.version`.
 
-______________________________________________________________________
+---
 
 ## Retirement Notice Windows (Minimal)
 
@@ -141,7 +141,7 @@ Notes:
 - Override by contract or regulatory obligations.
 - Record approved overrides in change notices and the data map.
 
-______________________________________________________________________
+---
 
 ## Data Map Operations Checklist
 
@@ -163,7 +163,7 @@ Notes:
 - Fail prod promotion when gold-tier lineage coverage < 0.99.
 - Ownership sync runs daily; rerun after registry changes.
 
-______________________________________________________________________
+---
 
 ## Operational Reporting - Minimal
 
@@ -182,7 +182,7 @@ Required report (weekly):
 
 Template: see Appendix P (Ops Report Template) in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-p-ops-report-template-minimal).
 
-______________________________________________________________________
+---
 
 ## Troubleshooting - Airflow MySQL Auth
 
@@ -197,7 +197,7 @@ Checklist:
 - Verify `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` against `.env.integration.local`.
 - Switch to `DI_EFFECT_IT_MYSQL_USER=admin` when using the default integration stack.
 
-______________________________________________________________________
+---
 
 ## Troubleshooting - Airflow Metadata DB
 
@@ -211,7 +211,7 @@ Checklist:
 - Stop Airflow (RUN-28 `down`), remove `var/tools/integration/postgres`, then restart RUN-33 and RUN-28.
 - Recreate Airflow users if needed (`airflow users create` runs in the compose entrypoint).
 
-______________________________________________________________________
+---
 
 ## Troubleshooting - Airflow DAG Serialization
 
@@ -225,7 +225,7 @@ Checklist:
 - Use `RUN-29` with `airflow dags list --local` when inspecting DAGs.
 - Clear or replace old runs with `RUN-26 --replace` if the logical date is already used.
 
-______________________________________________________________________
+---
 
 ## Troubleshooting - Airflow Logical Date
 

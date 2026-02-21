@@ -18,7 +18,7 @@
 >
 > **Usage**: Business failures return Result; framework failures raise exceptions.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ DI execution needs a clear failure boundary: framework configuration errors shou
 
 A stable return type avoids nested wrappers and makes type checking predictable.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -98,7 +98,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -121,7 +121,7 @@ ______________________________________________________________________
 - **Notes**: Nested Result types are explicitly disallowed for Injector.run.
 - **Notes**: AsyncInjector.run returns `Awaitable[Result[E, T]]` with identical boundary rules.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -135,7 +135,7 @@ ______________________________________________________________________
 - **Strengths**: Clear boundary and simple type signature.
 - **Constraints**: Requires disciplined use of framework exception types.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -148,7 +148,7 @@ ______________________________________________________________________
 1. Boundary clarity -> framework errors raise exceptions.
 1. Composability -> business errors use Result[E, T].
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -176,7 +176,7 @@ flowchart LR
 
 **Isolation Mechanism**: Framework errors terminate at the core boundary; business errors cross the boundary as Result failures.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -199,7 +199,7 @@ ______________________________________________________________________
 1. Framework exceptions inherit from `di_effect_core.exceptions.Error` (ADR-007).
 1. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -208,7 +208,7 @@ ______________________________________________________________________
 | Result\[FrameworkError, Result[E, T]\] | Too verbose and error-prone | Not adopted |
 | Optional[T] + exceptions               | Loses error payload         | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -218,7 +218,7 @@ ______________________________________________________________________
 - **ADR-023**: Result type definition
 - **ADR-028**: Error channel policy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -278,7 +278,7 @@ async def run_with_async_injector(injector: Any, computation: Any) -> Any:
     return result
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

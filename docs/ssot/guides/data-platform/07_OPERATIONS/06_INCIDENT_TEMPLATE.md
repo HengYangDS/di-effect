@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -17,13 +17,13 @@ ______________________________________________________________________
 - [Flow (Alert -> Ticket -> Postmortem)](#flow-alert---ticket---postmortem)
 - [Escalation and On-Call Collaboration (Minimal)](#escalation-and-on-call-collaboration-minimal)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 > **Goal**: Provide a compact incident template for failover/degrade events.
 
-______________________________________________________________________
+---
 
 ## Template (Minimal)
 
@@ -47,7 +47,7 @@ Notes:
 - Use this template for failover drills and real incidents.
 - Attach audit payloads from Appendix S when available.
 
-______________________________________________________________________
+---
 
 ## Flow (Alert -> Ticket -> Postmortem)
 
@@ -62,7 +62,7 @@ Notes:
 
 - Keep the postmortem lightweight for Bronze tier; full review for Gold.
 
-______________________________________________________________________
+---
 
 ## Escalation and On-Call Collaboration (Minimal)
 

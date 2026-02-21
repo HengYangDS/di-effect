@@ -20,7 +20,7 @@ Guide domains:
 - `fp/`: monad selection and FP boundaries.
 - `data-platform/`: data platform guide series.
 
-______________________________________________________________________
+---
 
 ## Size and Split Rules
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 - Split by domain boundaries first (e.g., DSL, adapters, governance, runbooks).
 - Keep appendices in a single 90_APPENDIX.md per domain.
 
-______________________________________________________________________
+---
 
 ## Naming and Placement
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 - Use clear, stable names: LAYERS_DSL, METADATA_POLICY, GOVERNANCE_OBSERVABILITY.
 - Avoid renaming files unless necessary. For registry-driven reorgs, stubs are optional if REGISTRY and link gates are updated and green.
 
-______________________________________________________________________
+---
 
 ## Registration and Navigation
 
@@ -48,7 +48,7 @@ ______________________________________________________________________
 - Include a Reference map line in the metadata block; link to the data-platform overview (or self for the map).
 - For new aspects/domains, add a path prefix row in REGISTRY (Domain Map) before registering docs.
 
-______________________________________________________________________
+---
 
 ## Cross-Reference Rules
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 - Link to the glossary for terms introduced in a guide.
 - Keep links relative and stable; avoid deep nesting in URLs.
 
-______________________________________________________________________
+---
 
 ## Update Checklist
 

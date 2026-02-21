@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
+---
 
 ## This Document Covers
 
@@ -17,13 +17,13 @@ ______________________________________________________________________
 - Section 8. FAQ
 - Section 9. Next steps
 
-______________________________________________________________________
+---
 
 ## Target Audience
 
 Developers who have finished the quick start and want real-world examples and common questions.
 
-______________________________________________________________________
+---
 
 ## Prerequisites
 
@@ -36,13 +36,13 @@ ______________________________________________________________________
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
 - See [ADR-011: Observability Strategy](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md)
 
-______________________________________________________________________
+---
 
 ## 6. End-to-End Examples
 
 Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
-______________________________________________________________________
+---
 
 ## 7. Performance Characteristics
 
@@ -84,13 +84,13 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 3. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
 1. **Avoid overusing DI**: simple functions do not need DI
 
-______________________________________________________________________
+---
 
 ## 8. FAQ
 
 Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
-______________________________________________________________________
+---
 
 ## 9. Next Steps
 
@@ -156,13 +156,13 @@ RUN-10 --pytest-args tests/
 RUN-90
 ```
 
-______________________________________________________________________
+---
 
 ## Appendix A: ADR Quick Index
 
 Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
-______________________________________________________________________
+---
 
 ## Appendix B: Glossary
 

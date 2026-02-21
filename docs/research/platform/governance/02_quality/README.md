@@ -14,7 +14,7 @@
 
 This category defines quality gates, lineage tracking patterns, and drift detection mechanisms to ensure data products meet quality standards throughout their lifecycle. Quality validation begins at ingestion and continues through transformation, serving, and consumption.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 | [research_prod_consistency.md](research_prod_consistency.md) | Research/production environment consistency | 15 min    |
 | [quality_drift.md](quality_drift.md)                         | Quality drift detection and remediation     | 15 min    |
 
-______________________________________________________________________
+---
 
 ## Quality Framework
 
@@ -53,7 +53,7 @@ ______________________________________________________________________
 - **Volume drift**: Record count anomalies
 - **Latency drift**: Freshness degradation
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 1. Set up automated drift detection
 1. Implement lineage visualization
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -83,7 +83,7 @@ ______________________________________________________________________
 - **Operations**: [03. Operations](../03_operations/README.md) - Operational health monitoring
 - **Compliance**: [07. Compliance](../07_compliance/README.md) - Compliance requirements
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -91,7 +91,7 @@ ______________________________________________________________________
 - [→ Next: Operations](../03_operations/README.md)
 - [↑ Research Index](../../../README.md)
 
-______________________________________________________________________
+---
 
 ## Statistics
 

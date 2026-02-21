@@ -16,7 +16,7 @@ python -m examples.foundations.injector_basics
 python -m examples.quant_scenarios.daily_factor_pipeline
 ```
 
-______________________________________________________________________
+---
 
 ## 📖 Glossary (Quantitative Finance Terms)
 
@@ -51,7 +51,7 @@ CDC Events → Normalize → Zipper (SCD2) → PIT Table → Factor Calculation
 
 **Real-world impact**: Studies show look-ahead bias can overstate backtest returns by 10-30% annualized.
 
-______________________________________________________________________
+---
 
 ## 📚 Learning Path
 
@@ -95,7 +95,7 @@ Layer 9: Advanced Topics (advanced_production/)
 └─ Advanced production capabilities
 ```
 
-______________________________________________________________________
+---
 
 ## 📂 Directory Structure
 
@@ -247,7 +247,7 @@ ______________________________________________________________________
 
 **Time Investment**: ~3 hours
 
-______________________________________________________________________
+---
 
 ## 📊 Coverage Matrix
 
@@ -271,7 +271,7 @@ ______________________________________________________________________
 | A-share | Minute    | minute_bars.py                               |
 | A-share | Tick      | tick_snapshot.py                             |
 
-______________________________________________________________________
+---
 
 ## 🎓 Learning Recommendations
 
@@ -302,7 +302,7 @@ ______________________________________________________________________
 
 **Total Time**: ~32-40 hours for complete mastery
 
-______________________________________________________________________
+---
 
 ## 💡 Best Practices
 
@@ -330,7 +330,7 @@ ______________________________________________________________________
 1. **Batch Processing**: Process CDC events in batches
 1. **Memory Mapping**: Use memmap for large datasets
 
-______________________________________________________________________
+---
 
 ## ⚡ Performance Tips
 
@@ -448,7 +448,7 @@ stats.print_stats(20)  # Top 20 slowest functions
 
 **Note**: Actual speedup depends on workload. Always profile your specific use case.
 
-______________________________________________________________________
+---
 
 ## 🔍 FAQ
 
@@ -493,7 +493,7 @@ for f in *.py; do python -m examples.foundations.${f%.py}; done
 pytest tests/integration/examples/ -v
 ```
 
-______________________________________________________________________
+---
 
 ## 📚 Additional Resources
 
@@ -510,7 +510,7 @@ ______________________________________________________________________
 - DataHub: https://datahubproject.io/
 - Airflow: https://airflow.apache.org/
 
-______________________________________________________________________
+---
 
 ## 🤝 Contributing
 
