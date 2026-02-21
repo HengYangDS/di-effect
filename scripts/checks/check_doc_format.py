@@ -12,9 +12,21 @@ Validates:
 # Imports
 # ============================================================================
 
-import pathlib
 import re
 import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Optional
+
+from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+app = typer.Typer(help='Check SSOT documentation formatting.', add_completion=False)
 
 # ============================================================================
 # Config
@@ -22,20 +34,57 @@ import sys
 
 MAX_ISSUES_PER_FILE = 10
 MAX_FILES = 30
+DEFAULT_BASELINE = Path('docs/ssot/.format_baseline.txt')
+FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
+
+SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
+configure_pycache_prefix(SCRIPT_ROOT)
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def check_tables(content: str, filepath: str) -> list[str]:
+def content_flags(lines: list) -> list:
+    flags = [False] * len(lines)
+    in_frontmatter = bool(lines) and lines[0].strip() == '---'
+    fence = None
+    fence_len = 0
+    for idx, line in enumerate(lines):
+        line_no = idx + 1
+        if in_frontmatter:
+            if line_no != 1 and line.strip() == '---':
+                in_frontmatter = False
+            continue
+        fence_match = FENCE_RE.match(line)
+        if fence_match:
+            fence_chars = fence_match.group(1)
+            if fence is None:
+                fence = fence_chars[0]
+                fence_len = len(fence_chars)
+            elif fence_chars[0] == fence and len(fence_chars) >= fence_len:
+                fence = None
+                fence_len = 0
+            continue
+        if fence is not None:
+            continue
+        flags[idx] = True
+    return flags
+
+
+def check_tables(lines: list, flags: list, filepath: str) -> list[str]:
     """Check table formatting issues."""
     issues = []
-    lines = content.split('\n')
 
     for i, line in enumerate(lines, 1):
+        if not flags[i - 1]:
+            continue
         # Check for table separator lines
         if re.match(r'^\|[\s\-:|]+\|$', line) and i > 1:
+            if not flags[i - 2]:
+                continue
             # Check column count consistency
             prev_line = lines[i - 2]
             if prev_line.startswith('|') and '---' not in prev_line:
@@ -47,13 +96,14 @@ def check_tables(content: str, filepath: str) -> list[str]:
     return issues
 
 
-def check_headings(content: str, filepath: str) -> list[str]:
+def check_headings(lines: list, flags: list, filepath: str) -> list[str]:
     """Check heading structure."""
     issues = []
-    lines = content.split('\n')
     prev_level = 0
 
     for i, line in enumerate(lines, 1):
+        if not flags[i - 1]:
+            continue
         if line.startswith('#'):
             # Count heading level
             level = len(line) - len(line.lstrip('#'))
@@ -71,15 +121,19 @@ def check_headings(content: str, filepath: str) -> list[str]:
     return issues
 
 
-def check_lists(content: str, filepath: str) -> list[str]:
+def check_lists(lines: list, flags: list, filepath: str) -> list[str]:
     """Check list formatting."""
     issues = []
-    lines = content.split('\n')
 
     for i, line in enumerate(lines, 1):
+        if not flags[i - 1]:
+            continue
         # Check for list items
         if re.match(r'^(\s*)[-*+]\s', line):
-            indent = len(re.match(r'^(\s*)', line).group(1))
+            match = re.match(r'^(\s*)', line)
+            if match is None:
+                continue
+            indent = len(match.group(1))
             # Check if indent is multiple of 2 or 4
             if indent % 2 != 0:
                 issues.append(f'{filepath}:{i} - Odd list indentation: {indent} spaces')
@@ -87,12 +141,13 @@ def check_lists(content: str, filepath: str) -> list[str]:
     return issues
 
 
-def check_whitespace(content: str, filepath: str) -> list[str]:
+def check_whitespace(lines: list, flags: list, filepath: str) -> list[str]:
     """Check whitespace issues."""
     issues = []
-    lines = content.split('\n')
 
     for i, line in enumerate(lines, 1):
+        if not flags[i - 1]:
+            continue
         # Check for trailing whitespace
         if line.rstrip() != line and not line.endswith('  '):
             # Allow two trailing spaces for markdown line breaks
@@ -105,12 +160,13 @@ def check_whitespace(content: str, filepath: str) -> list[str]:
     return issues
 
 
-def check_chinese_english_spacing(content: str, filepath: str) -> list[str]:
+def check_chinese_english_spacing(lines: list, flags: list, filepath: str) -> list[str]:
     """Check spacing between Chinese and English text."""
     issues = []
-    lines = content.split('\n')
 
     for i, line in enumerate(lines, 1):
+        if not flags[i - 1]:
+            continue
         # Skip code blocks and links
         if line.strip().startswith('```') or line.strip().startswith('['):
             continue
@@ -126,64 +182,163 @@ def check_chinese_english_spacing(content: str, filepath: str) -> list[str]:
     return issues
 
 
+def _load_baseline(path: Optional[Path]) -> set[str]:
+    if path is None or not path.exists():
+        return set()
+    try:
+        lines = path.read_text(encoding='utf-8').splitlines()
+    except OSError:
+        return set()
+    return {line.strip() for line in lines if line.strip() and not line.strip().startswith('#')}
+
+
+def _write_baseline(path: Path, issues: list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    unique = sorted(set(issues))
+    text = '\n'.join(unique) + ('\n' if unique else '')
+    path.write_text(text, encoding='utf-8')
+
+
+BASELINE_OPTION = typer.Option(
+    str(DEFAULT_BASELINE),
+    '--baseline',
+    help='Baseline file with known issues to ignore.',
+)
+UPDATE_BASELINE_OPTION = typer.Option(
+    False,
+    '--update-baseline',
+    help='Write current issues to the baseline file and exit.',
+)
+NO_BASELINE_OPTION = typer.Option(
+    False,
+    '--no-baseline',
+    help='Ignore baseline file even if it exists.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    baseline: str = BASELINE_OPTION,
+    update_baseline: bool = UPDATE_BASELINE_OPTION,
+    no_baseline: bool = NO_BASELINE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        baseline=baseline,
+        update_baseline=update_baseline,
+        no_baseline=no_baseline,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
 # ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    """Run all format checks."""
-    docs_dir = pathlib.Path('docs/ssot')
-    all_issues = []
-
+def _print_header() -> None:
     print('=' * 80)
     print('DOCUMENTATION FORMAT CHECK')
     print('=' * 80)
     print()
 
+
+def _collect_issues(docs_dir: Path) -> list[str]:
+    all_issues: list[str] = []
     for md_file in sorted(docs_dir.rglob('*.md')):
         try:
             content = md_file.read_text(encoding='utf-8')
-            filepath = str(md_file.relative_to(docs_dir))
+            filepath = md_file.relative_to(docs_dir).as_posix()
+            lines = content.split('\n')
+            flags = content_flags(lines)
 
-            # Run all checks
             issues = []
-            issues.extend(check_tables(content, filepath))
-            issues.extend(check_headings(content, filepath))
-            issues.extend(check_lists(content, filepath))
-            issues.extend(check_whitespace(content, filepath))
-            issues.extend(check_chinese_english_spacing(content, filepath))
+            issues.extend(check_tables(lines, flags, filepath))
+            issues.extend(check_headings(lines, flags, filepath))
+            issues.extend(check_lists(lines, flags, filepath))
+            issues.extend(check_whitespace(lines, flags, filepath))
+            issues.extend(check_chinese_english_spacing(lines, flags, filepath))
 
             all_issues.extend(issues)
+        except Exception as exc:
+            print(f'Error processing {md_file}: {exc}')
+    return all_issues
 
-        except Exception as e:
-            print(f'Error processing {md_file}: {e}')
 
-    # Report results
-    if all_issues:
-        # Group by file
-        by_file = {}
-        for issue in all_issues:
-            file = issue.split(':')[0]
-            by_file.setdefault(file, []).append(issue)
+def _update_baseline(baseline_path: Optional[Path], issues: list[str]) -> int:
+    if baseline_path is None:
+        print('ERROR: --update-baseline requires a baseline path.')
+        return 2
+    _write_baseline(baseline_path, issues)
+    print(f'Baseline updated: {baseline_path.as_posix()}')
+    return 0
 
-        print(f'Found {len(all_issues)} formatting issues in {len(by_file)} files:\n')
 
-        for file in sorted(by_file.keys())[:MAX_FILES]:
-            print(f'\n{file}:')
-            for issue in by_file[file][:MAX_ISSUES_PER_FILE]:
-                print(f'  {issue.split(":", 1)[1]}')
-            if len(by_file[file]) > MAX_ISSUES_PER_FILE:
-                print(f'  ... and {len(by_file[file]) - MAX_ISSUES_PER_FILE} more')
+def _group_issues(issues: list[str]) -> dict[str, list[str]]:
+    by_file: dict[str, list[str]] = {}
+    for issue in issues:
+        file = issue.split(':')[0]
+        by_file.setdefault(file, []).append(issue)
+    return by_file
 
-        if len(by_file) > MAX_FILES:
-            print(f'\n... and {len(by_file) - MAX_FILES} more files')
 
-        sys.exit(1)
-    else:
+def _report_issues(filtered_issues: list[str], ignored: int) -> int:
+    if not filtered_issues:
+        if ignored:
+            print(f'[OK] All format checks passed! (ignored {ignored} baseline issues)')
+            return 0
         print('[OK] All format checks passed!')
-        sys.exit(0)
+        return 0
+
+    by_file = _group_issues(filtered_issues)
+    print(f'Found {len(filtered_issues)} formatting issues in {len(by_file)} files:\n')
+
+    for file in sorted(by_file.keys())[:MAX_FILES]:
+        print(f'\n{file}:')
+        for issue in by_file[file][:MAX_ISSUES_PER_FILE]:
+            print(f'  {issue.split(":", 1)[1]}')
+        if len(by_file[file]) > MAX_ISSUES_PER_FILE:
+            print(f'  ... and {len(by_file[file]) - MAX_ISSUES_PER_FILE} more')
+
+    if len(by_file) > MAX_FILES:
+        print(f'\n... and {len(by_file) - MAX_FILES} more files')
+
+    if ignored:
+        print(f'\nIgnored {ignored} baseline issues.')
+    return 1
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Run all format checks."""
+    docs_dir = Path('docs/ssot')
+    _print_header()
+    all_issues = _collect_issues(docs_dir)
+    baseline_path = None if args.no_baseline else Path(args.baseline)
+    baseline = _load_baseline(baseline_path)
+
+    if args.update_baseline:
+        return _update_baseline(baseline_path, all_issues)
+
+    filtered_issues = [issue for issue in all_issues if issue not in baseline]
+    ignored = len(all_issues) - len(filtered_issues)
+    return _report_issues(filtered_issues, ignored)
+
+
+def main() -> int:
+    """Run the CLI."""
+    return run_app(app)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

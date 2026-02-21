@@ -197,8 +197,8 @@ Auto-generated table. Run RUN-65 to refresh.
 | di-effect-core | orjson | docs, graph, makefun, wrapt |
 | di-effect-data | kafka | croniter, memmap |
 | di-effect-dataeng | pandas | great_expectations, soda |
-| di-effect-dataframe | pandas | polars, pyarrow |
-| di-effect-db | postgres, redis | dolphindb, duckdb, mssql, mysql, sqlalchemy |
+| di-effect-dataframe | pandas | delta, fsspec, iceberg, polars, pyarrow |
+| di-effect-db | postgres, redis | adbc, dolphindb, duckdb, mssql, mysql, sqlalchemy |
 | di-effect-distributed | none | dask, ray |
 | di-effect-events | kafka, postgres | none |
 | di-effect-fp | none | none |

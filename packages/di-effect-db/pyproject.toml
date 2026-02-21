@@ -58,6 +58,12 @@ postgres = [
   "psycopg2-binary>=2.9.0",
 ]
 
+adbc = [
+  "adbc-driver-manager>=0.10.0; python_version >= '3.8'",
+  "adbc-driver-postgresql>=0.10.0; python_version >= '3.8'",
+  "adbc-driver-sqlite>=0.10.0; python_version >= '3.8'",
+]
+
 redis = [
   "redis>=3.5.0; python_version < '3.7'",
   "redis>=4.5.0; python_version >= '3.7'",
@@ -77,6 +83,7 @@ all = [
   "di-effect-db[mssql]",
   "di-effect-db[mysql]",
   "di-effect-db[postgres]",
+  "di-effect-db[adbc]",
   "di-effect-db[redis]",
   "di-effect-db[sqlalchemy]",
 ]

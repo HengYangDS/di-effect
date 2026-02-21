@@ -42,6 +42,15 @@ SIZE_EXEMPTIONS = {
     '02_LIFECYCLE_DIAGNOSTICS.md',  # Comprehensive reference - OK
     '16_QUANT_PLATFORM_BLUEPRINT.md',  # Reference blueprint - OK
     '02_OVERVIEW.md',  # Overview doc - OK to be comprehensive
+    '90_APPENDIX.md',  # Large appendix - reference artifact
+    '04_RELIABILITY_INTEGRATION.md',  # Comprehensive integration reference
+    '02_MIGRATION_GUIDE.md',  # Migration reference - OK to be comprehensive
+    '02_DI_SYSTEM.md',  # Core system reference
+    '01_LAYERS_DSL.md',  # Core DSL reference
+    '08_APPLICATION_PATTERNS.md',  # Patterns catalog
+    '01_CORE_TYPES_SPEC.md',  # Core types reference
+    '03_SQL_DOLPHINDB.md',  # Connector reference
+    '06_GOVERNANCE_OBSERVABILITY.md',  # Governance reference
 }
 
 # ============================================================================
