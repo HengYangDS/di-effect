@@ -33,68 +33,75 @@ and assumption schema.
 
 <!-- CLI-INVENTORY:START -->
 
-| Command                                                           | Purpose                                                                  | Source                                                     |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `python -m scripts.checks.check_cli_completions`                  | Check that CLI completion scripts are up to date.                        | `scripts/checks/check_cli_completions.py`                  |
-| `python -m scripts.checks.check_cli_config`                       | Check CLI scripts for config option wiring.                              | `scripts/checks/check_cli_config.py`                       |
-| `python -m scripts.checks.check_cli_framework`                    | Ensure repo CLI scripts do not use argparse.                             | `scripts/checks/check_cli_framework.py`                    |
-| `python -m scripts.checks.check_cli_smoke`                        | Smoke test CLI scripts by running --help (and --version when available). | `scripts/checks/check_cli_smoke.py`                        |
-| `python -m scripts.checks.check_diff_coverage`                    | Check coverage on changed lines using a coverage JSON report.            | `scripts/checks/check_diff_coverage.py`                    |
-| `python -m scripts.checks.check_doc_anchors`                      | Check internal markdown anchor links in docs/ssot.                       | `scripts/checks/check_doc_anchors.py`                      |
-| `python -m scripts.checks.check_doc_format`                       | Check documentation formatting issues.                                   | `scripts/checks/check_doc_format.py`                       |
-| `python -m scripts.checks.check_doc_naming`                       | Validate SSOT doc naming conventions.                                    | `scripts/checks/check_doc_naming.py`                       |
-| `python -m scripts.checks.check_doc_registry`                     | Validate REGISTRY coverage and consistency.                              | `scripts/checks/check_doc_registry.py`                     |
-| `python -m scripts.checks.check_mermaid_label_len`                | Scan Markdown files for Mermaid labels longer than a threshold.          | `scripts/checks/check_mermaid_label_len.py`                |
-| `python -m scripts.checks.check_module_layout`                    | Fail if module layout rules are violated in key paths.                   | `scripts/checks/check_module_layout.py`                    |
-| `python -m scripts.checks.check_optional_dependencies`            | Validate optional() usage against package optional-dependencies.         | `scripts/checks/check_optional_dependencies.py`            |
-| `python -m scripts.checks.check_optional_extras`                  | Validate optional dependency groups for SSOT/MECE.                       | `scripts/checks/check_optional_extras.py`                  |
-| `python -m scripts.checks.check_pyproject_layout`                 | Check pyproject.                                                         | `scripts/checks/check_pyproject_layout.py`                 |
-| `python -m scripts.checks.check_superseded_adr_refs`              | Fail if superseded ADRs are referenced without annotation.               | `scripts/checks/check_superseded_adr_refs.py`              |
-| `python -m scripts.checks.check_typevar_imports`                  | Lint script to ensure canonical TypeVars are imported from types.        | `scripts/checks/check_typevar_imports.py`                  |
-| `python -m scripts.checks.validate_policy_registry`               | Validate the policy registry TOML.                                       | `scripts/checks/validate_policy_registry.py`               |
-| `python -m scripts.env.bootstrap_env`                             | Print environment bootstrap commands for common tooling.                 | `scripts/env/bootstrap_env.py`                             |
-| `python -m scripts.generate.generate_completions`                 | Generate shell completion scripts for repo CLI apps.                     | `scripts/generate/generate_completions.py`                 |
-| `python -m scripts.generate.generate_dev_requirements`            | Generate dev requirements file.                                          | `scripts/generate/generate_dev_requirements.py`            |
-| `python -m scripts.generate.generate_optional_requirement_groups` | Generate grouped optional requirement files (pydantic split).            | `scripts/generate/generate_optional_requirement_groups.py` |
-| `python -m scripts.generate.generate_package_requirements`        | Generate package requirements.                                           | `scripts/generate/generate_package_requirements.py`        |
-| `python -m scripts.generate.generate_policy_appendix`             | Generate the policy appendix table from the registry.                    | `scripts/generate/generate_policy_appendix.py`             |
-| `python -m scripts.generate.generate_pyproject_layout`            | Generate canonical pyproject.                                            | `scripts/generate/generate_pyproject_layout.py`            |
-| `python -m scripts.maintenance.add_doc_dates`                     | Add 'Last Updated' field to documents missing it.                        | `scripts/maintenance/add_doc_dates.py`                     |
-| `python -m scripts.maintenance.autonomous_evolve`                 | Run an unattended auto-repair and evolution cycle.                       | `scripts/maintenance/autonomous_evolve.py`                 |
-| `python -m scripts.maintenance.clean_artifacts`                   | Clean legacy artifacts from the repository root.                         | `scripts/maintenance/clean_artifacts.py`                   |
-| `python -m scripts.maintenance.fix_doc_format`                    | Fix common documentation formatting issues.                              | `scripts/maintenance/fix_doc_format.py`                    |
-| `python -m scripts.maintenance.normalize_module_layout`           | Normalize module layout section ordering and divider spacing.            | `scripts/maintenance/normalize_module_layout.py`           |
-| `python -m scripts.maintenance.normalize_tools_state`             | Normalize tool state from tools/ into var/tools.                         | `scripts/maintenance/normalize_tools_state.py`             |
-| `python -m scripts.maintenance.normalize_var_layout`              | Normalize var/ layout into canonical subdirectories.                     | `scripts/maintenance/normalize_var_layout.py`              |
-| `python -m scripts.maintenance.summarize_assumptions`             | Summarize assumption logs from evidence directories.                     | `scripts/maintenance/summarize_assumptions.py`             |
-| `python -m scripts.ops.airflow_ops`                               | Airflow docker-compose helper for pause/trigger/clean operations.        | `scripts/ops/airflow_ops.py`                               |
-| `python -m scripts.run.run_changed_tests`                         | Run tests based on git changes.                                          | `scripts/run/run_changed_tests.py`                         |
-| `python -m scripts.run.run_daily_snapshots`                       | Run daily evidence snapshots for policy and data platform golden path.   | `scripts/run/run_daily_snapshots.py`                       |
-| `python -m scripts.run.run_data_platform_examples`                | Run data platform example scripts with the repo PYTHONPATH.              | `scripts/run/run_data_platform_examples.py`                |
-| `python -m scripts.run.run_data_platform_golden_path`             | Run the data platform golden path scenario.                              | `scripts/run/run_data_platform_golden_path.py`             |
-| `python -m scripts.run.run_doc_checks`                            | Run documentation checks (repo-wide Markdown + SSOT + Sphinx linkcheck). | `scripts/run/run_doc_checks.py`                            |
-| `python -m scripts.run.run_docs`                                  | Build documentation with Sphinx.                                         | `scripts/run/run_docs.py`                                  |
-| `python -m scripts.run.run_examples`                              | Run example scripts with the repo PYTHONPATH.                            | `scripts/run/run_examples.py`                              |
-| `python -m scripts.run.run_ide_apply`                             | Apply the tracked PyCharm template to a local IDE settings directory.    | `scripts/run/run_ide_apply.py`                             |
-| `python -m scripts.run.run_integration_stack`                     | Manage the integration docker compose stack.                             | `scripts/run/run_integration_stack.py`                     |
-| `python -m scripts.run.run_integration_suite`                     | Run integration stack and connector tests.                               | `scripts/run/run_integration_suite.py`                     |
-| `python -m scripts.run.run_legacy_matrix`                         | Run a fast Python 3.                                                     | `scripts/run/run_legacy_matrix.py`                         |
-| `python -m scripts.run.run_markdown_format`                       | Format Markdown files with mdformat.                                     | `scripts/run/run_markdown_format.py`                       |
-| `python -m scripts.run.run_matrix_tests`                          | Run test matrix across multiple Python versions.                         | `scripts/run/run_matrix_tests.py`                          |
-| `python -m scripts.run.run_mutation_tests`                        | Run mutation tests using mutmut (optional).                              | `scripts/run/run_mutation_tests.py`                        |
-| `python -m scripts.run.run_mypy`                                  | Run mypy with SSOT Python target.                                        | `scripts/run/run_mypy.py`                                  |
-| `python -m scripts.run.run_policy`                                | Run policy gates for SSOT alignment and dependency hygiene.              | `scripts/run/run_policy.py`                                |
-| `python -m scripts.run.run_tests`                                 | Cross-platform test runner for di-effect.                                | `scripts/run/run_tests.py`                                 |
-| `python -m scripts.run.run_wsgi_service`                          | Run or smoke-test the WSGI service example with repo PYTHONPATH.         | `scripts/run/run_wsgi_service.py`                          |
-| `python -m scripts.sync.sync_cli_inventory`                       | Sync CLI inventory block in the runbook registry.                        | `scripts/sync/sync_cli_inventory.py`                       |
-| `python -m scripts.sync.sync_ide_settings`                        | Sync PyCharm IDE settings from SSOT (template in config/ide/pycharm).    | `scripts/sync/sync_ide_settings.py`                        |
-| `python -m scripts.sync.sync_package_build_targets`               | Sync Hatch wheel build targets in package pyproject.                     | `scripts/sync/sync_package_build_targets.py`               |
-| `python -m scripts.sync.sync_package_metadata`                    | Sync package metadata fields from di-effect-core across packages.        | `scripts/sync/sync_package_metadata.py`                    |
-| `python -m scripts.sync.sync_package_metadata_policy`             | Sync package metadata policy extras tables from packages/\*/pyproject.   | `scripts/sync/sync_package_metadata_policy.py`             |
-| `python -m scripts.sync.sync_tooling_lists`                       | Sync tooling package lists in the root pyproject.                        | `scripts/sync/sync_tooling_lists.py`                       |
-| `python -m scripts.sync.update_design_doc_counts`                 | Update design-doc line counts in docs/ssot README and core status.       | `scripts/sync/update_design_doc_counts.py`                 |
-| `python -m tools.data_map.scripts.run_local`                      | Cross-platform runner for local data map snapshots.                      | `tools/data_map/scripts/run_local.py`                      |
-| `python -m tools.dolphinscheduler.flows.quant_daily_export`       | Export a fine-grained DolphinScheduler payload from PipelineSpec.        | `tools/dolphinscheduler/flows/quant_daily_export.py`       |
+| Command                                                            | Purpose                                                                  | Source                                                      |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `python -m scripts.benchmarks.baseline`                            | Manage benchmark baseline snapshots.                                     | `scripts/benchmarks/baseline.py`                            |
+| `python -m scripts.benchmarks.compare`                             | Compare benchmark results against baseline.                              | `scripts/benchmarks/compare.py`                             |
+| `python -m scripts.checks.check_cli_completions`                   | Check that CLI completion scripts are up to date.                        | `scripts/checks/check_cli_completions.py`                   |
+| `python -m scripts.checks.check_cli_config`                        | Check CLI scripts for config option wiring.                              | `scripts/checks/check_cli_config.py`                        |
+| `python -m scripts.checks.check_cli_framework`                     | Ensure repo CLI scripts do not use argparse.                             | `scripts/checks/check_cli_framework.py`                     |
+| `python -m scripts.checks.check_cli_smoke`                         | Smoke test CLI scripts by running --help (and --version when available). | `scripts/checks/check_cli_smoke.py`                         |
+| `python -m scripts.checks.check_diff_coverage`                     | Check coverage on changed lines using a coverage JSON report.            | `scripts/checks/check_diff_coverage.py`                     |
+| `python -m scripts.checks.check_doc_anchors`                       | Check internal markdown anchor links in docs/ssot.                       | `scripts/checks/check_doc_anchors.py`                       |
+| `python -m scripts.checks.check_doc_format`                        | Check documentation formatting issues.                                   | `scripts/checks/check_doc_format.py`                        |
+| `python -m scripts.checks.check_doc_naming`                        | Validate SSOT doc naming conventions.                                    | `scripts/checks/check_doc_naming.py`                        |
+| `python -m scripts.checks.check_doc_registry`                      | Validate REGISTRY coverage and consistency.                              | `scripts/checks/check_doc_registry.py`                      |
+| `python -m scripts.checks.check_markdown_lint`                     | Run markdownlint-cli2 against Markdown files.                            | `scripts/checks/check_markdown_lint.py`                     |
+| `python -m scripts.checks.check_mermaid_label_len`                 | Scan Markdown files for Mermaid labels longer than a threshold.          | `scripts/checks/check_mermaid_label_len.py`                 |
+| `python -m scripts.checks.check_mermaid_render`                    | Validate Mermaid blocks by rendering with mermaid-cli.                   | `scripts/checks/check_mermaid_render.py`                    |
+| `python -m scripts.checks.check_module_layout`                     | Fail if module layout rules are violated in key paths.                   | `scripts/checks/check_module_layout.py`                     |
+| `python -m scripts.checks.check_optional_dependencies`             | Validate optional() usage against package optional-dependencies.         | `scripts/checks/check_optional_dependencies.py`             |
+| `python -m scripts.checks.check_optional_extras`                   | Validate optional dependency groups for SSOT/MECE.                       | `scripts/checks/check_optional_extras.py`                   |
+| `python -m scripts.checks.check_pyproject_layout`                  | Check pyproject.                                                         | `scripts/checks/check_pyproject_layout.py`                  |
+| `python -m scripts.checks.check_superseded_adr_refs`               | Fail if superseded ADRs are referenced without annotation.               | `scripts/checks/check_superseded_adr_refs.py`               |
+| `python -m scripts.checks.check_typevar_imports`                   | Lint script to ensure canonical TypeVars are imported from types.        | `scripts/checks/check_typevar_imports.py`                   |
+| `python -m scripts.checks.validate_policy_registry`                | Validate the policy registry TOML.                                       | `scripts/checks/validate_policy_registry.py`                |
+| `python -m scripts.env.bootstrap_env`                              | Print environment bootstrap commands for common tooling.                 | `scripts/env/bootstrap_env.py`                              |
+| `python -m scripts.generate.generate_completions`                  | Generate shell completion scripts for repo CLI apps.                     | `scripts/generate/generate_completions.py`                  |
+| `python -m scripts.generate.generate_dev_requirements`             | Generate .                                                               | `scripts/generate/generate_dev_requirements.py`             |
+| `python -m scripts.generate.generate_optional_requirement_groups`  | Generate grouped optional requirement files (pydantic split).            | `scripts/generate/generate_optional_requirement_groups.py`  |
+| `python -m scripts.generate.generate_package_requirements`         | Generate package requirements.                                           | `scripts/generate/generate_package_requirements.py`         |
+| `python -m scripts.generate.generate_policy_appendix`              | Generate the policy appendix table from the registry.                    | `scripts/generate/generate_policy_appendix.py`              |
+| `python -m scripts.generate.generate_pyproject_layout`             | Generate canonical pyproject.                                            | `scripts/generate/generate_pyproject_layout.py`             |
+| `python -m scripts.maintenance.add_doc_dates`                      | Add 'Last Updated' field to documents missing it.                        | `scripts/maintenance/add_doc_dates.py`                      |
+| `python -m scripts.maintenance.autonomous_evolve`                  | Run an unattended auto-repair and evolution cycle.                       | `scripts/maintenance/autonomous_evolve.py`                  |
+| `python -m scripts.maintenance.clean_artifacts`                    | Clean legacy artifacts from the repository root.                         | `scripts/maintenance/clean_artifacts.py`                    |
+| `python -m scripts.maintenance.fix_doc_format`                     | Fix common documentation formatting issues.                              | `scripts/maintenance/fix_doc_format.py`                     |
+| `python -m scripts.maintenance.normalize_markdown_eof`             | Normalize trailing blank lines in Markdown files.                        | `scripts/maintenance/normalize_markdown_eof.py`             |
+| `python -m scripts.maintenance.normalize_markdown_thematic_breaks` | Normalize thematic breaks in Markdown files.                             | `scripts/maintenance/normalize_markdown_thematic_breaks.py` |
+| `python -m scripts.maintenance.normalize_module_layout`            | Normalize module layout section ordering and divider spacing.            | `scripts/maintenance/normalize_module_layout.py`            |
+| `python -m scripts.maintenance.normalize_tools_state`              | Normalize tool state from tools/ into var/tools.                         | `scripts/maintenance/normalize_tools_state.py`              |
+| `python -m scripts.maintenance.normalize_var_layout`               | Normalize var/ layout into canonical subdirectories.                     | `scripts/maintenance/normalize_var_layout.py`               |
+| `python -m scripts.maintenance.summarize_assumptions`              | Summarize assumption logs from evidence directories.                     | `scripts/maintenance/summarize_assumptions.py`              |
+| `python -m scripts.ops.airflow_ops`                                | Airflow docker-compose helper for pause/trigger/clean operations.        | `scripts/ops/airflow_ops.py`                                |
+| `python -m scripts.run.run_changed_tests`                          | Run tests based on git changes.                                          | `scripts/run/run_changed_tests.py`                          |
+| `python -m scripts.run.run_daily_snapshots`                        | Run daily evidence snapshots for policy and data platform golden path.   | `scripts/run/run_daily_snapshots.py`                        |
+| `python -m scripts.run.run_data_platform_examples`                 | Run data platform example scripts with the repo PYTHONPATH.              | `scripts/run/run_data_platform_examples.py`                 |
+| `python -m scripts.run.run_data_platform_golden_path`              | Run the data platform golden path scenario.                              | `scripts/run/run_data_platform_golden_path.py`              |
+| `python -m scripts.run.run_doc_checks`                             | Run documentation checks (repo-wide Markdown + SSOT + Sphinx linkcheck). | `scripts/run/run_doc_checks.py`                             |
+| `python -m scripts.run.run_docs`                                   | Build documentation with Sphinx.                                         | `scripts/run/run_docs.py`                                   |
+| `python -m scripts.run.run_examples`                               | Run example scripts with the repo PYTHONPATH.                            | `scripts/run/run_examples.py`                               |
+| `python -m scripts.run.run_ide_apply`                              | Apply the tracked PyCharm template to a local IDE settings directory.    | `scripts/run/run_ide_apply.py`                              |
+| `python -m scripts.run.run_integration_stack`                      | Manage the integration docker compose stack.                             | `scripts/run/run_integration_stack.py`                      |
+| `python -m scripts.run.run_integration_suite`                      | Run integration stack and connector tests.                               | `scripts/run/run_integration_suite.py`                      |
+| `python -m scripts.run.run_legacy_matrix`                          | Run a fast Python 3.                                                     | `scripts/run/run_legacy_matrix.py`                          |
+| `python -m scripts.run.run_markdown_format`                        | Format Markdown files with mdformat.                                     | `scripts/run/run_markdown_format.py`                        |
+| `python -m scripts.run.run_matrix_tests`                           | Run test matrix across multiple Python versions.                         | `scripts/run/run_matrix_tests.py`                           |
+| `python -m scripts.run.run_mermaid_render`                         | Run Mermaid render checks with optional overrides.                       | `scripts/run/run_mermaid_render.py`                         |
+| `python -m scripts.run.run_mutation_tests`                         | Run mutation tests using mutmut (optional).                              | `scripts/run/run_mutation_tests.py`                         |
+| `python -m scripts.run.run_mypy`                                   | Run mypy with SSOT Python target.                                        | `scripts/run/run_mypy.py`                                   |
+| `python -m scripts.run.run_policy`                                 | Run policy gates for SSOT alignment and dependency hygiene.              | `scripts/run/run_policy.py`                                 |
+| `python -m scripts.run.run_tests`                                  | Cross-platform test runner for di-effect.                                | `scripts/run/run_tests.py`                                  |
+| `python -m scripts.run.run_wsgi_service`                           | Run or smoke-test the WSGI service example with repo PYTHONPATH.         | `scripts/run/run_wsgi_service.py`                           |
+| `python -m scripts.sync.sync_cli_inventory`                        | Sync CLI inventory block in the runbook registry.                        | `scripts/sync/sync_cli_inventory.py`                        |
+| `python -m scripts.sync.sync_ide_settings`                         | Sync PyCharm IDE settings from SSOT (template in config/ide/pycharm).    | `scripts/sync/sync_ide_settings.py`                         |
+| `python -m scripts.sync.sync_package_build_targets`                | Sync Hatch wheel build targets in package pyproject.                     | `scripts/sync/sync_package_build_targets.py`                |
+| `python -m scripts.sync.sync_package_metadata`                     | Sync package metadata fields from the canonical package across packages. | `scripts/sync/sync_package_metadata.py`                     |
+| `python -m scripts.sync.sync_package_metadata_policy`              | Sync package metadata policy extras tables from package pyprojects.      | `scripts/sync/sync_package_metadata_policy.py`              |
+| `python -m scripts.sync.sync_tooling_lists`                        | Sync tooling package lists in the root pyproject.                        | `scripts/sync/sync_tooling_lists.py`                        |
+| `python -m scripts.sync.update_design_doc_counts`                  | Update design-doc line counts in docs/ssot README and core status.       | `scripts/sync/update_design_doc_counts.py`                  |
+| `python -m tools.data_map.scripts.run_local`                       | Cross-platform runner for local data map snapshots.                      | `tools/data_map/scripts/run_local.py`                       |
+| `python -m tools.dolphinscheduler.flows.quant_daily_export`        | Export a fine-grained DolphinScheduler payload from PipelineSpec.        | `tools/dolphinscheduler/flows/quant_daily_export.py`        |
 
 <!-- CLI-INVENTORY:END -->
 

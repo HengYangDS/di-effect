@@ -1,18 +1,28 @@
 repos:
+  # ============================================================================
+  # Upstream Hygiene (fast, auto-fixable)
+  # ============================================================================
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
     hooks:
-      - id: end-of-file-fixer
-      - id: trailing-whitespace
+      - id: check-added-large-files
       - id: check-byte-order-marker
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
       - id: mixed-line-ending
         args: [--fix=lf]
-      - id: check-merge-conflict
-      - id: check-added-large-files
-      - id: check-yaml
-      - id: check-toml
+      - id: trailing-whitespace
+
+  # ============================================================================
+  # Local Repo Gates
+  # ============================================================================
   - repo: local
     hooks:
+      # ------------------------------------------------------------------------
+      # Code Quality
+      # ------------------------------------------------------------------------
       - id: ruff-check
         name: Ruff lint (changed files)
         entry: python -m ruff check
@@ -28,6 +38,15 @@ repos:
         entry: python -m scripts.run.run_mypy
         language: system
         pass_filenames: false
+      - id: check-module-layout
+        name: Check module layout (RUN-95)
+        entry: python -m scripts.checks.check_module_layout --changed-only
+        language: system
+        pass_filenames: false
+
+      # ------------------------------------------------------------------------
+      # Repository Policy and Metadata
+      # ------------------------------------------------------------------------
       - id: ide-settings-check
         name: IDE settings sync check
         entry: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
@@ -44,44 +63,10 @@ repos:
         language: system
         pass_filenames: false
         args: [packages/di-effect-core/src/di_effect_core]
-      - id: check-module-layout
-        name: Check module layout (RUN-95)
-        entry: python -m scripts.checks.check_module_layout --changed-only
-        language: system
-        pass_filenames: false
-      - id: check-doc-links
-        name: Check documentation links
-        entry: python -m scripts.lint.check_doc_links
-        language: system
-        pass_filenames: false
-        files: \.md$
-      - id: check-doc-size
-        name: Check documentation size limits (warnings only)
-        entry: python -m scripts.checks.check_doc_size --warn-only
-        language: system
-        pass_filenames: false
-        files: \.md$
-      - id: check-doc-format
-        name: Check documentation format (warnings only)
-        entry: python -m scripts.checks.check_doc_format --warn-only
-        language: system
-        pass_filenames: false
-        files: \.md$
-      - id: mdformat
-        name: Markdown format (check-only)
-        entry: python -m scripts.run.run_markdown_format --check --include-ssot
-        language: system
-        files: \.md$
-      - id: markdownlint
-        name: Markdown lint (markdownlint-cli2)
-        entry: python -m scripts.checks.check_markdown_lint
-        language: system
-        files: \.md$
-      - id: mermaid-render
-        name: Mermaid render check
-        entry: python -m scripts.run.run_mermaid_render --root docs
-        language: system
-        files: ^docs/.*\.md$
+
+      # ------------------------------------------------------------------------
+      # Documentation Fixups (apply before lint/checks)
+      # ------------------------------------------------------------------------
       - id: normalize-markdown-eof
         name: Normalize markdown EOF
         entry: python -m scripts.maintenance.normalize_markdown_eof
@@ -94,6 +79,47 @@ repos:
         language: system
         pass_filenames: false
         files: \.md$
+
+      # ------------------------------------------------------------------------
+      # Documentation Formatting and Linting
+      # ------------------------------------------------------------------------
+      - id: mdformat
+        name: Markdown format (check-only)
+        entry: python -m scripts.run.run_markdown_format --check --include-ssot
+        language: system
+        files: \.md$
+      - id: markdownlint
+        name: Markdown lint (markdownlint-cli2)
+        entry: python -m scripts.checks.check_markdown_lint
+        language: system
+        files: \.md$
+      - id: check-doc-format
+        name: Check documentation format (warnings only)
+        entry: python -m scripts.checks.check_doc_format --warn-only
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: check-doc-size
+        name: Check documentation size limits (warnings only)
+        entry: python -m scripts.checks.check_doc_size --warn-only
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: check-doc-links
+        name: Check documentation links
+        entry: python -m scripts.lint.check_doc_links
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: mermaid-render
+        name: Mermaid render check
+        entry: python -m scripts.run.run_mermaid_render --root docs
+        language: system
+        files: ^docs/.*\.md$
+
+      # ------------------------------------------------------------------------
+      # Documentation Metrics
+      # ------------------------------------------------------------------------
       - id: check-doc-metrics
         name: Generate documentation metrics
         entry: python -m scripts.checks.check_doc_metrics

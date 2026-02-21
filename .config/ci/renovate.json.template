@@ -4,6 +4,16 @@
   "extends": [
     "config:base"
   ],
+  "schedule": ["before 3am on Monday"],
+  "timezone": "UTC",
+  "labels": ["dependencies"],
+  "assignees": [],
+  "reviewers": [],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security"],
+    "assignees": []
+  },
   "packageRules": [
     {
       "description": "Group Python version updates",
@@ -31,16 +41,6 @@
       "pinDigests": true
     }
   ],
-  "schedule": ["before 3am on Monday"],
-  "timezone": "UTC",
-  "labels": ["dependencies"],
-  "assignees": [],
-  "reviewers": [],
-  "vulnerabilityAlerts": {
-    "enabled": true,
-    "labels": ["security"],
-    "assignees": []
-  },
   "pip_requirements": {
     "fileMatch": [
       "(^|/)requirements-dev\\.txt$",

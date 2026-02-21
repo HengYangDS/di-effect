@@ -1,13 +1,27 @@
+# ==============================================================================
+# Conda Environment
+# ==============================================================================
 name: di-effect
+
+# ==============================================================================
+# Channels
+# ==============================================================================
 channels:
   - conda-forge
   - defaults
+
+# ==============================================================================
+# Dependencies
+# ==============================================================================
 dependencies:
   - python=3.12 # SSOT: tool.di_effect.python.default
   - pip
   - pip:
       - -r .config/requirements/requirements-dev.txt
-# Optional:
-# install .config/requirements/requirements-optional-pydantic1.txt or
+
+# ==============================================================================
+# Optional Extras
+# ==============================================================================
+# Install .config/requirements/requirements-optional-pydantic1.txt or
 # .config/requirements/requirements-optional-pydantic2.txt after creation.
 # requirements*.txt files are generated from pyproject.toml (not SSOT).

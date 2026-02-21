@@ -1,11 +1,24 @@
 config:
   default: true
+
+  # Headings
   MD003:
     style: atx
   MD004:
     style: dash
+
+  # Lists
   MD007:
     indent: 2
+  MD029:
+    style: one_or_ordered
+  MD030:
+    ul_single: 1
+    ol_single: 1
+    ul_multi: 1
+    ol_multi: 1
+
+  # Whitespace and Line Length
   MD009:
     br_spaces: 0
     strict: true
@@ -18,29 +31,10 @@ config:
     code_blocks: false
     tables: false
     headings: false
-  MD024:
-    siblings_only: true
-  MD026: false
-  MD029:
-    style: one_or_ordered
-  MD030:
-    ul_single: 1
-    ol_single: 1
-    ul_multi: 1
-    ol_multi: 1
-  MD033:
-    allowed_elements:
-      - details
-      - summary
-      - kbd
-      - sub
-      - sup
   MD035:
     style: "---"
   MD040: true
   MD041: false
-  MD043: false
-  MD044: false
   MD046:
     style: fenced
   MD048:
@@ -49,11 +43,29 @@ config:
     style: asterisk
   MD050:
     style: asterisk
-  MD051: false
   MD060:
     style: consistent
+
+  # Links, HTML, and Content Rules
+  MD024:
+    siblings_only: true
+  MD026: false
+  MD033:
+    allowed_elements:
+      - details
+      - summary
+      - kbd
+      - sub
+      - sup
+  MD043: false
+  MD044: false
+  MD051: false
+
+# Scope
 globs:
   - "**/*.md"
+
+# Exclusions
 ignores:
   - ".git/**"
   - ".venv/**"

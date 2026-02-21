@@ -75,8 +75,9 @@ mdurl==0.1.2
     # via markdown-it-py
 mypy==0.991
     # via -r .config/requirements/requirements-dev.txt
-mypy-extensions==1.1.0
+mypy-extensions==0.4.4
     # via
+    #   -r .config/requirements/requirements-dev.txt
     #   black
     #   mypy
 packaging==26.0

@@ -1,39 +1,37 @@
 name: Documentation Quality
 
+x-doc-paths: &doc_paths
+  - "docs/**"
+  - "scripts/lint/check_doc_links.py"
+  - "scripts/checks/check_doc_size.py"
+  - "scripts/checks/check_doc_metrics.py"
+  - "scripts/checks/check_doc_format.py"
+  - "scripts/maintenance/generate_docs_toctree.py"
+  - "scripts/maintenance/fix_doc_format.py"
+  - "scripts/maintenance/normalize_markdown_eof.py"
+  - "scripts/run/run_docs.py"
+  - ".github/workflows/documentation-quality.yml"
+
 on:
   push:
     branches: [dev, master]
-    paths:
-      - 'docs/**'
-      - 'scripts/lint/check_doc_links.py'
-      - 'scripts/checks/check_doc_size.py'
-      - 'scripts/checks/check_doc_metrics.py'
-      - 'scripts/checks/check_doc_format.py'
-      - 'scripts/maintenance/generate_docs_toctree.py'
-      - 'scripts/maintenance/fix_doc_format.py'
-      - 'scripts/maintenance/normalize_markdown_eof.py'
-      - 'scripts/run/run_docs.py'
-      - '.github/workflows/documentation-quality.yml'
+    paths: *doc_paths
   pull_request:
     branches: [dev, master]
-    paths:
-      - 'docs/**'
-      - 'scripts/lint/check_doc_links.py'
-      - 'scripts/checks/check_doc_size.py'
-      - 'scripts/checks/check_doc_metrics.py'
-      - 'scripts/checks/check_doc_format.py'
-      - 'scripts/maintenance/generate_docs_toctree.py'
-      - 'scripts/maintenance/fix_doc_format.py'
-      - 'scripts/maintenance/normalize_markdown_eof.py'
-      - 'scripts/run/run_docs.py'
-      - '.github/workflows/documentation-quality.yml'
+    paths: *doc_paths
   workflow_dispatch:
 
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_PYTHON_VERSION_WARNING: "1"
+
 jobs:
+  # ---------------------------------------------------------------------------
+  # Documentation Quality Gate
+  # ---------------------------------------------------------------------------
   validate-documentation:
     name: Validate Documentation
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,16 +41,17 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-          cache: 'pip'
+          python-version: "3.12"
+          cache: "pip"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r .config/requirements/requirements-dev.txt
+          python -m pip install -r .config/requirements/requirements-dev.txt
 
       - name: Generate Sphinx doc index
         run: |
+          set -euo pipefail
           echo "::group::Generate All Docs Toctree"
           python scripts/maintenance/generate_docs_toctree.py
           git diff --stat
@@ -61,6 +60,7 @@ jobs:
 
       - name: Normalize markdown EOF
         run: |
+          set -euo pipefail
           echo "::group::Normalize Markdown EOF"
           python scripts/maintenance/normalize_markdown_eof.py
           git diff --stat
@@ -69,6 +69,7 @@ jobs:
 
       - name: Auto-fix SSOT markdown formatting
         run: |
+          set -euo pipefail
           echo "::group::Auto-fix SSOT Markdown"
           python scripts/maintenance/fix_doc_format.py
           git diff --stat
@@ -84,11 +85,11 @@ jobs:
 
       - name: Check documentation size limits
         id: check-size
+        continue-on-error: true
         run: |
           echo "::group::Size Validation"
-          python scripts/checks/check_doc_size.py || true
+          python scripts/checks/check_doc_size.py
           echo "::endgroup::"
-        continue-on-error: true
 
       - name: Generate documentation metrics
         id: metrics
@@ -99,11 +100,11 @@ jobs:
 
       - name: Check documentation format
         id: format
+        continue-on-error: true
         run: |
           echo "::group::Format Validation"
-          python scripts/checks/check_doc_format.py || true
+          python scripts/checks/check_doc_format.py
           echo "::endgroup::"
-        continue-on-error: true
 
       - name: Sphinx linkcheck
         id: sphinx-linkcheck
@@ -121,45 +122,50 @@ jobs:
           retention-days: 30
 
       - name: Comment PR with results
-        if: github.event_name == 'pull_request' && always()
+        if: github.event_name == "pull_request" && always()
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
-            let metricsContent = '';
 
-            try {
-              const metrics = JSON.parse(fs.readFileSync('var/artifacts/docs/metrics.json', 'utf8'));
-              metricsContent = `
-            ## 📊 Documentation Metrics
+            const readMetrics = () => {
+              try {
+                return JSON.parse(fs.readFileSync('var/artifacts/docs/metrics.json', 'utf8'));
+              } catch (error) {
+                return null;
+              }
+            };
 
-            - **Total documents**: ${metrics.file_counts.total}
-            - **Link health**: ${metrics.link_analysis.total} links checked
-            - **Size compliance**: ${metrics.size_distribution.under_500_lines.percentage}
-            - **Overall health**: ${metrics.quality_indicators.overall_health}
-            `;
-            } catch (error) {
-              metricsContent = '_Metrics not available_';
-            }
+            const metrics = readMetrics();
+            const metricsContent = metrics
+              ? [
+                  '## Documentation Metrics',
+                  '',
+                  `- **Total documents**: ${metrics.file_counts.total}`,
+                  `- **Link health**: ${metrics.link_analysis.total} links checked`,
+                  `- **Size compliance**: ${metrics.size_distribution.under_500_lines.percentage}`,
+                  `- **Overall health**: ${metrics.quality_indicators.overall_health}`,
+                ].join('\n')
+              : '_Metrics not available_';
 
-            const comment = `
-            ## 📚 Documentation Quality Report
-
-            ${metricsContent}
-
-            ### ✅ Validation Status
-
-            | Check | Status |
-            |-------|--------|
-            | Link Validation | ${{ steps.check-links.outcome == 'success' ? '✅ Pass' : '❌ Fail' }} |
-            | Size Limits | ${{ steps.check-size.outcome == 'success' ? '✅ Pass' : '⚠️ Warning' }} |
-            | Metrics | ${{ steps.metrics.outcome == 'success' ? '✅ Pass' : '❌ Fail' }} |
-            | Format | ${{ steps.format.outcome == 'success' ? '✅ Pass' : '⚠️ Warning' }} |
-
-            ---
-
-            _This report was automatically generated by the Documentation Quality workflow._
-            `;
+            const comment = [
+              '## Documentation Quality Report',
+              '',
+              metricsContent,
+              '',
+              '### Validation Status',
+              '',
+              '| Check | Status |',
+              '|-------|--------|',
+              `| Link Validation | ${{ steps.check-links.outcome == 'success' ? 'Pass' : 'Fail' }} |`,
+              `| Size Limits | ${{ steps.check-size.outcome == 'success' ? 'Pass' : 'Warning' }} |`,
+              `| Metrics | ${{ steps.metrics.outcome == 'success' ? 'Pass' : 'Fail' }} |`,
+              `| Format | ${{ steps.format.outcome == 'success' ? 'Pass' : 'Warning' }} |`,
+              '',
+              '---',
+              '',
+              '_This report was automatically generated by the Documentation Quality workflow._',
+            ].join('\n');
 
             github.rest.issues.createComment({
               issue_number: context.issue.number,
@@ -168,10 +174,12 @@ jobs:
               body: comment
             });
 
+  # ---------------------------------------------------------------------------
+  # REGISTRY.md Validation
+  # ---------------------------------------------------------------------------
   check-registry:
     name: Verify REGISTRY.md
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -180,17 +188,17 @@ jobs:
         run: |
           echo "Checking REGISTRY.md for valid markdown..."
           if ! grep -q "DOC-ROOT-001" docs/ssot/REGISTRY.md; then
-            echo "❌ REGISTRY.md appears corrupted or missing entries"
+            echo "REGISTRY.md appears corrupted or missing entries."
             exit 1
           fi
-          echo "✅ REGISTRY.md syntax valid"
+          echo "REGISTRY.md syntax valid."
 
       - name: Verify Doc ID uniqueness
         run: |
           echo "Checking for duplicate Doc IDs..."
           if grep -oP 'DOC-[A-Z]+-\d+' docs/ssot/REGISTRY.md | sort | uniq -d | grep -q .; then
-            echo "❌ Duplicate Doc IDs found!"
+            echo "Duplicate Doc IDs found."
             grep -oP 'DOC-[A-Z]+-\d+' docs/ssot/REGISTRY.md | sort | uniq -d
             exit 1
           fi
-          echo "✅ All Doc IDs are unique"
+          echo "All Doc IDs are unique."

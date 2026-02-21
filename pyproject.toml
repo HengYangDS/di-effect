@@ -13,6 +13,7 @@ base = [
   "pytest-xdist>=2.5",
   "pytest-timeout>=1.4",
   "faker>=8.0.0,<15.0.0",
+  "mypy-extensions<1.0",
 ]
 
 [tool.di_effect.dev_requirements.markers]
@@ -138,8 +139,6 @@ asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
   "ignore:.*get_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
   "ignore:.*set_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
-  "ignore:mypy_extensions\\.TypedDict is deprecated.*:DeprecationWarning",
-  "ignore::DeprecationWarning:mypy_extensions",
   "ignore::pluggy.PluggyTeardownRaisedWarning",
 ]
 

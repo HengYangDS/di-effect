@@ -4,18 +4,30 @@ on:
   push:
   pull_request:
 
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_PYTHON_VERSION_WARNING: "1"
+
 jobs:
+  # ---------------------------------------------------------------------------
+  # Policy Gates
+  # ---------------------------------------------------------------------------
   policy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - &checkout
+        uses: actions/checkout@v4
+      - &setup-python-312
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
-      - name: Install deps
+      - &upgrade-pip
+        name: Upgrade pip
+        run: python -m pip install --upgrade pip
+      - &install-dev-deps
+        name: Install deps
         run: |
-          python -m pip install --upgrade pip
           python -m pip install -r .config/requirements/requirements-dev.txt
           # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
           # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
@@ -24,6 +36,23 @@ jobs:
       - name: Policy gates
         run: python scripts/run/run_policy.py
 
+  # ---------------------------------------------------------------------------
+  # Default Test Suite
+  # ---------------------------------------------------------------------------
+  tests:
+    runs-on: ubuntu-latest
+    needs: policy
+    steps:
+      - *checkout
+      - *setup-python-312
+      - *upgrade-pip
+      - *install-dev-deps
+      - name: Tests
+        run: python scripts/run/run_tests.py
+
+  # ---------------------------------------------------------------------------
+  # Legacy Compatibility Matrix
+  # ---------------------------------------------------------------------------
   legacy-matrix:
     runs-on: ubuntu-latest
     needs: policy
@@ -32,7 +61,7 @@ jobs:
       matrix:
         python-version: ["3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
+      - *checkout
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -44,26 +73,6 @@ jobs:
           else
             python -m pip install --upgrade pip
           fi
-      - name: Install deps
-        run: |
-          python -m pip install -r .config/requirements/requirements-dev.txt
+      - *install-dev-deps
       - name: Legacy tests
         run: python scripts/run/run_tests.py --fast --no-coverage --no-cov-fail
-
-  tests:
-    runs-on: ubuntu-latest
-    needs: policy
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: "pip"
-      - name: Install deps
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r .config/requirements/requirements-dev.txt
-          # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
-          # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
-      - name: Tests
-        run: python scripts/run/run_tests.py

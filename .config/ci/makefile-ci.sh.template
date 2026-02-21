@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Policy gate.
 make policy
+# Test gate.
 make test
