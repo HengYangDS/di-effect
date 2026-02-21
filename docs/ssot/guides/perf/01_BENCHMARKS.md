@@ -2,27 +2,31 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-19
-- **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 - **Purpose**: Guide for writing, running, and analyzing performance benchmarks
 
 ---
 
 ## Overview
 
-Performance benchmarks validate that di-effect meets performance targets and detect regressions. All benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
+Performance benchmarks validate that di-effect meets performance targets and detect regressions. All
+benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
 
 ### Key Principles
 
 1. **Reproducibility**: Same environment = same results
-1. **Standard Tooling**: Use pytest-benchmark (no custom runners)
-1. **Clear Separation**: Tests in `tests/benchmarks/`, tools in `scripts/benchmarks/`, data in `var/benchmarks/`
-1. **Regression Detection**: Compare against versioned baselines
+2. **Standard Tooling**: Use pytest-benchmark (no custom runners)
+3. **Clear Separation**: Tests in `tests/benchmarks/`, tools in `scripts/benchmarks/`, data in
+   `var/benchmarks/`
+4. **Regression Detection**: Compare against versioned baselines
 
 ---
 
 ## Directory Structure
 
-```
+```text
 di-effect/
 |-- tests/benchmarks/          # Benchmark tests (pytest + pytest-benchmark)
 |   |-- conftest.py            # Shared fixtures
@@ -168,7 +172,7 @@ python -m scripts.benchmarks.baseline list
 
 Output:
 
-```
+```text
 Available baselines:
 
   0001_initial_20260219.json          10 benchmarks, 25.3KB (current)
@@ -195,10 +199,10 @@ python -m scripts.benchmarks.compare
 
 Output:
 
-```
-================================================================================
+```text
+---
 BENCHMARK COMPARISON
-================================================================================
+---
 
 IMPROVEMENTS (2):
 
@@ -214,9 +218,9 @@ UNCHANGED (7):
   test_simple_resolution           3.45ms (+2.1%)
   ...
 
-================================================================================
+---
 SUMMARY: 2 improved, 1 regressed, 7 unchanged (10 total)
-================================================================================
+---
 ```
 
 ### CI Integration

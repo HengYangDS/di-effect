@@ -6,7 +6,8 @@
 
 ### DDB-07.04.01 Data path and table strategy
 
-- Separate tick/snapshot/minute tables; append to minute_base + minute_patch and expose a merged view.
+- Separate tick/snapshot/minute tables; append to minute_base + minute_patch and expose a merged
+  view.
 - Normalize event_time/ingest_time with strict window and watermark control.
 - Low-latency engine for L1 hot path; unified batch/stream for L2/L3 corrections.
 
@@ -24,5 +25,6 @@
 
 ### DDB-07.04.04 POC acceptance gates
 
-- Use the quantified thresholds per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for L1/L2/L3 acceptance.
+- Use the quantified thresholds per DDB-07.05 in
+  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for L1/L2/L3 acceptance.
 - Validate incremental enrichment, patch, and PIT replay consistency.

@@ -9,22 +9,24 @@
 - **Version**: 1.0
 - **Scope**: Closed-loop completion criteria for all packages
 - **Owner**: Architecture Committee
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Executive Summary
 
 > **Section Goal**: Define closed-loop completion and show current status.
 
-This checklist formalizes the "closed loop" definition for each package:
-contract, implementation, verification, observability, and distribution.
-It does not redefine responsibilities; see [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
-for scope/tiering and [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
-for SSOT alignment evidence.
+This checklist formalizes the "closed loop" definition for each package: contract, implementation,
+verification, observability, and distribution. It does not redefine responsibilities; see
+[01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md) for scope/tiering and
+[02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md) for SSOT alignment evidence.
 
 Key points:
 
 - All packages meet the baseline closed-loop criteria for their declared scope.
-- Boundaries are explicit: adapters are thin, runtimes stay external, and optional deps remain opt-in.
+- Boundaries are explicit: adapters are thin, runtimes stay external, and optional deps remain
+  opt-in.
 - Enhancements listed below are optional expansions, not missing contract obligations.
 
 ---
@@ -149,10 +151,11 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 > **Section Goal**: Identify optional expansions beyond the closed loop.
 
-1. Expand the quality catalog (null ratio, uniqueness, referential integrity) in `di-effect-dataeng`.
-1. Expand governance connectors beyond DataHub/OpenLineage when demand justifies it.
-1. Expand event adapters beyond Kafka/Postgres when demand justifies it.
-1. Expand AI adapters beyond chat completions when demand justifies it.
+1. Expand the quality catalog (null ratio, uniqueness, referential integrity) in
+   `di-effect-dataeng`.
+2. Expand governance connectors beyond DataHub/OpenLineage when demand justifies it.
+3. Expand event adapters beyond Kafka/Postgres when demand justifies it.
+4. Expand AI adapters beyond chat completions when demand justifies it.
 
 ---
 
@@ -162,9 +165,11 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 - Update this checklist when adding new packages or expanding boundaries.
 - Keep `02_SSOT_ALIGNMENT_CHECKLIST.md` aligned with delivery status.
-- Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots, monitoring baseline).
+- Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots,
+  monitoring baseline).
 - Run the tier dependency gate to enforce SSOT package boundaries.
 - Run the internal import gate to keep pyproject dependencies honest.
 - Run the BOM gate to prevent encoding drift.
 - Run SSOT doc validation (anchors, version history, CJK scan, counts, architecture).
-- Use RUN-01 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) to execute the full gate set in one pass.
+- Use RUN-01 in [05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) to execute
+  the full gate set in one pass.

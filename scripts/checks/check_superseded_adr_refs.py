@@ -11,33 +11,31 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Check superseded ADR references.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 EXCLUDE_DIRS = {'adr', 'archives'}
 SUPERSEDED_LINE_RE = re.compile(r'\|\s*(ADR-\d+)\s*\|.*\|\s*Superseded\s*\|', re.IGNORECASE)
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Check superseded ADR references.', add_completion=False)
 
 
 @app.command()
@@ -61,17 +59,22 @@ def run(
     return _run(args)
 
 
-def resolve_path(value: str, base: Path) -> Path:
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _resolve_path(value: str, base: Path) -> Path:
     path = Path(value)
     if path.is_absolute():
         return path
     return (base / path).resolve()
 
 
-def load_superseded_ids(index_path: Path) -> list:
+def _load_superseded_ids(index_path: Path) -> list:
     if not index_path.exists():
         raise FileNotFoundError(f'Missing ADR index at {index_path}')
-    text = index_path.read_text(encoding='utf-8-sig')
+    text = read_text(index_path, encoding='utf-8-sig')
     ids = []
     for line in text.splitlines():
         match = SUPERSEDED_LINE_RE.match(line.strip())
@@ -80,14 +83,14 @@ def load_superseded_ids(index_path: Path) -> list:
     return ids
 
 
-def is_excluded(path: Path) -> bool:
+def _is_excluded(path: Path) -> bool:
     return any(part in EXCLUDE_DIRS for part in path.parts)
 
 
 def _scan_file(path: Path, superseded_ids: list) -> list:
     """Return scan file."""
     try:
-        text = path.read_text(encoding='utf-8-sig')
+        text = read_text(path, encoding='utf-8-sig')
     except OSError:
         return []
     issues = []
@@ -103,7 +106,7 @@ def _collect_issues(scan_root: Path, superseded_ids: list) -> list:
     """Return collect issues."""
     issues = []
     for path in scan_root.rglob('*.md'):
-        if is_excluded(path):
+        if _is_excluded(path):
             continue
         issues.extend(_scan_file(path, superseded_ids))
     return issues
@@ -112,11 +115,11 @@ def _collect_issues(scan_root: Path, superseded_ids: list) -> list:
 def _run(args) -> int:
     """Run."""
     root = repo_root()
-    scan_root = resolve_path(args.root, root)
-    index_path = resolve_path(args.index, root)
+    scan_root = _resolve_path(args.root, root)
+    index_path = _resolve_path(args.index, root)
 
     try:
-        superseded_ids = load_superseded_ids(index_path)
+        superseded_ids = _load_superseded_ids(index_path)
     except FileNotFoundError as exc:
         print(f'[superseded-adr] ERROR: {exc}', file=sys.stderr)
         return 2
@@ -137,13 +140,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -1,15 +1,18 @@
 # Research Documentation
 
-**Status**: Active & Organized (Updated 2026-02-20)
-**Purpose**: Independent research, vendor evaluations, and platform exploration
-**Scope**: Exploratory analysis - not normative (see [SSOT](../ssot/README.md) for binding specs)
+**Status**: Active & Organized (Updated 2026-02-20) **Purpose**: Independent research, vendor
+evaluations, and platform exploration **Scope**: Exploratory analysis - not normative (see
+[SSOT](../ssot/README.md) for binding specs)
 
 ## 🚀 Fast Track (< 5 minutes)
 
 ### I need to...
 
-- **Decide on DolphinDB adoption** → [DolphinDB Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md) (Go/No-Go in 5 min)
-- **Understand governance framework** → [Governance Executive Summary](platform/governance/00_EXECUTIVE_SUMMARY.md) (Platform standards overview)
+- **Decide on DolphinDB adoption** →
+  [DolphinDB Executive Summary](vendors/dolphindb/00_EXECUTIVE_SUMMARY.md) (Go/No-Go in 5 min)
+- **Understand governance framework** →
+  [Governance Executive Summary](platform/governance/00_EXECUTIVE_SUMMARY.md) (Platform standards
+  overview)
 - **Find a specific document** → Jump to [Quick Navigation Index](#-quick-navigation-index) below
 
 ---
@@ -66,12 +69,14 @@ graph TB
 **Workflow**:
 
 1. [Fit Assessment](vendors/dolphindb/01_fit_assessment/README.md) → Capability evaluation (8 docs)
-1. [Integration Patterns](vendors/dolphindb/03_integration/README.md) → Architecture & data models (8 docs)
-1. [Governance Standards](platform/governance/README.md) → Quality gates & SLAs
+2. [Integration Patterns](vendors/dolphindb/03_integration/README.md) → Architecture & data models
+   (8 docs)
+3. [Governance Standards](platform/governance/README.md) → Quality gates & SLAs
 
 **Key Questions Answered**:
 
-- Capability gaps? → [Compatibility Risks](vendors/dolphindb/01_fit_assessment/compatibility_risks.md)
+- Capability gaps? →
+  [Compatibility Risks](vendors/dolphindb/01_fit_assessment/compatibility_risks.md)
 - Integration approach? → [Architecture Overview](vendors/dolphindb/03_integration/architecture.md)
 - Data modeling? → [Data Models & Partitioning](vendors/dolphindb/03_integration/data_models.md)
 
@@ -82,16 +87,18 @@ graph TB
 **POC Workflow**:
 
 1. [POC Planning](vendors/dolphindb/02_poc_planning/README.md) → Validation strategy (17 docs)
-1. [Technical Infrastructure](vendors/dolphindb/05_technical/README.md) → Baselines & standards (17 docs)
-1. [Templates & Examples](vendors/dolphindb/06_templates/README.md) → Ready-to-use DDL (10 docs)
-1. [Operations](vendors/dolphindb/08_operations/README.md) → Runbooks & SLI/SLO (8 docs)
+2. [Technical Infrastructure](vendors/dolphindb/05_technical/README.md) → Baselines & standards (17
+   docs)
+3. [Templates & Examples](vendors/dolphindb/06_templates/README.md) → Ready-to-use DDL (10 docs)
+4. [Operations](vendors/dolphindb/08_operations/README.md) → Runbooks & SLI/SLO (8 docs)
 
 **Production Workflow**:
 
 1. [Operations](vendors/dolphindb/08_operations/README.md) → Productization & release management
-1. [Monitoring](vendors/dolphindb/10_monitoring/README.md) → Dashboards & capacity planning (10 docs)
-1. [Optimization](vendors/dolphindb/07_optimization/README.md) → Performance tuning (5 docs)
-1. [Diagnostics](vendors/dolphindb/14_diagnostics/README.md) → Troubleshooting (6 docs)
+2. [Monitoring](vendors/dolphindb/10_monitoring/README.md) → Dashboards & capacity planning (10
+   docs)
+3. [Optimization](vendors/dolphindb/07_optimization/README.md) → Performance tuning (5 docs)
+4. [Diagnostics](vendors/dolphindb/14_diagnostics/README.md) → Troubleshooting (6 docs)
 
 ### 🛡️ For Compliance & Governance
 
@@ -100,9 +107,9 @@ graph TB
 **Workflow**:
 
 1. [Governance Products](platform/governance/01_products/README.md) → Data product standards
-1. [Quality Gates](platform/governance/02_quality/README.md) → Quality & lineage (6 docs)
-1. [Compliance](platform/governance/07_compliance/README.md) → Compliance standards (5 docs)
-1. [Audit](platform/governance/12_audit/README.md) → Audit trails & masking (5 docs)
+2. [Quality Gates](platform/governance/02_quality/README.md) → Quality & lineage (6 docs)
+3. [Compliance](platform/governance/07_compliance/README.md) → Compliance standards (5 docs)
+4. [Audit](platform/governance/12_audit/README.md) → Audit trails & masking (5 docs)
 
 ---
 
@@ -170,7 +177,8 @@ graph TB
 | ----------------------------------------------------------- | ----- | ----------------------------------------- |
 | [90. References](vendors/dolphindb/90_references/README.md) | 6     | Glossary, config baselines, SSOT mappings |
 
-**DolphinDB Cross-References**: See [Platform Governance](#-platform-governance-87-files) for quality gates, SLA baselines, and compliance standards that apply to DolphinDB integration.
+**DolphinDB Cross-References**: See [Platform Governance](#-platform-governance-87-files) for
+quality gates, SLA baselines, and compliance standards that apply to DolphinDB integration.
 
 ### 🏛️ Platform Governance (87 files)
 
@@ -203,13 +211,14 @@ graph TB
 | [12. Audit & Compliance](platform/governance/12_audit/README.md)     | 5     | Audit trails, masking, accountability | Compliance          |
 | [13. Delivery](platform/governance/13_delivery/README.md)            | 5     | Project delivery, handover, training  | Project Managers    |
 
-#### References
+#### References (continued)
 
 | Category                                                      | Files | Purpose                          |
 | ------------------------------------------------------------- | ----- | -------------------------------- |
 | [90. References](platform/governance/90_references/README.md) | 1     | Glossary and governance mappings |
 
-**Governance Cross-References**: See [DolphinDB Evaluation](#-dolphindb-evaluation-128-files) for vendor-specific applications of these governance standards.
+**Governance Cross-References**: See [DolphinDB Evaluation](#-dolphindb-evaluation-128-files) for
+vendor-specific applications of these governance standards.
 
 (decision-tree-dolphindb-adoption)=
 
@@ -277,10 +286,10 @@ graph TD
 **Usage**:
 
 1. Begin at root node, evaluate each decision criterion sequentially
-1. Follow directed edges based on evaluation outcomes
-1. Gray nodes (e0e0e0) indicate rejection paths
-1. White nodes with bold borders indicate approval paths
-1. Dashed-border nodes require conditional validation via POC
+2. Follow directed edges based on evaluation outcomes
+3. Gray nodes (e0e0e0) indicate rejection paths
+4. White nodes with bold borders indicate approval paths
+5. Dashed-border nodes require conditional validation via POC
 
 **Key Documents**:
 
@@ -343,7 +352,8 @@ graph LR
 - **[DolphinDB Full README](vendors/dolphindb/README.md)** - Complete DolphinDB docs
 - **[Governance Full README](platform/governance/README.md)** - Complete governance framework
 
-**Need Help?** Start with the [Quick Navigation Index](#-quick-navigation-index) or jump to the relevant [Executive Summary](#-fast-track--5-minutes).
+**Need Help?** Start with the [Quick Navigation Index](#-quick-navigation-index) or jump to the
+relevant [Executive Summary](#-fast-track--5-minutes).
 
 **Navigation**:
 

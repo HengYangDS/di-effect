@@ -17,9 +17,11 @@
 Notes:
 
 - Treat this section as the single baseline reference for versioned facts.
-- Revalidate on upgrades and update DDB-01.02 in `docs/research/vendors/dolphindb/sections/01_overview_summary.md` and any versioned references.
+- Revalidate on upgrades and update DDB-01.02 in
+  `docs/research/vendors/dolphindb/sections/01_overview_summary.md` and any versioned references.
 - Keep limits in sync with official release notes.
-- Keep plugin versions aligned with server versions and enforce consistency per DDB-90.01.06 in `docs/research/vendors/dolphindb/sections/90_references.md`.
+- Keep plugin versions aligned with server versions and enforce consistency per DDB-90.01.06 in
+  `docs/research/vendors/dolphindb/sections/90_references.md`.
 
 ---
 

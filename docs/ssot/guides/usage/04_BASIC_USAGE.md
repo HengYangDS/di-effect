@@ -4,7 +4,8 @@
 - **Last Updated**: 2026-02-20
 - **Purpose**: Basic DI, Scope Management, and Effect Monad examples
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -22,7 +23,8 @@
 ### 1.1 Basic Dependency Injection
 
 - **Example ID**: `BASIC-DI-001`
-- **Document references**: core/00/01_QUICK_START.md Section 3, core/02/01_CORE_TYPES_SPEC.md Section 1
+- **Document references**: core/00/01_QUICK_START.md Section 3, core/02/01_CORE_TYPES_SPEC.md
+  Section 1
 
 ```python
 from typing import Dict, List
@@ -65,7 +67,8 @@ result = injector.run(notify_user, user_id=123)
 
 **Key concepts**:
 
-- `@injector.register` (or `@di.register` after `di = di.use(injector)`): Register injectable class components
+- `@injector.register` (or `@di.register` after `di = di.use(injector)`): Register injectable class
+  components
 - `@di.injectable`: Mark injectable functions (Computation policy wrapper)
 - `injector.run()`: Entry point; auto-resolves and injects dependencies
 - Return type: `Result[Exception, T]` (Success/Failure)
@@ -136,7 +139,8 @@ result2 = injector.run(process_request)
 ### 1.3 Circular Dependency Handling - Lazy
 
 - **Example ID**: `LAZY-001`
-- **Document references**: core/03/03_UTILITIES.md Section 2, core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 4
+- **Document references**: core/03/03_UTILITIES.md Section 2, core/04/02_LIFECYCLE_DIAGNOSTICS.md
+  Section 4
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -176,8 +180,8 @@ result = injector.run(use_services)
 **Lazy mechanics**:
 
 1. `Lazy[T]`: deferred proxy
-1. `.get()`: resolves dependency on first access
-1. Cycles are still detected during graph build
+2. `.get()`: resolves dependency on first access
+3. Cycles are still detected during graph build
 
 ---
 
@@ -186,7 +190,8 @@ result = injector.run(use_services)
 ### 2.1 Effect Basics
 
 - **Example ID**: `EFFECT-001`
-- **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 1, core/01/01_LAYERS_DSL.md Section 2
+- **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 1, core/01/01_LAYERS_DSL.md Section
+  2
 
 ```python
 from di_effect_core.runtime.effect import Effect
@@ -268,11 +273,12 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 
 **Result extensions (optional import)**:
 
-- `di_effect_core.result.extensions`: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_success/inspect_failure
+- `di_effect_core.result.extensions`: map_or/map_or_else, apply, zip/zip_with, swap (only when
+  Success holds Exception), ensure, inspect_success/inspect_failure
 
 ---
 
-## Document Navigation
+## Document Navigation (continued)
 
 - **Previous**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 - **Next**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
@@ -303,5 +309,4 @@ This module contains the following Example IDs:
 
 ## Maintenance
 
-**Document owner**: DI+Effect framework team
-**Review cadence**: Required before every release
+**Document owner**: DI+Effect framework team **Review cadence**: Required before every release

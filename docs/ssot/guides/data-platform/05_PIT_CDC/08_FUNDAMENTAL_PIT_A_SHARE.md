@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -23,9 +24,8 @@
 
 ## Problem
 
-CDC-style PIT zipper tables are not always the real pain point for mid/low
-frequency quant research. The dominant PIT challenge is **publish date**
-alignment between fundamentals and price bars:
+CDC-style PIT zipper tables are not always the real pain point for mid/low frequency quant research.
+The dominant PIT challenge is **publish date** alignment between fundamentals and price bars:
 
 - Fundamentals are overwritten upstream.
 - Analysts backtest on trade dates, not ingestion timestamps.
@@ -43,7 +43,7 @@ Each table provides a report and announcement date:
 
 We build a **fundamentals view** keyed by:
 
-```
+```text
 symbol + report_end + ann_date
 ```
 
@@ -65,7 +65,7 @@ This captures the "as-of" semantics used by research and backtests.
 
 For each daily trade date:
 
-```
+```text
 valid_from <= trade_date < valid_to
 ```
 

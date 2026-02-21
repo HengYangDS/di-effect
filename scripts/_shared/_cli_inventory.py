@@ -12,6 +12,10 @@ from typing import Iterable
 from typing import List
 from typing import Sequence
 
+from ._script_utils import CLI_PACKAGE
+from ._script_utils import package_module_path
+from ._text_io import read_text
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -71,15 +75,10 @@ def _git_ls_files(root: Path, pathspecs: Sequence[str]) -> List[Path]:
     return files
 
 
-def _read_text(path: Path) -> str:
-    """Read text."""
-    return path.read_text(encoding='utf-8-sig')
-
-
 def _is_cli_script(path: Path) -> bool:
     """Return whether cli script."""
     try:
-        text = _read_text(path)
+        text = read_text(path, encoding='utf-8-sig')
     except OSError:
         return False
     return CLI_APP_RE.search(text) is not None
@@ -100,7 +99,7 @@ def _first_sentence(text: str) -> str:
 def _module_docstring(path: Path) -> str:
     """Return module docstring."""
     try:
-        text = _read_text(path)
+        text = read_text(path, encoding='utf-8-sig')
     except OSError:
         return ''
     try:
@@ -130,7 +129,7 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
         command = f'python -m {module}'
         entries.append(CliEntry(command=command, purpose=purpose, source=rel))
 
-    doctor_path = root / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor.py'
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
     if doctor_path.exists():
         purpose = _module_docstring(doctor_path)
         entries.append(

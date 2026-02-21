@@ -2,7 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-20
-- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
+  -> Fa -> Shu -> Yong)
 
 Complete file tree and structure of SSOT design documentation.
 
@@ -10,7 +12,7 @@ Complete file tree and structure of SSOT design documentation.
 
 ## Directory Tree
 
-```
+```text
 docs/ssot/
 ├── README.md           # Quick navigation hub
 ├── 00_STRUCTURE.md     # This file (detailed structure)

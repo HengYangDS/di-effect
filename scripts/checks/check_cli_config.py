@@ -4,32 +4,27 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._cli_inventory import iter_cli_scripts
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Check CLI config option wiring.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 REQUIRED_TOKENS = (
@@ -42,8 +37,10 @@ SCRIPT_PATH_TOKEN = 'script_path=Path(__file__)'
 DOC_PATH = Path('docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md')
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Check CLI config option wiring.', add_completion=False)
 
 
 @app.command()
@@ -65,6 +62,11 @@ def run(
     return _run()
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
 def _missing_tokens(text: str) -> List[str]:
     """Return missing tokens."""
     missing = [token for token in REQUIRED_TOKENS if token not in text]
@@ -84,7 +86,7 @@ def _run() -> int:
 
     for path in iter_cli_scripts(root):
         try:
-            text = path.read_text(encoding='utf-8-sig')
+            text = read_text(path, encoding='utf-8-sig')
         except OSError:
             continue
         missing = _missing_tokens(text)
@@ -101,13 +103,14 @@ def _run() -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

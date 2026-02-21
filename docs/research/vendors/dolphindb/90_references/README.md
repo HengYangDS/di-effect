@@ -38,7 +38,8 @@
 
 ### SSOT Integration
 
-See [ssot_promotion.md](ssot_promotion.md) for mapping between research findings and normative SSOT documentation.
+See [ssot_promotion.md](ssot_promotion.md) for mapping between research findings and normative SSOT
+documentation.
 
 ---
 

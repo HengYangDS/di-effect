@@ -4,12 +4,13 @@
 - **Status**: Active
 - **Owner**: Architecture Committee
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 > **Section Goal**: Define a single SSOT for CSV read/write parameters across engines.
 
-CSV options are normalized once and then mapped into stdlib `csv`, pandas, and polars.
-This avoids per-engine drift and guarantees consistent behavior.
+CSV options are normalized once and then mapped into stdlib `csv`, pandas, and polars. This avoids
+per-engine drift and guarantees consistent behavior.
 
 ## 1. CSVOptions (SSOT)
 

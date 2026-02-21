@@ -2,14 +2,17 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-19
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 - **Back**: [../README.md](../README.md)
 
 ## Overview
 
-Performance guides cover benchmarking, resource limits, and observability for production deployments.
+Performance guides cover benchmarking, resource limits, and observability for production
+deployments.
 
-**Philosophy**: Use standard tooling (pytest-benchmark) and clear separation of concerns (tests / tools / data / docs).
+**Philosophy**: Use standard tooling (pytest-benchmark) and clear separation of concerns (tests /
+tools / data / docs).
 
 ---
 
@@ -143,7 +146,7 @@ print(f"P99 latency: {summary.p99_resolution_time_ms:.2f}ms")
 
 ### Tests
 
-```
+```text
 tests/benchmarks/              # Benchmark tests
 |-- conftest.py                # Shared fixtures
 |-- test_compilation.py        # Compilation benchmarks
@@ -153,7 +156,7 @@ tests/benchmarks/              # Benchmark tests
 
 ### Tools
 
-```
+```text
 scripts/benchmarks/            # Benchmark utilities
 |-- baseline.py                # Manage baseline snapshots
 `-- compare.py                 # Regression detection
@@ -161,7 +164,7 @@ scripts/benchmarks/            # Benchmark utilities
 
 ### Data
 
-```
+```text
 var/benchmarks/                # Generated data (gitignored)
 |-- .baseline/                 # Versioned baselines
 |   |-- 0001_initial.json

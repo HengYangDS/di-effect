@@ -1,4 +1,4 @@
-"""Bootstrap DolphinDB admin credentials to admin/DI_Effect_666!.
+"""Bootstrap DolphinDB admin credentials to admin/ChangeMe_123!.
 
 Best-effort helper for local/demo stacks. Tries multiple password-change
 functions to tolerate DolphinDB version differences.
@@ -137,7 +137,7 @@ def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
 def main() -> int:  # noqa: C901
     url = _env('DOLPHINDB_URL', 'localhost:8848')
     user = _env('DOLPHINDB_USER', 'admin')
-    new_password = _env('DOLPHINDB_NEW_PASSWORD', 'DI_Effect_666!')
+    new_password = _env('DOLPHINDB_NEW_PASSWORD', 'ChangeMe_123!')
     primary_password = _env('DOLPHINDB_PASSWORD', new_password)
     legacy_raw = _env('DOLPHINDB_LEGACY_PASSWORDS', '123456')
     retries = int(_env('DOLPHINDB_BOOTSTRAP_RETRIES', '30'))
@@ -163,7 +163,7 @@ def main() -> int:  # noqa: C901
                 if callable(closer):
                     closer()
                 if changed and _try_login(url, user, new_password):
-                    print('DolphinDB admin password updated to DI_Effect_666!.')
+                    print('DolphinDB admin password updated to ChangeMe_123!.')
                     return 0
         except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             if attempt < retries:

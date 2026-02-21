@@ -11,18 +11,16 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DISALLOWED_MODULES = {
     'patches',
@@ -47,17 +45,22 @@ BACKPORT_IMPORT_PATTERN = re.compile(
     r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(sorted(DISALLOWED_BACKPORTS)))
 )
 
+SCRIPT_TOML_MODULES = ('toml', 'tomli', 'tomllib')
+SCRIPT_TOML_IMPORT_PATTERN = re.compile(
+    r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(SCRIPT_TOML_MODULES))
+)
+
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def iter_python_files(root: Path) -> Iterable[Path]:
+def _iter_python_files(root: Path) -> Iterable[Path]:
     for path in root.rglob('*.py'):
         yield path
 
 
-def check_line_imports(line: str) -> List[str]:
+def _check_line_imports(line: str) -> List[str]:
     match = IMPORT_LINE_PATTERN.match(line)
     if not match:
         return []
@@ -71,25 +74,33 @@ def check_line_imports(line: str) -> List[str]:
     return offenders
 
 
-def scan_file(path: Path) -> List[Tuple[int, str]]:
+def _scan_file(path: Path, *, is_script: bool) -> List[Tuple[int, str]]:
     hits: List[Tuple[int, str]] = []
     if 'di_effect_compat' in path.parts:
         return hits
     try:
-        content = path.read_text(encoding='utf-8')
+        content = read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
-        content = path.read_text(encoding='utf-8', errors='ignore')
+        content = read_text(path, encoding='utf-8', errors='ignore')
     for idx, line in enumerate(content.splitlines(), start=1):
         if LEGACY_DOT_PATTERN.search(line):
             hits.append((idx, line.rstrip()))
             continue
-        offenders = check_line_imports(line)
+        offenders = _check_line_imports(line)
         if offenders:
             hits.append((idx, line.rstrip()))
             continue
         if BACKPORT_IMPORT_PATTERN.match(line):
             hits.append((idx, line.rstrip()))
+            continue
+        if is_script and SCRIPT_TOML_IMPORT_PATTERN.match(line):
+            hits.append((idx, line.rstrip()))
     return hits
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
@@ -104,8 +115,9 @@ def main() -> int:
 
     violations: List[Tuple[Path, int, str]] = []
     for base in targets:
-        for path in iter_python_files(base):
-            for line_no, line in scan_file(path):
+        is_script = base.name == 'scripts'
+        for path in _iter_python_files(base):
+            for line_no, line in _scan_file(path, is_script=is_script):
                 violations.append((path, line_no, line))
 
     if violations:
@@ -115,15 +127,15 @@ def main() -> int:
             print(f'- {rel}:{line_no}: {line}', file=sys.stderr)
         print('Use di_effect_compat.<capability> modules instead.', file=sys.stderr)
         print('Do not import backport packages directly outside compat.', file=sys.stderr)
+        print(
+            'Scripts must use scripts._shared._toml.load_toml or load_toml_checked for TOML parsing.',
+            file=sys.stderr,
+        )
         return 1
 
     print('Compat import check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

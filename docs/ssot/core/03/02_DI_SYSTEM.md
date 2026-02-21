@@ -6,23 +6,29 @@
 - **Reading Time**: 35 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-20
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## Document Notes
 
-This document is Part 2 of the 03 series and focuses on **dependency injection system** implementation:
+This document is Part 2 of the 03 series and focuses on **dependency injection system**
+implementation:
 
-- **DependencyGraph**: graph construction, topological sort, cycle detection, visualization (Mermaid + JSON)
+- **DependencyGraph**: graph construction, topological sort, cycle detection, visualization (Mermaid
+  \+ JSON)
 - **Injector**: core injector (Layer 4), supports Singleton/Transient/Request/Session scopes
 - **ThreadSafeInjector**: thread-safe injector with lock-free reads and locked Scope writes
 - **AsyncInjector**: async injector using asyncio.gather for concurrent resolution
-- **Dependency markers**: Inject/Value/ConfigKey are required for dependency discovery; unmarked params are runtime-only
+- **Dependency markers**: Inject/Value/ConfigKey are required for dependency discovery; unmarked
+  params are runtime-only
 
 **Related document**:
 
-- [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions (Effect, Result, Computation)
+- [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) - core type
+  definitions (Effect, Result, Computation)
 
 **Key ADRs applied**:
 
@@ -32,23 +38,25 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 - ADR-018: Dependency Graph Export Format - Mermaid + JSON export + statistics output
 - ADR-014: Synchronous Parallel Dependency Resolution - no sync parallel; use AsyncInjector instead
 - ADR-011: Observability Strategy - return data objects instead of printing
-- ADR-003: Core Effect Type Standardization - Computation is a policy wrapper over Effect (not an FP abstraction)
+- ADR-003: Core Effect Type Standardization - Computation is a policy wrapper over Effect (not an FP
+  abstraction)
 
 ---
 
 ## Table of Contents
 
 1. [Module structure](#1-module-structure)
-1. [graph.py](#2-graphpy) - dependency graph (ADR-018)
-1. [injector.py](#3-injectorpy) - base injector
-1. [injector/threading.py](#4-injectorthreadingpy) - thread safety (ADR-012)
-1. [injector/asyncio.py](#5-injectorasynciopy) - async injection (ADR-010)
+2. [graph.py](#2-graphpy) - dependency graph (ADR-018)
+3. [injector.py](#3-injectorpy) - base injector
+4. [injector/threading.py](#4-injectorthreadingpy) - thread safety (ADR-012)
+5. [injector/asyncio.py](#5-injectorasynciopy) - async injection (ADR-010)
 
 ---
 
 ## 1. Module structure
 
-> **Section Goal**: Show where DI system modules sit in the framework, clarify responsibilities, and dependencies.
+> **Section Goal**: Show where DI system modules sit in the framework, clarify responsibilities, and
+> dependencies.
 
 ```text
 src/di_effect_core/
@@ -87,11 +95,14 @@ registry.py (see 03.03, used by injector)
 
 ## 2. graph.py
 
-> **Section Goal**: Implement dependency graph analysis tooling: topological sort, cycle detection, Mermaid visualization, JSON export, statistics output for debugging and docs.
+> **Section Goal**: Implement dependency graph analysis tooling: topological sort, cycle detection,
+> Mermaid visualization, JSON export, statistics output for debugging and docs.
 
 **ADR-018**: Mermaid + JSON export + statistics output, **ADR-011**: return statistics data objects
 
-**Note**: Prefer `graphlib`/`graphlib_backport` for the minimal core path. `networkx` is optional and used only for advanced analysis or richer diagnostics; do not make it a hard dependency for export or topological sorting.
+**Note**: Prefer `graphlib`/`graphlib_backport` for the minimal core path. `networkx` is optional
+and used only for advanced analysis or richer diagnostics; do not make it a hard dependency for
+export or topological sorting.
 
 ```python
 """DependencyGraph - dependency graph + visualization."""
@@ -506,7 +517,8 @@ class DependencyGraph:
 
 **Schema 1.1 notes (lazy edges)**:
 
-- `edges[].lazy` is `true` for lazy dependencies (`Lazy[T]`); Mermaid renders these as dashed connectors (`-.->`).
+- `edges[].lazy` is `true` for lazy dependencies (`Lazy[T]`); Mermaid renders these as dashed
+  connectors (`-.->`).
 - `to_json(include_lazy=False)` excludes lazy edges and omits them from `nodes[].dependencies`.
 
 Minimal example:
@@ -599,7 +611,9 @@ def test_dependency_graph() -> None:
 
 ## 3. injector.py
 
-> **Section Goal**: Implement the base injector (Layer 4), support Singleton/Transient/Request/Session scopes, apply ADR-004 Result return, and provide resolve/run APIs.
+> **Section Goal**: Implement the base injector (Layer 4), support
+> Singleton/Transient/Request/Session scopes, apply ADR-004 Result return, and provide resolve/run
+> APIs.
 
 **Base injector** (single-threaded, default)
 
@@ -842,13 +856,15 @@ if DEBUG:
     logger.debug('dependency_resolved_debug', **diagnostics)
 ```
 
-**Note**: This API is a Phase 2 optional feature. See [../05/05_PHASE4_PRODUCTION.md Appendix A](../05/05_PHASE4_PRODUCTION.md#appendix-a-observability-implementation-guide---adr-011).
+**Note**: This API is a Phase 2 optional feature. See
+[../05/05_PHASE4_PRODUCTION.md Appendix A](../05/05_PHASE4_PRODUCTION.md#appendix-a-observability-implementation-guide---adr-011).
 
 ---
 
 ## 4. injector/threading.py
 
-> **Section Goal**: Implement the thread-safe injector with lock-free reads and Scope writes locked, avoiding full-path locking overhead.
+> **Section Goal**: Implement the thread-safe injector with lock-free reads and Scope writes locked,
+> avoiding full-path locking overhead.
 
 **ADR-012**: Lock-free reads + Scope writes
 
@@ -871,7 +887,8 @@ class ThreadSafeInjector(Injector):
 
 ## 5. injector/asyncio.py
 
-> **Section Goal**: Implement the async injector, apply ADR-010 with asyncio.gather for concurrent resolution, support async factories, and provide async scope context manager.
+> **Section Goal**: Implement the async injector, apply ADR-010 with asyncio.gather for concurrent
+> resolution, support async factories, and provide async scope context manager.
 
 **ADR-010**: asyncio.gather concurrent resolution
 
@@ -991,12 +1008,12 @@ class AsyncInjector(Injector):
 
 ```text
 Module Lines Purpose
-______________________________________________________________________
+---
 graph.py ~150 Dependency graph + Mermaid/JSON + stats
 injector.py ~80 Base injector
 injector/threading.py ~40 Thread-safe injector (Scope writes locked)
 injector/asyncio.py ~100 Async injector (asyncio.gather)
-______________________________________________________________________
+---
 Total ~370 DI system implementation (4 modules)
 ```
 

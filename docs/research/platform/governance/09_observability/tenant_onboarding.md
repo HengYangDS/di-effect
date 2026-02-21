@@ -7,10 +7,10 @@
 Process:
 
 1. Register tenant: `tenant_id`, `cost_center`, `owner`.
-1. Request datasets with use cases.
-1. Approve roles and field-level policies.
-1. Validate access with sample queries and SLA checks.
-1. Log compliance events.
+2. Request datasets with use cases.
+3. Approve roles and field-level policies.
+4. Validate access with sample queries and SLA checks.
+5. Log compliance events.
 
 Required materials:
 
@@ -21,4 +21,5 @@ Required materials:
 Notes:
 
 - Requests and approvals must be traceable.
-- Access unused beyond the policy window is auto-revoked (per GOV-12.02 in `docs/research/platform/governance/sections/12_accountability_access.md`).
+- Access unused beyond the policy window is auto-revoked (per GOV-12.02 in
+  `docs/research/platform/governance/sections/12_accountability_access.md`).

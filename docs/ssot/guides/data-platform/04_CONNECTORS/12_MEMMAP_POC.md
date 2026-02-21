@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -26,8 +27,8 @@
 
 > **Goal**: Show that NumPy memmap can be used as a source and sink via metadata.
 
-This PoC proves low-code ETL from a memmap-backed dataset, using the same
-DSL and IO runtime as other connectors.
+This PoC proves low-code ETL from a memmap-backed dataset, using the same DSL and IO runtime as
+other connectors.
 
 ---
 
@@ -38,7 +39,8 @@ DSL and IO runtime as other connectors.
 - IO integration is provided via `di_effect_data.memmap.io.register_memmap_io`.
 - The DSL stays unchanged; only metadata and IO handlers vary.
 - `memmap.layout=dir` enables directory layouts with multiple shard files and a manifest.
-- DolphinDB tables can map to memmap directories by emitting array-like payloads and writing to a `dir` layout.
+- DolphinDB tables can map to memmap directories by emitting array-like payloads and writing to a
+  `dir` layout.
 
 ---
 
@@ -169,7 +171,8 @@ The PoC uses:
 - For large datasets, keep transformations streaming or chunked.
 - `memmap.layout=dir` writes a manifest (`memmap.manifest`) and multiple shard files.
 - `memmap.shard.rows` controls row-based chunking; `memmap.shape[0]` must match shard rows.
-- A DolphinDB table can map to a memmap directory by providing a fixed row/column shape and shard size.
+- A DolphinDB table can map to a memmap directory by providing a fixed row/column shape and shard
+  size.
 
 ---
 
@@ -177,8 +180,12 @@ The PoC uses:
 
 - Example file: `examples/data_ingestion/memmap_storage.py`
 - Example file: `examples/data_ingestion/dolphindb_timeseries.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_memmap_poc_example`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_dolphindb_memmap_poc_example`
-- DSL policy keys: `memmap.*`, `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`
-- Local run evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_memmap_poc_example`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_dolphindb_memmap_poc_example`
+- DSL policy keys: `memmap.*`, `source.*`, `sink.*` in
+  `docs/ssot/guides/data-platform/90_APPENDIX.md`
+- Local run evidence:
+  `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

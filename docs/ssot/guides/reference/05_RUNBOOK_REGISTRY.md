@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-21
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
 
@@ -21,10 +22,10 @@ Back: [README.md](README.md)
 
 ## Evidence Assumptions
 
-When a script applies safe defaults without confirmation, it records the choice
-in `assumptions.json` under the evidence directory. Treat entries with
-`revisit=true` as items that need follow-up configuration or explicit flags.
-See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
+When a script applies safe defaults without confirmation, it records the choice in
+`assumptions.json` under the evidence directory. Treat entries with `revisit=true` as items that
+need follow-up configuration or explicit flags. See `09_AUTONOMOUS_EXECUTION.md` for the protocol
+and assumption schema.
 
 ---
 
@@ -216,13 +217,13 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 
 ## Code Quality (Local)
 
-| ID     | Command                                                                                                 | Purpose                                                         | Outputs              | Notes                                                                                                                                                |
-| ------ | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RUN-90 | `python -m scripts.run.run_mypy`                                                                        | Type check (mypy)                                               | stdout               | Uses `pyproject.toml` config (Python 3.6 target); supports `DI_EFFECT_MYPY_PYTHON` override.                                                         |
-| RUN-91 | `python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py`          | Repo lint (ruff)                                                | stdout               | Requires Python 3.7+.                                                                                                                                |
-| RUN-92 | `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py` | Repo format check (ruff)                                        | stdout               | Requires Python 3.7+. Use `python -m ruff format ...` to auto-format.                                                                                |
-| RUN-94 | `python -m scripts.run.run_tests --pytest-args "--cov=packages/di-effect-core/src --cov-report=html"`   | Core coverage report                                            | `var/reports/tests/` | Produces `htmlcov/` under `var/reports/tests/`.                                                                                                      |
-| RUN-95 | `python -m scripts.checks.check_module_layout`                                                          | Module layout lint (docstring/import/__all__/ordering/dividers) | stdout               | Best-effort scan for packages/tests/scripts/examples. RUN-01 uses changed-only by default; set `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans. |
+| ID     | Command                                                                                                 | Purpose                                                           | Outputs              | Notes                                                                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RUN-90 | `python -m scripts.run.run_mypy`                                                                        | Type check (mypy)                                                 | stdout               | Uses `pyproject.toml` config (Python 3.6 target); supports `DI_EFFECT_MYPY_PYTHON` override.                                                         |
+| RUN-91 | `python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py`          | Repo lint (ruff)                                                  | stdout               | Requires Python 3.7+.                                                                                                                                |
+| RUN-92 | `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py` | Repo format check (ruff)                                          | stdout               | Requires Python 3.7+. Use `python -m ruff format ...` to auto-format.                                                                                |
+| RUN-94 | `python -m scripts.run.run_tests --pytest-args "--cov=packages/di-effect-core/src --cov-report=html"`   | Core coverage report                                              | `var/reports/tests/` | Produces `htmlcov/` under `var/reports/tests/`.                                                                                                      |
+| RUN-95 | `python -m scripts.checks.check_module_layout`                                                          | Module layout lint (docstring/import/`__all__`/ordering/dividers) | stdout               | Best-effort scan for packages/tests/scripts/examples. RUN-01 uses changed-only by default; set `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans. |
 
 ---
 
@@ -301,8 +302,10 @@ Default flags:
 
 Example (daily):
 
-- `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit`
-- `python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
+```bash
+python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit
+python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit
+```
 
 ---
 

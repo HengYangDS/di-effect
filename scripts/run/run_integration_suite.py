@@ -15,7 +15,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -30,112 +30,11 @@ from scripts._shared._script_utils import resolve_env_file
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Run integration stack and tests.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
-    """Return compose base args."""
-    args = ['docker', 'compose', '-f', str(compose_file)]
-    for profile in profiles:
-        args.extend(['--profile', profile])
-    return args
-
-
-def _run(command: List[str], env: dict, cwd: Path) -> int:
-    """Run."""
-    return subprocess.call(command, env=env, cwd=str(cwd))
-
-
-def _parse_profiles(value: str) -> List[str]:
-    """Parse profiles."""
-    tokens = []
-    for raw in value.split(','):
-        item = raw.strip()
-        if item:
-            tokens.append(item)
-    return tokens
-
-
-def _service_names(profiles: List[str]) -> List[str]:
-    """Return service names."""
-    base = ['postgres', 'mysql', 'redis', 'rabbitmq', 'kafka']
-    if 'heavy' in profiles:
-        base.extend(['mssql', 'dolphindb'])
-    return base
-
-
-def _read_docker_status() -> Optional[Dict[str, str]]:
-    """Read docker status."""
-    try:
-        output = subprocess.check_output(
-            ['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}'],
-            universal_newlines=True,
-        )
-    except subprocess.CalledProcessError:
-        return None
-    status_map: Dict[str, str] = {}
-    for line in output.splitlines():
-        if '\t' not in line:
-            continue
-        name, status = line.split('\t', 1)
-        status_map[name.strip()] = status.strip()
-    return status_map
-
-
-def _evaluate_status(expected: set, status_map: Dict[str, str]) -> Tuple[bool, bool]:
-    """Return evaluate status."""
-    missing = []
-    pending = []
-    for name in sorted(expected):
-        status = status_map.get(name)
-        if not status:
-            missing.append(name)
-            continue
-        status_lower = status.lower()
-        if 'unhealthy' in status_lower:
-            return False, True
-        if 'health: starting' in status_lower:
-            pending.append(name)
-            continue
-        if not status_lower.startswith('up'):
-            pending.append(name)
-    return (not missing and not pending), False
-
-
-def _wait_for_services(
-    project: str,
-    services: List[str],
-    timeout_s: int,
-) -> bool:
-    """Return wait for services."""
-    deadline = time.time() + timeout_s
-    expected = {f'{project}-{service}-1' for service in services}
-    while time.time() < deadline:
-        status_map = _read_docker_status()
-        if status_map is None:
-            time.sleep(2)
-            continue
-        ready, unhealthy = _evaluate_status(expected, status_map)
-        if unhealthy:
-            return False
-        if ready:
-            return True
-        time.sleep(3)
-    return False
-
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
     env_file=None,
@@ -149,11 +48,19 @@ _DEFAULTS = SimpleNamespace(
     evidence_tag=None,
 )
 
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run integration stack and tests.', add_completion=False)
+
 PYTEST_ARGS_OPTION = typer.Option(
     _DEFAULTS.pytest_args,
     '--pytest-args',
     help='Additional pytest args (repeatable).',
 )
+
+# Helpers
 
 
 @app.command()
@@ -307,13 +214,110 @@ def run(  # noqa: PLR0913
     return exit_code
 
 
-def main() -> int:
-    return run_app(app)
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
+    """Return compose base args."""
+    args = ['docker', 'compose', '-f', str(compose_file)]
+    for profile in profiles:
+        args.extend(['--profile', profile])
+    return args
+
+
+def _run(command: List[str], env: dict, cwd: Path) -> int:
+    """Run."""
+    return subprocess.call(command, env=env, cwd=str(cwd))
+
+
+def _parse_profiles(value: str) -> List[str]:
+    """Parse profiles."""
+    tokens = []
+    for raw in value.split(','):
+        item = raw.strip()
+        if item:
+            tokens.append(item)
+    return tokens
+
+
+def _service_names(profiles: List[str]) -> List[str]:
+    """Return service names."""
+    base = ['postgres', 'mysql', 'redis', 'rabbitmq', 'kafka']
+    if 'heavy' in profiles:
+        base.extend(['mssql', 'dolphindb'])
+    return base
+
+
+def _read_docker_status() -> Optional[Dict[str, str]]:
+    """Read docker status."""
+    try:
+        output = subprocess.check_output(
+            ['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}'],
+            universal_newlines=True,
+        )
+    except subprocess.CalledProcessError:
+        return None
+    status_map: Dict[str, str] = {}
+    for line in output.splitlines():
+        if '\t' not in line:
+            continue
+        name, status = line.split('\t', 1)
+        status_map[name.strip()] = status.strip()
+    return status_map
+
+
+def _evaluate_status(expected: set, status_map: Dict[str, str]) -> Tuple[bool, bool]:
+    """Return evaluate status."""
+    missing = []
+    pending = []
+    for name in sorted(expected):
+        status = status_map.get(name)
+        if not status:
+            missing.append(name)
+            continue
+        status_lower = status.lower()
+        if 'unhealthy' in status_lower:
+            return False, True
+        if 'health: starting' in status_lower:
+            pending.append(name)
+            continue
+        if not status_lower.startswith('up'):
+            pending.append(name)
+    return (not missing and not pending), False
+
+
+def _wait_for_services(
+    project: str,
+    services: List[str],
+    timeout_s: int,
+) -> bool:
+    """Return wait for services."""
+    deadline = time.time() + timeout_s
+    expected = {f'{project}-{service}-1' for service in services}
+    while time.time() < deadline:
+        status_map = _read_docker_status()
+        if status_map is None:
+            time.sleep(2)
+            continue
+        ready, unhealthy = _evaluate_status(expected, status_map)
+        if unhealthy:
+            return False
+        if ready:
+            return True
+        time.sleep(3)
+    return False
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

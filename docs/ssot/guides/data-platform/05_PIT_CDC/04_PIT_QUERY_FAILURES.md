@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -71,7 +72,7 @@ where f.dim_id = d.pk
  and d.op != `d
 ```
 
-2. **PIT keyset table** (stable, scalable)
+1. **PIT keyset table** (stable, scalable)
 
 ```text
 pit_schema = table(1:0, `as_of_ts`dim_id`dim_version, [TIMESTAMP, STRING, INT])
@@ -137,12 +138,12 @@ Case B: **binlog truncated**
 Recovery checklist (compact):
 
 1. Detect: confirm `data.cdc.lag_s` breach and missing binlog window.
-1. Freeze: pause compaction, hold promotion gates, open incident.
-1. Snapshot: take consistent snapshot and record `snapshot_store.binlog_pos`.
-1. Repair: apply snapshot repair (diff -> close + insert -> tombstone).
-1. Validate: run zipper checks + checksum vs snapshot.
-1. Resume: reset checkpoint, restart CDC from next offset.
-1. Monitor: confirm `pit.gap.count=0` and `quality.pass=true`.
+2. Freeze: pause compaction, hold promotion gates, open incident.
+3. Snapshot: take consistent snapshot and record `snapshot_store.binlog_pos`.
+4. Repair: apply snapshot repair (diff -> close + insert -> tombstone).
+5. Validate: run zipper checks + checksum vs snapshot.
+6. Resume: reset checkpoint, restart CDC from next offset.
+7. Monitor: confirm `pit.gap.count=0` and `quality.pass=true`.
 
 Notes:
 
@@ -253,7 +254,8 @@ db_meta.createPartitionedTable(gap_schema, `cdc_gap_registry, `table_name)
 Notes:
 
 - `gap_id` can be `{job}:{table_name}:{gap_start_ts}` for deterministic identity.
-- If `table_name` is stored as SYMBOL elsewhere, cast to string here or use a SYMBOL-hash meta database.
+- If `table_name` is stored as SYMBOL elsewhere, cast to string here or use a SYMBOL-hash meta
+  database.
 - Emit `pit.gap.count` from the registry; treat any value > 0 as active gaps.
 - Treat `resolved_at = NULL` as the canonical open-gap indicator.
 

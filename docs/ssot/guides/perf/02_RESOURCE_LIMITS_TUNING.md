@@ -2,11 +2,15 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-20
-- **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 ## Overview
 
-The di-effect framework enforces resource limits to prevent production failures from unbounded growth, stack overflow, and indefinite blocking. This guide explains how to tune these limits for your production environment.
+The di-effect framework enforces resource limits to prevent production failures from unbounded
+growth, stack overflow, and indefinite blocking. This guide explains how to tune these limits for
+your production environment.
 
 ---
 
@@ -107,8 +111,8 @@ injector = Injector(config=config)
 **Analysis**:
 
 1. Review the `resolution_path` in the error to identify the dependency chain
-1. Check for circular dependencies with lazy indirection
-1. Consider if your architecture genuinely requires deep nesting (>100 levels is a design smell)
+2. Check for circular dependencies with lazy indirection
+3. Consider if your architecture genuinely requires deep nesting (>100 levels is a design smell)
 
 **Tuning**:
 
@@ -132,8 +136,8 @@ injector = Injector(config=config)
 **Analysis**:
 
 1. Review total number of registered dependencies
-1. Identify if you have unbounded registration loops
-1. Consider if monolithic graph should be partitioned
+2. Identify if you have unbounded registration loops
+3. Consider if monolithic graph should be partitioned
 
 **Tuning**:
 
@@ -154,8 +158,8 @@ injector = Injector(config=config)
 **Analysis**:
 
 1. Count singleton-scoped dependencies in your registry
-1. Identify if singletons are being created dynamically (anti-pattern)
-1. Review if REQUEST-scoped would be more appropriate
+2. Identify if singletons are being created dynamically (anti-pattern)
+3. Review if REQUEST-scoped would be more appropriate
 
 **Tuning**:
 
@@ -173,14 +177,14 @@ injector = Injector(config=config)
 
 **Symptom**: `FactoryTimeoutError` during dependency creation.
 
-**Note**: Core does not enforce factory timeouts; this error is raised by
-timeout wrappers in di-effect-perf or custom application guards.
+**Note**: Core does not enforce factory timeouts; this error is raised by timeout wrappers in
+di-effect-perf or custom application guards.
 
 **Analysis**:
 
 1. Profile factory functions to identify slow operations
-1. Check for blocking I/O (database, network, file system)
-1. Review if factory should be async or lazy
+2. Check for blocking I/O (database, network, file system)
+3. Review if factory should be async or lazy
 
 **Tuning**:
 
@@ -320,8 +324,8 @@ injector = Injector(config=config)
 **Solution**:
 
 1. Review `resolution_path` from error
-1. Flatten hierarchy or use composition
-1. If legitimate, increase limit with 50% headroom
+2. Flatten hierarchy or use composition
+3. If legitimate, increase limit with 50% headroom
 
 ### Error: Graph size exceeded
 
@@ -330,8 +334,8 @@ injector = Injector(config=config)
 **Solution**:
 
 1. Audit total registrations: `len(injector.registry.all_keys())`
-1. Partition into multiple injectors by domain
-1. If monolithic is required, increase limit
+2. Partition into multiple injectors by domain
+3. If monolithic is required, increase limit
 
 ### Error: Cache size exceeded
 
@@ -340,8 +344,8 @@ injector = Injector(config=config)
 **Solution**:
 
 1. Count singletons: `sum(1 for reg in registry if reg.scope == Scope.SINGLETON)`
-1. Convert appropriate singletons to REQUEST scope
-1. Use external caching for large datasets
+2. Convert appropriate singletons to REQUEST scope
+3. Use external caching for large datasets
 
 ### Error: Factory timeout
 
@@ -350,19 +354,19 @@ injector = Injector(config=config)
 **Solution**:
 
 1. Profile factory with `time.perf_counter()`
-1. Move blocking ops to lazy initialization
-1. Use async factories for I/O-bound work
+2. Move blocking ops to lazy initialization
+3. Use async factories for I/O-bound work
 
 ---
 
 ## Best Practices
 
 1. **Monitor in production**: Track metrics before tuning
-1. **Add headroom**: Set limits 50-100% above observed peak usage
-1. **Tune incrementally**: Increase limits gradually based on data
-1. **Review architecture**: High limits may indicate design issues
-1. **Test limits**: Validate tuning with load tests before production
-1. **Document changes**: Record why limits were adjusted
+2. **Add headroom**: Set limits 50-100% above observed peak usage
+3. **Tune incrementally**: Increase limits gradually based on data
+4. **Review architecture**: High limits may indicate design issues
+5. **Test limits**: Validate tuning with load tests before production
+6. **Document changes**: Record why limits were adjusted
 
 ---
 

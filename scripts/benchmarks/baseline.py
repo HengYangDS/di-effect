@@ -5,9 +5,9 @@ Baselines are used for regression detection. This script helps create
 and manage versioned baseline snapshots.
 
 Usage:
-    python scripts/benchmarks/baseline.py save <name>    # Save current as baseline
-    python scripts/benchmarks/baseline.py list           # List all baselines
-    python scripts/benchmarks/baseline.py set <number>   # Set specific baseline as current
+    python -m scripts.benchmarks.baseline save <name>
+    python -m scripts.benchmarks.baseline list
+    python -m scripts.benchmarks.baseline set <number>
 """
 
 # ============================================================================
@@ -16,24 +16,57 @@ Usage:
 
 import json
 import shutil
-import sys
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
+
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._cli import CLIError
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
 # ============================================================================
 
-BENCHMARKS_DIR = Path('var/benchmarks')
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+
+BENCHMARKS_DIR = SCRIPT_ROOT / 'var' / 'benchmarks'
 BASELINE_DIR = BENCHMARKS_DIR / '.baseline'
 LATEST_FILE = BENCHMARKS_DIR / 'latest.json'
 CURRENT_BASELINE = BASELINE_DIR / 'current.json'
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
 
+app = typer.Typer(help='Manage benchmark baseline snapshots.', add_completion=False)
 
+
+@app.callback()
+def _apply_config(
+    ctx: typer.Context,
+    config_path: str = CONFIG_OPTION,
+    config_section: str = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> None:
+    args = SimpleNamespace()
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+
+
+@app.command()
 def save_baseline(name: str) -> None:
     """Save current results as a new baseline snapshot.
 
@@ -41,11 +74,10 @@ def save_baseline(name: str) -> None:
         name: Descriptive name for the baseline (e.g., 'initial', 'optimization_v2').
     """
     if not LATEST_FILE.exists():
-        print(f'Error: No latest results found at {LATEST_FILE}')
-        print(
-            'Run benchmarks first: pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json'
+        raise CLIError(
+            f'No latest results found at {LATEST_FILE}',
+            hint='Run benchmarks first: pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json',
         )
-        sys.exit(1)
 
     # Create baseline directory if needed
     BASELINE_DIR.mkdir(parents=True, exist_ok=True)
@@ -67,8 +99,8 @@ def save_baseline(name: str) -> None:
         CURRENT_BASELINE.unlink()
     CURRENT_BASELINE.symlink_to(target.name)
 
-    print(f'✓ Baseline saved: {target.name}')
-    print(f'✓ Current baseline updated to: {filename}')
+    print(f'OK: Baseline saved: {target.name}')
+    print(f'OK: Current baseline updated to: {filename}')
 
     # Show summary
     with open(target) as f:
@@ -77,7 +109,12 @@ def save_baseline(name: str) -> None:
         print(f'\nBaseline contains {len(benchmarks)} benchmarks')
 
 
-def list_baselines() -> None:
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _list_baselines() -> None:
     """List all available baseline snapshots."""
     if not BASELINE_DIR.exists():
         print('No baselines found.')
@@ -107,7 +144,7 @@ def list_baselines() -> None:
         print(f'  {baseline.name:<50} {count:>3} benchmarks, {size_kb:.1f}KB{marker}')
 
 
-def set_baseline(number: int) -> None:
+def _set_baseline(number: int) -> None:
     """Set a specific baseline as current.
 
     Args:
@@ -118,12 +155,10 @@ def set_baseline(number: int) -> None:
     matches = list(BASELINE_DIR.glob(pattern))
 
     if not matches:
-        print(f'Error: No baseline found matching {pattern}')
-        return
+        raise CLIError(f'No baseline found matching {pattern}')
 
     if len(matches) > 1:
-        print(f'Error: Multiple baselines found matching {pattern}')
-        return
+        raise CLIError(f'Multiple baselines found matching {pattern}')
 
     target = matches[0]
 
@@ -132,41 +167,33 @@ def set_baseline(number: int) -> None:
         CURRENT_BASELINE.unlink()
     CURRENT_BASELINE.symlink_to(target.name)
 
-    print(f'✓ Current baseline set to: {target.name}')
+    print(f'OK: Current baseline set to: {target.name}')
 
 
-def main():
+def _save(name: str) -> None:
+    """Save current results as a new baseline snapshot."""
+    save_baseline(name)
+
+
+def _list_() -> None:
+    """List all available baseline snapshots."""
+    _list_baselines()
+
+
+def _set(number: int) -> None:
+    """Set a specific baseline as current."""
+    _set_baseline(number)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
     """CLI entry point."""
-    if len(sys.argv) < 2:
-        print(__doc__)
-        sys.exit(1)
-
-    command = sys.argv[1]
-
-    if command == 'save':
-        if len(sys.argv) < 3:
-            print("Error: 'save' requires a name argument")
-            print('Usage: python scripts/benchmarks/baseline.py save <name>')
-            sys.exit(1)
-        name = sys.argv[2]
-        save_baseline(name)
-
-    elif command == 'list':
-        list_baselines()
-
-    elif command == 'set':
-        if len(sys.argv) < 3:
-            print("Error: 'set' requires a number argument")
-            print('Usage: python scripts/benchmarks/baseline.py set <number>')
-            sys.exit(1)
-        number = int(sys.argv[2])
-        set_baseline(number)
-
-    else:
-        print(f"Error: Unknown command '{command}'")
-        print(__doc__)
-        sys.exit(1)
+    return run_app(app)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -25,7 +26,8 @@
 Key takeaways:
 
 - CDC normalization/merge/checkpoint/watermark helpers live in `di_effect_data.cdc`.
-- Local checkpoint stores live in `di_effect_data.checkpoints` (file-based); adapter stores (Redis/PostgreSQL/etc.) are runtime-owned.
+- Local checkpoint stores live in `di_effect_data.checkpoints` (file-based); adapter stores
+  (Redis/PostgreSQL/etc.) are runtime-owned.
 
 Minimal usage (Python):
 
@@ -49,30 +51,36 @@ Notes:
 
 - Use file stores only for PoC/local runs.
 - Production checkpoint/watermark storage is adapter-owned (e.g., Redis/PostgreSQL).
-- Redis store types include Redis-protocol engines (for example, Dragonfly);
-  keep `checkpoint.store.type` as `redis` for portability.
-- If you need a local resolver, inject factories into `resolve_checkpoint_store` and keep `checkpoint.store.uri` in metadata.
+- Redis store types include Redis-protocol engines (for example, Dragonfly); keep
+  `checkpoint.store.type` as `redis` for portability.
+- If you need a local resolver, inject factories into `resolve_checkpoint_store` and keep
+  `checkpoint.store.uri` in metadata.
 - For bootstraps, set `existing_zipper_rows = []` and the first batch will create version 1 rows.
 
 ### Zipper Merge Rules - CDC
 
 Ordering:
 
-- Sort events per `pk` by `(source_ts, source_seq)` where `source_seq` is binlog file+pos or CDC offset.
+- Sort events per `pk` by `(source_ts, source_seq)` where `source_seq` is binlog file+pos or CDC
+  offset.
 - Define a platform constant `FAR_FUTURE_TS` within DolphinDB's supported timestamp range.
 - If multiple events share the same `source_ts`, the largest `source_seq` wins for that timestamp.
-- If CDC lacks `source_seq`, derive a deterministic tie-breaker (e.g., `(ingest_ts, event_id)`), not arrival order.
+- If CDC lacks `source_seq`, derive a deterministic tie-breaker (e.g., `(ingest_ts, event_id)`), not
+  arrival order.
 
-1. If no current row exists, insert with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`.
-1. If current row exists and payload changes:
-
-- close current row: `valid_to_ts = source_ts`, `is_current = false`
-- insert new version with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
-
-3. For deletes:
+1. If no current row exists, insert with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`,
+   `is_current = true`.
+2. If current row exists and payload changes:
 
 - close current row: `valid_to_ts = source_ts`, `is_current = false`
-- insert tombstone with `op` = `d`, `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
+- insert new version with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`,
+  `is_current = true`
+
+1. For deletes:
+
+- close current row: `valid_to_ts = source_ts`, `is_current = false`
+- insert tombstone with `op` = `d`, `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`,
+  `is_current = true`
 
 ### CDC Merge Skeleton - DolphinDB
 
@@ -172,7 +180,8 @@ Notes:
 - Dedup events by (`pk`, `source_ts`, `source_seq`) before merge to make retries idempotent.
 - For production, batch by `pk` and use grouped updates to avoid row-by-row overhead.
 - Keep `op` and payload conventions aligned with your CDC source.
-- If the source allows primary key changes, normalize them into `delete` + `create` in the ingest adapter.
+- If the source allows primary key changes, normalize them into `delete` + `create` in the ingest
+  adapter.
 
 ### CDC Checkpoint - Minimal
 

@@ -2,13 +2,19 @@
 
 ## Overview
 
-This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) data processing patterns** - critical techniques for preventing look-ahead bias in quantitative finance backtesting and ensuring data integrity.
+This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) data processing
+patterns** - critical techniques for preventing look-ahead bias in quantitative finance backtesting
+and ensuring data integrity.
 
-**Core Problem**: Financial data changes over time (earnings restatements, stock splits, fundamental updates). Using the latest data for historical analysis creates look-ahead bias, inflating backtest performance by 10-30% annualized.
+**Core Problem**: Financial data changes over time (earnings restatements, stock splits, fundamental
+updates). Using the latest data for historical analysis creates look-ahead bias, inflating backtest
+performance by 10-30% annualized.
 
-**Solution**: CDC captures all data changes as event streams, and PIT tables maintain historical snapshots showing exactly what information was available at each point in time.
+**Solution**: CDC captures all data changes as event streams, and PIT tables maintain historical
+snapshots showing exactly what information was available at each point in time.
 
-**Why This Matters**: Institutional quantitative funds are required to prove their backtest methodology prevents look-ahead bias. PIT semantics are industry standard for compliance.
+**Why This Matters**: Institutional quantitative funds are required to prove their backtest
+methodology prevents look-ahead bias. PIT semantics are industry standard for compliance.
 
 ---
 
@@ -25,11 +31,12 @@ This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) 
 
 ### Change Data Capture (CDC)
 
-**Definition**: Technology to track and capture database changes (INSERT/UPDATE/DELETE) as event streams.
+**Definition**: Technology to track and capture database changes (INSERT/UPDATE/DELETE) as event
+streams.
 
 **How It Works**:
 
-```
+```text
 Database Modification → Binary Log Entry → CDC Parser → Event Stream
 Example: UPDATE stock_fundamentals SET pe_ratio = 25.3 WHERE symbol = 'AAPL'
          ↓
@@ -51,7 +58,8 @@ Example: UPDATE stock_fundamentals SET pe_ratio = 25.3 WHERE symbol = 'AAPL'
 
 ### Point-in-Time (PIT) Semantics
 
-**Definition**: Historical data snapshot showing exactly what information was available at a specific moment.
+**Definition**: Historical data snapshot showing exactly what information was available at a
+specific moment.
 
 **Problem Without PIT**:
 
@@ -100,7 +108,7 @@ def backtest_2023():
 
 **Algorithm Overview**:
 
-```
+```text
 CDC Event Stream
     ↓
 Step 1: Normalize Events
@@ -170,7 +178,7 @@ def query_pit(zipper: List[ZipperRow], as_of_date: datetime) -> Dict:
 
 **Output Example**:
 
-```
+```text
 PIT Query: as_of_date='2024-01-10'
 Result: {'symbol': 'AAPL', 'pe_ratio': 24.1, 'roe': 0.35}
 
@@ -199,13 +207,14 @@ Result: {'symbol': 'AAPL', 'pe_ratio': 25.3, 'roe': 0.35}
 - Checkpoint and resume from last position
 - Implement watermark-based processing
 
-**Quant Use Case**: Real-time replication of stock fundamental database for low-latency factor calculation
+**Quant Use Case**: Real-time replication of stock fundamental database for low-latency factor
+calculation
 
 **Run**: `python -m examples.cdc_and_pit.binlog_realtime`
 
 **Architecture**:
 
-```
+```text
 MySQL Database (Source)
     ↓ (binary log replication)
 Binlog Stream Reader
@@ -483,7 +492,7 @@ returns_correct = backtest_with_pit()   # 22% annualized return
 
 ### Recommended Sequence (1.5 hours):
 
-```
+```text
 Step 1: cdc_to_pit.py (25min)
   ↓
   Learn: Core CDC-to-PIT conversion algorithm, zipper table pattern
@@ -518,7 +527,7 @@ Step 3: fundamental_pit.py (30min)
 
 ### Typical CDC/PIT Pipeline:
 
-```
+```text
 Source Database (MySQL)
     ↓ (binlog replication)
 CDC Capture (binlog_realtime.py)
@@ -673,8 +682,8 @@ with ThreadPoolExecutor(max_workers=NUM_SHARDS) as executor:
 **A**: Likely look-ahead bias. Check:
 
 1. Using `publish_date` (not `report_date`) for PIT lookup
-1. CDC events are processed in timestamp order
-1. No accidental use of latest data in historical analysis
+2. CDC events are processed in timestamp order
+3. No accidental use of latest data in historical analysis
 
 **Debug**:
 
@@ -693,9 +702,9 @@ print(f"Max difference: {diff.max():.2%}")       # Investigate if >5%
 **A**: Downstream processing is slower than source writes. Solutions:
 
 1. Increase parallel processing (shard by symbol)
-1. Batch commits to target database (every 100 events vs every event)
-1. Add more CDC processing workers
-1. Check for slow queries in target database (add indexes)
+2. Batch commits to target database (every 100 events vs every event)
+3. Add more CDC processing workers
+4. Check for slow queries in target database (add indexes)
 
 **Monitor**:
 
@@ -742,11 +751,10 @@ except Exception as e:
 
 ### External Resources:
 
-- CDC Debezium: https://debezium.io/documentation/
-- SCD Type 2: https://en.wikipedia.org/wiki/Slowly_changing_dimension
-- MySQL Binlog: https://dev.mysql.com/doc/internals/en/binary-log.html
+- CDC Debezium: <https://debezium.io/documentation/>
+- SCD Type 2: <https://en.wikipedia.org/wiki/Slowly_changing_dimension>
+- MySQL Binlog: <https://dev.mysql.com/doc/internals/en/binary-log.html>
 
-**Total Examples**: 3 files (~800 lines)
-**Time Investment**: 1.5 hours for complete mastery
-**Critical Skill**: Preventing look-ahead bias is mandatory for institutional quant funds
-**Next Steps**: Apply PIT semantics to `quant_scenarios/` production pipelines
+**Total Examples**: 3 files (~800 lines) **Time Investment**: 1.5 hours for complete mastery
+**Critical Skill**: Preventing look-ahead bias is mandatory for institutional quant funds **Next
+Steps**: Apply PIT semantics to `quant_scenarios/` production pipelines

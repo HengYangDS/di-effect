@@ -7,7 +7,6 @@
 import os
 import re
 import subprocess
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
@@ -16,39 +15,32 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import CLI_PACKAGE
+from scripts._shared._script_utils import PACKAGES_DIRNAME
+from scripts._shared._script_utils import SCRIPTS_DIRNAME
+from scripts._shared._script_utils import TOOLS_DIRNAME
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Ensure CLI scripts use Typer instead of argparse.', add_completion=False)
-
-ROOT_OPT = typer.Option(None, '--root', help='Repo root to scan (default: auto-detect).')
-PATHS_OPT = typer.Option(
-    None,
-    '--path',
-    help='Paths to scan (defaults to scripts/tools/di-effect-cli).',
-)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 ARGPARSE_RE = re.compile(r'^\s*(import argparse|from argparse import)\b')
 DEFAULT_PATHS = (
-    'scripts',
-    'tools',
-    'packages/di-effect-cli',
+    SCRIPTS_DIRNAME,
+    TOOLS_DIRNAME,
+    f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}',
 )
 EXCLUDED_DIRS = {
     '.git',
@@ -60,8 +52,18 @@ EXCLUDED_DIRS = {
 }
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Ensure CLI scripts use Typer instead of argparse.', add_completion=False)
+
+ROOT_OPT = typer.Option(None, '--root', help='Repo root to scan (default: auto-detect).')
+
+PATHS_OPT = typer.Option(
+    None,
+    '--path',
+    help=f'Paths to scan (defaults to {", ".join(DEFAULT_PATHS)}).',
+)
 
 
 @app.command()
@@ -83,6 +85,11 @@ def run(
         script_path=Path(__file__),
     )
     return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _git_ls_files(root: Path, pathspecs: Sequence[str]) -> List[Path]:
@@ -132,7 +139,7 @@ def _scan_files(root: Path, files: Iterable[Path]) -> List[Tuple[str, int, str]]
     violations: List[Tuple[str, int, str]] = []
     for path in files:
         try:
-            content = path.read_text(encoding='utf-8-sig')
+            content = read_text(path, encoding='utf-8-sig')
         except (OSError, UnicodeError):
             continue
         for idx, line in enumerate(content.splitlines(), start=1):
@@ -160,13 +167,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

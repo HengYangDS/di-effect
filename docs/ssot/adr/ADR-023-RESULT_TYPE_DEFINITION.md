@@ -8,11 +8,15 @@
 - **Latest Version**: 4.8
 - **Scope**: Core (di-effect-core)
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR governs the Result algebra, explicit error boundaries, and observability semantics; user code and plugins are out of scope.
+> **Boundary Statement**: This ADR governs the Result algebra, explicit error boundaries, and
+> observability semantics; user code and plugins are out of scope.
 >
-> **Ops Note**: Logging uses `di_effect_core.serde.safe_encode` (ADR-026); if unavailable, fall back to safe string rendering.
+> **Ops Note**: Logging uses `di_effect_core.serde.safe_encode` (ADR-026); if unavailable, fall back
+> to safe string rendering.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -42,31 +46,43 @@
 
 ## Background
 
-di-effect-core is a framework kernel that must keep failure semantics explicit, composable, and auditable for enterprise use. Exceptions are not values and therefore do not compose; they are also hard to analyze in static typing and hard to observe reliably in production.
+di-effect-core is a framework kernel that must keep failure semantics explicit, composable, and
+auditable for enterprise use. Exceptions are not values and therefore do not compose; they are also
+hard to analyze in static typing and hard to observe reliably in production.
 
-A Result algebra turns failures into values, enabling deterministic composition, type-driven reasoning, and structured observability. To preserve correctness, exception capture must be explicit and separated from core composition.
+A Result algebra turns failures into values, enabling deterministic composition, type-driven
+reasoning, and structured observability. To preserve correctness, exception capture must be explicit
+and separated from core composition.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How do we define a Result type that is mathematically sound, logically composable, and operationally safe while keeping exception boundaries explicit and performance stable?
+**Core Question**: How do we define a Result type that is mathematically sound, logically
+composable, and operationally safe while keeping exception boundaries explicit and performance
+stable?
 
 ### First-Principles Requirements - Invariants
 
-- **Semantic invariant**: Result is a disjoint, tagged sum type with exactly one active branch (success or failure).
-- **Behavioral invariant**: Composition must not implicitly capture exceptions; failure must short-circuit deterministically.
-- **Closure invariant**: Only Success and Failure are valid constructors; type-level unions do not define the algebra.
+- **Semantic invariant**: Result is a disjoint, tagged sum type with exactly one active branch
+  (success or failure).
+- **Behavioral invariant**: Composition must not implicitly capture exceptions; failure must
+  short-circuit deterministically.
+- **Closure invariant**: Only Success and Failure are valid constructors; type-level unions do not
+  define the algebra.
 
 ### Functional Requirements
 
 - **Typed branches**: Success and Failure must be explicit and typed.
 - **Composition laws**: map/flat_map/or_else must support Functor/Monad reasoning.
 - **Explicit boundary**: exception capture is opt-in via a Safe API or attempt primitive.
-- **Safe boundary semantics**: Safe API captures Exception by default; optional exception filters are explicit and narrow the error type only when requested.
-- **Closed hierarchy**: Result is a closed hierarchy by design; external subclassing is not part of the contract.
-- **Explicit constructors**: core construction uses Success/Failure and Result.success/failure; no short aliases in core.
-- **No implicit truthiness**: Result does not define **__bool__** to avoid implicit control flow.
+- **Safe boundary semantics**: Safe API captures Exception by default; optional exception filters
+  are explicit and narrow the error type only when requested.
+- **Closed hierarchy**: Result is a closed hierarchy by design; external subclassing is not part of
+  the contract.
+- **Explicit constructors**: core construction uses Success/Failure and Result.success/failure; no
+  short aliases in core.
+- **No implicit truthiness**: Result does not define ****bool**** to avoid implicit control flow.
 
 **Continued**:
 
@@ -75,8 +91,10 @@ A Result algebra turns failures into values, enabling deterministic composition,
 - **Safe logging**: structured logging must never throw, with redaction support.
 - **Metadata limits**: metadata size and key counts are bounded to prevent unbounded growth.
 - **Error chain**: capture cause/context for diagnostics with cycle and depth limits.
-- **Partial extraction**: unwrap/expect are explicit boundary-only tools, not a default control flow.
-- **Boundary exception type**: unwrap/expect raise UnwrapError that carries the halted Result for audit and diagnostics.
+- **Partial extraction**: unwrap/expect are explicit boundary-only tools, not a default control
+  flow.
+- **Boundary exception type**: unwrap/expect raise UnwrapError that carries the halted Result for
+  audit and diagnostics.
 
 **Continued**:
 
@@ -96,36 +114,48 @@ A Result algebra turns failures into values, enabling deterministic composition,
 - **Wire protocols**: stable serialization formats are handled at the application boundary.
 - **BaseException capture**: system-exit conditions remain outside the error channel.
 - **Typing.Union as SSOT**: a Union alias is not a semantic definition of Result.
-- **Convenience combinators**: map_or/map_or_else, apply, swap (only for Exception-valued Success), zip/zip_with, ensure, and inspect_success/inspect_failure live in `di_effect_core.result.extensions` (see ADR-024).
-- **Do-notation**: generator-based do-notation is out of scope; it requires type-checker plugin support.
+- **Convenience combinators**: map_or/map_or_else, apply, swap (only for Exception-valued Success),
+  zip/zip_with, ensure, and inspect_success/inspect_failure live in
+  `di_effect_core.result.extensions` (see ADR-024).
+- **Do-notation**: generator-based do-notation is out of scope; it requires type-checker plugin
+  support.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow [guidelines.md](../../rules/guidelines.md).
-- **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an explicit subset only.
+- **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow
+  [guidelines.md](../../rules/guidelines.md).
+- **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an
+  explicit subset only.
 - **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
-- **Safe Encoder**: Safe encoding contract and adapters are SSOT in ADR-026; Result logging uses `di_effect_core.serde.safe_encode`.
-- **Result Representation**: Result is a closed hierarchy; typing.Union may be used locally for narrowing but is not the definition.
+- **Safe Encoder**: Safe encoding contract and adapters are SSOT in ADR-026; Result logging uses
+  `di_effect_core.serde.safe_encode`.
+- **Result Representation**: Result is a closed hierarchy; typing.Union may be used locally for
+  narrowing but is not the definition.
 
 **Continued**:
 
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
-- **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+  lock files.
+- **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this
+  ADR only references them.
 
 ---
 
 ## Decision
 
-**Selected Approach**: Result Core (Exact API) with explicit Safe API boundary and a safe log encoder contract.
+**Selected Approach**: Result Core (Exact API) with explicit Safe API boundary and a safe log
+encoder contract.
 
 ### Key Properties Coverage
 
@@ -150,32 +180,42 @@ A Result algebra turns failures into values, enabling deterministic composition,
 **Notes**:
 
 - Metadata merge is shallow and right-biased across tracing and audit contexts.
-- Metadata participates in equality and hashing when components are hashable; value-only comparisons are an explicit opt-in outside the core.
+- Metadata participates in equality and hashing when components are hashable; value-only comparisons
+  are an explicit opt-in outside the core.
 - Redaction applies to metadata only; value/error payloads are never redacted by the core.
-- Safe encoder contract is defined in ADR-026; Result logging delegates to `di_effect_core.serde.safe_encode`.
-- Naming convention is T for current value, U/V for mapped values, E for error, F for mapped error. A/B are reserved for theoretical laws only.
+- Safe encoder contract is defined in ADR-026; Result logging delegates to
+  `di_effect_core.serde.safe_encode`.
+- Naming convention is T for current value, U/V for mapped values, E for error, F for mapped error.
+  A/B are reserved for theoretical laws only.
 - typing.Union is a convenience for local type narrowing, not a semantic definition.
 - Core naming avoids short aliases (ok/err); explicit constructors are required for auditability.
 
 **Continued**:
 
-- Error channel policy is defined in ADR-028; framework errors only enter Result via explicit boundary APIs.
+- Error channel policy is defined in ADR-028; framework errors only enter Result via explicit
+  boundary APIs.
 
 ### Core API Surface - SSOT
 
-- **Constructors**: `Result.success(value, *, tracing=None, audit=None)`, `Result.failure(error, *, tracing=None, audit=None)`, `Success(...)`, `Failure(...)`.
+- **Constructors**: `Result.success(value, *, tracing=None, audit=None)`,
+  `Result.failure(error, *, tracing=None, audit=None)`, `Success(...)`, `Failure(...)`.
 - **Predicates**: `is_success()`, `is_failure()`.
-- **Exact combinators**: `map`, `flat_map`, `map_error`, `or_else`, `fold` (exact combinators never capture exceptions).
-- **Batch combinators**: `sequence(results)`, `traverse(items, f)` (fail-fast; accumulation is not part of core).
+- **Exact combinators**: `map`, `flat_map`, `map_error`, `or_else`, `fold` (exact combinators never
+  capture exceptions).
+- **Batch combinators**: `sequence(results)`, `traverse(items, f)` (fail-fast; accumulation is not
+  part of core).
 - **Diagnostics and observability**: `error_chain`, `with_tracing`, `with_audit`.
 
 ### Boundary APIs - SSOT
 
 - **Exception capture**: `attempt(...)` and `safe(exceptions=...)` in `di_effect_core.result.safe`.
-- **Safe combinators**: `map_safe(result, f, exceptions=...)` and `flat_map_safe(result, f, exceptions=...)` in `di_effect_core.result.safe`.
-- **Explicit extraction**: `unwrap()` and `expect(message)` are boundary-only and must not be used for control flow.
+- **Safe combinators**: `map_safe(result, f, exceptions=...)` and
+  `flat_map_safe(result, f, exceptions=...)` in `di_effect_core.result.safe`.
+- **Explicit extraction**: `unwrap()` and `expect(message)` are boundary-only and must not be used
+  for control flow.
 - **Boundary exception**: UnwrapError includes the halted Result instance for audit and debugging.
-- **Safe logging**: `to_log_dict(...)` in `di_effect_core.result.logging`, delegating to `di_effect_core.serde.safe_encode` (ADR-026).
+- **Safe logging**: `to_log_dict(...)` in `di_effect_core.result.logging`, delegating to
+  `di_effect_core.serde.safe_encode` (ADR-026).
 
 ### Metadata Merge Rules - SSOT
 
@@ -201,22 +241,27 @@ A Result algebra turns failures into values, enabling deterministic composition,
 ### Schema-Driven Serialization - pydantic/marshmallow
 
 - **Strengths**: Strong validation and rich ecosystems.
-- **Constraints**: Heavy dependency footprint and not aligned with lightweight log safety; pydantic v2 does not support Python 3.6.
+- **Constraints**: Heavy dependency footprint and not aligned with lightweight log safety; pydantic
+  v2 does not support Python 3.6.
 
 ### Typing.Union as Result Definition
 
 - **Strengths**: Short annotations and convenient narrowing.
-- **Constraints**: Lacks constructor control and disjoint-tag semantics; cannot serve as the algebraic definition.
+- **Constraints**: Lacks constructor control and disjoint-tag semantics; cannot serve as the
+  algebraic definition.
 
 ### Short Aliases - ok/err
 
 - **Strengths**: Concise call sites.
-- **Constraints**: Implicit semantics in enterprise code review; reduced searchability and higher onboarding cost.
+- **Constraints**: Implicit semantics in enterprise code review; reduced searchability and higher
+  onboarding cost.
 
 ### Explicit Result Core + Safe API + Safe Encoder - Selected
 
-- **Strengths**: Clear boundaries, composability, safe observability, and stable enterprise audit paths.
-- **Constraints**: Requires explicit opt-in when capturing exceptions; schema validation stays at the boundary.
+- **Strengths**: Clear boundaries, composability, safe observability, and stable enterprise audit
+  paths.
+- **Constraints**: Requires explicit opt-in when capturing exceptions; schema validation stays at
+  the boundary.
 - **Serde module**: Safe encoder contract lives in ADR-026 and is used by Result logging.
 
 ---
@@ -245,10 +290,10 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Sum type invariant -> explicit Success and Failure branches only.
-1. Explicit boundary invariant -> no implicit capture in core combinators.
-1. Observability requirement -> immutable metadata and safe log encoding.
-1. Closure invariant -> closed hierarchy with explicit constructors.
-1. Enterprise safety -> metadata-aware equality and audit-safe logging defaults.
+2. Explicit boundary invariant -> no implicit capture in core combinators.
+3. Observability requirement -> immutable metadata and safe log encoding.
+4. Closure invariant -> closed hierarchy with explicit constructors.
+5. Enterprise safety -> metadata-aware equality and audit-safe logging defaults.
 
 ---
 
@@ -284,7 +329,8 @@ flowchart LR
  style User fill:#f8fafc,stroke:#e2e8f0,stroke-width:1px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Core composition remains exception-transparent; Safe API is the only capture boundary.
+**Isolation Mechanism**: Core composition remains exception-transparent; Safe API is the only
+capture boundary.
 
 ---
 
@@ -306,14 +352,15 @@ flowchart LR
 
 ### Performance Conclusion
 
-No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced
+at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
 1. Benchmarks for map/flat_map/fold/sequence and safe.attempt meet targets on CI baselines.
-1. Safe log encoding never raises and preserves redaction behavior.
-1. Metadata merge rules are verified with property tests across Success/Failure mixes.
-1. Functor/Monad law checks pass for core combinators.
+2. Safe log encoding never raises and preserves redaction behavior.
+3. Metadata merge rules are verified with property tests across Success/Failure mixes.
+4. Functor/Monad law checks pass for core combinators.
 
 ---
 
@@ -630,7 +677,8 @@ class UnwrapError(Exception):
 
 ### C. Boundary Rule
 
-Core combinators must never catch exceptions. Exception capture is a separate boundary that returns Failure explicitly.
+Core combinators must never catch exceptions. Exception capture is a separate boundary that returns
+Failure explicitly.
 
 ### D. Metadata and Redaction
 
@@ -640,7 +688,7 @@ Core combinators must never catch exceptions. Exception capture is a separate bo
 
 ### E. Error Chain Semantics
 
-- Traverse **__cause__** first, then **__context__** when not suppressed.
+- Traverse ****cause**** first, then ****context**** when not suppressed.
 - Apply cycle detection to prevent loops.
 - Enforce a maximum depth to keep logs bounded.
 

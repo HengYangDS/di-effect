@@ -18,47 +18,6 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================
-# Services
-# ============================================================================
-
-
-class Config:
-    """Configuration (should be SINGLETON)."""
-
-    _count = 0
-
-    def __init__(self) -> None:
-        Config._count += 1
-        self.id = Config._count
-        self.db_url = 'postgresql://localhost/db'
-        print(f'[Config #{self.id}] Created')
-
-
-class ConnectionPool:
-    """Connection pool (should be SINGLETON)."""
-
-    _count = 0
-
-    def __init__(self, config: Inject[Config]) -> None:
-        ConnectionPool._count += 1
-        self.id = ConnectionPool._count
-        self.config = config
-        print(f'[Pool #{self.id}] Created with Config #{config.id}')
-
-
-class RequestHandler:
-    """Request handler (should be TRANSIENT)."""
-
-    _count = 0
-
-    def __init__(self, pool: Inject[ConnectionPool]) -> None:
-        RequestHandler._count += 1
-        self.id = RequestHandler._count
-        self.pool = pool
-        print(f'[Handler #{self.id}] Created with Pool #{pool.id}')
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
@@ -127,3 +86,43 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Services
+# ============================================================================
+
+
+class Config:
+    """Configuration (should be SINGLETON)."""
+
+    _count = 0
+
+    def __init__(self) -> None:
+        Config._count += 1
+        self.id = Config._count
+        self.db_url = 'postgresql://localhost/db'
+        print(f'[Config #{self.id}] Created')
+
+
+class ConnectionPool:
+    """Connection pool (should be SINGLETON)."""
+
+    _count = 0
+
+    def __init__(self, config: Inject[Config]) -> None:
+        ConnectionPool._count += 1
+        self.id = ConnectionPool._count
+        self.config = config
+        print(f'[Pool #{self.id}] Created with Config #{config.id}')
+
+
+class RequestHandler:
+    """Request handler (should be TRANSIENT)."""
+
+    _count = 0
+
+    def __init__(self, pool: Inject[ConnectionPool]) -> None:
+        RequestHandler._count += 1
+        self.id = RequestHandler._count
+        self.pool = pool
+        print(f'[Handler #{self.id}] Created with Pool #{pool.id}')

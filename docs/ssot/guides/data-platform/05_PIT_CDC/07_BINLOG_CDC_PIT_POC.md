@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -25,25 +26,28 @@
 
 > **Goal**: Show Stage 1 CDC via binlog-style events feeding a PIT zipper output.
 
-This PoC simulates MySQL row-based binlog events (write/update/delete) as JSONL
-records. The binlog reader maps each row event into CDC events, routes events
-per table, fans out into per-table PIT zipper outputs (daily bars + fundamentals),
-writes per-table checkpoint files for resume/replay, emits a stream checkpoint
-(binlog cursor), and emits CDC lag/ops metrics for validation.
+This PoC simulates MySQL row-based binlog events (write/update/delete) as JSONL records. The binlog
+reader maps each row event into CDC events, routes events per table, fans out into per-table PIT
+zipper outputs (daily bars + fundamentals), writes per-table checkpoint files for resume/replay,
+emits a stream checkpoint (binlog cursor), and emits CDC lag/ops metrics for validation.
 
 ---
 
 ## Capability Statement
 
 - `source.type = binlog` + `source.format = binlog-jsonl` demonstrates binlog CDC ingestion.
-- `source.pk` is required and supports a per-table mapping (`daily_bars`/`fundamentals`) for primary keys.
+- `source.pk` is required and supports a per-table mapping (`daily_bars`/`fundamentals`) for primary
+  keys.
 - Binlog row events are mapped to CDC ops (`c/u/d`) with `source_ts` and `source_seq`.
 - Binlog `binlog_file` + `log_pos` are normalized into a monotonic `source_seq`.
-- PIT merge produces zipper tables (`daily_bars_zipper`, `fundamentals_zipper`) with `valid_from_ts`, `valid_to_ts`, and `is_current`.
+- PIT merge produces zipper tables (`daily_bars_zipper`, `fundamentals_zipper`) with
+  `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted per table for audit and replay (includes last binlog file/pos).
 - Stream checkpoint captures the last binlog cursor across all tables.
-- CDC metrics (`cdc_metrics.json`) capture op counts, lag seconds, table counts, and binlog file counts.
-- Built-in IO registration: `register_binlog_io(io_manager)` in `di_effect_dataeng.io_connectors.registry`.
+- CDC metrics (`cdc_metrics.json`) capture op counts, lag seconds, table counts, and binlog file
+  counts.
+- Built-in IO registration: `register_binlog_io(io_manager)` in
+  `di_effect_dataeng.io_connectors.registry`.
 
 ---
 
@@ -101,18 +105,21 @@ RUN-80 examples.cdc_and_pit.binlog_realtime
 
 ## Execution Notes
 
-- The JSONL payload mirrors MySQL row-based binlog events (`write_rows`, `update_rows`, `delete_rows`).
+- The JSONL payload mirrors MySQL row-based binlog events (`write_rows`, `update_rows`,
+  `delete_rows`).
 - Each row event is mapped to CDC `op` values (`c/u/d`) with a deterministic ordering.
 - Binlog rotation is simulated by switching `binlog_file` values to validate ordering across files.
 - A routing step splits CDC events by table before each table-specific merge.
 - Daily bars + fundamentals are merged into separate zipper tables with the same PIT rules.
 - Metrics are written to `cdc_metrics.json` to verify lag/op counts and table/binlog distribution.
 - Stream checkpoint (`cdc_checkpoint_stream.json`) captures the resume cursor for the binlog stream.
-- Checkpoint consistency is validated: stream cursor >= each table cursor and equals the max table cursor for this batch.
+- Checkpoint consistency is validated: stream cursor >= each table cursor and equals the max table
+  cursor for this batch.
 
 ---
 
 ## Evidence Bundle
 
 - Example file: `examples/cdc_and_pit/binlog_realtime.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_binlog_cdc_pit_example`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_binlog_cdc_pit_example`

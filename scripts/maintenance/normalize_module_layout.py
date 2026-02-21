@@ -5,7 +5,6 @@
 # ============================================================================
 
 import json
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -14,30 +13,98 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._script_utils import EXAMPLES_DIRNAME
+from scripts._shared._script_utils import PACKAGES_DIRNAME
+from scripts._shared._script_utils import SCRIPTS_DIRNAME
+from scripts._shared._script_utils import TESTS_DIRNAME
+from scripts._shared._script_utils import TOOLS_DIRNAME
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Normalize module layout sections.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DIVIDER_LINE = '# ============================================================================'
 SCHEMA_PATH = SCRIPT_ROOT / '.codex' / 'module_layout.schema.json'
-TARGET_DIRS = ('packages', 'tests', 'scripts', 'examples', 'tools')
+TARGET_DIRS = (
+    PACKAGES_DIRNAME,
+    TESTS_DIRNAME,
+    SCRIPTS_DIRNAME,
+    EXAMPLES_DIRNAME,
+    TOOLS_DIRNAME,
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Normalize module layout sections.', add_completion=False)
+
+# Helpers
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    apply: bool = typer.Option(False, '--apply', help='Write changes to disk.'),
+    changed_only: bool = typer.Option(
+        True,
+        '--changed-only/--all',
+        help='Normalize only changed files (default) or all target files.',
+    ),
+    base: Optional[str] = typer.Option(None, '--base', help='Git base ref for diff.'),
+    head: Optional[str] = typer.Option(None, '--head', help='Git head ref for diff.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        apply=apply,
+        changed_only=changed_only,
+        base=base,
+        head=head,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = repo_root()
+    schema = _load_schema_safe(SCHEMA_PATH)
+    if schema is None:
+        return 1
+    targets = _collect_targets_safe(root, args.changed_only, args.base, args.head)
+    if targets is None:
+        return 1
+    if not targets:
+        print('No target files found.')
+        return 0
+
+    changes, warnings = _process_targets(root, targets, schema, args.apply)
+    _emit_warnings(warnings)
+
+    if not changes:
+        print('No normalization needed.')
+        return 0
+
+    _emit_changes(changes, args.apply)
+    return 0
+
 
 # ============================================================================
 # Helpers
@@ -49,7 +116,7 @@ def _load_schema(path: Path) -> dict:
     if not path.exists():
         message = f'Module layout schema not found: {path}'
         raise FileNotFoundError(message)
-    data = json.loads(path.read_text(encoding='utf-8'))
+    data = json.loads(read_text(path, encoding='utf-8'))
     if not isinstance(data, dict):
         raise TypeError('Module layout schema must be a JSON object.')
     return data
@@ -61,13 +128,13 @@ def _context_for_path(root: Path, path: Path) -> str:
     if not rel.parts:
         return 'other'
     head = rel.parts[0]
-    if head == 'packages':
+    if head == PACKAGES_DIRNAME:
         return 'library'
-    if head in ('scripts', 'tools'):
+    if head in (SCRIPTS_DIRNAME, TOOLS_DIRNAME):
         return 'script'
-    if head == 'examples':
+    if head == EXAMPLES_DIRNAME:
         return 'example'
-    if head == 'tests':
+    if head == TESTS_DIRNAME:
         return 'test'
     return 'other'
 
@@ -91,20 +158,31 @@ def _strip_blank_edges(lines: List[str]) -> List[str]:
     return lines[start:end]
 
 
-def _first_nonblank(lines: List[str]) -> Optional[str]:
-    """Return first nonblank."""
+def _is_comment(line: str) -> bool:
+    """Return whether line is a comment."""
+    stripped = line.strip()
+    return bool(stripped) and stripped.startswith('#')
+
+
+def _first_content_line(lines: List[str]) -> Optional[str]:
+    """Return first nonblank, non-comment line."""
     for line in lines:
-        if line.strip():
-            return line
+        stripped = line.strip()
+        if not stripped or _is_comment(line):
+            continue
+        return line
     return None
 
 
-def _last_top_level_line(lines: List[str]) -> Optional[str]:
-    """Return last top level line."""
+def _last_top_level_content_line(lines: List[str]) -> Optional[str]:
+    """Return last top level non-comment line."""
     for line in reversed(lines):
-        if not line.strip():
+        stripped = line.strip()
+        if not stripped or _is_comment(line):
             continue
         if line == line.lstrip():
+            if stripped.startswith((')', ']', '}')):
+                continue
             return line
     return None
 
@@ -119,7 +197,7 @@ def _is_top_level_def(line: str) -> bool:
 
 def _starts_with_def_block(lines: List[str]) -> bool:
     """Return starts with def block."""
-    first = _first_nonblank(lines)
+    first = _first_content_line(lines)
     if not first:
         return False
     return _is_top_level_def(first)
@@ -127,11 +205,69 @@ def _starts_with_def_block(lines: List[str]) -> bool:
 
 def _ends_with_def_block(lines: List[str]) -> bool:
     """Return ends with def block."""
-    last_top = _last_top_level_line(lines)
+    last_top = _last_top_level_content_line(lines)
     if not last_top:
         return False
     stripped = last_top.lstrip()
     return stripped.startswith(('def ', 'class '))
+
+
+def _has_real_content(lines: List[str]) -> bool:
+    """Return whether section has real content."""
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or _is_comment(line):
+            continue
+        return True
+    return False
+
+
+def _collapse_blank_runs(lines: List[str], max_blank: int = 2) -> List[str]:
+    """Collapse top-level blank runs."""
+    output: List[str] = []
+    blank_run = 0
+    last_indent = 0
+    for line in lines:
+        if line.strip() == '':
+            if last_indent == 0:
+                blank_run += 1
+                if blank_run <= max_blank:
+                    output.append('')
+                continue
+            output.append(line)
+            continue
+        blank_run = 0
+        last_indent = len(line) - len(line.lstrip())
+        output.append(line)
+    return output
+
+
+def _remove_decorator_gaps(lines: List[str]) -> List[str]:
+    """Remove blank lines between decorators and their defs."""
+    output: List[str] = []
+    idx = 0
+    while idx < len(lines):
+        line = lines[idx]
+        output.append(line)
+        if _is_top_level_def(line) and line.lstrip().startswith('@'):
+            lookahead = idx + 1
+            while lookahead < len(lines) and lines[lookahead].strip() == '':
+                lookahead += 1
+            if lookahead < len(lines) and _is_top_level_def(lines[lookahead]):
+                idx = lookahead
+                continue
+        idx += 1
+    return output
+
+
+def _normalize_section_lines(lines: List[str]) -> List[str]:
+    """Normalize section content spacing."""
+    lines = _strip_blank_edges(lines)
+    if not lines:
+        return []
+    lines = _collapse_blank_runs(lines)
+    lines = _remove_decorator_gaps(lines)
+    return _strip_blank_edges(lines)
 
 
 def _extract_sections(lines: List[str]) -> Tuple[List[str], List[Tuple[str, List[str]]], List[str]]:
@@ -216,21 +352,21 @@ def _render_sections(
     prev_ends_with_def = _ends_with_def_block(prefix)
     if sections:
         for name, section_lines in sections:
-            starts_with_def = _starts_with_def_block(section_lines)
+            normalized_lines = _normalize_section_lines(section_lines)
+            if not _has_real_content(normalized_lines):
+                continue
+            starts_with_def = _starts_with_def_block(normalized_lines)
             if output:
-                if output[-1].strip() != '':
-                    output.append('')
-                if prev_ends_with_def:
-                    output.append('')
+                while output and output[-1].strip() == '':
+                    output.pop()
+                required = 2 if prev_ends_with_def else 1
+                output.extend([''] * required)
             output.append(DIVIDER_LINE)
             output.append('# {0}'.format(name))
             output.append(DIVIDER_LINE)
-            output.append('')
-            if starts_with_def:
-                output.append('')
-            stripped = _strip_blank_edges(section_lines)
-            output.extend(stripped)
-            prev_ends_with_def = _ends_with_def_block(section_lines)
+            output.extend([''] * (2 if starts_with_def else 1))
+            output.extend(normalized_lines)
+            prev_ends_with_def = _ends_with_def_block(normalized_lines)
 
     suffix = _strip_blank_edges(suffix)
     if suffix:
@@ -242,7 +378,7 @@ def _render_sections(
 
 def _normalize_file(path: Path, schema: dict, context: str, apply: bool) -> Tuple[bool, List[str]]:
     """Normalize file."""
-    original = path.read_text(encoding='utf-8')
+    original = read_text(path, encoding='utf-8')
     lines = original.splitlines()
     if DIVIDER_LINE not in original:
         return False, []
@@ -257,7 +393,7 @@ def _normalize_file(path: Path, schema: dict, context: str, apply: bool) -> Tupl
     if normalized == original:
         return False, []
     if apply:
-        path.write_text(normalized, encoding='utf-8', newline='\n')
+        write_text(path, normalized, encoding='utf-8', newline='\n')
     return True, []
 
 
@@ -356,64 +492,14 @@ def _emit_changes(changes: List[str], apply: bool) -> None:
         print(f'- {rel}')
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    apply: bool = typer.Option(False, '--apply', help='Write changes to disk.'),
-    changed_only: bool = typer.Option(
-        True,
-        '--changed-only/--all',
-        help='Normalize only changed files (default) or all target files.',
-    ),
-    base: Optional[str] = typer.Option(None, '--base', help='Git base ref for diff.'),
-    head: Optional[str] = typer.Option(None, '--head', help='Git head ref for diff.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(
-        apply=apply,
-        changed_only=changed_only,
-        base=base,
-        head=head,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    root = repo_root()
-    schema = _load_schema_safe(SCHEMA_PATH)
-    if schema is None:
-        return 1
-    targets = _collect_targets_safe(root, args.changed_only, args.base, args.head)
-    if targets is None:
-        return 1
-    if not targets:
-        print('No target files found.')
-        return 0
-
-    changes, warnings = _process_targets(root, targets, schema, args.apply)
-    _emit_warnings(warnings)
-
-    if not changes:
-        print('No normalization needed.')
-        return 0
-
-    _emit_changes(changes, args.apply)
-    return 0
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
     return run_app(app)
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

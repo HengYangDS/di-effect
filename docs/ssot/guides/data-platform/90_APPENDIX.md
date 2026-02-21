@@ -55,8 +55,9 @@
 
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >
-> **SSOT**: The policy registry (`di_effect_data/policy/registry.toml`) defines the approved metadata keys; Appendix A is the documentation mirror.
-> **Derived export**: Machine-readable JSON exports are optional and extension-owned; when present they are derived from the policy registry.
+> **SSOT**: The policy registry (`di_effect_data/policy/registry.toml`) defines the approved
+> metadata keys; Appendix A is the documentation mirror. **Derived export**: Machine-readable JSON
+> exports are optional and extension-owned; when present they are derived from the policy registry.
 
 Key takeaways:
 
@@ -78,12 +79,13 @@ Notes:
 
 - Do not reuse metric names as metadata keys.
 - Audit events must include `event`, `actor`, `resource`, `timestamp`.
-- Registry format: TOML is the policy registry SSOT; Appendix A is the documentation mirror; JSON exports are optional; YAML is config-only.
+- Registry format: TOML is the policy registry SSOT; Appendix A is the documentation mirror; JSON
+  exports are optional; YAML is config-only.
 
 ### A.1 Pipeline and Step Keys - Compact
 
-Do not edit derived exports by hand.
-Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerate Appendix A and optional exports.
+Do not edit derived exports by hand. Update the policy registry
+(`di_effect_data/policy/registry.toml`) and regenerate Appendix A and optional exports.
 
 <!-- REGISTRY:BEGIN -->
 
@@ -252,14 +254,17 @@ Update the policy registry (`di_effect_data/policy/registry.toml`) and regenerat
 
 Notes:
 
-- `catalog.owner` is the data product/catalog owner; `ownership.team` is the pipeline operational owner. They may match, but they are not interchangeable.
-- `bi.*` keys are consumption metadata; they do not change execution and are emitted by adapters/catalogs.
+- `catalog.owner` is the data product/catalog owner; `ownership.team` is the pipeline operational
+  owner. They may match, but they are not interchangeable.
+- `bi.*` keys are consumption metadata; they do not change execution and are emitted by
+  adapters/catalogs.
 
 ### A.3 Mapping and Key Rules
 
 - **Core mappings**: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.
 
-- **Also mapped**: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`, `ddb.*`.
+- **Also mapped**: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`,
+  `ddb.*`.
 
 - **Additional mappings**: `trigger.*`, `lifecycle.*`, `cache.*`, `release.version`, `obs.*`.
   Reserved key rules:
@@ -270,7 +275,8 @@ Notes:
 
 - Adapters must not mutate metadata (derive new fields instead).
 
-- Governance profile requires `ownership.team` and `audit.sink`; `ownership.contact` is strongly recommended.
+- Governance profile requires `ownership.team` and `audit.sink`; `ownership.contact` is strongly
+  recommended.
 
 Key enums and constraints:
 
@@ -289,8 +295,8 @@ Key enums and constraints:
 Notes:
 
 - `s3` URIs cover S3-compatible object stores (including Aliyun OSS).
-- `redis` store types cover Redis protocol-compatible engines (for example, Dragonfly);
-  keep `checkpoint.store.type` and `cache.store` as `redis` for portability.
+- `redis` store types cover Redis protocol-compatible engines (for example, Dragonfly); keep
+  `checkpoint.store.type` and `cache.store` as `redis` for portability.
 
 ---
 
@@ -305,8 +311,8 @@ Key takeaways:
 
 ### B.1 Type/Key Validation and Workflow - SSOT
 
-The policy registry is the schema SSOT for allowed keys and types (pipeline and step); Appendix A is the documentation mirror.
-Unknown keys are warnings by default and errors in strict mode.
+The policy registry is the schema SSOT for allowed keys and types (pipeline and step); Appendix A is
+the documentation mirror. Unknown keys are warnings by default and errors in strict mode.
 
 ```text
 load_policy_keys(source): parse policy registry (SSOT) or optional JSON export (derived) -> {profiles, keys}
@@ -317,21 +323,28 @@ policy_mode(env): strict+fail in ('ci'); warn and preserve in runtime
 
 Notes:
 
-- Use strict mode in CI for fast feedback; runtime warns and preserves unknown keys for availability.
+- Use strict mode in CI for fast feedback; runtime warns and preserves unknown keys for
+  availability.
 - `validate_policy_semantics` follows B.2.
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
-- CI should lint the policy registry (SSOT-11 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md)).
-- Verify Appendix A mirror alignment. Optional JSON export generation uses SSOT-12 in [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
+- CI should lint the policy registry (SSOT-11 in
+  [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md)).
+- Verify Appendix A mirror alignment. Optional JSON export generation uses SSOT-12 in
+  [05_RUNBOOK_REGISTRY.md](../reference/05_RUNBOOK_REGISTRY.md).
 
 ### B.2 Semantic Validation Rules - Summary
 
 Summary:
 
-- `trigger.*`: event trigger requires `trigger.source` + `trigger.event`; non-event must not set `trigger.event`.
-- `backfill.*`: require `backfill.window` or `backfill.event_window`; event window only for event triggers.
-- `sql.*`: `sql.path` + `sql.dialect` together; `sql.mode` requires `sql.path`; allow listed dialects/modes.
+- `trigger.*`: event trigger requires `trigger.source` + `trigger.event`; non-event must not set
+  `trigger.event`.
+- `backfill.*`: require `backfill.window` or `backfill.event_window`; event window only for event
+  triggers.
+- `sql.*`: `sql.path` + `sql.dialect` together; `sql.mode` requires `sql.path`; allow listed
+  dialects/modes.
 - `ddb.*`: `ddb.script.path` + `ddb.target.table` together.
-- `source.*`: required fields vary by source type; failover/degrade rules apply when `source.candidates` or `source.degrade.*` are set.
+- `source.*`: required fields vary by source type; failover/degrade rules apply when
+  `source.candidates` or `source.degrade.*` are set.
 - `sink.*`: required fields vary by sink type; `sink.mode` restricted to allowed values.
 
 Notes:
@@ -351,7 +364,8 @@ Notes:
 
 #### `backfill.*`
 
-- If any of `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy` set, require `backfill.window` or `backfill.event_window`.
+- If any of `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy` set, require
+  `backfill.window` or `backfill.event_window`.
 - `backfill.event_window` requires `trigger.type=event`.
 - `backfill.dedup_key` requires `backfill.event_window`.
 - `backfill.late_policy` in {drop,reprocess,quarantine}.
@@ -367,7 +381,8 @@ Notes:
 #### `ddb.*`
 
 - `ddb.script.path` and `ddb.target.table` required together.
-- `ddb.table.type`/`ddb.table.partition`/`ddb.table.options` are optional descriptors for table intent.
+- `ddb.table.type`/`ddb.table.partition`/`ddb.table.options` are optional descriptors for table
+  intent.
 
 #### `source.*`
 
@@ -380,7 +395,8 @@ Notes:
   - `api` requires `source.url`.
   - `memmap` requires `source.path` + `memmap.dtype` + `memmap.shape`.
   - `dolphindb` requires `ddb.script.path` and `ddb.target.table`.
-  - `duckdb` requires `source.table` or `sql.path` (database via `source.params.database` or `source.path`).
+  - `duckdb` requires `source.table` or `sql.path` (database via `source.params.database` or
+    `source.path`).
 
 **Continued**:
 
@@ -409,7 +425,8 @@ Key takeaways:
 - Native support varies by orchestrator.
 - External policies are enforced by adapters or services.
 
-Legend: **Native** = built-in orchestrator support; **Mapped** = via adapter mapping; **External** = via extension services.
+Legend: **Native** = built-in orchestrator support; **Mapped** = via adapter mapping; **External** =
+via extension services.
 
 ### C.1 Orchestrator Policies
 
@@ -425,9 +442,9 @@ Legend: **Native** = built-in orchestrator support; **Mapped** = via adapter map
 
 ### C.2 Data Policies
 
-Data policies are External across all orchestrators for `quality.*`, `schema.*`, `catalog.*`, `bi.*`, `lifecycle.*`, `cache.*`, `obs.*`.
-Also External: `sql.*`, `ddb.*`, `source.*`, `sink.*`, `governance.*`.
-`lineage.emit` is Mapped across all.
+Data policies are External across all orchestrators for `quality.*`, `schema.*`, `catalog.*`,
+`bi.*`, `lifecycle.*`, `cache.*`, `obs.*`. Also External: `sql.*`, `ddb.*`, `source.*`, `sink.*`,
+`governance.*`. `lineage.emit` is Mapped across all.
 
 Notes:
 
@@ -482,7 +499,8 @@ Notes:
 
 > **Goal**: Provide a complete metadata example for enterprise ETL.
 
-Note: Canonical PipelineSpec and AdapterContext templates live in Appendix L; this appendix is an extended metadata example.
+Note: Canonical PipelineSpec and AdapterContext templates live in Appendix L; this appendix is an
+extended metadata example.
 
 Key takeaways:
 
@@ -588,7 +606,8 @@ Examples:
 
 - Airflow maps `resource.queue`/`resource.concurrency` to `task.pool`/`task.pool_slots`.
 - Prefect maps `sla.max_duration_s` to `task.timeout_seconds`.
-- Dagster maps `partition.key`/`partition.granularity` to `job.tags['partition'] = f'{key}:{granularity}'`.
+- Dagster maps `partition.key`/`partition.granularity` to
+  `job.tags['partition'] = f'{key}:{granularity}'`.
 
 Notes:
 
@@ -701,7 +720,8 @@ Notes:
 
 - Conflicts should be visible in validation errors or warnings.
 - Prefer fail-fast in CI and warn in runtime.
-- Schedule granularity inference uses `croniter` when available (baseline 2020-01-01 UTC), with a heuristic fallback when it is not installed.
+- Schedule granularity inference uses `croniter` when available (baseline 2020-01-01 UTC), with a
+  heuristic fallback when it is not installed.
 
 ---
 
@@ -736,7 +756,8 @@ Checklist:
 
 > **Goal**: Provide a single-source set of DSL and adapter examples.
 
-Reader guide: Use these as the canonical reference for contract examples; other snippets are illustrative only.
+Reader guide: Use these as the canonical reference for contract examples; other snippets are
+illustrative only.
 
 ### L.1 PipelineSpec + StepSpec - Minimal
 
@@ -854,7 +875,8 @@ Example: JSON data map snapshot (minimal)
 Notes:
 
 - Keep dataset ids stable across releases.
-- If code integrity is needed, capture `script.hash` via the script registry/audit events; keep data map snapshots dataset-centric.
+- If code integrity is needed, capture `script.hash` via the script registry/audit events; keep data
+  map snapshots dataset-centric.
 - Store snapshots in the audit sink for reproducible governance queries.
 
 ---
@@ -925,7 +947,8 @@ store(report, audit_sink)
 Notes:
 
 - `impact_score` thresholds align with the governance section in 06_GOVERNANCE_OBSERVABILITY.md.
-- Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin reproducibility.
+- Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin
+  reproducibility.
 
 ### Appendix N.1: Data Map Snapshot Schema (Minimal)
 
@@ -1041,7 +1064,8 @@ Notes:
 
 - `freshness_sla_s` mirrors `obs.freshness_sla_s` for convenience in the data map UI.
 - `backlog_limit_rows` should be defined in catalog config or data map settings, not metadata keys.
-- For hot path guidance, see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+- For hot path guidance, see
+  [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
 ---
 
@@ -1381,13 +1405,15 @@ Notes:
 - Always include `run_id`, dataset id, and chosen source (or `null` when degraded).
 - Emit `source.failover.count` and `source.degraded` signals alongside the audit event.
 - Store payloads in append-only audit sinks.
-- Source resilience overview: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+- Source resilience overview: see
+  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
 
 ---
 
 ## Appendix T: CSV Params (File/Object Store)
 
-> **Goal**: Make CSV read/write behavior explicit and consistent across file and object store connectors.
+> **Goal**: Make CSV read/write behavior explicit and consistent across file and object store
+> connectors.
 
 Key takeaways:
 
@@ -1413,8 +1439,10 @@ Common params:
 
 Notes:
 
-- `csv.fieldnames` overrides header inference; when provided and rows are empty, the header is still emitted.
-- If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit `csv.escapechar` unless required.
+- `csv.fieldnames` overrides header inference; when provided and rows are empty, the header is still
+  emitted.
+- If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit
+  `csv.escapechar` unless required.
 
 ---
 
@@ -1437,7 +1465,8 @@ Key takeaways:
 
 Notes:
 
-- Use `feature.*` and `training.*` for ML, `universe.*`/`signal.*` for research, `bi.*` for BI, and `rag.*`/`prompt.*` for AI.
+- Use `feature.*` and `training.*` for ML, `universe.*`/`signal.*` for research, `bi.*` for BI, and
+  `rag.*`/`prompt.*` for AI.
 
 ---
 

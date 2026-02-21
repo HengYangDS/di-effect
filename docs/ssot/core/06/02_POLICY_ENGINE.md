@@ -6,7 +6,9 @@
 - **Reading Time**: 15 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -23,10 +25,10 @@ This document defines the **policy engine** used to unify semantic validation un
 ## Table of Contents
 
 1. [Overview](#1-overview)
-1. [Core primitives](#2-core-primitives)
-1. [Evaluation flow](#3-evaluation-flow)
-1. [Data metadata integration](#4-data-metadata-integration)
-1. [Extension guidance](#5-extension-guidance)
+2. [Core primitives](#2-core-primitives)
+3. [Evaluation flow](#3-evaluation-flow)
+4. [Data metadata integration](#4-data-metadata-integration)
+5. [Extension guidance](#5-extension-guidance)
 
 ---
 
@@ -89,8 +91,8 @@ flowchart LR
 > **Section Goal**: Provide a strict path for adding new policy rules.
 
 1. Implement a rule as a pure function returning `ValidationIssue` items.
-1. Register the rule on a `PolicyEngine` instance (avoid module globals).
-1. Pass the engine explicitly to validation entry points.
+2. Register the rule on a `PolicyEngine` instance (avoid module globals).
+3. Pass the engine explicitly to validation entry points.
 
 ```python
 from di_effect_core.policy.context import PolicyContext

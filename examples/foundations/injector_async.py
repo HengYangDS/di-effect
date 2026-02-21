@@ -22,46 +22,6 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 
 # ============================================================================
-# Services
-# ============================================================================
-
-
-class DatabaseConfig:
-    """Database configuration."""
-
-    def __init__(self) -> None:
-        self.host = 'localhost'
-        self.port = 5432
-        print('[Config] Created')
-
-
-class AsyncDatabase:
-    """Async database connection."""
-
-    def __init__(self, config: Inject[DatabaseConfig]) -> None:
-        self.config = config
-        print(f'[Database] Connected to {config.host}:{config.port}')
-
-    async def query(self, sql: str) -> str:
-        """Execute async query."""
-        await asyncio.sleep(0.01)  # Simulate async IO
-        return f'[Result] {sql}'
-
-
-class AsyncUserRepository:
-    """Async user repository."""
-
-    def __init__(self, db: Inject[AsyncDatabase]) -> None:
-        self.db = db
-        print('[UserRepo] Created')
-
-    async def find_user(self, user_id: int) -> dict:
-        """Find user asynchronously."""
-        result = await self.db.query(f'SELECT * FROM users WHERE id={user_id}')
-        return {'id': user_id, 'data': result}
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
@@ -136,3 +96,42 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Services
+# ============================================================================
+
+
+class DatabaseConfig:
+    """Database configuration."""
+
+    def __init__(self) -> None:
+        self.host = 'localhost'
+        self.port = 5432
+        print('[Config] Created')
+
+
+class AsyncDatabase:
+    """Async database connection."""
+
+    def __init__(self, config: Inject[DatabaseConfig]) -> None:
+        self.config = config
+        print(f'[Database] Connected to {config.host}:{config.port}')
+
+    async def query(self, sql: str) -> str:
+        """Execute async query."""
+        await asyncio.sleep(0.01)  # Simulate async IO
+        return f'[Result] {sql}'
+
+
+class AsyncUserRepository:
+    """Async user repository."""
+
+    def __init__(self, db: Inject[AsyncDatabase]) -> None:
+        self.db = db
+        print('[UserRepo] Created')
+
+    async def find_user(self, user_id: int) -> dict:
+        """Find user asynchronously."""
+        result = await self.db.query(f'SELECT * FROM users WHERE id={user_id}')
+        return {'id': user_id, 'data': result}

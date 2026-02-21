@@ -10,7 +10,8 @@
 
 ## Overview
 
-This category contains assessment documents for evaluating DolphinDB against platform requirements, including capability analysis, compatibility risks, and version baselines.
+This category contains assessment documents for evaluating DolphinDB against platform requirements,
+including capability analysis, compatibility risks, and version baselines.
 
 ---
 
@@ -41,20 +42,20 @@ This category contains assessment documents for evaluating DolphinDB against pla
 ### For Decision Makers
 
 1. Read [overview.md](overview.md) - 5 minute summary
-1. Review [compatibility_risks.md](compatibility_risks.md) - Understand risks
-1. Check [Executive Summary](../00_EXECUTIVE_SUMMARY.md) - Final decision guide
+2. Review [compatibility_risks.md](compatibility_risks.md) - Understand risks
+3. Check [Executive Summary](../00_EXECUTIVE_SUMMARY.md) - Final decision guide
 
 ### For Architects
 
 1. Read [capabilities.md](capabilities.md) - Full capability matrix
-1. Review [assessment.md](assessment.md) - Detailed technical fit
-1. Check [version_facts.md](version_facts.md) - Technical constraints
+2. Review [assessment.md](assessment.md) - Detailed technical fit
+3. Check [version_facts.md](version_facts.md) - Technical constraints
 
 ### For Developers
 
 1. Review [sdk_plugins.md](sdk_plugins.md) - Integration APIs
-1. Check [streaming_batch.md](streaming_batch.md) - Processing patterns
-1. See [02_poc_planning](../02_poc_planning/README.md) - Next steps
+2. Check [streaming_batch.md](streaming_batch.md) - Processing patterns
+3. See [02_poc_planning](../02_poc_planning/README.md) - Next steps
 
 ---
 

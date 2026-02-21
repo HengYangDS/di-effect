@@ -3,14 +3,15 @@
 - **Document ID**: DOC-GUIDE-035
 - **Owner**: Engineering Team
 - **Status**: Active
-- **Last Updated**: 2026-02-20
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Last Updated**: 2026-02-21
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 ## Executive Summary
 
 The di-effect codebase maintains **exceptional quality standards** with:
 
-- ✅ **96.31% test coverage** (target: 80%)
+- ✅ **96.31% test coverage** (target: 95% line / 90% branch)
 - ✅ **Zero ruff lint issues** (422 files checked)
 - ✅ **Zero mypy type errors**
 - ✅ **Zero complexity warnings**
@@ -21,7 +22,7 @@ The di-effect codebase maintains **exceptional quality standards** with:
 
 ### Overall Statistics
 
-```
+```text
 Total Lines: 17,239
 Covered: 16,801
 Missing: 438
@@ -56,9 +57,12 @@ Coverage: 96.31%
 | cache.py     | 46%      | Partial coverage          |
 | metadata.py  | 47%      | Partial coverage          |
 
-**Analysis**: These files contain version-specific import logic. Low coverage is expected when running on Python 3.14 where all modern imports succeed. The `pragma: no cover` markers are correctly placed for fallback branches.
+**Analysis**: These files contain version-specific import logic. Low coverage is expected when
+running on Python 3.13 where all modern imports succeed. The `pragma: no cover` markers are
+correctly placed for fallback branches.
 
-**Recommendation**: ✅ **No action required** - This is acceptable for compatibility shims. Consider multi-version CI testing if critical.
+**Recommendation**: ✅ **No action required** - This is acceptable for compatibility shims. Consider
+multi-version CI testing if critical.
 
 ---
 
@@ -72,7 +76,7 @@ $ python -m ruff check packages/
 Success: no issues found in 422 source files ✅
 
 # Mypy (type checker)
-$ python scripts/run/run_mypy.py
+$ python -m scripts.run.run_mypy
 Success: no issues found in 422 source files ✅
 
 # Complexity (C901)
@@ -91,13 +95,14 @@ Files over 400 lines requiring periodic review:
 | injector/core.py          | 431   | ✅ Pass    | Core injector      |
 | io_connectors/registry.py | 423   | ✅ Pass    | Connector registry |
 
-**Analysis**: All large files pass complexity checks. The scope manager (665 lines) is well-organized with 35 methods and 10 test cases.
+**Analysis**: All large files pass complexity checks. The scope manager (665 lines) is
+well-organized with 35 methods and 10 test cases.
 
 ---
 
 ## Performance Benchmarks
 
-### Current Baseline (Python 3.14, Windows)
+### Current Baseline (Python 3.12, Windows)
 
 | Operation                   | Time    | Throughput | Status       |
 | --------------------------- | ------- | ---------- | ------------ |
@@ -119,7 +124,7 @@ Files over 400 lines requiring periodic review:
 
 ### Test Organization
 
-```
+```text
 tests/
 ├── unit/           # Fast, isolated unit tests (primary)
 ├── integration/    # Component integration tests
@@ -138,13 +143,13 @@ tests/
 
 ```toml
 [tool.pytest.ini_options]
-addopts = "-ra -q --strict-markers --benchmark-disable -m 'not benchmark' -n auto"
+addopts = "... see pyproject.toml for full list ..."
 testpaths = ["packages", "tests"]
 ```
 
 - **Parallel execution**: pytest-xdist (`-n auto`)
 - **Benchmarks excluded**: Run separately with `make test-benchmark`
-- **Coverage target**: 80% (actual: 96.31%)
+- **Coverage target**: 95% line / 90% branch (line actual: 96.31%)
 
 ---
 
@@ -179,17 +184,17 @@ Current quality metrics **exceed all targets**. No critical improvements needed.
 
 1. **Multi-version testing for compat package**
 
-- Set up CI matrix for Python 3.8-3.14
+- Set up CI matrix for Python 3.6-3.13
 - Test fallback import paths
 - Estimated effort: 2-4 hours
 
-2. **Benchmark CI integration**
+1. **Benchmark CI integration**
 
 - Add benchmark runs to CI pipeline
 - Auto-detect regressions
 - Estimated effort: 4-6 hours
 
-3. **Code documentation**
+1. **Code documentation**
 
 - Add docstring examples to complex methods
 - Generate API documentation with Sphinx
@@ -202,7 +207,7 @@ Current quality metrics **exceed all targets**. No critical improvements needed.
 - Use `mutmut` to validate test effectiveness
 - Estimated effort: 1-2 days
 
-2. **Performance profiling**
+1. **Performance profiling**
 
 - Profile hot paths with py-spy
 - Optimize critical sections
@@ -232,7 +237,7 @@ All passing:
 
 ### CI Requirements
 
-- Coverage ≥ 80% (actual: 96.31%) ✅
+- Coverage ≥ 95% line / 90% branch (line actual: 96.31%) ✅
 - Ruff: Zero issues ✅
 - Mypy: Zero errors ✅
 - All tests passing ✅
@@ -248,14 +253,14 @@ All passing:
 ### Short-term (Next Sprint)
 
 1. Document benchmark workflow in contributor guide
-1. Add baseline comparison to CI (optional)
-1. Create quarterly quality review process
+2. Add baseline comparison to CI (optional)
+3. Create quarterly quality review process
 
 ### Long-term (Next Quarter)
 
 1. Evaluate multi-version testing strategy
-1. Consider mutation testing pilot
-1. Explore automated API documentation
+2. Consider mutation testing pilot
+3. Explore automated API documentation
 
 ---
 
@@ -263,7 +268,7 @@ All passing:
 
 The di-effect codebase maintains **exceptional quality standards** that far exceed industry norms:
 
-- 📊 Coverage: 96.31% (vs 80% target = **+16pp**)
+- 📊 Coverage: 96.31% (vs 95% line target = **+1.31pp**)
 - 🔍 Linting: Zero issues
 - 🎯 Type safety: 100% typed with zero errors
 - ⚡ Performance: Benchmarked and tracked
@@ -271,6 +276,5 @@ The di-effect codebase maintains **exceptional quality standards** that far exce
 
 **Status**: ✅ **EXCELLENT** - No urgent improvements required.
 
-*Last validated*: 2026-02-20
-*Next review*: 2026-03-20 (monthly)
-*Automation*: Consider scheduled quality reports
+*Last validated*: 2026-02-20 *Next review*: 2026-03-20 (monthly) *Automation*: Consider scheduled
+quality reports

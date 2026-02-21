@@ -1,6 +1,7 @@
 # DI+Effect Documentation
 
-**Welcome to the DI+Effect documentation hub.** This guide helps you navigate our comprehensive documentation suite efficiently.
+**Welcome to the DI+Effect documentation hub.** This guide helps you navigate our comprehensive
+documentation suite efficiently.
 
 ## 🚀 Quick Start (Choose Your Path)
 
@@ -46,7 +47,7 @@
 
 #### 🔗 Relationship & Promotion Path
 
-```
+```text
 Research (Exploration) → POC Validation → Evidence Pack → SSOT Proposal → ADR (Binding)
          ↑                                                                   ↓
          └─────────────────────── Feedback & Iteration ──────────────────────┘
@@ -84,36 +85,36 @@ Research (Exploration) → POC Validation → Evidence Pack → SSOT Proposal �
 #### **Add a New Feature**
 
 1. Review related ADRs: [ADR Index](ssot/adr/README.md)
-1. Check core types: [Core Types Spec](ssot/core/02/01_CORE_TYPES_SPEC.md)
-1. Follow implementation guide: [Implementation Guide](ssot/core/05/01_IMPLEMENTATION_GUIDE.md)
-1. Write tests: [Testing Strategy](ssot/guides/reference/04_TESTING_STRATEGY.md)
+2. Check core types: [Core Types Spec](ssot/core/02/01_CORE_TYPES_SPEC.md)
+3. Follow implementation guide: [Implementation Guide](ssot/core/05/01_IMPLEMENTATION_GUIDE.md)
+4. Write tests: [Testing Strategy](ssot/guides/reference/04_TESTING_STRATEGY.md)
 
 #### **Debug Performance Issues**
 
-2. Check resource limits: [Resource Limits Tuning](ssot/guides/perf/02_RESOURCE_LIMITS_TUNING.md)
-1. Use diagnostics: [Lifecycle Diagnostics](ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md)
-1. Troubleshoot: [Troubleshooting Guide](ssot/guides/perf/06_TROUBLESHOOTING.md)
+1. Check resource limits: [Resource Limits Tuning](ssot/guides/perf/02_RESOURCE_LIMITS_TUNING.md)
+2. Use diagnostics: [Lifecycle Diagnostics](ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md)
+3. Troubleshoot: [Troubleshooting Guide](ssot/guides/perf/06_TROUBLESHOOTING.md)
 
 #### **Write a New ADR**
 
 1. Use template: [ADR Template](ssot/adr/ADR_TEMPLATE.md)
-1. Check dependencies: [ADR Dependency Map](ssot/adr/ADR_DEPENDENCY_MAP.md)
-1. Follow style guide: [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
-1. Register document: [REGISTRY.md](ssot/REGISTRY.md)
+2. Check dependencies: [ADR Dependency Map](ssot/adr/ADR_DEPENDENCY_MAP.md)
+3. Follow style guide: [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
+4. Register document: [REGISTRY.md](ssot/REGISTRY.md)
 
 #### **Evaluate a New Technology**
 
 1. Create research doc in: [research/](research/README.md)
-1. Follow structure: See existing research documents for reference
-1. Prepare evidence pack: [POC Planning](research/vendors/dolphindb/02_poc_planning/README.md)
-1. Promote to SSOT: Follow governance workflow
+2. Follow structure: See existing research documents for reference
+3. Prepare evidence pack: [POC Planning](research/vendors/dolphindb/02_poc_planning/README.md)
+4. Promote to SSOT: Follow governance workflow
 
 #### **Set Up Development Environment**
 
 1. Quick start: [QUICKSTART.md](QUICKSTART.md)
-1. Repo layout: [Repo Layout](ssot/guides/reference/06_REPO_LAYOUT.md)
-1. Run checks: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
-1. IDE setup: [IDE Tooling](ssot/guides/reference/10_IDE_TOOLING.md)
+2. Repo layout: [Repo Layout](ssot/guides/reference/06_REPO_LAYOUT.md)
+3. Run checks: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
+4. IDE setup: [IDE Tooling](ssot/guides/reference/10_IDE_TOOLING.md)
 
 ---
 
@@ -144,7 +145,7 @@ Run SSOT validation gates (see [NOTICE.md](ssot/NOTICE.md)):
 
 ```bash
 # Full policy gate (RUN-01)
-python -m scripts.run.run_policy_gate
+python -m scripts.run.run_policy
 
 # Doc-specific checks
 # SSOT-01: doc anchors
@@ -173,7 +174,8 @@ python -m scripts.run.run_policy_gate
 
 - **Document Registry**: [REGISTRY.md](ssot/REGISTRY.md) - Canonical document index
 - **SSOT Notice**: [NOTICE.md](ssot/NOTICE.md) - SSOT validation tools
-- **Runbook Registry**: [05_RUNBOOK_REGISTRY.md](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) - Command reference
+- **Runbook Registry**: [05_RUNBOOK_REGISTRY.md](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) -
+  Command reference
 
 ---
 
@@ -203,10 +205,10 @@ python -m scripts.run.run_policy_gate
 ### Contribution Workflow
 
 1. Check existing docs in [REGISTRY](ssot/REGISTRY.md)
-1. Create/update documentation
-1. Run validation: `python -m scripts.run.run_policy_gate`
-1. Register new docs in [REGISTRY.md](ssot/REGISTRY.md)
-1. Update relevant indexes
+2. Create/update documentation
+3. Run validation: `python -m scripts.run.run_policy`
+4. Register new docs in [REGISTRY.md](ssot/REGISTRY.md)
+5. Update relevant indexes
 
 See main [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 
@@ -216,9 +218,11 @@ See main [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 
 - **Repository**: [GitHub/GitLab URL]
 - **Issue Tracker**: [Issues URL]
-- **Reference Map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
+- **Reference Map**:
+  [guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao → Fa → Shu → Yong)
 
-**Need Help?**
+### Need Help?
 
 - 📧 Contact: Architecture Committee
 - 💬 Discussion: [Link to discussion forum/slack]

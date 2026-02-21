@@ -6,8 +6,8 @@ services:
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
       PREFECT_UI_URL: http://localhost:4200
-      PREFECT_SERVER_API_AUTH_STRING: admin:DI_Effect_666!
-      PREFECT_API_AUTH_STRING: admin:DI_Effect_666!
+      PREFECT_SERVER_API_AUTH_STRING: admin:ChangeMe_123!
+      PREFECT_API_AUTH_STRING: admin:ChangeMe_123!
       PREFECT_SERVER_ANALYTICS_ENABLED: "False"
       PREFECT_HOME: /opt/prefect/var
       PYTHONPYCACHEPREFIX: /opt/prefect/di-effect/var/cache/pycache
@@ -33,17 +33,17 @@ services:
       - prefect-server
     environment:
       PREFECT_API_URL: http://prefect-server:4200/api
-      PREFECT_API_AUTH_STRING: admin:DI_Effect_666!
+      PREFECT_API_AUTH_STRING: admin:ChangeMe_123!
       DI_EFFECT_E2E_USE_DOLPHINDB: "0"
       DI_EFFECT_E2E_KEEP_ARTIFACTS: "1"
       DI_EFFECT_IT_MYSQL_HOST: mysql
       DI_EFFECT_IT_MYSQL_USER: admin
-      DI_EFFECT_IT_MYSQL_PASSWORD: DI_Effect_666!
+      DI_EFFECT_IT_MYSQL_PASSWORD: ChangeMe_123!
       DI_EFFECT_IT_MYSQL_DATABASE: app_db
       DI_EFFECT_IT_MYSQL_PORT: "3306"
       DI_EFFECT_IT_DOLPHINDB_URL: dolphindb:8848
       DI_EFFECT_IT_DOLPHINDB_USER: admin
-      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "DI_Effect_666!"
+      DI_EFFECT_IT_DOLPHINDB_PASSWORD: "ChangeMe_123!"
       PREFECT_HOME: /opt/prefect/var
       PYTHONPYCACHEPREFIX: /opt/prefect/di-effect/var/cache/pycache
     volumes:

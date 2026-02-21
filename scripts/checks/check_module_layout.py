@@ -1,5 +1,4 @@
 """Fail if module layout rules are violated in key paths."""
-# ruff: noqa: E402
 
 # ============================================================================
 # Imports
@@ -8,27 +7,59 @@
 import ast
 import json
 import os
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._script_utils import EXAMPLES_DIRNAME
+from scripts._shared._script_utils import PACKAGES_DIRNAME
+from scripts._shared._script_utils import SCRIPTS_DIRNAME
+from scripts._shared._script_utils import TESTS_DIRNAME
+from scripts._shared._script_utils import TOOLS_DIRNAME
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+DIVIDER_LINE = '# ============================================================================'
+SCHEMA_PATH = SCRIPT_ROOT / '.codex' / 'module_layout.schema.json'
+TARGET_DIRS = (
+    PACKAGES_DIRNAME,
+    TESTS_DIRNAME,
+    SCRIPTS_DIRNAME,
+    EXAMPLES_DIRNAME,
+    TOOLS_DIRNAME,
+)
+SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
+MIN_CONTENT_SECTIONS = 2
+DIVIDER_BLANK_DEFAULT = 1
+DIVIDER_BLANK_ADJACENT = 2
+DOCSTRING_LABELS = ('Responsibility:', 'Usage:', 'Boundary:')
+DOCSTRING_MIN_LINES = 4
+DOCSTRING_MAX_LINES = 6
+DOCSTRING_BLANK_INDEX = 1
+DOCSTRING_CLOSING_QUOTES = ('"""', "'''")
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(
     help='Fail if module layout rules are violated in key paths.',
@@ -40,25 +71,61 @@ CHANGED_ONLY_OPT = typer.Option(
     '--changed-only',
     help='Check only changed files (default unless DI_EFFECT_MODULE_LAYOUT_FULL=1).',
 )
+
 BASE_OPT = typer.Option(None, '--base', help='Git base ref for changed-only scans.')
+
 HEAD_OPT = typer.Option(None, '--head', help='Git head ref for changed-only scans.')
 
-# ============================================================================
-# Config
-# ============================================================================
+# Helpers
 
-DIVIDER_LINE = '# ============================================================================'
-SCHEMA_PATH = SCRIPT_ROOT / '.codex' / 'module_layout.schema.json'
-TARGET_DIRS = ('packages', 'tests', 'scripts', 'examples', 'tools')
-SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
-MIN_CONTENT_SECTIONS = 2
-DIVIDER_BLANK_DEFAULT = 1
-DIVIDER_BLANK_ADJACENT = 2
-DOCSTRING_LABELS = ('Responsibility:', 'Usage:', 'Boundary:')
-DOCSTRING_MIN_LINES = 4
-DOCSTRING_MAX_LINES = 6
-DOCSTRING_BLANK_INDEX = 1
-DOCSTRING_CLOSING_QUOTES = ('"""', "'''")
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    changed_only: bool = CHANGED_ONLY_OPT,
+    base: Optional[str] = BASE_OPT,
+    head: Optional[str] = HEAD_OPT,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(changed_only=changed_only, base=base, head=head)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    configure_pycache_prefix(SCRIPT_ROOT)
+    root = repo_root()
+    try:
+        schema = _load_schema(SCHEMA_PATH)
+    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+        print(str(exc))
+        return 1
+    if not args.changed_only and not _full_scan_allowed():
+        args.changed_only = True
+        print('Defaulting to --changed-only (set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan).')
+    targets = _resolve_targets(root)
+
+    target_files = None
+    if args.changed_only:
+        target_files = _resolve_target_files(root, base=args.base, head=args.head)
+        if target_files == []:
+            return 0
+
+    offenders, warnings = _collect_results(root, schema, target_files, targets)
+
+    _print_issue_block('Module layout warnings:', root, warnings)
+    if offenders:
+        _print_issue_block('Module layout check failed:', root, offenders)
+        return 1
+
+    print('Module layout check passed.')
+    return 0
+
 
 # ============================================================================
 # Helpers
@@ -746,7 +813,7 @@ def _load_schema(path: Path) -> dict:
     if not path.exists():
         message = f'Module layout schema not found: {path}'
         raise FileNotFoundError(message)
-    data = json.loads(path.read_text(encoding='utf-8'))
+    data = json.loads(read_text(path, encoding='utf-8'))
     if not isinstance(data, dict):
         raise TypeError('Module layout schema must be a JSON object.')
     return data
@@ -838,6 +905,181 @@ def _exports_section_violations(lines: List[str]) -> List[str]:
     return issues
 
 
+def _typer_cli_assignments(tree: ast.Module) -> List[Tuple[int, int, str]]:
+    """Return top-level Typer assignments with their line ranges."""
+    assignments: List[Tuple[int, int, str]] = []
+    for node in tree.body:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Call):
+            call = node.value
+        else:
+            continue
+        func = call.func
+        if not isinstance(func, ast.Attribute):
+            continue
+        if not isinstance(func.value, ast.Name) or func.value.id != 'typer':
+            continue
+        if func.attr not in ('Typer', 'Option', 'Argument'):
+            continue
+        start = getattr(node, 'lineno', None)
+        if start is None:
+            continue
+        end = getattr(node, 'end_lineno', None) or start
+        assignments.append((start, end, func.attr))
+    return assignments
+
+
+def _typer_app_placement_violations(
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+) -> List[str]:
+    """Return Typer app placement violations."""
+    if context != 'script':
+        return []
+    assignments = _typer_cli_assignments(tree)
+    if not assignments:
+        return []
+
+    cli_start = None
+    cli_end = None
+    for name, start, end in _extract_sections(lines):
+        if name == 'CLI':
+            cli_start = start + 3
+            cli_end = end
+            break
+
+    if cli_start is None or cli_end is None:
+        return ['Missing CLI section for Typer app/options']
+
+    issues: List[str] = []
+    for start, end, kind in assignments:
+        start_idx = start - 1
+        end_idx = end - 1
+        if start_idx < cli_start or end_idx >= cli_end:
+            label = 'app' if kind == 'Typer' else kind.lower()
+            issues.append(f'Typer {label} must be defined in the CLI section')
+    return issues
+
+
+def _is_app_decorator(node: ast.AST) -> bool:
+    """Return whether decorator targets app.command/callback."""
+    target = node
+    if isinstance(node, ast.Call):
+        target = node.func
+    if not isinstance(target, ast.Attribute):
+        return False
+    if target.attr not in ('command', 'callback'):
+        return False
+    value = target.value
+    return isinstance(value, ast.Name) and value.id == 'app'
+
+
+def _typer_command_placement_violations(  # noqa: C901
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+) -> List[str]:
+    """Return Typer command placement violations."""
+    if context != 'script':
+        return []
+    commands: List[Tuple[int, int, str]] = []
+    for node in tree.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if not any(_is_app_decorator(dec) for dec in node.decorator_list):
+            continue
+        start = getattr(node, 'lineno', None)
+        if start is None:
+            continue
+        end = getattr(node, 'end_lineno', None) or start
+        commands.append((start, end, node.name))
+
+    if not commands:
+        return []
+
+    cli_start = None
+    cli_end = None
+    for name, start, end in _extract_sections(lines):
+        if name == 'CLI':
+            cli_start = start + 3
+            cli_end = end
+            break
+
+    if cli_start is None or cli_end is None:
+        return ['Missing CLI section for Typer commands']
+
+    issues: List[str] = []
+    for start, end, name in commands:
+        start_idx = start - 1
+        end_idx = end - 1
+        if start_idx < cli_start or end_idx >= cli_end:
+            issues.append(f'Typer command "{name}" must be defined in the CLI section')
+    return issues
+
+
+def _main_section_violations(
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+) -> List[str]:
+    """Return Main section violations."""
+    if context != 'script':
+        return []
+    main_start = None
+    main_end = None
+    for name, start, end in _extract_sections(lines):
+        if name == 'Main':
+            main_start = start + 3
+            main_end = end
+            break
+    if main_start is None or main_end is None:
+        return []
+
+    issues: List[str] = []
+    for node in tree.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        start = getattr(node, 'lineno', None)
+        if start is None:
+            continue
+        if start < main_start or start > main_end:
+            continue
+        name = getattr(node, 'name', '')
+        if name != 'main':
+            issues.append('Main section must only contain main()')
+            break
+    return issues
+
+
+def _script_public_helper_violations(
+    tree: ast.Module,
+    context: str,
+    path: Path,
+    root: Path,
+) -> List[str]:
+    """Return script public helper violations."""
+    if context != 'script':
+        return []
+    rel_parts = path.relative_to(root).parts
+    if '_shared' in rel_parts:
+        return []
+    cli_names: Set[str] = set()
+    for node in tree.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if any(_is_app_decorator(dec) for dec in node.decorator_list):
+            cli_names.add(node.name)
+    issues: List[str] = []
+    for node in tree.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        name = node.name
+        if name == 'main' or name.startswith('_') or name in cli_names:
+            continue
+        issues.append(f'Script helper "{name}" must be private (prefix underscore)')
+    return issues
+
+
 def _public_private_violations(tree: ast.Module) -> List[str]:
     """Return public private violations."""
     issues: List[str] = []
@@ -906,20 +1148,20 @@ def _context_for_path(root: Path, path: Path) -> str:
     if not rel.parts:
         return 'other'
     head = rel.parts[0]
-    if head == 'packages':
+    if head == PACKAGES_DIRNAME:
         return 'library'
-    if head in ('scripts', 'tools'):
+    if head in (SCRIPTS_DIRNAME, TOOLS_DIRNAME):
         return 'script'
-    if head == 'examples':
+    if head == EXAMPLES_DIRNAME:
         return 'example'
-    if head == 'tests':
+    if head == TESTS_DIRNAME:
         return 'test'
     return 'other'
 
 
 def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[str]]:
     """Return check file."""
-    text = path.read_text(encoding='utf-8')
+    text = read_text(path, encoding='utf-8')
     lines = text.splitlines()
     has_divider = _divider_status(lines)
     context = _context_for_path(root, path)
@@ -968,6 +1210,10 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         issues.extend(_exports_section_violations(lines))
         issues.extend(_section_order_violations(lines, context, schema))
         issues.extend(_section_repeat_violations(lines))
+        issues.extend(_typer_app_placement_violations(tree, lines, context))
+        issues.extend(_typer_command_placement_violations(tree, lines, context))
+        issues.extend(_main_section_violations(tree, lines, context))
+        issues.extend(_script_public_helper_violations(tree, context, path, root))
 
     return issues, warnings
 
@@ -1043,61 +1289,14 @@ def _print_issue_block(
             print(f'- {rel}: {message}')
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    changed_only: bool = CHANGED_ONLY_OPT,
-    base: Optional[str] = BASE_OPT,
-    head: Optional[str] = HEAD_OPT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(changed_only=changed_only, base=base, head=head)
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    configure_pycache_prefix(SCRIPT_ROOT)
-    root = repo_root()
-    try:
-        schema = _load_schema(SCHEMA_PATH)
-    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
-        print(str(exc))
-        return 1
-    if not args.changed_only and not _full_scan_allowed():
-        args.changed_only = True
-        print('Defaulting to --changed-only (set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan).')
-    targets = _resolve_targets(root)
-
-    target_files = None
-    if args.changed_only:
-        target_files = _resolve_target_files(root, base=args.base, head=args.head)
-        if target_files == []:
-            return 0
-
-    offenders, warnings = _collect_results(root, schema, target_files, targets)
-
-    _print_issue_block('Module layout warnings:', root, warnings)
-    if offenders:
-        _print_issue_block('Module layout check failed:', root, offenders)
-        return 1
-
-    print('Module layout check passed.')
-    return 0
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
     return run_app(app)
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

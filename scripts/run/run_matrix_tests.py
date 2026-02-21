@@ -22,7 +22,7 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -32,28 +32,22 @@ from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._python_config import load_python_config
 from scripts._shared._run_tests_args import append_run_tests_args
+from scripts._shared._script_utils import CORE_PACKAGE
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import load_env_file
 from scripts._shared._script_utils import normalize_path
+from scripts._shared._script_utils import package_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(
-    help='Run di-effect tests across a Python matrix.',
-    add_completion=False,
-    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
-)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 _DEFAULT_ENVLIST = [
@@ -71,10 +65,6 @@ _PYTHON_VERSION_PARTS = 2
 _SUPPORTED_MIN = (3, 6)
 _SUPPORTED_MAX = (3, 13)
 _REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"]')
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 _DEFAULTS = SimpleNamespace(
     python36=None,
@@ -104,9 +94,19 @@ _DEFAULTS = SimpleNamespace(
     env_file=None,
     no_env_file=False,
     bootstrap=True,
-    bootstrap_requirements='.config/requirements/requirements-dev.txt',
+    _bootstrap_requirements='.config/requirements/requirements-dev.txt',
     evidence_dir=None,
     evidence_tag=None,
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Run di-effect tests across a Python matrix.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
 
 PYTEST_ARGS_OPTION = typer.Option(
@@ -114,99 +114,6 @@ PYTEST_ARGS_OPTION = typer.Option(
     '--pytest-args',
     help='Additional pytest args (repeatable).',
 )
-
-
-def _normalize_remainder(raw_args: List[str]) -> List[str]:
-    """Normalize remainder."""
-    remainder = list(raw_args)
-    if remainder and remainder[0] == 'run':
-        remainder = remainder[1:]
-    if remainder and remainder[0] == '--':
-        remainder = remainder[1:]
-    return remainder
-
-
-def _normalize_root(value: Optional[Path]) -> Optional[Path]:
-    """Normalize root."""
-    if value is None:
-        return None
-    try:
-        resolved = value.expanduser().resolve()
-    except OSError:
-        return None
-    return resolved if resolved.exists() else None
-
-
-def _conda_root_from_exe(path: Path) -> Optional[Path]:
-    """Return conda root from exe."""
-    name = path.name.lower()
-    if not name.startswith('conda') and not name.startswith('mamba'):
-        return None
-    root = path.parent
-    if root.name.lower() in ('scripts', 'condabin', 'bin'):
-        root = root.parent
-    return _normalize_root(root)
-
-
-def _conda_roots_from_env() -> List[Path]:
-    """Return conda roots from env."""
-    roots: List[Path] = []
-    for key in ('CONDA_EXE', 'MAMBA_EXE', 'MICROMAMBA_EXE'):
-        value = os.environ.get(key)
-        if not value:
-            continue
-        root = _conda_root_from_exe(Path(value))
-        if root is not None:
-            roots.append(root)
-
-    prefix = os.environ.get('CONDA_PREFIX')
-    if prefix:
-        prefix_path = _normalize_root(Path(prefix))
-        if prefix_path is not None:
-            if prefix_path.parent.name.lower() == 'envs':
-                roots.append(prefix_path.parent.parent)
-            else:
-                roots.append(prefix_path)
-
-    mamba_root = os.environ.get('MAMBA_ROOT_PREFIX')
-    if mamba_root:
-        root = _normalize_root(Path(mamba_root))
-        if root is not None:
-            roots.append(root)
-    return roots
-
-
-def _conda_roots_from_cmd() -> List[Path]:
-    """Return conda roots from cmd."""
-    roots: List[Path] = []
-    for exe in ('conda', 'mamba', 'micromamba'):
-        if not shutil.which(exe):
-            continue
-        try:
-            output = subprocess.check_output(
-                [exe, 'info', '--base'],
-                universal_newlines=True,
-                stderr=subprocess.DEVNULL,
-            ).strip()
-        except (OSError, subprocess.SubprocessError):
-            continue
-        root = _normalize_root(Path(output))
-        if root is not None:
-            roots.append(root)
-    return roots
-
-
-@lru_cache(maxsize=1)
-def _get_conda_roots() -> Tuple[Path, ...]:
-    """Return conda roots."""
-    roots: List[Path] = []
-    for root in _conda_roots_from_env():
-        if root not in roots:
-            roots.append(root)
-    for root in _conda_roots_from_cmd():
-        if root not in roots:
-            roots.append(root)
-    return tuple(roots)
 
 
 @app.command()
@@ -343,8 +250,8 @@ def run(  # noqa: PLR0913
         '--bootstrap/--no-bootstrap',
         help='Bootstrap env before running.',
     ),
-    bootstrap_requirements: str = typer.Option(
-        _DEFAULTS.bootstrap_requirements,
+    _bootstrap_requirements: str = typer.Option(
+        _DEFAULTS._bootstrap_requirements,
         '--bootstrap-requirements',
         help='Requirements file for bootstrap.',
     ),
@@ -391,7 +298,7 @@ def run(  # noqa: PLR0913
         env_file=env_file,
         no_env_file=no_env_file,
         bootstrap=bootstrap,
-        bootstrap_requirements=bootstrap_requirements,
+        _bootstrap_requirements=_bootstrap_requirements,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
@@ -405,6 +312,104 @@ def run(  # noqa: PLR0913
     )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     return _run(args, remainder)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _normalize_remainder(raw_args: List[str]) -> List[str]:
+    """Normalize remainder."""
+    remainder = list(raw_args)
+    if remainder and remainder[0] == 'run':
+        remainder = remainder[1:]
+    if remainder and remainder[0] == '--':
+        remainder = remainder[1:]
+    return remainder
+
+
+def _normalize_root(value: Optional[Path]) -> Optional[Path]:
+    """Normalize root."""
+    if value is None:
+        return None
+    try:
+        resolved = value.expanduser().resolve()
+    except OSError:
+        return None
+    return resolved if resolved.exists() else None
+
+
+def _conda_root_from_exe(path: Path) -> Optional[Path]:
+    """Return conda root from exe."""
+    name = path.name.lower()
+    if not name.startswith('conda') and not name.startswith('mamba'):
+        return None
+    root = path.parent
+    if root.name.lower() in ('scripts', 'condabin', 'bin'):
+        root = root.parent
+    return _normalize_root(root)
+
+
+def _conda_roots_from_env() -> List[Path]:
+    """Return conda roots from env."""
+    roots: List[Path] = []
+    for key in ('CONDA_EXE', 'MAMBA_EXE', 'MICROMAMBA_EXE'):
+        value = os.environ.get(key)
+        if not value:
+            continue
+        root = _conda_root_from_exe(Path(value))
+        if root is not None:
+            roots.append(root)
+
+    prefix = os.environ.get('CONDA_PREFIX')
+    if prefix:
+        prefix_path = _normalize_root(Path(prefix))
+        if prefix_path is not None:
+            if prefix_path.parent.name.lower() == 'envs':
+                roots.append(prefix_path.parent.parent)
+            else:
+                roots.append(prefix_path)
+
+    mamba_root = os.environ.get('MAMBA_ROOT_PREFIX')
+    if mamba_root:
+        root = _normalize_root(Path(mamba_root))
+        if root is not None:
+            roots.append(root)
+    return roots
+
+
+def _conda_roots_from_cmd() -> List[Path]:
+    """Return conda roots from cmd."""
+    roots: List[Path] = []
+    for exe in ('conda', 'mamba', 'micromamba'):
+        if not shutil.which(exe):
+            continue
+        try:
+            output = subprocess.check_output(
+                [exe, 'info', '--base'],
+                universal_newlines=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except (OSError, subprocess.SubprocessError):
+            continue
+        root = _normalize_root(Path(output))
+        if root is not None:
+            roots.append(root)
+    return roots
+
+
+@lru_cache(maxsize=1)
+def _get_conda_roots() -> Tuple[Path, ...]:
+    """Return conda roots."""
+    roots: List[Path] = []
+    for root in _conda_roots_from_env():
+        if root not in roots:
+            roots.append(root)
+    for root in _conda_roots_from_cmd():
+        if root not in roots:
+            roots.append(root)
+    return tuple(roots)
 
 
 def _parse_envlist(value: str) -> List[str]:
@@ -473,11 +478,11 @@ def _load_policy_range(root: Path) -> Optional[Tuple[Tuple[int, int], Tuple[int,
 
 def _read_requires_python(root: Path) -> Optional[str]:
     """Read requires python."""
-    path = root / 'packages' / 'di-effect-core' / 'pyproject.toml'
+    path = package_path(CORE_PACKAGE, root) / 'pyproject.toml'
     if not path.exists():
         return None
     try:
-        content = path.read_text(encoding='utf-8-sig')
+        content = read_text(path, encoding='utf-8-sig')
     except OSError:
         return None
     match = _REQUIRES_PYTHON_PATTERN.search(content)
@@ -549,7 +554,7 @@ def _is_supported_version(
     return supported_min <= parsed <= supported_max
 
 
-def resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optional[str]:
+def _resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optional[str]:
     if explicit:
         return explicit
     for candidate in candidates:
@@ -605,7 +610,7 @@ def _build_posix_candidates() -> List[str]:
     return [str(base) for base in conda_envs]
 
 
-def build_candidates(version: str, root: Path) -> List[str]:
+def _build_candidates(version: str, root: Path) -> List[str]:
     short = version.replace('.', '')
     candidates: List[str] = []
     conda_env_names = ('py' + short, 'test-py' + short)
@@ -625,7 +630,7 @@ def build_candidates(version: str, root: Path) -> List[str]:
     return candidates
 
 
-def build_env_for_python(
+def _build_env_for_python(
     python_exe: str, base_env: Optional[Dict[str, str]] = None
 ) -> Dict[str, str]:
     env = dict(base_env or os.environ)
@@ -656,7 +661,7 @@ def build_env_for_python(
     return env
 
 
-def run_with_tee(
+def _run_with_tee(
     command: List[str],
     env: dict,
     cwd: Path,
@@ -739,7 +744,91 @@ def _check_ssl_module(
     return False
 
 
-def bootstrap_requirements(
+def _get_python_version(
+    python_exe: str,
+    env: dict,
+    cwd: Path,
+    log_path: Path,
+    evidence: Optional[EvidenceSession] = None,
+) -> Optional[Tuple[int, int]]:
+    command = [
+        python_exe,
+        '-c',
+        'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")',
+    ]
+    try:
+        result = subprocess.run(
+            command,
+            check=False,
+            env=env,
+            cwd=str(cwd),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            universal_newlines=True,
+        )
+    except OSError as exc:
+        message = f'Failed to detect python version for {python_exe}: {exc}\n'
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with log_path.open('a', encoding='utf-8') as handle:
+            sys.stdout.write(message)
+            handle.write(message)
+            if evidence and evidence.log_handle:
+                evidence.log_handle.write(message)
+                evidence.log_handle.flush()
+        return None
+    output = (result.stdout or '').strip()
+    if result.returncode != 0:
+        message = (
+            f'Failed to detect python version for {python_exe} (exit {result.returncode}).\n'
+            f'Output: {output}\n'
+        )
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with log_path.open('a', encoding='utf-8') as handle:
+            sys.stdout.write(message)
+            handle.write(message)
+            if evidence and evidence.log_handle:
+                evidence.log_handle.write(message)
+                evidence.log_handle.flush()
+        return None
+    if output:
+        parsed = _parse_version_tuple(output.splitlines()[-1].strip())
+        if parsed:
+            return parsed
+    message = f'Unable to parse python version for {python_exe}: {output}\n'
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open('a', encoding='utf-8') as handle:
+        sys.stdout.write(message)
+        handle.write(message)
+        if evidence and evidence.log_handle:
+            evidence.log_handle.write(message)
+            evidence.log_handle.flush()
+    return None
+
+
+def _maybe_upgrade_pip(
+    python_exe: str,
+    env: dict,
+    cwd: Path,
+    log_path: Path,
+    evidence: Optional[EvidenceSession] = None,
+) -> int:
+    version = _get_python_version(python_exe, env, cwd, log_path, evidence)
+    if version is None:
+        return 0
+    pip_spec = 'pip<24' if version <= (3, 7) else 'pip'
+    command = [
+        python_exe,
+        '-m',
+        'pip',
+        'install',
+        '--disable-pip-version-check',
+        '--upgrade',
+        pip_spec,
+    ]
+    return _run_with_tee(command, env, cwd, log_path, evidence)
+
+
+def _bootstrap_requirements(
     python_exe: str,
     env: dict,
     cwd: Path,
@@ -759,6 +848,9 @@ def bootstrap_requirements(
         return 1
     if not _check_ssl_module(python_exe, env, cwd, log_path, evidence):
         return 1
+    upgrade_exit = _maybe_upgrade_pip(python_exe, env, cwd, log_path, evidence)
+    if upgrade_exit != 0:
+        return upgrade_exit
     command = [
         python_exe,
         '-m',
@@ -768,7 +860,7 @@ def bootstrap_requirements(
         '-r',
         str(requirements),
     ]
-    return run_with_tee(command, env, cwd, log_path, evidence)
+    return _run_with_tee(command, env, cwd, log_path, evidence)
 
 
 def _format_timestamp(ts: float) -> str:
@@ -781,7 +873,7 @@ def _load_summary(path: Path) -> Optional[Dict[str, object]]:
     if not path.exists():
         return None
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
+        return json.loads(read_text(path, encoding='utf-8'))
     except (OSError, json.JSONDecodeError):
         return None
 
@@ -978,7 +1070,7 @@ def _build_matrix(
             )
             continue
         explicit = explicit_map.get(env_name)
-        python_exe = resolve_python(explicit, build_candidates(version, root))
+        python_exe = _resolve_python(explicit, _build_candidates(version, root))
         matrix.append((env_name, version, python_exe))
     return matrix
 
@@ -1004,7 +1096,7 @@ def _apply_env_defaults(
     root: Path,
 ) -> dict:
     """Apply env defaults."""
-    env = build_env_for_python(python_exe, base_env)
+    env = _build_env_for_python(python_exe, base_env)
     if env.get('DI_EFFECT_IT_DUCKDB_PATH'):
         env['DI_EFFECT_IT_DUCKDB_PATH'] = ':memory:'
     if name == 'py37':
@@ -1030,7 +1122,7 @@ def _maybe_bootstrap_env(
         return None
     bootstrap_log = reports_root / (name + '-bootstrap.log')
     evidence.emit(f'--- [{name}] bootstrap: {requirements_path} ---')
-    bootstrap_exit = bootstrap_requirements(
+    bootstrap_exit = _bootstrap_requirements(
         python_exe,
         env,
         root,
@@ -1147,7 +1239,7 @@ def _run(args, remainder: List[str]) -> int:
 
     results: List[Dict[str, object]] = []
     first = True
-    requirements_path = normalize_path(Path(args.bootstrap_requirements), root)
+    requirements_path = normalize_path(Path(args._bootstrap_requirements), root)
 
     for name, _version, python_exe in matrix:
         if not python_exe or not Path(python_exe).exists():
@@ -1194,7 +1286,7 @@ def _run(args, remainder: List[str]) -> int:
             env_name=name,
         )
         run_args = _build_run_args(run_ctx, args)
-        exit_code = run_with_tee(run_args, env, root, log_path, evidence)
+        exit_code = _run_with_tee(run_args, env, root, log_path, evidence)
         results.append(
             _record_env_result(
                 name=name,
@@ -1222,13 +1314,14 @@ def _run(args, remainder: List[str]) -> int:
     return _finalize_matrix(evidence, reports_root, 0)
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -8,13 +8,17 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Module / configuration layer
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the config adapter layer and syntax sugar policy for configuration; operator syntax sugar is governed by ADR-022; core Effect semantics are unchanged.
+> **Boundary Statement**: This ADR defines the config adapter layer and syntax sugar policy for
+> configuration; operator syntax sugar is governed by ADR-022; core Effect semantics are unchanged.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Treat the config adapter and light syntax sugar as optional; prefer explicit code for core logic and external config libraries for validation.
+> **Usage**: Treat the config adapter and light syntax sugar as optional; prefer explicit code for
+> core logic and external config libraries for validation.
 
 ---
 
@@ -40,15 +44,18 @@
 
 ## Background
 
-Enterprises often require configuration-driven DI and policy setup. A pure DSL can weaken type safety, while pure code can be too rigid for configuration-heavy environments.
+Enterprises often require configuration-driven DI and policy setup. A pure DSL can weaken type
+safety, while pure code can be too rigid for configuration-heavy environments.
 
-The ecosystem already provides mature configuration and validation libraries (dynaconf, python-dotenv, marshmallow, pydantic v1). Reusing those reduces risk and accelerates adoption.
+The ecosystem already provides mature configuration and validation libraries (dynaconf,
+python-dotenv, marshmallow, pydantic v1). Reusing those reduces risk and accelerates adoption.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: Should the framework provide a configuration adapter or syntax sugar layer without compromising type safety?
+**Core Question**: Should the framework provide a configuration adapter or syntax sugar layer
+without compromising type safety?
 
 ### First-Principles Requirements - Invariants
 
@@ -78,7 +85,8 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -86,11 +94,15 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 - **Core typing**: Public APIs keep explicit type hints.
 - **Boundary placement**: Configuration is an extension layer, not core.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1 for validation (optional extras `config` and `validation`).
-- **Error policy**: Config errors are framework errors (ADR-028) and must be safe-loggable (ADR-011, ADR-026).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1
+  for validation (optional extras `config` and `validation`).
+- **Error policy**: Config errors are framework errors (ADR-028) and must be safe-loggable (ADR-011,
+  ADR-026).
 - **Backports**: Allowed; parsing uses stdlib/backports (ADR-008) when needed.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 
@@ -101,14 +113,16 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 ## Decision
 
-**Selected Approach**: Provide an optional config adapter layer that reuses mature libraries; no custom DSL in core.
+**Selected Approach**: Provide an optional config adapter layer that reuses mature libraries; no
+custom DSL in core.
 
 **Notes**:
 
 - Config layer parses TOML/JSON/.env via stdlib/backports or optional dependencies.
 - YAML parsing is out of core scope; users may supply their own parser if needed.
 - The adapter maps config to typed di_effect_compat.attrs.frozen models before Injector execution.
-- Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic v1).
+- Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
+  v1).
 
 ---
 
@@ -139,7 +153,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 ### Derivation Steps - From Invariants to Design
 
 1. Core purity -> config layer outside core.
-1. Type safety -> validate config before execution.
+2. Type safety -> validate config before execution.
 
 ---
 
@@ -164,7 +178,8 @@ flowchart LR
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
 ```
 
-**Isolation Mechanism**: Config parsing and validation live outside core; only typed adapters reach the Injector.
+**Isolation Mechanism**: Config parsing and validation live outside core; only typed adapters reach
+the Injector.
 
 ---
 
@@ -201,13 +216,13 @@ flowchart LR
 - **ADR-022**: Operator overloading (syntax sugar boundary)
 - **ADR-026**: Serde safe encoding contract
 - **ADR-028**: Error channel policy
-- dynaconf: https://www.dynaconf.com/
-- python-dotenv: https://pypi.org/project/python-dotenv/
+- dynaconf: <https://www.dynaconf.com/>
+- python-dotenv: <https://pypi.org/project/python-dotenv/>
 
 **Continued**:
 
-- marshmallow: https://marshmallow.readthedocs.io/
-- pydantic v1: https://docs.pydantic.dev/1.10/
+- marshmallow: <https://marshmallow.readthedocs.io/>
+- pydantic v1: <https://docs.pydantic.dev/1.10/>
 
 ---
 

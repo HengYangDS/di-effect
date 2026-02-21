@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-21
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 - **Back**: [README.md](README.md)
 
 ---
@@ -84,6 +85,10 @@ These are already wired into the repo and are the default path:
 
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
+- Markdown lint (non-SSOT): `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
+  config `.config/markdown/.markdownlint-cli2.yaml`).
+- Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
+  `.config/markdown/mermaid.json`).
 - Link check: `python scripts/lint/check_doc_links.py`.
 - Size check: `python scripts/checks/check_doc_size.py`.
 - EOF cleanup: `python scripts/maintenance/normalize_markdown_eof.py`.
@@ -95,12 +100,18 @@ Notes:
 
 - mdformat excludes `docs/ssot` by default; use `--include-ssot` only with intent.
 - Pre-commit hooks are configured in `.config/.pre-commit-config.yaml`.
+- Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
+- Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
+  force full re-renders.
+- `run_doc_checks`/`run_policy` accept `--mermaid-jobs` and `--mermaid-cache/--no-mermaid-cache`
+  passthroughs.
+- Override Mermaid CLI config with `--mermaid-config` when needed.
+- Mermaid render requires mermaid-cli (`mmdc`) or an `npx`-resolvable install.
 
 ---
 
 ## Recommended Modern Tools (Optional)
 
-- `markdownlint-cli2`: fast linting with configurable rules.
 - `vale`: prose linting (terminology and style consistency).
 - `cspell`: spelling checks across docs and code.
 - `lychee`: link checker with caching and exclusions.
@@ -112,10 +123,10 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 ## Best Practice Workflow
 
 1. Draft content with the structure rules above.
-1. Run `python scripts/maintenance/normalize_markdown_eof.py`.
-1. Run `python scripts/maintenance/normalize_markdown_thematic_breaks.py`.
-1. Run `python scripts/maintenance/generate_docs_toctree.py`.
-1. Run `python -m scripts.run.run_markdown_format`.
-1. Run `python -m scripts.run.run_doc_checks`.
-1. Fix any SSOT-specific warnings from `check_doc_format`.
-1. Keep links relative and avoid directory links.
+2. Run `python scripts/maintenance/normalize_markdown_eof.py`.
+3. Run `python scripts/maintenance/normalize_markdown_thematic_breaks.py`.
+4. Run `python scripts/maintenance/generate_docs_toctree.py`.
+5. Run `python -m scripts.run.run_markdown_format`.
+6. Run `python -m scripts.run.run_doc_checks`.
+7. Fix any SSOT-specific warnings from `check_doc_format`.
+8. Keep links relative and avoid directory links.

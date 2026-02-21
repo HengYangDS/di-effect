@@ -8,11 +8,15 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the return semantics and error boundary for Injector.run; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines the return semantics and error boundary for Injector.run;
+> it applies to di-effect-core.
 >
-> **Ops Note**: Result semantics are SSOT in ADR-023; framework exception hierarchy is defined in ADR-007.
+> **Ops Note**: Result semantics are SSOT in ADR-023; framework exception hierarchy is defined in
+> ADR-007.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -42,7 +46,8 @@
 
 ## Background
 
-DI execution needs a clear failure boundary: framework configuration errors should fail fast, while business failures should be modeled as values for composition.
+DI execution needs a clear failure boundary: framework configuration errors should fail fast, while
+business failures should be modeled as values for composition.
 
 A stable return type avoids nested wrappers and makes type checking predictable.
 
@@ -50,7 +55,8 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 ## Problem Statement
 
-**Core Question**: What should Injector.run return, and how do we separate framework errors from business errors?
+**Core Question**: What should Injector.run return, and how do we separate framework errors from
+business errors?
 
 ### First-Principles Requirements - Invariants
 
@@ -66,7 +72,8 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 ### Assumptions
 
-- **Primary entrypoint**: `Injector.run` is the sync entrypoint; AsyncInjector handles async workflows.
+- **Primary entrypoint**: `Injector.run` is the sync entrypoint; AsyncInjector handles async
+  workflows.
 - **Exception handling**: Callers can handle framework exceptions and do not need them in Result.
 - **Result discipline**: Business errors are represented as Result failures, not raised.
 
@@ -78,7 +85,8 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -87,15 +95,19 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 - **Result Semantics**: Result[E, T] follows ADR-023; error channel policy follows ADR-028.
 - **Exception Hierarchy**: Framework exceptions follow ADR-007.
 - **TypeVar Policy**: Type variables follow ADR-009.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
+  ADR-008.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Observability**: Exceptions and Result logs use safe encoding (ADR-011, ADR-023).
 
 **Continued**:
 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke wrappers.
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid
+  bespoke wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -140,13 +152,13 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 ## Selection Guidance
 
 1. Business errors -> return Failure in Result.
-1. Framework errors -> raise framework exception.
-1. Do not wrap Result inside another Result.
+2. Framework errors -> raise framework exception.
+3. Do not wrap Result inside another Result.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Boundary clarity -> framework errors raise exceptions.
-1. Composability -> business errors use Result[E, T].
+2. Composability -> business errors use Result[E, T].
 
 ---
 
@@ -174,7 +186,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Framework errors terminate at the core boundary; business errors cross the boundary as Result failures.
+**Isolation Mechanism**: Framework errors terminate at the core boundary; business errors cross the
+boundary as Result failures.
 
 ---
 
@@ -196,8 +209,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Injector.run never returns nested Result.
-1. Framework exceptions inherit from `di_effect_core.exceptions.Error` (ADR-007).
-1. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
+2. Framework exceptions inherit from `di_effect_core.exceptions.Error` (ADR-007).
+3. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
 
 ---
 

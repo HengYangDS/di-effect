@@ -1,4 +1,4 @@
-"""Bootstrap DolphinScheduler admin credentials to admin/DI_Effect_666!.
+"""Bootstrap DolphinScheduler admin credentials to admin/ChangeMe_123!.
 
 Best-effort helper for local/demo stacks. Uses the REST API and retries until
 the service is available.
@@ -147,7 +147,7 @@ def main() -> int:
         _env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler')
     )
     username = _env('DOLPHINSCHEDULER_USER', 'admin')
-    new_password = _env('DOLPHINSCHEDULER_NEW_PASSWORD', 'DI_Effect_666!')
+    new_password = _env('DOLPHINSCHEDULER_NEW_PASSWORD', 'ChangeMe_123!')
     password = _env('DOLPHINSCHEDULER_PASSWORD', new_password)
     admin_id = int(_env('DOLPHINSCHEDULER_ADMIN_ID', '1'))
     tenant_id = int(_env('DOLPHINSCHEDULER_TENANT_ID', '1'))
@@ -196,7 +196,7 @@ def main() -> int:
             if not token:
                 raise RuntimeError('Password update did not apply.')
 
-            print('DolphinScheduler admin password updated to DI_Effect_666!.')
+            print('DolphinScheduler admin password updated to ChangeMe_123!.')
             return 0
         except (error.URLError, RuntimeError, ValueError) as exc:
             last_error = exc

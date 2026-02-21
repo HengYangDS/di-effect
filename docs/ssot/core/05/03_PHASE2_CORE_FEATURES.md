@@ -4,7 +4,8 @@
 - **Last Updated**: 2026-02-20
 - **Status**: Extracted from Implementation Guide
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -24,7 +25,9 @@
 
 ## Document Purpose
 
-This document details the **Phase 2 Core Features implementation**, covering the five-layer architecture with async/threading support and REQUEST/SESSION scopes. This phase takes 15 days and completes the core competency of the framework.
+This document details the **Phase 2 Core Features implementation**, covering the five-layer
+architecture with async/threading support and REQUEST/SESSION scopes. This phase takes 15 days and
+completes the core competency of the framework.
 
 ---
 
@@ -53,10 +56,11 @@ flowchart LR
 
 ### Diagram Key Points
 
-1. **Two-week structure**: Week 1 five-layer core (Effect/Computation/Async) + Week 2 concurrency (ThreadSafe/Scopes)
-1. **Layered building**: Effect -> Computation -> AsyncInjector, progressive abstraction
-1. **Concurrency safety**: ThreadSafeInjector ensures multi-threaded correctness
-1. **Scope expansion**: Add REQUEST/SESSION scopes for web scenarios
+1. **Two-week structure**: Week 1 five-layer core (Effect/Computation/Async) + Week 2 concurrency
+   (ThreadSafe/Scopes)
+2. **Layered building**: Effect -> Computation -> AsyncInjector, progressive abstraction
+3. **Concurrency safety**: ThreadSafeInjector ensures multi-threaded correctness
+4. **Scope expansion**: Add REQUEST/SESSION scopes for web scenarios
 
 **Key insight**: Five-layer + concurrency is the core competency
 
@@ -83,7 +87,8 @@ flowchart LR
 
 #### Day 1-2: Effect (ADR-003)
 
-**Purpose**: Implement the Effect monad for pure function composition with context and Result handling.
+**Purpose**: Implement the Effect monad for pure function composition with context and Result
+handling.
 
 ```python
 from typing import Callable, Generic, TypeVar, Any
@@ -119,7 +124,8 @@ class Effect(Generic[R, E, T]):
 
 **Purpose**: Policy wrapper over Effect that carries dependency metadata and extension hooks.
 
-> **Important**: Computation is a policy wrapper over Effect, not an FP abstraction. Use Effect for pure composition; Computation carries dependency metadata and extension hooks.
+> **Important**: Computation is a policy wrapper over Effect, not an FP abstraction. Use Effect for
+> pure composition; Computation carries dependency metadata and extension hooks.
 
 ```python
 import inspect
@@ -446,4 +452,4 @@ Phase 2 establishes the core competency with:
 
 This phase produces a production-ready core framework in 15 days.
 
-**End of Phase 2 Implementation Guide**
+### End of Phase 2 Implementation Guide

@@ -1,12 +1,13 @@
 # Quick Start
 
-This repository is a monorepo for the di-effect ecosystem packages.
-Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+This repository is a monorepo for the di-effect ecosystem packages. Reference map:
+[ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
+(Dao -> Fa -> Shu -> Yong)
 
 ## Installation (For Users)
 
-If you want to **use** di-effect in your project (not develop it), see
-[INSTALL.md](INSTALL.md) for installation options:
+If you want to **use** di-effect in your project (not develop it), see [INSTALL.md](INSTALL.md) for
+installation options:
 
 **Quick Install** (Git Reference):
 
@@ -30,12 +31,12 @@ pip install -e packages/di-effect-core
 If you want to **develop** di-effect itself:
 
 1. Clone the repo.
-1. Pick an environment tool (pip/venv, uv, conda, or Poetry).
-1. Install dev requirements.
-1. Run the policy gate and tests.
+2. Pick an environment tool (pip/venv, uv, conda, or Poetry).
+3. Install dev requirements.
+4. Run the policy gate and tests.
 
-Tip: use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the
-commands for uv/conda/poetry.
+Tip: use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print the commands for
+uv/conda/poetry.
 
 ---
 
@@ -43,7 +44,7 @@ commands for uv/conda/poetry.
 
 - Create the venv: ENV-14.
 - Activate the venv using your shell's standard activation command.
-- Upgrade pip: ENV-15.
+- Upgrade pip: ENV-15 (use `pip<24` on Python 3.6/3.7).
 - Install dev deps: ENV-04.
 
 Example:
@@ -51,11 +52,13 @@ Example:
 ```bash
 python -m venv var/venvs/dev
 # activate the venv before installing
-python -m pip install --upgrade pip
+python -m pip install --upgrade "pip<24"  # Python 3.6/3.7
+python -m pip install --upgrade pip       # Python 3.8+
 python -m pip install -r .config/requirements/requirements-dev.txt
 ```
 
-Note: `.config/requirements/requirements-dev.txt` is generated from pyproject (SSOT); regenerate with RUN-61.
+Note: `.config/requirements/requirements-dev.txt` is generated from pyproject (SSOT); regenerate
+with RUN-61.
 
 ---
 
@@ -73,13 +76,13 @@ uv venv var/venvs/dev
 uv pip sync .config/requirements/requirements-dev.lock
 ```
 
-Optional dependencies are managed via the pydantic split requirement files
-(generated from pyproject, not SSOT). Choose one group based on your pydantic
-version.
+Optional dependencies are managed via the pydantic split requirement files (generated from
+pyproject, not SSOT). Choose one group based on your pydantic version.
 
 Optional dependency groups (pick one):
 
-- .config/requirements/requirements-optional-pydantic1.txt: optional deps that remain on pydantic\<2.
+- .config/requirements/requirements-optional-pydantic1.txt: optional deps that remain on
+  pydantic\<2.
 - .config/requirements/requirements-optional-pydantic2.txt: deps that require pydantic>=2 (airflow,
   langchain, mcp, etc).
 
@@ -104,10 +107,9 @@ conda activate di-effect
 
 ## Setup (Poetry)
 
-Poetry is optional and works best for a subset of packages. One approach is to
-create a local Poetry project and add the packages you want as editable path
-dependencies. Use ENV-08 to install Poetry. Once the project exists, use ENV-09
-to install dev deps.
+Poetry is optional and works best for a subset of packages. One approach is to create a local Poetry
+project and add the packages you want as editable path dependencies. Use ENV-08 to install Poetry.
+Once the project exists, use ENV-09 to install dev deps.
 
 Example:
 
@@ -143,7 +145,8 @@ python -m pip install -e "packages/di-effect-core[docs]"
 python -m scripts.run.run_docs
 ```
 
-Note: Documentation dependencies are declared in `packages/di-effect-core/pyproject.toml` under `[project.optional-dependencies.docs]`.
+Note: Documentation dependencies are declared in `packages/di-effect-core/pyproject.toml` under
+`[project.optional-dependencies.docs]`.
 
 ---
 

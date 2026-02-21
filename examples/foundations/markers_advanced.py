@@ -16,44 +16,6 @@ from di_effect_core.markers.keys import Param
 from di_effect_core.markers.keys import Value
 
 # ============================================================================
-# Services
-# ============================================================================
-
-
-class Database:
-    """Database service."""
-
-    def __init__(
-        self,
-        host: Value[str],  # Resolved by name "host"
-        port: Value[int],  # Resolved by name "port"
-        max_connections: ConfigKey[int],  # Resolved as "config.max_connections"
-    ) -> None:
-        self.host = host
-        self.port = port
-        self.max_connections = max_connections
-        print(f'[Database] Initialized: {host}:{port} (max_conn={max_connections})')
-
-
-class Repository:
-    """Repository with mixed markers."""
-
-    def __init__(
-        self,
-        db: Inject[Database],  # Type-based DI
-        table_name: Param[str],  # Runtime parameter
-        timeout: Value[int],  # Named value
-    ) -> None:
-        self.db = db
-        self.table_name = table_name
-        self.timeout = timeout
-
-    def query(self, sql: str) -> str:
-        """Execute query."""
-        return f'[{self.table_name}] {sql} (timeout={self.timeout}s)'
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
@@ -109,3 +71,40 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Services
+# ============================================================================
+
+
+class Database:
+    """Database service."""
+
+    def __init__(
+        self,
+        host: Value[str],  # Resolved by name "host"
+        port: Value[int],  # Resolved by name "port"
+        max_connections: ConfigKey[int],  # Resolved as "config.max_connections"
+    ) -> None:
+        self.host = host
+        self.port = port
+        self.max_connections = max_connections
+        print(f'[Database] Initialized: {host}:{port} (max_conn={max_connections})')
+
+
+class Repository:
+    """Repository with mixed markers."""
+
+    def __init__(
+        self,
+        db: Inject[Database],  # Type-based DI
+        table_name: Param[str],  # Runtime parameter
+        timeout: Value[int],  # Named value
+    ) -> None:
+        self.db = db
+        self.table_name = table_name
+        self.timeout = timeout
+
+    def query(self, sql: str) -> str:
+        """Execute query."""
+        return f'[{self.table_name}] {sql} (timeout={self.timeout}s)'

@@ -2,11 +2,16 @@
 
 ## Overview
 
-This directory contains **complete end-to-end quantitative data platform scenarios** demonstrating real-world production patterns for Chinese A-share markets. These are not toy examples - they represent actual patterns used in institutional quantitative funds.
+This directory contains **complete end-to-end quantitative data platform scenarios** demonstrating
+real-world production patterns for Chinese A-share markets. These are not toy examples - they
+represent actual patterns used in institutional quantitative funds.
 
-**Target Audience**: Quantitative researchers, data engineers, and portfolio managers building production trading systems.
+**Target Audience**: Quantitative researchers, data engineers, and portfolio managers building
+production trading systems.
 
-**What Makes These Different**: Unlike tutorial examples that focus on single concepts, these scenarios integrate multiple technologies (DI, pipelines, CDC, PIT, data fusion) to solve real quantitative finance problems.
+**What Makes These Different**: Unlike tutorial examples that focus on single concepts, these
+scenarios integrate multiple technologies (DI, pipelines, CDC, PIT, data fusion) to solve real
+quantitative finance problems.
 
 ---
 
@@ -52,7 +57,7 @@ This directory contains **complete end-to-end quantitative data platform scenari
 
 **Architecture**:
 
-```
+```text
 Daily Factor Pipeline (runs at market close)
     ↓
 Step 1: Data Collection (parallel)
@@ -205,7 +210,7 @@ def neutralize_factors(
 
 **Algorithm**:
 
-```
+```text
 Tick Stream (from exchange feed)
     ↓
 Tick Parser
@@ -472,7 +477,7 @@ print(f"Look-ahead bias: {(backtest_no_pit.annual_return - backtest_with_pit.ann
 
 ### Recommended Sequence (3.5 hours):
 
-```
+```text
 Step 1: fundamental_pit.py (30min)
   ↓
   Learn: PIT semantics (prevent look-ahead bias)
@@ -513,7 +518,7 @@ Step 4: daily_factor_pipeline.py (45min + 1h hands-on)
 
 ### Daily Factor Calculation System:
 
-```
+```yaml
 09:00 Market Close
     ↓
 09:01 Data Collection Starts
@@ -554,9 +559,8 @@ Step 4: daily_factor_pipeline.py (45min + 1h hands-on)
     └─ Dashboard: Update metrics
 ```
 
-**Total Time**: ~1 minute (09:00 → 09:02)
-**Success Rate**: 99.8%
-**Key Metrics**: Completeness 99.9%, IC stability 0.7+, latency \<90s
+**Total Time**: ~1 minute (09:00 → 09:02) **Success Rate**: 99.8% **Key Metrics**: Completeness
+99.9%, IC stability 0.7+, latency \<90s
 
 ---
 
@@ -701,9 +705,9 @@ CREATE INDEX idx_prices_symbol_date ON stock_prices (symbol, date);
 **A**: Likely causes:
 
 1. Data quality issue (missing/incorrect data)
-1. Market regime change (factor stopped working)
-1. Look-ahead bias introduced (check PIT semantics)
-1. Corporate action not adjusted (check adj_factor)
+2. Market regime change (factor stopped working)
+3. Look-ahead bias introduced (check PIT semantics)
+4. Corporate action not adjusted (check adj_factor)
 
 **Debug**:
 
@@ -727,9 +731,9 @@ print(f"Correlation with yesterday: {corr:.2f}")  # Should be >0.9
 **A**: Check bottlenecks:
 
 1. Database queries (add indexes, use connection pooling)
-1. Sequential processing (parallelize independent steps)
-1. Data transfer (use columnar formats like Parquet)
-1. Memory swapping (reduce DataFrame size, use chunking)
+2. Sequential processing (parallelize independent steps)
+3. Data transfer (use columnar formats like Parquet)
+4. Memory swapping (reduce DataFrame size, use chunking)
 
 **Profile**:
 
@@ -754,10 +758,10 @@ factors = profile_step("Factor calculation", lambda: calculate_factors(prices))
 **A**: Check for:
 
 1. Look-ahead bias (use PIT semantics)
-1. Survivorship bias (use historical constituents)
-1. Transaction costs (include slippage, commission)
-1. Execution timing (use realistic trade prices)
-1. Market impact (model price impact of large orders)
+2. Survivorship bias (use historical constituents)
+3. Transaction costs (include slippage, commission)
+4. Execution timing (use realistic trade prices)
+5. Market impact (model price impact of large orders)
 
 **Validation**:
 
@@ -782,7 +786,7 @@ backtest = BacktestEngine(
 - `examples/REFERENCE.md` - Quick reference for factor patterns
 - `docs/ARCHITECTURE_DECISIONS.md` - System design decisions
 
-### Related Examples:
+### Related Examples: (continued)
 
 - `data_fusion/multi_source_pit.py` - Combine multiple PIT data sources
 - `orchestration/factor_scheduler.py` - Production scheduling patterns
@@ -794,7 +798,6 @@ backtest = BacktestEngine(
 - "Point-in-Time Data and Look-ahead Bias" (Quantitative Finance, 2019)
 - "Market Microstructure in Chinese Equity Markets" (2020)
 
-**Total Examples**: 4 files (~2,500 lines)
-**Time Investment**: 3-4 hours for complete mastery
-**Critical Skills**: Production patterns used by institutional quant funds
-**Next Steps**: Deploy to production with `orchestration/` and `advanced_production/` patterns
+**Total Examples**: 4 files (~2,500 lines) **Time Investment**: 3-4 hours for complete mastery
+**Critical Skills**: Production patterns used by institutional quant funds **Next Steps**: Deploy to
+production with `orchestration/` and `advanced_production/` patterns

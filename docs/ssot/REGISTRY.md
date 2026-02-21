@@ -4,15 +4,16 @@
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
-- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
+  -> Fa -> Shu -> Yong)
 
 ## 1. Purpose
 
 > **Section Goal**: Provide a single registry for all SSOT docs and prevent drift.
 
-The registry assigns stable Doc IDs and is the only authoritative index.
-All indexes reference this registry. New documents must be registered here
-before they are linked elsewhere.
+The registry assigns stable Doc IDs and is the only authoritative index. All indexes reference this
+registry. New documents must be registered here before they are linked elsewhere.
 
 ---
 
@@ -64,10 +65,12 @@ Rules:
 - Every document under `docs/ssot` must appear in this registry.
 - Index files are views; they must not introduce new sources of truth.
 - Prefer including Doc IDs or linking to this registry in index entries.
-- Status values mirror each document's metadata (ADR: `Draft`/`Accepted`/`Superseded`; non-ADR: `Active`/`Complete`).
+- Status values mirror each document's metadata (ADR: `Draft`/`Accepted`/`Superseded`; non-ADR:
+  `Active`/`Complete`).
 - `Index` and `Template` roles are navigational, not canonical.
 - Do not auto-regenerate IDs; append new entries and preserve existing IDs.
-- Naming rules are enforced by SSOT-02 in [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md).
+- Naming rules are enforced by SSOT-02 in
+  [guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md).
 
 ---
 

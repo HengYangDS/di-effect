@@ -1,15 +1,17 @@
 # Testing Guide for di-effect Applications
 
-**Comprehensive testing strategies for DI, Result, Effect, and Pipeline patterns**
+## Comprehensive testing strategies for DI, Result, Effect, and Pipeline patterns
+
+---
 
 ## 🎯 Testing Principles
 
 ### Core Philosophy
 
 1. **Test behavior, not implementation** - Focus on contracts, not internals
-1. **Isolation** - Mock dependencies to test units independently
-1. **Explicit error paths** - Result[E,T] makes error testing straightforward
-1. **Deterministic** - Effect allows reproducible tests with fixed contexts
+2. **Isolation** - Mock dependencies to test units independently
+3. **Explicit error paths** - Result[E,T] makes error testing straightforward
+4. **Deterministic** - Effect allows reproducible tests with fixed contexts
 
 ---
 
@@ -569,7 +571,7 @@ def pipeline_test_helpers():
 
 ### 1. Test at Multiple Levels
 
-```
+```text
 Unit Tests (70%)
 ├─ Individual services with mocked dependencies
 ├─ Result/Effect logic in isolation
@@ -644,15 +646,14 @@ def test_error_scenarios():
 
 ## 📊 Coverage Guidelines
 
-### Minimum Coverage Targets
+### Minimum Coverage Targets (SSOT)
 
-| Code Type           | Min Coverage | Recommendation |
-| ------------------- | ------------ | -------------- |
-| Services            | 80%          | 90%+           |
-| Result/Effect logic | 90%          | 95%+           |
-| Pipeline steps      | 85%          | 90%+           |
-| Utilities           | 70%          | 80%+           |
-| Integration         | 60%          | 70%+           |
+| Target                           | Threshold |
+| -------------------------------- | --------- |
+| Line coverage (business logic)   | ≥95%      |
+| Branch coverage (business logic) | ≥90%      |
+| Critical paths                   | 100%      |
+| Failure paths (P1-5)             | >80%      |
 
 ### Running Coverage
 
@@ -724,7 +725,7 @@ Before deploying:
 - [ ] Pipeline steps tested independently
 - [ ] Integration tests for workflows
 - [ ] Mock all external dependencies
-- [ ] Coverage >80% for critical paths
+- [ ] Coverage 100% for critical paths
 - [ ] Performance tests for bottlenecks
 - [ ] Edge cases covered
 
@@ -733,9 +734,13 @@ Before deploying:
 ## 📚 Additional Resources
 
 - **Examples**: `examples/foundations/` for testable patterns
+
 - **Notebooks**: `../examples/notebooks/quickstart/production_patterns.ipynb` for testing strategies
+
 - **Quick Reference**: `examples/QUICK_REFERENCE.md` for common patterns
 
-**Last Updated**: 2026-02-21
-**Coverage**: Unit, Integration, E2E, Property-Based Testing
-**Frameworks**: pytest, unittest.mock, hypothesis
+- **Last Updated**: 2026-02-21
+
+- **Coverage**: Unit, Integration, E2E, Property-Based Testing
+
+- **Frameworks**: pytest, unittest.mock, hypothesis

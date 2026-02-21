@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -94,7 +95,8 @@ Notes:
 - If `source_seq` is missing, derive a deterministic tie-breaker (e.g., `(ingest_ts, event_id)`).
 - `ingest_ts` should never be used as the primary ordering key.
 - Represent open-ended rows with `valid_to_ts = FAR_FUTURE_TS` (avoid NULLs).
-- Normalize binlog/LSN offsets into a monotonic `source_seq` for ordering; keep the raw offset in `snapshot_store.binlog_pos` if needed.
+- Normalize binlog/LSN offsets into a monotonic `source_seq` for ordering; keep the raw offset in
+  `snapshot_store.binlog_pos` if needed.
 
 ### CDC Op Mapping - Common
 
@@ -140,11 +142,17 @@ db.createPartitionedTable(zipper_schema, `ods_zipper, `pk)
 
 Notes:
 
-- For non-partitioned tables, use `db.createTable` (or `saveTable`) instead of `createPartitionedTable`.
-- If you need time-based pruning, use a composite database (hash by `pk` + range by time). Ensure each table partitions on its time column (`source_ts`, `snapshot_ts`, `valid_from_ts`, `as_of_ts`).
-- Capture a snapshot position (`binlog_pos`/`lsn`) so snapshot repair can resume CDC deterministically.
-- Store DB-specific positions in `snapshot_store.binlog_pos` (MySQL binlog, PostgreSQL LSN, SQL Server LSN).
-- The minimal schema hashes all tables by `pk`; for production, follow the recommended partitioning section below.
+- For non-partitioned tables, use `db.createTable` (or `saveTable`) instead of
+  `createPartitionedTable`.
+- If you need time-based pruning, use a composite database (hash by `pk` + range by time). Ensure
+  each table partitions on its time column (`source_ts`, `snapshot_ts`, `valid_from_ts`,
+  `as_of_ts`).
+- Capture a snapshot position (`binlog_pos`/`lsn`) so snapshot repair can resume CDC
+  deterministically.
+- Store DB-specific positions in `snapshot_store.binlog_pos` (MySQL binlog, PostgreSQL LSN, SQL
+  Server LSN).
+- The minimal schema hashes all tables by `pk`; for production, follow the recommended partitioning
+  section below.
 
 ### PIT/CDC Meta Tables - SSOT (Minimal)
 
@@ -180,14 +188,17 @@ Key takeaways:
 Minimal bootstrap steps:
 
 1. Take a consistent snapshot; store rows in `snapshot_store` with `snapshot_ts` and `binlog_pos`.
-1. Insert snapshot rows into `ods_zipper` with `op` set to `c` (create), `valid_from_ts = snapshot_ts`, and `valid_to_ts = FAR_FUTURE_TS`.
-1. Set `cdc_checkpoint` to the snapshot position and start CDC from the next offset.
+2. Insert snapshot rows into `ods_zipper` with `op` set to `c` (create),
+   `valid_from_ts = snapshot_ts`, and `valid_to_ts = FAR_FUTURE_TS`.
+3. Set `cdc_checkpoint` to the snapshot position and start CDC from the next offset.
 
 Notes:
 
-- If the source cannot provide a precise LSN/binlog position, define a snapshot window and record a gap interval.
+- If the source cannot provide a precise LSN/binlog position, define a snapshot window and record a
+  gap interval.
 - Always validate zipper invariants after the bootstrap load.
-- For checkpoints, align `last_source_ts`/`last_source_seq` with the snapshot position to avoid replays.
+- For checkpoints, align `last_source_ts`/`last_source_seq` with the snapshot position to avoid
+  replays.
 
 ### Partition and Storage Strategy - Recommended
 
@@ -207,7 +218,8 @@ Key takeaways:
 
 Notes:
 
-- If composite databases are not available, start with hash on `pk` and rely on retention + ingest window scans.
+- If composite databases are not available, start with hash on `pk` and rely on retention + ingest
+  window scans.
 - Keep partition counts moderate to avoid small-file overhead.
 
 ### Capacity, Retention, and Backfill Planning
@@ -316,11 +328,11 @@ Key takeaways:
 Workflow (staged):
 
 1. Freeze: pause compaction if `pit.gap.count` > 0 or `audit.degraded`.
-1. Validate: run PIT invariants and checksum vs last snapshot.
-1. Compact: merge small partitions, rewrite with same keys.
-1. Verify: re-run invariants on compacted partitions.
-1. Archive: move cold partitions to object storage.
-1. Delete: remove archived partitions after TTL.
+2. Validate: run PIT invariants and checksum vs last snapshot.
+3. Compact: merge small partitions, rewrite with same keys.
+4. Verify: re-run invariants on compacted partitions.
+5. Archive: move cold partitions to object storage.
+6. Delete: remove archived partitions after TTL.
 
 Policy keys:
 
@@ -401,5 +413,8 @@ Key takeaways:
 
 Notes:
 
-- Policy keys live in the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A is the documentation mirror (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys)); metrics are emitted by adapters and hooks.
+- Policy keys live in the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A
+  is the documentation mirror (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys)); metrics are emitted
+  by adapters and hooks.
 - Prefer adapter defaults only when metadata is missing.

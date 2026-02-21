@@ -8,9 +8,12 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the async execution path without changing synchronous semantics; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines the async execution path without changing synchronous
+> semantics; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -41,13 +44,15 @@
 
 ## Background
 
-I/O-bound workloads benefit from async resolution and execution. The framework must provide an async path while preserving the synchronous API and semantics.
+I/O-bound workloads benefit from async resolution and execution. The framework must provide an async
+path while preserving the synchronous API and semantics.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How can the framework support async dependency resolution and execution without breaking synchronous semantics?
+**Core Question**: How can the framework support async dependency resolution and execution without
+breaking synchronous semantics?
 
 ### First-Principles Requirements - Invariants
 
@@ -77,19 +82,24 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
 - **Runtime**: Use asyncio only; no alternative event loops.
-- **Backports**: Use a local `to_thread` shim (executor-backed) on Python 3.6-3.8; shared backports must follow ADR-008.
-- **Async context managers**: Use `asynccontextmanager` from ADR-008 (async-generator backport on Python < 3.7).
+- **Backports**: Use a local `to_thread` shim (executor-backed) on Python 3.6-3.8; shared backports
+  must follow ADR-008.
+- **Async context managers**: Use `asynccontextmanager` from ADR-008 (async-generator backport on
+  Python < 3.7).
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
 - **TypeVar Policy**: Core type variables follow ADR-009.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 
@@ -101,7 +111,8 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 
 ## Decision
 
-**Selected Approach**: Provide an AsyncInjector with gather-based concurrency; sync dependencies run via a local to_thread shim (executor-backed) when needed.
+**Selected Approach**: Provide an AsyncInjector with gather-based concurrency; sync dependencies run
+via a local to_thread shim (executor-backed) when needed.
 
 ### Key Properties Coverage
 
@@ -134,7 +145,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
-1. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
+2. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
 
 ---
 
@@ -185,7 +196,8 @@ flowchart LR
 
 - **Default path**: Sync Injector remains the primary API.
 - **Async path**: AsyncInjector is optional and explicit.
-- **Fallback**: Provide an executor-backed `to_thread` shim on Python 3.6-3.8; any shared backport must follow ADR-008.
+- **Fallback**: Provide an executor-backed `to_thread` shim on Python 3.6-3.8; any shared backport
+  must follow ADR-008.
 
 ---
 
@@ -264,9 +276,10 @@ class AsyncInjector:
 Notes:
 
 - AsyncInjector is opt-in; sync Injector remains the default.
-- Ordering follows a stable dependency sequence (sorted by name). If order must
-  match signature order, ensure the dependency map preserves insertion order.
-- The to_thread shim is local (see `di_effect_core.concurrency.asyncio`) and avoids extra dependencies.
+- Ordering follows a stable dependency sequence (sorted by name). If order must match signature
+  order, ensure the dependency map preserves insertion order.
+- The to_thread shim is local (see `di_effect_core.concurrency.asyncio`) and avoids extra
+  dependencies.
 
 ---
 

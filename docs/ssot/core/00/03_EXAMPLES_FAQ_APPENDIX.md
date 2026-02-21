@@ -4,13 +4,16 @@
 - **Parent**: [02_EXAMPLES_FAQ.md](02_EXAMPLES_FAQ.md)
 - **Status**: Complete
 - **Last Updated**: 2026-02-21
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## 6. End-to-End Examples
 
-> **Section Goal**: Understand usage in web apps, testing, and multi-threading through concrete examples.
+> **Section Goal**: Understand usage in web apps, testing, and multi-threading through concrete
+> examples.
 
 ### 6.0 Example Scripts (runnable)
 
@@ -115,8 +118,8 @@ async def orders_endpoint(user_id: int) -> Any:
         return {'error': result.error}, 500
 ```
 
-Note: Redis cache backends can be Redis-protocol engines (for example, Dragonfly)
-when you stay within core Redis commands.
+Note: Redis cache backends can be Redis-protocol engines (for example, Dragonfly) when you stay
+within core Redis commands.
 
 ### 6.2 Testing - Override Injection
 
@@ -341,9 +344,11 @@ class ANoCycle:
 
 - **DI resolution**: baseline (not compiled), targets in `guides/perf/01_BENCHMARKS.md` (compiled)
 - **Compilation cost**: one-time and low (depends on dependency graph size)
-- **Effect cost**: in-memory scale (linear to chain length); measure with performance-target micro measurements
+- **Effect cost**: in-memory scale (linear to chain length); measure with performance-target micro
+  measurements
 
-**Conclusion**: Compare DI overhead against your real workload and confirm with `guides/perf/01_BENCHMARKS.md`.
+**Conclusion**: Compare DI overhead against your real workload and confirm with
+`guides/perf/01_BENCHMARKS.md`.
 
 ### Q5: How do I debug resolution issues?
 
@@ -422,7 +427,8 @@ def my_function(db: Inject[Database]) -> Result[Exception, str]: # Add explicit 
 # New: result = injector.run(my_function); value = result.fold(on_failure, on_success)
 ```
 
-**Tip**: `unwrap()` raises `UnwrapError` on failure (carries the Result). Use only at boundaries or in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business paths.
+**Tip**: `unwrap()` raises `UnwrapError` on failure (carries the Result). Use only at boundaries or
+in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business paths.
 
 ### Q8: How does it compare with other DI frameworks?
 

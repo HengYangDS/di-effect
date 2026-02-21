@@ -3,7 +3,9 @@
 - **Last Updated**: 2026-02-20
 - **Scope**: current core design documents
 - **Status**: Complete
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -31,7 +33,8 @@
 
 ## Core Implementation
 
-- [03/01_CORE_TYPES_IMPLEMENTATION.md](03/01_CORE_TYPES_IMPLEMENTATION.md) - core type implementations
+- [03/01_CORE_TYPES_IMPLEMENTATION.md](03/01_CORE_TYPES_IMPLEMENTATION.md) - core type
+  implementations
 - [03/02_DI_SYSTEM.md](03/02_DI_SYSTEM.md) - DI system details
 - [03/03_UTILITIES.md](03/03_UTILITIES.md) - utilities
 - [03/04_HOOKS_PLUGINS.md](03/04_HOOKS_PLUGINS.md) - hooks and plugins
@@ -58,7 +61,8 @@
 
 ## Optimization and Policy
 
-- [06/01_OPTIMIZATION_STRATEGY.md](06/01_OPTIMIZATION_STRATEGY.md) - optimization strategy and performance budget
+- [06/01_OPTIMIZATION_STRATEGY.md](06/01_OPTIMIZATION_STRATEGY.md) - optimization strategy and
+  performance budget
 - [06/02_POLICY_ENGINE.md](06/02_POLICY_ENGINE.md) - policy engine and parity rules
 
 Back: [../README.md](../README.md)

@@ -2,7 +2,7 @@
 
 - **Target Network**: CFI Internal Network
 - **Git Repository**: ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
-- **GitLab**: http://192.168.64.101:18086/cfi-data-foundation/di-effect
+- **GitLab**: <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
 - **Version**: v0.3.0
 - **Release Date**: 2026-02-20
 
@@ -167,7 +167,7 @@ pip install di-effect-data==0.3.0
 
 From GitLab Release page or shared directory:
 
-```
+```text
 di_effect_core-0.3.0-py3-none-any.whl
 di_effect_data-0.3.0-py3-none-any.whl
 ...
@@ -221,8 +221,8 @@ di-effect-ai        # AI integrations (LangChain, OpenAI)
 di-effect-observability  # Monitoring (OpenTelemetry)
 ```
 
-See [ssot/planning/00/01_ECOSYSTEM_PLAN.md](ssot/planning/00/01_ECOSYSTEM_PLAN.md)
-for complete package list.
+See [ssot/planning/00/01_ECOSYSTEM_PLAN.md](ssot/planning/00/01_ECOSYSTEM_PLAN.md) for complete
+package list.
 
 ---
 
@@ -274,17 +274,15 @@ print(service_b.message())
 
 ### SSH Access Issues
 
-**Problem**: `Permission denied (publickey)`
-**Solution**:
+**Problem**: `Permission denied (publickey)` **Solution**:
 
 1. Verify SSH key is added to GitLab
-1. Test connection: `ssh -T git@192.168.64.101 -p 1122`
-1. Contact DevOps for access
+2. Test connection: `ssh -T git@192.168.64.101 -p 1122`
+3. Contact DevOps for access
 
 ### Version Mismatch
 
-**Problem**: Wrong Python version installed
-**Solution**:
+**Problem**: Wrong Python version installed **Solution**:
 
 ```bash
 # Check available Python versions
@@ -296,8 +294,7 @@ python3.12 -m pip install ...
 
 ### Dependency Conflicts
 
-**Problem**: Package version conflicts
-**Solution**:
+**Problem**: Package version conflicts **Solution**:
 
 ```bash
 # Use virtual environment
@@ -310,21 +307,19 @@ pip install di-effect-core
 
 ### Network Timeout
 
-**Problem**: `Connection timeout` during git install
-**Solution**:
+**Problem**: `Connection timeout` during git install **Solution**:
 
 1. Check VPN connection
-1. Verify network access to 192.168.64.101
-1. Use Method 2 (clone + install) instead
+2. Verify network access to 192.168.64.101
+3. Use Method 2 (clone + install) instead
 
 ### Import Errors
 
-**Problem**: `ModuleNotFoundError: No module named 'di_effect_core'`
-**Solution**:
+**Problem**: `ModuleNotFoundError: No module named 'di_effect_core'` **Solution**:
 
 1. Verify installation: `pip list | grep di-effect`
-1. Check Python path: `python -c "import sys; print(sys.path)"`
-1. Reinstall package
+2. Check Python path: `python -c "import sys; print(sys.path)"`
+3. Reinstall package
 
 ---
 
@@ -364,17 +359,18 @@ pip install git+ssh://...
 After installation:
 
 1. **Quick Start**: Read [QUICKSTART.md](QUICKSTART.md)
-1. **Examples**: Explore [examples](examples.md)
-1. **Architecture**: Review [ARCHITECTURE.md](ARCHITECTURE.md)
-1. **API Docs**: See [README.md](README.md) for detailed documentation
+2. **Examples**: Explore [examples](examples.md)
+3. **Architecture**: Review [ARCHITECTURE.md](ARCHITECTURE.md)
+4. **API Docs**: See [README.md](README.md) for detailed documentation
 
 ---
 
 ## Support
 
-- **GitLab Issues**: http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/issues
+- **GitLab Issues**: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/issues>
 - **Documentation**: [ssot/README.md](ssot/README.md)
-- **Migration Guide**: [ssot/guides/usage/02_MIGRATION_GUIDE.md](ssot/guides/usage/02_MIGRATION_GUIDE.md)
+- **Migration Guide**:
+  [ssot/guides/usage/02_MIGRATION_GUIDE.md](ssot/guides/usage/02_MIGRATION_GUIDE.md)
 
 ---
 

@@ -41,7 +41,8 @@
 Notes:
 
 - Metrics are signals and should not be written as metadata keys.
-- Keep thresholds consistent with runbook definitions (`docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`).
+- Keep thresholds consistent with runbook definitions
+  (`docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`).
 
 ### DDB-05.03.06 L1 health score mapping
 

@@ -6,12 +6,12 @@
 
 ## 🎉 Overview
 
-This release represents a **complete architectural refactor** of the di-effect
-ecosystem, establishing a production-ready dependency injection and effect
-system with 30 packages across 5 tiers.
+This release represents a **complete architectural refactor** of the di-effect ecosystem,
+establishing a production-ready dependency injection and effect system with 30 packages across 5
+tiers.
 
-This is a **breaking release** requiring migration from previous versions.
-See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
+This is a **breaking release** requiring migration from previous versions. See
+[Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
 ---
 
@@ -19,14 +19,15 @@ See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
 ### Dao -> Fa -> Shu -> Yong Layered Architecture
 
-```
+```text
 Dao (道)  → First Principles: SSOT, MECE, DRY, SOLID
 Fa (法)   → Runtime Contracts: Result/Effect/Computation, DI graph, scope
 Shu (术)  → Composition Tools: specs, adapters, utilities
 Yong (用) → Solution Verticals: data platform, ML, AI, governance
 ```
 
-**Core Invariant**: Fa (runtime) is the only execution engine. Shu and Yong compile into Fa; they do not add new runtime layers.
+**Core Invariant**: Fa (runtime) is the only execution engine. Shu and Yong compile into Fa; they do
+not add new runtime layers.
 
 ---
 
@@ -83,7 +84,7 @@ Yong (用) → Solution Verticals: data platform, ML, AI, governance
 
 ### Test Coverage
 
-- ✅ **96.31% line coverage** (target: 80%)
+- ✅ **96.31% line coverage** (target: 95% line / 90% branch)
 - ✅ **1436 tests** (all passing, 1 deselected, zero skips)
 - ✅ **Full Python 3.6-3.13 matrix** (tested via tox)
 
@@ -114,8 +115,7 @@ Yong (用) → Solution Verticals: data platform, ML, AI, governance
 
 ## ⚡ Performance Baselines
 
-**Environment**: Python 3.14, Windows
-**Benchmark Tool**: pytest-benchmark 4.0+
+**Environment**: Python 3.12, Windows **Benchmark Tool**: pytest-benchmark 4.0+
 
 | Operation                   | Time        | Throughput | Status       |
 | --------------------------- | ----------- | ---------- | ------------ |
@@ -124,7 +124,7 @@ Yong (用) → Solution Verticals: data platform, ML, AI, governance
 | Deep resolution (5-level)   | **51.7 μs** | 19K ops/s  | ✅ Good      |
 | Wide resolution (5-dep)     | **45.6 μs** | 22K ops/s  | ✅ Good      |
 
-**Baseline Storage**: `var/benchmarks/Windows-CPython-3.14-64bit/`
+**Baseline Storage**: `var/benchmarks/` (per run)
 
 **Running Benchmarks**:
 
@@ -239,7 +239,7 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 ### Internal Installation (CFI Network)
 
-**Option 1: Git Reference**
+#### Option 1: Git Reference
 
 ```bash
 # Install core package
@@ -249,7 +249,7 @@ pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@
 pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
 ```
 
-**Option 2: Clone + Editable Install**
+##### Option 2: Clone + Editable Install
 
 ```bash
 git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
@@ -275,7 +275,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
 
 1. **Review Breaking Changes** (see above)
 
-1. **Update Import Paths**
+2. **Update Import Paths**
 
    ```python
    # Update all imports to new package structure
@@ -283,7 +283,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
    from di_effect_data import pipeline
    ```
 
-1. **Update DI Binding**
+3. **Update DI Binding**
 
    ```python
    from di_effect_core.dsl import di
@@ -291,7 +291,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
    di = di.use(injector)  # Add this line
    ```
 
-1. **Update Exception Names**
+4. **Update Exception Names**
 
    ```python
    # Old: CircularDependencyError
@@ -299,7 +299,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
    from di_effect_core.exceptions import DependencyCycleError
    ```
 
-1. **Test Thoroughly**
+5. **Test Thoroughly**
 
    ```bash
    pytest tests/ --cov --cov-report=term-missing
@@ -311,7 +311,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
 
 ## 📈 Statistics
 
-```
+```text
 Files Changed: 1511
 Insertions: +126,896
 Deletions: -35,222
@@ -328,12 +328,10 @@ Policy Gates: 27
 
 ## 🙏 Acknowledgments
 
-This release represents months of architectural work, establishing a solid
-foundation for enterprise-grade dependency injection and effect systems in
-Python.
+This release represents months of architectural work, establishing a solid foundation for
+enterprise-grade dependency injection and effect systems in Python.
 
-**Architecture Committee**: Core design and review
-**Development Team**: Implementation and testing
+**Architecture Committee**: Core design and review **Development Team**: Implementation and testing
 **CFI Data Foundation**: Infrastructure and support
 
 ---
@@ -341,7 +339,7 @@ Python.
 ## 🔗 Resources
 
 - **Repository**: ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
-- **GitLab**: http://192.168.64.101:18086/cfi-data-foundation/di-effect
+- **GitLab**: <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
 - **Documentation**: `docs/README.md`
 - **SSOT Index**: `docs/ssot/README.md`
 - **Issue Tracker**: GitLab Issues (internal)
@@ -352,5 +350,4 @@ Python.
 
 Full changelog: [CHANGELOG.md](CHANGELOG.md)
 
-🤖 Generated with Claude Code
-Co-Authored-By: Claude <noreply@anthropic.com>
+🤖 Generated with Claude Code Co-Authored-By: Claude <noreply@anthropic.com>

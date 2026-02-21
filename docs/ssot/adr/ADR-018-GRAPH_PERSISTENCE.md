@@ -8,15 +8,19 @@
 - **Latest Version**: 2.3
 - **Scope**: di-effect-core / Module / graph export and statistics
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines export formats and statistics outputs; storage, transport, and rendering are out of scope; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines export formats and statistics outputs; storage,
+> transport, and rendering are out of scope; it applies to di-effect-core.
 >
 > **Ops Note**: Exports return strings only and perform no I/O (ADR-011).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Export graphs for diagnostics only; serialization stays in-memory and storage/transport is handled externally.
+> **Usage**: Export graphs for diagnostics only; serialization stays in-memory and storage/transport
+> is handled externally.
 
 ---
 
@@ -43,13 +47,15 @@
 
 ## Background
 
-Dependency graphs are essential for debugging, reviews, and CI rules. We need a format that is human-readable and machine-readable without forcing heavy rendering dependencies.
+Dependency graphs are essential for debugging, reviews, and CI rules. We need a format that is
+human-readable and machine-readable without forcing heavy rendering dependencies.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should the dependency graph be exported and summarized for human review, automated tooling, and diagnostics?
+**Core Question**: How should the dependency graph be exported and summarized for human review,
+automated tooling, and diagnostics?
 
 ### First-Principles Requirements - Invariants
 
@@ -79,24 +85,29 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Immutability**: Export must not modify graph state (ADR-001).
 - **Scope semantics**: Scope naming follows ADR-005.
 - **DepKey identity**: Key metadata follows ADR-030.
 - **Observability**: Return data only, no prints or writes (ADR-011).
-- **Dependency Policy**: Avoid heavy rendering libraries in the core export path; optional renderers belong in extensions.
-- **Dependency reuse**: Use stdlib `json` with optional `orjson` (performance extra, Python 3.7+ only); reuse networkx for graph analysis when needed.
+- **Dependency Policy**: Avoid heavy rendering libraries in the core export path; optional renderers
+  belong in extensions.
+- **Dependency reuse**: Use stdlib `json` with optional `orjson` (performance extra, Python 3.7+
+  only); reuse networkx for graph analysis when needed.
 
 **Continued**:
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -119,18 +130,22 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 ### Export Semantics - SSOT
 
 - **Edge direction**: dependency -> dependent.
-- **Node identifier**: `key_id` uses `kind:canonical` (for example `type:pkg.Class`, `name:cache.redis`).
-- **Key metadata**: JSON includes `{kind, canonical, display, module, qualname}` for TypeKey and `{kind, canonical, display}` for NameKey.
+- **Node identifier**: `key_id` uses `kind:canonical` (for example `type:pkg.Class`,
+  `name:cache.redis`).
+- **Key metadata**: JSON includes `{kind, canonical, display, module, qualname}` for TypeKey and
+  `{kind, canonical, display}` for NameKey.
 - **Ordering**: sort nodes and edges by key_id.
 
 ### Statistics Semantics - SSOT
 
 - **node_count**: number of nodes in the graph.
 - **edge_count**: number of edges in the graph.
-- **scope_distribution**: mapping of scope name -> count (normalize legacy `scoped` to `request`; include `session`).
+- **scope_distribution**: mapping of scope name -> count (normalize legacy `scoped` to `request`;
+  include `session`).
 - **is_dag**: True if the graph is acyclic.
 - **avg_dependencies**: average number of dependencies per node.
-- **max_dependencies**: tuple of (node_id, node_name, dep_count) for the most dependent node, or None.
+- **max_dependencies**: tuple of (node_id, node_name, dep_count) for the most dependent node, or
+  None.
 
 ---
 
@@ -158,7 +173,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism -> stable ordering in exports.
-1. Dual use -> Mermaid and JSON outputs.
+2. Dual use -> Mermaid and JSON outputs.
 
 ---
 
@@ -213,9 +228,9 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Exports are pure functions with no I/O.
-1. Ordering is deterministic across runs.
-1. Schema versioning is applied to incompatible JSON changes.
-1. Statistics output is immutable and deterministic.
+2. Ordering is deterministic across runs.
+3. Schema versioning is applied to incompatible JSON changes.
+4. Statistics output is immutable and deterministic.
 
 ---
 
@@ -224,7 +239,8 @@ flowchart LR
 - **Mermaid**: Use baseline flowchart syntax supported by GitHub.
 - **JSON**: Include schema_version for backward compatibility.
 - **Scope naming**: Normalize legacy scope values during export.
-- **Encoding**: Prefer `orjson` if available (Python 3.7+); fall back to stdlib `json` with sorted keys.
+- **Encoding**: Prefer `orjson` if available (Python 3.7+); fall back to stdlib `json` with sorted
+  keys.
 
 ---
 
@@ -244,9 +260,9 @@ flowchart LR
 - **ADR-005**: Scope abstraction
 - **ADR-011**: Observability strategy
 - **ADR-030**: Dependency key policy
-- Mermaid: https://mermaid.js.org/
-- networkx: https://networkx.org/
-- orjson: https://pypi.org/project/orjson/
+- Mermaid: <https://mermaid.js.org/>
+- networkx: <https://networkx.org/>
+- orjson: <https://pypi.org/project/orjson/>
 
 ---
 

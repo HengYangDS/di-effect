@@ -1,14 +1,15 @@
 # CI Integration for Benchmarks
 
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-21
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
 ---
 
 ## Overview
 
-Integrate benchmark regression detection into CI/CD pipelines to catch performance degradations before they reach production.
+Integrate benchmark regression detection into CI/CD pipelines to catch performance degradations
+before they reach production.
 
 ---
 
@@ -37,7 +38,7 @@ jobs:
     - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
           cache: 'pip'
 
     - name: Install dependencies
@@ -106,7 +107,7 @@ jobs:
     - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
     - name: Run benchmarks
         run: |
@@ -140,7 +141,7 @@ stages:
 
 benchmark:
   stage: benchmark
-  image: python:3.11
+  image: python:3.12
   timeout: 30 minutes
 
   before_script:
@@ -171,7 +172,7 @@ benchmark:
 ```yaml
 update_baseline:
   stage: benchmark
-  image: python:3.11
+  image: python:3.12
 
   script:
     - pytest tests/benchmarks/
@@ -280,16 +281,15 @@ Choose baseline update strategy:
    python -m scripts.benchmarks.baseline save v1.2.0
    ```
 
-1. **Automatic on main**: Auto-update when merging to main
+2. **Automatic on main**: Auto-update when merging to main
 
    ```yaml
    ```
 
-- name: Auto-save baseline
-  if: github.ref == 'refs/heads/main'
-  run: python -m scripts.benchmarks.baseline save main
+- name: Auto-save baseline if: github.ref == 'refs/heads/main' run: python -m
+  scripts.benchmarks.baseline save main
 
-````
+````text
 
 3. **Weekly snapshot**: Scheduled baseline updates
 ```yaml

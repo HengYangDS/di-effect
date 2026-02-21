@@ -27,6 +27,8 @@ from typing import Any
 from typing import Dict
 from typing import List
 
+from scripts._shared._text_io import read_text
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -122,10 +124,10 @@ class DocMetricsCollector:
 
         for md_file in self.ssot_root.rglob('*.md'):
             try:
-                content = md_file.read_text(encoding='utf-8')
+                content = read_text(md_file, encoding='utf-8')
             except (UnicodeDecodeError, IOError):
                 try:
-                    content = md_file.read_text(encoding='utf-8-sig')
+                    content = read_text(md_file, encoding='utf-8-sig')
                 except (UnicodeDecodeError, OSError):
                     continue
 
@@ -169,7 +171,7 @@ class DocMetricsCollector:
 
         for md_file in self.ssot_root.rglob('*.md'):
             try:
-                content = md_file.read_text(encoding='utf-8')
+                content = read_text(md_file, encoding='utf-8')
             except (UnicodeDecodeError, IOError):
                 continue
 
@@ -206,7 +208,7 @@ class DocMetricsCollector:
 
         for md_file in self.ssot_root.rglob('*.md'):
             try:
-                content = md_file.read_text(encoding='utf-8')
+                content = read_text(md_file, encoding='utf-8')
             except (UnicodeDecodeError, IOError):
                 continue
 
@@ -339,6 +341,11 @@ class DocMetricsCollector:
                 print(f'  {i:2d}. {doc["lines"]:4d} lines - {doc["path"]}')
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     """Main entry point."""
     project_root = Path(__file__).parent.parent.parent
@@ -365,10 +372,6 @@ def main() -> int:
 
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     sys.exit(main())

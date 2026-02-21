@@ -8,11 +8,15 @@
 - **Latest Version**: 3.5
 - **Scope**: di-effect-core / Core / type system
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR governs di-effect-core core TypeVar definitions and naming rules; user code and plugins are out of scope.
+> **Boundary Statement**: This ADR governs di-effect-core core TypeVar definitions and naming rules;
+> user code and plugins are out of scope.
 >
-> **Ops Note**: No dual-path dependencies; enforcement is via review and type-checking policy (runtime backports are handled in ADR-008).
+> **Ops Note**: No dual-path dependencies; enforcement is via review and type-checking policy
+> (runtime backports are handled in ADR-008).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -42,34 +46,49 @@
 
 ## Background
 
-di-effect-core relies on algebraic types and effect composition to keep error handling and computation paths predictable over long time horizons. Type variables are the abstraction that makes these types composable and mechanically checkable.
+di-effect-core relies on algebraic types and effect composition to keep error handling and
+computation paths predictable over long time horizons. Type variables are the abstraction that makes
+these types composable and mechanically checkable.
 
-Historical, distributed TypeVar definitions introduced semantic drift, variance mismatches, and inference failures. In an enterprise setting, that translates to slower review cycles, fragile integrations, and ambiguous type intent. A single, principled governance model is required.
+Historical, distributed TypeVar definitions introduced semantic drift, variance mismatches, and
+inference failures. In an enterprise setting, that translates to slower review cycles, fragile
+integrations, and ambiguous type intent. A single, principled governance model is required.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct, composable, and stable across modules under Python 3.6-3.13?
+**Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct,
+composable, and stable across modules under Python 3.6-3.13?
 
 ### First-Principles Requirements - Invariants
 
-- **Semantic invariant**: The same conceptual parameter must map to the same TypeVar binding across all core modules (parametricity and representation independence).
-- **Behavioral invariant**: Public core signatures must be variance-correct and composable without manual remapping or casting.
+- **Semantic invariant**: The same conceptual parameter must map to the same TypeVar binding across
+  all core modules (parametricity and representation independence).
+- **Behavioral invariant**: Public core signatures must be variance-correct and composable without
+  manual remapping or casting.
 
 ### Functional Requirements
 
-- **SSOT registry**: Core TypeVars are defined once in the registry; core modules import them directly (no local redefinitions or renamed re-exports).
-- **Single import path**: Core and user code import TypeVars from `di_effect_core.types`; the package root does not re-export them.
-- **Naming discipline**: Public APIs use T/U/V (values) and E/F (errors); A/B are reserved for theory only.
-- **Variance discipline**: TypeVars that appear in both positive and negative positions remain invariant.
-- **Contravariant inputs**: Use \*\_contra only for callback inputs, never for public data structures.
-- **Promotion rule**: Local TypeVars used across 3+ core modules are promoted to the registry (Rule of Three).
-- **Local-only allowance**: Module-local TypeVars are permitted if they do not shadow registry names.
+- **SSOT registry**: Core TypeVars are defined once in the registry; core modules import them
+  directly (no local redefinitions or renamed re-exports).
+- **Single import path**: Core and user code import TypeVars from `di_effect_core.types`; the
+  package root does not re-export them.
+- **Naming discipline**: Public APIs use T/U/V (values) and E/F (errors); A/B are reserved for
+  theory only.
+- **Variance discipline**: TypeVars that appear in both positive and negative positions remain
+  invariant.
+- **Contravariant inputs**: Use \*\_contra only for callback inputs, never for public data
+  structures.
+- **Promotion rule**: Local TypeVars used across 3+ core modules are promoted to the registry (Rule
+  of Three).
+- **Local-only allowance**: Module-local TypeVars are permitted if they do not shadow registry
+  names.
 
 **Continued**:
 
-- **Decorator signatures**: Use ParamSpec/Concatenate from typing_extensions; ParamSpec is local-only and not part of the core registry.
+- **Decorator signatures**: Use ParamSpec/Concatenate from typing_extensions; ParamSpec is
+  local-only and not part of the core registry.
 
 ### Assumptions
 
@@ -84,25 +103,33 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are handled in ADR-008.
-- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); no PEP 695 syntax; use classic TypeVar.
-- **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing libraries in core.
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
+  handled in ADR-008.
+- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); no PEP 695 syntax; use
+  classic TypeVar.
+- **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing
+  libraries in core.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files; older versions may be pinned while newer versions use compatible ranges.
-- **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+  lock files; older versions may be pinned while newer versions use compatible ranges.
+- **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this
+  ADR only references them.
 
 ---
 
 ## Decision
 
-**Selected Approach**: A core TypeVar Registry (SSOT) plus strict naming and variance rules, with local-only TypeVars governed by Rule of Three.
+**Selected Approach**: A core TypeVar Registry (SSOT) plus strict naming and variance rules, with
+local-only TypeVars governed by Rule of Three.
 
 ### Key Properties Coverage
 
@@ -120,7 +147,9 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 | Local Mapping Names | Local names (U, V, F)                                       | Clear intent in combinators without polluting SSOT |
 | Read-only Views     | Local covariant Protocols                                   | Safe covariance without changing core invariance   |
 
-**Notes**: A/B are reserved for theoretical laws and must not appear in public API signatures. Read-only covariant Protocols are allowed only as local views and must not shadow registry names. The registry module is the only SSOT for core TypeVars.
+**Notes**: A/B are reserved for theoretical laws and must not appear in public API signatures.
+Read-only covariant Protocols are allowed only as local views and must not shadow registry names.
+The registry module is the only SSOT for core TypeVars.
 
 ---
 
@@ -172,8 +201,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Parametricity across modules -> single TypeVar Registry.
-1. Mixed variance positions -> invariant core TypeVars.
-1. Composability requirement -> ban A/B in API; adopt T/U/V and E/F naming.
+2. Mixed variance positions -> invariant core TypeVars.
+3. Composability requirement -> ban A/B in API; adopt T/U/V and E/F naming.
 
 ---
 
@@ -209,7 +238,8 @@ flowchart LR
  style User fill:#f8fafc,stroke:#e2e8f0,stroke-width:1px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Core registry and rules are authoritative; extensions may define local TypeVars but cannot shadow core names.
+**Isolation Mechanism**: Core registry and rules are authoritative; extensions may define local
+TypeVars but cannot shadow core names.
 
 ---
 
@@ -304,13 +334,19 @@ def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
 
 ### C. Binding Identity
 
-TypeVar identity is defined by its binding, not its name. Two modules that independently declare E = TypeVar('E') create different bindings even if the names match. This breaks cross-module composition and violates the parametricity invariant.
+TypeVar identity is defined by its binding, not its name. Two modules that independently declare E =
+TypeVar('E') create different bindings even if the names match. This breaks cross-module composition
+and violates the parametricity invariant.
 
 ### D. Variance Reasoning - Textual
 
-If a TypeVar appears in both input (negative) and output (positive) positions within the same public type, only invariance preserves substitution safety. Covariance is permitted only for read-only views that never accept the TypeVar as an input.
+If a TypeVar appears in both input (negative) and output (positive) positions within the same public
+type, only invariance preserves substitution safety. Covariance is permitted only for read-only
+views that never accept the TypeVar as an input.
 
-Python typing does not allow `bound=Exception` with `covariant=True` on the same TypeVar. Core TypeVars remain invariant in the registry; any covariance is a property of read-only Protocol views, not the registry definition.
+Python typing does not allow `bound=Exception` with `covariant=True` on the same TypeVar. Core
+TypeVars remain invariant in the registry; any covariance is a property of read-only Protocol views,
+not the registry definition.
 
 ### E. Naming Conventions - SSOT
 

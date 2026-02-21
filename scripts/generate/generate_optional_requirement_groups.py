@@ -13,27 +13,25 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._pyproject_io import load_pyproject
+from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text_optional
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Generate grouped optional requirements.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 GROUPS_SECTION = ('tool', 'di_effect', 'optional_requirements_groups')
@@ -47,8 +45,10 @@ HEADER = [
 ]
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Generate grouped optional requirements.', add_completion=False)
 
 
 @app.command()
@@ -71,23 +71,16 @@ def run(
     return _run(args)
 
 
-def _load_pyproject(path: Path) -> dict:
-    """Load pyproject."""
-    content = path.read_text(encoding='utf-8-sig')
-    return tomllib.loads(content)
-
-
-def _iter_package_pyprojects(root: Path) -> Iterable[Path]:
-    """Return iter package pyprojects."""
-    packages_dir = root / 'packages'
-    yield from sorted(packages_dir.glob('*/pyproject.toml'))
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _collect_internal_packages(root: Path) -> Set[str]:
     """Return collect internal packages."""
     names: Set[str] = set()
     for pyproject_path in _iter_package_pyprojects(root):
-        data = _load_pyproject(pyproject_path)
+        data = load_pyproject(pyproject_path)
         project = data.get('project')
         if not isinstance(project, dict):
             continue
@@ -124,16 +117,9 @@ def _format_requirements(requirements: List[str]) -> str:
     return '\n'.join(lines)
 
 
-def _read_file(path: Path) -> str:
-    """Read file."""
-    if not path.exists():
-        return ''
-    return path.read_text(encoding='utf-8')
-
-
 def _load_groups(root: Path) -> PydanticGroup:
     """Load groups."""
-    data = _load_pyproject(root / 'pyproject.toml')
+    data = load_pyproject(root / 'pyproject.toml')
     current: object = data
     for key in GROUPS_SECTION:
         if not isinstance(current, dict):
@@ -207,7 +193,7 @@ def _collect_requirements(
     internal = _collect_internal_packages(root)
 
     for pyproject_path in _iter_package_pyprojects(root):
-        data = _load_pyproject(pyproject_path)
+        data = load_pyproject(pyproject_path)
         for extra, requirement in _iter_optional_dependencies(data, pyproject_path):
             name = parse_requirement_name(requirement)
             if name and name in internal:
@@ -242,7 +228,7 @@ def _check_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
     mismatched = False
     for path, payload in outputs:
         content = _format_requirements(payload)
-        existing = _read_file(path)
+        existing = read_text_optional(path, encoding='utf-8')
         if existing != content:
             print(f'{path} is out of date.', file=sys.stderr)
             mismatched = True
@@ -255,8 +241,7 @@ def _write_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
     """Write outputs."""
     for path, payload in outputs:
         content = _format_requirements(payload)
-        with path.open('w', encoding='utf-8', newline='\n') as handle:
-            handle.write(content)
+        write_text(path, content, encoding='utf-8', newline='\n', ensure_parent=True)
         print(f'Wrote {path}')
     return 0
 
@@ -281,17 +266,17 @@ def _run(args) -> int:
 
     if args.check:
         return _check_outputs(outputs)
-    requirements_dir.mkdir(parents=True, exist_ok=True)
     return _write_outputs(outputs)
-
-
-def main() -> int:
-    return run_app(app)
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

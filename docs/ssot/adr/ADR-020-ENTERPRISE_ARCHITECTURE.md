@@ -8,13 +8,17 @@
 - **Latest Version**: 1.7
 - **Scope**: di-effect-core / Global / ecosystem
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines ecosystem layering and package boundaries; core semantics are unaffected; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines ecosystem layering and package boundaries; core semantics
+> are unaffected; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Keep core dependency-robust and focused, then place enterprise features in layered packages aligned to this layout.
+> **Usage**: Keep core dependency-robust and focused, then place enterprise features in layered
+> packages aligned to this layout.
 
 ---
 
@@ -40,19 +44,22 @@
 
 ## Background
 
-Enterprise users need a dependency-robust core with optional extensions. A monolithic distribution increases dependency risk, while a fragmented ecosystem can fracture documentation and support.
+Enterprise users need a dependency-robust core with optional extensions. A monolithic distribution
+increases dependency risk, while a fragmented ecosystem can fracture documentation and support.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should the ecosystem be layered so the core remains independent and dependency-robust while extensions remain discoverable and governed?
+**Core Question**: How should the ecosystem be layered so the core remains independent and
+dependency-robust while extensions remain discoverable and governed?
 
 ### First-Principles Requirements - Invariants
 
 - **Core independence**: The core must run independently with curated stable dependencies.
 - **Discoverability**: Extensions must be documented and versioned consistently.
-- **App-layer minimization**: Minimal app workflow and patterns stay extension-free and deterministic.
+- **App-layer minimization**: Minimal app workflow and patterns stay extension-free and
+  deterministic.
 
 ### Functional Requirements
 
@@ -63,7 +70,8 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 - Extension contract versioning (hooks and public APIs).
 - Compatibility boundary with a dedicated compat package (ADR-032).
 - Minimal app workflow remains extension-free and testable.
-- App-layer minimization patterns are documented and must remain valid (Enterprise Positioning Section 9 and Code Examples).
+- App-layer minimization patterns are documented and must remain valid (Enterprise Positioning
+  Section 9 and Code Examples).
 
 **Continued**:
 
@@ -83,7 +91,8 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -93,15 +102,19 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 - **Hook-based extensibility**: Extensions integrate through hooks (ADR-011, ADR-027, ADR-015).
 - **Dependency Versions**: Dependency ranges are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Compat boundary**: Runtime backports and backend selection live in `di-effect-compat` (ADR-032).
-- **Stdlib boundary**: Core does not depend on `di-effect-stdlib`; stdlib depends on compat and may depend on core types.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Stdlib boundary**: Core does not depend on `di-effect-stdlib`; stdlib depends on compat and may
+  depend on core types.
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a design goal.
 
 **Continued**:
 
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
+  ADR-008.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -120,11 +133,15 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 **Notes**:
 
-- Optional capabilities are grouped as extras defined in pyproject (for example config, validation, performance, immutables, parallel) to keep core focused and dependency-robust.
-- Stdlib provides config/serde/logging utilities; core does not depend on stdlib; stdlib may depend on compat and core types.
-- Extension packages should reuse existing dependencies (dynaconf, structlog, prometheus, opentelemetry, networkx) rather than reimplementing stacks.
+- Optional capabilities are grouped as extras defined in pyproject (for example config, validation,
+  performance, immutables, parallel) to keep core focused and dependency-robust.
+- Stdlib provides config/serde/logging utilities; core does not depend on stdlib; stdlib may depend
+  on compat and core types.
+- Extension packages should reuse existing dependencies (dynaconf, structlog, prometheus,
+  opentelemetry, networkx) rather than reimplementing stacks.
 - Extension packages follow semantic versioning and publish compatibility ranges for core versions.
-- Compatibility backports and backend selectors live in `di-effect-compat`; core depends on compat directly (ADR-032).
+- Compatibility backports and backend selectors live in `di-effect-compat`; core depends on compat
+  directly (ADR-032).
 
 ---
 
@@ -144,17 +161,21 @@ Enterprise users need a dependency-robust core with optional extensions. A monol
 
 ## Selection Guidance
 
-- Keep optional capability dependencies out of the core import path; use the optional loader (ADR-025).
+- Keep optional capability dependencies out of the core import path; use the optional loader
+  (ADR-025).
 - Release extensions as separately versioned packages.
 - Provide a single index of supported extensions.
-- Use di-effect-stdlib for shared utilities (config/serde/logging); keep core free of stdlib dependencies.
-- Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate packages for large integrations.
-- Keep app-layer minimization patterns aligned with `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; do not add facades or implicit scanning.
+- Use di-effect-stdlib for shared utilities (config/serde/logging); keep core free of stdlib
+  dependencies.
+- Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate
+  packages for large integrations.
+- Keep app-layer minimization patterns aligned with `guides/usage/03_ENTERPRISE_POSITIONING.md`
+  (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; do not add facades or implicit scanning.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Core independence -> layered ecosystem.
-1. Discoverability -> extension index and governance.
+2. Discoverability -> extension index and governance.
 
 ---
 
@@ -192,7 +213,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Core remains dependency-robust and does not depend on stdlib or extensions; stdlib and extensions may depend on core/compat and integrate via hooks and explicit extras.
+**Isolation Mechanism**: Core remains dependency-robust and does not depend on stdlib or extensions;
+stdlib and extensions may depend on core/compat and integrate via hooks and explicit extras.
 
 ---
 
@@ -277,8 +299,10 @@ Notes:
 
 - Extension index is a SSOT for supported packages and compatibility.
 - If an extension exposes extras, align them to optional groups in pyproject (SSOT).
-- Stdlib modules (config/serde/logging) live in `di-effect-stdlib` and are not listed in the extension index.
-- See [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md) for the full package panorama.
+- Stdlib modules (config/serde/logging) live in `di-effect-stdlib` and are not listed in the
+  extension index.
+- See [planning/00/01_ECOSYSTEM_PLAN.md](../planning/00/01_ECOSYSTEM_PLAN.md) for the full package
+  panorama.
 
 #### A2. Compatibility Matrix Sketch - Illustrative Only
 

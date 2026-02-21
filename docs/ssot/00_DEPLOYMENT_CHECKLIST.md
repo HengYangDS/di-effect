@@ -2,7 +2,9 @@
 
 - **Status**: Ready for Deployment
 - **Last Updated**: 2026-02-21
-- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
+  -> Fa -> Shu -> Yong)
 - **Doc ID**: DOC-ROOT-013
 - **Version**: 1.0
 
@@ -10,8 +12,8 @@
 
 ## Executive Summary
 
-This checklist guides deployment of the di-effect documentation portal to ReadTheDocs,
-following completion of Phase 9 (CI/CD Integration & Format Validation).
+This checklist guides deployment of the di-effect documentation portal to ReadTheDocs, following
+completion of Phase 9 (CI/CD Integration & Format Validation).
 
 **Current State**: ✅ All infrastructure ready, build tested locally, ready to deploy
 
@@ -27,7 +29,8 @@ following completion of Phase 9 (CI/CD Integration & Format Validation).
   - Output: 412 source files processed
   - Location: `var/artifacts/docs/html/`
 
-- [x] Linkcheck validation passed (`python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck`)
+- [x] Linkcheck validation passed
+  (`python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck`)
 
   - Status: ✅ Completed 2026-02-20 (Phase 9)
   - Results: No broken internal links
@@ -38,9 +41,9 @@ following completion of Phase 9 (CI/CD Integration & Format Validation).
 - [x] `.readthedocs.yml` exists and configured
 
   - Sphinx 7.x specified
-  - Python 3.11 specified
+  - Python 3.12 specified
   - MyST parser in requirements
-  - Mermaid support enabled
+  - Mermaid code fences supported (lexer registered in docs/conf.py)
 
 - [x] `docs/conf.py` configured
 
@@ -70,12 +73,12 @@ following completion of Phase 9 (CI/CD Integration & Format Validation).
 
 - [ ] **Create ReadTheDocs account** (if not exists)
 
-  - URL: https://readthedocs.org/
+  - URL: <https://readthedocs.org/>
   - Login method: GitHub OAuth recommended
 
 - [ ] **Import project to ReadTheDocs**
 
-  - Navigate to: https://readthedocs.org/dashboard/import/
+  - Navigate to: <https://readthedocs.org/dashboard/import/>
   - Select GitHub repository: `anthropics/di-effect` (or your fork)
   - Project name: `di-effect`
   - Repository URL: Auto-detected from GitHub
@@ -247,22 +250,22 @@ following completion of Phase 9 (CI/CD Integration & Format Validation).
 **Build Failures**:
 
 1. Check ReadTheDocs build log
-1. Run local Sphinx build: `python -m sphinx -b html docs var/artifacts/docs/html`
-1. Fix identified issues
-1. Push fix and verify rebuild succeeds
+2. Run local Sphinx build: `python -m sphinx -b html docs var/artifacts/docs/html`
+3. Fix identified issues
+4. Push fix and verify rebuild succeeds
 
 **Broken Links**:
 
 1. Run linkcheck: `python scripts/lint/check_doc_links.py`
-1. Fix or update broken links
-1. Re-run validation
-1. Commit and push
+2. Fix or update broken links
+3. Re-run validation
+4. Commit and push
 
 **Search Issues**:
 
 1. Rebuild documentation (triggers search index update)
-1. Clear browser cache
-1. Contact ReadTheDocs support if persistent
+2. Clear browser cache
+3. Contact ReadTheDocs support if persistent
 
 ---
 
@@ -270,7 +273,7 @@ following completion of Phase 9 (CI/CD Integration & Format Validation).
 
 ### If Build Fails
 
-**Option 1: Revert to previous version**
+#### Option 1: Revert to previous version
 
 ```bash
 
@@ -281,7 +284,7 @@ git push origin master
 # ReadTheDocs will auto-rebuild from previous commit
 ```
 
-**Option 2: Pin to specific version**
+##### Option 2: Pin to specific version
 
 - Admin → Versions
 - Activate previous stable version
@@ -331,9 +334,9 @@ git push origin master
 
 ### ReadTheDocs Support
 
-- Documentation: https://docs.readthedocs.io/
-- Community: https://community.readthedocs.org/
-- Status: https://status.readthedocs.io/
+- Documentation: <https://docs.readthedocs.io/>
+- Community: <https://community.readthedocs.org/>
+- Status: <https://status.readthedocs.io/>
 
 ### Project Contacts
 
@@ -410,7 +413,7 @@ python scripts/maintenance/fix_doc_format.py
 python scripts/maintenance/add_doc_dates.py
 
 # Full policy gate (all SSOT checks)
-python -m scripts.run.run_policy_gate
+python -m scripts.run.run_policy
 ```
 
 ---
@@ -419,28 +422,27 @@ python -m scripts.run.run_policy_gate
 
 ### Common Issues
 
-**Issue**: Sphinx build fails with "Unknown directive: mermaid"
-**Solution**: Ensure `sphinxcontrib-mermaid` in .config/requirements/requirements-dev.txt
+**Issue**: Sphinx build fails with "Unknown directive: mermaid" **Solution**: Use fenced Mermaid
+code blocks (triple backticks + `mermaid`, lexer-only) or add `sphinxcontrib-mermaid` to
+`di-effect-core[docs]` and `docs/conf.py` if directive rendering is required.
 
-**Issue**: Links broken after deployment
-**Solution**: Check if using relative paths correctly (should be `../` not `/`)
+**Issue**: Links broken after deployment **Solution**: Check if using relative paths correctly
+(should be `../` not `/`)
 
-**Issue**: Search returns no results
-**Solution**: Rebuild documentation to regenerate search index
+**Issue**: Search returns no results **Solution**: Rebuild documentation to regenerate search index
 
-**Issue**: Version switcher not working
-**Solution**: Activate versions in ReadTheDocs admin panel
+**Issue**: Version switcher not working **Solution**: Activate versions in ReadTheDocs admin panel
 
-**Issue**: PDF build fails
-**Solution**: Check if all images/diagrams are compatible with LaTeX
+**Issue**: PDF build fails **Solution**: Check if all images/diagrams are compatible with LaTeX
 
 ---
 
 ## Version History
 
-| Version | Date       | Changes                              |
-| ------- | ---------- | ------------------------------------ |
-| 1.0     | 2026-02-20 | Initial deployment checklist created |
+| Version | Date       | Changes                                 |
+| ------- | ---------- | --------------------------------------- |
+| 1.1     | 2026-02-21 | Align RTD Python version + Mermaid note |
+| 1.0     | 2026-02-20 | Initial deployment checklist created    |
 
 ---
 

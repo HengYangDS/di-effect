@@ -47,18 +47,22 @@
 
 Inputs (confirmed):
 
-- Data domains: tick, snapshot, minute, daily, fundamentals, analyst, supply chain, industry, news, virtual positions.
+- Data domains: tick, snapshot, minute, daily, fundamentals, analyst, supply chain, industry, news,
+  virtual positions.
 - Data scale: ~200 datasets today, growing to ~1000.
 - Upstream sources: MySQL sync, FTP, object storage, API, files, intraday transfer, colo backhaul.
-- Core storage: DolphinDB as the unified warehouse with PIT; object storage and file storage for cold.
+- Core storage: DolphinDB as the unified warehouse with PIT; object storage and file storage for
+  cold.
 - Orchestration: Airflow 3 and Dagster; runtime on K8s and VM pools.
 - SLA: tick/snapshot/minute \<= 5 seconds end-to-end; batch latency less strict.
 - Availability: high availability; PIT correctness mandatory.
 - Governance: field-level access control, lineage, data map.
-- Consumers: data analysis, data mining, strategy research, live trading, risk, reporting, data service API.
+- Consumers: data analysis, data mining, strategy research, live trading, risk, reporting, data
+  service API.
 - Budget: data 20M RMB, people 20M RMB, other 10M RMB; hybrid cloud.
 
-This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and feeds the centralized hot path.
+This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and
+feeds the centralized hot path.
 
 ---
 
@@ -69,7 +73,8 @@ This blueprint focuses on the centralized layer. L0 colo ultra-low latency is ou
 Key points:
 
 - The kernel is small and stable (core, compat, stdlib) and all integrations live in extensions.
-- Data platform DSL, orchestration adapters, governance, and observability are additive, not intrusive.
+- Data platform DSL, orchestration adapters, governance, and observability are additive, not
+  intrusive.
 - Package layering is sensible: domain packages depend on core, not the other way around.
 
 Package grouping (condensed):
@@ -164,7 +169,7 @@ Layered view:
 
 High-level flow:
 
-```
+```text
 sources -> landing -> ODS (PIT) -> curated -> serving -> exports
 ```
 
@@ -185,10 +190,10 @@ Storage strategy:
 Data flow:
 
 1. Ingest raw (MySQL, FTP, object storage, API, intraday transfer).
-1. Normalize schema and time fields; persist to ODS tables.
-1. Merge CDC and snapshot to PIT zipper tables (L3 final).
-1. Build curated views and derived datasets.
-1. Export to consumers (API, memmap, BI, risk).
+2. Normalize schema and time fields; persist to ODS tables.
+3. Merge CDC and snapshot to PIT zipper tables (L3 final).
+4. Build curated views and derived datasets.
+5. Export to consumers (API, memmap, BI, risk).
 
 ---
 
@@ -341,7 +346,7 @@ Notes:
 
 Hot path:
 
-```
+```text
 ingest -> normalize -> dedupe -> stream_window -> minute_base(v0) -> publish -> patch(v1+)
 ```
 
@@ -528,10 +533,10 @@ metadata:
 Backfill steps (minimal):
 
 1. Freeze patch writes for the target window.
-1. Recompute minute bars from tick/quote sources.
-1. Write patch rows with incremented `patch_version`.
-1. Validate `quality.pass`, `pit.gap.count`, and parity diff.
-1. Resume patch writes and emit lineage + audit events.
+2. Recompute minute bars from tick/quote sources.
+3. Write patch rows with incremented `patch_version`.
+4. Validate `quality.pass`, `pit.gap.count`, and parity diff.
+5. Resume patch writes and emit lineage + audit events.
 
 Outputs and evidence:
 
@@ -686,7 +691,8 @@ Notes:
 Reference skeletons:
 
 - [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton job.
-- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) - L3 reconcile + PIT finalize DAG.
+- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py)
+  \- L3 reconcile + PIT finalize DAG.
 
 ---
 
@@ -836,12 +842,13 @@ Monitor signals:
 Degradation ladder (ordered):
 
 1. Drop heavy metrics from L1 (keep OHLCV only).
-1. Increase watermark temporarily (reduce late-event stalls).
-1. Reduce patch frequency, batch patch writes.
-1. Defer non-critical L2 enrich until L1 stabilizes.
-1. Trigger L3 backfill and reconcile.
+2. Increase watermark temporarily (reduce late-event stalls).
+3. Reduce patch frequency, batch patch writes.
+4. Defer non-critical L2 enrich until L1 stabilizes.
+5. Trigger L3 backfill and reconcile.
 
-Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+Operational detail:
+[07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
 ---
 

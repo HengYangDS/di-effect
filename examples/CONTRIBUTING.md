@@ -1,6 +1,8 @@
 # Contributing Examples to di-effect
 
-**Guidelines for creating, improving, and maintaining examples**
+## Guidelines for creating, improving, and maintaining examples
+
+---
 
 ## 🎯 Purpose of This Guide
 
@@ -267,7 +269,7 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 
 ### Where to Place Your Example
 
-```
+```text
 examples/
 ├── foundations/          # Core DI, Result, Effect patterns
 ├── dsl_and_pipelines/   # Pipeline DSL and composition
@@ -283,10 +285,10 @@ examples/
 **Decision Guide**:
 
 1. **Core patterns** (DI, Result, Effect) → `foundations/`
-1. **Pipeline patterns** → `dsl_and_pipelines/`
-1. **Data connectors** → `data_ingestion/`
-1. **Domain-specific** (finance, etc.) → `quant_scenarios/`
-1. **Advanced topics** → `advanced_production/`
+2. **Pipeline patterns** → `dsl_and_pipelines/`
+3. **Data connectors** → `data_ingestion/`
+4. **Domain-specific** (finance, etc.) → `quant_scenarios/`
+5. **Advanced topics** → `advanced_production/`
 
 ---
 
@@ -553,10 +555,10 @@ print('=' * 70)
 When improving an existing example:
 
 1. **Don't change the core concept** - keep original purpose
-1. **Add, don't replace** - add new examples, keep old ones
-1. **Update docstrings** - ensure documentation is current
-1. **Test thoroughly** - verify no regressions
-1. **Update cross-references** - if file moved/renamed
+2. **Add, don't replace** - add new examples, keep old ones
+3. **Update docstrings** - ensure documentation is current
+4. **Test thoroughly** - verify no regressions
+5. **Update cross-references** - if file moved/renamed
 
 ### Example Enhancement Checklist
 
@@ -613,11 +615,11 @@ Follow all checklists and templates above.
 **PR Description Template**:
 
 ```markdown
-______________________________________________________________________
+---
 ## Summary
 Brief description of the example
 
-______________________________________________________________________
+---
 ## Category
 - [ ] foundations
 - [ ] dsl_and_pipelines
@@ -629,17 +631,17 @@ ______________________________________________________________________
 - [ ] orchestration
 - [ ] advanced_production
 
-______________________________________________________________________
+---
 ## Difficulty
 - [ ] 🟢 Beginner
 - [ ] 🟡 Intermediate
 - [ ] 🔴 Advanced
 
-______________________________________________________________________
+---
 ## What This Example Teaches
 - Bullet points of key concepts
 
-______________________________________________________________________
+---
 ## Checklist
 - [ ] Follows template structure
 - [ ] Module docstring complete
@@ -651,7 +653,7 @@ ______________________________________________________________________
 - [ ] Related Examples footer added
 - [ ] English only
 
-______________________________________________________________________
+---
 ## Related Examples
 - Prerequisites: [list]
 - Next steps: [list]
@@ -664,9 +666,9 @@ ______________________________________________________________________
 Before contributing, review:
 
 1. **Existing Examples**: Study `foundations/` directory
-1. **Guidelines**: Read `guidelines.md`
-1. **INDEX**: Review `examples/INDEX.md` for organization
-1. **Quick Reference**: Check `REFERENCE.md` for patterns
+2. **Guidelines**: Read `guidelines.md`
+3. **INDEX**: Review `examples/INDEX.md` for organization
+4. **Quick Reference**: Check `REFERENCE.md` for patterns
 
 ---
 
@@ -772,8 +774,8 @@ Before submitting:
 - [ ] Self-reviewed code
 - [ ] Ready for PR submission
 
-**Thank you for contributing to di-effect examples! Your work helps developers worldwide learn better practices.**
+**Thank you for contributing to di-effect examples! Your work helps developers worldwide learn
+better practices.**
 
-**Last Updated**: 2026-02-21
-**Maintainer**: di-effect team
-**Questions**: Open GitHub discussion with `examples` tag
+**Last Updated**: 2026-02-21 **Maintainer**: di-effect team **Questions**: Open GitHub discussion
+with `examples` tag

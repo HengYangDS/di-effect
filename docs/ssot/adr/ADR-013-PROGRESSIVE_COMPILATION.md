@@ -8,9 +8,12 @@
 - **Latest Version**: 2.4
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines incremental update rules for execution plans; it does not alter execution semantics; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines incremental update rules for execution plans; it does not
+> alter execution semantics; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -40,7 +43,8 @@
 
 ## Background
 
-Rebuilding execution plans for every request is costly. A progressive approach can reuse stable structures and only rebuild when registry or graph versions change.
+Rebuilding execution plans for every request is costly. A progressive approach can reuse stable
+structures and only rebuild when registry or graph versions change.
 
 ---
 
@@ -77,7 +81,8 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -85,9 +90,12 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 - **Immutability**: Core structures are immutable (ADR-001).
 - **Hashability**: Execution plan tokens are canonical (ADR-001).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module path) per ADR-008/ADR-032.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
+  path) per ADR-008/ADR-032.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 
@@ -99,15 +107,18 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 ## Decision
 
-**Selected Approach**: Versioned registry/graph identifiers drive incremental compilation and cache reuse.
+**Selected Approach**: Versioned registry/graph identifiers drive incremental compilation and cache
+reuse.
 
 **Notes**:
 
 - Plan compiler must canonicalize unordered inputs (maps/sets) to stable tokens before hashing.
 - ExecutionPlan dependency tokens must be stable across backends and Python versions.
-- Plan cache keys are process-local (comp_key) and not persisted; cross-process stability is a non-goal.
+- Plan cache keys are process-local (comp_key) and not persisted; cross-process stability is a
+  non-goal.
 - Signature and dependency analysis are cached per callable; compilation reuses cached metadata.
-- Plan cache is per-Injector by default; optional shared plan cache is allowed within a process when explicitly enabled.
+- Plan cache is per-Injector by default; optional shared plan cache is allowed within a process when
+  explicitly enabled.
 - Shared plan cache requires a consistent maxsize across all Injectors in the process.
 - ExecutionPlan pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists.
 - Precompiled entries store dependency keys/registrations to avoid registry lookups on hot paths.
@@ -139,12 +150,13 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 - Increment version on any registry/graph change.
 - Reuse plans only when versions match exactly.
-- Use shared plan cache only when Computation definitions are stable across Injectors (same callable).
+- Use shared plan cache only when Computation definitions are stable across Injectors (same
+  callable).
 
 ### Derivation Steps - From Invariants to Design
 
 1. Consistency -> plans tied to registry and graph versions.
-1. Performance -> reuse cached plans when versions match.
+2. Performance -> reuse cached plans when versions match.
 
 ---
 
@@ -172,7 +184,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Only the compiler constructs plans; user code consumes plans through Injector APIs.
+**Isolation Mechanism**: Only the compiler constructs plans; user code consumes plans through
+Injector APIs.
 
 ---
 
@@ -192,13 +205,14 @@ flowchart LR
 
 ### Performance Conclusion
 
-No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced
+at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
 1. Plan lookup, incremental compile, and full compile meet the defined targets on CI baselines.
-1. Deterministic token generation is verified with property tests.
-1. graphlib_backport path is exercised on Python < 3.9.
+2. Deterministic token generation is verified with property tests.
+3. graphlib_backport path is exercised on Python < 3.9.
 
 ---
 
@@ -272,7 +286,8 @@ def topo_order(edges: Any) -> Any:
 
 Notes:
 
-- Use stdlib graphlib when available; fall back to graphlib_backport with the same import path semantics.
+- Use stdlib graphlib when available; fall back to graphlib_backport with the same import path
+  semantics.
 - Topological order feeds canonicalization and cache keys.
 
 ---

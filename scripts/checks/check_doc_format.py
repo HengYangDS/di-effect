@@ -13,20 +13,22 @@ Validates:
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
+from typing import List
 from typing import Optional
+from typing import Set
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Check SSOT documentation formatting.', add_completion=False)
 
 # ============================================================================
 # Config
@@ -37,17 +39,73 @@ MAX_FILES = 30
 DEFAULT_BASELINE = Path('docs/ssot/.format_baseline.txt')
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Check SSOT documentation formatting.', add_completion=False)
+
+BASELINE_OPTION = typer.Option(
+    str(DEFAULT_BASELINE),
+    '--baseline',
+    help='Baseline file with known issues to ignore.',
+)
+
+UPDATE_BASELINE_OPTION = typer.Option(
+    False,
+    '--update-baseline',
+    help='Write current issues to the baseline file and exit.',
+)
+
+NO_BASELINE_OPTION = typer.Option(
+    False,
+    '--no-baseline',
+    help='Ignore baseline file even if it exists.',
+)
+
+WARN_ONLY_OPTION = typer.Option(
+    False,
+    '--warn-only',
+    help='Exit with 0 even if issues are found.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    baseline: str = BASELINE_OPTION,
+    update_baseline: bool = UPDATE_BASELINE_OPTION,
+    no_baseline: bool = NO_BASELINE_OPTION,
+    warn_only: bool = WARN_ONLY_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        baseline=baseline,
+        update_baseline=update_baseline,
+        no_baseline=no_baseline,
+        warn_only=warn_only,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def content_flags(lines: list) -> list:
+def _content_flags(lines: list) -> list:
     flags = [False] * len(lines)
     in_frontmatter = bool(lines) and lines[0].strip() == '---'
     fence = None
@@ -74,7 +132,7 @@ def content_flags(lines: list) -> list:
     return flags
 
 
-def check_tables(lines: list, flags: list, filepath: str) -> list[str]:
+def _check_tables(lines: list, flags: list, filepath: str) -> List[str]:
     """Check table formatting issues."""
     issues = []
 
@@ -96,7 +154,7 @@ def check_tables(lines: list, flags: list, filepath: str) -> list[str]:
     return issues
 
 
-def check_headings(lines: list, flags: list, filepath: str) -> list[str]:
+def _check_headings(lines: list, flags: list, filepath: str) -> List[str]:
     """Check heading structure."""
     issues = []
     prev_level = 0
@@ -121,7 +179,7 @@ def check_headings(lines: list, flags: list, filepath: str) -> list[str]:
     return issues
 
 
-def check_lists(lines: list, flags: list, filepath: str) -> list[str]:
+def _check_lists(lines: list, flags: list, filepath: str) -> List[str]:
     """Check list formatting."""
     issues = []
 
@@ -141,7 +199,7 @@ def check_lists(lines: list, flags: list, filepath: str) -> list[str]:
     return issues
 
 
-def check_whitespace(lines: list, flags: list, filepath: str) -> list[str]:
+def _check_whitespace(lines: list, flags: list, filepath: str) -> List[str]:
     """Check whitespace issues."""
     issues = []
 
@@ -160,7 +218,7 @@ def check_whitespace(lines: list, flags: list, filepath: str) -> list[str]:
     return issues
 
 
-def check_chinese_english_spacing(lines: list, flags: list, filepath: str) -> list[str]:
+def _check_chinese_english_spacing(lines: list, flags: list, filepath: str) -> List[str]:
     """Check spacing between Chinese and English text."""
     issues = []
 
@@ -182,69 +240,20 @@ def check_chinese_english_spacing(lines: list, flags: list, filepath: str) -> li
     return issues
 
 
-def _load_baseline(path: Optional[Path]) -> set[str]:
+def _load_baseline(path: Optional[Path]) -> Set[str]:
     if path is None or not path.exists():
         return set()
     try:
-        lines = path.read_text(encoding='utf-8').splitlines()
+        lines = read_text(path, encoding='utf-8').splitlines()
     except OSError:
         return set()
     return {line.strip() for line in lines if line.strip() and not line.strip().startswith('#')}
 
 
-def _write_baseline(path: Path, issues: list[str]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+def _write_baseline(path: Path, issues: List[str]) -> None:
     unique = sorted(set(issues))
     text = '\n'.join(unique) + ('\n' if unique else '')
-    path.write_text(text, encoding='utf-8')
-
-
-BASELINE_OPTION = typer.Option(
-    str(DEFAULT_BASELINE),
-    '--baseline',
-    help='Baseline file with known issues to ignore.',
-)
-UPDATE_BASELINE_OPTION = typer.Option(
-    False,
-    '--update-baseline',
-    help='Write current issues to the baseline file and exit.',
-)
-NO_BASELINE_OPTION = typer.Option(
-    False,
-    '--no-baseline',
-    help='Ignore baseline file even if it exists.',
-)
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    baseline: str = BASELINE_OPTION,
-    update_baseline: bool = UPDATE_BASELINE_OPTION,
-    no_baseline: bool = NO_BASELINE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(
-        baseline=baseline,
-        update_baseline=update_baseline,
-        no_baseline=no_baseline,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    return _run(args)
-
-
-# ============================================================================
-# Main
-# ============================================================================
+    write_text(path, text, encoding='utf-8', newline='\n', ensure_parent=True)
 
 
 def _print_header() -> None:
@@ -254,21 +263,21 @@ def _print_header() -> None:
     print()
 
 
-def _collect_issues(docs_dir: Path) -> list[str]:
-    all_issues: list[str] = []
+def _collect_issues(docs_dir: Path) -> List[str]:
+    all_issues: List[str] = []
     for md_file in sorted(docs_dir.rglob('*.md')):
         try:
-            content = md_file.read_text(encoding='utf-8')
+            content = read_text(md_file, encoding='utf-8')
             filepath = md_file.relative_to(docs_dir).as_posix()
             lines = content.split('\n')
-            flags = content_flags(lines)
+            flags = _content_flags(lines)
 
             issues = []
-            issues.extend(check_tables(lines, flags, filepath))
-            issues.extend(check_headings(lines, flags, filepath))
-            issues.extend(check_lists(lines, flags, filepath))
-            issues.extend(check_whitespace(lines, flags, filepath))
-            issues.extend(check_chinese_english_spacing(lines, flags, filepath))
+            issues.extend(_check_tables(lines, flags, filepath))
+            issues.extend(_check_headings(lines, flags, filepath))
+            issues.extend(_check_lists(lines, flags, filepath))
+            issues.extend(_check_whitespace(lines, flags, filepath))
+            issues.extend(_check_chinese_english_spacing(lines, flags, filepath))
 
             all_issues.extend(issues)
         except Exception as exc:
@@ -276,7 +285,7 @@ def _collect_issues(docs_dir: Path) -> list[str]:
     return all_issues
 
 
-def _update_baseline(baseline_path: Optional[Path], issues: list[str]) -> int:
+def _update_baseline(baseline_path: Optional[Path], issues: List[str]) -> int:
     if baseline_path is None:
         print('ERROR: --update-baseline requires a baseline path.')
         return 2
@@ -285,15 +294,15 @@ def _update_baseline(baseline_path: Optional[Path], issues: list[str]) -> int:
     return 0
 
 
-def _group_issues(issues: list[str]) -> dict[str, list[str]]:
-    by_file: dict[str, list[str]] = {}
+def _group_issues(issues: List[str]) -> Dict[str, List[str]]:
+    by_file: Dict[str, List[str]] = {}
     for issue in issues:
         file = issue.split(':')[0]
         by_file.setdefault(file, []).append(issue)
     return by_file
 
 
-def _report_issues(filtered_issues: list[str], ignored: int) -> int:
+def _report_issues(filtered_issues: List[str], ignored: int) -> int:
     if not filtered_issues:
         if ignored:
             print(f'[OK] All format checks passed! (ignored {ignored} baseline issues)')
@@ -332,7 +341,15 @@ def _run(args: SimpleNamespace) -> int:
 
     filtered_issues = [issue for issue in all_issues if issue not in baseline]
     ignored = len(all_issues) - len(filtered_issues)
-    return _report_issues(filtered_issues, ignored)
+    result = _report_issues(filtered_issues, ignored)
+    if args.warn_only:
+        return 0
+    return result
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:

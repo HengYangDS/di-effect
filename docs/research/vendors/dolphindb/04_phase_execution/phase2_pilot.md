@@ -30,7 +30,9 @@ Deliverables:
 Gate:
 
 - L1/L2 targets met, availability and recovery drills pass
-- governance and audit checks complete (per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`)
+- governance and audit checks complete (per GOV-04.07 in
+  `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md`)
 
 Timebox:
 

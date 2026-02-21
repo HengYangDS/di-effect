@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -21,8 +22,7 @@
 
 ## Why this scenario
 
-Target audience is a large internal quant platform (A-share, mid/low frequency).
-We prioritize:
+Target audience is a large internal quant platform (A-share, mid/low frequency). We prioritize:
 
 - Daily/minute bars as the primary research surface.
 - Fundamental three-statement data with publish dates (PIT).
@@ -45,16 +45,16 @@ These are not abstract demos; they emulate a realistic A-share workflow.
 
 ## Pipeline Outline (Daily + Fundamentals PIT)
 
-1. Extract daily bars from RDBMS (MySQL-style).
-1. Extract income/balance/cashflow tables.
-1. Merge statements into a unified fundamentals view.
-1. Build PIT validity windows by announcement date.
-1. Compute daily factors using PIT lookup.
-1. Run quality checks (row count + schema + drift).
-1. Backtest (simple top-1 signal).
-1. Emit orders for execution handoff.
-1. Persist factors and orders (CSV + DolphinDB sink).
-1. Emit governance artifacts (data map + catalog + audit).
+01. Extract daily bars from RDBMS (MySQL-style).
+02. Extract income/balance/cashflow tables.
+03. Merge statements into a unified fundamentals view.
+04. Build PIT validity windows by announcement date.
+05. Compute daily factors using PIT lookup.
+06. Run quality checks (row count + schema + drift).
+07. Backtest (simple top-1 signal).
+08. Emit orders for execution handoff.
+09. Persist factors and orders (CSV + DolphinDB sink).
+10. Emit governance artifacts (data map + catalog + audit).
 
 ---
 

@@ -3,9 +3,13 @@
 - **Version**: 1.0
 - **Last Updated**: 2026-01-30
 - **Status**: Complete
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Section Goal**: Provide a dialectical, system-level optimization plan that deepens SSOT/MECE/DRY/SOLID while improving performance, testability, maintainability, observability, agility, convenience, and extensibility.
+> **Section Goal**: Provide a dialectical, system-level optimization plan that deepens
+> SSOT/MECE/DRY/SOLID while improving performance, testability, maintainability, observability,
+> agility, convenience, and extensibility.
 
 ---
 
@@ -93,10 +97,10 @@ flowchart LR
 > **Section Goal**: Provide a minimal-risk, maximal-impact rollout.
 
 1. **Normalize Plane**: move all normalize logic into `core.normalize`, refactor callers.
-1. **Policy Plane**: unify validators and metadata rules into one policy engine.
-1. **Spec/Plan/Runner Plane**: one protocol for compilation/execution.
-1. **Event Plane**: standardize event envelope and sampling policy.
-1. **Perf Guards**: merge retry/bulkhead/timeout/circuit into guard chain.
+2. **Policy Plane**: unify validators and metadata rules into one policy engine.
+3. **Spec/Plan/Runner Plane**: one protocol for compilation/execution.
+4. **Event Plane**: standardize event envelope and sampling policy.
+5. **Perf Guards**: merge retry/bulkhead/timeout/circuit into guard chain.
 
 ---
 

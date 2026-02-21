@@ -4,7 +4,8 @@
 - **Last Updated**: 2026-02-20
 - **Purpose**: Performance optimization, error handling, and visualization examples
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -231,7 +232,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 ---
 
-## Document Navigation
+## Document Navigation (continued)
 
 - **Previous**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
 - **Next**: [07 Conventions & Types](07_CONVENTIONS_TYPES.md)
@@ -262,5 +263,4 @@ This module contains the following Example IDs:
 
 ## Maintenance
 
-**Document owner**: DI+Effect framework team
-**Review cadence**: Required before every release
+**Document owner**: DI+Effect framework team **Review cadence**: Required before every release

@@ -4,20 +4,16 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 ROOT_ARTIFACTS = (
@@ -43,7 +39,7 @@ ROOT_ARTIFACTS = (
 ROOT_GLOBS = ('.coverage.*',)
 
 # ============================================================================
-# Helpers
+# Main
 # ============================================================================
 
 
@@ -70,10 +66,6 @@ def main() -> int:
     print('Root artifact check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

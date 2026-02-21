@@ -20,7 +20,7 @@ from typing import Tuple
 import click
 from typer.main import get_command
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._cli_inventory import build_cli_inventory
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -28,27 +28,16 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Generate shell completions for CLI apps.', add_completion=False)
-
-OUTPUT_DIR_OPTION = typer.Option(
-    'var/artifacts/completions', '--output-dir', help='Output directory.'
-)
-SHELLS_OPTION = typer.Option(
-    None, '--shell', help='Shells to generate (repeat or comma-separated).'
-)
-CHECK_OPTION = typer.Option(False, '--check', help='Check without writing files.')
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 SHELL_SUFFIXES = {
@@ -59,8 +48,20 @@ SHELL_SUFFIXES = {
 }
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Generate shell completions for CLI apps.', add_completion=False)
+
+OUTPUT_DIR_OPTION = typer.Option(
+    'var/artifacts/completions', '--output-dir', help='Output directory.'
+)
+
+SHELLS_OPTION = typer.Option(
+    None, '--shell', help='Shells to generate (repeat or comma-separated).'
+)
+
+CHECK_OPTION = typer.Option(False, '--check', help='Check without writing files.')
 
 
 @app.command()
@@ -87,6 +88,11 @@ def run(
         script_path=Path(__file__),
     )
     return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _normalize_shells(values: Optional[List[str]]) -> List[str]:
@@ -196,13 +202,6 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
     return buf.getvalue()
 
 
-def _write_file(path: Path, content: str) -> None:
-    """Write file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(content)
-
-
 def _ensure_sys_path(root: Path) -> None:
     """Ensure sys path."""
     if str(root) not in sys.path:
@@ -268,7 +267,7 @@ def _check_pending(pending: List[Tuple[Path, str]]) -> int:
     out_of_date = []
     for path, content in pending:
         try:
-            existing = path.read_text(encoding='utf-8')
+            existing = read_text(path, encoding='utf-8')
         except OSError:
             existing = None
         if existing != content:
@@ -285,7 +284,7 @@ def _check_pending(pending: List[Tuple[Path, str]]) -> int:
 def _write_pending(pending: List[Tuple[Path, str]], output_root: Path) -> None:
     """Write pending."""
     for path, content in pending:
-        _write_file(path, content)
+        write_text(path, content, encoding='utf-8', newline='\n', ensure_parent=True)
     print(f'Wrote {len(pending)} completion script(s) to {output_root}')
 
 
@@ -315,13 +314,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

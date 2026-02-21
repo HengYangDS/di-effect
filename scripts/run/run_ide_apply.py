@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -23,12 +23,7 @@ from scripts._shared._typer import typer
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
-
-app = typer.Typer(help='Apply the PyCharm IDE template to .idea.', add_completion=False)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 _DEFAULTS = SimpleNamespace(
@@ -39,6 +34,12 @@ _DEFAULTS = SimpleNamespace(
     run_on_save=False,
     no_run_on_save=False,
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Apply the PyCharm IDE template to .idea.', add_completion=False)
 
 
 @app.command()
@@ -97,6 +98,11 @@ def run(  # noqa: PLR0913
     return _run(args)
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
 def _run(args: SimpleNamespace) -> int:
     """Run."""
     root = repo_root()
@@ -123,13 +129,14 @@ def _run(args: SimpleNamespace) -> int:
     return result.returncode
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

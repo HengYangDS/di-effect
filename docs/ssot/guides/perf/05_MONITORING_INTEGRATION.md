@@ -8,7 +8,8 @@
 
 ## Overview
 
-Export performance metrics to monitoring systems (Prometheus, Datadog, CloudWatch) for production observability.
+Export performance metrics to monitoring systems (Prometheus, Datadog, CloudWatch) for production
+observability.
 
 ---
 

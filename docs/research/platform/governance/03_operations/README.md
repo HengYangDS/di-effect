@@ -12,7 +12,9 @@
 
 ## Overview
 
-This category provides operational runbooks, health scoring frameworks, incident response procedures, and monitoring standards for data platform operations. These standards ensure consistent operational excellence and rapid incident resolution.
+This category provides operational runbooks, health scoring frameworks, incident response
+procedures, and monitoring standards for data platform operations. These standards ensure consistent
+operational excellence and rapid incident resolution.
 
 ---
 
@@ -62,20 +64,20 @@ This category provides operational runbooks, health scoring frameworks, incident
 ### For SRE Teams
 
 1. Set up health scoring: [health_score.md](health_score.md)
-1. Configure alerts: [health_alerts.md](health_alerts.md)
-1. Create runbooks: [runbook_template.md](runbook_template.md)
+2. Configure alerts: [health_alerts.md](health_alerts.md)
+3. Create runbooks: [runbook_template.md](runbook_template.md)
 
 ### For On-Call Engineers
 
 1. Review incident procedures: [incident_escalation.md](incident_escalation.md)
-1. Practice with drills: [drill_checklist.md](drill_checklist.md)
-1. Monitor risks: [risk_monitoring.md](risk_monitoring.md)
+2. Practice with drills: [drill_checklist.md](drill_checklist.md)
+3. Monitor risks: [risk_monitoring.md](risk_monitoring.md)
 
 ### For Operations Managers
 
 1. Define metrics: [metric_definitions.md](metric_definitions.md)
-1. Implement flow control: [flow_control.md](flow_control.md)
-1. Review operational readiness
+2. Implement flow control: [flow_control.md](flow_control.md)
+3. Review operational readiness
 
 ---
 

@@ -8,15 +8,21 @@
 - **Latest Version**: 3.10
 - **Scope**: di-effect-core / Module / runtime backports
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR covers runtime stdlib and feature backports for di-effect-core; typing backports are handled in ADR-009; the compat boundary is defined in ADR-032.
+> **Boundary Statement**: This ADR covers runtime stdlib and feature backports for di-effect-core;
+> typing backports are handled in ADR-009; the compat boundary is defined in ADR-032.
 >
-> **Ops Note**: Dependency ranges and environment markers are SSOT in [pyproject.toml](../../../pyproject.toml); fallback behavior is defined in [Compatibility Strategy](#compatibility-strategy).
+> **Ops Note**: Dependency ranges and environment markers are SSOT in
+> [pyproject.toml](../../../pyproject.toml); fallback behavior is defined in
+> [Compatibility Strategy](#compatibility-strategy).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Use the compatibility layer for stdlib backports; prefer stdlib implementations on newer Python and keep version gates centralized.
+> **Usage**: Use the compatibility layer for stdlib backports; prefer stdlib implementations on
+> newer Python and keep version gates centralized.
 
 ---
 
@@ -43,40 +49,52 @@
 
 ## Background
 
-di-effect-core must support Python 3.6+ while keeping the core codebase clean and maintainable. Several stdlib features are missing on older versions, and distributing ad-hoc version checks across the codebase increases complexity and behavior drift risk.
+di-effect-core must support Python 3.6+ while keeping the core codebase clean and maintainable.
+Several stdlib features are missing on older versions, and distributing ad-hoc version checks across
+the codebase increases complexity and behavior drift risk.
 
-The framework therefore needs a dedicated compat layer that provides stable import paths under `di_effect_compat`
-(per-capability modules like `di_effect_compat.cache`, `di_effect_compat.contextlib`, `di_effect_compat.resources`,
-`di_effect_compat.zoneinfo`, `di_effect_compat.toml`, `di_effect_compat.attrs`), uses stdlib when available, and falls
-back to proven backport packages only when needed.
+The framework therefore needs a dedicated compat layer that provides stable import paths under
+`di_effect_compat` (per-capability modules like `di_effect_compat.cache`,
+`di_effect_compat.contextlib`, `di_effect_compat.resources`, `di_effect_compat.zoneinfo`,
+`di_effect_compat.toml`, `di_effect_compat.attrs`), uses stdlib when available, and falls back to
+proven backport packages only when needed.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core integrate runtime backports in a zero-overhead, consistent, and maintainable way across Python 3.6+?
+**Core Question**: How should di-effect-core integrate runtime backports in a zero-overhead,
+consistent, and maintainable way across Python 3.6+?
 
 ### First-Principles Requirements - Invariants
 
 - **Zero overhead**: When stdlib is available, use it directly with no wrapper cost.
-- **Stable import paths**: All versions import runtime backports through `di_effect_compat.<capability>` modules (and `di_effect_compat.metadata` for importlib metadata).
+- **Stable import paths**: All versions import runtime backports through
+  `di_effect_compat.<capability>` modules (and `di_effect_compat.metadata` for importlib metadata).
 - **Behavioral parity**: Fallbacks preserve the observable behavior used by the core.
 - **Deterministic selection**: Feature detection is used instead of version checks.
 
 ### Functional Requirements
 
-- Provide backports for core runtime needs (cache, cached_property, singledispatchmethod, asynccontextmanager, nullcontext, importlib metadata/resources, ZoneInfo, tomllib).
+- Provide backports for core runtime needs (cache, cached_property, singledispatchmethod,
+  asynccontextmanager, nullcontext, importlib metadata/resources, ZoneInfo, tomllib).
 - Ensure `entry_points` supports parameters (for example `group`) and fall back when it does not.
 - Expose a controlled public surface via `__all__`.
 - Keep typing backports out of this module (handled by ADR-009).
 - Keep `contextvars` on the stdlib import path (backport provides the same module name).
-- Keep `graphlib` on the stdlib import path; `graphlib_backport` provides the module on Python < 3.9 (no re-export).
-- Expose runtime backports via `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` in the compat boundary (ADR-032) as the public import paths; importlib metadata helpers live in `di_effect_compat.metadata`.
+- Keep `graphlib` on the stdlib import path; `graphlib_backport` provides the module on Python < 3.9
+  (no re-export).
+- Expose runtime backports via
+  `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` in the compat
+  boundary (ADR-032) as the public import paths; importlib metadata helpers live in
+  `di_effect_compat.metadata`.
 
 **Continued**:
 
-- Provide `asyncio.to_thread` compatibility via a local shim using stdlib executors (no extra dependency).
-- For `asyncio.run` and `asyncio.create_task` (missing on 3.6), use local fallbacks (`loop.run_until_complete`, `asyncio.ensure_future`) instead of adding new backport packages.
+- Provide `asyncio.to_thread` compatibility via a local shim using stdlib executors (no extra
+  dependency).
+- For `asyncio.run` and `asyncio.create_task` (missing on 3.6), use local fallbacks
+  (`loop.run_until_complete`, `asyncio.ensure_future`) instead of adding new backport packages.
 
 ### Assumptions
 
@@ -88,34 +106,46 @@ back to proven backport packages only when needed.
 - Full stdlib coverage for older versions.
 - Typing backports (use `typing_extensions` per ADR-009).
 - Version-based branching in call sites.
-- Modules whose backport import behavior is identical to stdlib (for example `graphlib`) are excluded from compat wrappers.
-- Backporting `asyncio.run`/`create_task` via third-party packages or new compat modules is out of scope; use local shims where needed.
+- Modules whose backport import behavior is identical to stdlib (for example `graphlib`) are
+  excluded from compat wrappers.
+- Backporting `asyncio.run`/`create_task` via third-party packages or new compat modules is out of
+  scope; use local shims where needed.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via `typing_extensions`.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
-- **Dependency Policy**: Prefer stdlib implementations when available; use backports only for defined gaps.
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
+  `typing_extensions`.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
+- **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
+  defined gaps.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Pins and ranges are SSOT in [pyproject.toml](../../../pyproject.toml); older versions may be pinned while newer versions use compatible ranges.
+- **Dependency Versions**: Pins and ranges are SSOT in [pyproject.toml](../../../pyproject.toml);
+  older versions may be pinned while newer versions use compatible ranges.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 **Continued**:
 
-- **Compat boundary**: Runtime backports live in `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}`; importlib metadata helpers live in `di_effect_compat.metadata`; core depends on compat directly (ADR-032).
+- **Compat boundary**: Runtime backports live in
+  `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}`; importlib metadata
+  helpers live in `di_effect_compat.metadata`; core depends on compat directly (ADR-032).
 
 ---
 
 ## Decision
 
-**Selected Approach**: Provide per-capability compat modules under `di_effect_compat` (attrs/cache/contextlib/dispatch/resources/toml/zoneinfo) with stdlib-first, backport-fallback imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
+**Selected Approach**: Provide per-capability compat modules under `di_effect_compat`
+(attrs/cache/contextlib/dispatch/resources/toml/zoneinfo) with stdlib-first, backport-fallback
+imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
 
 ### Key Properties Coverage
 
@@ -153,10 +183,13 @@ back to proven backport packages only when needed.
 **Notes**:
 
 - `entry_points` requires parameter support; stdlib lacking parameters triggers fallback.
-- `cached_property` fallback uses `backports.cached_property`; it relies on `__dict__` and does not support slots-only classes.
+- `cached_property` fallback uses `backports.cached_property`; it relies on `__dict__` and does not
+  support slots-only classes.
 - New backports must update both `__all__` and this ADR.
-- `graphlib` is intentionally not wrapped because `graphlib_backport` provides the stdlib import path on Python < 3.9.
-- `asyncio.to_thread` compatibility is provided by a local shim in the async module, not in compat modules.
+- `graphlib` is intentionally not wrapped because `graphlib_backport` provides the stdlib import
+  path on Python < 3.9.
+- `asyncio.to_thread` compatibility is provided by a local shim in the async module, not in compat
+  modules.
 
 ---
 
@@ -182,16 +215,18 @@ back to proven backport packages only when needed.
 ## Selection Guidance
 
 1. If a feature is typing-only, route it to ADR-009 (typing_extensions).
-1. If stdlib is present but behavior differs by version, add feature detection and fallback.
-1. If stdlib and backport behavior are equivalent, import stdlib first and fall back via try/except.
-1. If the backport import path mirrors stdlib behavior (for example `graphlib`), do not re-export it.
-1. Add the capability to `__all__` and update the Public API Mapping table.
-1. For `asyncio.run`/`create_task` on Python 3.6, use a local shim (event loop + `ensure_future`) in tests/tools.
+2. If stdlib is present but behavior differs by version, add feature detection and fallback.
+3. If stdlib and backport behavior are equivalent, import stdlib first and fall back via try/except.
+4. If the backport import path mirrors stdlib behavior (for example `graphlib`), do not re-export
+   it.
+5. Add the capability to `__all__` and update the Public API Mapping table.
+6. For `asyncio.run`/`create_task` on Python 3.6, use a local shim (event loop + `ensure_future`) in
+   tests/tools.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Zero-overhead invariant -> stdlib-first imports.
-1. Deterministic selection -> feature detection with fallback.
+2. Deterministic selection -> feature detection with fallback.
 
 ---
 
@@ -220,7 +255,9 @@ flowchart LR
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
 ```
 
-**Isolation Mechanism**: Compatibility logic is confined to `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (runtime backports) and `di_effect_compat.metadata`; core modules import compat directly.
+**Isolation Mechanism**: Compatibility logic is confined to
+`di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (runtime backports) and
+`di_effect_compat.metadata`; core modules import compat directly.
 
 ---
 
@@ -242,9 +279,10 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. CI imports `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` and `di_effect_compat.metadata` across the compatibility window.
-1. `entry_points` parameter support is validated on old and new versions.
-1. Backport dependencies resolve via `pyproject.toml` markers.
+1. CI imports `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` and
+   `di_effect_compat.metadata` across the compatibility window.
+2. `entry_points` parameter support is validated on old and new versions.
+3. Backport dependencies resolve via `pyproject.toml` markers.
 
 ---
 
@@ -252,12 +290,17 @@ flowchart LR
 
 - **Stdlib first**: Prefer stdlib modules when available.
 - **Fallback path**: Use backport packages via try/except imports.
-- **Feature detection**: Validate capability (for example, `entry_points` signature) before accepting stdlib.
-- **Direct exports**: Compat capability modules export public names directly; no private alias re-exports.
+- **Feature detection**: Validate capability (for example, `entry_points` signature) before
+  accepting stdlib.
+- **Direct exports**: Compat capability modules export public names directly; no private alias
+  re-exports.
 - **Dependency Policy**: Versions and markers are defined in `pyproject.toml`.
 - **Optional dependencies**: Optional loaders must use `di_effect_compat.metadata` (ADR-025).
-- **Graphlib import path**: `graphlib_backport` supplies stdlib import semantics on Python < 3.9; do not re-export.
-- **Asyncio helpers**: For Python 3.6, replace `asyncio.run` with `loop.run_until_complete` and `asyncio.create_task` with `asyncio.ensure_future` in local shims (tests/tools). No new compat module is introduced unless reused widely.
+- **Graphlib import path**: `graphlib_backport` supplies stdlib import semantics on Python < 3.9; do
+  not re-export.
+- **Asyncio helpers**: For Python 3.6, replace `asyncio.run` with `loop.run_until_complete` and
+  `asyncio.create_task` with `asyncio.ensure_future` in local shims (tests/tools). No new compat
+  module is introduced unless reused widely.
 
 ---
 
@@ -276,15 +319,15 @@ flowchart LR
 - **ADR-009**: Type Variable Management (typing backports)
 - **ADR-025**: Optional Dependencies (Lazy Resolution)
 - **ADR-032**: Compatibility base boundary
-- typing_extensions: https://pypi.org/project/typing-extensions/
-- importlib_metadata: https://pypi.org/project/importlib-metadata/
-- importlib_resources: https://pypi.org/project/importlib-resources/
-- backports.zoneinfo: https://pypi.org/project/backports.zoneinfo/
+- typing_extensions: <https://pypi.org/project/typing-extensions/>
+- importlib_metadata: <https://pypi.org/project/importlib-metadata/>
+- importlib_resources: <https://pypi.org/project/importlib-resources/>
+- backports.zoneinfo: <https://pypi.org/project/backports.zoneinfo/>
 
 **Continued**:
 
-- async_generator: https://pypi.org/project/async-generator/
-- tomli: https://pypi.org/project/tomli/
+- async_generator: <https://pypi.org/project/async-generator/>
+- tomli: <https://pypi.org/project/tomli/>
 
 ---
 
@@ -338,7 +381,8 @@ _unused_imports = (
 
 Notes:
 
-- `contextvars` and `graphlib` are imported from stdlib paths; backports provide the same module path on older Python.
+- `contextvars` and `graphlib` are imported from stdlib paths; backports provide the same module
+  path on older Python.
 - `nullcontext` fallback must be local because there is no dedicated backport package.
 
 #### A2. entry_points Feature Detection - Illustrative Only

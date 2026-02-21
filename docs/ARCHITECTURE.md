@@ -1,8 +1,9 @@
 # Architecture Overview
 
-This repo is a monorepo for the di-effect ecosystem. The core design is
-captured in the SSOT design documentation under ssot/.
-Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+This repo is a monorepo for the di-effect ecosystem. The core design is captured in the SSOT design
+documentation under ssot/. Reference map:
+[ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
+(Dao -> Fa -> Shu -> Yong)
 
 ## System Layers
 
@@ -16,12 +17,18 @@ Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/d
 
 ## Dao -> Fa -> Shu -> Yong Map
 
-- Dao (principles): SSOT rules + ADRs; see ssot/adr/README.md and ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
-- Fa (runtime contracts): Result/Effect/Computation + DI graph; packages/di-effect-core; see ssot/core/01/01_LAYERS_DSL.md.
-- Shu (composition tools): compat/stdlib + DSL + plan/run helpers; packages/di-effect-compat, di-effect-stdlib, di-effect-data.
-- Yong (solutions): data platform reference scenario + extensions; packages/di-effect-dataeng, di-effect-orchestration, di-effect-governance, di-effect-ai.
+- Dao (principles): SSOT rules + ADRs; see ssot/adr/README.md and
+  ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
+- Fa (runtime contracts): Result/Effect/Computation + DI graph; packages/di-effect-core; see
+  ssot/core/01/01_LAYERS_DSL.md.
+- Shu (composition tools): compat/stdlib + DSL + plan/run helpers; packages/di-effect-compat,
+  di-effect-stdlib, di-effect-data.
+- Yong (solutions): data platform reference scenario + extensions; packages/di-effect-dataeng,
+  di-effect-orchestration, di-effect-governance, di-effect-ai.
 
-Data platform is the reference scenario because it exercises spec -> compile -> plan -> run; see ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md.
+Data platform is the reference scenario because it exercises spec -> compile -> plan -> run; see
+ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and
+ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md.
 
 ---
 
@@ -29,7 +36,8 @@ Data platform is the reference scenario because it exercises spec -> compile -> 
 
 - Unified substrate: Spec/Plan/Runner + policy registry + Result boundaries.
 - Data platform is the reference; ML, research, BI, and AI are additive Yong layers.
-- End-state and evolution path live in ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
+- End-state and evolution path live in ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md and
+  ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
 - Keep this summary aligned with the SSOT map and the progress ledger.
 
 ---

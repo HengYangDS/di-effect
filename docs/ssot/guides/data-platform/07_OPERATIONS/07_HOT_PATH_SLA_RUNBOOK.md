@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -89,7 +90,8 @@ Notes:
 Error budget (example, monthly):
 
 - Window: 1 minute.
-- Target: 99.9% of windows meet `hot.e2e_latency_ms` p99 \<= 5000 and `hot.publish_error_rate` \<= 1%.
+- Target: 99.9% of windows meet `hot.e2e_latency_ms` p99 \<= 5000 and `hot.publish_error_rate` \<=
+  1%.
 - Budget: `total_windows * 0.1%` (20 trading days * 390 minutes = 7800 windows -> 7-8 windows).
 - Track by dataset when possible; roll up by `catalog.tier`.
 
@@ -375,12 +377,14 @@ Workflow (minimal):
 - Serve the local API (optional): `python tools/data_map/scripts/run_local.py --serve --port 8000`
 - Manual override flow:
   - Generate overrides: `python tools/data_map/scripts/generate_health_overrides.py`
-  - Apply overrides: set `DI_EFFECT_DATA_MAP_HEALTH_PATH=var/tools/data_map/health_overrides.json` and run
-    `python tools/data_map/scripts/generate_snapshot.py`
+  - Apply overrides: set `DI_EFFECT_DATA_MAP_HEALTH_PATH=var/tools/data_map/health_overrides.json`
+    and run `python tools/data_map/scripts/generate_snapshot.py`
 - Seed overrides: `examples/governance_and_qualityernance/data_map_health_overrides.sample.json`
 
-Schema reference: [../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
-Governance anchor: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md#data-map-health-extensions---hot-path).
+Schema reference:
+[../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional). Governance
+anchor:
+[../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md#data-map-health-extensions---hot-path).
 
 ---
 
@@ -427,7 +431,7 @@ Rules:
 
 Heuristic:
 
-```
+```text
 backlog_limit_rows = active_symbols * allowed_backlog_minutes
 ```
 
@@ -441,14 +445,15 @@ Suggested `allowed_backlog_minutes`:
 
 Example (5,000 symbols, gold):
 
-```
+```text
 backlog_limit_rows = 5000 * 20 = 100000
 ```
 
 Notes:
 
 - Use `active_symbols` per market or per tenant if isolation is required.
-- For non-minute patch tables, use `active_keys * allowed_backlog_windows` where the window matches the patch interval.
+- For non-minute patch tables, use `active_keys * allowed_backlog_windows` where the window matches
+  the patch interval.
 
 ### Dataset-Class Baselines
 
@@ -498,20 +503,20 @@ Rollback gates:
 P1 (SLA breach, publish errors):
 
 1. Page ops + platform; declare incident.
-1. Apply degradation ladder step 1-2 immediately.
-1. Trigger failover if source or storage errors persist.
-1. Notify trading + risk stakeholders within 15 minutes.
+2. Apply degradation ladder step 1-2 immediately.
+3. Trigger failover if source or storage errors persist.
+4. Notify trading + risk stakeholders within 15 minutes.
 
 P2 (lag or backlog growth):
 
 1. Open ticket; assign platform + data engineering.
-1. Tune watermarks, scale consumers, or batch patch writes.
-1. Schedule backfill if backlog persists beyond 60 minutes.
+2. Tune watermarks, scale consumers, or batch patch writes.
+3. Schedule backfill if backlog persists beyond 60 minutes.
 
 P3 (non-critical drift):
 
 1. Notify owner; track in weekly report.
-1. Document root cause and prevention steps.
+2. Document root cause and prevention steps.
 
 Closure criteria:
 
@@ -551,10 +556,10 @@ Closure notice:
 Ordered actions:
 
 1. Drop heavy metrics from L1 (keep OHLCV only).
-1. Increase watermark for late-event handling.
-1. Batch patch writes (reduce patch frequency).
-1. Defer L2 enrich and non-critical joins.
-1. Trigger L3 backfill and reconcile.
+2. Increase watermark for late-event handling.
+3. Batch patch writes (reduce patch frequency).
+4. Defer L2 enrich and non-critical joins.
+5. Trigger L3 backfill and reconcile.
 
 Rules:
 
@@ -576,10 +581,10 @@ Trigger conditions:
 Procedure (minimal):
 
 1. Freeze patch writes for the affected window.
-1. Recompute minute bars from tick/quote source for the window.
-1. Write patch rows with incremented `patch_version`.
-1. Validate `quality.pass` and PIT invariants.
-1. Resume patch and update the data map status.
+2. Recompute minute bars from tick/quote source for the window.
+3. Write patch rows with incremented `patch_version`.
+4. Validate `quality.pass` and PIT invariants.
+5. Resume patch and update the data map status.
 
 Notes:
 
@@ -656,5 +661,7 @@ On-call:
 - [09_STREAMING_REALTIME.md](../09_STREAMING_REALTIME.md) - streaming and real-time
 - [05_PIT_CDC/02_OPERATIONS_RECOVERY.md](../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) - PIT recovery
 - [04_RELIABILITY_INTEGRATION.md](04_RELIABILITY_INTEGRATION.md) - reliability integration
-- [tools/dagster/flows/repo.py](../../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton job
-- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../../tools/airflow/dags/hot_path_reconcile_dag.py) - L3 reconcile + PIT finalize DAG
+- [tools/dagster/flows/repo.py](../../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton
+  job
+- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../../tools/airflow/dags/hot_path_reconcile_dag.py)
+  \- L3 reconcile + PIT finalize DAG

@@ -11,53 +11,30 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Summarize assumptions.json entries.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Summarize assumptions.json entries.', add_completion=False)
+
 # Helpers
-# ============================================================================
-
-
-def _load_assumptions(path: Path) -> List[dict]:
-    """Load assumptions."""
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
-        return []
-    return payload if isinstance(payload, list) else []
-
-
-def _find_assumption_files(base: Path, limit: int) -> List[Path]:
-    """Find assumption files."""
-    if base.is_file():
-        return [base]
-    found: List[Path] = []
-    for path in sorted(base.rglob('assumptions.json')):
-        if not path.is_file():
-            continue
-        found.append(path)
-        if limit and len(found) >= limit:
-            break
-    return found
 
 
 @app.command()
@@ -118,13 +95,42 @@ def run(
     return 0
 
 
-def main() -> int:
-    return run_app(app)
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _load_assumptions(path: Path) -> List[dict]:
+    """Load assumptions."""
+    try:
+        payload = json.loads(read_text(path, encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return []
+    return payload if isinstance(payload, list) else []
+
+
+def _find_assumption_files(base: Path, limit: int) -> List[Path]:
+    """Find assumption files."""
+    if base.is_file():
+        return [base]
+    found: List[Path] = []
+    for path in sorted(base.rglob('assumptions.json')):
+        if not path.is_file():
+            continue
+        found.append(path)
+        if limit and len(found) >= limit:
+            break
+    return found
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

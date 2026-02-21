@@ -22,10 +22,14 @@
 
 - **Profile selection**: Adapter config overrides CI config; default profile is base when unset.
 - **Strictness boundary**: CI validates strictly; runtime warns and preserves unknown keys.
-- **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no deep-merge).
-- **Conflict rules**: Conflict resolution is deterministic; see Appendix I (Policy Conflict Resolution) in [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution).
+- **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no
+  deep-merge).
+- **Conflict rules**: Conflict resolution is deterministic; see Appendix I (Policy Conflict
+  Resolution) in [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
-- **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or `.require_run_context()`; see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
+- **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce
+  with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or
+  `.require_run_context()`; see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
 
 ---
 
@@ -37,7 +41,8 @@ Key takeaways:
 
 - Specs are immutable and hash-stable.
 - `edges` define topology; DI dependencies are derived from `fn` signatures (via Computation.dep).
-- Edges are canonical, but the DSL can omit explicit edges when `inputs/outputs` already imply the same graph.
+- Edges are canonical, but the DSL can omit explicit edges when `inputs/outputs` already imply the
+  same graph.
 - `metadata` is the policy carrier.
 
 Why both `steps` and `edges` (MECE boundary):
@@ -100,19 +105,27 @@ etl = (
 
 Notes:
 
-- `StepSpec.fn` is typically `@di.injectable` (Result-returning) or `@di.pure` (pure) and can be wrapped as Computation.
+- `StepSpec.fn` is typically `@di.injectable` (Result-returning) or `@di.pure` (pure) and can be
+  wrapped as Computation.
 - DI dependencies are inferred from `fn` (Computation.dep); `edges` is the pipeline graph.
 - `inputs/outputs` are dataset ids for lineage and scheduling.
-- When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and `metadata.release.version`.
+- When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and
+  `metadata.release.version`.
 - `metadata` holds extension policies.
 - `run_context` is required for PIT and multi-market determinism (calendar/symbology/universe).
-- `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference services are enabled.
+- `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference
+  services are enabled.
 - Spec/Plan/Runner execution protocol: see [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md).
-- `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are inferred or provided, the spec auto-chains steps in order (linear ETL).
-- `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid repeating string names.
-- Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional and reserved for non-IO control deps.
+- `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none
+  are inferred or provided, the spec auto-chains steps in order (linear ETL).
+- `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid
+  repeating string names.
+- Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges
+  are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
-- Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
+- Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the
+  documentation mirror; optional exports are derived from the policy registry
+  (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
 ---
@@ -126,8 +139,10 @@ Key takeaways:
 - Steps are plain functions with DI; metadata carries policy.
 - The same PipelineSpec powers local, orchestrated, and distributed runs.
 - Lineage is declared explicitly via `inputs/outputs`.
-- Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO shapes).
-- Canonical DSL examples live in Appendix L (see [90_APPENDIX.md](90_APPENDIX.md#appendix-l-canonical-examples)); snippets here are illustrative.
+- Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
+  shapes).
+- Canonical DSL examples live in Appendix L (see
+  [90_APPENDIX.md](90_APPENDIX.md#appendix-l-canonical-examples)); snippets here are illustrative.
 
 ```python
 from typing import Dict, List
@@ -150,9 +165,12 @@ spec = pipeline('orders_etl').steps(extract).build()
 
 Rules:
 
-- Steps are plain functions with explicit DI markers in type annotations. Keep them small and composable, and isolate side effects in providers.
-- Pipeline metadata is attached in code and exported to adapters. External config is optional and mapped into typed models (ADR-021).
-- Step metadata maps to StepSpec fields. Tags should be stable identifiers; use `metadata` for quality, catalog, or backfill policies.
+- Steps are plain functions with explicit DI markers in type annotations. Keep them small and
+  composable, and isolate side effects in providers.
+- Pipeline metadata is attached in code and exported to adapters. External config is optional and
+  mapped into typed models (ADR-021).
+- Step metadata maps to StepSpec fields. Tags should be stable identifiers; use `metadata` for
+  quality, catalog, or backfill policies.
 - Use `inputs/outputs` for lineage and scheduling.
 
 Example step metadata:
@@ -193,11 +211,13 @@ Data passing modes:
 Notes:
 
 - `inputs/outputs` are dataset ids for lineage and scheduling.
-- When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and `metadata.release.version`.
+- When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and
+  `metadata.release.version`.
 - Task arguments express edges in the execution graph.
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.
-- Source resilience patterns: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+- Source resilience patterns: see
+  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
 
 Minimal IO runner shortcut:
 
@@ -228,8 +248,8 @@ spec_result = run_pipeline_with_io(spec, io_manager)
 CSV params (file/object store):
 
 - Defaults: `csv.quoting=none` and `csv.escapechar=\` to handle embedded commas without quoting.
-- Optional keys: `csv.delimiter`, `csv.quotechar`, `csv.doublequote`, `csv.skipinitialspace`, `csv.lineterminator`,
-  `csv.extrasaction`, `csv.restval`, `csv.fieldnames`, `csv.strict`.
+- Optional keys: `csv.delimiter`, `csv.quotechar`, `csv.doublequote`, `csv.skipinitialspace`,
+  `csv.lineterminator`, `csv.extrasaction`, `csv.restval`, `csv.fieldnames`, `csv.strict`.
 
 Example:
 

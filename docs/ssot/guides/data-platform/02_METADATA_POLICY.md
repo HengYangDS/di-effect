@@ -20,10 +20,15 @@
 
 Notes:
 
-- Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT); Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
-- When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required; `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
-- `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB database paths (for example `ddb.database`).
-- `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
+- Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT);
+  Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the
+  documentation mirror; CI lints strictly and runtime preserves unknown keys.
+- When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required;
+  `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
+- `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB
+  database paths (for example `ddb.database`).
+- `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or
+  `sink.path`.
 
 ---
 
@@ -33,10 +38,12 @@ Notes:
 
 Key takeaways:
 
-- Metadata keys are validated against the policy registry (SSOT); unknown keys warn at runtime and are preserved.
+- Metadata keys are validated against the policy registry (SSOT); unknown keys warn at runtime and
+  are preserved.
 - Signals (metrics/events) are emitted by adapters and hooks; they are not metadata keys.
 - `script.hash` is a script registry/audit field, not a policy metadata key.
-- Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`, `data.freshness.s`).
+- Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`,
+  `data.freshness.s`).
 - The signal dictionary lives in Appendix Q.1; keep names stable and adapter-emitted.
 
 ---
@@ -102,10 +109,10 @@ Key takeaways:
 Order:
 
 1. Authentication (principal resolution).
-1. RBAC check (role -> action -> resource).
-1. ABAC check (env, catalog.owner, catalog.tier, governance.classification, governance.region).
-1. Governance checks (redaction, allowlist).
-1. Resource limits (pool, concurrency, SLA).
+2. RBAC check (role -> action -> resource).
+3. ABAC check (env, catalog.owner, catalog.tier, governance.classification, governance.region).
+4. Governance checks (redaction, allowlist).
+5. Resource limits (pool, concurrency, SLA).
 
 Notes:
 
@@ -140,8 +147,8 @@ Policy mapping:
 
 Notes:
 
-- Redis cache/checkpoint backends are protocol-based; keep metadata as `redis`
-  for Redis-compatible engines (for example, Dragonfly).
+- Redis cache/checkpoint backends are protocol-based; keep metadata as `redis` for Redis-compatible
+  engines (for example, Dragonfly).
 
 Minimal governance and workload keys (minimal):
 
@@ -228,7 +235,9 @@ Precedence:
 | 2     | YAML overrides    | Environment-specific `source.*`/`sink.*`/metadata |
 | 3     | Runtime overrides | Orchestrator context and per-run values           |
 
-Note: Policy conflict precedence is centralized in Appendix I (see [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution)); avoid ad-hoc rules in adapters.
+Note: Policy conflict precedence is centralized in Appendix I (see
+[90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution)); avoid ad-hoc rules in
+adapters.
 
 Notes:
 
@@ -238,4 +247,5 @@ Notes:
 - Keep secrets in env or secret managers, not YAML.
 - Secrets should be injected via providers and never stored in `PipelineSpec.metadata` or logs.
 - Rotate credentials and audit access outside the pipeline.
-- Source resilience patterns: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+- Source resilience patterns: see
+  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).

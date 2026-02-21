@@ -1,6 +1,8 @@
 # di-effect Examples - Quantitative Data Platform Learning Path
 
-**Learn di-effect data platform framework through real-world quantitative finance scenarios.**
+## Learn di-effect data platform framework through real-world quantitative finance scenarios.
+
+---
 
 ## 🎯 Quick Start
 
@@ -37,19 +39,19 @@ python -m examples.quant_scenarios.daily_factor_pipeline
 
 ### Why PIT Matters in Quant Finance
 
-**Problem**: Backtesting with latest data creates look-ahead bias
-**Example**:
+**Problem**: Backtesting with latest data creates look-ahead bias **Example**:
 
 - ❌ **Wrong**: 2023-01-15 backtest using 2023-03-01 published earnings
 - ✅ **Correct**: 2023-01-15 backtest only using data published ≤ 2023-01-15
 
 **Solution**: PIT tables ensure you only see what was actually available at decision time.
 
-```
+```text
 CDC Events → Normalize → Zipper (SCD2) → PIT Table → Factor Calculation
 ```
 
-**Real-world impact**: Studies show look-ahead bias can overstate backtest returns by 10-30% annualized.
+**Real-world impact**: Studies show look-ahead bias can overstate backtest returns by 10-30%
+annualized.
 
 ---
 
@@ -57,7 +59,7 @@ CDC Events → Normalize → Zipper (SCD2) → PIT Table → Factor Calculation
 
 ### Recommended Learning Order (by Dependencies)
 
-```
+```text
 Layer 1: Core Contracts (foundations/)
 ├─ DI basics → Result error handling → Effect lazy computation → Computation wrapper
 └─ Foundation for Pipeline DSL and business scenarios
@@ -229,7 +231,8 @@ Layer 9: Advanced Topics (advanced_production/)
 | `factor_scheduler.py` | Quantitative Platform | Daily factor calculation | ~400  |
 | `web_flask.py`        | WSGI                  | Health and metadata API  | ~120  |
 
-**Note**: Demonstrates realistic quant platform orchestration with multi-service DI, caching, and error handling. Airflow/Dagster exports are handled via `di-effect-orchestration` package adapters
+**Note**: Demonstrates realistic quant platform orchestration with multi-service DI, caching, and
+error handling. Airflow/Dagster exports are handled via `di-effect-orchestration` package adapters
 
 **Time Investment**: ~30 minutes
 
@@ -309,26 +312,26 @@ Layer 9: Advanced Topics (advanced_production/)
 ### Pipeline Design
 
 1. **Declarative over Imperative**: Use PipelineSpec DSL
-1. **Metadata First**: Always include metadata for governance
-1. **Adapter Parity**: Ensure local run semantics match Airflow/Dagster export
+2. **Metadata First**: Always include metadata for governance
+3. **Adapter Parity**: Ensure local run semantics match Airflow/Dagster export
 
 ### CDC/PIT Usage
 
 1. **Watermark Management**: Track processing progress
-1. **Checkpoint Strategy**: Use FileCheckpointStore for reliability
-1. **Event Ordering**: Always sort CDC events by (timestamp, version)
+2. **Checkpoint Strategy**: Use FileCheckpointStore for reliability
+3. **Event Ordering**: Always sort CDC events by (timestamp, version)
 
 ### Error Handling
 
 1. **Use Result[E,T]**: Avoid exceptions for expected errors
-1. **Railway Pattern**: Chain operations with flat_map()
-1. **Error Context**: Attach business context to errors
+2. **Railway Pattern**: Chain operations with flat_map()
+3. **Error Context**: Attach business context to errors
 
 ### Performance
 
 1. **Lazy Evaluation**: Use Effect for deferred computation
-1. **Batch Processing**: Process CDC events in batches
-1. **Memory Mapping**: Use memmap for large datasets
+2. **Batch Processing**: Process CDC events in batches
+3. **Memory Mapping**: Use memmap for large datasets
 
 ---
 
@@ -336,8 +339,8 @@ Layer 9: Advanced Topics (advanced_production/)
 
 ### Tip 1: Use SINGLETON Scope for Expensive Objects
 
-**Problem**: Database connections recreated on every injection
-**Solution**: Register with SINGLETON scope
+**Problem**: Database connections recreated on every injection **Solution**: Register with SINGLETON
+scope
 
 ```python
 from di_effect_core.injector.scope import Scope
@@ -350,8 +353,8 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 
 ### Tip 2: Leverage Parallel Pipeline Execution
 
-**Problem**: Sequential processing wastes time on I/O waits
-**Solution**: Design independent steps for parallel execution
+**Problem**: Sequential processing wastes time on I/O waits **Solution**: Design independent steps
+for parallel execution
 
 ```python
 @step
@@ -373,8 +376,8 @@ def merge(prices: dict, fundamentals: dict) -> dict:  # Waits for both
 
 ### Tip 3: Use Lazy[T] Only When Necessary
 
-**Problem**: Overuse of Lazy[T] adds indirection overhead
-**Solution**: Only use Lazy[T] for breaking circular dependencies
+**Problem**: Overuse of Lazy[T] adds indirection overhead **Solution**: Only use Lazy[T] for
+breaking circular dependencies
 
 ```python
 # ❌ Unnecessary lazy
@@ -392,8 +395,8 @@ class Service:
 
 ### Tip 4: Batch CDC Event Processing
 
-**Problem**: Processing events one-by-one is slow
-**Solution**: Batch process in chunks of 1000-10000 events
+**Problem**: Processing events one-by-one is slow **Solution**: Batch process in chunks of
+1000-10000 events
 
 ```python
 # ❌ Slow: One event at a time
@@ -411,8 +414,8 @@ for i in range(0, len(cdc_events), batch_size):
 
 ### Tip 5: Profile Before Optimizing
 
-**Problem**: Guessing bottlenecks leads to wasted effort
-**Solution**: Use cProfile to identify actual hot spots
+**Problem**: Guessing bottlenecks leads to wasted effort **Solution**: Use cProfile to identify
+actual hot spots
 
 ```python
 import cProfile
@@ -464,9 +467,12 @@ Benefits: Testability, portability, multi-runtime support
 
 ### Q: Why is CDC/PIT critical for quant finance?
 
-**A**: **Look-ahead bias prevention**. In backtesting, you must only use data available at that point in time. PIT (Point-in-Time) zipper tables ensure this by tracking all historical changes with effective dates.
+**A**: **Look-ahead bias prevention**. In backtesting, you must only use data available at that
+point in time. PIT (Point-in-Time) zipper tables ensure this by tracking all historical changes with
+effective dates.
 
-Example: A stock's PE ratio on 2023-01-15 should use financial statements published BEFORE that date, not the latest one.
+Example: A stock's PE ratio on 2023-01-15 should use financial statements published BEFORE that
+date, not the latest one.
 
 ### Q: What's the difference between Effect and Computation?
 
@@ -506,9 +512,9 @@ pytest tests/integration/examples/ -v
 
 ### External Resources
 
-- DolphinDB: https://www.dolphindb.com/
-- DataHub: https://datahubproject.io/
-- Airflow: https://airflow.apache.org/
+- DolphinDB: <https://www.dolphindb.com/>
+- DataHub: <https://datahubproject.io/>
+- Airflow: <https://airflow.apache.org/>
 
 ---
 
@@ -517,11 +523,10 @@ pytest tests/integration/examples/ -v
 When adding new examples:
 
 1. Follow the existing naming conventions (no `_poc` suffixes)
-1. Include comprehensive docstrings
-1. Add quantitative finance context where applicable
-1. Update this README with new examples
-1. Add tests to `tests/integration/examples/`
+2. Include comprehensive docstrings
+3. Add quantitative finance context where applicable
+4. Update this README with new examples
+5. Add tests to `tests/integration/examples/`
 
-**Total Examples**: 39 Python files (~9400 lines)
-**Test Coverage**: 8/8 integration tests passing (100%)
-**Quality**: Production-grade quantitative data platform reference implementations
+**Total Examples**: 39 Python files (~9400 lines) **Test Coverage**: 8/8 integration tests passing
+(100%) **Quality**: Production-grade quantitative data platform reference implementations

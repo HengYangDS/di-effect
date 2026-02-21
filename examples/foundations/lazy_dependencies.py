@@ -13,70 +13,6 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
-# Problem: Circular Dependencies
-# ============================================================================
-
-
-class UserService:
-    """User service that needs OrderService."""
-
-    def __init__(self, order_service: Inject['OrderService']) -> None:
-        # This creates a circular dependency!
-        # UserService → OrderService → UserService
-        self.order_service = order_service
-        print('[UserService] Initialized')
-
-    def get_user_orders(self, user_id: int) -> str:
-        """Get orders for a user."""
-        return f'Orders for user {user_id}: {self.order_service.count_orders(user_id)}'
-
-
-class OrderService:
-    """Order service that needs UserService."""
-
-    def __init__(self, user_service: Inject[UserService]) -> None:
-        self.user_service = user_service
-        print('[OrderService] Initialized')
-
-    def count_orders(self, user_id: int) -> int:  # noqa: ARG002
-        """Count orders for a user."""
-        return 42
-
-
-# ============================================================================
-# Solution: Lazy Dependencies
-# ============================================================================
-
-
-class LazyUserService:
-    """User service with lazy OrderService reference."""
-
-    def __init__(self, order_service: Inject[Lazy['LazyOrderService']]) -> None:
-        # Lazy[T] breaks the cycle by deferring resolution
-        self._order_service_lazy = order_service
-        print('[LazyUserService] Initialized (order_service is lazy)')
-
-    def get_user_orders(self, user_id: int) -> str:
-        """Get orders for a user."""
-        # Access the lazy dependency when needed
-        order_service = self._order_service_lazy.get()
-        return f'Orders for user {user_id}: {order_service.count_orders(user_id)}'
-
-
-class LazyOrderService:
-    """Order service with lazy UserService reference."""
-
-    def __init__(self, user_service: Inject[Lazy[LazyUserService]]) -> None:
-        self._user_service_lazy = user_service
-        print('[LazyOrderService] Initialized (user_service is lazy)')
-
-    def count_orders(self, user_id: int) -> int:  # noqa: ARG002
-        """Count orders for a user."""
-        # Could access user_service if needed: self._user_service_lazy.get()
-        return 42
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
@@ -144,3 +80,66 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Problem: Circular Dependencies
+# ============================================================================
+
+
+class UserService:
+    """User service that needs OrderService."""
+
+    def __init__(self, order_service: Inject['OrderService']) -> None:
+        # This creates a circular dependency!
+        # UserService → OrderService → UserService
+        self.order_service = order_service
+        print('[UserService] Initialized')
+
+    def get_user_orders(self, user_id: int) -> str:
+        """Get orders for a user."""
+        return f'Orders for user {user_id}: {self.order_service.count_orders(user_id)}'
+
+
+class OrderService:
+    """Order service that needs UserService."""
+
+    def __init__(self, user_service: Inject[UserService]) -> None:
+        self.user_service = user_service
+        print('[OrderService] Initialized')
+
+    def count_orders(self, user_id: int) -> int:  # noqa: ARG002
+        """Count orders for a user."""
+        return 42
+
+
+# ============================================================================
+# Solution: Lazy Dependencies
+# ============================================================================
+
+
+class LazyUserService:
+    """User service with lazy OrderService reference."""
+
+    def __init__(self, order_service: Inject[Lazy['LazyOrderService']]) -> None:
+        # Lazy[T] breaks the cycle by deferring resolution
+        self._order_service_lazy = order_service
+        print('[LazyUserService] Initialized (order_service is lazy)')
+
+    def get_user_orders(self, user_id: int) -> str:
+        """Get orders for a user."""
+        # Access the lazy dependency when needed
+        order_service = self._order_service_lazy.get()
+        return f'Orders for user {user_id}: {order_service.count_orders(user_id)}'
+
+
+class LazyOrderService:
+    """Order service with lazy UserService reference."""
+
+    def __init__(self, user_service: Inject[Lazy[LazyUserService]]) -> None:
+        self._user_service_lazy = user_service
+        print('[LazyOrderService] Initialized (user_service is lazy)')
+
+    def count_orders(self, user_id: int) -> int:  # noqa: ARG002
+        """Count orders for a user."""
+        # Could access user_service if needed: self._user_service_lazy.get()
+        return 42

@@ -14,6 +14,36 @@ from di_effect_core.result.outcomes import Failure as Err
 from di_effect_core.result.outcomes import Success as Ok
 
 # ============================================================================
+# Main
+# ============================================================================
+
+
+def main():
+    """Run all effect composition examples."""
+    print()
+    print('+' + '=' * 68 + '+')
+    print('|' + ' ' * 15 + 'Effect Composition Examples' + ' ' * 26 + '|')
+    print('+' + '=' * 68 + '+')
+    print()
+
+    example_basic_composition()
+    example_functional_composition()
+    example_di_integration()
+
+    print('=' * 70)
+    print('Key Takeaways:')
+    print('=' * 70)
+    print('1. Effects compose naturally with map() and flat_map()')
+    print('2. Errors propagate automatically through the chain')
+    print('3. DI integrates seamlessly with effect composition')
+    print('4. Functional style reduces boilerplate error checking')
+    print('=' * 70)
+
+
+if __name__ == '__main__':
+    main()
+
+# ============================================================================
 # Services Definition
 # ============================================================================
 
@@ -203,34 +233,3 @@ def example_di_integration():
     else:
         print(f'[ERR] Failed: {result.error}')
     print()
-
-
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main():
-    """Run all effect composition examples."""
-    print()
-    print('+' + '=' * 68 + '+')
-    print('|' + ' ' * 15 + 'Effect Composition Examples' + ' ' * 26 + '|')
-    print('+' + '=' * 68 + '+')
-    print()
-
-    example_basic_composition()
-    example_functional_composition()
-    example_di_integration()
-
-    print('=' * 70)
-    print('Key Takeaways:')
-    print('=' * 70)
-    print('1. Effects compose naturally with map() and flat_map()')
-    print('2. Errors propagate automatically through the chain')
-    print('3. DI integrates seamlessly with effect composition')
-    print('4. Functional style reduces boilerplate error checking')
-    print('=' * 70)
-
-
-if __name__ == '__main__':
-    main()

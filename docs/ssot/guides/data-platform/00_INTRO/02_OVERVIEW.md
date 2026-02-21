@@ -6,7 +6,8 @@
 - **Maturity**: Draft (design-ready)
 - **Reference map**: This document (Dao -> Fa -> Shu -> Yong)
 
-> **Thesis**: A policy-first data platform DSL built on a stable DI-Effect kernel, with adapters that enable broad integration.
+> **Thesis**: A policy-first data platform DSL built on a stable DI-Effect kernel, with adapters
+> that enable broad integration.
 >
 > **SSOT**:
 >
@@ -22,14 +23,17 @@
 > **Metadata keys**:
 >
 > - SSOT: `di_effect_data/policy/registry.toml` (policy registry).
-> - Appendix A in [90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror.
+> - Appendix A in [90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the
+>   documentation mirror.
 > - CI enforces policy registry lint in strict mode; runtime warns and preserves unknown keys.
-> - Governance-sensitive deployments should include `audit.sink` and `ownership.team` (`ownership.contact` recommended).
+> - Governance-sensitive deployments should include `audit.sink` and `ownership.team`
+>   (`ownership.contact` recommended).
 > - Enable the governance validation profile; otherwise default to base.
 >
 > **Execution protocol**:
 >
-> - Spec/Plan/Runner architecture and 00_04 coverage live in [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md).
+> - Spec/Plan/Runner architecture and 00_04 coverage live in
+>   [13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md).
 
 - **Index**: [README.md](../README.md)
 - **Back**: [../README.md](../README.md)
@@ -82,14 +86,17 @@
 
 ## Reader Paths - Fast Track
 
-- **Adapter implementer**: ADR-035 Decision + Contract Clarifications.
-  Guide sections: Local Run Parity, Runtime Context Normalization, Policy Conflict Resolution, Adapter Template.
-- **DSL author**: ADR-034 Decision + Contract Clarifications; guide sections on Minimal DSL Template, Step Rules, and Policy Conflict Resolution.
-- **Platform owner**: guide sections on CI gates, promotion gates, governance, and acceptance checklists; ADR-020 for extension boundaries.
-- **Reviewer**: ADR-034/035 acceptance gates + guide acceptance checklist; verify determinism, parity, and runtime semantics alignment.
+- **Adapter implementer**: ADR-035 Decision + Contract Clarifications. Guide sections: Local Run
+  Parity, Runtime Context Normalization, Policy Conflict Resolution, Adapter Template.
+- **DSL author**: ADR-034 Decision + Contract Clarifications; guide sections on Minimal DSL
+  Template, Step Rules, and Policy Conflict Resolution.
+- **Platform owner**: guide sections on CI gates, promotion gates, governance, and acceptance
+  checklists; ADR-020 for extension boundaries.
+- **Reviewer**: ADR-034/035 acceptance gates + guide acceptance checklist; verify determinism,
+  parity, and runtime semantics alignment.
 
-Reader guide convention:
-Use the "Reader guide" line as a quick hint. Unless noted, validation follows the policy registry.
+Reader guide convention: Use the "Reader guide" line as a quick hint. Unless noted, validation
+follows the policy registry.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 30, "rankSpacing": 36, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -141,8 +148,10 @@ end
 ## Runtime Semantics Alignment
 
 - Result carries business failures; exceptions carry platform failures (ADR-023/ADR-028).
-- Computation is a policy wrapper and delegates execution to Injector; adapters never execute business logic.
-- Dependency resolution happens inside step execution (Injector/AsyncInjector), not in orchestrator DAG construction.
+- Computation is a policy wrapper and delegates execution to Injector; adapters never execute
+  business logic.
+- Dependency resolution happens inside step execution (Injector/AsyncInjector), not in orchestrator
+  DAG construction.
 - Adapters must preserve Result/exception boundaries and must not reclassify errors.
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
 
@@ -151,11 +160,11 @@ end
 ## First Principles
 
 1. The core is small, stable, and deterministic. Everything else is an extension.
-1. Boundaries are explicit. Business errors live in Result; platform errors are exceptions.
-1. Code-as-config is the default. Metadata is typed and validated.
-1. Separation of concerns is enforced. Scripts, orchestration, and runtime policy stay independent.
-1. Integrations are adapters. Optional dependencies never pollute the core.
-1. Observability and governance are first-class, not afterthoughts.
+2. Boundaries are explicit. Business errors live in Result; platform errors are exceptions.
+3. Code-as-config is the default. Metadata is typed and validated.
+4. Separation of concerns is enforced. Scripts, orchestration, and runtime policy stay independent.
+5. Integrations are adapters. Optional dependencies never pollute the core.
+6. Observability and governance are first-class, not afterthoughts.
 
 ---
 
@@ -195,7 +204,8 @@ Common substrate across scenarios:
 
 - ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
 - Data platform is the reference scenario because it exercises every layer.
-- See [00_04_FULL_PICTURE_PROGRESS.md](../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the full map.
+- See [00_04_FULL_PICTURE_PROGRESS.md](../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for the
+  full map.
 
 ---
 
@@ -362,7 +372,8 @@ Key takeaways:
 Key takeaways:
 
 - Each scenario is a different "Yong" surface anchored to the same Dao/Fa/Shu substrate.
-- Data platform remains the reference because it touches every boundary (PIT/CDC, governance, and orchestration).
+- Data platform remains the reference because it touches every boundary (PIT/CDC, governance, and
+  orchestration).
 - ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
 
 ### Scenario Map (Condensed)
@@ -429,7 +440,8 @@ End-state intent:
 - A **single execution kernel** (DI-Effect core) with many adapters, not many runtimes.
 - A **unified metadata plane** that drives governance, lineage, and quality.
 - A **self-serve surface** where teams add capabilities by authoring specs and metadata.
-- A **composable integration layer** where connectors and adapters can be swapped without semantic drift.
+- A **composable integration layer** where connectors and adapters can be swapped without semantic
+  drift.
 
 Operational characteristics:
 
@@ -447,10 +459,11 @@ Operational characteristics:
 Phases (top-down):
 
 1. **Kernel stabilization**: DI-Effect core + policy registry are stable and audited.
-1. **Data platform baseline**: ingestion + PIT/CDC + quality + deterministic export.
-1. **Governance hardening**: lineage, catalog, and audit sink in strict mode.
-1. **Scenario expansion**: ML, BI, AI, and research layers adopt the same spec + policy contracts.
-1. **Fabric convergence**: cross-domain workflows (features -> strategies -> BI) share lineage and policy gates.
+2. **Data platform baseline**: ingestion + PIT/CDC + quality + deterministic export.
+3. **Governance hardening**: lineage, catalog, and audit sink in strict mode.
+4. **Scenario expansion**: ML, BI, AI, and research layers adopt the same spec + policy contracts.
+5. **Fabric convergence**: cross-domain workflows (features -> strategies -> BI) share lineage and
+   policy gates.
 
 Notes:
 
@@ -461,7 +474,8 @@ Notes:
 
 ## Execution Roadmap - Quant Platform (Batch First, PIT Required)
 
-> **Goal**: Provide a strict priority plan for minute-frequency quant workloads with PIT as a hard constraint.
+> **Goal**: Provide a strict priority plan for minute-frequency quant workloads with PIT as a hard
+> constraint.
 
 Key takeaways:
 
@@ -471,7 +485,10 @@ Key takeaways:
 
 Primary data path:
 
-`sources (RDBMS/Redis/Kafka/FTP/S3/OSS/files) -> landing + CDC normalize -> PIT (DolphinDB) -> curated/serving -> downstream (BI/API/files)`
+```text
+sources (RDBMS/Redis/Kafka/FTP/S3/OSS/files) -> landing + CDC normalize -> PIT (DolphinDB)
+-> curated/serving -> downstream (BI/API/files)
+```
 
 ### Stage Priorities
 
@@ -512,7 +529,8 @@ Notes:
 | 4     | `examples/advanced_production/compliance.py`                                                                                                                                                                                                                         | `tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`    |
 | 5     | `examples/advanced_production/feature_store.py`                                                                                                                                                                                                                      | `tests/integration/data_platform/test_data_platform_examples.py::test_stage5_feature_store_example` |
 
-Local evidence artifact: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
+Local evidence artifact:
+`var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
 ---
 
@@ -555,7 +573,8 @@ See [08_BI_CONSUMPTION.md](../08_BI_CONSUMPTION.md) for the full BI/semantic lay
 Key takeaways:
 
 - Core defines contracts and policies; adapters and external systems implement them.
-- Each capability maps to a clear boundary (core policy, adapter implementation, or external system).
+- Each capability maps to a clear boundary (core policy, adapter implementation, or external
+  system).
 
 | Capability              | Contract surface                 | Boundary         | Coverage             |
 | ----------------------- | -------------------------------- | ---------------- | -------------------- |
@@ -575,7 +594,8 @@ Notes:
 
 - “External” means the platform integrates but does not implement the engine.
 - “Extension” means optional adapters provide the capability without core changes.
-- See [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md) for practical integration options.
+- See [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md) for practical
+  integration options.
 
 ### Operating Model
 
@@ -761,5 +781,5 @@ Key takeaways:
 
 Notes:
 
-- `checkpoint.store.type=redis` is protocol-based; Redis-compatible engines
-  (for example, Dragonfly) are valid drop-in options.
+- `checkpoint.store.type=redis` is protocol-based; Redis-compatible engines (for example, Dragonfly)
+  are valid drop-in options.

@@ -8,11 +8,15 @@
 - **Latest Version**: 2.0
 - **Scope**: di-effect-core / Core / capability absorption
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR removes the Field facade from core and absorbs its capabilities into core contracts only; no new runtime layer is introduced.
+> **Boundary Statement**: This ADR removes the Field facade from core and absorbs its capabilities
+> into core contracts only; no new runtime layer is introduced.
 >
-> **Ops Note**: DepKey identity is defined in ADR-030; hook contracts are in ADR-027; graph export is in ADR-018.
+> **Ops Note**: DepKey identity is defined in ADR-030; hook contracts are in ADR-027; graph export
+> is in ADR-018.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -42,15 +46,19 @@
 
 ## Background
 
-Legacy designs used a Field metaphor to group registrations and observations. The current core already provides Registry, DependencyGraph, and Injector as the authoritative runtime. Keeping a facade duplicates semantics and violates SSOT/MECE.
+Legacy designs used a Field metaphor to group registrations and observations. The current core
+already provides Registry, DependencyGraph, and Injector as the authoritative runtime. Keeping a
+facade duplicates semantics and violates SSOT/MECE.
 
-The objective is to keep functionality while removing redundant runtime surfaces, accepting a breaking change to maximize clarity, testability, and long-term maintainability.
+The objective is to keep functionality while removing redundant runtime surfaces, accepting a
+breaking change to maximize clarity, testability, and long-term maintainability.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How can di-effect-core preserve Field capabilities while removing the Field facade and keeping a single, explicit runtime surface?
+**Core Question**: How can di-effect-core preserve Field capabilities while removing the Field
+facade and keeping a single, explicit runtime surface?
 
 ### First-Principles Requirements - Invariants
 
@@ -79,19 +87,23 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **DepKey identity**: Use DepKey wrappers (ADR-030).
-- **Error policy**: Framework failures are exceptions; business failures use Result (ADR-028, ADR-023).
+- **Error policy**: Framework failures are exceptions; business failures use Result (ADR-028,
+  ADR-023).
 - **Hook contracts**: Use the same hook taxonomy and payloads (ADR-027).
 - **Graph semantics**: DependencyGraph is authoritative (ADR-018).
 - **Immutability**: Core data structures remain immutable (ADR-001).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 
@@ -103,7 +115,8 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 ## Decision
 
-**Selected Approach**: Remove the Field facade from core and absorb its capabilities directly into core contracts (Registry, DependencyGraph, Injector, DepKey).
+**Selected Approach**: Remove the Field facade from core and absorb its capabilities directly into
+core contracts (Registry, DependencyGraph, Injector, DepKey).
 
 ### Key Properties Coverage
 
@@ -154,8 +167,8 @@ The objective is to keep functionality while removing redundant runtime surfaces
 ### Derivation Steps - From Invariants to Design
 
 1. Single runtime surface -> remove facade layer.
-1. Explicit identity -> DepKey wrappers only.
-1. Determinism -> explicit graph APIs and ordered operations.
+2. Explicit identity -> DepKey wrappers only.
+3. Determinism -> explicit graph APIs and ordered operations.
 
 ---
 

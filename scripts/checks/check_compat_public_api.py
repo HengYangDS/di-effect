@@ -11,17 +11,17 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._script_utils import COMPAT_PACKAGE
+from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 TARGET_MODULES = {
     'cache.py',
@@ -40,7 +40,7 @@ TARGET_MODULES = {
 
 def _iter_targets(root: Path) -> Iterable[Path]:
     """Return iter targets."""
-    base = root / 'packages' / 'di-effect-compat' / 'src' / 'di_effect_compat'
+    base = package_module_path(COMPAT_PACKAGE, root)
     for name in sorted(TARGET_MODULES):
         path = base / name
         if path.exists():
@@ -78,12 +78,17 @@ def _reexport_violations(tree: ast.Module) -> List[Tuple[int, str]]:
 
 def _scan(path: Path) -> List[Tuple[int, str]]:
     """Return scan."""
-    content = path.read_text(encoding='utf-8')
+    content = read_text(path, encoding='utf-8')
     tree = ast.parse(content, filename=str(path))
     issues = []
     issues.extend(_alias_violations(tree))
     issues.extend(_reexport_violations(tree))
     return issues
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
@@ -105,10 +110,6 @@ def main() -> int:
     print('Compat public export check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

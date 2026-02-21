@@ -7,10 +7,10 @@
 Flow:
 
 1. Detect: anomalous access/export/share alerts.
-1. Contain: revoke access and freeze exports.
-1. Assess: scope, classification, tenant impact.
-1. Notify: compliance/legal/business owners.
-1. Review: root cause and remediation plan.
+2. Contain: revoke access and freeze exports.
+3. Assess: scope, classification, tenant impact.
+4. Notify: compliance/legal/business owners.
+5. Review: root cause and remediation plan.
 
 Required evidence:
 
@@ -18,5 +18,6 @@ Required evidence:
 
 Notes:
 
-- High-sensitivity data requires initial reporting within the L3 baseline window (per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+- High-sensitivity data requires initial reporting within the L3 baseline window (per GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - All actions recorded under `incident_id`.

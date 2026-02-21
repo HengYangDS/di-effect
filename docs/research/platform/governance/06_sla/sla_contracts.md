@@ -19,7 +19,11 @@ SLA contract (JSON):
 }
 ```
 
-Note: resolve `policy.sla.l1.baseline_*` to GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` baselines; set `policy.sla.availability_pct` per contract and override per dataset as needed. Replace `DATASET_ID`, `DATASET_TIER`, `SUPPORT_WINDOW`, `DEGRADATION_POLICY`, and `DEPENDENCY_DATASET_ID` per product contract.
+Note: resolve `policy.sla.l1.baseline_*` to GOV-06.07 in
+`docs/research/platform/governance/sections/06_sla_baselines.md` baselines; set
+`policy.sla.availability_pct` per contract and override per dataset as needed. Replace `DATASET_ID`,
+`DATASET_TIER`, `SUPPORT_WINDOW`, `DEGRADATION_POLICY`, and `DEPENDENCY_DATASET_ID` per product
+contract.
 
 API rate limits:
 
@@ -34,4 +38,5 @@ Rate limit guidance:
 - Use token/leaky buckets by `tenant_id` + `dataset_id`.
 - Over-limit returns the rate-limit status code and records `rate_limit_event`.
 - Gold datasets require isolation to avoid research contention.
-- Resolve rate limit placeholders via tier rules GOV-11.06 in `docs/research/platform/governance/sections/11_tier_rules.md` and service policy.
+- Resolve rate limit placeholders via tier rules GOV-11.06 in
+  `docs/research/platform/governance/sections/11_tier_rules.md` and service policy.

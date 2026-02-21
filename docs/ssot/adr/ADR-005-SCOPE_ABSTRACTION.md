@@ -8,9 +8,12 @@
 - **Latest Version**: 2.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the core Scope lifecycle abstraction; user-defined lifecycles are out of scope; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines the core Scope lifecycle abstraction; user-defined
+> lifecycles are out of scope; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -40,15 +43,18 @@
 
 ## Background
 
-Different dependencies require different lifetimes: singletons for shared services, transients for stateless components, and request-level isolation for per-request context.
+Different dependencies require different lifetimes: singletons for shared services, transients for
+stateless components, and request-level isolation for per-request context.
 
-A unified Scope abstraction ensures consistency, thread safety, and predictable cleanup across the framework.
+A unified Scope abstraction ensures consistency, thread safety, and predictable cleanup across the
+framework.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should the framework manage dependency lifecycles to support both global sharing and request isolation?
+**Core Question**: How should the framework manage dependency lifecycles to support both global
+sharing and request isolation?
 
 ### First-Principles Requirements - Invariants
 
@@ -60,7 +66,8 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 - Support Singleton, Transient, Request, and Session scopes.
 - Provide predictable cleanup and resource release.
 - Remain compatible with async context propagation.
-- Scope binds to a specific registry version; switching versions requires a new Scope or explicit reset.
+- Scope binds to a specific registry version; switching versions requires a new Scope or explicit
+  reset.
 - Scope storage uses MapBackend with Copy-on-Write for safe concurrent reads.
 - Request scope has explicit enter/exit to avoid context leaks.
 - Session scope supports explicit enter/exit and clear_session for tenant or user lifecycle resets.
@@ -73,7 +80,8 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 
 - **Process-local scopes**: Scopes are not shared across processes or hosts.
 - **Task isolation**: Request scope aligns to async task boundaries via contextvars.
-- **Session semantics**: Session scope aligns to tenant/user lifecycle and may span multiple requests.
+- **Session semantics**: Session scope aligns to tenant/user lifecycle and may span multiple
+  requests.
 - **Version discipline**: Scope version mismatch is treated as a framework error.
 
 ### Non-Goals
@@ -84,23 +92,29 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars` backport with the same import path (no compat wrapper), per ADR-008.
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars`
+  backport with the same import path (no compat wrapper), per ADR-008.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
-- **Immutability**: Core DI components follow ADR-001; MapBackend selection/semantics follow ADR-029.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
+- **Immutability**: Core DI components follow ADR-001; MapBackend selection/semantics follow
+  ADR-029.
 - **Thread Safety**: Scope write paths follow ADR-012.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
 
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml` (no custom context stacks).
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml` (no custom
+  context stacks).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -118,12 +132,16 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 
 **Notes**:
 
-- Scope is version-bound; avoid mixed-version instances by requiring a new Scope or explicit reset on version changes.
+- Scope is version-bound; avoid mixed-version instances by requiring a new Scope or explicit reset
+  on version changes.
 - Scope storage uses MapBackend (ADR-029) and replaces the internal map on writes (Copy-on-Write).
 - Request scope is managed via context manager APIs that reset ContextVar tokens on exit.
-- Session scope mirrors Request semantics with explicit enter/exit and a `clear_session()` reset for tenant lifecycle changes.
-- `tenant_scope` is an alias for Session semantics to keep terminology consistent across enterprise deployments.
-- Scope exit calls cleanup hooks and disposes resources that implement `close()` or context manager protocols.
+- Session scope mirrors Request semantics with explicit enter/exit and a `clear_session()` reset for
+  tenant lifecycle changes.
+- `tenant_scope` is an alias for Session semantics to keep terminology consistent across enterprise
+  deployments.
+- Scope exit calls cleanup hooks and disposes resources that implement `close()` or context manager
+  protocols.
 
 ---
 
@@ -144,14 +162,14 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 ## Selection Guidance
 
 1. Shared, long-lived dependencies -> Singleton.
-1. Stateless services -> Transient.
-1. Request or task scoped resources -> Request.
-1. Tenant or user session data -> Session.
+2. Stateless services -> Transient.
+3. Request or task scoped resources -> Request.
+4. Tenant or user session data -> Session.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Lifecycle consistency -> define Singleton/Transient/Request.
-1. Isolation invariant -> Request uses contextvars or backport.
+2. Isolation invariant -> Request uses contextvars or backport.
 
 ---
 
@@ -179,7 +197,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: ScopeManager is the only access point to scoped instances; user code never manipulates scope storage directly.
+**Isolation Mechanism**: ScopeManager is the only access point to scoped instances; user code never
+manipulates scope storage directly.
 
 ---
 

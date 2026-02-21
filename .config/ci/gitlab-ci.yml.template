@@ -14,7 +14,12 @@ cache:
     - .cache/pip
 
 before_script:
-  - python -m pip install --upgrade pip
+  - |
+    if [ "${PYTHON_VERSION:-}" = "3.6" ] || [ "${PYTHON_VERSION:-}" = "3.7" ]; then
+      python -m pip install --upgrade "pip<24"
+    else
+      python -m pip install --upgrade pip
+    fi
   - python -m pip install -r .config/requirements/requirements-dev.txt
   # - python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
   # - python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
@@ -32,6 +37,12 @@ legacy:
     matrix:
       - PYTHON_VERSION: "3.6"
       - PYTHON_VERSION: "3.7"
+      - PYTHON_VERSION: "3.8"
+      - PYTHON_VERSION: "3.9"
+      - PYTHON_VERSION: "3.10"
+      - PYTHON_VERSION: "3.11"
+      - PYTHON_VERSION: "3.12"
+      - PYTHON_VERSION: "3.13"
   script:
     - python scripts/run/run_tests.py --fast --no-coverage --no-cov-fail
 

@@ -19,7 +19,7 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -32,16 +32,11 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Run an unattended auto-repair and evolution cycle.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 PROFILE_DEFAULTS: Dict[str, Dict[str, object]] = {
@@ -88,6 +83,153 @@ _DEFAULTS = SimpleNamespace(
     evidence_dir=None,
     evidence_tag=None,
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run an unattended auto-repair and evolution cycle.', add_completion=False)
+
+# Helpers
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    profile: str = typer.Option(
+        _DEFAULTS.profile,
+        '--profile',
+        help='Execution profile: daily, weekly, or full.',
+    ),
+    policy_mode: Optional[str] = typer.Option(
+        _DEFAULTS.policy_mode,
+        '--policy-mode',
+        help='Policy mode override.',
+    ),
+    test_mode: Optional[str] = typer.Option(
+        _DEFAULTS.test_mode,
+        '--test-mode',
+        help='Test mode override.',
+    ),
+    skip_sync: bool = typer.Option(
+        _DEFAULTS.skip_sync,
+        '--skip-sync',
+        help='Skip sync steps.',
+    ),
+    skip_maintenance: bool = typer.Option(
+        _DEFAULTS.skip_maintenance,
+        '--skip-maintenance',
+        help='Skip maintenance steps.',
+    ),
+    skip_policy: bool = typer.Option(
+        _DEFAULTS.skip_policy,
+        '--skip-policy',
+        help='Skip policy checks.',
+    ),
+    skip_tests: bool = typer.Option(
+        _DEFAULTS.skip_tests,
+        '--skip-tests',
+        help='Skip test execution.',
+    ),
+    skip_docs: bool = typer.Option(
+        _DEFAULTS.skip_docs,
+        '--skip-docs',
+        help='Skip docs build.',
+    ),
+    clean_artifacts: bool = typer.Option(
+        _DEFAULTS.clean_artifacts,
+        '--clean-artifacts',
+        help='Clean artifact directories before running.',
+    ),
+    clean_var: bool = typer.Option(
+        _DEFAULTS.clean_var,
+        '--clean-var',
+        help='Clean var/ before running.',
+    ),
+    clean_tools: bool = typer.Option(
+        _DEFAULTS.clean_tools,
+        '--clean-tools',
+        help='Clean var/tools state before running.',
+    ),
+    fail_on_revisit: bool = typer.Option(
+        _DEFAULTS.fail_on_revisit,
+        '--fail-on-revisit',
+        help='Fail if an issue is re-encountered.',
+    ),
+    commit: bool = typer.Option(
+        _DEFAULTS.commit,
+        '--commit',
+        help='Commit changes after completion.',
+    ),
+    commit_message: str = typer.Option(
+        _DEFAULTS.commit_message,
+        '--commit-message',
+        help='Commit message for auto-commits.',
+    ),
+    continue_on_failure: bool = typer.Option(
+        _DEFAULTS.continue_on_failure,
+        '--continue-on-failure/--stop-on-failure',
+        help='Continue workflow after a failing step.',
+    ),
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose progress output.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        profile=profile,
+        policy_mode=policy_mode,
+        test_mode=test_mode,
+        skip_sync=skip_sync,
+        skip_maintenance=skip_maintenance,
+        skip_policy=skip_policy,
+        skip_tests=skip_tests,
+        skip_docs=skip_docs,
+        clean_artifacts=clean_artifacts,
+        clean_var=clean_var,
+        clean_tools=clean_tools,
+        fail_on_revisit=fail_on_revisit,
+        commit=commit,
+        commit_message=commit_message,
+        continue_on_failure=continue_on_failure,
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
+
+    policy_mode, test_mode, docs_enabled, maintenance_enabled, sync_enabled = _resolve_modes(args)
+    return _run_cycle(
+        args,
+        policy_mode=policy_mode,
+        test_mode=test_mode,
+        docs_enabled=docs_enabled,
+        maintenance_enabled=maintenance_enabled,
+        sync_enabled=sync_enabled,
+    )
+
 
 # ============================================================================
 # Helpers
@@ -626,151 +768,14 @@ def _run_cycle(
         evidence.close(status=status, exit_code=exit_code)
 
 
-@app.command()
-def run(  # noqa: PLR0913
-    ctx: typer.Context,
-    profile: str = typer.Option(
-        _DEFAULTS.profile,
-        '--profile',
-        help='Execution profile: daily, weekly, or full.',
-    ),
-    policy_mode: Optional[str] = typer.Option(
-        _DEFAULTS.policy_mode,
-        '--policy-mode',
-        help='Policy mode override.',
-    ),
-    test_mode: Optional[str] = typer.Option(
-        _DEFAULTS.test_mode,
-        '--test-mode',
-        help='Test mode override.',
-    ),
-    skip_sync: bool = typer.Option(
-        _DEFAULTS.skip_sync,
-        '--skip-sync',
-        help='Skip sync steps.',
-    ),
-    skip_maintenance: bool = typer.Option(
-        _DEFAULTS.skip_maintenance,
-        '--skip-maintenance',
-        help='Skip maintenance steps.',
-    ),
-    skip_policy: bool = typer.Option(
-        _DEFAULTS.skip_policy,
-        '--skip-policy',
-        help='Skip policy checks.',
-    ),
-    skip_tests: bool = typer.Option(
-        _DEFAULTS.skip_tests,
-        '--skip-tests',
-        help='Skip test execution.',
-    ),
-    skip_docs: bool = typer.Option(
-        _DEFAULTS.skip_docs,
-        '--skip-docs',
-        help='Skip docs build.',
-    ),
-    clean_artifacts: bool = typer.Option(
-        _DEFAULTS.clean_artifacts,
-        '--clean-artifacts',
-        help='Clean artifact directories before running.',
-    ),
-    clean_var: bool = typer.Option(
-        _DEFAULTS.clean_var,
-        '--clean-var',
-        help='Clean var/ before running.',
-    ),
-    clean_tools: bool = typer.Option(
-        _DEFAULTS.clean_tools,
-        '--clean-tools',
-        help='Clean var/tools state before running.',
-    ),
-    fail_on_revisit: bool = typer.Option(
-        _DEFAULTS.fail_on_revisit,
-        '--fail-on-revisit',
-        help='Fail if an issue is re-encountered.',
-    ),
-    commit: bool = typer.Option(
-        _DEFAULTS.commit,
-        '--commit',
-        help='Commit changes after completion.',
-    ),
-    commit_message: str = typer.Option(
-        _DEFAULTS.commit_message,
-        '--commit-message',
-        help='Commit message for auto-commits.',
-    ),
-    continue_on_failure: bool = typer.Option(
-        _DEFAULTS.continue_on_failure,
-        '--continue-on-failure/--stop-on-failure',
-        help='Continue workflow after a failing step.',
-    ),
-    verbose_output: bool = typer.Option(
-        _DEFAULTS.verbose_output,
-        '--verbose-output',
-        help='Emit verbose progress output.',
-    ),
-    evidence_dir: Optional[str] = typer.Option(
-        _DEFAULTS.evidence_dir,
-        '--evidence-dir',
-        help='Evidence directory override.',
-    ),
-    evidence_tag: Optional[str] = typer.Option(
-        _DEFAULTS.evidence_tag,
-        '--evidence-tag',
-        help='Evidence tag override.',
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(
-        profile=profile,
-        policy_mode=policy_mode,
-        test_mode=test_mode,
-        skip_sync=skip_sync,
-        skip_maintenance=skip_maintenance,
-        skip_policy=skip_policy,
-        skip_tests=skip_tests,
-        skip_docs=skip_docs,
-        clean_artifacts=clean_artifacts,
-        clean_var=clean_var,
-        clean_tools=clean_tools,
-        fail_on_revisit=fail_on_revisit,
-        commit=commit,
-        commit_message=commit_message,
-        continue_on_failure=continue_on_failure,
-        verbose_output=verbose_output,
-        evidence_dir=evidence_dir,
-        evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    validate_evidence_options(args.evidence_dir, args.evidence_tag)
-
-    policy_mode, test_mode, docs_enabled, maintenance_enabled, sync_enabled = _resolve_modes(args)
-    return _run_cycle(
-        args,
-        policy_mode=policy_mode,
-        test_mode=test_mode,
-        docs_enabled=docs_enabled,
-        maintenance_enabled=maintenance_enabled,
-        sync_enabled=sync_enabled,
-    )
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
     return run_app(app)
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

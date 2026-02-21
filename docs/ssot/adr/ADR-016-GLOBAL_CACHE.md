@@ -8,13 +8,17 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines optional cross-Injector caching; default Injector isolation remains unchanged; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines optional cross-Injector caching; default Injector
+> isolation remains unchanged; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Opt into the global cache only for explicitly shareable resources; default per-Injector isolation remains unchanged.
+> **Usage**: Opt into the global cache only for explicitly shareable resources; default per-Injector
+> isolation remains unchanged.
 
 ---
 
@@ -40,13 +44,15 @@
 
 ## Background
 
-Some resources are expensive to create and can be shared across Injectors within a process. A global cache may reduce overhead while keeping default isolation intact.
+Some resources are expensive to create and can be shared across Injectors within a process. A global
+cache may reduce overhead while keeping default isolation intact.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: Should the framework provide an optional GlobalCache to reuse resources across Injectors?
+**Core Question**: Should the framework provide an optional GlobalCache to reuse resources across
+Injectors?
 
 ### First-Principles Requirements - Invariants
 
@@ -77,7 +83,8 @@ Some resources are expensive to create and can be shared across Injectors within
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -85,10 +92,12 @@ Some resources are expensive to create and can be shared across Injectors within
 
 - **Isolation**: Default Injector maintains independent caches.
 - **Thread Safety**: Global cache must be concurrency safe.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -107,7 +116,8 @@ Some resources are expensive to create and can be shared across Injectors within
 - Cache keys must include version identifiers to avoid mixed-version instances.
 - Cache entries must include a scope identifier when used for scoped providers.
 - ScopedCache is always used by ScopeManager; GlobalCache is an optional overlay, not a replacement.
-- HybridCache (global + scoped) is optional and belongs in a performance extension (for example `di-effect-perf`), not core.
+- HybridCache (global + scoped) is optional and belongs in a performance extension (for example
+  `di-effect-perf`), not core.
 
 ---
 
@@ -133,7 +143,7 @@ Some resources are expensive to create and can be shared across Injectors within
 ### Derivation Steps - From Invariants to Design
 
 1. Isolation by default -> GlobalCache is opt-in.
-1. Lifecycle safety -> explicit cleanup APIs.
+2. Lifecycle safety -> explicit cleanup APIs.
 
 ---
 
@@ -159,7 +169,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: GlobalCache is opt-in and process-local; default Injector isolation remains unchanged.
+**Isolation Mechanism**: GlobalCache is opt-in and process-local; default Injector isolation remains
+unchanged.
 
 ---
 
@@ -191,7 +202,7 @@ flowchart LR
 
 - **ADR-005**: Scope abstraction
 - **ADR-013**: Progressive compilation
-- cachetools: https://pypi.org/project/cachetools/
+- cachetools: <https://pypi.org/project/cachetools/>
 
 ---
 

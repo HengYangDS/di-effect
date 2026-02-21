@@ -9,16 +9,14 @@ import sys
 from pathlib import Path
 from typing import List
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 ROOT = Path('docs/ssot')
@@ -29,15 +27,20 @@ CJK_RE = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff]')
 # ============================================================================
 
 
-def resolve_root() -> Path:
+def _resolve_root() -> Path:
     if ROOT.is_absolute():
         return ROOT
     repo_root = Path(__file__).resolve().parents[2]
     return (repo_root / ROOT).resolve()
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
-    root = resolve_root()
+    root = _resolve_root()
     if not root.exists():
         print('docs/ssot dir not found.', file=sys.stderr)
         return 2
@@ -45,7 +48,7 @@ def main() -> int:
     errors: List[str] = []
 
     for path in sorted(root.rglob('*.md')):
-        text = path.read_text(encoding='utf-8-sig')
+        text = read_text(path, encoding='utf-8-sig')
         for idx, line in enumerate(text.splitlines(), 1):
             if CJK_RE.search(line):
                 errors.append(f'{path}:{idx} contains CJK characters')
@@ -59,10 +62,6 @@ def main() -> int:
     print('CJK check: PASS')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

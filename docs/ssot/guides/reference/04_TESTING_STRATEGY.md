@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 **Reference guide** | test layers, property tests, scenario coverage
 
@@ -21,8 +22,8 @@ Back: [README.md](README.md)
 
 ## Runbook Registry (SSOT)
 
-Canonical command forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
-Use the registry for exact CLI invocations; this guide focuses on intent.
+Canonical command forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Use the registry
+for exact CLI invocations; this guide focuses on intent.
 
 ---
 
@@ -37,16 +38,17 @@ Use the registry for exact CLI invocations; this guide focuses on intent.
 ## Test Layers (MECE)
 
 1. **Unit tests (default):** pure functions, adapters, validation, policy. Always on.
-1. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
-1. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set `DI_EFFECT_IT_REAL=1` + env vars for real connectors).
-1. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for full A-share flows.
-   Default folder mapping:
+2. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
+3. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set
+   `DI_EFFECT_IT_REAL=1` + env vars for real connectors).
+4. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for
+   full A-share flows. Default folder mapping:
 
 - `tests/unit/<component>/` -> `unit`
 - `tests/integration/<component>/` -> `integration`
-- `tests/e2e/<domain>/` -> `e2e`
-- `tests/property/<component>/` -> `property` (keeps component labels aligned to packages)
-  Policy gate `check_test_layout` enforces that layer roots contain only component folders.
+- `tests/e2e/`domain`/` -> `e2e`
+- `tests/property/<component>/` -> `property` (keeps component labels aligned to packages) Policy
+  gate `check_test_layout` enforces that layer roots contain only component folders.
 
 ---
 
@@ -75,41 +77,53 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 - Allure report (HTML) for every full run.
 - Attach payloads (JSON) for scenario tests.
-- Keep logs and artifacts in `var/reports/tests/` (override with `--report-dir` or `DI_EFFECT_TEST_REPORT_DIR`) for audits.
+- Keep logs and artifacts in `var/reports/tests/` (override with `--report-dir` or
+  `DI_EFFECT_TEST_REPORT_DIR`) for audits.
 - Default Allure output: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`.
-- Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency, authentication/authorization, database, data quality, import, network, filesystem, timeouts).
+- Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency,
+  authentication/authorization, database, data quality, import, network, filesystem, timeouts).
 - Allure environment properties include git branch/commit/dirty state when available.
-- Failed tests attach traceback, stdout/stderr, and captured logs to Allure (truncated to keep reports lean).
+- Failed tests attach traceback, stdout/stderr, and captured logs to Allure (truncated to keep
+  reports lean).
 
 Test summaries:
 
 - RUN-10 emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
-- Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and `DI_EFFECT_TEST_REPORT_NAME`.
+- Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and
+  `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
-- JUnit/Coverage paths are recorded in the summary when run via RUN-10 (including `--coverage-json` outputs).
-- `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with `--junit-xml` or `--coverage-xml`.
-- Summaries include a module table and a classification audit (missing layer/component/module samples).
+- JUnit/Coverage paths are recorded in the summary when run via RUN-10 (including `--coverage-json`
+  outputs).
+- `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with
+  `--junit-xml` or `--coverage-xml`.
+- Summaries include a module table and a classification audit (missing layer/component/module
+  samples).
 
 ---
 
 ## Artifact Layout (var/)
 
 - Runtime test artifacts must live under `var/` to keep the repo root clean.
-- Test outputs: `var/reports/tests/` (junit.xml, coverage.xml, htmlcov, allure results/report, pytest temp dirs).
-- Caches: `var/cache/pytest_cache` (pytest), `var/cache/hypothesis` (Hypothesis database), `var/cache/mypy` and `var/cache/ruff` (lint).
+- Test outputs: `var/reports/tests/` (junit.xml, coverage.xml, htmlcov, allure results/report,
+  pytest temp dirs).
+- Caches: `var/cache/pytest_cache` (pytest), `var/cache/hypothesis` (Hypothesis database),
+  `var/cache/mypy` and `var/cache/ruff` (lint).
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Integration/Airflow/Dagster/DataHub/dbt/BI).
-- Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move legacy outputs into the canonical tree.
+- Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move legacy outputs into the
+  canonical tree.
 - Use RUN-51 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to remove legacy root artifacts.
 
 ---
 
 ## Test Utilities
 
-- Factories live in `tests/_factories.py` for `RunContext`, `AdapterContext`, `StepSpec`, and `PipelineSpec`.
+- Factories live in `tests/_factories.py` for `RunContext`, `AdapterContext`, `StepSpec`, and
+  `PipelineSpec`.
 - Snapshots live in `tests/snapshots/` and are managed by `tests/_snapshots.py`.
-- Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with `DI_EFFECT_SNAPSHOT_DIR`).
+- Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with
+  `DI_EFFECT_SNAPSHOT_DIR`).
 
 ---
 
@@ -126,8 +140,8 @@ Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Gu
 
 ## Diff Coverage
 
-Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07.
-See [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
+Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07. See
+[05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 
 ---
 
@@ -139,12 +153,16 @@ See [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 
 ## Allure Report Structure
 
-- **Epic/Feature/Story (Behaviors view)**: default mapping is layer -> epic; component -> feature (or module when no component); module -> story when component exists. Explicit `@epic` / `@feature` / `@story` labels take precedence.
+- **Epic/Feature/Story (Behaviors view)**: default mapping is layer -> epic; component -> feature
+  (or module when no component); module -> story when component exists. Explicit `@epic` /
+  `@feature` / `@story` labels take precedence.
 - **Parent suite**: test layer (`Unit`, `Integration`, `E2E`, `Property`).
 - **Suite**: component folder (ex: `di_effect_core`) or module when no component folder.
 - **Sub-suite**: module name (with `test_` prefix stripped).
-- **Labels**: `layer`, `component`, `module`, plus `requires_env` / `requires_optional` (CSV list) when gated.
-- **Tags**: `unit`, `integration`, `e2e`, `property`, `legacy`, `slow`, `requires_env`, `requires_optional`.
+- **Labels**: `layer`, `component`, `module`, plus `requires_env` / `requires_optional` (CSV list)
+  when gated.
+- **Tags**: `unit`, `integration`, `e2e`, `property`, `legacy`, `slow`, `requires_env`,
+  `requires_optional`.
 
 Recommended attachments:
 
@@ -156,19 +174,22 @@ Recommended attachments:
 
 ## Zero-Skip Rule
 
-The default matrix run must be green with **zero skips**.
-Opt-in suites are deselected (not skipped) unless explicitly enabled.
-Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to deselect gated tests.
+The default matrix run must be green with **zero skips**. Opt-in suites are deselected (not skipped)
+unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
+`@pytest.mark.requires_optional(...)` to deselect gated tests.
 
 ---
 
 ## Matrix Execution
 
 - RUN-13 auto-discovers conda envs and constrains versions from `di-effect-core` `requires-python`.
-- It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to `conda info --base` if available.
-- Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without manual paths).
+- It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to
+  `conda info --base` if available.
+- Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without
+  manual paths).
 - You can still override per-version with `--python36` / `--python37` etc.
-- Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated `matrix-summary.*` in `<reports-dir>`.
+- Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated
+  `matrix-summary.*` in `<reports-dir>`.
 - Matrix summary tables include Allure report paths when `--allure` is enabled.
 
 ---

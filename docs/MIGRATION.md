@@ -1,6 +1,8 @@
 # Migration Guide: From Other DI Frameworks to di-effect
 
-**Smooth transition from Spring, Guice, Dependency Injector, or Injector to di-effect**
+## Smooth transition from Spring, Guice, Dependency Injector, or Injector to di-effect
+
+---
 
 ## 🎯 Quick Comparison Table
 
@@ -151,7 +153,7 @@ class ServiceA:
 
 ## 🎯 From Google Guice (Java)
 
-### Concept Mapping
+### Concept Mapping (continued)
 
 | Guice         | di-effect                           | Notes                 |
 | ------------- | ----------------------------------- | --------------------- |
@@ -224,7 +226,7 @@ class Service:
 
 ## 🐍 From dependency_injector (Python)
 
-### Concept Mapping
+### Concept Mapping (continued 3)
 
 | dependency_injector     | di-effect                 | Notes                 |
 | ----------------------- | ------------------------- | --------------------- |
@@ -327,7 +329,7 @@ result = computation.run(injector, user_id=123)
 
 ## 📦 From injector (Python)
 
-### Concept Mapping
+### Concept Mapping (continued 4)
 
 | injector           | di-effect            | Notes                  |
 | ------------------ | -------------------- | ---------------------- |
@@ -408,7 +410,7 @@ class MySQLDatabase:
         pass
 
 injector.register(DatabaseInterface, factory=MySQLDatabase)
-# ✅ Mypy/Pyright will validate protocol compliance
+# ✅ Mypy will validate protocol compliance
 ```
 
 ### 2. Explicit Error Handling with Result[E,T]
@@ -475,7 +477,7 @@ config2 = Config(api_key="key2", timeout=60)
 result2 = effect.run(config2)
 ```
 
-**No equivalent in Spring/Guice/dependency_injector**
+#### No equivalent in Spring/Guice/dependency_injector
 
 ---
 
@@ -605,7 +607,7 @@ def process_order(order_id: int) -> Order:
 def process_order(order_id: int) -> Result[str, Order]:
     return (
         order_repo.find_by_id(order_id)
-        .flat_map(lambda order: payment_service.process(order)
+        .flat_map(lambda order: payment_service.process(order))
         .map(lambda payment: order)
     )
 ```
@@ -726,9 +728,9 @@ else:
 ### Getting Help
 
 1. **Review examples**: `examples/foundations/` for DI patterns
-1. **Check notebooks**: `../examples/notebooks/quickstart/01_hello_di.ipynb`
-1. **Read Quick Reference**: `examples/QUICK_REFERENCE.md`
-1. **Open issue**: Tag with `migration` label
+2. **Check notebooks**: `../examples/notebooks/quickstart/01_hello_di.ipynb`
+3. **Read Quick Reference**: `examples/QUICK_REFERENCE.md`
+4. **Open issue**: Tag with `migration` label
 
 ### Common Migration Issues
 
@@ -753,6 +755,5 @@ else:
 - **API Docs**: `docs/api/` - Complete API reference
 - **ADRs**: `docs/ssot/adrs/` - Architecture decisions
 
-**Last Updated**: 2026-02-21
-**Supports Migration From**: Spring, Guice, dependency_injector, injector
-**Average Migration Time**: 4 hours (small) to 4 weeks (enterprise)
+**Last Updated**: 2026-02-21 **Supports Migration From**: Spring, Guice, dependency_injector,
+injector **Average Migration Time**: 4 hours (small) to 4 weeks (enterprise)

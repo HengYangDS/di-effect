@@ -17,46 +17,6 @@ from di_effect_core.result.outcomes import Success
 from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
-# Domain Types
-# ============================================================================
-
-
-class Config:
-    """Application configuration."""
-
-    def __init__(self, api_key: str, timeout: int) -> None:
-        self.api_key = api_key
-        self.timeout = timeout
-
-
-# ============================================================================
-# Effect Examples
-# ============================================================================
-
-
-def get_api_key() -> Effect[Config, str, str]:
-    """Read API key from config context."""
-    return Effect(lambda ctx: Success(value=ctx.api_key))
-
-
-def get_timeout() -> Effect[Config, str, int]:
-    """Read timeout from config context."""
-    return Effect(lambda ctx: Success(value=ctx.timeout))
-
-
-def validate_api_key(key: str) -> Effect[Config, str, str]:
-    """Validate API key."""
-    if len(key) < 10:
-        return Effect(lambda _ctx: Failure(error='API key too short'))
-    return Effect(lambda _ctx: Success(value=key))
-
-
-def build_url(key: str) -> Effect[Config, str, str]:
-    """Build URL using API key."""
-    return Effect(lambda _ctx: Success(value=f'https://api.example.com?key={key}'))
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
@@ -165,3 +125,42 @@ def main() -> None:  # noqa: PLR0915 - Multiple examples needed for pedagogy
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Domain Types
+# ============================================================================
+
+
+class Config:
+    """Application configuration."""
+
+    def __init__(self, api_key: str, timeout: int) -> None:
+        self.api_key = api_key
+        self.timeout = timeout
+
+
+# ============================================================================
+# Effect Examples
+# ============================================================================
+
+
+def get_api_key() -> Effect[Config, str, str]:
+    """Read API key from config context."""
+    return Effect(lambda ctx: Success(value=ctx.api_key))
+
+
+def get_timeout() -> Effect[Config, str, int]:
+    """Read timeout from config context."""
+    return Effect(lambda ctx: Success(value=ctx.timeout))
+
+
+def validate_api_key(key: str) -> Effect[Config, str, str]:
+    """Validate API key."""
+    if len(key) < 10:
+        return Effect(lambda _ctx: Failure(error='API key too short'))
+    return Effect(lambda _ctx: Success(value=key))
+
+
+def build_url(key: str) -> Effect[Config, str, str]:
+    """Build URL using API key."""
+    return Effect(lambda _ctx: Success(value=f'https://api.example.com?key={key}'))

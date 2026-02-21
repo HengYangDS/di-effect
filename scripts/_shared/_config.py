@@ -17,7 +17,8 @@ from typing import Sequence
 from scripts._shared._cli import CLIError
 from scripts._shared._logging import configure_logging
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text
+from scripts._shared._toml import load_toml
 from scripts._shared._typer import typer
 
 # ============================================================================
@@ -33,13 +34,6 @@ __all__ = [
     'env_prefix_for_path',
 ]
 
-
-CONFIG_OPTION = typer.Option(None, '--config', help='Config file path (TOML/JSON).')
-CONFIG_SECTION_OPTION = typer.Option(
-    None, '--config-section', help='Config section or JSON key path.'
-)
-LOG_JSON_OPTION = typer.Option(False, '--log-json', help='Emit JSON logs.')
-
 # ============================================================================
 # Config
 # ============================================================================
@@ -48,6 +42,18 @@ try:
     from click.core import ParameterSource
 except ImportError:  # pragma: no cover - click fallback
     ParameterSource = None  # type: ignore
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+CONFIG_OPTION = typer.Option(None, '--config', help='Config file path (TOML/JSON).')
+
+CONFIG_SECTION_OPTION = typer.Option(
+    None, '--config-section', help='Config section or JSON key path.'
+)
+
+LOG_JSON_OPTION = typer.Option(False, '--log-json', help='Emit JSON logs.')
 
 # ============================================================================
 # Helpers
@@ -100,14 +106,17 @@ def _resolve_config_section(data: Any, section: Optional[str]) -> Dict[str, Any]
 
 def _load_config_file(path: Path, *, section: Optional[str]) -> Dict[str, Any]:
     """Load config file."""
-    try:
-        content = path.read_text(encoding='utf-8-sig')
-    except OSError as exc:
-        raise CLIError(f'Failed to read config file: {path}', exit_code=2) from exc
     suffix = path.suffix.lower()
     if suffix in ('.toml', '.tml'):
-        data = tomllib.loads(content)
+        try:
+            data = load_toml(path)
+        except OSError as exc:
+            raise CLIError(f'Failed to read config file: {path}', exit_code=2) from exc
     elif suffix in ('.json',):
+        try:
+            content = read_text(path, encoding='utf-8-sig')
+        except OSError as exc:
+            raise CLIError(f'Failed to read config file: {path}', exit_code=2) from exc
         try:
             data = json.loads(content)
         except json.JSONDecodeError as exc:

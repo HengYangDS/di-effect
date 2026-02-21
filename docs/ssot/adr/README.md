@@ -3,7 +3,9 @@
 - **Last Updated**: 2026-01-27
 - **Scope**: ADR index and reading guide
 - **Status**: Active
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 This directory contains ADRs for the di-effect-core framework.
 
@@ -104,7 +106,7 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./ADR_TEMPLATE.md)
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
 
-______________________________________________________________________
+---
 
 ## Background
 ## Problem Statement

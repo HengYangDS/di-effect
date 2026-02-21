@@ -8,9 +8,12 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines core observability hooks and logging boundaries; user logging policy is out of scope; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines core observability hooks and logging boundaries; user
+> logging policy is out of scope; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -40,13 +43,15 @@
 
 ## Background
 
-Direct printing or hard-wired logging reduces testability and limits integration with enterprise observability stacks. A pluggable mechanism is required.
+Direct printing or hard-wired logging reduces testability and limits integration with enterprise
+observability stacks. A pluggable mechanism is required.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How can the framework provide structured observability without binding to a specific logging library?
+**Core Question**: How can the framework provide structured observability without binding to a
+specific logging library?
 
 ### First-Principles Requirements - Invariants
 
@@ -63,7 +68,8 @@ Direct printing or hard-wired logging reduces testability and limits integration
 
 ### Assumptions
 
-- **Optional sinks**: Users enable and configure observability sinks (structlog, prometheus, OTel) as needed.
+- **Optional sinks**: Users enable and configure observability sinks (structlog, prometheus, OTel)
+  as needed.
 - **Hook-driven**: Pluggy hooks are the primary emission mechanism.
 - **Safe encoding**: Payload encoding never raises and is deterministic.
 
@@ -75,7 +81,8 @@ Direct printing or hard-wired logging reduces testability and limits integration
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -85,14 +92,18 @@ Direct printing or hard-wired logging reduces testability and limits integration
 - **Return, do not print**: Core returns data objects only.
 - **Safe encoding**: Safe encoder contract and adapters are SSOT in ADR-026.
 - **Hook contracts**: Hook names and payload schema are SSOT in ADR-027.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 
-- **Dependency reuse**: Use pluggy hooks; sinks reuse structlog/prometheus/opentelemetry in extensions or caller code; core remains sink-agnostic.
-- **Exporter boundary**: SDK configuration and exporters are extension-only; core never instantiates sinks.
+- **Dependency reuse**: Use pluggy hooks; sinks reuse structlog/prometheus/opentelemetry in
+  extensions or caller code; core remains sink-agnostic.
+- **Exporter boundary**: SDK configuration and exporters are extension-only; core never instantiates
+  sinks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -100,11 +111,13 @@ Direct printing or hard-wired logging reduces testability and limits integration
 
 ## Decision
 
-**Selected Approach**: Core emits hook events; logging and metrics are implemented by optional plugins.
+**Selected Approach**: Core emits hook events; logging and metrics are implemented by optional
+plugins.
 
 **Notes**:
 
-- Core does not import metrics/tracing SDKs directly; plugins own sink integration. Structured logging may use structlog helpers but remains opt-in at runtime.
+- Core does not import metrics/tracing SDKs directly; plugins own sink integration. Structured
+  logging may use structlog helpers but remains opt-in at runtime.
 - Safe encoder is the default path for structured payloads (ADR-026).
 - Core events include registry_version, graph_version, and scope name when applicable.
 
@@ -139,7 +152,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 ### Derivation Steps - From Invariants to Design
 
 1. Output neutrality -> hooks instead of direct logging.
-1. Safety invariant -> safe encoder contract.
+2. Safety invariant -> safe encoder contract.
 
 ---
 
@@ -198,8 +211,8 @@ flowchart LR
 - **ADR-015**: OpenTelemetry integration
 - **ADR-026**: Serde safe encoding contract
 - **ADR-027**: Hook contracts and event taxonomy
-- structlog: https://www.structlog.org/
-- prometheus-client: https://pypi.org/project/prometheus-client/
+- structlog: <https://www.structlog.org/>
+- prometheus-client: <https://pypi.org/project/prometheus-client/>
 
 ---
 

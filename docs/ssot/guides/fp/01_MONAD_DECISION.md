@@ -5,9 +5,11 @@
 - **Scope**: di-effect-core / di-effect-fp / monad selection
 - **Audience**: architects, library designers, advanced users
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
-> **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core Result/Effect, and where they live.
+> **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core
+> Result/Effect, and where they live.
 
 ---
 
@@ -22,7 +24,8 @@
 | Dependency context only  | `Reader[R, T]`    | `di-effect-fp`   | Lightweight DI substitute  |
 | Log accumulation only    | `Writer[W, T]`    | `di-effect-fp`   | Pure log accumulation      |
 
-> **Note**: Effect already covers IO + Reader concerns when DI context and hooks are required. IO/Reader are special-purpose only.
+> **Note**: Effect already covers IO + Reader concerns when DI context and hooks are required.
+> IO/Reader are special-purpose only.
 
 ---
 
@@ -132,11 +135,11 @@ Avoid Writer when:
 Promote only if all are true:
 
 1. **Cross-package usage**: ≥ 3 packages depend on it (Rule of Three).
-1. **Core fit**: Maps to Layer 1 only; no new runtime layers (ADR-002).
-1. **Behavioral clarity**: No overlap with Result/Effect (MECE).
-1. **Performance evidence**: Measured benefit or reduced allocations.
-1. **Law coverage**: Functor/Monad laws validated by tests.
-1. **ADR approved**: New ADR documenting scope and constraints.
+2. **Core fit**: Maps to Layer 1 only; no new runtime layers (ADR-002).
+3. **Behavioral clarity**: No overlap with Result/Effect (MECE).
+4. **Performance evidence**: Measured benefit or reduced allocations.
+5. **Law coverage**: Functor/Monad laws validated by tests.
+6. **ADR approved**: New ADR documenting scope and constraints.
 
 ---
 

@@ -10,7 +10,9 @@
 - `oauthAllowPasswordLoginNodes` for scoped username-password authentication.
 - HTTP protocol support in SSO.
 - License control for the low-latency engine.
-- New analytics and fixed income functions: `attributeTypes`, `histogram`, `bondInstrumentCalculator`, `bondYieldCurveBuilder`, and interest rate curve and FX surface builders.
+- New analytics and fixed income functions: `attributeTypes`, `histogram`,
+  `bondInstrumentCalculator`, `bondYieldCurveBuilder`, and interest rate curve and FX surface
+  builders.
 - MCP tool and prompt management functions plus new permissions (MCP_MANAGE, MCP_DEVELOP, MCP_EXEC).
 
 ### DDB-01.05.02 Improvements
@@ -30,6 +32,7 @@
 
 ### DDB-01.05.04 Recent milestones (Baseline stream)
 
-- Baseline milestone versions: DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- Baseline milestone versions: DDB-01.09 in
+  `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
 - Track milestone deltas in the baseline change log.
 - Release note sources: DDB-90.01.05 in `docs/research/vendors/dolphindb/sections/90_references.md`.

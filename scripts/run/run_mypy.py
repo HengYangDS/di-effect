@@ -1,5 +1,4 @@
 """Run mypy with SSOT Python target."""
-# ruff: noqa: E402
 
 # ============================================================================
 # Imports
@@ -14,11 +13,7 @@ from types import SimpleNamespace
 from typing import Optional
 from typing import Tuple
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -29,13 +24,11 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Run mypy with SSOT Python target.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 MYPY_ENV_OVERRIDE = 'DI_EFFECT_MYPY_PYTHON'
@@ -51,6 +44,70 @@ PREFERRED_ENV_NAMES = (
     'py313',
     'py314',
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run mypy with SSOT Python target.', add_completion=False)
+
+# Helpers
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace()
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = repo_root()
+    target = _parse_python_version(_load_target(root))
+    python_exe = _select_python_exe()
+    if os.environ.get(MYPY_ENV_OVERRIDE):
+        _probe_mypy(python_exe)
+        if _requires_typed_ast(target) and not _has_typed_ast(python_exe):
+            print(
+                'typed_ast is required for python_version {0}.{1}. '
+                'Install typed-ast or set {2} to a python with typed-ast installed.'.format(
+                    target[0],
+                    target[1],
+                    MYPY_ENV_OVERRIDE,
+                ),
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
+    else:
+        selected = None
+        for candidate in _candidate_python_paths():
+            try:
+                _probe_mypy(candidate)
+            except SystemExit:
+                continue
+            if _requires_typed_ast(target) and not _has_typed_ast(candidate):
+                continue
+            selected = candidate
+            break
+        if selected is None:
+            print(
+                'No compatible python interpreter with mypy found. '
+                f'Set {MYPY_ENV_OVERRIDE} to a python with mypy and typed-ast installed.',
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
+        python_exe = selected
+    env = apply_pythonpath()
+    return _run_mypy(root, env, python_exe)
+
 
 # ============================================================================
 # Helpers
@@ -156,68 +213,14 @@ def _run_mypy(root: Path, env: dict, python_exe: Path) -> int:
     return result.returncode
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace()
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    root = repo_root()
-    target = _parse_python_version(_load_target(root))
-    python_exe = _select_python_exe()
-    if os.environ.get(MYPY_ENV_OVERRIDE):
-        _probe_mypy(python_exe)
-        if _requires_typed_ast(target) and not _has_typed_ast(python_exe):
-            print(
-                'typed_ast is required for python_version {0}.{1}. '
-                'Install typed-ast or set {2} to a python with typed-ast installed.'.format(
-                    target[0],
-                    target[1],
-                    MYPY_ENV_OVERRIDE,
-                ),
-                file=sys.stderr,
-            )
-            raise SystemExit(1)
-    else:
-        selected = None
-        for candidate in _candidate_python_paths():
-            try:
-                _probe_mypy(candidate)
-            except SystemExit:
-                continue
-            if _requires_typed_ast(target) and not _has_typed_ast(candidate):
-                continue
-            selected = candidate
-            break
-        if selected is None:
-            print(
-                'No compatible python interpreter with mypy found. '
-                f'Set {MYPY_ENV_OVERRIDE} to a python with mypy and typed-ast installed.',
-                file=sys.stderr,
-            )
-            raise SystemExit(1)
-        python_exe = selected
-    env = apply_pythonpath()
-    return _run_mypy(root, env, python_exe)
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
     return run_app(app)
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -6,7 +6,9 @@
 
 **Time**: 1h 10min total
 
-Production-grade examples for **data governance, quality checks, lineage tracking, and catalog integration**. Learn to implement comprehensive data quality frameworks, track data lineage across pipelines, and integrate with enterprise data catalogs like DataHub.
+Production-grade examples for **data governance, quality checks, lineage tracking, and catalog
+integration**. Learn to implement comprehensive data quality frameworks, track data lineage across
+pipelines, and integrate with enterprise data catalogs like DataHub.
 
 ## Why Governance & Quality?
 
@@ -79,7 +81,7 @@ pip install acryl-datahub        # For DataHub catalog emission
 - Compare quality frameworks
 - Export artifacts for visualization
 
-**Key Pattern**: **Unified Quality + Lineage**
+#### Key Pattern\*\*: \*\*Unified Quality + Lineage
 
 ```python
 from di_effect_data.data_map import build_data_map_snapshot
@@ -132,7 +134,7 @@ soda_report = run_soda_checks(rows, soda_checks_yaml)
 
 **Workflow**:
 
-```
+```text
 Pipeline Spec
      ↓
 build_data_map_snapshot()
@@ -182,13 +184,13 @@ python -m examples.governance_and_quality.quality_lineage
    - Metadata (owners, tags, tiers)
    - Snapshot timestamp for versioning
 
-1. **Lineage Graph** tracks:
+2. **Lineage Graph** tracks:
 
    - Upstream dependencies (which datasets feed into this one)
    - Downstream consumers (which datasets depend on this one)
    - Pipeline attribution (which pipeline created the relationship)
 
-1. **Quality Frameworks Comparison**:
+3. **Quality Frameworks Comparison**:
 
 | Framework              | Strengths                 | Weaknesses       | Use When              |
 | ---------------------- | ------------------------- | ---------------- | --------------------- |
@@ -209,7 +211,7 @@ python -m examples.governance_and_quality.quality_lineage
 - Monitor hot path SLAs (Service Level Agreements)
 - Generate health dashboards for operations teams
 
-**Key Pattern**: **Critical Path Monitoring**
+#### Key Pattern\*\*: \*\*Critical Path Monitoring
 
 ```python
 from di_effect_data.data_map import build_data_map_snapshot
@@ -313,7 +315,7 @@ metrics = export_prometheus_metrics(snapshot, dataset='ds://market/minute_rt')
 - Emit metadata to DataHub instance (optional)
 - Auto-sync data catalog with pipeline specs
 
-**Key Pattern**: **Catalog Auto-Sync**
+#### Key Pattern\*\*: \*\*Catalog Auto-Sync
 
 ```python
 from di_effect_governance.assets import DataAssetRef
@@ -381,7 +383,7 @@ python -m examples.governance_and_quality.datahub_integration
 
 **Typical Workflow**:
 
-```
+```text
 CI/CD Pipeline
      ↓
 Deploy new pipeline spec
@@ -408,19 +410,19 @@ DataHub UI updated (no manual entry!)
 
 ### For New Users (Start Here)
 
-**1. datahub_integration.py (10 min)**
+#### 1. datahub_integration.py (10 min)
 
 - Simplest example: define catalog entries
 - Learn DataHub payload structure
 - Optional emission (dry-run by default)
 
-**2. hotpath_monitoring.py (20 min)**
+##### 2. hotpath_monitoring.py (20 min)
 
 - Learn critical path identification
 - Add health SLA metadata
 - Generate monitoring dashboards
 
-**3. quality_lineage.py (40 min)**
+###### 3. quality_lineage.py (40 min)
 
 - Complete governance workflow
 - Compare quality frameworks
@@ -541,7 +543,7 @@ def daily_quality_validation():
 
 **Architecture**:
 
-```
+```text
 Tick Events (100Hz)
      ↓
 Ingest (SLA: <100ms)
@@ -784,7 +786,8 @@ def extract_bars(): ...
   - `LineageGraph` - Lineage tracking
   - `CatalogEntry` - Catalog metadata
   - `emit_datahub_catalog()` - DataHub integration
-- **Quality API**: [`di_effect_dataeng.quality`](../../packages/di-effect-dataeng/src/di_effect_dataeng/quality/)
+- **Quality API**:
+  [`di_effect_dataeng.quality`](../../packages/di-effect-dataeng/src/di_effect_dataeng/quality/)
   - `run_quality_checks()` - Builtin checks
   - `run_great_expectations_checks()` - GE integration
   - `run_soda_checks()` - Soda integration
@@ -812,14 +815,15 @@ After mastering governance and quality:
    - Integrate quality checks into factor pipelines
    - Track lineage for audit compliance
 
-1. **Orchestrate Validation** → [`orchestration/`](../orchestration/README.md)
+2. **Orchestrate Validation** → [`orchestration/`](../orchestration/README.md)
 
    - Schedule daily quality validation jobs
    - Alert on failures via Slack/PagerDuty
 
-1. **Advanced Patterns** → [`advanced_production/`](../advanced_production/README.md)
+3. **Advanced Patterns** → [`advanced_production/`](../advanced_production/README.md)
 
    - Real-time quality monitoring
    - Streaming lineage updates
 
-**Questions?** Open an issue with the `governance` label: [di-effect Issues](https://github.com/your-org/di-effect/issues)
+**Questions?** Open an issue with the `governance` label:
+[di-effect Issues](https://github.com/your-org/di-effect/issues)

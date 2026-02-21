@@ -6,7 +6,9 @@
 - **Reading Time**: 15 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -56,12 +58,13 @@ TypeVars = (R, E, T)
 
 ### 5.1.1 Centralized type variable management
 
-> **Design standard**: This section defines the type variable management standard for implementation.
+> **Design standard**: This section defines the type variable management standard for
+> implementation.
 
 #### Single source principle
 
-**Requirement**: All modules must import type variables from the single source; do not redefine locally.
-**Allowed usage**:
+**Requirement**: All modules must import type variables from the single source; do not redefine
+locally. **Allowed usage**:
 
 ```python
 # All framework modules import from a single source
@@ -99,7 +102,8 @@ R = TypeVar('R', covariant=True) # incorrect variance
 | `E_contra` | contravariant | `Exception` | error callback input               | 02.02 Section 5.2 |
 | `T_contra` | contravariant | none        | value callback input               | 02.02 Section 5.2 |
 
-**Note**: A/B are only used for theory and law explanation; they do not appear in public API or the registry (ADR-009).
+**Note**: A/B are only used for theory and law explanation; they do not appear in public API or the
+registry (ADR-009).
 
 #### types.py design standard
 
@@ -182,7 +186,8 @@ Doc reference: 02.02 Section 5.2
 """
 ```
 
-**Export strategy (SSOT)**: Do not re-export type variables in `__init__.py`. Always import via `di_effect_core.types` to avoid dual entry points and type drift.
+**Export strategy (SSOT)**: Do not re-export type variables in `__init__.py`. Always import via
+`di_effect_core.types` to avoid dual entry points and type drift.
 
 #### Naming rules summary
 
@@ -333,7 +338,8 @@ flowchart LR
 
 ## Next Steps
 
-Read [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) for implementation details.
+Read [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) for
+implementation details.
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

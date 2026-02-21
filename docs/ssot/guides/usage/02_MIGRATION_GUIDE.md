@@ -4,20 +4,22 @@
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-02-20
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Last Updated**: 2026-02-21
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 ---
 
 ## Overview
 
-This guide helps you migrate from other Python DI frameworks to di-effect-core. We compare three popular frameworks:
+This guide helps you migrate from other Python DI frameworks to di-effect-core. We compare three
+popular frameworks:
 
 1. **dependency-injector** - the most popular Python DI framework
-1. **injector** - Google-style DI
-1. **pinject** - Pinterest's lightweight DI framework
+2. **injector** - Google-style DI
+3. **pinject** - Pinterest's lightweight DI framework
 
-**Why di-effect-core?**
+### Why di-effect-core?
 
 - **Type safety**: Full RUN-90 support
 - **Effect system**: Functional programming support
@@ -25,19 +27,26 @@ This guide helps you migrate from other Python DI frameworks to di-effect-core. 
 - **Observability**: OpenTelemetry integration (extension-only)
 - **Performance**: Progressive compilation targets (see BENCHMARK_SPEC)
 
-**Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping registration explicit.
-See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
+**Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping
+registration explicit. See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and
+guides/usage/01_CODE_EXAMPLES.md Section 11.
 
 ---
 
 ## Core migration deltas (0.3+)
 
-- **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime params.
-- **Result-only computations**: `Computation.from_function` requires `Result`; use `Computation.from_pure` or `di.pure` for pure functions.
-- **Bound DI facade**: `di.use(Injector())` now returns a bound facade; assign it (e.g., `di = di.use(Injector())`) before `@di.register`, `di.resolve`, or `di.run`.
-- **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or pass `map_backend_selection` to `Computation`.
-- **Config sources are explicit**: stdlib config source registries were removed; pass sources directly or use `build_config_sources()`.
-- **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass them to `load_config_file()`/`load_config()`.
+- **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime
+  params.
+- **Result-only computations**: `Computation.from_function` requires `Result`; use
+  `Computation.from_pure` or `di.pure` for pure functions.
+- **Bound DI facade**: `di.use(Injector())` now returns a bound facade; assign it (e.g.,
+  `di = di.use(Injector())`) before `@di.register`, `di.resolve`, or `di.run`.
+- **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or
+  pass `map_backend_selection` to `Computation`.
+- **Config sources are explicit**: stdlib config source registries were removed; pass sources
+  directly or use `build_config_sources()`.
+- **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass
+  them to `load_config_file()`/`load_config()`.
 
 ---
 
@@ -251,14 +260,18 @@ with open('config.yml') as f:
 ### Plan cache policy + plugin manifests (v0.3.x+)
 
 - If you rely on long-lived injectors, decide how aggressively to prune cached plans:
-  - `DIConfig(plan_cache_policy='valid')` (default): prune only invalid plans (alias/registration drift).
-  - `DIConfig(plan_cache_policy='compatible')`: prune any plan compiled under older registry/graph versions.
-  - `DIConfig(plan_cache_auto_prune=True)` prunes on snapshot (`doctor plan`, diagnostics) and emits `di.plan.prune`.
+  - `DIConfig(plan_cache_policy='valid')` (default): prune only invalid plans (alias/registration
+    drift).
+  - `DIConfig(plan_cache_policy='compatible')`: prune any plan compiled under older registry/graph
+    versions.
+  - `DIConfig(plan_cache_auto_prune=True)` prunes on snapshot (`doctor plan`, diagnostics) and emits
+    `di.plan.prune`.
 - Validate cached plans in CI: `di-effect doctor plan --check` (fails if any plan is incompatible).
 - Plugins should expose a manifest compatible with the core schema:
   - Prefer `di_effect_core.hooks.plugins.Manifest` (or `manifest().to_dict()`).
-  - Validate via `python -m scripts.checks.check_plugin_manifest_schema` or `doctor plugins --check`.
-- [ ] Group registrations into module packs (register\_<domain>)
+  - Validate via `python -m scripts.checks.check_plugin_manifest_schema` or
+    `doctor plugins --check`.
+- [ ] Group registrations into module packs (register\_`domain`)
 - [ ] Move configuration management to a separate module
 - [ ] Update tests
 
@@ -266,7 +279,7 @@ with open('config.yml') as f:
 
 ## Migrating from injector
 
-### Basic registration
+### Basic registration (continued)
 
 **injector**:
 
@@ -324,7 +337,7 @@ di.register(
 )
 ```
 
-### Dependency injection
+### Dependency injection (continued)
 
 **injector**:
 
@@ -437,7 +450,7 @@ di.register(Config, lambda: load_config())
 di.register(Database, lambda: create_database(di.resolve(Config)), scope=Scope.SINGLETON)
 ```
 
-### Migration checklist
+### Migration checklist (continued)
 
 - [ ] Convert Module classes to register() calls
 - [ ] Remove @provider and @inject decorators
@@ -520,7 +533,7 @@ di.register(UserService, lambda: UserService(database=di.resolve(Database)))
 service = di.resolve(UserService)
 ```
 
-### Migration checklist
+### Migration checklist (continued 3)
 
 - [ ] Convert BindingSpec to register() calls
 - [ ] Declare all dependencies explicitly (pinject implicit -> di-effect-core explicit)
@@ -707,8 +720,9 @@ def handler(service: Inject[UserService]) -> Result[Exception, str]:
 
 ### Q: How is performance?
 
-**A**: di-effect-core uses progressive compilation; targets and measurements live in guides/perf/01_BENCHMARKS.md.
-Expect faster warm runs after initial compilation; actual gains depend on workload and environment.
+**A**: di-effect-core uses progressive compilation; targets and measurements live in
+guides/perf/01_BENCHMARKS.md. Expect faster warm runs after initial compilation; actual gains depend
+on workload and environment.
 
 See the P1-6 performance targets.
 
@@ -763,8 +777,8 @@ def test_user_service() -> Any:
 Recommended staged migration:
 
 1. New features use di-effect-core
-1. Migrate legacy modules gradually
-1. Run both frameworks in parallel for a while
+2. Migrate legacy modules gradually
+3. Run both frameworks in parallel for a while
 
 ---
 
@@ -799,7 +813,7 @@ new_di = Injector()
 Only for:
 
 - Very small projects (\<500 LOC)
-- Full test coverage (>80%)
+- Meets SSOT coverage targets (line >=95%, branch >=90%, critical paths 100%)
 - Can tolerate short interruptions
 
 ---
@@ -1028,10 +1042,10 @@ def get_user_typed(user_id: int, service: UserService) -> User:
 After migration, explore advanced features:
 
 1. **Progressive compilation** (ADR-013): performance targets in BENCHMARK_SPEC
-1. **Async DI** (ADR-010): AsyncInjector support
-1. **Observability** (ADR-015): OpenTelemetry integration (extension-only)
-1. **Effect composition**: functional programming patterns
-1. **Lazy dependencies**: circular dependency resolution
+2. **Async DI** (ADR-010): AsyncInjector support
+3. **Observability** (ADR-015): OpenTelemetry integration (extension-only)
+4. **Effect composition**: functional programming patterns
+5. **Lazy dependencies**: circular dependency resolution
 
 See:
 
@@ -1046,7 +1060,8 @@ See:
 
 - **API reference**: [01_CORE_TYPES_SPEC.md](../../core/02/01_CORE_TYPES_SPEC.md)
 
-- **Implementation details**: [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **Implementation details**:
+  [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 
 - **Issue tracking**: GitHub Issues (to be created)
 

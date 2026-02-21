@@ -3,13 +3,16 @@
 - **Version**: 7.0 (Refactored for clarity)
 - **Last Updated**: 2026-02-20
 - **Status**: Active
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao → Fa → Shu → Yong)
 
 ---
 
 ## Overview
 
-This guide provides a **phased implementation roadmap** for the DI+Effect framework, breaking down 65-71 days of effort into four manageable phases.
+This guide provides a **phased implementation roadmap** for the DI+Effect framework, breaking down
+65-71 days of effort into four manageable phases.
 
 **Total Effort Estimate**:
 
@@ -36,8 +39,8 @@ flowchart LR
 **Key Principles**:
 
 1. **Incremental Delivery**: Each phase produces working functionality
-1. **Test-First**: TDD with ≥95% line coverage, ≥90% branch coverage
-1. **Documentation Alignment**: Update docs after each phase
+2. **Test-First**: TDD with ≥95% line coverage, ≥90% branch coverage
+3. **Documentation Alignment**: Update docs after each phase
 
 **Risk Mitigation**: Phased approach enables early validation and course correction.
 
@@ -67,17 +70,17 @@ flowchart LR
 
 ### By Goal
 
-**"I want to start implementation"**:
-→ Begin with [Phase 1: MVP](02_PHASE1_MVP.md) (Basic DI container)
+**"I want to start implementation"**: → Begin with [Phase 1: MVP](02_PHASE1_MVP.md) (Basic DI
+container)
 
-**"I need to understand the architecture"**:
-→ Read [Phase 2: Core Features](03_PHASE2_CORE_FEATURES.md) (Five-Layer Architecture)
+**"I need to understand the architecture"**: → Read
+[Phase 2: Core Features](03_PHASE2_CORE_FEATURES.md) (Five-Layer Architecture)
 
-**"I need optimization guidance"**:
-→ See [Phase 3: Advanced Features](04_PHASE3_ADVANCED.md) (Compilation cache, diagnostics)
+**"I need optimization guidance"**: → See [Phase 3: Advanced Features](04_PHASE3_ADVANCED.md)
+(Compilation cache, diagnostics)
 
-**"I need production checklist"**:
-→ Check [Phase 4: Production Ready](05_PHASE4_PRODUCTION.md) (Observability, resilience)
+**"I need production checklist"**: → Check [Phase 4: Production Ready](05_PHASE4_PRODUCTION.md)
+(Observability, resilience)
 
 ### By Role
 

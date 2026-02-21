@@ -8,15 +8,20 @@
 - **Latest Version**: 1.0
 - **Scope**: di-effect-orchestration / Module / orchestration adapters
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the extension-level orchestration adapter contract only; core runtime semantics and layers remain unchanged.
+> **Boundary Statement**: This ADR defines the extension-level orchestration adapter contract only;
+> core runtime semantics and layers remain unchanged.
 >
-> **Ops Note**: Orchestrator dependencies are optional and lazy; adapters must degrade gracefully when dependencies are missing.
+> **Ops Note**: Orchestrator dependencies are optional and lazy; adapters must degrade gracefully
+> when dependencies are missing.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Start from invariants and constraints, then map adapter rules; keep core unchanged and keep adapters deterministic.
+> **Usage**: Start from invariants and constraints, then map adapter rules; keep core unchanged and
+> keep adapters deterministic.
 
 ---
 
@@ -42,37 +47,50 @@
 
 ## Background
 
-Multiple orchestrators must be supported without changing core runtime semantics or forcing heavy dependencies into the core. A stable adapter contract prevents drift, keeps exports deterministic, and preserves local execution parity for testability and minimal application code.
+Multiple orchestrators must be supported without changing core runtime semantics or forcing heavy
+dependencies into the core. A stable adapter contract prevents drift, keeps exports deterministic,
+and preserves local execution parity for testability and minimal application code.
 
-The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR defines how adapters translate that spec into orchestrator-native constructs while preserving error boundaries, observability, and dependency resolution inside task execution.
+The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR defines how adapters
+translate that spec into orchestrator-native constructs while preserving error boundaries,
+observability, and dependency resolution inside task execution.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: What is the minimal, deterministic orchestration adapter contract that preserves core semantics while enabling multi-orchestrator exports?
+**Core Question**: What is the minimal, deterministic orchestration adapter contract that preserves
+core semantics while enabling multi-orchestrator exports?
 
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: The same PipelineSpec yields the same adapter export ordering and identifiers.
-- **Parity**: Local Injector execution and orchestrator exports preserve the same dependency and error semantics.
+- **Parity**: Local Injector execution and orchestrator exports preserve the same dependency and
+  error semantics.
 - **Extension-only**: No orchestration runtime or vendor dependency in core.
 
 ### Functional Requirements
 
-- **Policy precedence**: Step metadata overrides pipeline metadata; adapter defaults apply only when metadata is missing.
-- **Conflict resolution**: Conflicts follow deterministic rules (e.g., concurrency and timeouts take the lower bound).
+- **Policy precedence**: Step metadata overrides pipeline metadata; adapter defaults apply only when
+  metadata is missing.
+- **Conflict resolution**: Conflicts follow deterministic rules (e.g., concurrency and timeouts take
+  the lower bound).
 - **Metadata preservation**: Validation is strict in CI; runtime warns and preserves unknown keys.
-- **Audit and ownership**: `audit.*` and `ownership.*` metadata are preserved and exported without mutation when present.
-- **Validation profile**: Adapters enforce the ADR-034 profile in CI (base or governance); governance requires `audit.sink` and `ownership.team`.
-- **Profile selection**: Adapters accept a validation profile (default: base) and CI can override to governance.
-- **Runtime context normalization**: Standardize run_id, task_id, schedule_time, attempt, and upstream_tasks.
+- **Audit and ownership**: `audit.*` and `ownership.*` metadata are preserved and exported without
+  mutation when present.
+- **Validation profile**: Adapters enforce the ADR-034 profile in CI (base or governance);
+  governance requires `audit.sink` and `ownership.team`.
+- **Profile selection**: Adapters accept a validation profile (default: base) and CI can override to
+  governance.
+- **Runtime context normalization**: Standardize run_id, task_id, schedule_time, attempt, and
+  upstream_tasks.
 
 **Continued**:
 
 - **Hook emission**: Adapters emit core hook payloads for observability.
 - **Optional dependencies**: Orchestrator SDKs are lazy and gated by optional dependency policy.
-- **Event run keys**: For event-triggered runs, adapters derive deterministic run keys from event.id plus optional partition when provided.
+- **Event run keys**: For event-triggered runs, adapters derive deterministic run keys from event.id
+  plus optional partition when provided.
 
 ### Assumptions
 
@@ -88,16 +106,20 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
-- **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses (see
+  [guidelines.md](../../rules/guidelines.md)).
+- **Dependency Versions**: Version ranges and markers are SSOT in
+  [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics in ADR-002/ADR-023/ADR-028 remain unchanged.
 - **Config boundary**: Config adapters are defined in ADR-021; no custom parser in core.
 - **Dependency identity**: Named dependencies use NameKey and Path (ADR-030).
@@ -110,7 +132,9 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 ## Decision
 
-**Selected Approach**: Define an orchestration adapter contract as a Protocol that consumes PipelineSpec and produces orchestrator-native artifacts with deterministic ordering, explicit policy precedence, and parity tests.
+**Selected Approach**: Define an orchestration adapter contract as a Protocol that consumes
+PipelineSpec and produces orchestrator-native artifacts with deterministic ordering, explicit policy
+precedence, and parity tests.
 
 ### Key Properties Coverage
 
@@ -133,10 +157,15 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 - Adapters must not mutate PipelineSpec or StepSpec.
 - Policy precedence is enforced in adapter logic, not in core.
-- Metadata key validation follows the policy registry (`di_effect_data/policy/registry.toml`) as the SSOT; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional JSON exports are derived from the registry when present.
+- Metadata key validation follows the policy registry (`di_effect_data/policy/registry.toml`) as the
+  SSOT; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys;
+  Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional JSON
+  exports are derived from the registry when present.
 - Audit and ownership metadata are passed through unchanged to support governance and SLO auditing.
-- Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in CI.
-- Default validation profile is base; governance is enabled by adapter or CI configuration when required.
+- Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in
+  CI.
+- Default validation profile is base; governance is enabled by adapter or CI configuration when
+  required.
 - AdapterContext normalizes run_id, task_id, schedule_time, attempt, and upstream_tasks.
 
 **Continued**:
@@ -145,12 +174,17 @@ The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR define
 
 ### Contract Clarifications - Adapter
 
-- **Profile selection**: Profile selection order is explicit adapter config > CI configuration > default base.
+- **Profile selection**: Profile selection order is explicit adapter config > CI configuration >
+  default base.
 - **Strictness boundary**: CI uses strict validation; runtime warns and preserves unknown keys.
-- **Parity definition**: Parity means identical Result/exception boundaries, dependency resolution order, and metadata mapping between local Injector runs and adapter exports.
-- **Deterministic export ordering**: Export ordering must be stable; when multiple valid orders exist, use deterministic tie-breakers (e.g., step name + edge order).
-- **Runtime context**: AdapterContext values are normalized to stable strings (for example ISO-8601 timestamps) and must not be invented when missing.
-- **Conflict rules**: Conflict resolution follows the guide's Policy Conflict Resolution appendix; adapters must not invent new precedence.
+- **Parity definition**: Parity means identical Result/exception boundaries, dependency resolution
+  order, and metadata mapping between local Injector runs and adapter exports.
+- **Deterministic export ordering**: Export ordering must be stable; when multiple valid orders
+  exist, use deterministic tie-breakers (e.g., step name + edge order).
+- **Runtime context**: AdapterContext values are normalized to stable strings (for example ISO-8601
+  timestamps) and must not be invented when missing.
+- **Conflict rules**: Conflict resolution follows the guide's Policy Conflict Resolution appendix;
+  adapters must not invent new precedence.
 
 ---
 
@@ -191,8 +225,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism invariant -> stable export ordering and identifiers.
-1. Parity invariant -> parity tests against local Injector behavior.
-1. Extension-only invariant -> adapter package outside core.
+2. Parity invariant -> parity tests against local Injector behavior.
+3. Extension-only invariant -> adapter package outside core.
 
 ---
 
@@ -228,7 +262,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Adapters translate PipelineSpec to orchestrator-native objects; core remains the only runtime engine.
+**Isolation Mechanism**: Adapters translate PipelineSpec to orchestrator-native objects; core
+remains the only runtime engine.
 
 ---
 
@@ -250,18 +285,21 @@ flowchart LR
 
 ### Performance Conclusion
 
-No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced at implementation stage.
+No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced
+at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
-See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
+See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the
+canonical checklist.
 
 1. Deterministic export ordering tests pass for at least one orchestrator adapter.
-1. Parity tests pass (local Injector vs orchestrator export).
-1. Metadata validation runs in CI with strict mode; runtime warns and preserves unknown keys.
-1. Governance profile in CI requires `audit.sink` and `ownership.team`.
-1. Policy registry lint passes (SSOT-11 in [05_RUNBOOK_REGISTRY.md](../guides/reference/05_RUNBOOK_REGISTRY.md)).
-1. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
+2. Parity tests pass (local Injector vs orchestrator export).
+3. Metadata validation runs in CI with strict mode; runtime warns and preserves unknown keys.
+4. Governance profile in CI requires `audit.sink` and `ownership.team`.
+5. Policy registry lint passes (SSOT-11 in
+   [05_RUNBOOK_REGISTRY.md](../guides/reference/05_RUNBOOK_REGISTRY.md)).
+6. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
 
 ---
 
@@ -319,8 +357,8 @@ class OrchestrationAdapter(Protocol):
 ### B. Policy Precedence Rules - Minimum Contract
 
 1. Step metadata overrides pipeline metadata for the same key.
-1. Adapter defaults apply only when metadata is missing.
-1. Conflicts are resolved deterministically (lower of limits, fail-fast on incompatible triggers).
+2. Adapter defaults apply only when metadata is missing.
+3. Conflicts are resolved deterministically (lower of limits, fail-fast on incompatible triggers).
 
 ---
 

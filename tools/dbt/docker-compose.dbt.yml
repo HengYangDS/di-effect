@@ -8,7 +8,7 @@ services:
       DI_EFFECT_DBT_VAR: /opt/dbt/var
       DBT_POSTGRES_HOST: postgres
       DBT_POSTGRES_USER: admin
-      DBT_POSTGRES_PASSWORD: DI_Effect_666!
+      DBT_POSTGRES_PASSWORD: ChangeMe_123!
       DBT_POSTGRES_DB: db
       DBT_POSTGRES_PORT: "5432"
       PYTHONPYCACHEPREFIX: /opt/dbt/var/cache/pycache

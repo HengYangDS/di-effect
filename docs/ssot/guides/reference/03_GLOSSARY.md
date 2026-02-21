@@ -5,7 +5,8 @@
 - **Purpose**: Standard terminology for the di-effect-core enterprise framework
 - **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 **Core terms**:
 
@@ -17,7 +18,8 @@
 
 ## Usage Notes
 
-This document defines the standard terminology used across all design docs and code, following **enterprise framework design principles**:
+This document defines the standard terminology used across all design docs and code, following
+**enterprise framework design principles**:
 
 - **Completeness over brevity**: cover all enterprise scenarios
 - **Self-documentation over minimalism**: prioritize collaboration and code review
@@ -35,14 +37,15 @@ Follow the classic translation triad:
 ### Requirements
 
 1. **Must use** terms in the "Standard term" column
-1. **Must not use** terms in the "Forbidden terms" column
-1. Prefer English terms in code; keep comments in English for consistency
+2. **Must not use** terms in the "Forbidden terms" column
+3. Prefer English terms in code; keep comments in English for consistency
 
 ---
 
 ## Quick Index
 
-> **How to use**: locate terms quickly by alphabet or frequency; use comparisons to resolve common confusions
+> **How to use**: locate terms quickly by alphabet or frequency; use comparisons to resolve common
+> confusions
 
 ### Core Terms - learn first
 
@@ -54,8 +57,13 @@ Follow the classic translation triad:
 | **ctx**             | context     | 2.4      | Effect runtime value                           |
 | **Computation**     | computation | 2.3      | Policy wrapper over Effect + metadata          |
 
-- **Alphabet index**: C(Computation, ctx Section 2.3/2.4/3.2) | D(DI, dep Section 1.1/2.3/3.1) | E(Effect Section 2.1/8.1) | F(Failure Section 2.2) | I(Injector Section 1.1/4.1) | L(Lazy Section 1.3) | R(Result, Registry, R Section 2.2/4.2/8.1) | S(Success, Scope Section 2.2/1.2) | T(T Section 8.1)
-- **Category index**: Dependency injection (Injector, Registry Section 1.1/4.1/4.2) | Type system (Effect, Result Section 2.1/2.2/8.1) | Lifecycle (Scope Section 1.2) | Architecture (Dependency Graph Section 3.1/5.1) | Enterprise features (Success/Failure Section 2.2)
+- **Alphabet index**: C(Computation, ctx Section 2.3/2.4/3.2) | D(DI, dep Section 1.1/2.3/3.1) |
+  E(Effect Section 2.1/8.1) | F(Failure Section 2.2) | I(Injector Section 1.1/4.1) | L(Lazy Section
+  1.3) | R(Result, Registry, R Section 2.2/4.2/8.1) | S(Success, Scope Section 2.2/1.2) | T(T
+  Section 8.1)
+- **Category index**: Dependency injection (Injector, Registry Section 1.1/4.1/4.2) | Type system
+  (Effect, Result Section 2.1/2.2/8.1) | Lifecycle (Scope Section 1.2) | Architecture (Dependency
+  Graph Section 3.1/5.1) | Enterprise features (Success/Failure Section 2.2)
 
 ### Data Platform Terms
 
@@ -98,7 +106,8 @@ Follow the classic translation triad:
 | dependency           | dependency           | -                                             | Full spelling (general use) |
 | injection            | injection            | -                                             | Action noun                 |
 
-**Note**: `dep` is a core enterprise term and a special abbreviation of `dependency` (see Section 2.3).
+**Note**: `dep` is a core enterprise term and a special abbreviation of `dependency` (see Section
+2.3).
 
 **See also**:
 
@@ -116,8 +125,8 @@ Follow the classic translation triad:
 **Rules**:
 
 1. Use explicit key wrappers (`TypeKey`/`NameKey`) for identity.
-1. Bare Python types are allowed as shorthand at API boundaries and normalized to `TypeKey`.
-1. No implicit conversion between type and name keys.
+2. Bare Python types are allowed as shorthand at API boundaries and normalized to `TypeKey`.
+3. No implicit conversion between type and name keys.
 
 **Example**:
 
@@ -275,7 +284,8 @@ effect >>= (lambda x: x * 2) # Haskell operator
 | error_chain         | Enterprise extension (distributed tracing)     | -                  |
 | with_tracing/audit  | Enterprise feature (core Result metadata)      | -                  |
 
-**Enterprise benefits**: (1) self-documenting (2) no Rust background needed (3) supports error_chain/tracing/audit. **See** FAQ Q3
+**Enterprise benefits**: (1) self-documenting (2) no Rust background needed (3) supports
+error_chain/tracing/audit. **See** FAQ Q3
 
 **Example**:
 
@@ -295,9 +305,12 @@ if result.is_success():
         logger.error(exc)
 ```
 
-- **Core combinators**: map / flat_map / map_error / or_else / fold / sequence / traverse (fail-fast).
-- **Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect\_\* (`di_effect_core.result.extensions`).
-- **Types**: `class Result(Generic[E, T]): pass` | `class Success(Result[E, T]): pass` | `class Failure(Result[E, T]): pass`
+- **Core combinators**: map / flat_map / map_error / or_else / fold / sequence / traverse
+  (fail-fast).
+- **Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds
+  Exception), ensure, inspect\_\* (`di_effect_core.result.extensions`).
+- **Types**: `class Result(Generic[E, T]): pass` | `class Success(Result[E, T]): pass` |
+  `class Failure(Result[E, T]): pass`
 
 **Reference**: ADR-023
 
@@ -310,7 +323,8 @@ if result.is_success():
 | **dep**            | dependency    | dependencies, deps, requirement | Attribute name (concise enterprise standard) |
 | return_type        | return type   | result_type                     | Attribute name                               |
 
-**Policy boundary**: Computation is a policy wrapper over Effect (metadata/policy/hooks), not a separate FP abstraction.
+**Policy boundary**: Computation is a policy wrapper over Effect (metadata/policy/hooks), not a
+separate FP abstraction.
 
 **Example**:
 
@@ -352,9 +366,11 @@ comp = Computation.of(handler) # do not add aliases
 | **dep** | Type-level / DI layer      | dependency declaration, DI metadata | infrastructure team / architects |
 | **ctx** | Value-level / Effect layer | runtime context, Effect execution   | application developers           |
 
-**Key differences**: (1) separation of concerns (what you need vs how you use it) (2) different teams (architecture vs business) (3) symmetric 3-character names. **See** FAQ Q4
+**Key differences**: (1) separation of concerns (what you need vs how you use it) (2) different
+teams (architecture vs business) (3) symmetric 3-character names. **See** FAQ Q4
 
-**Runtime resolution output**: Injector resolves `dep` into a runtime dict named `resolved_dependencies` (do not use `deps`).
+**Runtime resolution output**: Injector resolves `dep` into a runtime dict named
+`resolved_dependencies` (do not use `deps`).
 
 **Example**:
 
@@ -404,7 +420,8 @@ ctx = AppContext(db=PostgreSQL())
 result = get_user(42).run(ctx)
 ```
 
-**Type note**: In `Effect[R, E, T]`, R is a generic type (e.g., AppContext) and ctx is its runtime value. **See** Section 8.1, FAQ Q2
+**Type note**: In `Effect[R, E, T]`, R is a generic type (e.g., AppContext) and ctx is its runtime
+value. **See** Section 8.1, FAQ Q2
 
 **Reference**: ADR-002, ADR-004
 
@@ -660,9 +677,12 @@ build_time = 10 # compilation is not build
 
 **Standard signatures**: `Effect[R, E, T]` | `Result[E, T]` | `Computation[R, E, T]`
 
-**Rationale**: (1) matching initials (2) FP tradition (Haskell/Scala/Rust) (3) concise (4) separation of type/value (R vs ctx). v2.2 deprecated the multi-letter Ctx scheme. **See** FAQ Q8, ADR-002
+**Rationale**: (1) matching initials (2) FP tradition (Haskell/Scala/Rust) (3) concise (4)
+separation of type/value (R vs ctx). v2.2 deprecated the multi-letter Ctx scheme. **See** FAQ Q8,
+ADR-002
 
-**Type-level vs value-level**: R is the generic type; ctx is the runtime value. **See** FAQ Q2, Section 2.4
+**Type-level vs value-level**: R is the generic type; ctx is the runtime value. **See** FAQ Q2,
+Section 2.4
 
 **Example**:
 
@@ -872,35 +892,48 @@ for i in range(10):
 
 ### Q1: Why use `dep` instead of `dependencies`?
 
-**A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See** Section 2.3, Section 11.1
+#### A\*\*: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. \*\*See
+
+Section 2.3, Section 11.1
 
 ### Q2: What is the difference between `R` and `ctx`?
 
-**A**: **Type-level vs value-level**: R is the generic parameter (`Effect[R, E, T]`), ctx is the runtime value (`_run(ctx: R)`). Analogy: R = "car" type, ctx = "my red Tesla" instance. **See** Section 2.4, Section 8.1
+**A**: **Type-level vs value-level**: R is the generic parameter (`Effect[R, E, T]`), ctx is the
+runtime value (`_run(ctx: R)`). Analogy: R = "car" type, ctx = "my red Tesla" instance. **See**
+Section 2.4, Section 8.1
 
 ### Q3: Why Success/Failure instead of Ok/Err?
 
-**A**: **Enterprise self-documentation**: code reviews are instantly clear; onboarding is easier; long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See** Section 2.2
+**A**: **Enterprise self-documentation**: code reviews are instantly clear; onboarding is easier;
+long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See** Section 2.2
 
 ### Q4: Will `dep` and `ctx` be confused?
 
-**A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer (application developers). **See** Section 2.4
+**A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer
+(application developers). **See** Section 2.4
 
 ### Q5: What does `Effect[R, E, T]` mean?
 
-**A**: **Initials**: R = Requirement (dependencies), E = Error, T = Type (value). Mnemonic: R-E-T. **See** Section 8.1
+**A**: **Initials**: R = Requirement (dependencies), E = Error, T = Type (value). Mnemonic: R-E-T.
+**See** Section 8.1
 
 ### Q6: When to use `Computation` vs `Effect`?
 
-**A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata). Relationship: `Computation = Effect + metadata/policy`. **See** Section 2.3, ADR-002
+**A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper
+over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata).
+Relationship: `Computation = Effect + metadata/policy`. **See** Section 2.3, ADR-002
 
 ### Q7: Why forbid `IoC`?
 
-**A**: **Precision**: IoC is too abstract (design principle); DI is concrete (implementation). Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather than "design pattern." **See** Section 1.1
+**A**: **Precision**: IoC is too abstract (design principle); DI is concrete (implementation).
+Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather than "design pattern."
+**See** Section 1.1
 
 ### Q8: Why single-letter `R,E,T` instead of `Ctx, Err, Type`?
 
-**A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3) concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx scheme. **See** Section 8.1, ADR-002
+**A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3)
+concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx
+scheme. **See** Section 8.1, ADR-002
 
 ### Q9: How to find terms quickly?
 
@@ -908,7 +941,8 @@ for i in range(10):
 
 ### Q10: "See" vs "Reference"?
 
-**A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast navigation.
+**A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast
+navigation.
 
 ---
 
@@ -929,15 +963,15 @@ for i in range(10):
 ### Adding a term
 
 1. Submit a term proposal (English term, gloss, rationale)
-1. Team review (consistency, necessity)
-1. Update GLOSSARY.md
-1. Global search/replace old terms
+2. Team review (consistency, necessity)
+3. Update GLOSSARY.md
+4. Global search/replace old terms
 
 ### Deprecating a term
 
 1. Add to the "Forbidden terms" column
-1. Replace across all docs
-1. Update version history
+2. Replace across all docs
+3. Update version history
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release

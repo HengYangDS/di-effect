@@ -5,13 +5,12 @@
 # ============================================================================
 
 import os
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -23,42 +22,19 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Manage integration docker compose stack.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Manage integration docker compose stack.', add_completion=False)
+
 # Helpers
-# ============================================================================
-
-
-def _parse_profiles(value: str) -> List[str]:
-    """Parse profiles."""
-    tokens = []
-    for raw in value.split(','):
-        item = raw.strip()
-        if item:
-            tokens.append(item)
-    return tokens
-
-
-def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
-    """Return compose base args."""
-    args = ['docker', 'compose', '-f', str(compose_file)]
-    for profile in profiles:
-        args.extend(['--profile', profile])
-    return args
-
-
-def _run(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
-    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 _DEFAULTS = SimpleNamespace(
@@ -71,12 +47,6 @@ _DEFAULTS = SimpleNamespace(
     evidence_dir=None,
     evidence_tag=None,
 )
-
-
-def _validate_action(action: str) -> None:
-    """Validate action."""
-    if action not in {'up', 'down', 'ps', 'logs'}:
-        raise ValueError('action must be one of: up, down, ps, logs')
 
 
 @app.command()
@@ -201,13 +171,47 @@ def run(  # noqa: PLR0913
     return exit_code
 
 
-def main() -> int:
-    return run_app(app)
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _parse_profiles(value: str) -> List[str]:
+    """Parse profiles."""
+    tokens = []
+    for raw in value.split(','):
+        item = raw.strip()
+        if item:
+            tokens.append(item)
+    return tokens
+
+
+def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
+    """Return compose base args."""
+    args = ['docker', 'compose', '-f', str(compose_file)]
+    for profile in profiles:
+        args.extend(['--profile', profile])
+    return args
+
+
+def _run(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    return evidence.run_command(command, env=env, cwd=cwd)
+
+
+def _validate_action(action: str) -> None:
+    """Validate action."""
+    if action not in {'up', 'down', 'ps', 'logs'}:
+        raise ValueError('action must be one of: up, down, ps, logs')
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

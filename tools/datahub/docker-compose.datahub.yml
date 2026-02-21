@@ -41,7 +41,7 @@ services:
     - DATAHUB_GMS_PORT=8080
     - DATAHUB_GMS_PROTOCOL=http
     - DATAHUB_SYSTEM_CLIENT_ID=__datahub_system
-    - DATAHUB_SYSTEM_CLIENT_SECRET=DI_Effect_666!
+    - DATAHUB_SYSTEM_CLIENT_SECRET=ChangeMe_123!
     - KAFKA_BOOTSTRAP_SERVER=broker:29092
     - KAFKA_PROPERTIES_SECURITY_PROTOCOL=PLAINTEXT
     - METADATA_AUDIT_EVENT_NAME=MetadataAuditEvent_v4
@@ -56,7 +56,7 @@ services:
     environment:
     - DATAHUB_GMS_HOST=datahub-gms
     - DATAHUB_GMS_PORT=8080
-    - DATAHUB_SECRET=DI_Effect_666!
+    - DATAHUB_SECRET=ChangeMe_123!
     - DATAHUB_APP_VERSION=${DATAHUB_VERSION:-v1.0.0}
     - DATAHUB_PLAY_MEM_BUFFER_SIZE=10MB
     - JAVA_OPTS=-Xms512m -Xmx512m -Dhttp.port=9002 -Dconfig.file=datahub-frontend/conf/application.conf -Djava.security.auth.login.config=datahub-frontend/conf/jaas.conf -Dlogback.configurationFile=datahub-frontend/conf/logback.xml -Dlogback.debug=false -Dpidfile.path=/dev/null
@@ -81,7 +81,7 @@ services:
     - DATAHUB_UPGRADE_HISTORY_KAFKA_CONSUMER_GROUP_ID=generic-duhe-consumer-job-client-gms
     - EBEAN_DATASOURCE_DRIVER=com.mysql.jdbc.Driver
     - EBEAN_DATASOURCE_HOST=mysql:3306
-    - EBEAN_DATASOURCE_PASSWORD=DI_Effect_666!
+    - EBEAN_DATASOURCE_PASSWORD=ChangeMe_123!
     - EBEAN_DATASOURCE_URL=jdbc:mysql://mysql:3306/datahub?verifyServerCertificate=false&useSSL=true&useUnicode=yes&characterEncoding=UTF-8
     - EBEAN_DATASOURCE_USERNAME=admin
     - ELASTICSEARCH_HOST=elasticsearch
@@ -129,7 +129,7 @@ services:
         condition: service_completed_successfully
     environment:
     - EBEAN_DATASOURCE_USERNAME=admin
-    - EBEAN_DATASOURCE_PASSWORD=DI_Effect_666!
+    - EBEAN_DATASOURCE_PASSWORD=ChangeMe_123!
     - EBEAN_DATASOURCE_HOST=mysql:3306
     - EBEAN_DATASOURCE_URL=jdbc:mysql://mysql:3306/datahub?verifyServerCertificate=false&useSSL=true&useUnicode=yes&characterEncoding=UTF-8
     - EBEAN_DATASOURCE_DRIVER=com.mysql.jdbc.Driver
@@ -204,8 +204,8 @@ services:
     environment:
     - MYSQL_DATABASE=datahub
     - MYSQL_USER=admin
-    - MYSQL_PASSWORD=DI_Effect_666!
-    - MYSQL_ROOT_PASSWORD=DI_Effect_666!
+    - MYSQL_PASSWORD=ChangeMe_123!
+    - MYSQL_ROOT_PASSWORD=ChangeMe_123!
     - MYSQL_ROOT_HOST=%
     healthcheck:
       interval: 1s
@@ -228,12 +228,12 @@ services:
     - MYSQL_HOST=mysql
     - MYSQL_PORT=3306
     - MYSQL_USERNAME=admin
-    - MYSQL_PASSWORD=DI_Effect_666!
+    - MYSQL_PASSWORD=ChangeMe_123!
     - DATAHUB_DB_NAME=datahub
-    - MYSQL_ROOT_PASSWORD=DI_Effect_666!
+    - MYSQL_ROOT_PASSWORD=ChangeMe_123!
     - CDC_MCL_PROCESSING_ENABLED=false
     - CDC_USER=admin
-    - CDC_PASSWORD=DI_Effect_666!
+    - CDC_PASSWORD=ChangeMe_123!
     hostname: mysql-setup
     image: ${DATAHUB_MYSQL_SETUP_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-mysql-setup}:${DATAHUB_VERSION:-head}
     labels:

@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -25,19 +26,19 @@
 
 > **Goal**: Prove multi-sink fan-out is supported by the DSL and adapters.
 
-This PoC shows a single transformed dataset being written to multiple sinks
-by modeling each output as a dedicated `load_step`.
+This PoC shows a single transformed dataset being written to multiple sinks by modeling each output
+as a dedicated `load_step`.
 
 ---
 
 ## Capability Statement
 
-- Multi-sink output is modeled as **multiple `load_step` nodes** sharing the
-  same upstream dataset.
+- Multi-sink output is modeled as **multiple `load_step` nodes** sharing the same upstream dataset.
 - Each sink uses its own `sink.*` metadata (type, path, table, mode).
-- Fan-out is inferred from shared `inputs/outputs`; explicit edges stay optional for non-IO control deps.
-- Sink failover is **not** modeled as `sink.candidates` (not defined); use
-  separate sinks or adapter-specific behavior if needed.
+- Fan-out is inferred from shared `inputs/outputs`; explicit edges stay optional for non-IO control
+  deps.
+- Sink failover is **not** modeled as `sink.candidates` (not defined); use separate sinks or
+  adapter-specific behavior if needed.
 - Low-code execution uses `IOManager` + `run_pipeline_with_io`.
 
 ---
@@ -133,5 +134,6 @@ run_pipeline_with_io(spec, io_manager)
 ## Evidence Bundle
 
 - Example file: `examples/data_fusion/multi_sink.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_sink_example`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_multi_sink_example`
 - DSL policy keys: `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

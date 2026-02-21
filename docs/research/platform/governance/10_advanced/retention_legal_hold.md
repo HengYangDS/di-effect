@@ -17,9 +17,9 @@ Lifecycle states:
 Deletion flow:
 
 1. Submit deletion request and compliance approval.
-1. Validate legal_hold and dependencies.
-1. Execute deletion and generate `purge_report.json`.
-1. Update data map and audit events.
+2. Validate legal_hold and dependencies.
+3. Execute deletion and generate `purge_report.json`.
+4. Update data map and audit events.
 
 Notes:
 

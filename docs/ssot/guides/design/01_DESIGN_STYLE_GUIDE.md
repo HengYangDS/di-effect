@@ -3,9 +3,11 @@
 - **Version**: 1.24
 - **Last Updated**: 2026-02-08
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
-> This guide aligns with [guidelines.md](../../../rules/guidelines.md). SSOT/MECE/DRY are the core principles.
+> This guide aligns with [guidelines.md](../../../rules/guidelines.md). SSOT/MECE/DRY are the core
+> principles.
 
 ---
 
@@ -61,7 +63,8 @@
 
 ### 1.1 Document Structure - Pyramid
 
-Each section is composed as needed. Recommended order: **Title -> Lead-in -> Diagram -> Table -> Code** (omit if not applicable).
+Each section is composed as needed. Recommended order: **Title -> Lead-in -> Diagram -> Table ->
+Code** (omit if not applicable).
 
 - Use ATX headings (`#`); do not use setext headings (`===`/`---`).
 - Keep heading hierarchy intact; do not jump levels (H1 -> H3).
@@ -97,7 +100,8 @@ Each section is composed as needed. Recommended order: **Title -> Lead-in -> Dia
 ### 1.4 Document Naming and Series Labels
 
 - Use numeric series labels: `01.01`, `01.02`, `02.01`, `02.02`, `03.01`... (no A/B/C).
-- Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names use `NN_TITLE.md` (single numeric prefix).
+- Series container lives in the **directory name** (domain folder or `NN_NAME` folder); file names
+  use `NN_TITLE.md` (single numeric prefix).
 - Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
 - Allowed exceptions: `README.md`, `ADR_TEMPLATE.md`, `REGISTRY.md`.
 - In headers and cross-references, prefer the numeric label (e.g., "02.01") plus the file path.
@@ -105,8 +109,8 @@ Each section is composed as needed. Recommended order: **Title -> Lead-in -> Dia
 
 ### 1.5 Doc Registry and Doc IDs
 
-All SSOT documents are registered in `docs/ssot/REGISTRY.md`. Doc IDs are
-the only stable identifiers; file names are organizational only.
+All SSOT documents are registered in `docs/ssot/REGISTRY.md`. Doc IDs are the only stable
+identifiers; file names are organizational only.
 
 Rules:
 
@@ -125,15 +129,17 @@ Minimal metadata block for new docs (example):
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 ```
 
-Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use `Reference map: This document`.
-All SSOT docs must include a metadata block after the H1 with Status, Last Updated/Date, and Reference map; this is enforced by SSOT-26.
+Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use
+`Reference map: This document`. All SSOT docs must include a metadata block after the H1 with
+Status, Last Updated/Date, and Reference map; this is enforced by SSOT-26.
 
 ---
 
 ## 2. Mermaid Diagram Rules
 
 Baseline compatibility: Mermaid 9.1.7. Prefer minimal syntax and avoid renderer-specific features.
-Approved diagram types are limited to the table below; newer types (mindmap/timeline/quadrant/sankey) are not used in this repo.
+Approved diagram types are limited to the table below; newer types
+(mindmap/timeline/quadrant/sankey) are not used in this repo.
 
 ### 2.1 Diagram Types - v9.1.7 Approved
 
@@ -187,19 +193,30 @@ flowchart TB
 ### 2.3 Flowchart Rules
 
 - Use the standard init line for consistent spacing:
-  `%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%`
+
+  ```text
+  %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+  ```
+
 - Architecture boundary diagrams use **swimlane layout**: `flowchart LR` + subgraph `direction TB`.
+
 - Subgraph labels \<= 12 characters; if longer, shorten to one word.
+
 - Connect **nodes across lanes**, avoid linking subgraph IDs.
+
 - Subgraph nesting depth \<= 2.
+
 - Node IDs in English, display text in `["]`.
+
 - Avoid `<` or `>` in labels; use words like "less than" or "greater than".
 
-Avoid HTML line breaks in Mermaid labels. Keep labels single-line; shorten, split nodes, or add a legend if needed.
+Avoid HTML line breaks in Mermaid labels. Keep labels single-line; shorten, split nodes, or add a
+legend if needed.
 
 **Continued**:
 
-- Keep labels short (\<= 18 chars). If text crowds edges, simplify or adjust spacing by +4 to +8 (`nodeSpacing`, `rankSpacing`).
+- Keep labels short (\<= 18 chars). If text crowds edges, simplify or adjust spacing by +4 to +8
+  (`nodeSpacing`, `rankSpacing`).
 - Keep edge labels short.
 
 ### 2.4 Mermaid Example
@@ -316,7 +333,11 @@ Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid d
 | Notes                   | Prototypes/performance checks/proofs                           | Optional       |
 | Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
 
-Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing backslashes to force line breaks. Keep a blank line before thematic breaks (`---`) to avoid accidental setext headings in GitLab. Avoid manual line breaks inside tables, blockquotes, and Mermaid labels.
+Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line
+(self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing
+backslashes to force line breaks. Keep a blank line before thematic breaks (`---`) to avoid
+accidental setext headings in GitLab. Avoid manual line breaks inside tables, blockquotes, and
+Mermaid labels.
 
 ### 6.2 Title Rules
 
@@ -351,9 +372,11 @@ The template includes:
 
 ### 7.1 Layering
 
-- **Swimlane layout** (`flowchart LR` + subgraph `TB`): architecture boundaries (Core/Boundary/User).
+- **Swimlane layout** (`flowchart LR` + subgraph `TB`): architecture boundaries
+  (Core/Boundary/User).
 - **Horizontal layout** (`flowchart LR`): data flow and pipelines.
-- **Five-layer architecture** (Result -> Injector): use **horizontal layout** (`flowchart LR`) to show execution flow.
+- **Five-layer architecture** (Result -> Injector): use **horizontal layout** (`flowchart LR`) to
+  show execution flow.
 - **Vertical layout** (`flowchart TB`): hierarchy and call stack.
 
 ### 7.2 Node Count
@@ -429,7 +452,8 @@ flowchart LR
 - [ ] Mermaid diagrams avoid wasted whitespace.
 - [ ] Table columns \<= 5.
 - [ ] No hard line breaks inside table cells.
-- [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and non-canonical thematic breaks (`---`).
+- [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and non-canonical
+  thematic breaks (`---`).
 - [ ] Code blocks have syntax highlighting.
 - [ ] Clear hierarchy and scannability.
 

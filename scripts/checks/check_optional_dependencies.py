@@ -5,7 +5,6 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -15,40 +14,40 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._pyproject_io import load_pyproject
+from scripts._shared._script_utils import COMPAT_PACKAGE
+from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(
-    help='Check optional() usage matches optional-dependencies.',
-    add_completion=False,
-)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 OPTIONAL_PATTERN = re.compile(r"(?:optional|require_optional)\(\s*['\"]([^'\"]+)['\"]")
 IGNORE_UNUSED = {
-    'di-effect-compat': {'immutables'},
+    COMPAT_PACKAGE: {'immutables'},
 }
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(
+    help='Check optional() usage matches optional-dependencies.',
+    add_completion=False,
+)
 
 
 @app.command()
@@ -71,19 +70,9 @@ def run(
     return _run(args)
 
 
-def load_pyproject(path: Path) -> Dict[str, object]:
-    try:
-        content = path.read_text(encoding='utf-8-sig')
-        return tomllib.loads(content)
-    except (OSError, TypeError, ValueError) as exc:
-        raise ValueError(f'Failed to parse {path}: {exc}') from exc
-
-
-def iter_packages(root: Path) -> Iterable[Path]:
-    packages_dir = root / 'packages'
-    for entry in sorted(packages_dir.iterdir()):
-        if entry.is_dir():
-            yield entry
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _project_name(pyproject: Dict[str, object]) -> str:
@@ -119,7 +108,7 @@ def _iter_optional_deps(optional_deps: Dict[str, object], source: Path) -> Itera
             yield dep
 
 
-def extract_optional_dependencies(
+def _extract_optional_dependencies(
     pyproject: Dict[str, object],
     source: Path,
 ) -> Set[str]:
@@ -145,10 +134,10 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
     return base.endswith(']')
 
 
-def scan_optional_usage(src_dir: Path) -> Set[str]:
+def _scan_optional_usage(src_dir: Path) -> Set[str]:
     names: Set[str] = set()
     for path in src_dir.rglob('*.py'):
-        text = path.read_text(encoding='utf-8')
+        text = read_text(path, encoding='utf-8')
         names.update(match.lower() for match in OPTIONAL_PATTERN.findall(text))
     return names
 
@@ -158,13 +147,13 @@ def _run(args) -> int:
     root = repo_root()
     mismatches: List[Tuple[str, Set[str], Set[str]]] = []
 
-    for package_dir in iter_packages(root):
+    for package_dir in _iter_package_dirs(root):
         pyproject = package_dir / 'pyproject.toml'
         src_dir = package_dir / 'src'
         if not pyproject.exists() or not src_dir.exists():
             continue
-        optional_deps = extract_optional_dependencies(load_pyproject(pyproject), pyproject)
-        optional_usage = scan_optional_usage(src_dir)
+        optional_deps = _extract_optional_dependencies(load_pyproject(pyproject), pyproject)
+        optional_usage = _scan_optional_usage(src_dir)
         missing = optional_usage - optional_deps
         ignore_unused = IGNORE_UNUSED.get(package_dir.name, set())
         unused = {name for name in optional_deps - optional_usage if name not in ignore_unused}
@@ -187,13 +176,14 @@ def _run(args) -> int:
     return 1
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

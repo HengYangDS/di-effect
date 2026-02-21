@@ -2,7 +2,8 @@
 
 - **Last Updated**: 2026-02-21
 - **Status**: Planning
-- **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa
+  -> Shu -> Yong)
 - **Current State**: Phase 1-7 Complete, Production Ready
 - **Version**: 1.0
 
@@ -108,9 +109,9 @@ git commit -m "docs: Update inline documentation and docstrings"
 **Process**:
 
 1. Group changes by topic/domain
-1. Create focused commits per domain
-1. Test each commit independently
-1. Ensure commit messages are descriptive
+2. Create focused commits per domain
+3. Test each commit independently
+4. Ensure commit messages are descriptive
 
 ### Priority 2: CI/CD Integration
 
@@ -119,24 +120,18 @@ git commit -m "docs: Update inline documentation and docstrings"
 **Tasks**:
 
 1. Add to `.pre-commit-config.yaml`:
+
    ```yaml
    ```
 
-- repo: local
-  hooks:
-  - id: check-doc-links
-    name: Check documentation links
-    entry: python scripts/lint/check_doc_links.py
-    language: system
-    pass_filenames: false
+- repo: local hooks:
+  - id: check-doc-links name: Check documentation links entry: python
+    scripts/lint/check_doc_links.py language: system pass_filenames: false
 
-  - id: check-doc-size
-    name: Check documentation size
-    entry: python scripts/checks/check_doc_size.py
-    language: system
-    pass_filenames: false
+  - id: check-doc-size name: Check documentation size entry: python scripts/checks/check_doc_size.py
+    language: system pass_filenames: false
 
-````
+````bash
 
 2. Create GitHub Actions workflow:
 ```yaml
@@ -223,8 +218,7 @@ indent_size = 2
 
 ### 3. Improve Date Field Coverage
 
-**Current**: 77.4% date field coverage
-**Target**: 90%+
+**Current**: 77.4% date field coverage **Target**: 90%+
 
 **Approach**:
 
@@ -286,12 +280,12 @@ Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 - **Risk**: Merge conflicts when committing
 - **Mitigation**: Commit in logical groups, test each
 
-2. **Documentation Drift**
+1. **Documentation Drift**
 
 - **Risk**: Docs become outdated as code changes
 - **Mitigation**: CI checks, automated updates
 
-3. **Contributor Friction**
+1. **Contributor Friction**
 
 - **Risk**: Contributors avoid updating docs
 - **Mitigation**: Clear guidelines, automation
@@ -303,12 +297,12 @@ Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 - **Risk**: Custom scripts need updates
 - **Mitigation**: Good test coverage, documentation
 
-2. **Search Quality**
+1. **Search Quality**
 
 - **Risk**: Poor search results frustrate users
 - **Mitigation**: Regular search analytics review
 
-3. **Performance**
+1. **Performance**
 
 - **Risk**: Large doc site becomes slow
 - **Mitigation**: Lazy loading, CDN, optimization
@@ -359,26 +353,22 @@ Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 
 ### Decision 1: Commit Strategy
 
-**Options**: All at once vs. Selective commits
-**Recommendation**: Selective commits by domain
+**Options**: All at once vs. Selective commits **Recommendation**: Selective commits by domain
 **Deadline**: End of week
 
 ### Decision 2: CI/CD Integration
 
-**Options**: Pre-commit only vs. Full CI/CD
-**Recommendation**: Both (pre-commit + GitHub Actions)
+**Options**: Pre-commit only vs. Full CI/CD **Recommendation**: Both (pre-commit + GitHub Actions)
 **Deadline**: End of month
 
 ### Decision 3: Documentation Portal
 
-**Options**: Sphinx vs. MkDocs vs. Docusaurus
-**Recommendation**: Continue with Sphinx (already configured)
-**Deadline**: End of quarter
+**Options**: Sphinx vs. MkDocs vs. Docusaurus **Recommendation**: Continue with Sphinx (already
+configured) **Deadline**: End of quarter
 
 ### Decision 4: Format Issue Priority
 
-**Options**: Fix all now vs. Fix gradually
-**Recommendation**: Fix gradually as docs are edited
+**Options**: Fix all now vs. Fix gradually **Recommendation**: Fix gradually as docs are edited
 **Deadline**: Ongoing, no hard deadline
 
 ---
@@ -388,36 +378,36 @@ Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 ### This Week
 
 1. ✅ Review this roadmap with team
-1. 🔄 Decide on commit strategy
-1. 🔄 Begin selective commits
-1. 📝 Document commit process
+2. 🔄 Decide on commit strategy
+3. 🔄 Begin selective commits
+4. 📝 Document commit process
 
 ### Next Week
 
 1. 🔄 Complete all commits
-1. 🔄 Add pre-commit hooks
-1. 🔄 Create style guide
-1. 🔄 Test CI integration
+2. 🔄 Add pre-commit hooks
+3. 🔄 Create style guide
+4. 🔄 Test CI integration
 
 ### This Month
 
 1. 📝 Set up GitHub Actions
-1. 📝 Begin format cleanup
-1. 📝 Improve date coverage
-1. 📝 Review and iterate
+2. 📝 Begin format cleanup
+3. 📝 Improve date coverage
+4. 📝 Review and iterate
 
 ---
 
 ## Questions for Discussion
 
 1. **Commit Strategy**: All at once or selective?
-1. **Format Issues**: Fix now or gradually?
-1. **CI Integration**: Which checks to enforce?
-1. **Style Guide**: Strict or flexible?
-1. **Documentation Portal**: Deploy timeline?
-1. **Versioning**: When to start?
-1. **API Docs**: Auto-generate when?
-1. **i18n**: Is internationalization needed?
+2. **Format Issues**: Fix now or gradually?
+3. **CI Integration**: Which checks to enforce?
+4. **Style Guide**: Strict or flexible?
+5. **Documentation Portal**: Deploy timeline?
+6. **Versioning**: When to start?
+7. **API Docs**: Auto-generate when?
+8. **i18n**: Is internationalization needed?
 
 ---
 
@@ -434,9 +424,9 @@ The documentation system is **production-ready** with a solid foundation:
 **Next focus areas**:
 
 1. Commit remaining changes
-1. Integrate checks into CI/CD
-1. Create documentation style guide
-1. Plan documentation portal deployment
+2. Integrate checks into CI/CD
+3. Create documentation style guide
+4. Plan documentation portal deployment
 
 **Status**: Ready to proceed with next phase
 
@@ -448,6 +438,5 @@ The documentation system is **production-ready** with a solid foundation:
 | ------- | ---------- | ------------------------ |
 | 1.0     | 2026-02-20 | Initial roadmap creation |
 
-**Prepared by**: Documentation Optimization Team
-**Review by**: Architecture Committee
-**Approval**: Pending team discussion
+**Prepared by**: Documentation Optimization Team **Review by**: Architecture Committee **Approval**:
+Pending team discussion

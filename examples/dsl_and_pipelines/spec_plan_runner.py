@@ -26,6 +26,89 @@ from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 
 # ============================================================================
+# Main
+# ============================================================================
+
+
+def main():
+    """Demonstrate Spec/Plan/Runner separation."""
+
+    print('=' * 70)
+    print('Spec/Plan/Runner - Separation of Concerns')
+    print('=' * 70)
+    print()
+
+    # =========================================================================
+    # Step 1: Build Spec (Declarative)
+    # =========================================================================
+
+    print('[Step 1] Build PipelineSpec (WHAT)')
+    print('-' * 70)
+    spec = build_etl_spec()
+    print(f'  Created spec: {spec.name}')
+    print(f'  Steps: {[s.name for s in spec.steps]}')
+    print(f'  Metadata: {spec.metadata}')
+    print()
+
+    # =========================================================================
+    # Step 2: Visualize
+    # =========================================================================
+
+    demonstrate_visualization(spec)
+
+    # =========================================================================
+    # Step 3: Compile to Plan (HOW)
+    # =========================================================================
+
+    plan = demonstrate_plan_compilation(spec)
+
+    # =========================================================================
+    # Step 4: Execute (DO IT)
+    # =========================================================================
+
+    print('[Step 4] Execute')
+    print('=' * 70)
+    print()
+
+    # Method 1: Direct execution (spec → result)
+    demonstrate_direct_execution(spec)
+
+    # Method 2: Plan execution (plan → result)
+    demonstrate_plan_execution(plan)
+
+    # =========================================================================
+    # Summary
+    # =========================================================================
+
+    print('=' * 70)
+    print('Key Takeaways:')
+    print('  1. Spec = Declarative description (WHAT)')
+    print('     - Serializable and portable')
+    print('     - Can be saved/loaded')
+    print('     - Runtime-independent')
+    print()
+    print('  2. Plan = Compiled execution plan (HOW)')
+    print('     - Validated and optimized')
+    print('     - Execution order determined')
+    print('     - Ready for runtime')
+    print()
+    print('  3. Runner = Execution engine (DO IT)')
+    print('     - runtime.run(spec) - High-level')
+    print('     - run_plan(plan) - Low-level')
+    print('     - Can target different runtimes (local, Airflow, Dagster)')
+    print()
+    print('  4. This separation enables:')
+    print('     - Testing without execution')
+    print('     - Multiple runtime targets')
+    print('     - Compile-time validation')
+    print('     - Pipeline visualization')
+    print('=' * 70)
+
+
+if __name__ == '__main__':
+    main()
+
+# ============================================================================
 # Step Definitions - ETL Pipeline
 # ============================================================================
 
@@ -202,87 +285,3 @@ def demonstrate_plan_execution(plan):
 
     print(f'  Final result: {result} records loaded')
     print()
-
-
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main():
-    """Demonstrate Spec/Plan/Runner separation."""
-
-    print('=' * 70)
-    print('Spec/Plan/Runner - Separation of Concerns')
-    print('=' * 70)
-    print()
-
-    # =========================================================================
-    # Step 1: Build Spec (Declarative)
-    # =========================================================================
-
-    print('[Step 1] Build PipelineSpec (WHAT)')
-    print('-' * 70)
-    spec = build_etl_spec()
-    print(f'  Created spec: {spec.name}')
-    print(f'  Steps: {[s.name for s in spec.steps]}')
-    print(f'  Metadata: {spec.metadata}')
-    print()
-
-    # =========================================================================
-    # Step 2: Visualize
-    # =========================================================================
-
-    demonstrate_visualization(spec)
-
-    # =========================================================================
-    # Step 3: Compile to Plan (HOW)
-    # =========================================================================
-
-    plan = demonstrate_plan_compilation(spec)
-
-    # =========================================================================
-    # Step 4: Execute (DO IT)
-    # =========================================================================
-
-    print('[Step 4] Execute')
-    print('=' * 70)
-    print()
-
-    # Method 1: Direct execution (spec → result)
-    demonstrate_direct_execution(spec)
-
-    # Method 2: Plan execution (plan → result)
-    demonstrate_plan_execution(plan)
-
-    # =========================================================================
-    # Summary
-    # =========================================================================
-
-    print('=' * 70)
-    print('Key Takeaways:')
-    print('  1. Spec = Declarative description (WHAT)')
-    print('     - Serializable and portable')
-    print('     - Can be saved/loaded')
-    print('     - Runtime-independent')
-    print()
-    print('  2. Plan = Compiled execution plan (HOW)')
-    print('     - Validated and optimized')
-    print('     - Execution order determined')
-    print('     - Ready for runtime')
-    print()
-    print('  3. Runner = Execution engine (DO IT)')
-    print('     - runtime.run(spec) - High-level')
-    print('     - run_plan(plan) - Low-level')
-    print('     - Can target different runtimes (local, Airflow, Dagster)')
-    print()
-    print('  4. This separation enables:')
-    print('     - Testing without execution')
-    print('     - Multiple runtime targets')
-    print('     - Compile-time validation')
-    print('     - Pipeline visualization')
-    print('=' * 70)
-
-
-if __name__ == '__main__':
-    main()

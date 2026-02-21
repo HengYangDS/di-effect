@@ -6,7 +6,9 @@
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-20
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -38,18 +40,19 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 ## Table of Contents
 
 1. [Module structure](#1-module-structure)
-1. [exceptions.py](#2-exceptionspy) - exception system (ADR-007)
-1. [result/core.py](#3-resultcorepy) - Result[E, T] monad
-1. [effect.py](#4-effectpy) - Effect[R, E, T] monad (Layer 1)
-1. [computation.py](#5-computationpy) - Computation[R, E, T] (Layer 2)
-1. [diagnostics.py](#6-diagnosticspy) - DiagnosticsReport payloads
-1. [validation.py](#7-validationpy) - ValidationIssue/ValidationReport
+2. [exceptions.py](#2-exceptionspy) - exception system (ADR-007)
+3. [result/core.py](#3-resultcorepy) - Result[E, T] monad
+4. [effect.py](#4-effectpy) - Effect[R, E, T] monad (Layer 1)
+5. [computation.py](#5-computationpy) - Computation[R, E, T] (Layer 2)
+6. [diagnostics.py](#6-diagnosticspy) - DiagnosticsReport payloads
+7. [validation.py](#7-validationpy) - ValidationIssue/ValidationReport
 
 ---
 
 ## 1. Module structure
 
-> **Section Goal**: Show where core type modules sit in the DI + Effect framework, clarify responsibilities, estimated LOC, and dependencies.
+> **Section Goal**: Show where core type modules sit in the DI + Effect framework, clarify
+> responsibilities, estimated LOC, and dependencies.
 
 ```text
 src/di_effect_core/
@@ -89,7 +92,8 @@ exceptions -> result/core -> effect -> computation -> injector (see 03.02)
 
 ## 2. exceptions.py
 
-> **Section Goal**: Implement the DI exception system, providing a unified Error base class, spellcheck suggestions, cycle detection, and more.
+> **Section Goal**: Implement the DI exception system, providing a unified Error base class,
+> spellcheck suggestions, cycle detection, and more.
 
 **ADR-007**: unified Error base class
 
@@ -124,7 +128,7 @@ class Error(Exception):
     - Fingerprint de-duplication
 
     P1-9 security warning: Pickle deserialization risk
-    ______________________________________________________________________
+    ---
     Error supports pickle serialization, but deserializing untrusted data can execute arbitrary code.
 
     Safety guidelines:
@@ -190,7 +194,8 @@ class InjectionError(Error):
 
 **Diagnostics integration**:
 
-- `Error(..., diagnostics=payload)` stores a `DiagnosticsReport` and exposes it via `error.diagnostics`.
+- `Error(..., diagnostics=payload)` stores a `DiagnosticsReport` and exposes it via
+  `error.diagnostics`.
 - `Error.to_log_dict()` emits `diagnostics.to_dict()` for structured logging.
 
 ---
@@ -203,7 +208,8 @@ Moved to [06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md](06_CORE_TYPES_IMPLEMENTATION
 
 ## 4. effect.py
 
-> **Section Goal**: Implement Effect[R, E, T] pure composition (Layer 1) with map, flat_map, apply, sequence, and more, forming the five-layer foundation.
+> **Section Goal**: Implement Effect[R, E, T] pure composition (Layer 1) with map, flat_map, apply,
+> sequence, and more, forming the five-layer foundation.
 
 **ADR-002**: Layer 1 - pure composition
 
@@ -285,14 +291,14 @@ assert report.ok is False
 
 ```text
 Module Lines Purpose
-______________________________________________________________________
+---
 exceptions.py ~165 Exception system (spellcheck + cycle detection)
  result/core.py ~196 Result[E, T]
  effect.py ~46 Effect[R, E, T] (Layer 1)
 computation.py ~308 Computation[R, E, T] (Layer 2)
 diagnostics.py ~65 DiagnosticsReport payloads
 validation.py ~87 ValidationIssue/Report helpers
-______________________________________________________________________
+---
 Total ~867 Core type implementation (6 modules)
 ```
 

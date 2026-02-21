@@ -4,8 +4,8 @@ This directory contains performance benchmarks for the di-effect core dependency
 
 ## Storage Location
 
-Benchmark results are stored under `var/benchmarks` (not root) to keep the repository clean.
-If you run benchmarks with `-o addopts=""`, the repository pytest hook still forces storage into
+Benchmark results are stored under `var/benchmarks` (not root) to keep the repository clean. If you
+run benchmarks with `-o addopts=""`, the repository pytest hook still forces storage into
 `var/benchmarks` to avoid generating a root `.benchmarks` directory.
 
 ---
@@ -14,9 +14,10 @@ If you run benchmarks with `-o addopts=""`, the repository pytest hook still for
 
 Benchmarks are excluded from normal test runs because:
 
-1. **pytest-xdist conflict**: Benchmarks require single-threaded execution, but normal tests use `pytest-xdist` (`-n auto`) for parallelization
-1. **Time intensive**: Benchmarks run multiple rounds (100-1000) to get statistically valid results
-1. **Different purpose**: Benchmarks track performance trends, not functional correctness
+1. **pytest-xdist conflict**: Benchmarks require single-threaded execution, but normal tests use
+   `pytest-xdist` (`-n auto`) for parallelization
+2. **Time intensive**: Benchmarks run multiple rounds (100-1000) to get statistically valid results
+3. **Different purpose**: Benchmarks track performance trends, not functional correctness
 
 ---
 
@@ -103,9 +104,9 @@ python scripts/benchmarks/compare.py --threshold 0.20
 
 ## Understanding Results
 
-```
+```text
 Name (time in us)              Min      Max      Mean    StdDev   Median    IQR  Outliers  OPS (Kops/s)  Rounds
-______________________________________________________________________
+---
 test_simple_resolution     34.3000  707.7000  45.2590  58.9203  36.7000  1.6000      4;18       22.0951     200
 ```
 

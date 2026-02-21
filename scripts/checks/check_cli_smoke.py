@@ -13,7 +13,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._cli_inventory import build_cli_inventory
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -24,20 +24,17 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Smoke test CLI scripts.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Smoke test CLI scripts.', add_completion=False)
 
 
 @app.command()
@@ -58,6 +55,11 @@ def run(
         script_path=Path(__file__),
     )
     return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _command_to_argv(command: str) -> Optional[List[str]]:
@@ -131,13 +133,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

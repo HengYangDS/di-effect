@@ -7,7 +7,6 @@
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -16,37 +15,35 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Check diff coverage using coverage JSON.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
-
-# ============================================================================
-# Helpers
-# ============================================================================
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
     coverage_json='coverage.json',
     base=None,
     head='HEAD',
-    fail_under=80.0,
+    fail_under=95.0,
     show_missing=False,
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Check diff coverage using coverage JSON.', add_completion=False)
 
 
 @app.command()
@@ -97,6 +94,11 @@ def run(  # noqa: PLR0913
         script_path=Path(__file__),
     )
     return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _git_ref_exists(root: Path, ref: str) -> bool:
@@ -204,7 +206,7 @@ def _load_coverage(
     """Load coverage."""
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
-    payload = json.loads(coverage_json.read_text(encoding='utf-8'))
+    payload = json.loads(read_text(coverage_json, encoding='utf-8'))
     files = payload.get('files', {})
     executed_map: Dict[str, Set[int]] = {}
     measured_map: Dict[str, Set[int]] = {}
@@ -309,13 +311,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

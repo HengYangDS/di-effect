@@ -15,9 +15,12 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from scripts._shared._text_io import read_text
+
+from ._script_utils import packages_root
 from ._script_utils import parse_requirement_name
 from ._script_utils import repo_root
-from ._toml import tomllib
+from ._toml import load_toml_checked
 
 # ============================================================================
 # Config
@@ -100,18 +103,91 @@ COMPAT_GROUPS = [
 
 def _load_toml(path: Path) -> Dict[str, object]:
     """Load TOML."""
-    try:
-        content = path.read_text(encoding='utf-8-sig')
-        return tomllib.loads(content)
-    except (OSError, TypeError, ValueError) as exc:  # pragma: no cover - configuration errors
-        raise ValueError(f'Failed to parse {path}: {exc}') from exc
+    return load_toml_checked(path)
 
 
 def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
-    packages_dir = (root or repo_root()) / 'packages'
+    packages_dir = packages_root(root)
     if not packages_dir.exists():
         return []
     return sorted(packages_dir.glob('*/pyproject.toml'))
+
+
+def _is_table_separator(line: str) -> bool:
+    stripped = line.strip()
+    if not stripped.startswith('|'):
+        return False
+    columns = [col.strip() for col in stripped.strip('|').split('|')]
+    if not columns:
+        return False
+    for col in columns:
+        if not col:
+            return False
+        if any(ch not in '-:' for ch in col):
+            return False
+    return True
+
+
+def _iter_package_table_rows(lines: Sequence[str]) -> Iterable[str]:
+    idx = 0
+    total = len(lines)
+    while idx < total:
+        line = lines[idx].strip()
+        if not line.startswith('|'):
+            idx += 1
+            continue
+        header_cols = [col.strip().lower() for col in line.strip('|').split('|')]
+        if (
+            'package' not in header_cols
+            or idx + 1 >= total
+            or not _is_table_separator(lines[idx + 1])
+        ):
+            idx += 1
+            continue
+        package_idx = header_cols.index('package')
+        idx += 2
+        while idx < total:
+            row = lines[idx].strip()
+            if not row.startswith('|'):
+                break
+            if _is_table_separator(row):
+                idx += 1
+                continue
+            columns = [col.strip() for col in row.strip('|').split('|')]
+            if len(columns) > package_idx:
+                yield columns[package_idx].strip().lower()
+            idx += 1
+        continue
+
+
+def _merge_plan_order(plan_order: Sequence[str]) -> List[str]:  # noqa: C901
+    if not plan_order:
+        return list(DEFAULT_INTERNAL_ORDER)
+    order = list(plan_order)
+    default_index = {name: idx for idx, name in enumerate(DEFAULT_INTERNAL_ORDER)}
+    for name in DEFAULT_INTERNAL_ORDER:
+        if name in order:
+            continue
+        insert_at = None
+        for idx, existing in enumerate(order):
+            existing_index = default_index.get(existing)
+            if existing_index is None:
+                continue
+            if existing_index > default_index[name]:
+                insert_at = idx
+                break
+        if insert_at is None:
+            last_known = None
+            for idx, existing in enumerate(order):
+                if existing in default_index:
+                    last_known = idx
+            if last_known is None:
+                order.append(name)
+            else:
+                order.insert(last_known + 1, name)
+        else:
+            order.insert(insert_at, name)
+    return order
 
 
 def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
@@ -119,19 +195,11 @@ def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
     plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
     order: List[str] = []
     if plan_path.exists():
-        for line in plan_path.read_text(encoding='utf-8').splitlines():
-            stripped = line.strip()
-            if not stripped.startswith('| di-effect-'):
-                continue
-            parts = stripped.strip('|').split('|')
-            if not parts:
-                continue
-            name = parts[0].strip().lower()
-            if name and name not in order:
+        lines = read_text(plan_path, encoding='utf-8').splitlines()
+        for name in _iter_package_table_rows(lines):
+            if name.startswith('di-effect-') and name not in order:
                 order.append(name)
-    if not order:
-        order = list(DEFAULT_INTERNAL_ORDER)
-    return order
+    return _merge_plan_order(order)
 
 
 def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:

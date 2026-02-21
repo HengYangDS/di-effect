@@ -15,4 +15,6 @@ Notes:
 
 - Drill outputs enter runbook records.
 - Include both peak and off-peak sessions.
-- Drill evidence supports release gates per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md` and chaos drills per GOV-09.04 in `docs/research/platform/governance/sections/09_chaos_drills.md`.
+- Drill evidence supports release gates per GOV-04.07 in
+  `docs/research/platform/governance/sections/04_release_acceptance.md` and chaos drills per
+  GOV-09.04 in `docs/research/platform/governance/sections/09_chaos_drills.md`.

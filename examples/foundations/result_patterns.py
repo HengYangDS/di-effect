@@ -18,33 +18,6 @@ from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 
 # ============================================================================
-# Helper Functions
-# ============================================================================
-
-
-def parse_int(value: str) -> Result[str, int]:
-    """Parse string to int."""
-    try:
-        return Success(value=int(value.strip()))
-    except ValueError:
-        return Failure(error=f'Cannot parse "{value}" as integer')
-
-
-def validate_positive(n: int) -> Result[str, int]:
-    """Validate that number is positive."""
-    if n <= 0:
-        return Failure(error=f'{n} is not positive')
-    return Success(value=n)
-
-
-def validate_range(n: int, min_val: int, max_val: int) -> Result[str, int]:
-    """Validate number is in range."""
-    if n < min_val or n > max_val:
-        return Failure(error=f'{n} not in range [{min_val}, {max_val}]')
-    return Success(value=n)
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
@@ -133,3 +106,29 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Helper Functions
+# ============================================================================
+
+
+def parse_int(value: str) -> Result[str, int]:
+    """Parse string to int."""
+    try:
+        return Success(value=int(value.strip()))
+    except ValueError:
+        return Failure(error=f'Cannot parse "{value}" as integer')
+
+
+def validate_positive(n: int) -> Result[str, int]:
+    """Validate that number is positive."""
+    if n <= 0:
+        return Failure(error=f'{n} is not positive')
+    return Success(value=n)
+
+
+def validate_range(n: int, min_val: int, max_val: int) -> Result[str, int]:
+    """Validate number is in range."""
+    if n < min_val or n > max_val:
+        return Failure(error=f'{n} not in range [{min_val}, {max_val}]')
+    return Success(value=n)

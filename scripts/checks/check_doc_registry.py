@@ -23,26 +23,22 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Validate REGISTRY coverage.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 DOC_ID_RE = re.compile(r'^DOC-[A-Z]+-\d{3}$')
@@ -51,28 +47,12 @@ DOMAIN_MAP_COLS = 3
 REGISTRY_COLS = 5
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
 
+app = typer.Typer(help='Validate REGISTRY coverage.', add_completion=False)
 
-def _ensure_repo_pythonpath() -> None:
-    root = repo_root()
-    for src_path in package_src_paths(root):
-        path_value = str(src_path)
-        if path_value not in sys.path:
-            sys.path.insert(0, path_value)
-
-
-def _resolve_frozen():
-    try:
-        from di_effect_compat.attrs import frozen
-    except ImportError:
-        _ensure_repo_pythonpath()
-        from di_effect_compat.attrs import frozen
-    return frozen
-
-
-_FROZEN = _resolve_frozen()
+# Helpers
 
 
 @app.command()
@@ -100,6 +80,31 @@ def run(
     return _run(args)
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _ensure_repo_pythonpath() -> None:
+    root = repo_root()
+    for src_path in package_src_paths(root):
+        path_value = str(src_path)
+        if path_value not in sys.path:
+            sys.path.insert(0, path_value)
+
+
+def _resolve_frozen():
+    try:
+        from di_effect_compat.attrs import frozen
+    except ImportError:
+        _ensure_repo_pythonpath()
+        from di_effect_compat.attrs import frozen
+    return frozen
+
+
+_FROZEN = _resolve_frozen()
+
+
 @_FROZEN
 class RegistryEntry:
     doc_id: str
@@ -109,7 +114,7 @@ class RegistryEntry:
     notes: str
 
 
-def resolve_root(root_value: str) -> Path:
+def _resolve_root(root_value: str) -> Path:
     candidate = Path(root_value)
     if candidate.is_absolute():
         return candidate
@@ -117,21 +122,21 @@ def resolve_root(root_value: str) -> Path:
     return (repo_root / candidate).resolve()
 
 
-def iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
+def _iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
     for path in root.rglob('*.md'):
         if exclude_dirs and any(part in exclude_dirs for part in path.parts):
             continue
-        if is_translation_backup(path):
+        if _is_translation_backup(path):
             continue
         yield path
 
 
-def is_translation_backup(path: Path) -> bool:
+def _is_translation_backup(path: Path) -> bool:
     return any(part.startswith('translation-backup') for part in path.parts)
 
 
-def parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
-    lines = registry_path.read_text(encoding='utf-8-sig').splitlines()
+def _parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
+    lines = read_text(registry_path, encoding='utf-8-sig').splitlines()
     header_index: Optional[int] = None
     for idx, line in enumerate(lines):
         if line.strip() == '| Code | Path Prefix | Example |':
@@ -163,7 +168,7 @@ def parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
     return entries
 
 
-def domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
+def _domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
     if '/' not in rel_path:
         return 'ROOT'
     ordered = sorted(domain_map, key=lambda item: len(item[0]), reverse=True)
@@ -173,9 +178,9 @@ def domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
     return 'ROOT'
 
 
-def parse_registry(path: Path) -> List[RegistryEntry]:
+def _parse_registry(path: Path) -> List[RegistryEntry]:
     entries: List[RegistryEntry] = []
-    for line in path.read_text(encoding='utf-8-sig').splitlines():
+    for line in read_text(path, encoding='utf-8-sig').splitlines():
         if not line.startswith('|'):
             continue
         parts = [part.strip() for part in line.strip().strip('|').split('|')]
@@ -198,7 +203,9 @@ def parse_registry(path: Path) -> List[RegistryEntry]:
     return entries
 
 
-def validate_registry(entries: List[RegistryEntry], domain_map: List[Tuple[str, str]]) -> List[str]:
+def _validate_registry(
+    entries: List[RegistryEntry], domain_map: List[Tuple[str, str]]
+) -> List[str]:
     errors: List[str] = []
     seen_ids: Dict[str, str] = {}
     seen_paths: Dict[str, str] = {}
@@ -206,7 +213,7 @@ def validate_registry(entries: List[RegistryEntry], domain_map: List[Tuple[str, 
         if not DOC_ID_RE.match(entry.doc_id):
             errors.append(f'Invalid Doc ID format: {entry.doc_id}')
         domain = entry.doc_id.split('-')[1] if '-' in entry.doc_id else ''
-        expected_domain = domain_from_path(entry.path, domain_map)
+        expected_domain = _domain_from_path(entry.path, domain_map)
         if domain != expected_domain:
             errors.append(
                 f'Doc ID domain mismatch: {entry.doc_id} -> {entry.path} '
@@ -230,10 +237,10 @@ def validate_registry(entries: List[RegistryEntry], domain_map: List[Tuple[str, 
     return errors
 
 
-def validate_coverage(entries: List[RegistryEntry], root: Path) -> List[str]:
+def _validate_coverage(entries: List[RegistryEntry], root: Path) -> List[str]:
     errors: List[str] = []
     registry_paths = {entry.path for entry in entries}
-    for path in iter_md_files(root, exclude_dirs={'archives'}):
+    for path in _iter_md_files(root, exclude_dirs={'archives'}):
         rel = path.relative_to(root).as_posix()
         if rel not in registry_paths:
             errors.append(f'Missing registry entry for: {rel}')
@@ -246,8 +253,8 @@ def validate_coverage(entries: List[RegistryEntry], root: Path) -> List[str]:
 
 def _run(args) -> int:
     """Run."""
-    root = resolve_root(args.root)
-    registry = resolve_root(args.registry)
+    root = _resolve_root(args.root)
+    registry = _resolve_root(args.registry)
     if not root.exists():
         print(f'Root not found: {root}', file=sys.stderr)
         return 2
@@ -255,15 +262,15 @@ def _run(args) -> int:
         print(f'Registry not found: {registry}', file=sys.stderr)
         return 2
 
-    entries = parse_registry(registry)
-    domain_map = parse_domain_map(registry)
+    entries = _parse_registry(registry)
+    domain_map = _parse_domain_map(registry)
     if not entries:
         print('Registry contains no entries.', file=sys.stderr)
         return 1
 
     errors = []
-    errors.extend(validate_registry(entries, domain_map))
-    errors.extend(validate_coverage(entries, root))
+    errors.extend(_validate_registry(entries, domain_map))
+    errors.extend(_validate_coverage(entries, root))
 
     if errors:
         print('REGISTRY validation errors:')
@@ -275,13 +282,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

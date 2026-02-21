@@ -1,22 +1,30 @@
 # Enterprise Positioning and Infinite Extensibility - Matured View
 
-- **Last Updated**: 2026-01-26
-- **Scope**: di-effect-core
-- **Purpose**: Consolidate the mature, stable opinions from final planning discussions into a single reference.
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Last Updated**: 2026-02-21
+- **Scope**: di-effect-core
+- **Reference map**: [Overview](../data-platform/00_INTRO/02_OVERVIEW.md)
+
+---
+
+## Purpose
+
+Consolidate the mature, stable opinions from final planning discussions into a single reference.
 
 ---
 
 ## 1. Positioning Anchor
 
-di-effect-core is positioned as an **enterprise-grade framework kernel** with a **10+ year horizon**. The design favors:
+di-effect-core is positioned as an **enterprise-grade framework kernel** with a **10+ year
+horizon**. The design favors:
 
-- **Completeness over minimalism**: cover enterprise scenarios without leaving critical gaps to user code.
+- **Completeness over minimalism**: cover enterprise scenarios without leaving critical gaps to user
+  code.
 - **Governance over ad-hoc freedom**: enforce stable contracts and best practices across teams.
 - **Long-term evolution over short-term convenience**: preserve compatibility and upgrade paths.
 - **Observability and compliance readiness**: tracing, audit, and safety are first-class.
-- **Infinite extensibility**: core abstractions must be stable while extension surfaces remain open-ended.
+- **Infinite extensibility**: core abstractions must be stable while extension surfaces remain
+  open-ended.
 
 ---
 
@@ -42,13 +50,15 @@ This view is for application developers and onboarding materials.
 | Layer 3 | Dependency management | Registry, Provider, Scope |
 | Layer 4 | Runtime execution     | Injector                  |
 
-**Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate public layers.
+**Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate
+public layers.
 
 ---
 
 ## 3. Infinite Extensibility Anchor: Computation
 
-Computation is the **enterprise extension anchor**. It keeps Effect pure while enabling future expansion without changing core semantics.
+Computation is the **enterprise extension anchor**. It keeps Effect pure while enabling future
+expansion without changing core semantics.
 
 ### 3.1 Extension Surface Map
 
@@ -96,9 +106,10 @@ This two-level model is intentional and should remain explicit (ADR-028).
 To preserve infinite extensibility, the core must remain stable while extension points evolve.
 
 1. **SSOT for semantics**: Result, Effect, and Computation contracts are single-source.
-1. **Backward compatibility**: extension points are additive; breaking changes require major version policy.
-1. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
-1. **Observability as default**: tracing and metrics attach at Computation, not Effect.
+2. **Backward compatibility**: extension points are additive; breaking changes require major version
+   policy.
+3. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
+4. **Observability as default**: tracing and metrics attach at Computation, not Effect.
 
 ---
 
@@ -116,12 +127,17 @@ This preserves FP correctness while meeting enterprise operational needs.
 
 ## 7. Scenario-Driven Extension Backlog - Out of Core 1.x
 
-Scenario analysis surfaced several high-value capabilities that do not belong in the 1.x core kernel and should remain extension-level or future ADR topics:
+Scenario analysis surfaced several high-value capabilities that do not belong in the 1.x core kernel
+and should remain extension-level or future ADR topics:
 
-- Async hook execution: pluggy is synchronous; core hooks stay sync in 1.x, async dispatch is a future extension.
-- Context propagation helpers: rely on contextvars and hook payloads or Result.tracing_context; no DIContext helper in core.
-- Injector configuration serialization: distributed execution should serialize Computation/graphs; injector config serialization belongs to extensions.
-- Batch or bulk resolution APIs: sync path stays deterministic per ADR-014; batching belongs in AsyncInjector wrappers or domain extensions.
+- Async hook execution: pluggy is synchronous; core hooks stay sync in 1.x, async dispatch is a
+  future extension.
+- Context propagation helpers: rely on contextvars and hook payloads or Result.tracing_context; no
+  DIContext helper in core.
+- Injector configuration serialization: distributed execution should serialize Computation/graphs;
+  injector config serialization belongs to extensions.
+- Batch or bulk resolution APIs: sync path stays deterministic per ADR-014; batching belongs in
+  AsyncInjector wrappers or domain extensions.
 
 These items guide ecosystem planning without changing core semantics.
 
@@ -139,8 +155,9 @@ These items guide ecosystem planning without changing core semantics.
 
 ## 9. Application-Layer Minimization Patterns - SSOT
 
-Goal: reduce app-layer code without sacrificing testability, debuggability, determinism, or performance.
-These patterns are composition-first and extension-friendly; they do not add core runtime layers.
+Goal: reduce app-layer code without sacrificing testability, debuggability, determinism, or
+performance. These patterns are composition-first and extension-friendly; they do not add core
+runtime layers.
 
 Non-negotiables:
 
@@ -151,7 +168,7 @@ Non-negotiables:
 
 ### 9.1 Registry Module Packs - Explicit Registration
 
-- Mechanism: `register_<domain>(registry)` with explicit `registry.register`.
+- Mechanism: `register_`domain`(registry)` with explicit `registry.register`.
 - Reuse: share packs across services; fewer per-app registrations.
 - Constraints: no import side effects; deterministic order; no auto-discovery.
 - ADR links: ADR-006, ADR-020, ADR-031.
@@ -287,17 +304,21 @@ Non-negotiables:
 
 ### 9.18 Spec Validation and Diagnostics - Deterministic Checks
 
-- Mechanism: pre-compile checks for duplicates, override misuse, required keys, invalid scope, non-callable providers, invalid version token.
+- Mechanism: pre-compile checks for duplicates, override misuse, required keys, invalid scope,
+  non-callable providers, invalid version token.
 - Reuse: fewer runtime surprises; CI gating with zero runtime overhead.
 - Constraints: data-only; explicit opt-in; framework errors remain exceptions.
 - ADR links: ADR-007, ADR-013, ADR-028, ADR-020.
 - Example: CODE_EXAMPLES `APP-SPEC-VALID-001`.
-- Checklist: duplicate without override; override without base; missing required; invalid scope (SPEC_ERR_INVALID_SCOPE); non-callable (SPEC_ERR_NON_CALLABLE); invalid version (SPEC_ERR_INVALID_VERSION, spec.version must be non-empty string).
+- Checklist: duplicate without override; override without base; missing required; invalid scope
+  (SPEC_ERR_INVALID_SCOPE); non-callable (SPEC_ERR_NON_CALLABLE); invalid version
+  (SPEC_ERR_INVALID_VERSION, spec.version must be non-empty string).
 - Profiles: base (all checks), CI (required keys + fail fast), runtime (diagnostics only).
 
 **Continued**:
 
-- Codes: `spec.*` stable for CI; SpecIssue {code, message} recommended; extra fields allowed but must not change code semantics.
+- Codes: `spec.*` stable for CI; SpecIssue {code, message} recommended; extra fields allowed but
+  must not change code semantics.
 - Diagnostics: CODE_EXAMPLES `APP-SPEC-ISSUE-001` (filter/format).
 
 ### 9.19 Spec Packs - Pure Data Composition
@@ -320,6 +341,7 @@ Non-negotiables:
 
 - Mechanism: compute a deterministic spec fingerprint; cache compiled injectors by fingerprint.
 - Reuse: fast bootstrap across tests/tenants; avoids repeated assembly.
-- Constraints: cache store is caller-owned; fingerprint includes stable provider identity and an explicit spec version token; invalidate on spec change.
+- Constraints: cache store is caller-owned; fingerprint includes stable provider identity and an
+  explicit spec version token; invalidate on spec change.
 - ADR links: ADR-013, ADR-020.
 - Example: CODE_EXAMPLES `APP-SPEC-HASH-001`.

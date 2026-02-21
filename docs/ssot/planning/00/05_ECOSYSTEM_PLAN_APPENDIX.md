@@ -4,7 +4,9 @@
 - **Parent**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-21
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -12,8 +14,8 @@
 
 > **Section Goal**: Track the execution stages and completion status.
 
-This roadmap is the executable subset approved for immediate delivery.
-Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
+This roadmap is the executable subset approved for immediate delivery. Status is tracked in
+`docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 | Stage   | Scope                       | Status   | Evidence                                             |
 | ------- | --------------------------- | -------- | ---------------------------------------------------- |
@@ -59,7 +61,8 @@ Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 ### Stage 4: Tier-3 Integrations (Baseline Helpers)
 
 - [OK] di-effect-web request scope + header/ASGI/WSGI context helpers + framework adapters.
-- [OK] di-effect-db session scope + transaction helpers + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors.
+- [OK] di-effect-db session scope + transaction helpers +
+  Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors.
 - [OK] di-effect-cloud env credential + boto3 session/client/resource helpers.
 - [OK] di-effect-stream message scope + header/message context helpers + Kafka/RabbitMQ adapters.
 

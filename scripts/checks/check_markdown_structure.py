@@ -5,22 +5,19 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
@@ -35,7 +32,7 @@ MIN_BREAK_LEN = 3
 # ============================================================================
 
 
-def split_table_cells(line: str) -> list:
+def _split_table_cells(line: str) -> list:
     stripped = line.strip()
     if stripped.startswith('|'):
         stripped = stripped[1:]
@@ -128,7 +125,7 @@ def _heading_level(stripped: str) -> Optional[int]:
     return None
 
 
-def is_thematic_break(line: str) -> bool:
+def _is_thematic_break(line: str) -> bool:
     stripped = line.strip()
     if not stripped:
         return False
@@ -155,7 +152,7 @@ def _check_thematic_breaks(lines: list, flags: List[bool], rel_path: str) -> lis
         line = lines[idx]
         line_no = idx + 1
 
-        if is_thematic_break(line):
+        if _is_thematic_break(line):
             next_idx = _next_non_empty(lines, flags, idx + 1)
             if next_idx is None or not lines[next_idx].startswith('## '):
                 errors.append(f'{rel_path}:{line_no} thematic break must precede an H2 heading')
@@ -166,7 +163,7 @@ def _check_thematic_breaks(lines: list, flags: List[bool], rel_path: str) -> lis
         if stripped.startswith('## '):
             if seen_first_h2:
                 prev_idx = _prev_non_empty(lines, flags, idx - 1)
-                if prev_idx is None or not is_thematic_break(lines[prev_idx]):
+                if prev_idx is None or not _is_thematic_break(lines[prev_idx]):
                     errors.append(f'{rel_path}:{line_no} missing thematic break before H2 heading')
             seen_first_h2 = True
 
@@ -221,7 +218,7 @@ def _check_tables(lines: list, flags: List[bool], rel_path: str) -> list:
             and flags[idx + 1]
             and TABLE_SEP_RE.match(lines[idx + 1])
         ):
-            header_cells = split_table_cells(line)
+            header_cells = _split_table_cells(line)
             col_count = len(header_cells)
             row_idx = idx + 2
             while row_idx < len(lines):
@@ -234,7 +231,7 @@ def _check_tables(lines: list, flags: List[bool], rel_path: str) -> list:
                     break
                 if '|' not in row_line:
                     break
-                row_cells = split_table_cells(row_line)
+                row_cells = _split_table_cells(row_line)
                 if len(row_cells) != col_count:
                     errors.append(
                         f'{rel_path}:{row_idx + 1} table columns {len(row_cells)} != {col_count}'
@@ -246,8 +243,8 @@ def _check_tables(lines: list, flags: List[bool], rel_path: str) -> list:
     return errors
 
 
-def check_file(path: Path, rel_path: str) -> list:
-    text = path.read_text(encoding='utf-8-sig', errors='replace')
+def _check_file(path: Path, rel_path: str) -> list:
+    text = read_text(path, encoding='utf-8-sig', errors='replace')
     lines = text.splitlines()
     errors = []
     flags = _content_flags(lines)
@@ -258,6 +255,11 @@ def check_file(path: Path, rel_path: str) -> list:
     errors.extend(_check_tables(lines, flags, rel_path))
 
     return errors
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
@@ -271,7 +273,7 @@ def main() -> int:
         rel_path = path.relative_to(root)
         if rel_path.parts and rel_path.parts[0] in skip_roots:
             continue
-        issues.extend(check_file(path, str(rel_path)))
+        issues.extend(_check_file(path, str(rel_path)))
 
     if issues:
         print('Markdown structure issues detected:')
@@ -283,10 +285,6 @@ def main() -> int:
     print('Markdown structure check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

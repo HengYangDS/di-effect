@@ -6,15 +6,19 @@
 
 Gates:
 
-- L1 tick/snapshot/minute P99 meets the baseline per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` with required trading-hour coverage.
-- Quality gate passes (per GOV-02.03 in `docs/research/platform/governance/sections/02_quality_gates.md`).
+- L1 tick/snapshot/minute P99 meets the baseline per GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md` with required trading-hour
+  coverage.
+- Quality gate passes (per GOV-02.03 in
+  `docs/research/platform/governance/sections/02_quality_gates.md`).
 - PIT gaps = 0.
 - Data map/lineage/audit complete; access roles validated.
 - Rollback and degradation drills completed.
 
 Deliverables:
 
-- `sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`, `audit_report.json`, `ops_drill.md`.
+- `sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`, `audit_report.json`,
+  `ops_drill.md`.
 - `release_notes.md`, `runbook.md`, `diff_report.md`.
 
 ### GOV-04.07.01 Evidence pack alignment

@@ -8,15 +8,21 @@
 - **Latest Version**: 1.4
 - **Scope**: di-effect-core / Core / hooks
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines hook interfaces, event names, envelope schema, and error-handling rules for core events; it does not define sink implementations or plugin configuration.
+> **Boundary Statement**: This ADR defines hook interfaces, event names, envelope schema, and
+> error-handling rules for core events; it does not define sink implementations or plugin
+> configuration.
 >
-> **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in `di_effect_core.hooks.core`.
+> **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in
+> `di_effect_core.hooks.core`.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Use this ADR as the single authority for hook interfaces, event names, and payload fields; plugins and docs must not redefine payload schemas.
+> **Usage**: Use this ADR as the single authority for hook interfaces, event names, and payload
+> fields; plugins and docs must not redefine payload schemas.
 
 ---
 
@@ -42,24 +48,30 @@
 
 ## Background
 
-Hooks are the primary extensibility mechanism for observability, optional dependency telemetry, and future enterprise integrations. Without a formal contract, hook names and payload fields drift across modules, making plugins fragile and hard to evolve.
+Hooks are the primary extensibility mechanism for observability, optional dependency telemetry, and
+future enterprise integrations. Without a formal contract, hook names and payload fields drift
+across modules, making plugins fragile and hard to evolve.
 
-Enterprise deployments require stable, versioned hook interfaces with strict safety guarantees. A single event taxonomy reduces ambiguity and creates a predictable integration surface.
+Enterprise deployments require stable, versioned hook interfaces with strict safety guarantees. A
+single event taxonomy reduces ambiguity and creates a predictable integration surface.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety, minimizes overhead, and supports long-term extensibility?
+**Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety,
+minimizes overhead, and supports long-term extensibility?
 
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Hook names and payload schemas are stable and versioned.
-- **Behavioral invariant**: Hook emission must never raise; plugin failures cannot affect core execution.
+- **Behavioral invariant**: Hook emission must never raise; plugin failures cannot affect core
+  execution.
 
 ### Functional Requirements
 
-- Define canonical event names for DI resolution, computation execution, scope lifecycle, and optional dependencies.
+- Define canonical event names for DI resolution, computation execution, scope lifecycle, and
+  optional dependencies.
 - Define hook interfaces (`on_event`, `encode`) and the envelope schema used by core.
 - Define required payload fields and permitted optional fields for each event.
 - Keep payloads small, JSON-safe, and deterministic.
@@ -79,15 +91,18 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 - **Safe encoding**: Payloads must be safe-encodable (ADR-026).
@@ -102,7 +117,9 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ## Decision
 
-**Selected Approach**: Define a small hook interface (`on_event`, `encode`), emit standardized `EventEnvelope` objects with a canonical event taxonomy, and enforce a no-raise policy for all hook emissions.
+**Selected Approach**: Define a small hook interface (`on_event`, `encode`), emit standardized
+`EventEnvelope` objects with a canonical event taxonomy, and enforce a no-raise policy for all hook
+emissions.
 
 ### Key Properties Coverage
 
@@ -151,13 +168,15 @@ Context mapping required keys when applicable:
 - `scope_name`: str
 - `backend.map`: dict (map backend selection info)
 
-Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`, and `span_id`. Additional optional keys must be namespaced (example: `otel.span_id`).
+Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`, and `span_id`.
+Additional optional keys must be namespaced (example: `otel.span_id`).
 
 **Notes**:
 
 - Payloads must be JSON-safe or safe-encodable (ADR-026).
 - Event payload fields and envelope schema are additive-only; removing fields is a breaking change.
-- `context` is a mapping to keep emission overhead minimal; do not allocate large objects in hot paths.
+- `context` is a mapping to keep emission overhead minimal; do not allocate large objects in hot
+  paths.
 
 ---
 
@@ -181,7 +200,8 @@ Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`
 - Keep payloads small and deterministic; avoid high-cardinality values.
 - Use `context` for optional fields instead of widening core signatures.
 - Keep app-layer minimization patterns intact; hooks must not add implicit runtime wiring.
-- Use `di_effect_core.optional.hooks.optional_with_hooks` when optional resolution events are required.
+- Use `di_effect_core.optional.hooks.optional_with_hooks` when optional resolution events are
+  required.
 
 ### Decision Tree
 
@@ -202,7 +222,7 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Stable contracts -> single hook list + schema in this ADR.
-1. Safety invariant -> emission wrapper suppresses exceptions.
+2. Safety invariant -> emission wrapper suppresses exceptions.
 
 ---
 
@@ -249,9 +269,10 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. Hook specs in `di_effect_core.hooks.core` expose `on_event` and `encode`, and event taxonomy matches this ADR.
-1. Hook emission is wrapped and never raises.
-1. Payload schemas are covered by unit tests.
+1. Hook specs in `di_effect_core.hooks.core` expose `on_event` and `encode`, and event taxonomy
+   matches this ADR.
+2. Hook emission is wrapped and never raises.
+3. Payload schemas are covered by unit tests.
 
 ---
 
@@ -270,7 +291,7 @@ flowchart LR
 - **ADR-015**: OpenTelemetry integration
 - **ADR-025**: Optional dependencies
 - **ADR-028**: Error channel policy
-- pluggy: https://pypi.org/project/pluggy/
+- pluggy: <https://pypi.org/project/pluggy/>
 
 ---
 

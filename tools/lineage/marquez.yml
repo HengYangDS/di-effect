@@ -11,7 +11,7 @@ db:
   driverClass: org.postgresql.Driver
   url: jdbc:postgresql://${POSTGRES_HOST:-marquez-db}:${POSTGRES_PORT:-5432}/marquez
   user: ${POSTGRES_USER:-admin}
-  password: ${POSTGRES_PASSWORD:-DI_Effect_666!}
+  password: ${POSTGRES_PASSWORD:-ChangeMe_123!}
 
 migrateOnStartup: true
 

@@ -6,7 +6,9 @@
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -19,7 +21,8 @@
 
 ## Target Audience
 
-Developers focused on performance optimization who want to understand compilation and caching strategies.
+Developers focused on performance optimization who want to understand compilation and caching
+strategies.
 
 ---
 
@@ -35,7 +38,8 @@ Developers focused on performance optimization who want to understand compilatio
 
 ## Document Notes
 
-This document covers **performance optimization features** in the DI + Effect framework. All features are ADR-driven.
+This document covers **performance optimization features** in the DI + Effect framework. All
+features are ADR-driven.
 
 **ADRs covered**:
 
@@ -46,7 +50,8 @@ This document covers **performance optimization features** in the DI + Effect fr
 
 ## 1. Progressive compilation
 
-> **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and meet targets in `guides/perf/01_BENCHMARKS.md`.
+> **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and
+> meet targets in `guides/perf/01_BENCHMARKS.md`.
 
 **ADR-013**: versioning + ExecutionPlan
 
@@ -242,15 +247,28 @@ class Injector:
 **Plan cache behavior**:
 
 - LRU cache with `compile_cache_size` bound.
-- Optional shared plan cache across Injectors (`share_plan_cache=True`) uses a process-local cache and requires consistent `compile_cache_size`.
-- Plan cache stats (hits/misses/evictions) are exposed via `Injector.plan_cache_stats()` for diagnostics.
-- Plan cache maintenance: `Injector.plan_cache_prune(strict=False)` removes invalid plans (alias/registration drift). Use `strict=True` to prune version-incompatible plans; `di-effect doctor plan --prune` exposes the same behavior.
-- Plan cache policy: set `DIConfig.plan_cache_policy` to `valid` (default) or `compatible` to choose the default prune mode; `DIConfig.plan_cache_auto_prune=True` prunes on snapshot/diagnostics and emits `di.plan.prune`.
-- Cache keys include registry/graph identity + versions to avoid reusing stale plans after registry or graph mutations.
-- ExecutionPlan snapshots alias resolution + registration versions to detect incompatible plan reuse.
-- ExecutionPlan exposes a deterministic `plan_id` fingerprint plus `to_dict()`/`to_json()` schema snapshots for diagnostics.
-- ExecutionPlan pre-splits dependencies into `precompiled`, `lazy`, `dynamic` lists; hot path uses precomputed keys/registrations and avoids per-dependency branching. Overrides are skipped once per list.
-- `Injector.run_plan(plan, strict=True)` validates plan compatibility and raises `ContractError` with version/mismatch details; `mismatch_samples` includes a small alias/registration sample for debugging. Pass `strict=False` only for controlled migrations or testing.
+- Optional shared plan cache across Injectors (`share_plan_cache=True`) uses a process-local cache
+  and requires consistent `compile_cache_size`.
+- Plan cache stats (hits/misses/evictions) are exposed via `Injector.plan_cache_stats()` for
+  diagnostics.
+- Plan cache maintenance: `Injector.plan_cache_prune(strict=False)` removes invalid plans
+  (alias/registration drift). Use `strict=True` to prune version-incompatible plans;
+  `di-effect doctor plan --prune` exposes the same behavior.
+- Plan cache policy: set `DIConfig.plan_cache_policy` to `valid` (default) or `compatible` to choose
+  the default prune mode; `DIConfig.plan_cache_auto_prune=True` prunes on snapshot/diagnostics and
+  emits `di.plan.prune`.
+- Cache keys include registry/graph identity + versions to avoid reusing stale plans after registry
+  or graph mutations.
+- ExecutionPlan snapshots alias resolution + registration versions to detect incompatible plan
+  reuse.
+- ExecutionPlan exposes a deterministic `plan_id` fingerprint plus `to_dict()`/`to_json()` schema
+  snapshots for diagnostics.
+- ExecutionPlan pre-splits dependencies into `precompiled`, `lazy`, `dynamic` lists; hot path uses
+  precomputed keys/registrations and avoids per-dependency branching. Overrides are skipped once per
+  list.
+- `Injector.run_plan(plan, strict=True)` validates plan compatibility and raises `ContractError`
+  with version/mismatch details; `mismatch_samples` includes a small alias/registration sample for
+  debugging. Pass `strict=False` only for controlled migrations or testing.
 
 ### 1.4 Performance comparison
 
@@ -264,13 +282,15 @@ class Injector:
 
 ## 2. Global cache
 
-> **Section Goal**: Describe the optional cross-injector cache, reduce expensive external calls, and improve hot-path performance.
+> **Section Goal**: Describe the optional cross-injector cache, reduce expensive external calls, and
+> improve hot-path performance.
 
 **ADR-016**: optional GlobalCache + TTL
 
 **Notes**:
 
-- ScopedCache remains managed by ScopeManager by default; GlobalCache is an optional overlay, not a replacement.
+- ScopedCache remains managed by ScopeManager by default; GlobalCache is an optional overlay, not a
+  replacement.
 - Cache entries must include scope identifiers to avoid cross-scope pollution.
 
 ### 2.1 Usage scenario
@@ -395,7 +415,8 @@ class CachingInjector(Injector):
 
 > **Section Goal**: Summarize compilation and caching optimizations.
 
-**Note**: Performance targets and validation live in `guides/perf/01_BENCHMARKS.md`. This section is descriptive only.
+**Note**: Performance targets and validation live in `guides/perf/01_BENCHMARKS.md`. This section is
+descriptive only.
 
 ### Optimization checklist
 

@@ -10,7 +10,6 @@ Exit codes:
     1: Violations found
     2: Usage error
 """
-# ruff: noqa: E402
 
 # ============================================================================
 # Imports
@@ -26,38 +25,28 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Set
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Check canonical TypeVar imports.', add_completion=False)
-
-PATHS_ARG = typer.Argument(..., help='Paths to scan.')
 
 # ============================================================================
 # Config
 # ============================================================================
 
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
 
+app = typer.Typer(help='Check canonical TypeVar imports.', add_completion=False)
 
-class Violation(NamedTuple):
-    file: Path
-    line: int
-    name: str
-    message: str
+PATHS_ARG = typer.Argument(..., help='Paths to scan.')
 
 
 @app.command()
@@ -80,6 +69,18 @@ def run(
     return _run(args.paths)
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+class Violation(NamedTuple):
+    file: Path
+    line: int
+    name: str
+    message: str
+
+
 def _is_typevar_call(node: ast.AST) -> bool:
     """Return whether typevar call."""
     if not isinstance(node, ast.Call):
@@ -93,7 +94,7 @@ def _is_typevar_call(node: ast.AST) -> bool:
 def _extract_typevar_names(types_path: Path) -> Set[str]:
     """Return extract typevar names."""
     try:
-        source = types_path.read_text(encoding='utf-8')
+        source = read_text(types_path, encoding='utf-8')
         tree = ast.parse(source)
     except (OSError, SyntaxError, UnicodeDecodeError):
         return set()
@@ -129,7 +130,7 @@ def _find_types_path(paths: List[Path]) -> Optional[Path]:
     return None
 
 
-def find_local_typevars(
+def _find_local_typevars(
     file_path: Path,
     canonical: Set[str],
     types_path: Path,
@@ -138,7 +139,7 @@ def find_local_typevars(
         return
 
     try:
-        source = file_path.read_text(encoding='utf-8')
+        source = read_text(file_path, encoding='utf-8')
         tree = ast.parse(source)
     except (SyntaxError, UnicodeDecodeError, OSError):
         return
@@ -173,7 +174,7 @@ def find_local_typevars(
             )
 
 
-def check_files(paths: List[str]) -> List[Violation]:
+def _check_files(paths: List[str]) -> List[Violation]:
     violations: List[Violation] = []
     resolved_paths = [Path(path_str) for path_str in paths]
     types_path = _find_types_path(resolved_paths)
@@ -186,17 +187,17 @@ def check_files(paths: List[str]) -> List[Violation]:
 
     for path in resolved_paths:
         if path.is_file() and path.suffix == '.py':
-            violations.extend(find_local_typevars(path, canonical, types_path))
+            violations.extend(_find_local_typevars(path, canonical, types_path))
         elif path.is_dir():
             for py_file in path.rglob('*.py'):
-                violations.extend(find_local_typevars(py_file, canonical, types_path))
+                violations.extend(_find_local_typevars(py_file, canonical, types_path))
     return violations
 
 
 def _run(paths: List[str]) -> int:
     """Run."""
     try:
-        violations = check_files(paths)
+        violations = _check_files(paths)
     except (FileNotFoundError, RuntimeError) as exc:
         print(f'ERROR: {exc}', file=sys.stderr)
         return 2
@@ -212,13 +213,14 @@ def _run(paths: List[str]) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

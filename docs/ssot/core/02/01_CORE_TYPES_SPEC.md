@@ -6,7 +6,9 @@
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-20
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -54,13 +56,15 @@ This document defines the complete DI + Effect type system based on all ADR deci
 - ADR-008: Backports Integration
 - ADR-023: Result Type Definition
 
-**Implementation note**: Use `di_effect_compat.attrs.frozen` in code to keep slots safe across Python 3.6-3.13; examples may show `@frozen` for brevity.
+**Implementation note**: Use `di_effect_compat.attrs.frozen` in code to keep slots safe across
+Python 3.6-3.13; examples may show `@frozen` for brevity.
 
 ---
 
 ## 0. Layer 0: Result - explicit error boundary
 
-> **Section Goal**: Define Result as the explicit error boundary so business failures are composable and exception boundaries are auditable.
+> **Section Goal**: Define Result as the explicit error boundary so business failures are composable
+> and exception boundaries are auditable.
 
 **Core constraints**:
 
@@ -72,7 +76,8 @@ This document defines the complete DI + Effect type system based on all ADR deci
 
 ## 1. Layer 1: Effect - pure composition
 
-> **Section Goal**: Define the pure functional Effect type, implement monad laws, and avoid dependency on the DI injector.
+> **Section Goal**: Define the pure functional Effect type, implement monad laws, and avoid
+> dependency on the DI injector.
 
 ### 1.1 Design principles - ADR-002
 
@@ -119,9 +124,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Four monad operations**: pure lifts values, map transforms, flat_map chains, run executes.
-1. **Law validation**: left identity, right identity, associativity guarantee correctness.
-1. **Independent design**: Effect does not depend on the DI injector, preserving pure semantics.
-1. **Strong composition**: flat_map enables chainable computation.
+2. **Law validation**: left identity, right identity, associativity guarantee correctness.
+3. **Independent design**: Effect does not depend on the DI injector, preserving pure semantics.
+4. **Strong composition**: flat_map enables chainable computation.
 
 **Key takeaway**: Pure compositional abstraction (ctx + Result).
 
@@ -191,7 +196,8 @@ class Effect(Generic[R, E, T]):
 
 > **Tip**: The full implementation includes apply, sequence, traverse, and more. See the source.
 
-**Note**: Async execution is handled by AsyncInjector, together with explicit boundaries such as `safe/attempt` in `di_effect_core.result.safe`. Async Effect types are not in core.
+**Note**: Async execution is handled by AsyncInjector, together with explicit boundaries such as
+`safe/attempt` in `di_effect_core.result.safe`. Async Effect types are not in core.
 
 ### 1.3 Monad law validation
 
@@ -309,12 +315,13 @@ flowchart LR
  class Sig,Hints,Filter layer3
 ```
 
-#### Diagram highlights
+#### Diagram highlights (continued)
 
-1. **Composition pattern**: Computation wraps Effect and adds dependency metadata and extension hooks.
-1. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
-1. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
-1. **Independence**: no Injector references, single responsibility.
+1. **Composition pattern**: Computation wraps Effect and adds dependency metadata and extension
+   hooks.
+2. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
+3. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
+4. **Independence**: no Injector references, single responsibility.
 
 **Key takeaway**: Effect is enhanced, not replaced.
 
@@ -410,13 +417,17 @@ class Computation(Generic[R, E, T]):
 
 ## 3. Layer 4: Injector - orchestration layer
 
-> **Section Goal**: Implement the runtime orchestrator responsible for dependency resolution and computation execution.
+> **Section Goal**: Implement the runtime orchestrator responsible for dependency resolution and
+> computation execution.
 
-**Layer 3: Registry/Scope** handles dependency management and lifecycle; **Layer 4: Injector** handles runtime orchestration and execution.
+### Layer 3: Registry/Scope\*\* handles dependency management and lifecycle; \*\*Layer 4: Injector
+
+handles runtime orchestration and execution.
 
 ### 3.1 Design principles - ADR-004, ADR-005, ADR-012
 
-The orchestration layer handles **dependency resolution and runtime execution**; dependency management and lifecycle belong to Layer 3.
+The orchestration layer handles **dependency resolution and runtime execution**; dependency
+management and lifecycle belong to Layer 3.
 
 ```text
 Dependency management = Registry + Scope
@@ -471,12 +482,14 @@ flowchart LR
  class Thread,Async highlight
 ```
 
-#### Diagram highlights
+#### Diagram highlights (continued 3)
 
 1. **Clear execution flow**: User computation -> resolve dependencies -> run -> return Result[E, T].
-1. **Component separation**: Layer 3 manages registration and lifecycle, Layer 4 orchestrates and executes.
-1. **Variant inheritance**: ThreadSafeInjector and AsyncInjector inherit the base class and add features.
-1. **Return Result**: Follows ADR-004, business errors are returned explicitly.
+2. **Component separation**: Layer 3 manages registration and lifecycle, Layer 4 orchestrates and
+   executes.
+3. **Variant inheritance**: ThreadSafeInjector and AsyncInjector inherit the base class and add
+   features.
+4. **Return Result**: Follows ADR-004, business errors are returned explicitly.
 
 **Key takeaway**: The DI injector centrally manages dependencies.
 
@@ -803,14 +816,13 @@ class DIConfig:
     limits: ResourceLimits = ResourceLimits()
 ```
 
-Note: when `diagnostics_level='debug'`, marker diagnostics include coverage stats
-(`total`, `marked`, `unmarked`, `missing`, `coverage`). `plan_cache_policy='valid'`
-prunes alias/registration drift only; `'compatible'` also prunes registry/graph
-version drift. `plan_cache_auto_prune=True` applies this policy during plan
-snapshots. `map_backend_mode` overrides the default MapBackend selection for
-the process; use with care when multiple injectors share a runtime. Resource
-limits accept `None` in `DIConfig.limits` to disable enforcement; timeout
-values are guidance only unless enforced by wrappers.
+Note: when `diagnostics_level='debug'`, marker diagnostics include coverage stats (`total`,
+`marked`, `unmarked`, `missing`, `coverage`). `plan_cache_policy='valid'` prunes alias/registration
+drift only; `'compatible'` also prunes registry/graph version drift. `plan_cache_auto_prune=True`
+applies this policy during plan snapshots. `map_backend_mode` overrides the default MapBackend
+selection for the process; use with care when multiple injectors share a runtime. Resource limits
+accept `None` in `DIConfig.limits` to disable enforcement; timeout values are guidance only unless
+enforced by wrappers.
 
 ### 4.2 Lazy[T] - break cycles
 
@@ -826,11 +838,11 @@ flowchart LR
  class A,B layer1
 ```
 
-#### Diagram highlights
+#### Diagram highlights (continued 4)
 
 1. **Break cycles**: ClassA directly depends on B, B lazily depends on A.
-1. **Dependency distinction**: solid edge is direct, dashed edge is Lazy.
-1. **Bidirectional reference**: Lazy enables two-way references without cycles.
+2. **Dependency distinction**: solid edge is direct, dashed edge is Lazy.
+3. **Bidirectional reference**: Lazy enables two-way references without cycles.
 
 **Key takeaway**: Lazy is the standard way to break dependency cycles.
 
@@ -873,13 +885,14 @@ class Lazy(Generic[T]):
 
 ### 4.3 ExecutionPlan - ADR-013 compiler
 
-**Performance target**: see `guides/perf/01_BENCHMARKS.md` (precompiled dependency resolution order).
-**ExecutionPlan structure**:
+**Performance target**: see `guides/perf/01_BENCHMARKS.md` (precompiled dependency resolution
+order). **ExecutionPlan structure**:
 
 - Stores the Computation and a stable tuple of dependency descriptors.
 - Pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists for hot-path execution.
 - Validity is based on registry and graph versions.
-- `run()` resolves dependencies via Injector; precompiled keys/registrations are used when available.
+- `run()` resolves dependencies via Injector; precompiled keys/registrations are used when
+  available.
 
 ```python
 """ExecutionPlan - compiled execution plan (ADR-013)."""
@@ -945,8 +958,9 @@ class PlanDependency:
     is_lazy: bool = False
 ```
 
-> **Note**: Sync parallel resolution is not in 1.x (ADR-014). ExecutionPlan only defines a stable resolve-and-call order.
-
+> **Note**: Sync parallel resolution is not in 1.x (ADR-014). ExecutionPlan only defines a stable
+> resolve-and-call order.
+>
 > **Tip**: The execute method is described in the compiler section of ../04/01_COMPILATION_CACHE.md.
 
 ---

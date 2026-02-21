@@ -21,6 +21,8 @@ from typing import TextIO
 
 from scripts._shared._cli import EVIDENCE_DIR_ENV
 from scripts._shared._cli import EVIDENCE_LOG_ENV
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import typer
 
 # ============================================================================
@@ -39,12 +41,16 @@ __all__ = [
     'validate_evidence_options',
 ]
 
+# ============================================================================
+# CLI
+# ============================================================================
 
 EVIDENCE_DIR_OPTION = typer.Option(
     None,
     '--evidence-dir',
     help='Write evidence logs to a specific directory.',
 )
+
 EVIDENCE_TAG_OPTION = typer.Option(
     None,
     '--evidence-tag',
@@ -130,7 +136,7 @@ def load_assumptions(path: Path) -> list:
     if not path.exists():
         return []
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
+        payload = json.loads(read_text(path, encoding='utf-8'))
     except (OSError, json.JSONDecodeError):
         return []
     return payload if isinstance(payload, list) else []
@@ -168,7 +174,7 @@ def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> N
     payload = {'updated_at': _utc_now(), 'entries': {}}
     if latest_path.exists():
         try:
-            payload = json.loads(latest_path.read_text(encoding='utf-8'))
+            payload = json.loads(read_text(latest_path, encoding='utf-8'))
         except (OSError, json.JSONDecodeError):
             payload = {'updated_at': _utc_now(), 'entries': {}}
     entries = payload.get('entries')
@@ -311,7 +317,8 @@ class EvidenceSession:
             manifest['finished_at'] = finished_at
         if exit_code is not None:
             manifest['exit_code'] = exit_code
-        self._manifest_path.write_text(
+        write_text(
+            self._manifest_path,
             json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
             encoding='utf-8',
         )

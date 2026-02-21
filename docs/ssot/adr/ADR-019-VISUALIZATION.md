@@ -8,7 +8,9 @@
 - **Latest Version**: 3.0
 - **Scope**: di-effect-core / Module / graph tooling
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: Superseded by ADR-018; retained only as a historical pointer.
 >
@@ -39,13 +41,15 @@
 
 ## Background
 
-Visualization was originally specified separately from export semantics, creating duplication and drift risk.
+Visualization was originally specified separately from export semantics, creating duplication and
+drift risk.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: Should visualization and statistics be defined separately from graph export semantics?
+**Core Question**: Should visualization and statistics be defined separately from graph export
+semantics?
 
 ### First-Principles Requirements - Invariants
 
@@ -57,7 +61,8 @@ Visualization was originally specified separately from export semantics, creatin
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Runtime backports in ADR-008; typing backports use `typing_extensions`.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Graph export and visualization metadata are defined in ADR-018.
@@ -66,7 +71,8 @@ Visualization was originally specified separately from export semantics, creatin
 
 ## Decision
 
-**Superseded by ADR-018**: Graph export formats, statistics, and visualization metadata are defined as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
+**Superseded by ADR-018**: Graph export formats, statistics, and visualization metadata are defined
+as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 
 ---
 
@@ -95,7 +101,7 @@ Visualization was originally specified separately from export semantics, creatin
 ## Alternatives
 
 1. **Keep visualization separate**: Rejected due to duplication and drift risk.
-1. **Fold into ADR-018 (chosen)**: Keeps export and visualization metadata consistent.
+2. **Fold into ADR-018 (chosen)**: Keeps export and visualization metadata consistent.
 
 ---
 

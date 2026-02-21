@@ -1,15 +1,23 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-02-14
+- **Last Updated**: 2026-02-21
 - **Status**: Complete
-- **Project Status**: Implementation complete; core + extension packages shipped; SSOT checks automated; tests green (1437 passed, 1 deselected; zero skipped), 96.52% line coverage (matrix py36-py313; local py313)
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [Overview](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+
+---
+
+## Project Status
+
+Implementation complete; core + extension packages shipped; SSOT checks automated; 1437 tests passed
+(1 deselected, zero skipped); 96.52% line coverage (matrix py36-py313; local py313).
 
 ---
 
 ## Executive Summary
 
-The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs (34 Accepted / 0 Draft / 1 Superseded, see adr/README). Core runtime, extensions, tests, and documentation are aligned with SSOT.
+The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs (34 Accepted / 0
+Draft / 1 Superseded, see adr/README). Core runtime, extensions, tests, and documentation are
+aligned with SSOT.
 
 **Key achievements**:
 
@@ -17,7 +25,9 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 - 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
 - 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
 - Progressive compilation + shared plan cache + metrics implemented
-- SSOT checks automated via policy gates; the policy registry (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror
+- SSOT checks automated via policy gates; the policy registry
+  (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in
+  `guides/data-platform/90_APPENDIX.md` is the documentation mirror
 - 12-member expert committee approval (8.2/10); P0 issues fixed (2026-01-22)
 
 ---
@@ -28,16 +38,16 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 
 | Document                                                                                                                                                                         | Lines | Content                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------- |
-| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 776   | Quick start, core concepts, API reference          |
-| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                                                                                             | 166   | Examples, performance, FAQ                         |
+| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 791   | Quick start, core concepts, API reference          |
+| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                                                                                             | 176   | Examples, performance, FAQ                         |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)                                                                | 1249  | Architecture, concurrency model, data flow         |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)                                                            | 1265  | Type system, five-layer architecture, generics     |
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1955  | **Full implementation code (core modules)**        |
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md)                                                                              | 999   | Plugin system, testing standards                   |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)                                          | 1126  | Advanced feature implementation                    |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 166   | 4-phase implementation roadmap + type system guide |
-| [adr/README.md](../../adr/README.md)                                                                                                                                             | 147   | 35 ADR decisions                                   |
-| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 23    | Planning overview (landing summary)                |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 179   | 4-phase implementation roadmap + type system guide |
+| [adr/README.md](../../adr/README.md)                                                                                                                                             | 150   | 35 ADR decisions                                   |
+| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 29    | Planning overview (landing summary)                |
 
 **Counts**: see [../README.md](../README.md) Document Statistics
 
@@ -49,8 +59,10 @@ SSOT: [adr/ADR_INDEX.md](../../adr/ADR_INDEX.md) (README is a reading guide)
 
 **Overview**:
 
-- **P0**: ADR-001, ADR-002, ADR-004, ADR-005, ADR-009, ADR-023, ADR-028, ADR-029, ADR-030, ADR-032, ADR-033
-- **P1**: ADR-003, ADR-006, ADR-007, ADR-008, ADR-010, ADR-011, ADR-012, ADR-013, ADR-020, ADR-025, ADR-027, ADR-031, ADR-034
+- **P0**: ADR-001, ADR-002, ADR-004, ADR-005, ADR-009, ADR-023, ADR-028, ADR-029, ADR-030, ADR-032,
+  ADR-033
+- **P1**: ADR-003, ADR-006, ADR-007, ADR-008, ADR-010, ADR-011, ADR-012, ADR-013, ADR-020, ADR-025,
+  ADR-027, ADR-031, ADR-034
 - **P2**: ADR-014, ADR-015, ADR-016, ADR-017, ADR-018, ADR-021, ADR-022, ADR-024, ADR-026, ADR-035
 
 **Status notes**:
@@ -218,7 +230,8 @@ tests/
 ```
 
 - **Coverage targets**: Line >= 95%, Branch >= 90%
-- **Current results**: 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
+- **Current results**: 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local
+  py313)
 
 ### Code quality
 
@@ -261,20 +274,20 @@ RUN-94
 
 ### Fixes completed - 2026-01-22
 
-**Issue #1: Computation.from_function closure binding bug**
+#### Issue #1: Computation.from_function closure binding bug
 
 - Updated ../02/01_CORE_TYPES_SPEC.md (type definitions)
 - Updated ../03/01_CORE_TYPES_IMPLEMENTATION.md (implementation code)
 - Simplified to `return cls(_fn=fn)` direct wrapping
 
-**Issue #2: Result type definition error**
+##### Issue #2: Result type definition error
 
 - Updated ../02/01_CORE_TYPES_SPEC.md + ../03/01_CORE_TYPES_IMPLEMENTATION.md
 - Success/Failure are closed hierarchy `Generic[E, T]`
 - Union is only for local narrowing, not semantic SSOT
 - Added `Result.success` / `Result.failure` constructors and Safe boundary notes
 
-**Issue #3: Registry version race**
+###### Issue #3: Registry version race
 
 - Updated ../03/02_DI_SYSTEM.md (Registry implementation)
 - Added `threading.RLock()` to protect all version operations
@@ -298,7 +311,7 @@ RUN-94
 - ADR-034: determinism tests + policy registry lint
 - ADR-035: parity tests + deterministic export ordering + policy registry lint
 
-2. **Release prep**
+1. **Release prep**
 
 - [OK] Update version + changelog (2026-01-31, v0.3.0)
 - [ ] Publish packages
@@ -323,22 +336,22 @@ RUN-94
 
 ### Key decision recap
 
-**Why five layers?**
+#### Why five layers?
 
 - Result\[E, T\]: explicit error boundary
 - Effect\[R, E, T\]: pure composition, composable
 - Computation\[R, E, T\]: extension carrier and dependency metadata
 - Registry/Scope: dependency management
-- Injector: runtime orchestration
-  -> Clear separation of concerns
+- Injector: runtime orchestration -> Clear separation of concerns
 
-**Why keep both networkx and graphlib?**
+##### Why keep both networkx and graphlib?
 
-- graphlib provides stdlib topological sorting and deterministic cycle detection (default path; older versions use graphlib_backport with same import path)
+- graphlib provides stdlib topological sorting and deterministic cycle detection (default path;
+  older versions use graphlib_backport with same import path)
 - networkx provides full cycle enumeration and advanced graph analysis (optional)
 - Together they cover core dependency graph analysis needs without a hard dependency
 
-**Why use flat_map naming?**
+###### Why use flat_map naming?
 
 - Familiarity in the Python ecosystem (Scala style)
 - Self-explanatory (flatten + map)
@@ -372,7 +385,8 @@ RUN-94
 
 ## Change Log (Minor)
 
-Note: Some entries mention skipped tests from the legacy env-gated regime; zero-skip policy is now enforced (stubs default).
+Note: Some entries mention skipped tests from the legacy env-gated regime; zero-skip policy is now
+enforced (stubs default).
 
 | Version | Date       | Summary                                                                                                                                                                                                                                                                  |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

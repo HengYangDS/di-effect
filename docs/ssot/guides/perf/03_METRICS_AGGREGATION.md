@@ -2,11 +2,15 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-20
-- **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 ## Overview
 
-The `MetricsAggregator` provides statistical analysis of resolution metrics across multiple operations. Use it to monitor batch resolutions, analyze performance patterns, and identify outliers.
+The `MetricsAggregator` provides statistical analysis of resolution metrics across multiple
+operations. Use it to monitor batch resolutions, analyze performance patterns, and identify
+outliers.
 
 ---
 
@@ -268,7 +272,7 @@ Immutable dataclass containing aggregated statistics.
 | `p95_resolution_time_ms`      | `float`         | 95th percentile resolution time             |
 | `p99_resolution_time_ms`      | `float`         | 99th percentile resolution time             |
 
-#### Methods
+#### Methods (continued)
 
 ##### `to_dict() -> dict`
 
@@ -311,7 +315,7 @@ Example output:
 
 Percentiles use linear interpolation between closest ranks:
 
-```
+```text
 rank = (percentile / 100) * (n - 1)
 value = lower + fraction * (upper - lower)
 ```

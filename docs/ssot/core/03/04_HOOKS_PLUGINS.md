@@ -5,8 +5,10 @@
 - **Next**: [../03/05_TESTING.md](../03/05_TESTING.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-11
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Last Updated**: 2026-02-21
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -28,13 +30,15 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 ## Table of Contents
 
 1. [hooks.py](#1-hookspy) - hook system (ADR-027)
-1. [plugins/opentelemetry.py](#2-pluginsopentelemetrypy---extension-only) - telemetry plugin (ADR-015, extension-only, di-effect-observability)
+2. [plugins/opentelemetry.py](#2-pluginsopentelemetrypy---extension-only) - telemetry plugin
+   (ADR-015, extension-only, di-effect-observability)
 
 ---
 
 ## 1. hooks.py
 
-> **Section Goal**: Implement the plugin hook system using Pluggy, define HookSpecs and HookManager, and support dependency resolution, Computation execution, and Scope lifecycle extension points.
+> **Section Goal**: Implement the plugin hook system using Pluggy, define HookSpecs and HookManager,
+> and support dependency resolution, Computation execution, and Scope lifecycle extension points.
 
 **ADR-027**: Hook system (Pluggy-based, event envelope)
 
@@ -155,7 +159,8 @@ def get_global_hooks() -> HookManager:
 
 **Lifecycle + resilience**:
 
-- `register()` validates plugin manifests and calls optional `setup()`; failures unregister the plugin.
+- `register()` validates plugin manifests and calls optional `setup()`; failures unregister the
+  plugin.
 - `unregister()` calls optional `teardown()` before removing the plugin.
 - Hook handler exceptions are isolated per handler; one bad plugin does not block the rest.
 
@@ -169,14 +174,15 @@ def get_global_hooks() -> HookManager:
 
 **Event context reuse**:
 
-- When emitting related events, reuse a mutable context dict (via
-  `event_context_map(...)` or by passing the same dict to `build_event`) so plugins
-  can attach state across start/end/error flows.
+- When emitting related events, reuse a mutable context dict (via `event_context_map(...)` or by
+  passing the same dict to `build_event`) so plugins can attach state across start/end/error flows.
 
 **Plugin manifests**:
 
-- Core helper: `di_effect_core.hooks.plugins.Manifest` + `manifest_schema_json()` for CI and tooling.
-- Observability plugins can still expose `manifest()` returning `PluginManifest` (capabilities + event coverage).
+- Core helper: `di_effect_core.hooks.plugins.Manifest` + `manifest_schema_json()` for CI and
+  tooling.
+- Observability plugins can still expose `manifest()` returning `PluginManifest` (capabilities +
+  event coverage).
 - Contract helper: `di_effect_observability.contracts.assert_manifest(plugin)` (extension layer).
 
 Example:
@@ -209,10 +215,13 @@ class MyPlugin:
 ## 2. plugins/opentelemetry.py - extension-only
 
 > **Location**: `di-effect-observability/plugins/opentelemetry.py` (extension package).
-
-> **Section Goal**: Implement the OpenTelemetry plugin for distributed tracing (traces), metrics, slow dependency detection, and error tracking to support production observability (extension-only, di-effect-observability).
 >
-> **Note**: This plugin lives in the `di-effect-observability` extension package. Core does not depend on OpenTelemetry.
+> **Section Goal**: Implement the OpenTelemetry plugin for distributed tracing (traces), metrics,
+> slow dependency detection, and error tracking to support production observability (extension-only,
+> di-effect-observability).
+>
+> **Note**: This plugin lives in the `di-effect-observability` extension package. Core does not
+> depend on OpenTelemetry.
 
 **ADR-015**: OpenTelemetry event-driven implementation
 
@@ -281,7 +290,8 @@ hooks.register(OpenTelemetryPlugin(service_name='my-service', slow_threshold_ms=
 
 **Notes**:
 
-- Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are present.
+- Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are
+  present.
 - Handles events by name; see `plugins/opentelemetry.py` for full mapping.
 
 ---
@@ -290,10 +300,10 @@ hooks.register(OpenTelemetryPlugin(service_name='my-service', slow_threshold_ms=
 
 ```text
 Module Lines Purpose
-______________________________________________________________________
+---
 hooks.py ~145 Hook system (Pluggy)
 di-effect-observability/plugins/opentelemetry.py ~217 OpenTelemetry integration (extension-only)
-______________________________________________________________________
+---
 Total ~360 Hooks + Plugins (2 modules)
 ```
 
@@ -309,7 +319,9 @@ tests/di_effect_core/
 tests/di_effect_observability/
 +-- test_opentelemetry.py # OTel integration, traces + metrics (extension-only)
 
-Coverage target: >85%
+Coverage target: Line >=95%, Branch >=90%
+Critical paths: 100%
+Failure path coverage: >80%
 ```
 
 ---

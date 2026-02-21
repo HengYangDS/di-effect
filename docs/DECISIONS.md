@@ -1,10 +1,12 @@
 # Architecture Decision Flowchart for di-effect
 
-**Choose the right patterns for your use case**
+## Choose the right patterns for your use case
+
+---
 
 ## 🎯 Quick Decision Tree
 
-```
+```text
 Start Here
     │
     ├─→ Need dependency injection?
@@ -654,32 +656,32 @@ Before choosing a pattern, ask:
 ### If you need DI → Start here:
 
 1. `examples/foundations/injector_basics.py`
-1. `../examples/notebooks/quickstart/hello_di.ipynb`
-1. `examples/foundations/injector_scopes.py`
+2. `../examples/notebooks/quickstart/hello_di.ipynb`
+3. `examples/foundations/injector_scopes.py`
 
 ### If you need error handling → Start here:
 
 1. `examples/foundations/result_basics.py`
-1. `../examples/notebooks/quickstart/result_patterns.ipynb`
-1. `examples/foundations/result_patterns.py`
+2. `../examples/notebooks/quickstart/result_patterns.ipynb`
+3. `examples/foundations/result_patterns.py`
 
 ### If you need pipelines → Start here:
 
 1. `examples/dsl_and_pipelines/pipeline_hello_world.py`
-1. `../examples/notebooks/quickstart/first_pipeline.ipynb`
-1. `examples/dsl_and_pipelines/pipeline_steps.py`
+2. `../examples/notebooks/quickstart/first_pipeline.ipynb`
+3. `examples/dsl_and_pipelines/pipeline_steps.py`
 
 ### If you need CDC/PIT → Start here:
 
 1. Read glossary in `examples/README.md`
-1. `examples/cdc_and_pit/cdc_to_pit.py`
-1. `examples/quant_scenarios/daily_factor_pipeline.py`
+2. `examples/cdc_and_pit/cdc_to_pit.py`
+3. `examples/quant_scenarios/daily_factor_pipeline.py`
 
 ### If you need production patterns → Start here:
 
 1. `../examples/notebooks/quickstart/production_patterns.ipynb`
-1. `docs/TESTING_GUIDE.md`
-1. `examples/advanced_production/monitoring.py`
+2. `docs/TESTING_GUIDE.md`
+3. `examples/advanced_production/monitoring.py`
 
 ---
 
@@ -691,6 +693,10 @@ Before choosing a pattern, ask:
 - **Testing Guide**: `docs/TESTING_GUIDE.md`
 - **Contributing**: `examples/CONTRIBUTING.md`
 
-**Last Updated**: 2026-02-21
-**Purpose**: Help developers choose the right pattern for their use case
-**Audience**: All levels (beginner to expert)
+---
+
+## 📜 Documentation
+
+- **Last Updated**: 2026-02-21
+- **Purpose**: Help developers choose the right pattern for their use case
+- **Audience**: All levels (beginner to expert)

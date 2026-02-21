@@ -4,7 +4,8 @@
 - **Last Updated**: 2026-02-20
 - **Purpose**: Naming conventions and advanced type system examples
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -49,7 +50,8 @@ effect.flatMap(lambda x: Effect.pure(x * 2)) # Non-standard alias
 ### 10.1 Centralized TypeVar Management
 
 - **Example ID**: `TYPEVAR-001`
-- **Document references**: core/02/02_ADVANCED_TYPES.md Section 5.1.1, core/05/01_IMPLEMENTATION_GUIDE.md Appendix B
+- **Document references**: core/02/02_ADVANCED_TYPES.md Section 5.1.1,
+  core/05/01_IMPLEMENTATION_GUIDE.md Appendix B
 
 ```python
 # Correct: import centralized TypeVars from types.py
@@ -83,9 +85,9 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 **Why centralized**:
 
 1. **Consistency**: all modules share the same TypeVar definitions
-1. **Variance alignment**: consistent variance decisions across modules
-1. **Maintainability**: naming and variance strategies are centralized
-1. **Automated checks**: pre-commit hooks can detect violations
+2. **Variance alignment**: consistent variance decisions across modules
+3. **Maintainability**: naming and variance strategies are centralized
+4. **Automated checks**: pre-commit hooks can detect violations
 
 ### 10.2 Variance Decision Rules
 
@@ -118,7 +120,7 @@ ErrorHandler = Callable[[E_contra], None]
 
 ---
 
-## Document Navigation
+## Document Navigation (continued)
 
 - **Previous**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
 - **Next**: [08 Application Patterns](08_APPLICATION_PATTERNS.md)
@@ -147,5 +149,4 @@ This module contains the following Example IDs:
 
 ## Maintenance
 
-**Document owner**: DI+Effect framework team
-**Review cadence**: Required before every release
+**Document owner**: DI+Effect framework team **Review cadence**: Required before every release

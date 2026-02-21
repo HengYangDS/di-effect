@@ -6,7 +6,9 @@
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -30,7 +32,8 @@ Developers who have finished the quick start and want real-world examples and co
 - Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md)
 - Understand basic DI and Effect concepts
 
-**Note on output in examples**: These samples return or collect data objects rather than printing. In production:
+**Note on output in examples**: These samples return or collect data objects rather than printing.
+In production:
 
 - Use structured logging: `logger.info('event_name', **data.to_dict())`
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
@@ -74,15 +77,15 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 ### 7.3 Optimization Suggestions
 
 1. **Use compilation**: enable `auto_compile=True` by default
-1. **Choose scope wisely**:
+2. **Choose scope wisely**:
 
 - Database -> SINGLETON
 - Request -> TRANSIENT
 - RequestContext -> REQUEST
 - TenantState -> SESSION
 
-3. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
-1. **Avoid overusing DI**: simple functions do not need DI
+1. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
+2. **Avoid overusing DI**: simple functions do not need DI
 
 ---
 
@@ -98,19 +101,23 @@ Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ### 9.1 Deepen Understanding
 
-1. **Architecture**: Read [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) and [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
+1. **Architecture**: Read [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) and
+   [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
 
 - Five-layer architecture
 - Three-tier concurrency model
 - DependencyGraph algorithms
 
-2. **Type system**: Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) and [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
+1. **Type system**: Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) and
+   [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
 
 - Monad law validation
 - Generic constraints
 - Variance rules
 
-3. **Implementation**: Read [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
+1. **Implementation**: Read
+   [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) +
+   [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
 
 - Core algorithms
 - Optimization techniques

@@ -84,7 +84,7 @@ def test_kafka_clients_integration():
 
 def test_rabbitmq_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_RABBITMQ', 'rabbitmq skipped via DI_EFFECT_IT_SKIP_RABBITMQ')
-    url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://admin:DI_Effect_666!@localhost:5672')
+    url = _env_or_default('DI_EFFECT_IT_RABBITMQ_URL', 'amqp://admin:ChangeMe_123!@localhost:5672')
     option = optional('pika')
     module = _require_real(option, 'pika') if _use_real() else _StubPikaModule()
     connection = create_rabbitmq_connection(url, module=module)

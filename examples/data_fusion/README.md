@@ -6,7 +6,9 @@
 
 **Time**: 1h 20min total
 
-Comprehensive examples demonstrating **multi-source data fusion** for quantitative data platforms. Learn to combine data from multiple sources (RDBMS, CSV, S3), resolve conflicts using timestamp-based strategies, and integrate fusion with CDC/PIT workflows.
+Comprehensive examples demonstrating **multi-source data fusion** for quantitative data platforms.
+Learn to combine data from multiple sources (RDBMS, CSV, S3), resolve conflicts using
+timestamp-based strategies, and integrate fusion with CDC/PIT workflows.
 
 ## Why Data Fusion?
 
@@ -75,7 +77,7 @@ pip install faker
 - Fan-out writes to multiple sinks (DolphinDB + CSV)
 - Complete ETL workflow with declarative spec
 
-**Key Pattern**: **Timestamp-Based Merge**
+#### Key Pattern\*\*: \*\*Timestamp-Based Merge
 
 ```python
 from di_effect_data.fusion import merge_latest_rows
@@ -94,7 +96,7 @@ def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
 
 **Workflow**:
 
-```
+```text
 extract_rdbms ──→ merge_bars ──→ load_ddb (DolphinDB)
                      ↑
 extract_csv ─────────┘         └→ load_csv (CSV export)
@@ -103,12 +105,12 @@ extract_csv ─────────┘         └→ load_csv (CSV export)
 **Business Logic**:
 
 1. `extract_rdbms`: Query SQLite for vendor A data (updated_at=100, 120)
-1. `extract_csv`: Read CSV for vendor B data (updated_at=180, 140)
-1. `merge_bars`: For overlapping `bar_id='2026-01-02|000001.SZ'`:
+2. `extract_csv`: Read CSV for vendor B data (updated_at=180, 140)
+3. `merge_bars`: For overlapping `bar_id='2026-01-02|000001.SZ'`:
    - Vendor A has `updated_at=120` → `close=13.4`
    - Vendor B has `updated_at=180` → `close=13.6`
    - **Result**: Use vendor B (latest timestamp) → `close=13.6`
-1. `load_ddb` + `load_csv`: Write 3 fused rows to both sinks
+4. `load_ddb` + `load_csv`: Write 3 fused rows to both sinks
 
 **Run**:
 
@@ -139,7 +141,7 @@ python -m examples.data_fusion.multi_source_fusion
 - Produce checkpoint for incremental processing
 - Extract metrics for monitoring (conflicts resolved, rows merged)
 
-**Key Pattern**: **Multi-Source CDC Pipeline**
+#### Key Pattern\*\*: \*\*Multi-Source CDC Pipeline
 
 ```python
 from di_effect_data.fusion import build_multi_source_cdc_payload
@@ -169,7 +171,7 @@ def merge_zipper(events: List[Event]) -> Dict[str, object]:
 
 **Workflow**:
 
-```
+```text
 extract_rdbms ──→ normalize_events ──→ select_events ──→ merge_zipper ──→ select_zipper ──→ load_zipper (DolphinDB)
                         ↑                   ↓                    ↓
 extract_csv ───────────┘          select_metrics        select_checkpoint
@@ -180,10 +182,10 @@ extract_csv ───────────┘          select_metrics        
 **Business Logic**:
 
 1. Extract from 2 sources (RDBMS + CSV)
-1. Normalize into CDC events with conflict resolution
-1. Generate zipper table rows with `valid_from`, `valid_to`, `is_current`
-1. Produce checkpoint for next incremental run
-1. Export metrics (conflicts resolved, sources used)
+2. Normalize into CDC events with conflict resolution
+3. Generate zipper table rows with `valid_from`, `valid_to`, `is_current`
+4. Produce checkpoint for next incremental run
+5. Export metrics (conflicts resolved, sources used)
 
 **Run**:
 
@@ -219,7 +221,7 @@ python -m examples.data_fusion.multi_source_pit
 - Parallel sink execution (CSV + JSON writes happen concurrently)
 - Minimal boilerplate with declarative spec
 
-**Key Pattern**: **Fan-Out Writes**
+#### Key Pattern\*\*: \*\*Fan-Out Writes
 
 ```python
 # Define multiple sinks for the same dataset
@@ -238,7 +240,7 @@ pipeline('a_share_daily_multi_sink').steps(
 
 **Workflow**:
 
-```
+```text
 extract_bars ──→ transform_bars ──→ load_csv (CSV)
                                   └→ load_json (JSON)
 ```
@@ -267,19 +269,19 @@ python -m examples.data_fusion.multi_sink
 
 ### For New Users (Start Here)
 
-**1. multi_sink.py (10 min)**
+#### 1. multi_sink.py (10 min)
 
 - Simplest pattern: fan-out writes
 - No fusion logic, just multiple destinations
 - Learn declarative sink specification
 
-**2. multi_source_fusion.py (30 min)**
+##### 2. multi_source_fusion.py (30 min)
 
 - Core fusion algorithm: `merge_latest_rows()`
 - Conflict resolution with timestamps
 - Multi-source extraction + multi-sink loads
 
-**3. multi_source_pit.py (40 min)**
+###### 3. multi_source_pit.py (40 min)
 
 - Complete production workflow
 - Integration with CDC/PIT patterns
@@ -339,7 +341,8 @@ extract_s3 = extract_step(
 )
 ```
 
-See [`data_ingestion/connector_postgres.py`](../data_ingestion/README.md#1-connector_postgrespy) for production database configuration.
+See [`data_ingestion/connector_postgres.py`](../data_ingestion/README.md#1-connector_postgrespy) for
+production database configuration.
 
 ---
 
@@ -408,11 +411,12 @@ def normalize_events_multi(rdbms, csv, api) -> Dict[str, object]:
 
 ### 3. Alternative Data Integration (Design Pattern)
 
-**Scenario**: Integrate alternative data (social sentiment, satellite imagery, web scraping) with traditional market data.
+**Scenario**: Integrate alternative data (social sentiment, satellite imagery, web scraping) with
+traditional market data.
 
 **Architecture**:
 
-```
+```text
 Traditional Sources          Alternative Sources
 ┌─────────────────┐         ┌──────────────────┐
 │ RDBMS (prices)  │         │ S3 (sentiment)   │
@@ -569,7 +573,8 @@ normalize_events(
 
 **Impact**: 10-30% overstatement of returns due to look-ahead bias.
 
-**See Also**: [`cdc_and_pit/README.md`](../cdc_and_pit/README.md#critical-insight-publish_date-vs-report_date)
+**See Also**:
+[`cdc_and_pit/README.md`](../cdc_and_pit/README.md#critical-insight-publish_date-vs-report_date)
 
 ### Pitfall 2: Key Field Cardinality Mismatch
 
@@ -676,7 +681,8 @@ def deduplicate(rows: List[Row]) -> List[Row]:
 
 **Cause**: `register_dolphindb_io()` writes mock JSON files, not real DolphinDB.
 
-**Explanation**: The examples use a **mock DolphinDB connector** for portability (no Docker required).
+**Explanation**: The examples use a **mock DolphinDB connector** for portability (no Docker
+required).
 
 **Verification**:
 
@@ -709,10 +715,12 @@ register_dolphindb_io_real(
 
 ### API Documentation
 
-- **Fusion API**: [`di_effect_data.fusion`](../../packages/di-effect-data/src/di_effect_data/fusion/__init__.py)
+- **Fusion API**:
+  [`di_effect_data.fusion`](../../packages/di-effect-data/src/di_effect_data/fusion/__init__.py)
   - `merge_latest_rows()` - Timestamp-based merge
   - `build_multi_source_cdc_payload()` - CDC event normalization
-- **CDC/PIT API**: [`di_effect_data.cdc`](../../packages/di-effect-data/src/di_effect_data/cdc/__init__.py)
+- **CDC/PIT API**:
+  [`di_effect_data.cdc`](../../packages/di-effect-data/src/di_effect_data/cdc/__init__.py)
   - `merge_cdc_events()` - Zipper table generation
   - `build_checkpoint()` - Incremental checkpoint
 
@@ -724,9 +732,12 @@ register_dolphindb_io_real(
 
 ### Papers & Articles
 
-- **Point-in-Time Data**: [Avoiding Look-Ahead Bias in Backtesting](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2989816)
-- **Data Quality**: [Data Quality Challenges in Quantitative Finance](https://www.risk.net/data-quality-challenges)
-- **Multi-Source Fusion**: [Vendor Data Consolidation Best Practices](https://www.cftc.gov/sites/default/files/2019-12/oceo_marketdata1218.pdf)
+- **Point-in-Time Data**:
+  [Avoiding Look-Ahead Bias in Backtesting](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2989816)
+- **Data Quality**:
+  [Data Quality Challenges in Quantitative Finance](https://www.risk.net/data-quality-challenges)
+- **Multi-Source Fusion**:
+  [Vendor Data Consolidation Best Practices](https://www.cftc.gov/sites/default/files/2019-12/oceo_marketdata1218.pdf)
 
 ---
 
@@ -739,14 +750,15 @@ After mastering data fusion:
    - See fusion in daily factor pipelines
    - Real-world performance characteristics
 
-1. **Orchestrate Daily Jobs** → [`orchestration/`](../orchestration/README.md)
+2. **Orchestrate Daily Jobs** → [`orchestration/`](../orchestration/README.md)
 
    - Schedule multi-source fusion with Airflow
    - Incremental processing with checkpoints
 
-1. **Add Data Quality Checks** → [`governance_and_quality/`](../governance_and_quality/README.md)
+3. **Add Data Quality Checks** → [`governance_and_quality/`](../governance_and_quality/README.md)
 
    - Validate fusion output
    - Track data lineage across vendors
 
-**Questions?** Open an issue with the `data-fusion` label: [di-effect Issues](https://github.com/your-org/di-effect/issues)
+**Questions?** Open an issue with the `data-fusion` label:
+[di-effect Issues](https://github.com/your-org/di-effect/issues)

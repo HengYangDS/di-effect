@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-11
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -32,7 +33,9 @@ Key takeaways:
 
 - Versioning and observability are non-optional.
 - Compatibility must be preserved across adapters.
-- Policy keys follow the policy registry (`di_effect_data/policy/registry.toml`); Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; signals are emitted by adapters and hooks.
+- Policy keys follow the policy registry (`di_effect_data/policy/registry.toml`); Appendix A in
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation
+  mirror; signals are emitted by adapters and hooks.
 - Hot path SLA handling is centralized in [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md).
 
 Summary:
@@ -46,12 +49,20 @@ Summary:
 
 Detail checklist:
 
-- **Code-as-config**: metadata in code -> PipelineSpec; env overrides via typed config; dynaconf/python-dotenv/pydantic v1.
-- **Versioning**: `release.version` tagged; breaking schema => new version; backfills pinned to release; rollback via adapter runbooks.
-- **Change window**: release freeze calendar; emergency override requires approval; log `change_window_id` + `freeze.override_id`.
-- **Observability/Lineage**: Result metadata for tracing/audit; tags + `ownership.team` route signals; `inputs/outputs` export lineage; hooks/logs emitted by adapters; runtime context normalized.
-- **Dependency map**: maintain critical dependency list + owners; drill annually; store evidence in the audit sink.
-- **Adapter compatibility**: preserve order + edges; map retries/timeouts; preserve Result boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
+- **Code-as-config**: metadata in code -> PipelineSpec; env overrides via typed config;
+  dynaconf/python-dotenv/pydantic v1.
+- **Versioning**: `release.version` tagged; breaking schema => new version; backfills pinned to
+  release; rollback via adapter runbooks.
+- **Change window**: release freeze calendar; emergency override requires approval; log
+  `change_window_id` + `freeze.override_id`.
+- **Observability/Lineage**: Result metadata for tracing/audit; tags + `ownership.team` route
+  signals; `inputs/outputs` export lineage; hooks/logs emitted by adapters; runtime context
+  normalized.
+- **Dependency map**: maintain critical dependency list + owners; drill annually; store evidence in
+  the audit sink.
+- **Adapter compatibility**: preserve order + edges; map retries/timeouts; preserve Result
+  boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export
+  ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
 
 ---
 
@@ -180,7 +191,8 @@ Required report (weekly):
 - release/promotion activity
 - top cost drivers by `ownership.team`
 
-Template: see Appendix P (Ops Report Template) in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-p-ops-report-template-minimal).
+Template: see Appendix P (Ops Report Template) in
+[../90_APPENDIX.md](../90_APPENDIX.md#appendix-p-ops-report-template-minimal).
 
 ---
 
@@ -208,7 +220,8 @@ Key takeaways:
 
 Checklist:
 
-- Stop Airflow (RUN-28 `down`), remove `var/tools/integration/postgres`, then restart RUN-33 and RUN-28.
+- Stop Airflow (RUN-28 `down`), remove `var/tools/integration/postgres`, then restart RUN-33 and
+  RUN-28.
 - Recreate Airflow users if needed (`airflow users create` runs in the compose entrypoint).
 
 ---
@@ -236,5 +249,6 @@ Key takeaways:
 
 Checklist:
 
-- Trigger with a UTC timestamp or explicit offset (example: `--logical-date 2026-02-10T01:58:03+00:00`).
+- Trigger with a UTC timestamp or explicit offset (example:
+  `--logical-date 2026-02-10T01:58:03+00:00`).
 - Clear stuck future-dated runs with `RUN-26 clean --states queued,running` before re-triggering.

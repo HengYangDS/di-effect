@@ -15,168 +15,35 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._python_config import get_python_default
+from scripts._shared._script_utils import COMPAT_PACKAGE
+from scripts._shared._script_utils import CORE_PACKAGE
+from scripts._shared._script_utils import package_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Print environment bootstrap commands.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 MIN_CD_ARGS = 2
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
 
+app = typer.Typer(help='Print environment bootstrap commands.', add_completion=False)
 
-def _format_header(title: str) -> str:
-    """Format header."""
-    return f'== {title} =='
-
-
-def _format_lines(lines: Iterable[str]) -> str:
-    return '\n'.join(lines)
-
-
-def _run_commands(lines: List[str], cwd: Path) -> int:
-    """Run commands."""
-    current_cwd = cwd
-    env = dict(os.environ)
-    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
-    for line in lines:
-        if not line or line.lstrip().startswith('#'):
-            continue
-        if line.startswith('cd '):
-            args = shlex.split(line)
-            if len(args) >= MIN_CD_ARGS:
-                target = Path(args[1])
-                if not target.is_absolute():
-                    target = (current_cwd / target).resolve()
-                current_cwd = target
-            continue
-        args = shlex.split(line)
-        if not args:
-            continue
-        result = subprocess.run(args, cwd=str(current_cwd), check=False, env=env)
-        if result.returncode != 0:
-            return result.returncode
-    return 0
-
-
-def _poetry_path(root: Path, override: Optional[str]) -> Path:
-    """Return poetry path."""
-    if override:
-        return Path(override)
-    return root / 'var' / 'venvs' / 'poetry-dev'
-
-
-def _venv_path(root: Path, override: Optional[str]) -> Path:
-    """Return venv path."""
-    if override:
-        return Path(override)
-    return root / 'var' / 'venvs' / 'dev'
-
-
-def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
-    """Return pip section."""
-    venv_path = _venv_path(root, venv_dir).as_posix()
-    return (
-        'pip + venv',
-        [
-            f'python -m venv {venv_path}',
-            '# activate the venv before installing',
-            'python -m pip install --upgrade pip',
-            'python -m pip install -r .config/requirements/requirements-dev.txt',
-        ],
-    )
-
-
-def _uv_section(
-    root: Path,
-    venv_dir: Optional[str],
-    python: Optional[str],
-    default_python: str,
-) -> Tuple[str, List[str]]:
-    """Return uv section."""
-    venv_path = _venv_path(root, venv_dir).as_posix()
-    target_python = python or default_python
-    venv_cmd = f'uv venv {venv_path} --python {target_python}'
-    return (
-        'uv',
-        [
-            venv_cmd,
-            'uv pip sync .config/requirements/requirements-dev.lock',
-            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2.txt',
-            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic1.txt',
-            f'# optional: uv pip compile --python {target_python} .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock',
-        ],
-    )
-
-
-def _conda_section() -> Tuple[str, List[str]]:
-    """Return conda section."""
-    return (
-        'conda',
-        [
-            'conda env create -f .config/env/environment.yml',
-            '# activate the env before installing optional deps',
-            '# conda activate di-effect',
-            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt',
-        ],
-    )
-
-
-def _poetry_section(
-    root: Path,
-    poetry_dir: Optional[str],
-    python: Optional[str],
-    default_python: str,
-) -> Tuple[str, List[str]]:
-    """Return poetry section."""
-    rel_path = _poetry_path(root, poetry_dir).as_posix()
-    target_python = python or default_python
-    return (
-        'poetry',
-        [
-            f'poetry new {rel_path}/di-effect-dev',
-            f'cd {rel_path}/di-effect-dev',
-            f'poetry env use {target_python}',
-            f'poetry add --editable {root.as_posix()}/packages/di-effect-core',
-            f'poetry add --editable {root.as_posix()}/packages/di-effect-compat',
-            '# add more packages as needed',
-        ],
-    )
-
-
-def _sections(
-    root: Path,
-    venv_dir: Optional[str],
-    poetry_dir: Optional[str],
-    python: Optional[str],
-    default_python: str,
-) -> List[Tuple[str, List[str]]]:
-    """Return sections."""
-    return [
-        _pip_section(root, venv_dir),
-        _uv_section(root, venv_dir, python, default_python),
-        _conda_section(),
-        _poetry_section(root, poetry_dir, python, default_python),
-    ]
+# Helpers
 
 
 _DEFAULTS = SimpleNamespace(
@@ -238,6 +105,152 @@ def run(  # noqa: PLR0913
     return _run(args)
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _format_header(title: str) -> str:
+    """Format header."""
+    return f'== {title} =='
+
+
+def _format_lines(lines: Iterable[str]) -> str:
+    return '\n'.join(lines)
+
+
+def _run_commands(lines: List[str], cwd: Path) -> int:
+    """Run commands."""
+    current_cwd = cwd
+    env = dict(os.environ)
+    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
+    for line in lines:
+        if not line or line.lstrip().startswith('#'):
+            continue
+        if line.startswith('cd '):
+            args = shlex.split(line)
+            if len(args) >= MIN_CD_ARGS:
+                target = Path(args[1])
+                if not target.is_absolute():
+                    target = (current_cwd / target).resolve()
+                current_cwd = target
+            continue
+        args = shlex.split(line)
+        if not args:
+            continue
+        result = subprocess.run(args, cwd=str(current_cwd), check=False, env=env)
+        if result.returncode != 0:
+            return result.returncode
+    return 0
+
+
+def _poetry_path(root: Path, override: Optional[str]) -> Path:
+    """Return poetry path."""
+    if override:
+        return Path(override)
+    return root / 'var' / 'venvs' / 'poetry-dev'
+
+
+def _venv_path(root: Path, override: Optional[str]) -> Path:
+    """Return venv path."""
+    if override:
+        return Path(override)
+    return root / 'var' / 'venvs' / 'dev'
+
+
+def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
+    """Return pip section."""
+    venv_path = _venv_path(root, venv_dir).as_posix()
+    pip_spec = 'pip<24' if sys.version_info < (3, 8) else 'pip'
+    pip_upgrade = (
+        f'python -m pip install --upgrade "{pip_spec}"'
+        if pip_spec != 'pip'
+        else 'python -m pip install --upgrade pip'
+    )
+    return (
+        'pip + venv',
+        [
+            f'python -m venv {venv_path}',
+            '# activate the venv before installing',
+            pip_upgrade,
+            'python -m pip install -r .config/requirements/requirements-dev.txt',
+        ],
+    )
+
+
+def _uv_section(
+    root: Path,
+    venv_dir: Optional[str],
+    python: Optional[str],
+    default_python: str,
+) -> Tuple[str, List[str]]:
+    """Return uv section."""
+    venv_path = _venv_path(root, venv_dir).as_posix()
+    target_python = python or default_python
+    venv_cmd = f'uv venv {venv_path} --python {target_python}'
+    return (
+        'uv',
+        [
+            venv_cmd,
+            'uv pip sync .config/requirements/requirements-dev.lock',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2.txt',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic1.txt',
+            f'# optional: uv pip compile --python {target_python} .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock',
+        ],
+    )
+
+
+def _conda_section() -> Tuple[str, List[str]]:
+    """Return conda section."""
+    return (
+        'conda',
+        [
+            'conda env create -f .config/env/environment.yml',
+            '# activate the env before installing optional deps',
+            '# conda activate di-effect',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt',
+        ],
+    )
+
+
+def _poetry_section(
+    root: Path,
+    poetry_dir: Optional[str],
+    python: Optional[str],
+    default_python: str,
+) -> Tuple[str, List[str]]:
+    """Return poetry section."""
+    rel_path = _poetry_path(root, poetry_dir).as_posix()
+    target_python = python or default_python
+    return (
+        'poetry',
+        [
+            f'poetry new {rel_path}/di-effect-dev',
+            f'cd {rel_path}/di-effect-dev',
+            f'poetry env use {target_python}',
+            f'poetry add --editable {package_path(CORE_PACKAGE, root).as_posix()}',
+            f'poetry add --editable {package_path(COMPAT_PACKAGE, root).as_posix()}',
+            '# add more packages as needed',
+        ],
+    )
+
+
+def _sections(
+    root: Path,
+    venv_dir: Optional[str],
+    poetry_dir: Optional[str],
+    python: Optional[str],
+    default_python: str,
+) -> List[Tuple[str, List[str]]]:
+    """Return sections."""
+    return [
+        _pip_section(root, venv_dir),
+        _uv_section(root, venv_dir, python, default_python),
+        _conda_section(),
+        _poetry_section(root, poetry_dir, python, default_python),
+    ]
+
+
 def _run(args) -> int:
     """Run."""
     root = repo_root()
@@ -275,13 +288,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

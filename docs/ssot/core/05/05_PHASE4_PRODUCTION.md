@@ -4,7 +4,8 @@
 - **Last Updated**: 2026-02-20
 - **Status**: Extracted from Implementation Guide
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
 ---
 
@@ -16,19 +17,23 @@
   - [ADR-015](../../adr/ADR-015-OPENTELEMETRY.md) - Observability integration
   - [ADR-011](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md) - Data-only output pattern
   - [ADR-009](../../adr/ADR-009-TYPE_VARIABLE_MANAGEMENT.md) - Type variable management
-  - [../../guides/reference/05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) - Runbook commands
+  - [../../guides/reference/05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) -
+    Runbook commands
 
 ---
 
 ## Document Purpose
 
-This document details the **Phase 4 Production Ready implementation**, covering monitoring integration, complete documentation, performance tuning, and milestone checkpoints. This phase takes 5 days and prepares the framework for production deployment.
+This document details the **Phase 4 Production Ready implementation**, covering monitoring
+integration, complete documentation, performance tuning, and milestone checkpoints. This phase takes
+5 days and prepares the framework for production deployment.
 
 ---
 
 ## Section Goal
 
-> Complete monitoring integration, documentation, and performance tuning to production-grade standards
+> Complete monitoring integration, documentation, and performance tuning to production-grade
+> standards
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -42,9 +47,10 @@ flowchart LR
 ### Diagram Key Points
 
 1. **Production triad**: Monitoring integration -> Complete documentation -> Performance tuning
-1. **Monitoring first**: OpenTelemetry integration provides observability for production (extension-only)
-1. **Documentation completeness**: API reference, examples, guides ensure usability
-1. **Performance wrap-up**: Profiling analysis + final optimization for production-grade performance
+2. **Monitoring first**: OpenTelemetry integration provides observability for production
+   (extension-only)
+3. **Documentation completeness**: API reference, examples, guides ensure usability
+4. **Performance wrap-up**: Profiling analysis + final optimization for production-grade performance
 
 **Key insight**: Monitoring, documentation, and performance are three pillars
 
@@ -66,7 +72,8 @@ flowchart LR
 
 **Purpose**: Provide production observability through OpenTelemetry integration.
 
-**Important**: This is an **extension-only** feature, implemented in `di-effect-observability` package, not in core.
+**Important**: This is an **extension-only** feature, implemented in `di-effect-observability`
+package, not in core.
 
 ```python
 # extension-only: di-effect-observability
@@ -269,7 +276,8 @@ def sorted_nodes(self):
 
 **Phase 1 (MVP)**:
 
-Status note (2026-01-28): [OK] items verified in monorepo; remaining items are validation/release tasks.
+Status note (2026-01-28): [OK] items verified in monorepo; remaining items are validation/release
+tasks.
 
 - [OK] All core modules implemented
 - [OK] Test coverage >=95%
@@ -355,13 +363,13 @@ flowchart LR
  class P4 p4
 ```
 
-### Diagram Key Points
+### Diagram Key Points (continued)
 
 1. **Code track 38 days**: MVP(10) + Core(15) + Advanced(8) + Production(5)
-1. **Progressive delivery**: Each phase produces working, demonstrable functionality
-1. **Quality gates**: Each phase requires passing all quality checks before proceeding
-1. **Risk controlled**: Phased approach allows early problem detection and course correction
-1. **Documentation track**: 27-33 days in parallel to preserve doc alignment and auditability
+2. **Progressive delivery**: Each phase produces working, demonstrable functionality
+3. **Quality gates**: Each phase requires passing all quality checks before proceeding
+4. **Risk controlled**: Phased approach allows early problem detection and course correction
+5. **Documentation track**: 27-33 days in parallel to preserve doc alignment and auditability
 
 **Key insight**: Phased delivery ensures quality and reduces risk
 
@@ -380,10 +388,10 @@ flowchart LR
 ### Success Criteria
 
 1. **Functional**: All ADR decisions implemented
-1. **Quality**: Coverage >=95%, all tests pass
-1. **Performance**: Compilation targets and thread-safe overhead within performance targets
-1. **Documentation**: API reference, examples, guides complete
-1. **Production**: Monitoring integrated, release ready
+2. **Quality**: Coverage >=95%, all tests pass
+3. **Performance**: Compilation targets and thread-safe overhead within performance targets
+4. **Documentation**: API reference, examples, guides complete
+5. **Production**: Monitoring integrated, release ready
 
 ---
 
@@ -391,7 +399,8 @@ flowchart LR
 
 ### A.1 Core Principles
 
-**Data-only output**: Framework core returns structured data objects; callers handle formatting and output.
+**Data-only output**: Framework core returns structured data objects; callers handle formatting and
+output.
 
 ```text
 +-----------------+ +------------------+ +-----------------+
@@ -637,7 +646,8 @@ __all__ = [
 
 ### B.3 Implementation Checklist
 
-Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks are optional and may be added later.
+Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks are optional and may
+be added later.
 
 - [OK] Create `src/di_effect_core/types.py` with canonical TypeVars (R/E/T/K/etc)
 - [OK] Add `__all__` export list
@@ -650,14 +660,15 @@ Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks ar
 
 ### B.4 FAQ
 
-**Q: Why centralize TypeVars?**
-A: Scattered definitions lead to inconsistency (e.g., `T` with different bounds in different modules), naming conflicts, and harder refactoring. Centralization ensures SSOT.
+**Q: Why centralize TypeVars?** A: Scattered definitions lead to inconsistency (e.g., `T` with
+different bounds in different modules), naming conflicts, and harder refactoring. Centralization
+ensures SSOT.
 
-**Q: What about third-party TypeVars?**
-A: Only centralize framework-defined TypeVars. Third-party types (e.g., from typing_extensions) are imported as-is.
+**Q: What about third-party TypeVars?** A: Only centralize framework-defined TypeVars. Third-party
+types (e.g., from typing_extensions) are imported as-is.
 
-**Q: Can I add new TypeVars?**
-A: Yes, add them to `types.py` with documentation. Follow the naming convention and update `__all__`.
+**Q: Can I add new TypeVars?** A: Yes, add them to `types.py` with documentation. Follow the naming
+convention and update `__all__`.
 
 ---
 
@@ -673,4 +684,4 @@ Phase 4 completes the production readiness with:
 
 This phase ensures the framework meets production-grade standards in 5 days.
 
-**End of Phase 4 Implementation Guide**
+### End of Phase 4 Implementation Guide

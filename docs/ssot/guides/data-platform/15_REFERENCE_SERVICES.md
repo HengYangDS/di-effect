@@ -6,10 +6,11 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-> **Section Goal**: Define canonical reference services for multi-market, multi-asset quant workflows.
+> **Section Goal**: Define canonical reference services for multi-market, multi-asset quant
+> workflows.
 
-This document defines the reference-service layer that all pipelines rely on for
-calendar alignment, symbology resolution, and universe membership under PIT rules.
+This document defines the reference-service layer that all pipelines rely on for calendar alignment,
+symbology resolution, and universe membership under PIT rules.
 
 ## 1. Scope
 

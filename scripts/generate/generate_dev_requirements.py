@@ -8,34 +8,28 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._pyproject_io import load_pyproject
+from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text_optional
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(
-    help='Generate .config/requirements/requirements-dev.txt from package dependencies.',
-    add_completion=False,
-)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 HEADER = [
@@ -51,8 +45,13 @@ DEV_REQUIREMENTS_BASE = 'base'
 DEV_REQUIREMENTS_MARKERS = 'markers'
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(
+    help='Generate .config/requirements/requirements-dev.txt from package dependencies.',
+    add_completion=False,
+)
 
 
 @app.command()
@@ -83,17 +82,9 @@ def run(
     return _run(args)
 
 
-def load_pyproject(path: Path) -> Dict[str, object]:
-    try:
-        content = path.read_text(encoding='utf-8-sig')
-        return tomllib.loads(content)
-    except (OSError, TypeError, ValueError) as exc:  # pragma: no cover - configuration errors
-        raise ValueError(f'Failed to parse {path}: {exc}') from exc
-
-
-def iter_package_pyprojects(root: Path) -> Iterable[Path]:
-    packages_dir = root / 'packages'
-    yield from sorted(packages_dir.glob('*/pyproject.toml'))
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _require_mapping(value: object, message: str) -> Dict[str, object]:
@@ -131,7 +122,7 @@ def _append_marker_requirements(
         combined.append(f'{requirement}; {marker}')
 
 
-def load_dev_tool_requirements(root: Path) -> List[str]:
+def _load_dev_tool_requirements(root: Path) -> List[str]:
     data = load_pyproject(root / 'pyproject.toml')
     current: object = data
     for key in DEV_REQUIREMENTS_SECTION:
@@ -166,9 +157,9 @@ def load_dev_tool_requirements(root: Path) -> List[str]:
     return combined
 
 
-def collect_internal_packages(root: Path) -> set:
+def _collect_internal_packages(root: Path) -> set:
     names = set()
-    for pyproject_path in iter_package_pyprojects(root):
+    for pyproject_path in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
         project = data.get('project')
         if not isinstance(project, dict):
@@ -179,7 +170,7 @@ def collect_internal_packages(root: Path) -> set:
     return names
 
 
-def extract_dependencies(pyproject: Dict[str, object], source: Path) -> List[str]:
+def _extract_dependencies(pyproject: Dict[str, object], source: Path) -> List[str]:
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return []
@@ -215,13 +206,13 @@ def _append_requirement(
     ordered.append(requirement)
 
 
-def build_requirements(root: Path, include_internal: bool) -> List[str]:
+def _build_requirements(root: Path, include_internal: bool) -> List[str]:
     seen = set()
     ordered: List[str] = []
-    internal = collect_internal_packages(root)
-    for pyproject_path in iter_package_pyprojects(root):
+    internal = _collect_internal_packages(root)
+    for pyproject_path in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
-        for requirement in extract_dependencies(data, pyproject_path):
+        for requirement in _extract_dependencies(data, pyproject_path):
             _append_requirement(
                 requirement,
                 include_internal=include_internal,
@@ -229,7 +220,7 @@ def build_requirements(root: Path, include_internal: bool) -> List[str]:
                 seen=seen,
                 ordered=ordered,
             )
-    for requirement in load_dev_tool_requirements(root):
+    for requirement in _load_dev_tool_requirements(root):
         _append_requirement(
             requirement,
             include_internal=include_internal,
@@ -240,46 +231,39 @@ def build_requirements(root: Path, include_internal: bool) -> List[str]:
     return ordered
 
 
-def format_requirements(requirements: List[str]) -> str:
+def _format_requirements(requirements: List[str]) -> str:
     lines = [*HEADER, '', *requirements, '']
     return '\n'.join(lines)
-
-
-def read_file(path: Path) -> str:
-    if not path.exists():
-        return ''
-    return path.read_text(encoding='utf-8')
 
 
 def _run(args) -> int:
     """Run."""
     root = repo_root()
     output_path = (root / args.output).resolve()
-    requirements = build_requirements(root, args.include_internal)
-    content = format_requirements(requirements)
+    requirements = _build_requirements(root, args.include_internal)
+    content = _format_requirements(requirements)
 
     if args.check:
-        existing = read_file(output_path)
+        existing = read_text_optional(output_path, encoding='utf-8')
         if existing != content:
             print(f'{output_path} is out of date.', file=sys.stderr)
             return 1
         print(f'{output_path} is up to date.')
         return 0
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(content)
+    write_text(output_path, content, encoding='utf-8', newline='\n', ensure_parent=True)
     print(f'Wrote {output_path}')
     return 0
-
-
-def main() -> int:
-    return run_app(app)
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

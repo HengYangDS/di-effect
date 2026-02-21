@@ -394,7 +394,7 @@ def main() -> int:
         _env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler') or ''
     ).rstrip('/')
     username = _env('DOLPHINSCHEDULER_USER', 'admin') or 'admin'
-    password = _env('DOLPHINSCHEDULER_PASSWORD', 'DI_Effect_666!') or 'DI_Effect_666!'
+    password = _env('DOLPHINSCHEDULER_PASSWORD', 'ChangeMe_123!') or 'ChangeMe_123!'
     project_name = _env('DOLPHINSCHEDULER_PROJECT', 'di_effect_demo') or 'di_effect_demo'
     project_desc = _env('DOLPHINSCHEDULER_PROJECT_DESC', 'di-effect demo') or 'di-effect demo'
     trade_date = _env('DI_EFFECT_E2E_TRADE_DATE', '2026-01-02') or '2026-01-02'

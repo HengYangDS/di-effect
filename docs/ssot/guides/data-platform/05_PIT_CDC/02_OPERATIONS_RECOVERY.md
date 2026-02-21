@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -37,9 +38,9 @@ Rollback window:
 Restore flow (compact):
 
 1. Identify drifted partitions (checksum or PIT validation).
-1. Restore archived partitions to a staging area.
-1. Swap partitions atomically (or by controlled detach/attach).
-1. Re-run PIT validation and emit audit event.
+2. Restore archived partitions to a staging area.
+3. Swap partitions atomically (or by controlled detach/attach).
+4. Re-run PIT validation and emit audit event.
 
 Minimal restore checklist:
 
@@ -283,7 +284,7 @@ backfill.max_runs=8
 checkpoint.freeze=true
 ```
 
-2. **CDC gap repair**
+1. **CDC gap repair**
 
 ```text
 backfill.window=2024-01-10/2024-01-12
@@ -293,7 +294,7 @@ partition.key=ds
 partition.value=2024-01-10
 ```
 
-3. **Snapshot restore**
+1. **Snapshot restore**
 
 ```text
 backfill.window=2024-01-05/2024-01-05

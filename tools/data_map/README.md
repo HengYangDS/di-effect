@@ -1,7 +1,7 @@
 # Data Map Tooling
 
-Config-only stack for the data map app and helper scripts. Runtime state lives
-under `var/tools/data_map/`.
+Config-only stack for the data map app and helper scripts. Runtime state lives under
+`var/tools/data_map/`.
 
 ## Scripts
 
@@ -30,10 +30,8 @@ Optional dependencies:
 
 ## Quickstart
 
-- Generate overrides + snapshot (cross-platform):
-  `python tools/data_map/scripts/run_local.py`
-- Start the local API server:
-  `python tools/data_map/scripts/run_local.py --serve --port 8000`
+- Generate overrides + snapshot (cross-platform): `python tools/data_map/scripts/run_local.py`
+- Start the local API server: `python tools/data_map/scripts/run_local.py --serve --port 8000`
 - Run the local data map service:
   `docker compose -f tools/data_map/docker-compose.data-map.yml up -d`
 
@@ -54,8 +52,7 @@ Optional dependencies:
   `python tools/data_map/scripts/run_local.py --skip-overrides --data-map-path var/tools/data_map/data_map.json`
 - Write outputs to a custom directory:
   `python tools/data_map/scripts/run_local.py --out-dir var/tools/data_map/custom`
-- Generate overrides only:
-  `python tools/data_map/scripts/run_local.py --skip-snapshot`
+- Generate overrides only: `python tools/data_map/scripts/run_local.py --skip-snapshot`
 
 ---
 

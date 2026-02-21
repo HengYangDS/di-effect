@@ -6,11 +6,14 @@
 
 **Time**: 2h 30min total
 
-Advanced production-ready patterns for **enterprise-grade quantitative data platforms**. Learn streaming micro-batch processing, cost guardrails, access control, feature store integration, comprehensive monitoring, and multi-stage governance workflows.
+Advanced production-ready patterns for **enterprise-grade quantitative data platforms**. Learn
+streaming micro-batch processing, cost guardrails, access control, feature store integration,
+comprehensive monitoring, and multi-stage governance workflows.
 
 ## Why Advanced Production Patterns?
 
-**Production Reality**: Building a data platform for institutional finance requires enterprise capabilities:
+**Production Reality**: Building a data platform for institutional finance requires enterprise
+capabilities:
 
 | Capability         | Without Advanced Patterns           | With di-effect Advanced        |
 | ------------------ | ----------------------------------- | ------------------------------ |
@@ -84,7 +87,7 @@ pip install acryl-datahub  # For catalog emission
 - Generate watermarks for exactly-once semantics
 - Integrate monitoring with data maps and lineage
 
-**Key Pattern**: **Multi-Layer Monitoring**
+#### Key Pattern\*\*: \*\*Multi-Layer Monitoring
 
 ```python
 from di_effect_data.data_map import build_data_map_snapshot
@@ -153,7 +156,8 @@ python -m examples.advanced_production.monitoring
 
 **Time**: 40 minutes | **Level**: 🔴 Advanced | **Lines**: 186
 
-**Description**: Complete governance workflow with catalog, lineage, access policies, and multi-platform integration
+**Description**: Complete governance workflow with catalog, lineage, access policies, and
+multi-platform integration
 
 **What You'll Learn**:
 
@@ -164,7 +168,7 @@ python -m examples.advanced_production.monitoring
 - Emit DataHub and OpenLineage payloads
 - Create BI contracts and data API contracts
 
-**Key Pattern**: **Catalog-Driven Governance**
+#### Key Pattern\*\*: \*\*Catalog-Driven Governance
 
 ```python
 from di_effect_governance.catalog import Catalog, CatalogEntry
@@ -258,13 +262,13 @@ python -m examples.advanced_production.governance
    - `deny` rules: Negative match blocks access (takes precedence)
    - `default_allow=False`: Fail-closed security posture
 
-1. **Data Map Views**:
+2. **Data Map Views**:
 
    - Role-specific: Analyst sees gold-tier datasets only
    - Redaction: Sensitive fields (contact info) hidden
    - Audit trail: All access attempts logged
 
-1. **Multi-Platform Integration**:
+3. **Multi-Platform Integration**:
 
    - DataHub: Search and discovery UI
    - OpenLineage: Job lineage tracking (Airflow/Dagster)
@@ -274,7 +278,8 @@ python -m examples.advanced_production.governance
 
 **Time**: 35 minutes | **Level**: 🔴 Advanced | **Lines**: 213
 
-**Description**: Micro-batch streaming with Kafka, CDC zipper, checkpoint resumption, and PIT parity validation
+**Description**: Micro-batch streaming with Kafka, CDC zipper, checkpoint resumption, and PIT parity
+validation
 
 **What You'll Learn**:
 
@@ -284,7 +289,7 @@ python -m examples.advanced_production.governance
 - Validate PIT parity (streaming matches batch)
 - Track watermarks for multi-source coordination
 
-**Key Pattern**: **Micro-Batch Streaming with PIT Guarantee**
+#### Key Pattern\*\*: \*\*Micro-Batch Streaming with PIT Guarantee
 
 ```python
 from di_effect_data.streaming import register_kafka_io
@@ -335,7 +340,7 @@ assert zipper == batch_zipper  # PIT guarantee: incremental matches batch
 
 **PIT Parity Validation**:
 
-```
+```text
 Batch Processing (all events at once):
   [event1, event2, event3, event4] → merge_cdc_events() → zipper_batch
 
@@ -375,13 +380,13 @@ python -m examples.advanced_production.streaming
    - On crash: Resume from last checkpoint offset
    - No duplicate processing (idempotent zipper merge)
 
-1. **PIT Parity Guarantee**:
+2. **PIT Parity Guarantee**:
 
    - Streaming must produce same result as batch for same events
    - Critical for backtesting accuracy (no streaming-specific bugs)
    - Validated in integration tests
 
-1. **Micro-Batch Size Tuning**:
+3. **Micro-Batch Size Tuning**:
 
    - Too small (1-10): High overhead, frequent checkpoints
    - Too large (10K+): Memory pressure, long crash recovery
@@ -391,7 +396,8 @@ python -m examples.advanced_production.streaming
 
 **Time**: 20 minutes | **Level**: 🟡 Intermediate | **Lines**: 156
 
-**Description**: Automated PII redaction, access control evaluation, cost estimation, and audit logging
+**Description**: Automated PII redaction, access control evaluation, cost estimation, and audit
+logging
 
 **What You'll Learn**:
 
@@ -401,7 +407,7 @@ python -m examples.advanced_production.streaming
 - Budget guardrails with automatic rejection
 - Generate audit events for compliance
 
-**Key Pattern**: **Metadata-Driven Compliance**
+#### Key Pattern\*\*: \*\*Metadata-Driven Compliance
 
 ```python
 from di_effect_governance.redaction import redact_from_metadata
@@ -469,7 +475,8 @@ python -m examples.advanced_production.compliance
 # audit_events: [4 events logged]
 ```
 
-**Production Use Case**: Automated compliance for PII-containing datasets (portfolio PnL, client data)
+**Production Use Case**: Automated compliance for PII-containing datasets (portfolio PnL, client
+data)
 
 **Critical Insights**:
 
@@ -479,13 +486,13 @@ python -m examples.advanced_production.compliance
    - Automatic: No manual code changes per dataset
    - Audit trail: All redactions logged
 
-1. **Access Control**:
+2. **Access Control**:
 
    - Deny rules take precedence (fail-closed security)
    - Reason codes for audit (why access was blocked)
    - Role-based: analyst vs platform vs viewer
 
-1. **Cost Guardrails**:
+3. **Cost Guardrails**:
 
    - Pre-execution cost estimation (no surprise bills)
    - Automatic rejection if over budget
@@ -495,7 +502,8 @@ python -m examples.advanced_production.compliance
 
 **Time**: 30 minutes | **Level**: 🔴 Advanced | **Lines**: 269
 
-**Description**: ML feature store integration with PIT snapshots, online/offline features, and lineage
+**Description**: ML feature store integration with PIT snapshots, online/offline features, and
+lineage
 
 **What You'll Learn**:
 
@@ -506,7 +514,7 @@ python -m examples.advanced_production.compliance
 - Track feature lineage to raw data
 - Run quality checks on features
 
-**Key Pattern**: **PIT-Compliant Feature Store**
+#### Key Pattern\*\*: \*\*PIT-Compliant Feature Store
 
 ```python
 from di_effect_dataeng.transforms.runner import run_transforms
@@ -576,7 +584,7 @@ lineage.add(
 
 **Feature Store Architecture**:
 
-```
+```text
 PIT Zipper Table (historical data with valid_from/valid_to)
        ↓
 Training Snapshot (3-year window for backtesting)
@@ -612,13 +620,13 @@ python -m examples.advanced_production.feature_store
    - Features computed from historical data only
    - Labels aligned with publish dates (not report dates)
 
-1. **Online vs Offline**:
+2. **Online vs Offline**:
 
    - Offline features: Full history for backtesting/training
    - Online features: Latest-only for real-time serving (\<1ms)
    - Lineage tracks both paths
 
-1. **Quality Checks**:
+3. **Quality Checks**:
 
    - Feature validation: All rows have required features
    - Label validation: Training dataset has targets
@@ -633,10 +641,10 @@ python -m examples.advanced_production.feature_store
 **Prerequisites**: Complete all foundation and intermediate examples first!
 
 1. **monitoring.py (25 min)** - Start with monitoring foundation
-1. **compliance.py (20 min)** - Learn PII redaction and cost guardrails
-1. **governance.py (40 min)** - Complete governance workflow
-1. **streaming.py (35 min)** - Add streaming capabilities
-1. **feature_store.py (30 min)** - ML integration patterns
+2. **compliance.py (20 min)** - Learn PII redaction and cost guardrails
+3. **governance.py (40 min)** - Complete governance workflow
+4. **streaming.py (35 min)** - Add streaming capabilities
+5. **feature_store.py (30 min)** - ML integration patterns
 
 ### For Experienced Users
 
@@ -707,7 +715,7 @@ scheduler.run_every(streaming_spec, interval_ms=100)
 
 **Architecture**:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │ Stage 1: Bronze (Raw Data)                                  │
 │ - Monitoring: CDC metrics, checkpoints                      │
@@ -967,7 +975,8 @@ zipper = merge_cdc_events(events_sorted)
 
 ### Papers & Articles
 
-- **Exactly-Once Semantics**: [Kafka Transactions](https://kafka.apache.org/documentation/#semantics)
+- **Exactly-Once Semantics**:
+  [Kafka Transactions](https://kafka.apache.org/documentation/#semantics)
 - **Feature Stores**: [Feast Architecture](https://docs.feast.dev/getting-started/architecture)
 - **Data Governance**: [DataHub Design](https://datahubproject.io/docs/)
 
@@ -980,10 +989,10 @@ zipper = merge_cdc_events(events_sorted)
 ### Apply to Your Platform
 
 1. **Start with Monitoring** (Stage 1) - Add observability to existing pipelines
-1. **Add Governance** (Stage 2) - Implement catalog and lineage tracking
-1. **Enable Streaming** (Stage 3) - Migrate hot paths to real-time
-1. **Enforce Compliance** (Stage 4) - Add PII redaction and cost guardrails
-1. **Build Feature Store** (Stage 5) - Integrate ML workflows
+2. **Add Governance** (Stage 2) - Implement catalog and lineage tracking
+3. **Enable Streaming** (Stage 3) - Migrate hot paths to real-time
+4. **Enforce Compliance** (Stage 4) - Add PII redaction and cost guardrails
+5. **Build Feature Store** (Stage 5) - Integrate ML workflows
 
 ### Contribute Back
 
@@ -993,4 +1002,5 @@ Share your production patterns:
 - Write domain-specific examples (energy, healthcare, etc.)
 - Submit case studies
 
-**Questions?** Open an issue with the `advanced-production` label: [di-effect Issues](https://github.com/your-org/di-effect/issues)
+**Questions?** Open an issue with the `advanced-production` label:
+[di-effect Issues](https://github.com/your-org/di-effect/issues)

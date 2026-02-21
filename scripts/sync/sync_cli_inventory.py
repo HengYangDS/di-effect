@@ -10,13 +10,17 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._cli_inventory import build_cli_inventory
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._mdformat_utils import format_markdown
+from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -24,13 +28,14 @@ from scripts._shared._typer import typer
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 START_MARKER = '<!-- CLI-INVENTORY:START -->'
 END_MARKER = '<!-- CLI-INVENTORY:END -->'
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(help='Sync CLI inventory block in the runbook registry.', add_completion=False)
 
@@ -55,15 +60,9 @@ def run(
     return _run(args)
 
 
-def _read_text(path: Path) -> str:
-    """Read text."""
-    return path.read_text(encoding='utf-8-sig')
-
-
-def _write_text(path: Path, content: str) -> None:
-    """Write text."""
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(content)
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _escape_cell(value: str) -> str:
@@ -106,12 +105,13 @@ def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str
 def _run(args) -> int:
     """Run."""
     root = repo_root()
+    config_dir = resolve_mdformat_config_dir(root)
     runbook = root / 'docs' / 'ssot' / 'guides' / 'reference' / '05_RUNBOOK_REGISTRY.md'
     if not runbook.exists():
         print('Runbook registry not found.', file=sys.stderr)
         return 2
 
-    content = _read_text(runbook)
+    content = read_text(runbook, encoding='utf-8-sig')
     lines = content.splitlines()
     block = _build_table()
     updated_lines = _replace_block(lines, START_MARKER, END_MARKER, block)
@@ -119,24 +119,27 @@ def _run(args) -> int:
     if content.endswith('\n'):
         updated += '\n'
 
-    if updated == content:
+    formatted = format_markdown(runbook, updated, config_dir=config_dir)
+
+    if formatted == content:
         print('CLI inventory already up to date.')
         return 0
     if args.check:
         print('CLI inventory is out of date. Run python -m scripts.sync.sync_cli_inventory')
         return 1
-    _write_text(runbook, updated)
+    write_text(runbook, formatted, encoding='utf-8', newline='\n')
     print('Updated CLI inventory in runbook registry.')
     return 0
-
-
-def main() -> int:
-    return run_app(app)
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -116,8 +117,8 @@ Notes:
 - Use `checkpoint.*` metadata.
 - Checkpoints are written after durable writes.
 - Replay uses `backfill.*` and idempotent sinks.
-- Redis store types include Redis-protocol engines (for example, Dragonfly);
-  keep `checkpoint.store.type` as `redis` for portability.
+- Redis store types include Redis-protocol engines (for example, Dragonfly); keep
+  `checkpoint.store.type` as `redis` for portability.
 
 ---
 
@@ -144,7 +145,8 @@ Notes:
 
 - When `source.candidates` is set, `source.uri` is treated as primary.
 - `source.failover.mode=auto` switches to the next healthy candidate; `manual` blocks and alerts.
-- `source.degrade.policy=last_success` uses the last successful snapshot or cached dataset if within `source.degrade.max_staleness_s`; `stop` fails fast.
+- `source.degrade.policy=last_success` uses the last successful snapshot or cached dataset if within
+  `source.degrade.max_staleness_s`; `stop` fails fast.
 - Degraded runs must be recorded in the audit sink with the chosen fallback source.
 
 Failover flow (swimlane, minimal):

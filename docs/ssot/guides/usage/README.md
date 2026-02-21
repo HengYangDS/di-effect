@@ -1,11 +1,8 @@
 # Guides - Usage
 
 - **Status**: Active
-
-- **Last Updated**: 2026-02-20
-
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
-
+- **Last Updated**: 2026-02-21
+- **Reference map**: [Overview](../data-platform/00_INTRO/02_OVERVIEW.md)
 - **Back**: [../README.md](../README.md)
 
 ## Documents
@@ -15,6 +12,8 @@
 - [05_ADVANCED_FEATURES.md](05_ADVANCED_FEATURES.md): advanced features examples.
 - [06_OPTIMIZATION_ERROR.md](06_OPTIMIZATION_ERROR.md): optimization and error handling examples.
 - [07_CONVENTIONS_TYPES.md](07_CONVENTIONS_TYPES.md): conventions and type system examples.
-- [08_APPLICATION_PATTERNS.md](08_APPLICATION_PATTERNS.md): application patterns and minimization examples.
+- [08_APPLICATION_PATTERNS.md](08_APPLICATION_PATTERNS.md): application patterns and minimization
+  examples.
 - [02_MIGRATION_GUIDE.md](02_MIGRATION_GUIDE.md): migration guide.
-- [03_ENTERPRISE_POSITIONING.md](03_ENTERPRISE_POSITIONING.md): enterprise positioning and extensibility.
+- [03_ENTERPRISE_POSITIONING.md](03_ENTERPRISE_POSITIONING.md): enterprise positioning and
+  extensibility.

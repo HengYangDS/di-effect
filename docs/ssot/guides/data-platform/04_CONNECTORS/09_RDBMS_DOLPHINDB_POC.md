@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -25,9 +26,8 @@
 
 > **Goal**: Show RDBMS extraction (MySQL-style) into DolphinDB with a CSV fan-out sink.
 
-This PoC is batch-first and demonstrates a SQL-driven extract with
-`source.type = rdbms`, then writes to DolphinDB (`sink.type = dolphindb`)
-and a CSV export sink.
+This PoC is batch-first and demonstrates a SQL-driven extract with `source.type = rdbms`, then
+writes to DolphinDB (`sink.type = dolphindb`) and a CSV export sink.
 
 ---
 
@@ -113,7 +113,8 @@ run_pipeline_with_io(spec, io_manager)
 
 - The PoC uses SQLite as a dependency-free stand-in for RDBMS; production uses MySQL/Postgres/MSSQL.
 - `sql.dialect = mysql` shows the intended SQL dialect for the script path.
-- The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring injects a real `DolphinDbClient`.
+- The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring
+  injects a real `DolphinDbClient`.
 - CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
 
 ---
@@ -121,5 +122,6 @@ run_pipeline_with_io(spec, io_manager)
 ## Evidence Bundle
 
 - Example file: `examples/data_ingestion/rdbms_connector.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`
 - Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`

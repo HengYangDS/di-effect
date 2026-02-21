@@ -118,7 +118,7 @@ def build_connector_demo() -> Dict[str, Any]:
     mysql = create_mysql_connection(
         'localhost',
         user='admin',
-        password='DI_Effect_666!',
+        password='ChangeMe_123!',
         database='db',
         module=FakePyMySQL,
     )
@@ -138,7 +138,7 @@ def build_connector_demo() -> Dict[str, Any]:
     )
     kafka_producer = create_kafka_producer(module=FakeKafka, bootstrap_servers='localhost:9092')
     rabbitmq = create_rabbitmq_connection(
-        'amqp://admin:DI_Effect_666!@localhost:5672',
+        'amqp://admin:ChangeMe_123!@localhost:5672',
         module=FakePika,
     )
 

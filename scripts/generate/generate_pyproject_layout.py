@@ -11,7 +11,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -20,8 +20,20 @@ from scripts._shared._pyproject_layout import iter_package_pyprojects
 from scripts._shared._pyproject_layout import load_ecosystem_order
 from scripts._shared._pyproject_layout import render_pyproject
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text_optional
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(
     help='Generate canonical pyproject.toml layout for packages.',
@@ -34,20 +46,8 @@ PACKAGE_OPTION = typer.Option(
     '-p',
     help='Package name or directory (repeatable). Defaults to all packages.',
 )
+
 CHECK_OPTION = typer.Option(False, '--check', help='Check whether layouts are up to date.')
-
-# ============================================================================
-# Config
-# ============================================================================
-
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 @app.command()
@@ -69,6 +69,11 @@ def run(
         script_path=Path(__file__),
     )
     return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
@@ -96,18 +101,6 @@ def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
     return targets
 
 
-def _read_text(path: Path) -> str:
-    """Read text."""
-    if not path.exists():
-        return ''
-    return path.read_text(encoding='utf-8-sig')
-
-
-def _write_text(path: Path, content: str) -> None:
-    """Write text."""
-    path.write_text(content, encoding='utf-8', newline='\n')
-
-
 def _run(args: SimpleNamespace) -> int:
     """Run."""
     root = repo_root()
@@ -117,12 +110,12 @@ def _run(args: SimpleNamespace) -> int:
     for pyproject in _iter_targets(root, args.package):
         expected = render_pyproject(pyproject, internal_order)
         if args.check:
-            existing = _read_text(pyproject)
+            existing = read_text_optional(pyproject, encoding='utf-8-sig')
             if existing != expected:
                 failures.append(pyproject)
             continue
 
-        _write_text(pyproject, expected)
+        write_text(pyproject, expected, encoding='utf-8', newline='\n')
         print(f'Wrote {pyproject}')
 
     if args.check:
@@ -135,13 +128,14 @@ def _run(args: SimpleNamespace) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

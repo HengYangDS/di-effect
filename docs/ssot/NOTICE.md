@@ -2,16 +2,18 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-14
-- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
+  -> Fa -> Shu -> Yong)
 
-This directory contains the final design SSOT for di-effect. It is the
-canonical source for architecture and policy references in this repo.
+This directory contains the final design SSOT for di-effect. It is the canonical source for
+architecture and policy references in this repo.
 
 ## Maintenance
 
 This SSOT is maintained in this repository. In this repo, use RUN-01 in
-[guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md)
-for the full gate set. Direct checks and SSOT tooling are registered as:
+[guides/reference/05_RUNBOOK_REGISTRY.md](guides/reference/05_RUNBOOK_REGISTRY.md) for the full gate
+set. Direct checks and SSOT tooling are registered as:
 
 - SSOT-01: doc anchors
 - SSOT-02: doc naming

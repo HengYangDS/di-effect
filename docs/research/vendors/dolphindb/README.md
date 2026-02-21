@@ -1,9 +1,7 @@
 # DolphinDB Evaluation - Complete Research Documentation
 
-**Status**: Active Research
-**Updated**: 2026-02-20
-**Scope**: Complete evaluation of DolphinDB for quant platform integration
-**Note**: Independent research; not part of the SSOT corpus
+**Status**: Active Research **Updated**: 2026-02-20 **Scope**: Complete evaluation of DolphinDB for
+quant platform integration **Note**: Independent research; not part of the SSOT corpus
 
 ## Quick Start
 
@@ -11,7 +9,8 @@
 
 Start here for a 5-minute overview:
 
-- **[00. Executive Summary](00_EXECUTIVE_SUMMARY.md)** ⭐ - Go/No-Go decision framework, fit score, risk analysis
+- **[00. Executive Summary](00_EXECUTIVE_SUMMARY.md)** ⭐ - Go/No-Go decision framework, fit score,
+  risk analysis
 
 ### By Role
 
@@ -70,30 +69,30 @@ Start here for a 5-minute overview:
 ### Workflow: Fast Fit Check
 
 1. Read [Executive Summary](00_EXECUTIVE_SUMMARY.md) (5 min)
-1. Check [Compatibility Risks](01_fit_assessment/compatibility_risks.md)
-1. Review [Version Facts](01_fit_assessment/version_facts.md)
-1. **Decision**: Go / No-Go / Need More Info
+2. Check [Compatibility Risks](01_fit_assessment/compatibility_risks.md)
+3. Review [Version Facts](01_fit_assessment/version_facts.md)
+4. **Decision**: Go / No-Go / Need More Info
 
 ### Workflow: Plan POC
 
 1. Review [POC Validation Plan](02_poc_planning/validation_plan.md)
-1. Define acceptance with [L1/L2/L3 Checklists](02_poc_planning/l1_checklist.md)
-1. Use [Templates](06_templates/README.md) for DDL and tests
-1. Track with [Evidence Pack](02_poc_planning/evidence_pack.md)
+2. Define acceptance with [L1/L2/L3 Checklists](02_poc_planning/l1_checklist.md)
+3. Use [Templates](06_templates/README.md) for DDL and tests
+4. Track with [Evidence Pack](02_poc_planning/evidence_pack.md)
 
 ### Workflow: Implement Integration
 
 1. Study [Architecture Overview](03_integration/architecture.md)
-1. Review [Ecosystem Integrations](03_integration/ecosystem.md)
-1. Apply [Technical Standards](05_technical/README.md)
-1. Use [Operations Runbook](08_operations/runbook.md)
+2. Review [Ecosystem Integrations](03_integration/ecosystem.md)
+3. Apply [Technical Standards](05_technical/README.md)
+4. Use [Operations Runbook](08_operations/runbook.md)
 
 ### Workflow: Optimize Performance
 
 1. Baseline with [Performance Tuning](07_optimization/performance_tuning.md)
-1. Optimize queries with [Query Optimization](07_optimization/query_optimization.md)
-1. Tune partitions with [Partition Tuning](10_monitoring/partition_tuning.md)
-1. Profile with [Diagnostics](14_diagnostics/perf_profiling.md)
+2. Optimize queries with [Query Optimization](07_optimization/query_optimization.md)
+3. Tune partitions with [Partition Tuning](10_monitoring/partition_tuning.md)
+4. Profile with [Diagnostics](14_diagnostics/perf_profiling.md)
 
 ---
 

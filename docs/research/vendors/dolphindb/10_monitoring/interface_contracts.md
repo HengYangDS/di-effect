@@ -18,7 +18,8 @@ Notes:
 
 - Resolve `POLICY_TIMEOUT_MS` from `policy.tier.TIER.query.timeout_s` and convert to milliseconds.
 - Resolve `ROW_LIMIT` from tier contracts or dataset-specific limits.
-- REST service constraints and versioning rules: DDB-11.09.02 in `docs/research/vendors/dolphindb/sections/11_service_interfaces.md`.
+- REST service constraints and versioning rules: DDB-11.09.02 in
+  `docs/research/vendors/dolphindb/sections/11_service_interfaces.md`.
 
 ### DDB-12.04.02 JDBC query profile (example)
 
@@ -35,7 +36,8 @@ Notes:
 
 - Resolve `POLICY_TIMEOUT_MS` from `policy.tier.TIER.query.timeout_s` and convert to milliseconds.
 - Resolve `ROW_LIMIT` from tier contracts or dataset-specific limits.
-- Enforcement and limits: DDB-11.09.01 in `docs/research/vendors/dolphindb/sections/11_service_interfaces.md`.
+- Enforcement and limits: DDB-11.09.01 in
+  `docs/research/vendors/dolphindb/sections/11_service_interfaces.md`.
 
 ### DDB-12.04.03 Stream subscription contract (example)
 
@@ -57,4 +59,5 @@ Notes:
 Notes:
 
 - Resolve `BATCH_SIZE` and other placeholders from policy defaults and tier contracts.
-- Subscription semantics and allowed modes: DDB-11.09.03 in `docs/research/vendors/dolphindb/sections/11_service_interfaces.md`.
+- Subscription semantics and allowed modes: DDB-11.09.03 in
+  `docs/research/vendors/dolphindb/sections/11_service_interfaces.md`.

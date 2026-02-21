@@ -2,16 +2,21 @@
 
 ## Overview
 
-This directory demonstrates **di-effect's declarative Pipeline DSL** for building data transformation workflows. The Pipeline DSL enables you to define complex data processing pipelines declaratively, with automatic dependency resolution, parallel execution, and built-in error handling.
+This directory demonstrates **di-effect's declarative Pipeline DSL** for building data
+transformation workflows. The Pipeline DSL enables you to define complex data processing pipelines
+declaratively, with automatic dependency resolution, parallel execution, and built-in error
+handling.
 
 **Key Concepts**:
 
-- **Spec/Plan/Runner Pattern**: Separate what-to-do (Spec) from how-to-do-it (Plan) from execution (Runner)
+- **Spec/Plan/Runner Pattern**: Separate what-to-do (Spec) from how-to-do-it (Plan) from execution
+  (Runner)
 - **@step Decorator**: Convert pure functions into pipeline steps with automatic dependency tracking
 - **Declarative Composition**: Build complex pipelines by composing simple steps
 - **Automatic Parallelization**: Independent steps run in parallel automatically
 
-**Quantitative Platform Use Case**: Build multi-stage factor calculation pipelines, data ingestion workflows, and ETL processes with type-safe composition and automatic optimization.
+**Quantitative Platform Use Case**: Build multi-stage factor calculation pipelines, data ingestion
+workflows, and ETL processes with type-safe composition and automatic optimization.
 
 ---
 
@@ -29,15 +34,15 @@ This directory demonstrates **di-effect's declarative Pipeline DSL** for buildin
 
 **Time**: 10min | **Level**: 🟢 Beginner
 
-**Description**: Simplest possible pipeline for quantitative factor calculation
-**What You'll Learn**:
+**Description**: Simplest possible pipeline for quantitative factor calculation **What You'll
+Learn**:
 
 - Define pipeline steps with `@step` decorator
 - Build PipelineSpec with `.steps()` fluent API
 - Execute pipeline and get results
 
-**Quant Use Case**: Calculate simple momentum factor from stock price data
-**Run**: `python -m examples.dsl_and_pipelines.pipeline_hello_world`
+**Quant Use Case**: Calculate simple momentum factor from stock price data **Run**:
+`python -m examples.dsl_and_pipelines.pipeline_hello_world`
 
 **Key Code**:
 
@@ -55,16 +60,15 @@ def calculate_momentum(ohlcv: Dict) -> float:
 
 **Time**: 20min | **Level**: 🟡 Intermediate
 
-**Description**: Comprehensive tour of Pipeline DSL features
-**What You'll Learn**:
+**Description**: Comprehensive tour of Pipeline DSL features **What You'll Learn**:
 
 - Pipeline metadata and configuration
 - Step dependencies and execution order
 - Parallel vs sequential execution patterns
 - Error handling in pipelines
 
-**Quant Use Case**: Multi-factor calculation pipeline with data quality checks
-**Run**: `python -m examples.dsl_and_pipelines.pipeline`
+**Quant Use Case**: Multi-factor calculation pipeline with data quality checks **Run**:
+`python -m examples.dsl_and_pipelines.pipeline`
 
 **Key Features**:
 
@@ -76,16 +80,15 @@ def calculate_momentum(ohlcv: Dict) -> float:
 
 **Time**: 25min | **Level**: 🟡 Intermediate
 
-**Description**: Advanced @step decorator patterns and techniques
-**What You'll Learn**:
+**Description**: Advanced @step decorator patterns and techniques **What You'll Learn**:
 
 - Step with multiple inputs/outputs
 - Optional parameters and default values
 - Step metadata and tagging
 - Conditional step execution
 
-**Quant Use Case**: Flexible factor calculation with configurable parameters
-**Run**: `python -m examples.dsl_and_pipelines.pipeline_steps`
+**Quant Use Case**: Flexible factor calculation with configurable parameters **Run**:
+`python -m examples.dsl_and_pipelines.pipeline_steps`
 
 **Key Patterns**:
 
@@ -99,16 +102,15 @@ def validate_data(df: DataFrame, threshold: float = 0.95) -> Result[str, DataFra
 
 **Time**: 25min | **Level**: 🟡 Intermediate
 
-**Description**: Deep dive into Spec/Plan/Runner protocol
-**What You'll Learn**:
+**Description**: Deep dive into Spec/Plan/Runner protocol **What You'll Learn**:
 
 - PipelineSpec: Declarative pipeline definition
 - PipelinePlan: Optimized execution plan with DAG
 - PipelineRunner: Execution engine with different strategies
 - Plan inspection and optimization
 
-**Quant Use Case**: Optimize complex multi-stage factor pipelines for production
-**Run**: `python -m examples.dsl_and_pipelines.spec_plan_runner`
+**Quant Use Case**: Optimize complex multi-stage factor pipelines for production **Run**:
+`python -m examples.dsl_and_pipelines.spec_plan_runner`
 
 **Advanced Topics**:
 
@@ -123,7 +125,7 @@ def validate_data(df: DataFrame, threshold: float = 0.95) -> Result[str, DataFra
 
 ### Recommended Sequence (80min total):
 
-```
+```text
 Step 1: pipeline_hello_world.py (10min)
   ↓
   Learn: Basic pipeline structure, @step decorator
@@ -146,8 +148,8 @@ Step 4: spec_plan_runner.py (25min)
 If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
 1. Read `pipeline_hello_world.py` (5min skim)
-1. Study `spec_plan_runner.py` (25min deep dive)
-1. Skip to `quant_scenarios/daily_factor_pipeline.py` (real-world example)
+2. Study `spec_plan_runner.py` (25min deep dive)
+3. Skip to `quant_scenarios/daily_factor_pipeline.py` (real-world example)
 
 ---
 
@@ -263,8 +265,8 @@ def merge(prices: Dict, fundamentals: Dict) -> Dict:
     return {**prices, **fundamentals}
 ```
 
-**Speedup**: 2-3x for I/O-bound operations
-**See**: `../notebooks/quickstart/first_pipeline.ipynb` (Example 3)
+**Speedup**: 2-3x for I/O-bound operations **See**: `../notebooks/quickstart/first_pipeline.ipynb`
+(Example 3)
 
 ### Pattern 2: Error Propagation with Result
 
@@ -281,8 +283,8 @@ def process(data: Dict) -> Dict:
     return transform(data)
 ```
 
-**Benefit**: Explicit error handling, no exceptions
-**See**: `pipeline_steps.py` (Error Handling section)
+**Benefit**: Explicit error handling, no exceptions **See**: `pipeline_steps.py` (Error Handling
+section)
 
 ### Pattern 3: Configurable Pipelines
 
@@ -304,8 +306,8 @@ spec_60d = pipeline('momentum_60d').steps(
 )
 ```
 
-**Benefit**: Reusable steps with different configurations
-**See**: `quant_scenarios/daily_factor_pipeline.py` (configure_pipeline)
+**Benefit**: Reusable steps with different configurations **See**:
+`quant_scenarios/daily_factor_pipeline.py` (configure_pipeline)
 
 ---
 
@@ -344,8 +346,8 @@ def bad_step(data: List) -> List:
     return data
 ```
 
-**Problem**: Non-deterministic behavior, hard to debug
-**Solution**: Return new objects, treat inputs as immutable
+**Problem**: Non-deterministic behavior, hard to debug **Solution**: Return new objects, treat
+inputs as immutable
 
 ### ❌ Pitfall 2: Blocking I/O in Steps
 
@@ -357,8 +359,8 @@ def slow_step(symbol: str) -> Dict:
     # Blocks entire pipeline!
 ```
 
-**Problem**: Serializes I/O, no parallelization benefit
-**Solution**: Use async/await or batch queries
+**Problem**: Serializes I/O, no parallelization benefit **Solution**: Use async/await or batch
+queries
 
 ### ❌ Pitfall 3: Hidden Dependencies
 
@@ -371,8 +373,8 @@ def uses_cache(key: str) -> str:
     return CACHE.get(key, 'default')  # Hidden dependency!
 ```
 
-**Problem**: Non-reproducible pipelines, testing difficulty
-**Solution**: Make dependencies explicit via DI
+**Problem**: Non-reproducible pipelines, testing difficulty **Solution**: Make dependencies explicit
+via DI
 
 ---
 
@@ -404,16 +406,18 @@ def uses_cache(key: str) -> str:
 
 ### Q: Pipeline doesn't execute in parallel
 
-**A**: Check if steps have true independence. If step B depends on step A's output (via type signature), they will run sequentially. Use `plan.visualize()` to inspect DAG.
+**A**: Check if steps have true independence. If step B depends on step A's output (via type
+signature), they will run sequentially. Use `plan.visualize()` to inspect DAG.
 
 ### Q: "Cannot resolve dependency" error
 
-**A**: Ensure all step inputs are outputs of previous steps or provided as initial params. Check type signatures match exactly.
+**A**: Ensure all step inputs are outputs of previous steps or provided as initial params. Check
+type signatures match exactly.
 
 ### Q: Pipeline is slower than sequential code
 
-**A**: Overhead of pipeline framework (5-10ms per step). Only worth it for steps >50ms or when parallelization provides speedup. Profile with `spec_plan_runner.py` techniques.
+**A**: Overhead of pipeline framework (5-10ms per step). Only worth it for steps >50ms or when
+parallelization provides speedup. Profile with `spec_plan_runner.py` techniques.
 
-**Total Examples**: 4 files (~800 lines)
-**Time Investment**: 80 minutes for complete mastery
-**Next Steps**: Apply to `quant_scenarios/` for real-world quantitative pipelines
+**Total Examples**: 4 files (~800 lines) **Time Investment**: 80 minutes for complete mastery **Next
+Steps**: Apply to `quant_scenarios/` for real-world quantitative pipelines

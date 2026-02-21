@@ -3,7 +3,7 @@ services:
     image: postgres:15
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: DI_Effect_666!
+      POSTGRES_PASSWORD: ChangeMe_123!
       POSTGRES_DB: db
     ports:
       - "5432:5432"
@@ -20,14 +20,14 @@ services:
   mysql:
     image: mysql:8
     environment:
-      MYSQL_ROOT_PASSWORD: DI_Effect_666!
+      MYSQL_ROOT_PASSWORD: ChangeMe_123!
       MYSQL_DATABASE: app_db
       MYSQL_USER: admin
-      MYSQL_PASSWORD: DI_Effect_666!
+      MYSQL_PASSWORD: ChangeMe_123!
     ports:
       - "3306:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "admin", "-pDI_Effect_666!"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "admin", "-pChangeMe_123!"]
       interval: 5s
       timeout: 10s
       retries: 30
@@ -42,10 +42,10 @@ services:
       - mysql
     environment:
       MYSQL_HOST: ${MYSQL_HOST:-mysql}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-DI_Effect_666!}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ChangeMe_123!}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-app_db}
       MYSQL_USER: ${MYSQL_USER:-admin}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-DI_Effect_666!}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ChangeMe_123!}
       MYSQL_LEGACY_USERS: ${MYSQL_LEGACY_USERS:-app}
     command:
       - /bin/bash
@@ -92,8 +92,8 @@ services:
       - heavy
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "DI_Effect_666!"
-      SA_PASSWORD: "DI_Effect_666!"
+      MSSQL_SA_PASSWORD: "ChangeMe_123!"
+      SA_PASSWORD: "ChangeMe_123!"
       MSSQL_PID: "Developer"
       MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
     ports:
@@ -102,8 +102,8 @@ services:
       test:
         - CMD-SHELL
         - >-
-          if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P DI_Effect_666! -C -Q 'SELECT 1';
-          elif [ -x /opt/mssql-tools/bin/sqlcmd ]; then /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P DI_Effect_666! -C -Q 'SELECT 1';
+          if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P ChangeMe_123! -C -Q 'SELECT 1';
+          elif [ -x /opt/mssql-tools/bin/sqlcmd ]; then /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P ChangeMe_123! -C -Q 'SELECT 1';
           else exit 1; fi
       interval: 10s
       timeout: 10s
@@ -132,7 +132,7 @@ services:
     image: rabbitmq:3-management
     environment:
       RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: DI_Effect_666!
+      RABBITMQ_DEFAULT_PASS: ChangeMe_123!
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -196,8 +196,8 @@ services:
     environment:
       DOLPHINDB_URL: dolphindb:8848
       DOLPHINDB_USER: admin
-      DOLPHINDB_PASSWORD: DI_Effect_666!
-      DOLPHINDB_NEW_PASSWORD: DI_Effect_666!
+      DOLPHINDB_PASSWORD: ChangeMe_123!
+      DOLPHINDB_NEW_PASSWORD: ChangeMe_123!
       DOLPHINDB_LEGACY_PASSWORDS: 123456,LinusTorvalds666!
       PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
     volumes:

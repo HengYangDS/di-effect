@@ -12,8 +12,6 @@ from typing import ClassVar
 from typing import Dict
 from typing import List
 
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.io_spec.object_store import ftp_sink
@@ -25,6 +23,7 @@ from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 from di_effect_dataeng.io_connectors.registry import register_object_store_io
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Helpers
@@ -138,7 +137,7 @@ def build_object_store_poc(_base_dir: Path) -> Dict[str, object]:
     source = s3_source(uri='s3://demo-bucket/a_share_daily.csv', fmt='csv')
     sink_oss = oss_sink(uri='oss://warehouse/a_share_daily.json', fmt='json')
     sink_ftp = ftp_sink(
-        uri='ftp://admin:DI_Effect_666!@localhost/a_share_daily.json',
+        uri='ftp://admin:ChangeMe_123!@localhost/a_share_daily.json',
         fmt='json',
     )
 

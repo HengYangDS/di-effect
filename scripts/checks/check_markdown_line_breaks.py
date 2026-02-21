@@ -5,22 +5,20 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from typing import Iterable
 from typing import Optional
+from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
@@ -36,7 +34,7 @@ CANONICAL_THEMATIC_BREAK = '---'
 # ============================================================================
 
 
-def strip_inline_code(line: str) -> str:
+def _strip_inline_code(line: str) -> str:
     result = []
     idx = 0
     inline_fence = None
@@ -58,7 +56,7 @@ def strip_inline_code(line: str) -> str:
     return ''.join(result)
 
 
-def thematic_break_marker(line: str) -> Optional[str]:
+def _thematic_break_marker(line: str) -> Optional[str]:
     stripped = line.strip()
     if not stripped:
         return None
@@ -73,11 +71,11 @@ def thematic_break_marker(line: str) -> Optional[str]:
     return None
 
 
-def is_thematic_break(line: str) -> bool:
-    return thematic_break_marker(line) is not None
+def _is_thematic_break(line: str) -> bool:
+    return _thematic_break_marker(line) is not None
 
 
-def is_metadata_candidate(line: str) -> bool:
+def _is_metadata_candidate(line: str) -> bool:
     stripped = line.lstrip()
     if stripped.startswith(('-', '*', '+')):
         stripped = stripped[1:].lstrip()
@@ -108,10 +106,10 @@ def _metadata_block_terminator(stripped: str) -> bool:
         return True
     if stripped.startswith(('##', '>')):
         return True
-    return thematic_break_marker(stripped) is not None
+    return _thematic_break_marker(stripped) is not None
 
 
-def check_metadata_block(lines: list, rel_path: str) -> list:
+def _check_metadata_block(lines: list, rel_path: str) -> list:
     errors = []
     h1_index = _find_h1_index(lines)
     if h1_index is None:
@@ -120,7 +118,7 @@ def check_metadata_block(lines: list, rel_path: str) -> list:
     idx = _metadata_start_index(lines, h1_index)
     if idx is None:
         return errors
-    if not is_metadata_candidate(lines[idx]):
+    if not _is_metadata_candidate(lines[idx]):
         return errors
 
     while idx < len(lines):
@@ -128,7 +126,7 @@ def check_metadata_block(lines: list, rel_path: str) -> list:
         stripped = line.lstrip()
         if _metadata_block_terminator(stripped):
             break
-        if not is_metadata_candidate(line):
+        if not _is_metadata_candidate(line):
             break
         if not stripped.startswith('- '):
             errors.append(f"{rel_path}:{idx + 1} metadata entry must use '-' bullet list")
@@ -166,7 +164,7 @@ def _update_frontmatter_state(
     line_no: int,
     stripped: str,
     in_frontmatter: bool,
-) -> tuple[bool, bool]:
+) -> Tuple[bool, bool]:
     """Return updated frontmatter state and whether to skip the line."""
     if line_no == 1 and stripped == '---':
         return True, True
@@ -221,9 +219,9 @@ def _scan_line_rules(lines: list, rel_path: str) -> list:
         if is_fence or fence is not None:
             continue
 
-        stripped_line = strip_inline_code(line)
+        stripped_line = _strip_inline_code(line)
         offenders.extend(_check_inline_breaks(stripped_line, rel_path, line_no))
-        marker = thematic_break_marker(line)
+        marker = _thematic_break_marker(line)
         if marker:
             offenders.extend(_check_thematic_break(line, line_no, lines, rel_path))
 
@@ -242,17 +240,22 @@ def _iter_markdown_files(root: Path) -> Iterable[Path]:
         yield path
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     root = repo_root()
     offenders = []
 
     for path in _iter_markdown_files(root):
         rel_path_obj = path.relative_to(root)
-        text = path.read_text(encoding='utf-8-sig', errors='replace')
+        text = read_text(path, encoding='utf-8-sig', errors='replace')
         lines = text.splitlines()
         rel_path = str(rel_path_obj)
         if _is_ssot_path(rel_path_obj):
-            offenders.extend(check_metadata_block(lines, rel_path))
+            offenders.extend(_check_metadata_block(lines, rel_path))
         offenders.extend(_scan_line_rules(lines, rel_path))
 
     if offenders:
@@ -268,10 +271,6 @@ def main() -> int:
     print('Markdown line-break and metadata check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

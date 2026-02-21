@@ -9,7 +9,8 @@
 
 **Purpose**: Establish governance standards for data platform operations
 
-**Scope**: Data products, quality gates, operations, release management, access controls, SLAs, compliance
+**Scope**: Data products, quality gates, operations, release management, access controls, SLAs,
+compliance
 
 **Status**: Template library - adapt per organization needs
 

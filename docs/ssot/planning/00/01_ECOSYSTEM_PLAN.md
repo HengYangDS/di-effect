@@ -11,15 +11,16 @@
 - **Decision Date**: 2026-01-25
 - **Scope**: Monorepo structure, core scope, stdlib scope, extension panorama
 - **Owner**: Architecture Committee
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Executive Summary
 
-This plan defines the full di-effect ecosystem with a strict core and a wide
-extension landscape. The five-layer core architecture remains the only runtime
-engine. Field capabilities are absorbed into core contracts with no facade
-layer and no separate package. Extensions are tiered to keep dependencies clear
-and optional.
+This plan defines the full di-effect ecosystem with a strict core and a wide extension landscape.
+The five-layer core architecture remains the only runtime engine. Field capabilities are absorbed
+into core contracts with no facade layer and no separate package. Extensions are tiered to keep
+dependencies clear and optional.
 
 Key outcomes:
 
@@ -34,10 +35,13 @@ Key outcomes:
 - SESSION scope is part of core; tenant_scope is an alias.
 - ScopedCache is default; HybridCache is optional via di-effect-perf.
 - backports/map_backend move to di-effect-compat; core and stdlib depend on it.
-- Core exposes hooks; OpenTelemetry plugin lives in di-effect-observability; extensions provide sinks.
+- Core exposes hooks; OpenTelemetry plugin lives in di-effect-observability; extensions provide
+  sinks.
 - Field capabilities are absorbed into core contracts; no facade layer in core.
-- Result and Effect are the only FP abstractions in core today; IO/State/Reader/Writer live in di-effect-fp with a promotion path after evidence and review.
-- DolphinDB is a first-class data-platform connector via `dolphindb_step` (di-effect-data) and adapter support (di-effect-db).
+- Result and Effect are the only FP abstractions in core today; IO/State/Reader/Writer live in
+  di-effect-fp with a promotion path after evidence and review.
+- DolphinDB is a first-class data-platform connector via `dolphindb_step` (di-effect-data) and
+  adapter support (di-effect-db).
 
 ---
 
@@ -72,7 +76,8 @@ Core stays aligned with the SSOT design set:
 - [core/03/04_HOOKS_PLUGINS.md](../../core/03/04_HOOKS_PLUGINS.md)
 - [adr/ADR_INDEX.md](../../adr/ADR_INDEX.md) and [adr/README.md](../../adr/README.md)
 
-Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across docs is required.
+Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across
+docs is required.
 
 ---
 
@@ -101,7 +106,7 @@ Core invariants:
 
 Baseline module set (from final design):
 
-- __init__.py
+- **init**.py
 - di.py (DSL entrypoint)
 - types.py (TypeVar registry)
 - exceptions.py
@@ -155,8 +160,8 @@ Required additions to core:
     - Safe APIs use core Result; no Field-named wrappers exist in core.
     - DSL is syntax-only and compiles to core constructs; no new runtime monad types.
 
-Core remains the only runtime engine; no Field facade exists and no separate
-runtime or dependency system is introduced.
+Core remains the only runtime engine; no Field facade exists and no separate runtime or dependency
+system is introduced.
 
 ### 6.2 Legacy Field-to-Core Mapping (migration only)
 
@@ -185,10 +190,12 @@ Path normalization:
 
 ### 6.4 Functional Abstractions Policy (IO/State/Reader)
 
-- Core exposes Result and Effect as the only FP abstractions today; no additional monad types or runtime layers (ADR-003).
+- Core exposes Result and Effect as the only FP abstractions today; no additional monad types or
+  runtime layers (ADR-003).
 - Computation is a policy wrapper over Effect, not an FP abstraction.
 - IO/State/Reader/Writer live in extensions as thin wrappers compiled to Effect.
-- Future: core may absorb IO/State/Reader if enterprise adoption and performance checks justify it; otherwise keep in di-effect-fp.
+- Future: core may absorb IO/State/Reader if enterprise adoption and performance checks justify it;
+  otherwise keep in di-effect-fp.
 - No HKT or typeclass machinery in core (ADR-017); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.
 
@@ -201,8 +208,8 @@ Core dependencies are minimal and stable:
 - attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions
 - graphlib backport or networkx for graph operations
 
-Optional dependencies in core are allowed only for plugin integrations, and must
-degrade to no-op when missing.
+Optional dependencies in core are allowed only for plugin integrations, and must degrade to no-op
+when missing.
 
 ### 7.1 Compatibility Base (di-effect-compat)
 
@@ -211,14 +218,16 @@ Compatibility is extracted into a minimal, stable package:
 - backports, map_backend, and shared constants live in di-effect-compat.
 - core and stdlib import from `di_effect_compat.*` directly; no re-export layers.
 - compat is the only public import path for these symbols.
-- import from `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}` (no root-level re-exports).
+- import from
+  `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}`
+  (no root-level re-exports).
 
 ---
 
 ## 8. Stdlib Scope (di-effect-stdlib)
 
-Stdlib provides utilities not required by the runtime semantics. Core must not
-depend on stdlib to avoid circular dependency and inflation.
+Stdlib provides utilities not required by the runtime semantics. Core must not depend on stdlib to
+avoid circular dependency and inflation.
 
 Recommended stdlib modules:
 
@@ -232,13 +241,12 @@ Recommended stdlib modules:
 - ConfigError lives in core exceptions (ADR-007)
 - validation primitives live in di-effect-validators (extension)
 
-Serde stays in core (ADR-026); stdlib logging and config helpers reuse core
-serde and Result utilities where needed.
+Serde stays in core (ADR-026); stdlib logging and config helpers reuse core serde and Result
+utilities where needed.
 
-Optional dependency loader lives in core (`di_effect_core.optional.core`); stdlib
-stays focused on higher-level utilities. Optional extras include
-python-dateutil, structlog, python-dotenv, dynaconf, and pydantic\<2.
-Validation adapters (pydantic\<2, marshmallow) are in di-effect-validators.
+Optional dependency loader lives in core (`di_effect_core.optional.core`); stdlib stays focused on
+higher-level utilities. Optional extras include python-dateutil, structlog, python-dotenv, dynaconf,
+and pydantic\<2. Validation adapters (pydantic\<2, marshmallow) are in di-effect-validators.
 
 ---
 
@@ -250,16 +258,17 @@ The extension landscape includes 27 packages grouped by tier.
 
 > **Section Goal**: Provide a clear delivery snapshot for tiers and packages.
 
-Status legend: **Implemented** (code + tests), **Partial** (tier has at least one delivered package), **Planned** (not delivered).
+Status legend: **Implemented** (code + tests), **Partial** (tier has at least one delivered
+package), **Planned** (not delivered).
 
-**Foundation Coverage**
+#### Foundation Coverage
 
 | Package          | Role               | Status      | Notes                    |
 | ---------------- | ------------------ | ----------- | ------------------------ |
 | di-effect-compat | Compatibility base | Implemented | Backports + map_backend  |
 | di-effect-stdlib | Utilities          | Implemented | Config, logging, casting |
 
-**Tier Summary**
+##### Tier Summary
 
 | Tier   | Scope                | Status      | Evidence                                                                                            |
 | ------ | -------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
@@ -325,8 +334,8 @@ Status legend: **Implemented** (code + tests), **Partial** (tier has at least on
 #### 9.5.1 Platform Verticals (Future Optional)
 
 The data-platform guide introduces finer-grained verticals (io/sql/quality/catalog/lineage/otel).
-For now, these map to existing packages (dataeng/governance/observability). Split them out
-only when the adapter surface justifies separate packages.
+For now, these map to existing packages (dataeng/governance/observability). Split them out only when
+the adapter surface justifies separate packages.
 
 ### 9.6 Enterprise Readiness and Infinite Potential
 
@@ -346,8 +355,7 @@ Package: di-effect-observability
 - Prometheus exporters.
 - Structured logging adapters for structlog.
 
-Core provides hook contracts and data payloads only; the extension owns all
-exporters and sinks.
+Core provides hook contracts and data payloads only; the extension owns all exporters and sinks.
 
 ---
 
@@ -372,7 +380,8 @@ Package: di-effect-fp
 Package: di-effect-data
 
 - Pipeline DSL for data workflows; Reader adapters come from di-effect-fp.
-- DSL sugar for `extract_step`, `load_step`, `sql_step`, `dolphindb_step` with metadata policy registry.
+- DSL sugar for `extract_step`, `load_step`, `sql_step`, `dolphindb_step` with metadata policy
+  registry.
 - Serialization hooks; validation integrates via di-effect-validators.
 
 Package: di-effect-dataframe
@@ -390,7 +399,7 @@ Package: di-effect-dataeng
 
 Suggested layout:
 
-```
+```text
 packages/
   di-effect-core/
   di-effect-stdlib/
@@ -420,9 +429,9 @@ Recommended approach:
 Release flow:
 
 1. Lint and type check per package.
-1. Unit tests per package.
-1. Integration tests for tier 3+ packages.
-1. Publish core first, then extensions.
+2. Unit tests per package.
+3. Integration tests for tier 3+ packages.
+4. Publish core first, then extensions.
 
 ---
 
@@ -437,8 +446,8 @@ Mapping guideline:
 
 Compatibility policy:
 
-- No re-export shims. Migrations update import paths directly to the owning
-  package (for example `di_effect_compat.*`).
+- No re-export shims. Migrations update import paths directly to the owning package (for example
+  `di_effect_compat.*`).
 
 ---
 
@@ -457,8 +466,7 @@ Compatibility policy:
 ## 17. Expert Committee Review (Summary)
 
 - **Review date**: 2026-01-25
-- **Format**: Architecture committee paper review
-  Committee:
+- **Format**: Architecture committee paper review Committee:
 - Core architect (DI/Effect)
 - Runtime engineer (concurrency)
 - Platform engineer (observability)
@@ -499,7 +507,8 @@ Open review items:
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
-- Track progress in [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md) and keep it aligned with 00_02/00_03.
+- Track progress in [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md) and keep it aligned
+  with 00_02/00_03.
 - Publish packages (v0.3.0 artifacts pending).
 - Publish extension compatibility matrix and support policy.
 - Enforce tier dependency boundaries (automated gate against this plan).
@@ -507,7 +516,8 @@ Open review items:
 - Normalize observability semantics across tiers (labels, metrics, trace fields).
 - Consolidate dev tooling into cross-platform scripts with single-command flows.
 - Expand migration/enterprise guidance with concrete roll-out templates.
-- Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and Allure metadata.
+- Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and
+  Allure metadata.
 
 ---
 

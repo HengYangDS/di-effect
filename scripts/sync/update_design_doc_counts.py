@@ -15,36 +15,36 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(
-    help='Update design-doc line counts in docs/ssot README and core status.',
-    add_completion=False,
-)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 PIPE = '\u2502'
 BRANCH = '\u251c\u2500\u2500'
 END = '\u2514\u2500\u2500'
+MIN_TABLE_ROWS = 2
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(
+    help='Update design-doc line counts in docs/ssot README and core status.',
+    add_completion=False,
+)
 
 
 @app.command()
@@ -71,28 +71,24 @@ def run(
     return _run(args)
 
 
-def read_text_strip_bom(path: Path) -> str:
-    return path.read_text(encoding='utf-8-sig')
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
-def write_text_utf8_lf(path: Path, content: str) -> None:
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(content)
-
-
-def line_count(path: Path) -> int:
+def _line_count(path: Path) -> int:
     with path.open('r', encoding='utf-8', errors='replace') as handle:
         return sum(1 for _ in handle)
 
 
-def sum_lines(paths: Iterable[Path]) -> int:
+def _sum_lines(paths: Iterable[Path]) -> int:
     total = 0
     for path in paths:
-        total += line_count(path)
+        total += _line_count(path)
     return total
 
 
-def replace_first_line_marker(line: str, marker: str, new_count: int) -> str:
+def _replace_first_line_marker(line: str, marker: str, new_count: int) -> str:
     match = re.search(r'(\d+)(?=\s*' + re.escape(marker) + r')', line)
     if not match:
         return line
@@ -100,12 +96,42 @@ def replace_first_line_marker(line: str, marker: str, new_count: int) -> str:
     return line[:start] + str(new_count) + line[end:]
 
 
-def update_table_line_count(line: str, new_count: object, column_index: int = 1) -> str:
+def _update_table_line_count(line: str, new_count: object, column_index: int = 1) -> str:
     parts = [part.strip() for part in line.strip().strip('|').split('|')]
     if len(parts) <= column_index:
         return line
     parts[column_index] = str(new_count)
     return '| ' + ' | '.join(parts) + ' |'
+
+
+def _align_markdown_table(lines: List[str], header_prefix: str) -> None:
+    start = None
+    for idx, line in enumerate(lines):
+        if line.strip().startswith(header_prefix):
+            start = idx
+            break
+    if start is None:
+        return
+    end = start + 1
+    while end < len(lines) and lines[end].strip().startswith('|'):
+        end += 1
+    table_lines = [line for line in lines[start:end] if line.strip()]
+    if len(table_lines) < MIN_TABLE_ROWS:
+        return
+    header = [cell.strip() for cell in table_lines[0].strip('|').split('|')]
+    data_rows = [[cell.strip() for cell in row.strip('|').split('|')] for row in table_lines[2:]]
+    widths = [max(len(row[idx]) for row in [header, *data_rows]) for idx in range(len(header))]
+    widths = [max(width, 3) for width in widths]
+    aligned: List[str] = []
+    aligned.append(
+        '| ' + ' | '.join(header[idx].ljust(widths[idx]) for idx in range(len(widths))) + ' |'
+    )
+    aligned.append('| ' + ' | '.join('-' * widths[idx] for idx in range(len(widths))) + ' |')
+    for row in data_rows:
+        aligned.append(
+            '| ' + ' | '.join(row[idx].ljust(widths[idx]) for idx in range(len(widths))) + ' |'
+        )
+    lines[start:end] = aligned
 
 
 def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
@@ -166,7 +192,7 @@ def _update_tree_line(
         stack = stack[:rel_depth]
         rel_path = '/'.join([*stack, token]) if stack else token
         if rel_path in counts:
-            line = replace_first_line_marker(line, 'lines', counts[rel_path])
+            line = _replace_first_line_marker(line, 'lines', counts[rel_path])
     return line, stack
 
 
@@ -183,7 +209,7 @@ def _update_tree_block(lines: List[str], counts: Dict[str, Dict[str, int]]) -> N
         if _is_tree_line(line):
             match = re.search(r'\u2500\u2500\s+([^\s]+\.md)', line)
             if match and section == 'planning' and match.group(1) == 'README.md':
-                lines[idx] = replace_first_line_marker(
+                lines[idx] = _replace_first_line_marker(
                     line, 'lines', totals['planning_readme_lines']
                 )
         if section == 'core':
@@ -210,47 +236,49 @@ def _update_explicit_refs(lines: List[str], counts: Dict[str, Dict[str, int]]) -
         for rel_path, count in core_counts.items():
             token = f'core/{rel_path}'
             if token in line:
-                lines[idx] = replace_first_line_marker(lines[idx], 'lines', count)
+                lines[idx] = _replace_first_line_marker(lines[idx], 'lines', count)
         for filename, count in guide_counts.items():
             token = f'guides/{filename}'
             if token in line:
-                lines[idx] = replace_first_line_marker(lines[idx], 'lines', count)
+                lines[idx] = _replace_first_line_marker(lines[idx], 'lines', count)
 
 
 def _update_stats_table(lines: List[str], totals: Dict[str, int]) -> None:
     """Return update stats table."""
     for idx, line in enumerate(lines):
         if line.startswith('| Core design (core/)'):
-            lines[idx] = update_table_line_count(line, totals['core_files'], column_index=1)
-            lines[idx] = update_table_line_count(lines[idx], totals['core_lines'], column_index=2)
+            lines[idx] = _update_table_line_count(line, totals['core_files'], column_index=1)
+            lines[idx] = _update_table_line_count(lines[idx], totals['core_lines'], column_index=2)
         elif line.startswith('| ADR (adr/)'):
-            lines[idx] = update_table_line_count(line, totals['adr_files'], column_index=1)
-            lines[idx] = update_table_line_count(lines[idx], totals['adr_lines'], column_index=2)
+            lines[idx] = _update_table_line_count(line, totals['adr_files'], column_index=1)
+            lines[idx] = _update_table_line_count(lines[idx], totals['adr_lines'], column_index=2)
         elif line.startswith('| Developer guides (guides/)'):
-            lines[idx] = update_table_line_count(line, totals['guides_files'], column_index=1)
-            lines[idx] = update_table_line_count(lines[idx], totals['guides_lines'], column_index=2)
+            lines[idx] = _update_table_line_count(line, totals['guides_files'], column_index=1)
+            lines[idx] = _update_table_line_count(
+                lines[idx], totals['guides_lines'], column_index=2
+            )
         elif line.startswith('| Planning docs (planning/)'):
-            lines[idx] = update_table_line_count(line, totals['planning_files'], column_index=1)
-            lines[idx] = update_table_line_count(
+            lines[idx] = _update_table_line_count(line, totals['planning_files'], column_index=1)
+            lines[idx] = _update_table_line_count(
                 lines[idx], totals['planning_lines'], column_index=2
             )
         elif line.startswith('| **Active docs total**'):
-            lines[idx] = update_table_line_count(
+            lines[idx] = _update_table_line_count(
                 line, f'**{totals["active_files"]}**', column_index=1
             )
-            lines[idx] = update_table_line_count(
+            lines[idx] = _update_table_line_count(
                 lines[idx], f'**{totals["active_lines"]}**', column_index=2
             )
 
 
-def update_readme(
+def _update_readme(
     readme_path: Path,
     counts: Dict[str, Dict[str, int]],
     write: bool,
 ) -> bool:
     if not readme_path.exists():
         return False
-    content = read_text_strip_bom(readme_path)
+    content = read_text(readme_path, encoding='utf-8-sig')
     lines = content.splitlines()
 
     _update_tree_block(lines, counts)
@@ -262,16 +290,16 @@ def update_readme(
         updated += '\n'
     changed = updated != content
     if changed and write:
-        write_text_utf8_lf(readme_path, updated)
+        write_text(readme_path, updated, encoding='utf-8', newline='\n')
     return changed
 
 
-def update_project_status(
+def _update_project_status(
     status_path: Path, counts: Dict[str, Dict[str, int]], write: bool
 ) -> bool:
     if not status_path.exists():
         return False
-    content = read_text_strip_bom(status_path)
+    content = read_text(status_path, encoding='utf-8-sig')
     lines = content.splitlines()
 
     core_counts = counts['core']
@@ -310,15 +338,17 @@ def update_project_status(
     for idx, line in enumerate(lines):
         for tokens, key in patterns:
             if _matches_all(line, tokens):
-                lines[idx] = update_table_line_count(line, row_counts[key], column_index=1)
+                lines[idx] = _update_table_line_count(line, row_counts[key], column_index=1)
                 break
+
+    _align_markdown_table(lines, '| Document')
 
     updated = '\n'.join(lines)
     if content.endswith('\n'):
         updated += '\n'
     changed = updated != content
     if changed and write:
-        write_text_utf8_lf(status_path, updated)
+        write_text(status_path, updated, encoding='utf-8', newline='\n')
     return changed
 
 
@@ -339,25 +369,25 @@ def _run(args) -> int:
         archives_dir = final_dir.parent / 'archives' / 'final'
 
     core_files = list(core_dir.rglob('*.md')) if core_dir.exists() else []
-    core_counts = {path.relative_to(core_dir).as_posix(): line_count(path) for path in core_files}
+    core_counts = {path.relative_to(core_dir).as_posix(): _line_count(path) for path in core_files}
     core_counts_by_name = {Path(name).name: count for name, count in core_counts.items()}
     guide_files = list(guides_dir.rglob('*.md')) if guides_dir.exists() else []
     guide_counts = {
-        path.relative_to(guides_dir).as_posix(): line_count(path) for path in guide_files
+        path.relative_to(guides_dir).as_posix(): _line_count(path) for path in guide_files
     }
 
     adr_files = list(adr_dir.glob('*.md'))
-    adr_lines = sum_lines(adr_files)
+    adr_lines = _sum_lines(adr_files)
     adr_files_count = len(adr_files)
 
     planning_files = list(planning_dir.rglob('*.md'))
-    planning_lines = sum_lines(planning_files)
+    planning_lines = _sum_lines(planning_files)
     planning_files_count = len(planning_files)
     planning_readme = planning_dir / 'README.md'
-    planning_readme_lines = line_count(planning_readme) if planning_readme.exists() else 0
+    planning_readme_lines = _line_count(planning_readme) if planning_readme.exists() else 0
 
     archives_files = list(archives_dir.rglob('*.md')) if archives_dir.exists() else []
-    archives_lines = sum_lines(archives_files)
+    archives_lines = _sum_lines(archives_files)
     archives_files_count = len(archives_files)
 
     core_lines = sum(core_counts.values())
@@ -395,7 +425,7 @@ def _run(args) -> int:
     )
 
     adr_readme = adr_dir / 'README.md'
-    adr_readme_lines = line_count(adr_readme) if adr_readme.exists() else 0
+    adr_readme_lines = _line_count(adr_readme) if adr_readme.exists() else 0
 
     counts = {
         'core': core_counts,
@@ -427,8 +457,8 @@ def _run(args) -> int:
         },
     }
 
-    readme_changed = update_readme(final_dir / 'README.md', counts, write=not args.check)
-    status_changed = update_project_status(
+    readme_changed = _update_readme(final_dir / 'README.md', counts, write=not args.check)
+    status_changed = _update_project_status(
         core_dir / '00' / '00_STATUS.md', counts, write=not args.check
     )
 
@@ -446,13 +476,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

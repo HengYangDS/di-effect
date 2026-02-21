@@ -126,18 +126,17 @@ Production-ready patterns for robust pipelines. Learn to:
 
 #### 📓 05_effect_patterns.ipynb
 
-**Time**: 25 minutes | **Level**: Intermediate
-Combine Result with dependency injection using Effect[R, E, T].
+**Time**: 25 minutes | **Level**: Intermediate Combine Result with dependency injection using
+Effect[R, E, T].
 
 #### 📓 Advanced: pipeline_dsl.ipynb
 
-**Time**: 60 minutes | **Level**: Intermediate
-Complete DSL coverage with interactive visualizations.
+**Time**: 60 minutes | **Level**: Intermediate Complete DSL coverage with interactive
+visualizations.
 
 #### 🎯 Workshop: build_your_pipeline.ipynb
 
-**Time**: 90 minutes | **Level**: Intermediate
-Hands-on workshop with exercises and solutions.
+**Time**: 90 minutes | **Level**: Intermediate Hands-on workshop with exercises and solutions.
 
 ---
 
@@ -282,7 +281,7 @@ Launch interactive environment:
 
 #### Issue 1: ModuleNotFoundError
 
-```
+```yaml
 ModuleNotFoundError: No module named 'di_effect_core'
 ```
 
@@ -300,9 +299,9 @@ pip install -e packages/di-effect-data
 **Solutions**:
 
 1. **Restart kernel**: Kernel → Restart Kernel
-1. **Clear outputs**: Cell → All Output → Clear
-1. **Check memory**: Large datasets may exhaust RAM
-1. **Update packages**: `pip install --upgrade jupyter ipykernel`
+2. **Clear outputs**: Cell → All Output → Clear
+3. **Check memory**: Large datasets may exhaust RAM
+4. **Update packages**: `pip install --upgrade jupyter ipykernel`
 
 #### Issue 3: Cells Execute Out of Order
 
@@ -326,15 +325,15 @@ pip install -e packages/di-effect-data
    jupyter nbextension enable --py jupyter_mermaid
    ```
 
-1. **JupyterLab**: Install extension
+2. **JupyterLab**: Install extension
 
    ```bash
    jupyter labextension install jupyterlab-mermaid
    ```
 
-1. **VS Code**: Built-in support (should work automatically)
+3. **VS Code**: Built-in support (should work automatically)
 
-1. **Alternative**: Copy Mermaid code to https://mermaid.live for rendering
+4. **Alternative**: Copy Mermaid code to <https://mermaid.live> for rendering
 
 #### Issue 5: Import Errors in Notebook Cells
 
@@ -355,35 +354,32 @@ from di_effect_core.injector import Injector  # Missing .core
 ### Getting Help
 
 1. **Check error messages**: Read the full traceback
-1. **Restart kernel**: Often fixes transient issues
-1. **Run from fresh**: Kernel → Restart & Run All
-1. **Check examples**: Compare with working Python examples in `examples/`
-1. **Open issue**: If problem persists, report with notebook + error
+2. **Restart kernel**: Often fixes transient issues
+3. **Run from fresh**: Kernel → Restart & Run All
+4. **Check examples**: Compare with working Python examples in `examples/`
+5. **Open issue**: If problem persists, report with notebook + error
 
 ---
 
 ## FAQ
 
-**Q: Do I need Jupyter to use di-effect?**
-A: No! All examples are available as Python files in `examples/`.
+**Q: Do I need Jupyter to use di-effect?** A: No! All examples are available as Python files in
+`examples/`.
 
-**Q: Can I use Jupyter notebooks in production?**
-A: Generally no. Notebooks are for learning/exploration. Use Python files for production.
+**Q: Can I use Jupyter notebooks in production?** A: Generally no. Notebooks are for
+learning/exploration. Use Python files for production.
 
-**Q: Will all Python examples be converted to notebooks?**
-A: No. Notebooks complement Python examples, not replace them.
+**Q: Will all Python examples be converted to notebooks?** A: No. Notebooks complement Python
+examples, not replace them.
 
-**Q: How do I report notebook bugs?**
-A: Open an issue with the `notebook` label.
+**Q: How do I report notebook bugs?** A: Open an issue with the `notebook` label.
 
-**Q: Can I use VS Code instead of Jupyter?**
-A: Yes! VS Code has excellent notebook support.
+**Q: Can I use VS Code instead of Jupyter?** A: Yes! VS Code has excellent notebook support.
 
-**Q: Which Python version is required?**
-A: Python 3.11+ recommended for notebooks. Core library supports 3.6-3.13.
+**Q: Which Python version is required?** A: Python 3.11+ recommended for notebooks. Core library
+supports 3.6-3.13.
 
-**Q: Can I run notebooks in Google Colab?**
-A: Yes, but you'll need to install packages first:
+**Q: Can I run notebooks in Google Colab?** A: Yes, but you'll need to install packages first:
 
 ```python
 !pip install git+https://github.com/your-org/di-effect.git#subdirectory=packages/di-effect-core
@@ -397,5 +393,6 @@ A: Yes, but you'll need to install packages first:
 - [Jupyter Notebook Tutorial](https://jupyter-notebook.readthedocs.io/)
 - [VS Code Jupyter Extension](https://code.visualstudio.com/docs/datascience/jupyter-notebooks)
 
-**Total Learning Time**: ~2 hours for complete quickstart series (4 notebooks)
-**Status**: Active development - [Give Feedback](https://github.com/your-org/di-effect/issues/new?labels=notebook,feedback)
+**Total Learning Time**: ~2 hours for complete quickstart series (4 notebooks) **Status**: Active
+development -
+[Give Feedback](https://github.com/your-org/di-effect/issues/new?labels=notebook,feedback)

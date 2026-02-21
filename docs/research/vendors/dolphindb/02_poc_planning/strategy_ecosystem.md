@@ -9,7 +9,8 @@
 - Python/Java as primary entry points for research and trading.
 - Kafka, MQTT, and HttpClient plugins for data sources and outbound feeds.
 - AI DataLoader for factor and model training pipelines.
-- Integration surfaces and extensions: DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
+- Integration surfaces and extensions: DDB-03.09 in
+  `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
 
 ### DDB-02.08.02 Governance and operations
 

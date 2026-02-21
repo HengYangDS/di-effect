@@ -5,7 +5,9 @@
 ## DDB-10.06 SLI/SLO Templates
 
 - SLI: P99 stream latency, P95 query latency, ingest throughput.
-- SLO: L1 P99 per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`; L2/L3 per governance baselines (GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+- SLO: L1 P99 per DDB-07.05 in
+  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`; L2/L3 per governance
+  baselines (GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - SLA: availability and traceability per SLA contracts and baselines.
 
 ### DDB-10.06.01 Dataset tier and SLA matrix
@@ -19,5 +21,7 @@
 Notes:
 
 - SLA defaults to `catalog.tier` and can be overridden per dataset.
-- L1 acceptance targets anchor per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`; L2/L3 baselines anchor per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`.
+- L1 acceptance targets anchor per DDB-07.05 in
+  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`; L2/L3 baselines anchor
+  per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`.
 - Overrides require audit and rollback plans.

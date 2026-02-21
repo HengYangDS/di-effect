@@ -12,7 +12,9 @@
 
 ## Overview
 
-This category defines quality gates, lineage tracking patterns, and drift detection mechanisms to ensure data products meet quality standards throughout their lifecycle. Quality validation begins at ingestion and continues through transformation, serving, and consumption.
+This category defines quality gates, lineage tracking patterns, and drift detection mechanisms to
+ensure data products meet quality standards throughout their lifecycle. Quality validation begins at
+ingestion and continues through transformation, serving, and consumption.
 
 ---
 
@@ -60,20 +62,20 @@ This category defines quality gates, lineage tracking patterns, and drift detect
 ### For Quality Engineers
 
 1. Define quality gates: [quality_gates.md](quality_gates.md)
-1. Set up drift monitoring: [quality_drift.md](quality_drift.md)
-1. Implement validation: [ingest_matrix.md](ingest_matrix.md)
+2. Set up drift monitoring: [quality_drift.md](quality_drift.md)
+3. Implement validation: [ingest_matrix.md](ingest_matrix.md)
 
 ### For Data Engineers
 
 1. Apply naming standards: [naming_versioning.md](naming_versioning.md)
-1. Track lineage: [lineage_events.md](lineage_events.md)
-1. Maintain consistency: [research_prod_consistency.md](research_prod_consistency.md)
+2. Track lineage: [lineage_events.md](lineage_events.md)
+3. Maintain consistency: [research_prod_consistency.md](research_prod_consistency.md)
 
 ### For Platform Teams
 
 1. Configure quality gates across pipelines
-1. Set up automated drift detection
-1. Implement lineage visualization
+2. Set up automated drift detection
+3. Implement lineage visualization
 
 ---
 

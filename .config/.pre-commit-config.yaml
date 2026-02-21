@@ -51,43 +51,52 @@ repos:
         pass_filenames: false
       - id: check-doc-links
         name: Check documentation links
-        entry: python scripts/lint/check_doc_links.py
+        entry: python -m scripts.lint.check_doc_links
         language: system
         pass_filenames: false
         files: \.md$
       - id: check-doc-size
         name: Check documentation size limits (warnings only)
-        entry: bash -c "python scripts/checks/check_doc_size.py || true"
+        entry: python -m scripts.checks.check_doc_size --warn-only
         language: system
         pass_filenames: false
         files: \.md$
       - id: check-doc-format
         name: Check documentation format (warnings only)
-        entry: bash -c "python scripts/checks/check_doc_format.py || true"
+        entry: python -m scripts.checks.check_doc_format --warn-only
         language: system
         pass_filenames: false
         files: \.md$
       - id: mdformat
         name: Markdown format (check-only)
-        entry: python -m scripts.run.run_markdown_format --check
+        entry: python -m scripts.run.run_markdown_format --check --include-ssot
         language: system
         files: \.md$
-        exclude: ^docs/ssot/
+      - id: markdownlint
+        name: Markdown lint (markdownlint-cli2)
+        entry: python -m scripts.checks.check_markdown_lint
+        language: system
+        files: \.md$
+      - id: mermaid-render
+        name: Mermaid render check
+        entry: python -m scripts.run.run_mermaid_render --root docs
+        language: system
+        files: ^docs/.*\.md$
       - id: normalize-markdown-eof
         name: Normalize markdown EOF
-        entry: python scripts/maintenance/normalize_markdown_eof.py
+        entry: python -m scripts.maintenance.normalize_markdown_eof
         language: system
         pass_filenames: false
         files: \.md$
       - id: normalize-markdown-thematic-breaks
         name: Normalize markdown thematic breaks
-        entry: python scripts/maintenance/normalize_markdown_thematic_breaks.py
+        entry: python -m scripts.maintenance.normalize_markdown_thematic_breaks
         language: system
         pass_filenames: false
         files: \.md$
       - id: check-doc-metrics
         name: Generate documentation metrics
-        entry: python scripts/checks/check_doc_metrics.py
+        entry: python -m scripts.checks.check_doc_metrics
         language: system
         pass_filenames: false
         files: \.md$

@@ -8,15 +8,19 @@
 - **Latest Version**: 1.6
 - **Scope**: di-effect-core / Global / compatibility boundary
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the package boundary for runtime compatibility and backend selection; it does not change core semantics.
+> **Boundary Statement**: This ADR defines the package boundary for runtime compatibility and
+> backend selection; it does not change core semantics.
 >
 > **Ops Note**: Backport details are defined in ADR-008; MapBackend strategy is defined in ADR-029.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Import runtime backports and backend selection from the compatibility package; core depends on compat directly.
+> **Usage**: Import runtime backports and backend selection from the compatibility package; core
+> depends on compat directly.
 
 ---
 
@@ -43,15 +47,19 @@
 
 ## Background
 
-di-effect-core must support Python 3.6+ while minimizing conditional logic scattered across modules. Backports and backend selection are cross-cutting concerns that benefit from a dedicated compatibility boundary.
+di-effect-core must support Python 3.6+ while minimizing conditional logic scattered across modules.
+Backports and backend selection are cross-cutting concerns that benefit from a dedicated
+compatibility boundary.
 
-The ecosystem also includes stdlib-like modules and extensions that should rely on a stable compat package instead of duplicating fallback logic.
+The ecosystem also includes stdlib-like modules and extensions that should rely on a stable compat
+package instead of duplicating fallback logic.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should the ecosystem centralize runtime backports and backend selection while keeping stable import paths and zero-overhead behavior on modern Python?
+**Core Question**: How should the ecosystem centralize runtime backports and backend selection while
+keeping stable import paths and zero-overhead behavior on modern Python?
 
 ### First-Principles Requirements - Invariants
 
@@ -79,24 +87,31 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` (wrapper with capability-driven slots guard for Generic + slots) for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
-- **Dependency Versions**: Version ranges and markers are SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat frameworks.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` (wrapper with capability-driven slots
+  guard for Generic + slots) for simple value objects; no dataclasses (see
+  [guidelines.md](../../rules/guidelines.md)).
+- **Dependency Versions**: Version ranges and markers are SSOT in
+  [pyproject.toml](../../../pyproject.toml).
+- **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat
+  frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 
 ## Decision
 
-**Selected Approach**: Introduce `di-effect-compat` as the SSOT for runtime backports and backend selection; core depends on compat directly and does not re-export.
+**Selected Approach**: Introduce `di-effect-compat` as the SSOT for runtime backports and backend
+selection; core depends on compat directly and does not re-export.
 
 ### Key Properties Coverage
 
@@ -118,7 +133,8 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 **Notes**:
 
-- `contextvars` and `graphlib` use the stdlib import path; backport packages provide the same module name on older Python.
+- `contextvars` and `graphlib` use the stdlib import path; backport packages provide the same module
+  name on older Python.
 - Core modules import compat symbols directly from `di_effect_compat` to avoid indirection.
 
 ---
@@ -139,16 +155,20 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 ## Selection Guidance
 
-- Import runtime backports from `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}`, metadata helpers from `di_effect_compat.metadata`, and backend selectors from `di_effect_compat.map_backend`.
-- Use `di_effect_compat.attrs.frozen` for value objects; compat guards Generic + slots when unsupported.
+- Import runtime backports from
+  `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}`, metadata helpers
+  from `di_effect_compat.metadata`, and backend selectors from `di_effect_compat.map_backend`.
+- Use `di_effect_compat.attrs.frozen` for value objects; compat guards Generic + slots when
+  unsupported.
 - Avoid direct imports of backport packages unless the module name matches stdlib.
 - Treat compat as the SSOT for compatibility policy; do not add ad-hoc version checks.
-- For `asyncio.run`/`create_task` on Python 3.6, use local shims per ADR-008; compat does not add wrapper modules.
+- For `asyncio.run`/`create_task` on Python 3.6, use local shims per ADR-008; compat does not add
+  wrapper modules.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Centralization -> dedicated compat package.
-1. Zero overhead -> stdlib-first imports with no wrappers.
+2. Zero overhead -> stdlib-first imports with no wrappers.
 
 ---
 
@@ -196,10 +216,14 @@ flowchart LR
 
 - **Primary path**: Use stdlib modules when available (no wrapper cost).
 - **Fallback path**: Use backport packages provided via `pyproject.toml` markers.
-- **Fail-fast rule**: Required dependencies must raise explicit errors when missing; fallbacks are only for optional extras.
-- **Backend selection**: Fast path when optional backends are available; fallback is always present when required deps are installed (ADR-029).
-- **Public import paths**: `di_effect_compat.<capability>` + `di_effect_compat.metadata`; core does not re-export.
-- **Asyncio shims**: For missing `asyncio.run`/`create_task` (3.6), use local shims as documented in ADR-008.
+- **Fail-fast rule**: Required dependencies must raise explicit errors when missing; fallbacks are
+  only for optional extras.
+- **Backend selection**: Fast path when optional backends are available; fallback is always present
+  when required deps are installed (ADR-029).
+- **Public import paths**: `di_effect_compat.<capability>` + `di_effect_compat.metadata`; core does
+  not re-export.
+- **Asyncio shims**: For missing `asyncio.run`/`create_task` (3.6), use local shims as documented in
+  ADR-008.
 
 ---
 

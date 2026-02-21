@@ -16,5 +16,7 @@ Notes:
 
 - Tie KPIs to data map health for a single view.
 - Exec dashboards show KPIs; ops dashboards keep detail.
-- Align KPI targets with SLA baselines per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` and incident windows per GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`.
+- Align KPI targets with SLA baselines per GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md` and incident windows per
+  GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`.
 - Resolve KPI target placeholders via governance policy.

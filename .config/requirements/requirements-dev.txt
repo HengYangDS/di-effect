@@ -28,10 +28,11 @@ cachetools>=4.2.0
 tenacity>=8.0.0
 pytest>=6.0
 pytest-cov>=2.10
+pytest-env>=0.6
 pytest-xdist>=2.5
 pytest-timeout>=1.4
+tox<4
 faker>=8.0.0,<15.0.0
-pymysql>=1.0.0
 mypy==0.971; python_version < '3.7'
 pytest-benchmark>=3.4,<4.0; python_version < '3.7'
 pytest-asyncio>=0.16,<0.21; python_version < '3.7'
@@ -47,3 +48,7 @@ numpy>=1.19; python_version < '3.8'
 packaging>=20.0; python_version < '3.8'
 numpy>=1.21; python_version >= '3.8'
 packaging>=23.0; python_version >= '3.8'
+mdformat==0.7.22; python_version >= '3.9'
+mdformat-gfm==0.4.1; python_version >= '3.9'
+mdformat-frontmatter==2.0.10; python_version >= '3.9'
+mdformat-black==0.1.1; python_version >= '3.9'

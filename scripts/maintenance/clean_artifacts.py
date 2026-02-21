@@ -5,7 +5,6 @@
 # ============================================================================
 
 import shutil
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
@@ -14,27 +13,25 @@ from typing import Optional
 
 from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import DOCS_DIRNAME
+from scripts._shared._script_utils import EXAMPLES_DIRNAME
+from scripts._shared._script_utils import PACKAGES_DIRNAME
+from scripts._shared._script_utils import SCRIPTS_DIRNAME
+from scripts._shared._script_utils import TESTS_DIRNAME
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Clean legacy artifacts.', add_completion=False)
-
-TOOLS_PATTERNS = ['var/tools', *TOOLS_STATE_PATTERNS]
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 LEGACY_PATTERNS = [
@@ -52,11 +49,11 @@ LEGACY_PATTERNS = [
     'venv',
     '__pycache__',
     'benchmarks',
-    'examples/**/__pycache__',
-    'packages/**/__pycache__',
-    'scripts/**/__pycache__',
-    'tests/**/__pycache__',
-    'docs/_build',
+    f'{EXAMPLES_DIRNAME}/**/__pycache__',
+    f'{PACKAGES_DIRNAME}/**/__pycache__',
+    f'{SCRIPTS_DIRNAME}/**/__pycache__',
+    f'{TESTS_DIRNAME}/**/__pycache__',
+    f'{DOCS_DIRNAME}/_build',
     'htmlcov',
     'test-reports',
     'allure-results',
@@ -86,37 +83,16 @@ VAR_LEGACY_PATTERNS = [
     'var/*.js',
 ]
 
+
+TOOLS_PATTERNS = ['var/tools', *TOOLS_STATE_PATTERNS]
+
 # ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Clean legacy artifacts.', add_completion=False)
+
 # Helpers
-# ============================================================================
-
-
-def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
-    """Expand patterns."""
-    targets: List[Path] = []
-    seen = set()
-    for pattern in patterns:
-        if any(char in pattern for char in '*?['):
-            matches = list(root.glob(pattern))
-        else:
-            candidate = root / pattern
-            matches = [candidate] if candidate.exists() else []
-        for path in matches:
-            if path == root or not path.exists():
-                continue
-            if path in seen:
-                continue
-            seen.add(path)
-            targets.append(path)
-    return targets
-
-
-def _remove_path(path: Path) -> None:
-    """Return remove path."""
-    if path.is_dir():
-        shutil.rmtree(path)
-    else:
-        path.unlink()
 
 
 @app.command()
@@ -164,13 +140,47 @@ def run(
     return 0
 
 
-def main() -> int:
-    return run_app(app)
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
+    """Expand patterns."""
+    targets: List[Path] = []
+    seen = set()
+    for pattern in patterns:
+        if any(char in pattern for char in '*?['):
+            matches = list(root.glob(pattern))
+        else:
+            candidate = root / pattern
+            matches = [candidate] if candidate.exists() else []
+        for path in matches:
+            if path == root or not path.exists():
+                continue
+            if path in seen:
+                continue
+            seen.add(path)
+            targets.append(path)
+    return targets
+
+
+def _remove_path(path: Path) -> None:
+    """Return remove path."""
+    if path.is_dir():
+        shutil.rmtree(path)
+    else:
+        path.unlink()
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

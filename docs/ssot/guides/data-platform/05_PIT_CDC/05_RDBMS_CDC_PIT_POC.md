@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -23,11 +24,12 @@
 
 ## Purpose
 
-> **Goal**: Show Stage 1 CDC + PIT behavior for A-share daily bars with a MySQL-style RDBMS source and a DolphinDB PIT sink.
+> **Goal**: Show Stage 1 CDC + PIT behavior for A-share daily bars with a MySQL-style RDBMS source
+> and a DolphinDB PIT sink.
 
-This PoC demonstrates a CDC event stream extracted from an RDBMS
-(`source.type = rdbms`) merged into a PIT zipper table written to DolphinDB
-(`sink.type = dolphindb`). A checkpoint file is written alongside the PIT sink.
+This PoC demonstrates a CDC event stream extracted from an RDBMS (`source.type = rdbms`) merged into
+a PIT zipper table written to DolphinDB (`sink.type = dolphindb`). A checkpoint file is written
+alongside the PIT sink.
 
 ---
 
@@ -37,7 +39,8 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS
 - `checkpoint.*` metadata captures resume state for CDC.
 - PIT merge produces a zipper table with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted as a file sink for audit and replay.
-- CDC + PIT are Stage 1 deliverables (see [00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md#execution-roadmap---quant-platform-batch-first-pit-required)).
+- CDC + PIT are Stage 1 deliverables (see
+  [00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md#execution-roadmap---quant-platform-batch-first-pit-required)).
 
 ---
 
@@ -96,4 +99,5 @@ RUN-80 examples.cdc_and_pit.cdc_to_pit
 ## Evidence Bundle
 
 - Example file: `examples/cdc_and_pit/cdc_to_pit.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_cdc_pit_poc_example`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_cdc_pit_poc_example`

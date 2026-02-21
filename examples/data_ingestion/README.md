@@ -2,7 +2,9 @@
 
 ## Overview
 
-This directory demonstrates **data source integration patterns** for quantitative data platforms. Learn how to connect to various databases, object stores, and data sources commonly used in financial data infrastructure.
+This directory demonstrates **data source integration patterns** for quantitative data platforms.
+Learn how to connect to various databases, object stores, and data sources commonly used in
+financial data infrastructure.
 
 **Key Focus**:
 
@@ -11,7 +13,8 @@ This directory demonstrates **data source integration patterns** for quantitativ
 - Quantitative finance specific use cases (OHLCV, fundamentals, tick data)
 - Performance optimization (batching, memory mapping, caching)
 
-**Target Users**: Data engineers building quantitative data pipelines, infrastructure engineers setting up data sources.
+**Target Users**: Data engineers building quantitative data pipelines, infrastructure engineers
+setting up data sources.
 
 ---
 
@@ -37,7 +40,8 @@ This directory demonstrates **data source integration patterns** for quantitativ
 - Use dependency injection for connection management
 - Switch between databases (PostgreSQL, MySQL, DolphinDB, DuckDB)
 
-**Quant Use Case**: Connect to multi-database infrastructure (MySQL for metadata, DolphinDB for time-series, PostgreSQL for analytics)
+**Quant Use Case**: Connect to multi-database infrastructure (MySQL for metadata, DolphinDB for
+time-series, PostgreSQL for analytics)
 
 **Run**: `python -m examples.data_ingestion.database`
 
@@ -228,7 +232,7 @@ def save_factor_results(
 
 **Storage Layout**:
 
-```
+```yaml
 s3://quant-factors/
 ├── momentum_20d/
 │   ├── year=2024/
@@ -379,7 +383,7 @@ class HybridFactorStore:
 
 ### Recommended Sequence (2 hours total):
 
-```
+```text
 Step 1: database.py (15min)
   ↓
   Learn: Factory pattern, DI for connections
@@ -439,7 +443,7 @@ Step 8: hybrid_storage.py (25min)
 
 ### Typical Data Flow:
 
-```
+```text
 External Sources
 ├─ Market Data API (REST/WebSocket)
 │  └─ Redis (real-time cache) ─────────────┐
@@ -516,8 +520,8 @@ df.to_parquet('data.parquet', compression='snappy')
 df.to_feather('data.feather')
 ```
 
-**Use Parquet for**: Long-term storage, cross-tool compatibility
-**Use Feather for**: Temporary files, Python-to-Python IPC
+**Use Parquet for**: Long-term storage, cross-tool compatibility **Use Feather for**: Temporary
+files, Python-to-Python IPC
 
 ---
 
@@ -586,8 +590,8 @@ async def fetch_data():
 **A**: Your connection pool is exhausted. Either:
 
 1. Increase max_size in ConnectionPool
-1. Reduce concurrent queries
-1. Check for connection leaks (unclosed connections)
+2. Reduce concurrent queries
+3. Check for connection leaks (unclosed connections)
 
 **See**: `rdbms_connector.py` (connection pool configuration)
 
@@ -596,8 +600,8 @@ async def fetch_data():
 **A**: Check your query plan with `explain` and ensure:
 
 1. Partition pruning is working (WHERE clause on partition key)
-1. You're not selecting unnecessary columns (use specific columns, not `SELECT *`)
-1. Date range is reasonable (\<1 month for minute data)
+2. You're not selecting unnecessary columns (use specific columns, not `SELECT *`)
+3. Date range is reasonable (\<1 month for minute data)
 
 **See**: `dolphindb_timeseries.py` (optimization section)
 
@@ -630,10 +634,9 @@ def upload_with_retry(bucket, key, data):
 
 ### External Docs:
 
-- DolphinDB: https://www.dolphindb.com/help/
-- psycopg2: https://www.psycopg.org/docs/
-- boto3 (S3): https://boto3.amazonaws.com/v1/documentation/api/latest/index.html
+- DolphinDB: <https://www.dolphindb.com/help/>
+- psycopg2: <https://www.psycopg.org/docs/>
+- boto3 (S3): <https://boto3.amazonaws.com/v1/documentation/api/latest/index.html>
 
-**Total Examples**: 8 files (~1,500 lines)
-**Time Investment**: 2 hours for complete mastery
-**Next Steps**: Apply to `cdc_and_pit/` for CDC event ingestion patterns
+**Total Examples**: 8 files (~1,500 lines) **Time Investment**: 2 hours for complete mastery **Next
+Steps**: Apply to `cdc_and_pit/` for CDC event ingestion patterns

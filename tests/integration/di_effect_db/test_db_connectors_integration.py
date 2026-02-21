@@ -87,7 +87,7 @@ class _StubDuckDbModule:
 def test_postgres_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_POSTGRES', 'postgres skipped via DI_EFFECT_IT_SKIP_POSTGRES')
     dsn = _env_or_default(
-        'DI_EFFECT_IT_POSTGRES_DSN', 'postgres://admin:DI_Effect_666!@localhost:5432/db'
+        'DI_EFFECT_IT_POSTGRES_DSN', 'postgres://admin:ChangeMe_123!@localhost:5432/db'
     )
     option = optional('psycopg2-binary', import_path='psycopg2')
     module = _require_real(option, 'psycopg2') if _use_real() else _StubPsycopg2()
@@ -103,7 +103,7 @@ def test_mysql_connection_integration():
     option = optional('pymysql')
     module = _require_real(option, 'pymysql') if _use_real() else _StubPyMySQL()
     user = _env_or_default('DI_EFFECT_IT_MYSQL_USER', 'admin')
-    password = _env_or_default('DI_EFFECT_IT_MYSQL_PASSWORD', 'DI_Effect_666!')
+    password = _env_or_default('DI_EFFECT_IT_MYSQL_PASSWORD', 'ChangeMe_123!')
     database = _env_or_default('DI_EFFECT_IT_MYSQL_DATABASE', 'app_db')
     port_raw = _env_or_default('DI_EFFECT_IT_MYSQL_PORT', '3306')
     port = int(port_raw) if port_raw else 3306
@@ -124,7 +124,7 @@ def test_mssql_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_MSSQL', 'mssql skipped via DI_EFFECT_IT_SKIP_MSSQL')
     dsn = _env_or_default(
         'DI_EFFECT_IT_MSSQL_DSN',
-        'Driver=SQL Server;Server=localhost,1433;Database=master;UID=sa;PWD=DI_Effect_666!',
+        'Driver=SQL Server;Server=localhost,1433;Database=master;UID=sa;PWD=ChangeMe_123!',
     )
     option = optional('pyodbc')
     module = _require_real(option, 'pyodbc') if _use_real() else _StubPyOdbc()
@@ -151,7 +151,7 @@ def test_dolphindb_session_integration():
     option = optional('dolphindb')
     module = _require_real(option, 'dolphindb') if _use_real() else _StubDolphinDbModule()
     user = _env_or_default('DI_EFFECT_IT_DOLPHINDB_USER', 'admin')
-    password = _env_or_default('DI_EFFECT_IT_DOLPHINDB_PASSWORD', 'DI_Effect_666!')
+    password = _env_or_default('DI_EFFECT_IT_DOLPHINDB_PASSWORD', 'ChangeMe_123!')
     session = create_dolphindb_session(url, user=user, password=password, dolphindb_module=module)
     closer = getattr(session, 'close', None)
     if callable(closer):

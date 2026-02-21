@@ -18,5 +18,7 @@
 
 ### DDB-11.06.02 Rule ID guidance
 
-- Use rule IDs in domain dictionaries (per DDB-12.02 in `docs/research/vendors/dolphindb/sections/12_domain_dictionary.md`) and contracts (per DDB-11.05 in `docs/research/vendors/dolphindb/sections/11_contracts_and_versioning.md`).
+- Use rule IDs in domain dictionaries (per DDB-12.02 in
+  `docs/research/vendors/dolphindb/sections/12_domain_dictionary.md`) and contracts (per DDB-11.05
+  in `docs/research/vendors/dolphindb/sections/11_contracts_and_versioning.md`).
 - Extend rules with `Q-FIELD-NNN` identifiers per domain.

@@ -35,4 +35,6 @@ Notes:
 
 - Cover both peak and off-peak windows.
 - Drill results go into runbooks and audit stores.
-- Drill evidence supports release gates per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md` and the checklist per GOV-03.03 in `docs/research/platform/governance/sections/03_drill_checklist.md`.
+- Drill evidence supports release gates per GOV-04.07 in
+  `docs/research/platform/governance/sections/04_release_acceptance.md` and the checklist per
+  GOV-03.03 in `docs/research/platform/governance/sections/03_drill_checklist.md`.

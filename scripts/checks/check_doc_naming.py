@@ -22,7 +22,7 @@ from typing import List
 from typing import Optional
 from typing import Set
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -30,16 +30,11 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Validate SSOT doc naming conventions.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 NAME_RE = re.compile(r'^\d{2}_[A-Z0-9][A-Z0-9_]*\.md$')
@@ -56,8 +51,10 @@ ALLOW_ADR = {
 }
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Validate SSOT doc naming conventions.', add_completion=False)
 
 
 @app.command()
@@ -80,29 +77,34 @@ def run(
     return _run(args)
 
 
-def iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
     for path in root.rglob('*.md'):
         if exclude_dirs and any(part in exclude_dirs for part in path.parts):
             continue
-        if is_translation_backup(path):
+        if _is_translation_backup(path):
             continue
         yield path
 
 
-def is_translation_backup(path: Path) -> bool:
+def _is_translation_backup(path: Path) -> bool:
     return any(part.startswith('translation-backup') for part in path.parts)
 
 
-def should_skip(path: Path, root: Path) -> bool:
+def _should_skip(path: Path, root: Path) -> bool:
     rel = path.relative_to(root).as_posix()
     if rel.startswith('adr/'):
         return path.name in ALLOW_ADR or ADR_RE.match(path.name) is not None
     return path.name in ALLOW_ROOT or path.name == 'README.md'
 
 
-def validate_naming(path: Path, root: Path) -> List[str]:
+def _validate_naming(path: Path, root: Path) -> List[str]:
     errors: List[str] = []
-    if should_skip(path, root):
+    if _should_skip(path, root):
         return errors
 
     if not NAME_RE.match(path.name):
@@ -124,8 +126,8 @@ def _run(args) -> int:
         return 2
 
     errors: List[str] = []
-    for path in iter_md_files(root, exclude_dirs={'archives'}):
-        errors.extend(validate_naming(path, root))
+    for path in _iter_md_files(root, exclude_dirs={'archives'}):
+        errors.extend(_validate_naming(path, root))
 
     if errors:
         print('Doc naming validation errors:')
@@ -137,13 +139,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

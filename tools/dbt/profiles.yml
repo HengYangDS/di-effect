@@ -5,7 +5,7 @@ di_effect_dbt:
       type: postgres
       host: "{{ env_var('DBT_POSTGRES_HOST', 'postgres') }}"
       user: "{{ env_var('DBT_POSTGRES_USER', 'admin') }}"
-      password: "{{ env_var('DBT_POSTGRES_PASSWORD', 'DI_Effect_666!') }}"
+      password: "{{ env_var('DBT_POSTGRES_PASSWORD', 'ChangeMe_123!') }}"
       port: "{{ env_var('DBT_POSTGRES_PORT', '5432') | int }}"
       dbname: "{{ env_var('DBT_POSTGRES_DB', 'db') }}"
       schema: analytics

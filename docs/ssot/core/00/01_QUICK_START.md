@@ -5,7 +5,9 @@
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -23,20 +25,21 @@
 ## Table of Contents
 
 1. [Why This Framework](#1-why-this-framework)
-1. [Core Concepts](#2-core-concepts)
-1. [Quick Start](#3-quick-start)
-1. [ADR Decision Summary](#4-adr-decision-summary)
-1. [API Reference](#5-api-reference)
+2. [Core Concepts](#2-core-concepts)
+3. [Quick Start](#3-quick-start)
+4. [ADR Decision Summary](#4-adr-decision-summary)
+5. [API Reference](#5-api-reference)
 
 ---
 
 ## 1. Why This Framework
 
-> **Section Goal**: Understand the core problems solved by the DI + Effect framework and the value it provides.
+> **Section Goal**: Understand the core problems solved by the DI + Effect framework and the value
+> it provides.
 
 ### 1.1 Problems Solved
 
-**Problem 1: Dependency management is messy**
+#### Problem 1: Dependency management is messy
 
 ```python
 # Manual dependency wiring (traditional approach)
@@ -85,7 +88,7 @@ def create_order_handler() -> Any:
 # - Lifecycle confusion (when to close connections?)
 ```
 
-**DI framework solution**
+##### DI framework solution
 
 ```python
 from di_effect_core.runtime.di import di
@@ -157,10 +160,10 @@ else:
     raise result.error
 ```
 
-Note: `redis_url` may point to any Redis-protocol engine (for example, Dragonfly) when
-you stay within core Redis commands.
+Note: `redis_url` may point to any Redis-protocol engine (for example, Dragonfly) when you stay
+within core Redis commands.
 
-**Problem 2: Error handling is cumbersome**
+###### Problem 2: Error handling is cumbersome
 
 ```python
 # Traditional exception handling
@@ -217,7 +220,7 @@ def process_user(user_id: Any) -> Any:
 # - Not type-safe (returns (data, error) tuple)
 ```
 
-**Effect framework solution**
+###### Effect framework solution
 
 ```python
 from typing import Tuple
@@ -289,7 +292,8 @@ else:
 
 ### 2.1 Five-Layer Architecture - ADR-002
 
-> **Section Goal**: Understand the five-layer separation of responsibilities and the user-facing path.
+> **Section Goal**: Understand the five-layer separation of responsibilities and the user-facing
+> path.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -311,7 +315,10 @@ flowchart LR
  class L4 layer3
 ```
 
-**Explanation**: The five layers cleanly separate responsibilities. Layer 0 defines the error/success boundary, Layer 1 provides pure composition semantics, Layer 2 is a policy wrapper over Effect carrying dependencies and extension metadata, Layer 3 handles dependency management, and Layer 4 orchestrates runtime resolution and execution.
+**Explanation**: The five layers cleanly separate responsibilities. Layer 0 defines the
+error/success boundary, Layer 1 provides pure composition semantics, Layer 2 is a policy wrapper
+over Effect carrying dependencies and extension metadata, Layer 3 handles dependency management, and
+Layer 4 orchestrates runtime resolution and execution.
 
 | Layer   | Component              | Responsibility                              | Notes                               |
 | ------- | ---------------------- | ------------------------------------------- | ----------------------------------- |
@@ -363,7 +370,9 @@ handler_message = result.fold(
 )
 ```
 
-**Note**: `unwrap()` raises `UnwrapError` on Failure (carrying the interrupted Result). Use it only at boundaries or in tests. Business flows should prefer `fold` or combinators (`map`/`flat_map`/`or_else`).
+**Note**: `unwrap()` raises `UnwrapError` on Failure (carrying the interrupted Result). Use it only
+at boundaries or in tests. Business flows should prefer `fold` or combinators
+(`map`/`flat_map`/`or_else`).
 
 ### 2.2 Key ADR Decisions
 
@@ -500,7 +509,9 @@ failure_error = result.error # Example: error case
 
 > **Section Goal**: Quick overview of key architecture decisions.
 
-**About output in examples**: These examples capture output as return values to keep data-only flows. In production, use structured logging (such as structlog) or return data objects. See **ADR-011: Observability Strategy**.
+**About output in examples**: These examples capture output as return values to keep data-only
+flows. In production, use structured logging (such as structlog) or return data objects. See
+**ADR-011: Observability Strategy**.
 
 ### 4.1 Core ADRs - first 11
 

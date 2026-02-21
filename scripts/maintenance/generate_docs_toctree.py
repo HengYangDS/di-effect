@@ -4,9 +4,10 @@
 # Imports
 # ============================================================================
 
-from __future__ import annotations
-
 from pathlib import Path
+from typing import List
+
+from scripts._shared._text_io import write_text
 
 # ============================================================================
 # Config
@@ -24,8 +25,8 @@ EXCLUDE_FILES = {Path('index.rst')}
 # ============================================================================
 
 
-def _iter_docs() -> list[str]:
-    docnames: list[str] = []
+def _iter_docs() -> List[str]:
+    docnames: List[str] = []
     for path in DOCS_ROOT.rglob('*'):
         if path.suffix not in {'.md', '.rst'}:
             continue
@@ -38,7 +39,7 @@ def _iter_docs() -> list[str]:
     return sorted(set(docnames))
 
 
-def _build_toctree(docnames: list[str]) -> str:
+def _build_toctree(docnames: List[str]) -> str:
     lines = [
         'All Docs',
         '========',
@@ -59,9 +60,14 @@ def _build_toctree(docnames: list[str]) -> str:
 
 
 def main() -> None:
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     docnames = _iter_docs()
-    OUTPUT_PATH.write_text(_build_toctree(docnames), encoding='utf-8')
+    write_text(
+        OUTPUT_PATH,
+        _build_toctree(docnames),
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
     print(f'Generated {OUTPUT_PATH} with {len(docnames)} entries')
 
 

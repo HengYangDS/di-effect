@@ -3,9 +3,11 @@
 - **Primary Audience:** AI Agents (execution guidance)
 - **Secondary Audience:** Human developers (reference)
 
-> **Design Philosophy:** "Transform complexity into simplicity through clear contracts, composable modules, and evolutionary design."
+> **Design Philosophy:** "Transform complexity into simplicity through clear contracts, composable
+> modules, and evolutionary design."
 >
-> **Usage Note:** Principle-first; detailed compatibility mappings and operational scripts live in SSOT references.
+> **Usage Note:** Principle-first; detailed compatibility mappings and operational scripts live in
+> SSOT references.
 
 ## Table of Contents
 
@@ -55,14 +57,18 @@
 - **Focus:** Stable design heuristics, decision frameworks, and project contracts.
 - **Placement:** Transient operational detail lives in SSOT or appendices.
 - **Conflict rule:** SSOT is authoritative; these guidelines explain how to decide and apply.
-- **Reading order:** principles -> quick reference -> decision matrix -> patterns -> standards/quality -> advanced -> QA -> appendices.
+- **Reading order:** principles -> quick reference -> decision matrix -> patterns ->
+  standards/quality -> advanced -> QA -> appendices.
 - **Appendices:** Project-specific tables live in appendices to keep the main flow general.
-- **Belongs here:** stable principles, cross-cutting constraints, decision thresholds, and design contracts.
-- **Belongs in SSOT/runbooks:** volatile commands, full registries, version pins, and environment-specific steps.
+- **Belongs here:** stable principles, cross-cutting constraints, decision thresholds, and design
+  contracts.
+- **Belongs in SSOT/runbooks:** volatile commands, full registries, version pins, and
+  environment-specific steps.
 - **Change rule:** If a rule changes with tooling or ops, move it to SSOT and reference it here.
-- **Autonomy rule:** Agents must progress without repeated confirmation, batching safe changes and documenting assumptions.
+- **Autonomy rule:** Agents must progress without repeated confirmation, batching safe changes and
+  documenting assumptions.
 
-**Rule hierarchy (conflicts):**
+### Rule hierarchy (conflicts):
 
 - Correctness > Safety > Clarity > Consistency > Convenience.
 - SSOT > guidelines > local conventions > personal preference.
@@ -150,7 +156,7 @@ Run the canonical gates from the runbook registry (Appendix D):
 
 If the runbook is unavailable, use the fallback commands in Appendix C.
 
-**Verify:**
+#### Verify:
 
 - OK: Policy gate green
 - OK: All tests green
@@ -171,23 +177,25 @@ Conditional gates (run when relevant; IDs in Appendix D):
 
 ## Layer 2: Implementation Reference
 
-**Note:** Examples are illustrative only. Do not copy import paths or IDs from them. Use Appendix D for authoritative paths and policy IDs.
+**Note:** Examples are illustrative only. Do not copy import paths or IDs from them. Use Appendix D
+for authoritative paths and policy IDs.
 
 ### 2.1 Structural Patterns (Protocol, ABC, Composition)
 
 #### Protocol vs ABC (See Section 1.1 for decision criteria)
 
-Rule: use Protocol for behavioral contracts; use ABC only when sharing implementation.
-Example (project-flavored): see Appendix E.1.
+Rule: use Protocol for behavioral contracts; use ABC only when sharing implementation. Example
+(project-flavored): see Appendix E.1.
 
 #### Composition Over Inheritance (Required when inheritance depth > 3)
 
-Rule: inheritance depth > 3 is not allowed; refactor to composition with behaviors that stay within class size thresholds (Section 3.3).
-Example (project-flavored): see Appendix E.2.
+Rule: inheritance depth > 3 is not allowed; refactor to composition with behaviors that stay within
+class size thresholds (Section 3.3). Example (project-flavored): see Appendix E.2.
 
 #### Paradigm Selection Matrix
 
-Rule: use classes when state mutates across calls; use pure functions when inputs fully determine outputs.
+Rule: use classes when state mutates across calls; use pure functions when inputs fully determine
+outputs.
 
 ```text
 Has mutable state over time?
@@ -203,18 +211,18 @@ Has mutable state over time?
 
 #### Strategy - Multiple algorithms, runtime selection
 
-Rule: use Strategy when multiple algorithms are selected at runtime; keep a stable algorithm protocol.
-Example (project-flavored): see Appendix E.3.
+Rule: use Strategy when multiple algorithms are selected at runtime; keep a stable algorithm
+protocol. Example (project-flavored): see Appendix E.3.
 
 #### Observer - Multiple components react to event
 
-Rule: decouple publishers from subscribers using hooks/events; listeners must not depend on each other.
-Example (project-flavored): see Appendix E.4.
+Rule: decouple publishers from subscribers using hooks/events; listeners must not depend on each
+other. Example (project-flavored): see Appendix E.4.
 
 #### Adapter - Legacy interface compatibility
 
-Rule: keep the legacy surface stable while mapping to modern domain types; isolate translation in one adapter.
-Example (project-flavored): see Appendix E.5.
+Rule: keep the legacy surface stable while mapping to modern domain types; isolate translation in
+one adapter. Example (project-flavored): see Appendix E.5.
 
 ### 2.3 Dependency Injection (3-Layer Model)
 
@@ -223,7 +231,8 @@ Example (project-flavored): see Appendix E.6.
 
 ### 2.4 Dependency Markers and Parameter Semantics
 
-Rule: mark every dependency parameter with Inject/Param/Value/ConfigKey; unmarked params are runtime-only.
+Rule: mark every dependency parameter with Inject/Param/Value/ConfigKey; unmarked params are
+runtime-only.
 
 Example (project-flavored): see Appendix E.7.
 
@@ -242,8 +251,10 @@ Example (project-flavored): see Appendix E.9.
 Rules:
 
 - Result type order is `Result[E, T]`; use `Result.success`/`Result.failure` only.
-- `Effect.run` and `Injector.run` return Result; handlers must return Result (use `Computation.from_pure` for pure values).
-- Framework failures raise `Error` subclasses; business failures are `Result.failure`; convert only at boundaries.
+- `Effect.run` and `Injector.run` return Result; handlers must return Result (use
+  `Computation.from_pure` for pure values).
+- Framework failures raise `Error` subclasses; business failures are `Result.failure`; convert only
+  at boundaries.
 - Core returns data only; logging/metrics via hooks/plugins.
 
 ---
@@ -260,34 +271,44 @@ Rules:
 
 #### Compatibility Policy (Python 3.6-3.13)
 
-Compatibility is a design constraint, not a patch; keep import paths stable and centralize version handling.
+Compatibility is a design constraint, not a patch; keep import paths stable and centralize version
+handling.
 
-- Use the compatibility layer (Appendix D) and typing backports; do not import backport packages directly.
+- Use the compatibility layer (Appendix D) and typing backports; do not import backport packages
+  directly.
 - Use capability modules (single import path); do not add runtime version checks in call sites.
-- The authoritative mapping lives in the compatibility boundary ADR (Appendix D).
-  See Appendix A for the feature/backport matrix.
+- The authoritative mapping lives in the compatibility boundary ADR (Appendix D). See Appendix A for
+  the feature/backport matrix.
 
 #### Compatibility Boundary (Project-Specific)
 
-- The compat boundary is the sole import path for backports and runtime shims; do not import backport packages directly.
+- The compat boundary is the sole import path for backports and runtime shims; do not import
+  backport packages directly.
 - Use stdlib import paths; the compat boundary provides fallbacks as needed (see Appendix D).
-- Compat shims preserve public names; avoid private alias re-exports or underscore renames unless an ADR/API change requires it.
-- Required dependencies must fail fast when missing; fallbacks are only for optional extras (see ADR-032/ADR-029).
+- Compat shims preserve public names; avoid private alias re-exports or underscore renames unless an
+  ADR/API change requires it.
+- Required dependencies must fail fast when missing; fallbacks are only for optional extras (see
+  ADR-032/ADR-029).
 - Legacy compat paths are banned; use capability modules instead (Appendix D).
 - Map backend selection must go through the compat boundary; do not hard-code backends (Appendix D).
-- Do not import backport packages directly in business logic; route everything through the compat boundary.
+- Do not import backport packages directly in business logic; route everything through the compat
+  boundary.
 
 #### ADR Alignment (Enforced)
 
-- For boundary changes (core, compat, policy, metadata), identify the governing ADR/SSOT entry before editing.
-- If an ADR exists, follow it; if change conflicts, update the ADR first or request explicit confirmation.
+- For boundary changes (core, compat, policy, metadata), identify the governing ADR/SSOT entry
+  before editing.
+- If an ADR exists, follow it; if change conflicts, update the ADR first or request explicit
+  confirmation.
 - Avoid speculative refactors; changes must tie to a bug, failing test, or explicit request.
 
 #### Imports and Public API
 
-- Import explicit submodules; do not use top-level package-root re-exports (`__all__` stays empty at top-level roots). Subpackage facades are allowed when splitting.
+- Import explicit submodules; do not use top-level package-root re-exports (`__all__` stays empty at
+  top-level roots). Subpackage facades are allowed when splitting.
 - `__all__` is an **exports** declaration (the surface), not the Public API implementation block.
-- `__all__` stays unannotated (no type hints or type comments); keep a plain list literal or empty list.
+- `__all__` stays unannotated (no type hints or type comments); keep a plain list literal or empty
+  list.
 - Core public API additions update the API registry (Appendix D).
 - TypeVars are SSOT in the TypeVar registry (Appendix D); never redeclare or re-export them.
 
@@ -297,55 +318,81 @@ Compatibility is a design constraint, not a patch; keep import paths stable and 
 - Classes: PascalCase
 - Constants: UPPER_SNAKE_CASE
 - Private: leading underscore
-- Protocols: Adjective or NounStrategy
-  Example (project-flavored): see Appendix E.10.
+- Protocols: Adjective or NounStrategy Example (project-flavored): see Appendix E.10.
 
 #### Module Structure
 
 - Module docstring: what it does and how to use it (see Docstring Format for the module template).
 - Imports order: stdlib -> third-party -> first-party.
-- Exports: `__all__` lists exported symbols; top-level package roots keep `__all__` empty; private modules may set `__all__ = []`.
-- Types and constants first; implementations last.
-  Example (project-flavored): see Appendix E.11.
+- Exports: `__all__` lists exported symbols; top-level package roots keep `__all__` empty; private
+  modules may set `__all__ = []`.
+- Types and constants first; implementations last. Example (project-flavored): see Appendix E.11.
 
 #### Module Layout by Context (Enforced)
 
-- Module docstring first line states a single responsibility; if it cannot, split per the Module Split Strategy.
-- Library modules (packages/): docstring -> imports (if any) -> dependency guard (optional) -> **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public defs) -> private helpers -> module state.
-- Dependency guard = optional/backport import selection or runtime dependency gating; keep it free of business logic.
-- If all imports are conditional, keep them inside the dependency guard and omit a separate Imports section.
-- Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave helpers between tests.
-- Scripts/examples (scripts/, examples/): imports (if any) -> config -> helpers -> `main()` -> `if __name__ == '__main__':`.
-- Keep module state in one contiguous block at the end; do not interleave caches/config with public APIs.
-- Import-time side effects (I/O, network, filesystem, env mutation) are banned; keep them in functions.
-- Scripts include a bootstrap block only when they must set `sys.path` or call `configure_pycache_prefix`; otherwise omit it. The block is \<= 10 lines and contains no other logic or imports.
+- Module docstring first line states a single responsibility; if it cannot, split per the Module
+  Split Strategy.
+- Library modules (packages/): docstring -> imports (if any) -> dependency guard (optional) ->
+  **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public
+  defs) -> private helpers -> module state.
+- Dependency guard = optional/backport import selection or runtime dependency gating; keep it free
+  of business logic.
+- If all imports are conditional, keep them inside the dependency guard and omit a separate Imports
+  section.
+- Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave
+  helpers between tests.
+- Scripts/examples (scripts/, examples/): imports (if any) -> config -> CLI -> helpers -> `main()`
+  -> `if __name__ == '__main__':`.
+- In scripts that use Typer, define `app = typer.Typer(...)` and CLI option/argument constants in
+  the CLI section, never in Imports or Config.
+- In Typer scripts, place `@app.command`/`@app.callback` functions in the CLI section; keep helper
+  functions in Helpers, and keep Main limited to `main()` plus the `if __name__` block below.
+- Script helper visibility: in scripts/examples/tools, only CLI command/callbacks and `main()` are
+  public; all other helpers must be private (prefix `_`). Shared helpers must live under
+  `scripts/_shared` with explicit exports.
+- Keep module state in one contiguous block at the end; do not interleave caches/config with public
+  APIs.
+- Import-time side effects (I/O, network, filesystem, env mutation) are banned; keep them in
+  functions.
+- Scripts include a bootstrap block only when they must set `sys.path` or call
+  `configure_pycache_prefix`; otherwise omit it. The block is \<= 10 lines and contains no other
+  logic or imports.
 - Omit any section that has no content; never create empty divider sections.
-- Section ordering is schema-driven; update `.codex/module_layout.schema.json` when introducing new section headers.
+- Section ordering is schema-driven; update `.codex/module_layout.schema.json` when introducing new
+  section headers.
 
 #### Public vs Private Ordering (Enforced)
 
 - Applies to library modules (packages/). Scripts/tests/examples follow their context layout.
 - Public API comes first; private helpers follow.
-- If a helper is used by exactly one public entrypoint, nest it inside that entrypoint; otherwise keep helpers in the private section.
+- If a helper is used by exactly one public entrypoint, nest it inside that entrypoint; otherwise
+  keep helpers in the private section.
 - Keep `__all__` in sync with public definitions; do not export private names.
-- Dunder methods stay with their owning class; do not interleave unrelated private helpers between public methods.
+- Dunder methods stay with their owning class; do not interleave unrelated private helpers between
+  public methods.
 
 #### Class Layout (Enforced)
 
-- Class docstring -> class constants/type aliases -> `__slots__` / attrs fields -> `__init__`/`__attrs_post_init__`.
-- Public properties and methods next, ordered by usage flow (build -> configure -> execute -> serialize/cleanup).
+- Class docstring -> class constants/type aliases -> `__slots__` / attrs fields ->
+  `__init__`/`__attrs_post_init__`.
+- Public properties and methods next, ordered by usage flow (build -> configure -> execute ->
+  serialize/cleanup).
 - Keep property getter/setter together; keep dunder methods with the public API they implement.
 - Private helpers last; if a helper serves one public method, keep it adjacent and label it.
-- For classes >200 LOC, add one-line comment headers in Title Case to separate groups (no divider lines).
+- For classes >200 LOC, add one-line comment headers in Title Case to separate groups (no divider
+  lines).
 
 #### Consistency Rule (Non-Negotiable)
 
 - Any file you touch must be brought into compliance with the layout and ordering rules above.
 - If compliance would expand scope, document the exception explicitly in the PR summary.
 - Verify layout compliance with RUN-95 (Appendix D).
-- The layout check enforces docstring/import ordering, __all__ placement, public-before-private, module-state-at-end, no import-time expressions, and divider rules.
-- Scope guard: "touch" means an intentional content change. Do not introduce format-only edits or repo-wide layout normalization without explicit instruction.
-- If layout compliance would touch many files or primarily reorders blocks, stop and request a narrower scope before proceeding.
+- The layout check enforces docstring/import ordering, **all** placement, public-before-private,
+  module-state-at-end, no import-time expressions, and divider rules.
+- Scope guard: "touch" means an intentional content change. Do not introduce format-only edits or
+  repo-wide layout normalization without explicit instruction.
+- If layout compliance would touch many files or primarily reorders blocks, stop and request a
+  narrower scope before proceeding.
 
 #### Style Cohesion (Beyond Linters)
 
@@ -356,45 +403,52 @@ Compatibility is a design constraint, not a patch; keep import paths stable and 
 #### Section Divider Style (Enforced When Required)
 
 - Use standardized dividers when they improve scanning.
-- Dividers required when a module has >= 2 content sections (excluding imports); line count irrelevant.
+- Dividers required when a module has >= 2 content sections (excluding imports); line count
+  irrelevant.
 - Do not add empty sections; if there are no imports, omit the Imports divider entirely.
 - Docstring-only modules do not require dividers.
-- For small modules, keep the number of sections minimal to avoid visual noise; when there are two sections, dividers are still required.
+- For small modules, keep the number of sections minimal to avoid visual noise; when there are two
+  sections, dividers are still required.
 - Use this style and Title Case headings:
   - `# ============================================================================`
   - `# Section Name`
   - `# ============================================================================`
 - Surround each divider block with a single blank line above and below, except at file start/end.
-- If a divider is adjacent to a top-level `def`/`class` (nearest top-level neighbor), enforce the PEP8 two-blank-line rule between them; the two-blank-line rule overrides the single-blank-line divider rule.
-- Do not place a divider between consecutive top-level `def`/`class` blocks; dividers only separate sections (Imports/Exports/etc).
+- If a divider is adjacent to a top-level `def`/`class` (nearest top-level neighbor), enforce the
+  PEP8 two-blank-line rule between them; the two-blank-line rule overrides the single-blank-line
+  divider rule.
+- Do not place a divider between consecutive top-level `def`/`class` blocks; dividers only separate
+  sections (Imports/Exports/etc).
 - Section names must be unique within a module; do not repeat a section header.
 - Do not mix divider styles in a single file.
 - When you introduce dividers in a file, normalize the entire file to the same divider style.
-- Do not add dividers as a standalone change across the repo; limit divider normalization to the files you are already editing or that are explicitly in scope.
+- Do not add dividers as a standalone change across the repo; limit divider normalization to the
+  files you are already editing or that are explicitly in scope.
 
 #### Logical Block Separation (Enforced)
 
-- Separate each logical block with a blank line; no block exceeds 40 lines without a blank line or a one-line header.
-- When a file grows beyond the soft threshold, group related helpers under one-line comment headers in Title Case (no divider lines).
+- Separate each logical block with a blank line; no block exceeds 40 lines without a blank line or a
+  one-line header.
+- When a file grows beyond the soft threshold, group related helpers under one-line comment headers
+  in Title Case (no divider lines).
 - Do not mix unrelated concerns in one block; split into helpers or modules instead.
 - Order blocks by usage flow (top-to-bottom narrative), not alphabetical order.
 
 #### Docstring Format
 
-- **Scope**: Required for module-level public functions/classes in `packages/`.
-  Methods only need docstrings when behavior is non-obvious or they represent an external contract.
-- **Style**: Google docstring format (Summary + sections). Use Google section labels
-  and keep sections minimal and relevant.
-- **Public API rule**: Public APIs default to the standard multi-line docstring.
-  A one-line docstring is allowed only when **all** of the following are true:
+- **Scope**: Required for module-level public functions/classes in `packages/`. Methods only need
+  docstrings when behavior is non-obvious or they represent an external contract.
+- **Style**: Google docstring format (Summary + sections). Use Google section labels and keep
+  sections minimal and relevant.
+- **Public API rule**: Public APIs default to the standard multi-line docstring. A one-line
+  docstring is allowed only when **all** of the following are true:
   - Behavior is self-explanatory from name/signature and adds no extra contract.
   - Pure/passthrough logic (no IO, no mutation of external state).
   - No optional behavior flags or branching semantics.
   - \<= 2 parameters and no implicit global state.
   - No documented exceptions beyond obvious built-ins.
-  - Return value is obvious from name/signature.
-    Private helpers should use a one-line summary unless the behavior is trivial and
-    fully self-explanatory from the name/signature.
+  - Return value is obvious from name/signature. Private helpers should use a one-line summary
+    unless the behavior is trivial and fully self-explanatory from the name/signature.
 - **Standard template** (sections in order; omit only when truly not applicable):
   - Summary line (single sentence stating **purpose** and **what**).
   - Blank line.
@@ -416,83 +470,90 @@ Compatibility is a design constraint, not a patch; keep import paths stable and 
     - `Usage:` how callers use the module (high-level, not API enumeration).
     - `Boundary:` what is out of scope or intentionally not handled.
   - Keep module docstrings 4-6 lines total; move detailed lists to SSOT docs.
-  - Avoid repeating public class/function names unless needed to disambiguate.
-    Example (project-flavored): see Appendix E.12.
+  - Avoid repeating public class/function names unless needed to disambiguate. Example
+    (project-flavored): see Appendix E.12.
 
 #### Formatting and Layout (Enforced)
 
 - Use ruff format for code formatting; do not run black/flake8. Do not hand-format around it.
 - Imports are single-line groups (stdlib/third-party/first-party) per ruff isort rules.
-- Two blank lines between top-level defs/classes; one blank line between logical blocks inside functions.
-- Function layout: guard/validate -> normalize -> core logic -> side effects -> return.
-  Keep error handling adjacent to the logic it protects.
+- Two blank lines between top-level defs/classes; one blank line between logical blocks inside
+  functions.
+- Function layout: guard/validate -> normalize -> core logic -> side effects -> return. Keep error
+  handling adjacent to the logic it protects.
 - Keep line length \<= 100; let the formatter enforce it.
 
 #### Exception Handling (Enforced)
 
 - Avoid `except Exception` or bare `except`; capture explicit exception types.
-- Use `DEFAULT_SAFE_EXCEPTIONS` for safe wrappers (Result/IO/batch/saga/reactive) instead of broad catches.
-- Optional dependency imports should catch `ImportError` (and `DependencyError` from optional helpers).
-- Adapter/plugin boundaries may catch `Exception` only to normalize third-party error taxonomies; keep scope narrow,
-  document the boundary, and use a named tuple constant (e.g., `_VALIDATOR_FALLBACK_EXCEPTIONS`).
+- Use `DEFAULT_SAFE_EXCEPTIONS` for safe wrappers (Result/IO/batch/saga/reactive) instead of broad
+  catches.
+- Optional dependency imports should catch `ImportError` (and `DependencyError` from optional
+  helpers).
+- Adapter/plugin boundaries may catch `Exception` only to normalize third-party error taxonomies;
+  keep scope narrow, document the boundary, and use a named tuple constant (e.g.,
+  `_VALIDATOR_FALLBACK_EXCEPTIONS`).
 
 #### Formatting Scope Guardrails (Enforced)
 
 - Never run formatters on the repo root. Always pass explicit paths or a changed-only file list.
-- If a formatter would touch files outside the current task scope, stop and narrow the target list first.
-- Treat any mass formatting as a scope expansion that requires explicit instruction and a clear file list.
+- If a formatter would touch files outside the current task scope, stop and narrow the target list
+  first.
+- Treat any mass formatting as a scope expansion that requires explicit instruction and a clear file
+  list.
 
 #### Type System
 
 - Use TypeVar for generics, ParamSpec to preserve decorator signatures.
 - Use @overload for multiple signatures.
 - Use Literal for constrained values.
-- Use TYPE_CHECKING to prevent runtime import cycles.
-  Example (project-flavored): see Appendix E.13.
+- Use TYPE_CHECKING to prevent runtime import cycles. Example (project-flavored): see Appendix E.13.
 
-Use `typing.List/Dict/Tuple` for annotations; built-in generics (`list[T]`, `dict[K, V]`) are 3.9+ only.
-Do not use `from __future__ import annotations` to preserve Python 3.6 parsing compatibility.
+Use `typing.List/Dict/Tuple` for annotations; built-in generics (`list[T]`, `dict[K, V]`) are 3.9+
+only. Do not use `from __future__ import annotations` to preserve Python 3.6 parsing compatibility.
 
 ### 3.2 Python Idioms
 
 #### Context Managers (Always for resources, see Quick Ref)
 
-- Always use context managers for resources; do not manually open/close.
-  Example (project-flavored): see Appendix E.14.
+- Always use context managers for resources; do not manually open/close. Example (project-flavored):
+  see Appendix E.14.
 
 #### Attrs (Reduce boilerplate)
 
-Project standard: use the project attrs wrapper for data holders (Appendix D); do not use `dataclasses`. Use dict only for internal, ephemeral maps without a public contract.
-Example (project-flavored): see Appendix E.15.
-`cached_property` relies on `__dict__` on older Python; do not use slots-only classes with it.
+Project standard: use the project attrs wrapper for data holders (Appendix D); do not use
+`dataclasses`. Use dict only for internal, ephemeral maps without a public contract. Example
+(project-flavored): see Appendix E.15. `cached_property` relies on `__dict__` on older Python; do
+not use slots-only classes with it.
 
 #### EAFP vs LBYL
 
-- EAFP is default; use LBYL only for loops > 1K iterations/sec or when called inside an optimization-trigger function.
-  Example (project-flavored): see Appendix E.16.
+- EAFP is default; use LBYL only for loops > 1K iterations/sec or when called inside an
+  optimization-trigger function. Example (project-flavored): see Appendix E.16.
 
 #### Caching
 
 - Use compat cache for pure functions with bounded domains (\<= 1K distinct keys).
-- Use `functools.lru_cache(maxsize=N)` for larger but still bounded domains.
-  Example (project-flavored): see Appendix E.17.
+- Use `functools.lru_cache(maxsize=N)` for larger but still bounded domains. Example
+  (project-flavored): see Appendix E.17.
 
 #### Memory Optimization
 
 - Use `__slots__` when expected instances > 1K.
 - Use generators for streams > 100K items or one-pass processing.
-- Use persistent maps when you require structural sharing across versions.
-  Example (project-flavored): see Appendix E.18.
+- Use persistent maps when you require structural sharing across versions. Example
+  (project-flavored): see Appendix E.18.
 
 #### MapBackend (Hot Path Maps)
 
-Use MapBackend for maps used in functions that meet the optimization trigger or are on critical paths; select the `immutables` backend when installed, otherwise fall back per the compat policy (Appendix D).
-Example (project-flavored): see Appendix E.19.
+Use MapBackend for maps used in functions that meet the optimization trigger or are on critical
+paths; select the `immutables` backend when installed, otherwise fall back per the compat policy
+(Appendix D). Example (project-flavored): see Appendix E.19.
 
 #### Async Design (I/O-bound only)
 
-- Use async for I/O-bound work; use multiprocessing for CPU-bound work.
-  Example (project-flavored): see Appendix E.20.
+- Use async for I/O-bound work; use multiprocessing for CPU-bound work. Example (project-flavored):
+  see Appendix E.20.
 
 ### 3.3 Quality
 
@@ -519,12 +580,13 @@ Ratios are directional targets, not absolute requirements.
 - Tests (tests/): soft 800 lines, hard 1200 lines.
 - Scripts/examples (scripts/, examples/): soft 800 lines, hard 1200 lines.
 
-Soft threshold: split required per the Module Split Strategy if you touch the file. Hard threshold: split in the same PR, no exception.
+Soft threshold: split required per the Module Split Strategy if you touch the file. Hard threshold:
+split in the same PR, no exception.
 
 #### Module Split Strategy (Cohesion-First)
 
-**First principles:** maximize cohesion, minimize coupling, keep import graphs acyclic, and make the public surface explicit.
-Suffix variants are not used.
+**First principles:** maximize cohesion, minimize coupling, keep import graphs acyclic, and make the
+public surface explicit. Suffix variants are not used.
 
 Split triggers (any true => split required in the same PR if you touch the file):
 
@@ -541,9 +603,11 @@ Placement rules (deterministic):
 
 - Use same-package modules when ALL are true:
   - Split yields \<= 3 modules.
-  - All modules are public (module name does not start with `_` and each module defines a non-empty `__all__`).
+  - All modules are public (module name does not start with `_` and each module defines a non-empty
+    `__all__`).
   - No shared private helpers/types are needed (used by >= 2 modules and not listed in `__all__`).
-  - Import graph is acyclic with max depth 1 (no module imports another module that imports a third).
+  - Import graph is acyclic with max depth 1 (no module imports another module that imports a
+    third).
 - Use a subpackage when ANY are true:
   - Split yields 4+ modules.
   - Any shared private helpers/types are needed (used by >= 2 modules and not listed in `__all__`).
@@ -552,20 +616,19 @@ Placement rules (deterministic):
 
 Execution rules:
 
-- Same-package split: delete the original file and create responsibility-named
-  modules in the same directory (no `<module>_<variant>`). Update imports and
-  `__all__` to reflect the new public surface.
-- Subpackage split: replace the file with `<module>/__init__.py` (minimal = package
-  docstring + imports + `__all__` listing submodules intended for external import, or
-  `__all__ = []` when none; no symbol re-exports unless SSOT-approved) and add
-  responsibility-named modules inside.
+- Same-package split: delete the original file and create responsibility-named modules in the same
+  directory (no `<module>_<variant>`). Update imports and `__all__` to reflect the new public
+  surface.
+- Subpackage split: replace the file with `<module>/__init__.py` (minimal = package docstring +
+  imports + `__all__` listing submodules intended for external import, or `__all__ = []` when none;
+  no symbol re-exports unless SSOT-approved) and add responsibility-named modules inside.
 - Mirror tests under `tests/.../<module>/` with `test_<part>.py` files.
 - Keep shared types in `types.py`; keep shared helpers in `_shared.py`.
 
 Naming rules:
 
-- Use responsibility nouns (`registry.py`, `policy.py`, `io.py`, `models.py`,
-  `types.py`, `_shared.py`). No suffix variants.
+- Use responsibility nouns (`registry.py`, `policy.py`, `io.py`, `models.py`, `types.py`,
+  `_shared.py`). No suffix variants.
 
 #### Failure Path Coverage (P1-5)
 
@@ -576,7 +639,8 @@ Naming rules:
 #### Test Layers and Gates
 
 - Unit + integration are default; property/E2E are opt-in.
-- Opt-in suites are gated by env flags (Appendix C); do not import opt-in deps at module import time (import inside the test/fixture).
+- Opt-in suites are gated by env flags (Appendix C); do not import opt-in deps at module import time
+  (import inside the test/fixture).
 - Real connector runs require explicit opt-in plus service env vars (Appendix C).
 - Legacy tests are opt-in; mark with `@pytest.mark.legacy`.
 
@@ -620,12 +684,13 @@ Examples are narrative; tests verify behavior. Never leave a behavior only in ex
 
 #### Security Note
 
-Never include secrets, credentials, or sensitive data in docstrings. Use environment variables or secure vaults.
+Never include secrets, credentials, or sensitive data in docstrings. Use environment variables or
+secure vaults.
 
 #### Performance Profiling
 
-- Use cProfile/pstats for CPU and tracemalloc for memory.
-  Example (project-flavored): see Appendix E.21.
+- Use cProfile/pstats for CPU and tracemalloc for memory. Example (project-flavored): see Appendix
+  E.21.
 
 #### Optimization Gates (must pass BOTH)
 
@@ -665,16 +730,16 @@ Extract and abstract common patterns. Single point of change.
 
 #### Error Channel and Output Neutrality
 
-- **Error channel**: Business failures use `Result.failure`; framework failures raise `Error` subclasses; convert only at boundaries (ADR-028).
+- **Error channel**: Business failures use `Result.failure`; framework failures raise `Error`
+  subclasses; convert only at boundaries (ADR-028).
 - **Output**: Core returns data only; emit telemetry via hooks/plugins (ADR-011).
 
 ### 3.5 Repo Hygiene and Artifact Policy
 
-Keep the repo root clean; all generated output goes under the artifact root (Appendix B).
-Rationale: keep working trees diff-stable and CI reproducible.
-Canonical output map: Appendix B.
+Keep the repo root clean; all generated output goes under the artifact root (Appendix B). Rationale:
+keep working trees diff-stable and CI reproducible. Canonical output map: Appendix B.
 
-**Rules:**
+#### Rules:
 
 - Never create root artifacts (examples in Appendix B).
 - Do not add new top-level roots without updating architecture/SSOT; keep the root stable.
@@ -684,62 +749,66 @@ Canonical output map: Appendix B.
 
 ### 3.6 Documentation and SSOT
 
-SSOT documents live under the SSOT root (Appendix D) and are policy-gated.
-Rationale: SSOT prevents conflicting guidance and enables automated validation.
-**SSOT metadata (required):**
+SSOT documents live under the SSOT root (Appendix D) and are policy-gated. Rationale: SSOT prevents
+conflicting guidance and enables automated validation. **SSOT metadata (required):**
 
 - After H1: **Status**, **Last Updated/Date**, **Reference map** (Appendix D).
 - Docs must be registered in REGISTRY (Appendix D) with Doc IDs.
-- Maintain doc counts after edits (Appendix D).
-  **Style rules:**
+- Maintain doc counts after edits (Appendix D). **Style rules:**
 - Use ATX headings only; keep heading hierarchy intact.
 - Use `---` only between H2 sections (and to close front matter); do not use between H3/H4 sections.
 - Follow Mermaid/table/code conventions in the design style guide (Appendix D).
-- Use numeric prefixes once (folder or file, not both); never renumber existing docs.
-  **Lint rules (SSOT):**
-- Follow SSOT lint rules in full; see Appendix D.
-  Run SSOT checks per the registry (Appendix D).
+- Use numeric prefixes once (folder or file, not both); never renumber existing docs. **Lint rules
+  (SSOT):**
+- Follow SSOT lint rules in full; see Appendix D. Run SSOT checks per the registry (Appendix D).
   Docs build output goes to the artifact root (Appendix B); see the docs build gate in Appendix D.
 
 ### 3.7 Package Metadata and Dependency Policy
 
-Package metadata is SSOT in the Package Metadata Policy (Appendix D).
-Rationale: consistent metadata and explicit deps prevent drift and surprise breakages.
-**PEP 621 metadata (SSOT):**
+Package metadata is SSOT in the Package Metadata Policy (Appendix D). Rationale: consistent metadata
+and explicit deps prevent drift and surprise breakages. **PEP 621 metadata (SSOT):**
 
-- Keep version, `requires-python`, license, readme, authors, and build-system uniform; see policy specifics in Appendix D.
-  **pyproject layout (SSOT):**
-- Section order, dependency grouping, and extras ordering must follow the Package Metadata Policy (Appendix D).
-- Never hand-reorder pyproject sections or dependency groups; use the layout generator/check in Appendix D.
-- Compatibility packages group dependencies by capability (foundation, immutables, async/context, decorators/dispatch,
-  importlib metadata/resources, graph/timezone, TOML) rather than Python version order.
-- For conditional variants of the same dependency, list the legacy (smaller Python) constraint first and the modern
-  constraint second; keep variants adjacent.
-- Version ranges always use ascending bounds (`>=min,<max`) for both `requires-python` and dependency specifiers.
-  **Dependency rules:**
+- Keep version, `requires-python`, license, readme, authors, and build-system uniform; see policy
+  specifics in Appendix D. **pyproject layout (SSOT):**
+- Section order, dependency grouping, and extras ordering must follow the Package Metadata Policy
+  (Appendix D).
+- Never hand-reorder pyproject sections or dependency groups; use the layout generator/check in
+  Appendix D.
+- Compatibility packages group dependencies by capability (foundation, immutables, async/context,
+  decorators/dispatch, importlib metadata/resources, graph/timezone, TOML) rather than Python
+  version order.
+- For conditional variants of the same dependency, list the legacy (smaller Python) constraint first
+  and the modern constraint second; keep variants adjacent.
+- Version ranges always use ascending bounds (`>=min,<max`) for both `requires-python` and
+  dependency specifiers. **Dependency rules:**
 - Declare direct deps only; transitive deps are not a contract.
-- Internal imports (`di_effect_*`) require pyproject deps (dependencies/optional-dependencies); enforce via policy checks (Appendix D).
-- Dependency marker sets must be consistent across packages; do not mix marker variants for the same dependency.
-- Within a package, a dependency must use the same marker set across dependency groups (dependencies vs extras).
-- Optional deps must use project optional-dep helpers and be declared in extras with minimum versions; see Appendix D for details.
-- Optional dependency handles created via `optional()` are private module state; prefix with `_` and do not export.
+- Internal imports (`di_effect_*`) require pyproject deps (dependencies/optional-dependencies);
+  enforce via policy checks (Appendix D).
+- Dependency marker sets must be consistent across packages; do not mix marker variants for the same
+  dependency.
+- Within a package, a dependency must use the same marker set across dependency groups (dependencies
+  vs extras).
+- Optional deps must use project optional-dep helpers and be declared in extras with minimum
+  versions; see Appendix D for details.
+- Optional dependency handles created via `optional()` are private module state; prefix with `_` and
+  do not export.
 - Extras are MECE; `all` is the union of extras and must be complete and consistent across packages.
 - `all` is derived from extras; list only `{package}[extra]` entries and never raw dependencies.
 - `all` must list extras in the same order they appear in `project.optional-dependencies`.
 - Tier boundaries follow the ecosystem plan (Appendix D); update it when internal deps change.
-  **Sync & gates:**
+
+#### Sync & gates:
+
 - Use dependency/metadata gates and sync helpers per the runbook registry (Appendix D).
 
 ### 3.8 CLI Conventions and Config Precedence
 
-CLI guidance is SSOT in the CLI Config Precedence doc (Appendix D).
-Rationale: stable CLI contracts and precedence reduce environmental surprises.
-**Framework & options:**
+CLI guidance is SSOT in the CLI Config Precedence doc (Appendix D). Rationale: stable CLI contracts
+and precedence reduce environmental surprises. **Framework & options:**
 
 - Use Typer (shared CLI utilities); argparse is banned (Appendix D).
 - Apply shared options and precedence rules defined by the CLI policy (Appendix D).
-- Config precedence: CLI options > env vars > config file > defaults.
-  **Checks & tooling:**
+- Config precedence: CLI options > env vars > config file > defaults. **Checks & tooling:**
 - Run CLI checks per policy (Appendix D).
 - Update completions per runbook; use the CLI scaffolding tool when needed (Appendix D).
 
@@ -778,9 +847,10 @@ Rationale: stable CLI contracts and precedence reduce environmental surprises.
 #### 4-Phase Methodology
 
 1. **Understand**: Characterization tests (> 80%), bug patterns, dependency map
-1. **Define**: Check SOLID/DRY/MECE (fix if > 2 violations), match patterns (> 30% complexity reduction)
-1. **Implement**: Single principle/commit, tests green, reversible, < 200 lines diff
-1. **Validate**: LOC -20% (DRY), CCN < 10, coupling -30% (DI), test speed < 10% slower
+2. **Define**: Check SOLID/DRY/MECE (fix if > 2 violations), match patterns (> 30% complexity
+   reduction)
+3. **Implement**: Single principle/commit, tests green, reversible, < 200 lines diff
+4. **Validate**: LOC -20% (DRY), CCN < 10, coupling -30% (DI), test speed < 10% slower
 
 #### Rule of Three
 
@@ -788,7 +858,8 @@ Rationale: stable CLI contracts and precedence reduce environmental surprises.
 
 #### Risk
 
-Low (< 1d) -> Tests green | Medium (1-3d) -> Integration tests + review | High (1-2w) -> Feature flags + rollout
+Low (< 1d) -> Tests green | Medium (1-3d) -> Integration tests + review | High (1-2w) -> Feature
+flags + rollout
 
 #### Refactoring Metrics (Track monthly)
 
@@ -801,7 +872,8 @@ Low (< 1d) -> Tests green | Medium (1-3d) -> Integration tests + review | High (
 
 ##### Extensibility Metrics
 
-- When adding an extension point, add or reuse a Protocol; do not add concrete-only extension points.
+- When adding an extension point, add or reuse a Protocol; do not add concrete-only extension
+  points.
 - Hook coverage >= 80% of lifecycle events (start, success, failure, teardown).
 - At least one reference plugin exists for each lifecycle event hook.
 
@@ -816,9 +888,9 @@ Low (< 1d) -> Tests green | Medium (1-3d) -> Integration tests + review | High (
 #### 4-Phase Model
 
 1. **Add** (v0.5): Keep old + add new side-by-side
-1. **Document** (v0.5): Deprecation warnings + migration guide
-1. **Deprecate** (v0.6-0.9): 3+ minor versions grace period
-1. **Remove** (v1.0): Major version bump, old API deleted
+2. **Document** (v0.5): Deprecation warnings + migration guide
+3. **Deprecate** (v0.6-0.9): 3+ minor versions grace period
+4. **Remove** (v1.0): Major version bump, old API deleted
 
 #### Versioning
 
@@ -834,21 +906,24 @@ Low (< 1d) -> Tests green | Medium (1-3d) -> Integration tests + review | High (
 
 #### Purpose
 
-Use this checklist before merge and before refactors. If any item fails, fix it or document an explicit exception.
+Use this checklist before merge and before refactors. If any item fails, fix it or document an
+explicit exception.
 
 #### Design Phase
 
 - [ ] Each component has a one-sentence responsibility line (\<= 120 chars, no "and/or").
 - [ ] Abstractions are used in >= 3 call sites (Rule of Three).
 - [ ] Public APIs have type hints + Result/Effect contracts + DI markers at boundaries.
-- [ ] Compatibility and dependency boundaries are explicit; avoid shim modules that only re-export stdlib.
+- [ ] Compatibility and dependency boundaries are explicit; avoid shim modules that only re-export
+  stdlib.
 - [ ] Performance/throughput requirements are stated or marked N/A.
 
 #### Architecture Maturity
 
 - [ ] Data flow is documented in SSOT as \<= 5 ordered steps or a single diagram.
 - [ ] Change locality: a feature change modifies \<= 2 modules; otherwise add a refactor plan.
-- [ ] Module boundaries match the Module Split Strategy; no module exceeds soft threshold without a split.
+- [ ] Module boundaries match the Module Split Strategy; no module exceeds soft threshold without a
+  split.
 
 #### Testing Quality
 
@@ -868,7 +943,8 @@ Use this checklist before merge and before refactors. If any item fails, fix it 
 
 #### Refactoring Readiness
 
-- [ ] Complexity drivers list includes >= 3 objective triggers (e.g., CCN > 10, module size > soft threshold, import depth > 4, dependency count > 3).
+- [ ] Complexity drivers list includes >= 3 objective triggers (e.g., CCN > 10, module size > soft
+  threshold, import depth > 4, dependency count > 3).
 - [ ] Proposed refactor reduces LOC or CCN by >= 20% and reduces dependency count by >= 1.
 - [ ] Risk classification set (low/medium/high) and matching test scope planned.
 
@@ -880,11 +956,11 @@ Use this checklist before merge and before refactors. If any item fails, fix it 
    - Goal: Validate ideas quickly
    - Approach: Convention over configuration, declarative over imperative
    - Success metric: Data flow explainable in 5 minutes
-1. **Robustness** (Managing growth)
+2. **Robustness** (Managing growth)
    - Goal: Handle increasing complexity gracefully
    - Approach: Domain-driven decomposition, composition over inheritance
    - Success metric: Changes localized to single modules
-1. **Scalability** (Long-term sustainability)
+3. **Scalability** (Long-term sustainability)
    - Goal: Maintain comprehensibility at scale
    - Approach: Observability, immutable infrastructure, versioning
    - Success metric: New developers productive within one day
@@ -950,7 +1026,8 @@ Root artifact examples (do not place at repo root; keep under `var/`):
 Test report outputs (examples):
 
 - RUN-10 emits `summary.json` + `summary.md` under `var/reports/tests/`.
-- Allure output defaults to `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`.
+- Allure output defaults to `var/reports/tests/allure-results/` and
+  `var/reports/tests/allure-report/`.
 - JUnit and coverage XML default to `var/reports/tests/` unless overridden.
 
 ### Appendix C: Operational Flags and Commands
@@ -997,58 +1074,59 @@ Stable, high-value pointers for policies and registries referenced in this guide
 
 ### Key Policy Details (Project-Specific)
 
-**Compatibility boundary specifics:**
+#### Compatibility boundary specifics:
 
 - Compat boundary module: `di_effect_compat`.
 - Legacy compat path is banned: `di_effect_compat.patches`.
 - Map backend selection: `di_effect_compat.map_backend`.
 - Project attrs wrapper: `di_effect_compat.attrs.frozen`.
-- Key compat entrypoints: `attrs`, `cache`, `contextlib`, `dispatch`, `resources`, `toml`, `zoneinfo`, `metadata`, `constants`, `map_backend`.
+- Key compat entrypoints: `attrs`, `cache`, `contextlib`, `dispatch`, `resources`, `toml`,
+  `zoneinfo`, `metadata`, `constants`, `map_backend`.
 - Typing backports: `typing_extensions` (Protocol/Literal/ParamSpec).
 
-**SSOT lint rules (SSOT-07/17/18/25):**
+##### SSOT lint rules (SSOT-07/17/18/25):
 
 - No CJK in SSOT docs.
 - Do not use `<br>`, trailing `\\`, or unseparated thematic breaks.
 - Keep heading levels and table columns consistent; escape `\\|` in table cells.
 - No BOM; UTF-8 only.
 
-**SSOT metadata checks:**
+###### SSOT metadata checks:
 
 - SSOT-26 (metadata fields).
 - SSOT-03 (REGISTRY).
 - SSOT-09 (doc counts).
 
-**Package metadata specifics:**
+###### Package metadata specifics:
 
 - Build system: `hatchling`.
 - `requires-python`: `>=3.6,<3.14`.
 - Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
 
-**Dependency import policy:**
+###### Dependency import policy:
 
 - SSOT-16 (internal imports require declared pyproject deps).
 
-**TypeVar registry policy:**
+###### TypeVar registry policy:
 
 - SSOT-13 (central TypeVar registry).
 
-**Persistent map implementation:**
+###### Persistent map implementation:
 
 - `pyrsistent` (structural sharing, used for immutable complex data).
 
-**Optional dependency helpers & updates:**
+###### Optional dependency helpers & updates:
 
 - Helpers: `optional()` and `require_optional`.
 - Requirement updates: RUN-61..63.
 
-**CLI shared options & prefix:**
+###### CLI shared options & prefix:
 
 - `apply_cli_options` includes `--config`, `--config-section`, `--log-json`.
 - Env prefix derives from script path (per CLI policy).
 - CLI policy: SSOT-10 (Typer required; argparse banned).
 
-**Runbook gate map (Before Commit):**
+###### Runbook gate map (Before Commit):
 
 - Policy gate: RUN-01.
 - Tests: RUN-10.
@@ -1062,7 +1140,7 @@ Stable, high-value pointers for policies and registries referenced in this guide
 - Coverage: RUN-94.
 - Layout: RUN-95 (module layout lint).
 
-**Conditional gates & checks:**
+###### Conditional gates & checks:
 
 - SSOT docs edits: SSOT-01/02/03/09/18/19/25/26 (or RUN-01).
 - Dependencies/pyproject: RUN-02..05, RUN-08; internal deps -> SSOT-15/16.
@@ -1075,7 +1153,8 @@ Stable, high-value pointers for policies and registries referenced in this guide
 
 ### Appendix E: Project Example Snippets
 
-Project-flavored examples referenced in Layer 2. Do not copy import paths from them. Use Appendix D for authoritative paths and policy details.
+Project-flavored examples referenced in Layer 2. Do not copy import paths from them. Use Appendix D
+for authoritative paths and policy details.
 
 #### E.1 Protocol vs ABC
 
@@ -1463,8 +1542,10 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 #### F.1 Master Decision Matrix
 
-**Usage:** Match your scenario -> Get decision + threshold + implementation reference
-**Note:** Matrix entries are project-specific guardrails; follow section links and SSOT docs for authoritative detail.
+##### Usage:\*\* Match your scenario -> Get decision + threshold + implementation reference \*\*Note:
+
+Matrix entries are project-specific guardrails; follow section links and SSOT docs for authoritative
+detail.
 
 | Category                        | Condition                                       | Decision                                                           | Threshold                                                        | Code Ref                                                                     |
 | ------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -1585,13 +1666,16 @@ for stat in snapshot.statistics('lineno')[:10]:
 
 ### Appendix G: Glossary
 
-- **ADR**: Architecture Decision Record; a short document capturing a key decision, rationale, and consequences.
+- **ADR**: Architecture Decision Record; a short document capturing a key decision, rationale, and
+  consequences.
 - **Artifact root**: The `var/` tree where all generated outputs and tool state must live.
-- **Compat boundary**: The single import path for backports and shims; callers must not version-check directly.
+- **Compat boundary**: The single import path for backports and shims; callers must not
+  version-check directly.
 - **DI**: Dependency Injection; components declare dependencies and an injector provides them.
 - **DRY**: Don't Repeat Yourself; eliminate redundant knowledge and duplicated logic.
 - **Gate**: A required check or policy that must pass before merge/release.
-- **MECE**: Mutually Exclusive, Collectively Exhaustive; categories must not overlap and must fully cover the domain.
+- **MECE**: Mutually Exclusive, Collectively Exhaustive; categories must not overlap and must fully
+  cover the domain.
 - **Runbook**: A canonical, versioned set of commands for repeatable ops and verification.
 - **SSOT**: Single Source of Truth; one authoritative place for a fact or policy.
 - **TypeVar registry**: The central registry for shared TypeVars to prevent redefinition and drift.

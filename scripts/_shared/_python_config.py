@@ -7,7 +7,7 @@
 from pathlib import Path
 from typing import Dict
 
-from scripts._shared._toml import tomllib
+from scripts._shared._pyproject_io import load_pyproject as load_pyproject_data
 
 # ============================================================================
 # Exports
@@ -26,8 +26,7 @@ __all__ = [
 
 def load_pyproject(root: Path) -> dict:
     path = root / 'pyproject.toml'
-    content = path.read_text(encoding='utf-8-sig')
-    return tomllib.loads(content)
+    return load_pyproject_data(path)
 
 
 def load_python_config(root: Path) -> Dict[str, str]:

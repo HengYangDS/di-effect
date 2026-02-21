@@ -14,7 +14,7 @@ from types import SimpleNamespace
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -27,79 +27,23 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Run the WSGI example service.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 DEFAULT_HOST = '127.0.0.1'
 DEFAULT_PORT = 8000
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
 
+app = typer.Typer(help='Run the WSGI example service.', add_completion=False)
 
-def _apply_sys_path() -> None:
-    """Apply sys path."""
-    pythonpath = build_pythonpath(repo_root())
-    for entry in pythonpath.split(os.pathsep):
-        if entry and entry not in sys.path:
-            sys.path.insert(0, entry)
-
-
-def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int, str]:
-    """Run smoke test."""
-    from wsgiref.simple_server import make_server
-
-    from examples.web.web_service_wsgi import app
-
-    stop = threading.Event()
-    server = make_server(host, port, app)
-    server.timeout = 0.1
-    actual_port = server.server_port
-
-    def serve() -> None:
-        try:
-            while not stop.is_set():
-                server.handle_request()
-        finally:
-            server.server_close()
-
-    thread = threading.Thread(target=serve)
-    thread.start()
-
-    time.sleep(0.2)
-
-    health = urllib.request.urlopen(f'http://{host}:{actual_port}/health', timeout=timeout)
-    health_status = health.status
-    health_body = health.read().decode('utf-8')
-
-    req = urllib.request.Request(
-        f'http://{host}:{actual_port}/',
-        headers={
-            'x-request-id': 'req-123',
-            'x-user-id': 'user-1',
-            'x-trace-id': 'trace-9',
-        },
-    )
-    root = urllib.request.urlopen(req, timeout=timeout)
-    root_status = root.status
-    root_body = root.read().decode('utf-8')
-
-    stop.set()
-    thread.join(timeout=2)
-    if thread.is_alive():
-        raise RuntimeError('WSGI server thread did not exit')
-
-    return health_status, health_body, root_status, root_body
+# Helpers
 
 
 _DEFAULTS = SimpleNamespace(
@@ -230,13 +174,74 @@ def run(  # noqa: PLR0913
     return exit_code
 
 
-def main() -> int:
-    return run_app(app)
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _apply_sys_path() -> None:
+    """Apply sys path."""
+    pythonpath = build_pythonpath(repo_root())
+    for entry in pythonpath.split(os.pathsep):
+        if entry and entry not in sys.path:
+            sys.path.insert(0, entry)
+
+
+def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int, str]:
+    """Run smoke test."""
+    from wsgiref.simple_server import make_server
+
+    from examples.web.web_service_wsgi import app
+
+    stop = threading.Event()
+    server = make_server(host, port, app)
+    server.timeout = 0.1
+    actual_port = server.server_port
+
+    def serve() -> None:
+        try:
+            while not stop.is_set():
+                server.handle_request()
+        finally:
+            server.server_close()
+
+    thread = threading.Thread(target=serve)
+    thread.start()
+
+    time.sleep(0.2)
+
+    health = urllib.request.urlopen(f'http://{host}:{actual_port}/health', timeout=timeout)
+    health_status = health.status
+    health_body = health.read().decode('utf-8')
+
+    req = urllib.request.Request(
+        f'http://{host}:{actual_port}/',
+        headers={
+            'x-request-id': 'req-123',
+            'x-user-id': 'user-1',
+            'x-trace-id': 'trace-9',
+        },
+    )
+    root = urllib.request.urlopen(req, timeout=timeout)
+    root_status = root.status
+    root_body = root.read().decode('utf-8')
+
+    stop.set()
+    thread.join(timeout=2)
+    if thread.is_alive():
+        raise RuntimeError('WSGI server thread did not exit')
+
+    return health_status, health_body, root_status, root_body
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

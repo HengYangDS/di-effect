@@ -1,0 +1,16 @@
+# mdformat configuration (centralized)
+wrap = 100
+number = true
+end_of_line = "lf"
+validate = true
+exclude = [
+  ".git/**",
+  ".venv/**",
+  "venv/**",
+  "var/**",
+  "node_modules/**",
+  "dist/**",
+  "build/**",
+  ".tox/**",
+  "docs/_generated/**",
+]

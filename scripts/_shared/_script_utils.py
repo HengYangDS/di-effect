@@ -13,7 +13,25 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
+from scripts._shared._text_io import read_text
+
 from ._bootstrap import configure_pycache_prefix
+
+# ============================================================================
+# Config
+# ============================================================================
+
+PACKAGES_DIRNAME = 'packages'
+DOCS_DIRNAME = 'docs'
+SCRIPTS_DIRNAME = 'scripts'
+TOOLS_DIRNAME = 'tools'
+EXAMPLES_DIRNAME = 'examples'
+TESTS_DIRNAME = 'tests'
+
+CORE_PACKAGE = 'di-effect-core'
+COMPAT_PACKAGE = 'di-effect-compat'
+CLI_PACKAGE = 'di-effect-cli'
+DATA_PACKAGE = 'di-effect-data'
 
 # ============================================================================
 # Helpers
@@ -38,15 +56,47 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def package_src_paths(root: Optional[Path] = None) -> List[Path]:
+def packages_root(root: Optional[Path] = None) -> Path:
     base = root or repo_root()
-    packages_dir = base / 'packages'
+    return base / PACKAGES_DIRNAME
+
+
+def iter_package_dirs(root: Optional[Path] = None) -> Iterable[Path]:
+    packages_dir = packages_root(root)
     if not packages_dir.exists():
         return []
+    return [entry for entry in sorted(packages_dir.iterdir()) if entry.is_dir()]
+
+
+def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
     paths: List[Path] = []
-    for entry in sorted(packages_dir.iterdir()):
-        if not entry.is_dir():
-            continue
+    for entry in iter_package_dirs(root):
+        pyproject = entry / 'pyproject.toml'
+        if pyproject.is_file():
+            paths.append(pyproject)
+    return paths
+
+
+def package_path(package: str, root: Optional[Path] = None) -> Path:
+    return packages_root(root) / package
+
+
+def package_module_name(package: str) -> str:
+    return package.replace('-', '_')
+
+
+def package_src_path(package: str, root: Optional[Path] = None) -> Path:
+    return package_path(package, root) / 'src'
+
+
+def package_module_path(package: str, root: Optional[Path] = None) -> Path:
+    return package_src_path(package, root) / package_module_name(package)
+
+
+def package_src_paths(root: Optional[Path] = None) -> List[Path]:
+    base = root or repo_root()
+    paths: List[Path] = []
+    for entry in iter_package_dirs(base):
         src = entry / 'src'
         if src.is_dir():
             paths.append(src)
@@ -92,6 +142,14 @@ def normalize_path(path: Path, base: Path) -> Path:
     return base / expanded
 
 
+def format_path(path: Path, root: Path) -> str:
+    """Return path relative to root when possible."""
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def as_list(values: Optional[Iterable[str]]) -> list:
     if not values:
         return []
@@ -114,7 +172,7 @@ def load_env_file(path: Path) -> Dict[str, str]:
     values: Dict[str, str] = {}
     if not path.exists():
         return values
-    for raw in path.read_text(encoding='utf-8').splitlines():
+    for raw in read_text(path, encoding='utf-8').splitlines():
         line = raw.strip()
         if not line or line.startswith('#') or '=' not in line:
             continue

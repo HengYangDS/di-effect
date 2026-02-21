@@ -2,9 +2,13 @@
 
 ## Overview
 
-This directory demonstrates **production orchestration patterns** for scheduling and coordinating quantitative data platform workflows. The focus is on dependency injection-based orchestration, showing how to structure daily batch jobs, real-time processing, and multi-service coordination.
+This directory demonstrates **production orchestration patterns** for scheduling and coordinating
+quantitative data platform workflows. The focus is on dependency injection-based orchestration,
+showing how to structure daily batch jobs, real-time processing, and multi-service coordination.
 
-**Key Pattern**: Unlike traditional orchestrators (Airflow, Dagster) that focus on task scheduling, di-effect orchestration emphasizes **service lifecycle management** and **dependency injection** for clean, testable workflows.
+**Key Pattern**: Unlike traditional orchestrators (Airflow, Dagster) that focus on task scheduling,
+di-effect orchestration emphasizes **service lifecycle management** and **dependency injection** for
+clean, testable workflows.
 
 ---
 
@@ -41,7 +45,7 @@ This directory demonstrates **production orchestration patterns** for scheduling
 
 **Architecture**:
 
-```
+```text
 FactorScheduler (orchestrates daily job)
     ↓ (depends on)
 FactorCalculator (calculates factors)
@@ -162,7 +166,7 @@ def main():
 
 **Dependency Resolution**:
 
-```
+```text
 Injector.resolve(FactorScheduler)
     → needs FactorCalculator
         → needs DatabaseConnection (SINGLETON)
@@ -180,7 +184,7 @@ All wiring automatic! No manual factory code needed.
 
 **Caching Demonstration**:
 
-```
+```text
 First Run: Calculate factors
     [DatabaseConnection] Query OHLCV: hs300 from 2024-01-01 to 2024-01-15
     [CacheService] Cache MISS: factor:momentum_20d:2024-01-15
@@ -313,7 +317,7 @@ def daily_factor_job():
 | **Error Handling**    | ✅ Retry, alerting                     | ✅ Result monad + retry        |
 | **Monitoring**        | ✅ UI, logs, metrics                   | ⚠️ Manual (add logging)        |
 
-**Recommendation**: **Use Both Together**
+### Recommendation\*\*: \*\*Use Both Together
 
 - **Airflow/Dagster**: Schedule jobs, manage retries, monitoring
 - **di-effect**: Implement business logic with clean DI and testing
@@ -324,7 +328,7 @@ def daily_factor_job():
 
 ### Daily Factor Calculation with Airflow
 
-```
+```text
 Airflow Scheduler
     ↓ (triggers at 09:00)
 Airflow DAG: daily_factor_calculation
@@ -578,11 +582,10 @@ class FactorScheduler:
 
 ### External Resources:
 
-- Airflow: https://airflow.apache.org/docs/
-- Dagster: https://docs.dagster.io/
+- Airflow: <https://airflow.apache.org/docs/>
+- Dagster: <https://docs.dagster.io/>
 - di-effect-orchestration package: Airflow/Dagster adapters
 
-**Total Examples**: 1 file (485 lines)
-**Time Investment**: 30 minutes
-**Key Takeaway**: Use di-effect for service lifecycle, Airflow/Dagster for scheduling
-**Next Steps**: Add monitoring with `advanced_production/monitoring.py`
+**Total Examples**: 1 file (485 lines) **Time Investment**: 30 minutes **Key Takeaway**: Use
+di-effect for service lifecycle, Airflow/Dagster for scheduling **Next Steps**: Add monitoring with
+`advanced_production/monitoring.py`

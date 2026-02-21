@@ -4,13 +4,15 @@
 - **Last Updated**: 2026-02-20
 - **Purpose**: Navigation hub for canonical code examples referenced by all design documents
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 ---
 
 ## Overview
 
-This document serves as the **Single Source of Truth (SSOT)** navigation index for all canonical code examples referenced across the design docs.
+This document serves as the **Single Source of Truth (SSOT)** navigation index for all canonical
+code examples referenced across the design docs.
 
 The examples have been organized into 5 focused modules for better maintainability and navigation.
 
@@ -35,7 +37,8 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 - [Basic Dependency Injection](04_BASIC_USAGE.md#11-basic-dependency-injection) - `BASIC-DI-001`
 - [Scope Management](04_BASIC_USAGE.md#12-scope-management) - `SCOPE-001`
-- [Lazy Evaluation & Circular Dependencies](04_BASIC_USAGE.md#13-circular-dependency-handling---lazy) - `LAZY-001`
+- [Lazy Evaluation & Circular Dependencies](04_BASIC_USAGE.md#13-circular-dependency-handling---lazy)
+  \- `LAZY-001`
 
 ### Effect System
 
@@ -45,14 +48,16 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ### Advanced Features
 
-- [Multi-Threading Concurrency](05_ADVANCED_FEATURES.md#31-multi-threading-concurrency) - `CONCURRENT-001`
+- [Multi-Threading Concurrency](05_ADVANCED_FEATURES.md#31-multi-threading-concurrency) -
+  `CONCURRENT-001`
 - [Async Execution](05_ADVANCED_FEATURES.md#32-async-execution) - `ASYNC-001`
 - [Constructor Injection](05_ADVANCED_FEATURES.md#33-constructor-injection) - `CONSTRUCTOR-001`
 
 ### Type System
 
 - [Computation Type](05_ADVANCED_FEATURES.md#41-computation-type) - `COMPUTATION-001`
-- [Centralized TypeVar Management](07_CONVENTIONS_TYPES.md#101-centralized-typevar-management) - `TYPEVAR-001`
+- [Centralized TypeVar Management](07_CONVENTIONS_TYPES.md#101-centralized-typevar-management) -
+  `TYPEVAR-001`
 - [Variance Decision Rules](07_CONVENTIONS_TYPES.md#102-variance-decision-rules) - `VARIANCE-001`
 
 ### Testing
@@ -62,13 +67,15 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ### Performance
 
-- [Progressive Compilation](06_OPTIMIZATION_ERROR.md#61-progressive-compilation) - `PERF-COMPILE-001`
+- [Progressive Compilation](06_OPTIMIZATION_ERROR.md#61-progressive-compilation) -
+  `PERF-COMPILE-001`
 - [Signature Cache](06_OPTIMIZATION_ERROR.md#62-signature-cache) - `PERF-CACHE-001`
 
 ### Error Handling
 
 - [Dependency Not Found](06_OPTIMIZATION_ERROR.md#71-dependency-not-found) - `ERROR-DEP-001`
-- [Circular Dependency Error](06_OPTIMIZATION_ERROR.md#72-circular-dependency-error) - `ERROR-CYCLE-001`
+- [Circular Dependency Error](06_OPTIMIZATION_ERROR.md#72-circular-dependency-error) -
+  `ERROR-CYCLE-001`
 
 ### Visualization
 
@@ -76,11 +83,13 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ### Naming & Conventions
 
-- [Standard Terminology Mapping](07_CONVENTIONS_TYPES.md#91-standard-terminology-mapping) - `NAMING-001`
+- [Standard Terminology Mapping](07_CONVENTIONS_TYPES.md#91-standard-terminology-mapping) -
+  `NAMING-001`
 
 ### Application Patterns (21 patterns)
 
-See [08_APPLICATION_PATTERNS.md](08_APPLICATION_PATTERNS.md) for comprehensive application-layer minimization patterns including:
+See [08_APPLICATION_PATTERNS.md](08_APPLICATION_PATTERNS.md) for comprehensive application-layer
+minimization patterns including:
 
 - Registry Module Packs
 - Config Management
@@ -110,11 +119,11 @@ See example `BASIC-DI-001` in CODE_EXAMPLES 04
 ### Maintenance Rules
 
 1. All code examples must be runnable
-1. Every example includes complete type annotations
-1. Every example has a corresponding test
-1. When code changes, update all referencing documents
-1. Keep Example IDs unique across all modules
-1. Update version history in each affected module
+2. Every example includes complete type annotations
+3. Every example has a corresponding test
+4. When code changes, update all referencing documents
+5. Keep Example IDs unique across all modules
+6. Update version history in each affected module
 
 ---
 
@@ -159,5 +168,4 @@ Before modifying these modules, confirm:
 - [ ] Example IDs remain unique across all modules
 - [ ] Navigation links are correct
 
-**Document owner**: DI+Effect framework team
-**Review cadence**: Required before every release
+**Document owner**: DI+Effect framework team **Review cadence**: Required before every release

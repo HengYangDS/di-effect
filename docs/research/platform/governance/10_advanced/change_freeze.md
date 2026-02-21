@@ -13,7 +13,8 @@
 
 Notes:
 
-- Window boundaries follow trading sessions GOV-06.03 in `docs/research/platform/governance/sections/06_trading_sessions.md` and change calendar policy.
+- Window boundaries follow trading sessions GOV-06.03 in
+  `docs/research/platform/governance/sections/06_trading_sessions.md` and change calendar policy.
 
 Emergency changes:
 

@@ -10,13 +10,17 @@ Goal: define DolphinDB integration surfaces and extension points for the quant d
 
 - API families: C++, C#, Java, JavaScript, Python, and R.
 - Connectors and endpoints: JDBC connector, ODBC driver, REST API, Web API.
-- Visualization: Grafana data sources include a front-end plugin (WebSocket, browser must share network with the database, not maintained since 3.0.1) and a backend plugin (runs on Grafana server and supports Grafana Alerting).
+- Visualization: Grafana data sources include a front-end plugin (WebSocket, browser must share
+  network with the database, not maintained since 3.0.1) and a backend plugin (runs on Grafana
+  server and supports Grafana Alerting).
 - Data science entry: AI DataLoader for training data access.
 
 Notes:
 
-- Reference the official API and connector index in DDB-90.01.04 in `docs/research/vendors/dolphindb/sections/90_references.md`.
-- For Grafana, follow the version guidance in DDB-90.01.04 in `docs/research/vendors/dolphindb/sections/90_references.md`.
+- Reference the official API and connector index in DDB-90.01.04 in
+  `docs/research/vendors/dolphindb/sections/90_references.md`.
+- For Grafana, follow the version guidance in DDB-90.01.04 in
+  `docs/research/vendors/dolphindb/sections/90_references.md`.
 
 ### DDB-03.09.02 Integration surfaces
 
@@ -28,12 +32,17 @@ Notes:
 
 Notes:
 
-- Align SLAs and acceptance targets with DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`.
-- Evidence pack coverage should follow DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` and GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`.
+- Align SLAs and acceptance targets with DDB-07.05 in
+  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md`.
+- Evidence pack coverage should follow DDB-09.01 in
+  `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` and GOV-04.07 in
+  `docs/research/platform/governance/sections/04_release_acceptance.md`.
 
 ### DDB-03.09.03 Plugin catalog coverage
 
-The plugin catalog is the primary extension surface. Use it to integrate external stores, file formats, and streaming systems.
+The plugin catalog is the primary extension surface. Use it to integrate external stores, file
+formats, and streaming systems.
 
 | Category                | Example plugins                                     | Typical use in platform        | Notes                                                                                        |
 | ----------------------- | --------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------- |
@@ -45,29 +54,40 @@ The plugin catalog is the primary extension surface. Use it to integrate externa
 | Extension               | Py                                                  | Python integration             | Catalog list in DDB-90.01.06 in `docs/research/vendors/dolphindb/sections/90_references.md`. |
 | Formats and compression | Arrow, Feather, HDF5, mat, Parquet, Zip, Zlib       | file interchange               | Catalog list in DDB-90.01.06 in `docs/research/vendors/dolphindb/sections/90_references.md`. |
 
-The catalog includes additional specialized plugins beyond this list. Use DDB-90.01.06 in `docs/research/vendors/dolphindb/sections/90_references.md` as the authoritative index.
+The catalog includes additional specialized plugins beyond this list. Use DDB-90.01.06 in
+`docs/research/vendors/dolphindb/sections/90_references.md` as the authoritative index.
 
 Notes:
 
-- Confirm catalog scope and versions per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
-- Track plugin choices in the evidence pack and release notes; map to DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` and GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`.
+- Confirm catalog scope and versions per DDB-01.09 in
+  `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- Track plugin choices in the evidence pack and release notes; map to DDB-09.01 in
+  `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` and GOV-04.07 in
+  `docs/research/platform/governance/sections/04_release_acceptance.md`.
 
 ### DDB-03.09.04 Plugin operations and lifecycle
 
 - Use `listRemotePlugins` to list available plugins and versions from the remote catalog.
-- Use `installPlugin` to download the shared library and plugin description file into the plugin directory.
+- Use `installPlugin` to download the shared library and plugin description file into the plugin
+  directory.
 - `installPlugin` returns the full path of the plugin description file required by `loadPlugin`.
 - Use `loadPlugin` to load a plugin from a description file or by plugin name where supported.
 - Use the Web client plugin management UI to keep versions consistent across nodes.
-- Record plugin versions and node coverage in the evidence pack per DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.
+- Record plugin versions and node coverage in the evidence pack per DDB-09.01 in
+  `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.
 
 Notes:
 
-- Plugin operations references live in DDB-90.01.06 in `docs/research/vendors/dolphindb/sections/90_references.md`.
-- Validate compatibility per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
-- Plugin version branches must match the DolphinDB server version, and the same alignment is required when loading plugins.
-- `listRemotePlugins` results depend on server version and OS; document the discovery outputs in the evidence pack.
-- `listRemotePlugins` and `installPlugin` accept `pluginServerAddr` and recommend `plugins.dolphindb.com/plugins` as the plugin catalog endpoint.
+- Plugin operations references live in DDB-90.01.06 in
+  `docs/research/vendors/dolphindb/sections/90_references.md`.
+- Validate compatibility per DDB-01.09 in
+  `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- Plugin version branches must match the DolphinDB server version, and the same alignment is
+  required when loading plugins.
+- `listRemotePlugins` results depend on server version and OS; document the discovery outputs in the
+  evidence pack.
+- `listRemotePlugins` and `installPlugin` accept `pluginServerAddr` and recommend
+  `plugins.dolphindb.com/plugins` as the plugin catalog endpoint.
 
 ### DDB-03.09.05 Integration control map
 
@@ -90,7 +110,8 @@ Notes:
 
 ### DDB-03.09.07 Plugin inventory starter
 
-Use this list as the initial P0 and P1 plugin candidates for a quant data platform. Replace with the approved list after `listRemotePlugins` and environment validation.
+Use this list as the initial P0 and P1 plugin candidates for a quant data platform. Replace with the
+approved list after `listRemotePlugins` and environment validation.
 
 | Priority | Plugin     | Use case                       | Criticality | Evidence reference                                                          |
 | -------- | ---------- | ------------------------------ | ----------- | --------------------------------------------------------------------------- |
@@ -105,8 +126,11 @@ Use this list as the initial P0 and P1 plugin candidates for a quant data platfo
 
 Notes:
 
-- Capture plugin compatibility in DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
-- Map plugin rollout evidence to DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` and GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`.
+- Capture plugin compatibility in DDB-01.09 in
+  `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- Map plugin rollout evidence to DDB-09.01 in
+  `docs/research/vendors/dolphindb/sections/09_evidence_pack.md` and GOV-04.07 in
+  `docs/research/platform/governance/sections/04_release_acceptance.md`.
 - Document the `listRemotePlugins` output and catalog endpoint for traceability.
 
 ### DDB-03.09.08 Integration ownership and audit

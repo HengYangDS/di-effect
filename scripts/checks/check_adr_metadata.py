@@ -5,23 +5,20 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 LATEST_RE = re.compile(r'^- \*\*Latest Version\*\*:\s*(\d+\.\d+)\s*$')
@@ -33,7 +30,7 @@ HISTORY_HEADING_RE = re.compile(r'^##\s+Version History\b', re.IGNORECASE)
 # ============================================================================
 
 
-def find_metadata(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
+def _find_metadata(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
     latest = None
     updated = None
     for line in lines:
@@ -51,7 +48,7 @@ def find_metadata(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
     return latest, updated
 
 
-def parse_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], int]:
+def _parse_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], int]:
     idx = start_idx
     while idx < len(lines):
         if lines[idx].strip().startswith('|'):
@@ -71,11 +68,11 @@ def parse_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], int
     return header_cols, idx
 
 
-def find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
+def _find_version_history(lines: List[str]) -> Tuple[Optional[str], Optional[str]]:
     idx = 0
     while idx < len(lines):
         if HISTORY_HEADING_RE.match(lines[idx]):
-            header_cols, row_idx = parse_table_header(lines, idx + 1)
+            header_cols, row_idx = _parse_table_header(lines, idx + 1)
             if not header_cols:
                 return None, None
 
@@ -120,15 +117,20 @@ def _find_version_row(
     return None, None
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     root = repo_root()
     adr_root = root / 'docs' / 'ssot' / 'adr'
     errors = []
 
     for path in sorted(adr_root.glob('ADR-*.md')):
-        lines = path.read_text(encoding='utf-8-sig').splitlines()
-        latest, updated = find_metadata(lines)
-        top_version, top_date = find_version_history(lines)
+        lines = read_text(path, encoding='utf-8-sig').splitlines()
+        latest, updated = _find_metadata(lines)
+        top_version, top_date = _find_version_history(lines)
 
         if latest is None:
             errors.append(f'{path}: missing Latest Version metadata')
@@ -155,10 +157,6 @@ def main() -> int:
     print('ADR metadata check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

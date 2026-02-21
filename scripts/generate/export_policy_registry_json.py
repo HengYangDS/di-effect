@@ -10,8 +10,11 @@ from pathlib import Path
 from typing import Mapping
 
 from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._script_utils import DATA_PACKAGE
+from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
@@ -45,6 +48,11 @@ def _json_value(value):
     return value
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     configure_pycache_prefix(SCRIPT_ROOT)
     _bootstrap_paths()
@@ -55,15 +63,7 @@ def main() -> int:
         return 1
 
     repo_root = Path(__file__).resolve().parents[2]
-    output_path = (
-        repo_root
-        / 'packages'
-        / 'di-effect-data'
-        / 'src'
-        / 'di_effect_data'
-        / 'policy'
-        / 'registry.json'
-    )
+    output_path = package_module_path(DATA_PACKAGE, repo_root) / 'policy' / 'registry.json'
 
     try:
         registry = load_policy_registry()
@@ -93,7 +93,7 @@ def main() -> int:
     rendered = json.dumps(payload, indent=2, sort_keys=True) + '\n'
     if output_path.exists():
         try:
-            existing = output_path.read_text(encoding='utf-8-sig')
+            existing = read_text(output_path, encoding='utf-8-sig')
         except OSError:
             existing = None
         if existing == rendered:
@@ -105,10 +105,6 @@ def main() -> int:
     print(f'Wrote {output_path}')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-21
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -48,7 +49,8 @@ Notes:
 - Retain event log longer than your max retry window.
 - If `event_id` is missing, use a composite key (`pk`, `source_ts`, `source_seq`) for dedup.
 - Parallelize only across disjoint `pk` ranges to avoid write conflicts.
-- Store `table_name` as STRING in meta tables to keep a single STRING-hash meta DB; normalize SYMBOL names at write time.
+- Store `table_name` as STRING in meta tables to keep a single STRING-hash meta DB; normalize SYMBOL
+  names at write time.
 
 ---
 
@@ -76,7 +78,8 @@ for (i in 0:ceil(rows(pks) / batch_size)-1) {
 
 Notes:
 
-- `pk_bucket` should be computed upstream (e.g., `pk_hash % worker_count`) to avoid non-deterministic sharding.
+- `pk_bucket` should be computed upstream (e.g., `pk_hash % worker_count`) to avoid
+  non-deterministic sharding.
 - Workers must not overlap `pk_bucket` ranges; this guarantees no write conflicts.
 - Use the same `worker_count` for both CDC ingest and zipper merge workers.
 
@@ -141,7 +144,8 @@ Notes:
 
 - This reduces zipper updates to one close per `pk` and bulk inserts for new versions.
 - Prefer `tableInsert` for partitioned tables to avoid local append overhead.
-- If you need strict bitemporal correctness, prefer `(source_ts, source_seq)` ordering and dedup first.
+- If you need strict bitemporal correctness, prefer `(source_ts, source_seq)` ordering and dedup
+  first.
 
 ---
 

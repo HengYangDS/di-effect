@@ -13,7 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -29,16 +29,110 @@ from scripts._shared._script_utils import resolve_env_file
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Run di-effect data platform examples.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run di-effect data platform examples.', add_completion=False)
+
+# Helpers
+
+
+_DEFAULTS = SimpleNamespace(
+    include_e2e=False,
+    verbose_output=False,
+    env_file=None,
+    evidence_dir=None,
+    evidence_tag=None,
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    include_e2e: bool = typer.Option(
+        _DEFAULTS.include_e2e,
+        '--include-e2e',
+        help='Include e2e examples.',
+    ),
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
+    ),
+    env_file: Optional[str] = typer.Option(
+        _DEFAULTS.env_file,
+        '--env-file',
+        help='Environment file to load for examples.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        include_e2e=include_e2e,
+        verbose_output=verbose_output,
+        env_file=env_file,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    root = repo_root()
+    _bootstrap_sys_path(root)
+    env = apply_pythonpath()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='data-platform-examples.log',
+        metadata={'tool': 'run_data_platform_examples', 'include_e2e': args.include_e2e},
+    )
+    summary_entries = []
+
+    if args.include_e2e:
+        _prepare_e2e_env(root, args, env, evidence)
+
+    if args.verbose_output:
+        _emit_verbose_output(args, env, evidence)
+
+    examples = _example_paths(root, args.include_e2e)
+
+    completed_ok = False
+    try:
+        _write_run_header(args, evidence)
+        exit_code = _run_examples(examples, root, env, evidence, summary_entries)
+        completed_ok = exit_code == 0
+        if exit_code != 0:
+            return exit_code
+    finally:
+        summary_path = _write_summary(evidence, args, summary_entries)
+        _finalize_evidence(evidence, args, summary_entries, summary_path, completed_ok)
+
+    return 0
+
 
 # ============================================================================
 # Helpers
@@ -130,15 +224,6 @@ def _wait_for_dolphindb(env: dict) -> None:
             time.sleep(sleep_s)
 
     raise RuntimeError(f'DolphinDB not ready after {retries} attempts. Last error: {last_error}')
-
-
-_DEFAULTS = SimpleNamespace(
-    include_e2e=False,
-    verbose_output=False,
-    env_file=None,
-    evidence_dir=None,
-    evidence_tag=None,
-)
 
 
 def _prepare_e2e_env(
@@ -288,94 +373,14 @@ def _finalize_evidence(
     evidence.close(status=status, exit_code=exit_code)
 
 
-@app.command()
-def run(  # noqa: PLR0913
-    ctx: typer.Context,
-    include_e2e: bool = typer.Option(
-        _DEFAULTS.include_e2e,
-        '--include-e2e',
-        help='Include e2e examples.',
-    ),
-    verbose_output: bool = typer.Option(
-        _DEFAULTS.verbose_output,
-        '--verbose-output',
-        help='Emit verbose output.',
-    ),
-    env_file: Optional[str] = typer.Option(
-        _DEFAULTS.env_file,
-        '--env-file',
-        help='Environment file to load for examples.',
-    ),
-    evidence_dir: Optional[str] = typer.Option(
-        _DEFAULTS.evidence_dir,
-        '--evidence-dir',
-        help='Evidence directory override.',
-    ),
-    evidence_tag: Optional[str] = typer.Option(
-        _DEFAULTS.evidence_tag,
-        '--evidence-tag',
-        help='Evidence tag override.',
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(
-        include_e2e=include_e2e,
-        verbose_output=verbose_output,
-        env_file=env_file,
-        evidence_dir=evidence_dir,
-        evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    validate_evidence_options(args.evidence_dir, args.evidence_tag)
-    root = repo_root()
-    _bootstrap_sys_path(root)
-    env = apply_pythonpath()
-    evidence = EvidenceSession.from_args(
-        root=root,
-        args=args,
-        log_name='data-platform-examples.log',
-        metadata={'tool': 'run_data_platform_examples', 'include_e2e': args.include_e2e},
-    )
-    summary_entries = []
-
-    if args.include_e2e:
-        _prepare_e2e_env(root, args, env, evidence)
-
-    if args.verbose_output:
-        _emit_verbose_output(args, env, evidence)
-
-    examples = _example_paths(root, args.include_e2e)
-
-    completed_ok = False
-    try:
-        _write_run_header(args, evidence)
-        exit_code = _run_examples(examples, root, env, evidence, summary_entries)
-        completed_ok = exit_code == 0
-        if exit_code != 0:
-            return exit_code
-    finally:
-        summary_path = _write_summary(evidence, args, summary_entries)
-        _finalize_evidence(evidence, args, summary_entries, summary_path, completed_ok)
-
-    return 0
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
     return run_app(app)
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

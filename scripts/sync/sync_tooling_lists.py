@@ -5,39 +5,35 @@
 # ============================================================================
 
 import shlex
-import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._pyproject_io import load_pyproject
+from scripts._shared._script_utils import PACKAGES_DIRNAME
+from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
+from scripts._shared._script_utils import package_module_name
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
+from scripts._shared._text_sections import require_section
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(
-    help='Sync tooling package lists in the root pyproject.toml.',
-    add_completion=False,
-)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 SECTION_PYTEST = 'tool.pytest.ini_options'
@@ -46,8 +42,13 @@ SECTION_MYPY = 'tool.mypy'
 SECTION_RUFF_ISORT = 'tool.ruff.lint.isort'
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(
+    help='Sync tooling package lists in the root pyproject.toml.',
+    add_completion=False,
+)
 
 
 @app.command()
@@ -70,25 +71,13 @@ def run(
     return _run(args)
 
 
-def load_pyproject(path: Path) -> Dict[str, object]:
-    content = path.read_text(encoding='utf-8-sig')
-    return tomllib.loads(content)
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
-def read_text(path: Path) -> str:
-    return path.read_text(encoding='utf-8')
-
-
-def write_text_utf8_lf(path: Path, content: str) -> None:
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(content)
-
-
-def iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
-    packages_dir = root / 'packages'
-    for entry in sorted(packages_dir.iterdir()):
-        if not entry.is_dir():
-            continue
+def _iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
+    for entry in _iter_package_dirs(root):
         pyproject = entry / 'pyproject.toml'
         if not pyproject.exists():
             continue
@@ -99,12 +88,12 @@ def iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
         name = project.get('name')
         if not isinstance(name, str) or not name:
             continue
-        module = name.replace('-', '_')
-        src_path = (Path('packages') / entry.name / 'src').as_posix()
+        module = package_module_name(name)
+        src_path = (Path(PACKAGES_DIRNAME) / entry.name / 'src').as_posix()
         yield name, module, src_path
 
 
-def normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List[str]:
+def _normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List[str]:
     if preferred:
         ordered = [item for item in preferred if item in modules]
         remaining = sorted(item for item in modules if item not in ordered)
@@ -112,7 +101,22 @@ def normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List[
     return sorted(modules)
 
 
-def build_addopts(existing: str, modules: Sequence[str]) -> str:
+def _format_addopts(tokens: Sequence[str]) -> str:
+    grouped: List[str] = []
+    skip_next = False
+    for idx, token in enumerate(tokens):
+        if skip_next:
+            skip_next = False
+            continue
+        if token in ('-m', '-n', '--maxprocesses', '--numprocesses') and idx + 1 < len(tokens):
+            grouped.append(f'{token} {shlex.quote(tokens[idx + 1])}')
+            skip_next = True
+            continue
+        grouped.append(shlex.quote(token))
+    return '\n'.join(grouped)
+
+
+def _build_addopts(existing: str, modules: Sequence[str]) -> str:
     tokens = shlex.split(existing)
     cleaned: List[str] = []
     skip_next = False
@@ -135,32 +139,16 @@ def build_addopts(existing: str, modules: Sequence[str]) -> str:
 
     cov_tokens = [f'--cov={module}' for module in modules]
     new_tokens = cleaned[:insert_at] + cov_tokens + cleaned[insert_at:]
-    return ' '.join(shlex.quote(token) for token in new_tokens)
+    return _format_addopts(new_tokens)
 
 
-def find_section(lines: List[str], section: str) -> Tuple[int, int]:
-    start = None
-    for idx, line in enumerate(lines):
-        if line.strip() == f'[{section}]':
-            start = idx
-            break
-    if start is None:
-        raise ValueError(f'Section [{section}] not found')
-    end = len(lines)
-    for idx in range(start + 1, len(lines)):
-        if lines[idx].startswith('['):
-            end = idx
-            break
-    return start, end
-
-
-def replace_list(
+def _replace_list(
     lines: List[str],
     section: str,
     key: str,
     values: Sequence[str],
 ) -> None:
-    start, end = find_section(lines, section)
+    start, end = require_section(lines, section)
     key_line_idx = None
     for idx in range(start, end):
         if lines[idx].lstrip().startswith(f'{key} = ['):
@@ -186,17 +174,67 @@ def replace_list(
     lines[key_line_idx : close_idx + 1] = new_block
 
 
-def replace_scalar(
+_TRIPLE_QUOTES = ('"""', "'''")
+_MIN_QUOTE_COUNT = 2
+
+
+def _detect_multiline_quote(line: str) -> Optional[str]:
+    for quote in _TRIPLE_QUOTES:
+        if quote in line:
+            return quote
+    return None
+
+
+def _find_multiline_end(lines: List[str], start: int, end: int, quote: str) -> int:
+    if lines[start].count(quote) >= _MIN_QUOTE_COUNT:
+        return start
+    for idx in range(start + 1, end):
+        if quote in lines[idx]:
+            return idx
+    return start
+
+
+def _format_multiline_scalar_block(
+    *,
+    indent: str,
+    key: str,
+    parts: List[str],
+    quote: str,
+) -> List[str]:
+    if not parts:
+        return [f'{indent}{key} = ""']
+    if len(parts) == 1:
+        return [f'{indent}{key} = {quote}{parts[0]}{quote}']
+    block = [f'{indent}{key} = {quote}{parts[0]}']
+    block.extend(parts[1:-1])
+    block.append(f'{parts[-1]}{quote}')
+    return block
+
+
+def _replace_scalar(
     lines: List[str],
     section: str,
     key: str,
     value: str,
 ) -> None:
-    start, end = find_section(lines, section)
+    start, end = require_section(lines, section)
     for idx in range(start, end):
         if lines[idx].lstrip().startswith(f'{key} ='):
             indent = lines[idx].split(key, 1)[0]
-            lines[idx] = f'{indent}{key} = "{value}"'
+            if '\n' not in value:
+                lines[idx] = f'{indent}{key} = "{value}"'
+                return
+
+            parts = value.splitlines()
+            quote = _detect_multiline_quote(lines[idx]) or '"""'
+            new_block = _format_multiline_scalar_block(
+                indent=indent,
+                key=key,
+                parts=parts,
+                quote=quote,
+            )
+            close_idx = _find_multiline_end(lines, idx, end, quote)
+            lines[idx : close_idx + 1] = new_block
             return
     raise ValueError(f'Key {key!r} not found in section [{section}]')
 
@@ -215,10 +253,10 @@ def _run(args) -> int:
         coverage_sources = []
     coverage_sources = [item for item in coverage_sources if isinstance(item, str)]
 
-    packages = list(iter_packages(root))
+    packages = list(_iter_packages(root))
     modules = [module for _, module, _ in packages]
     module_to_path = {module: path for _, module, path in packages}
-    ordered_modules = normalize_order(modules, coverage_sources)
+    ordered_modules = _normalize_order(modules, coverage_sources)
     ordered_paths = [
         module_to_path[module] for module in ordered_modules if module in module_to_path
     ]
@@ -231,14 +269,14 @@ def _run(args) -> int:
     if not isinstance(pytest_addopts, str):
         raise TypeError('tool.pytest.ini_options.addopts must be a string')
 
-    new_addopts = build_addopts(pytest_addopts, ordered_modules)
-    content = read_text(pyproject_path)
+    new_addopts = _build_addopts(pytest_addopts, ordered_modules)
+    content = read_text(pyproject_path, encoding='utf-8')
     lines = content.splitlines()
 
-    replace_scalar(lines, SECTION_PYTEST, 'addopts', new_addopts)
-    replace_list(lines, SECTION_COVERAGE, 'source', ordered_modules)
-    replace_list(lines, SECTION_MYPY, 'files', ordered_paths)
-    replace_list(lines, SECTION_RUFF_ISORT, 'known-first-party', ordered_modules)
+    _replace_scalar(lines, SECTION_PYTEST, 'addopts', new_addopts)
+    _replace_list(lines, SECTION_COVERAGE, 'source', ordered_modules)
+    _replace_list(lines, SECTION_MYPY, 'files', ordered_paths)
+    _replace_list(lines, SECTION_RUFF_ISORT, 'known-first-party', ordered_modules)
 
     updated = '\n'.join(lines)
     if content.endswith('\n'):
@@ -252,18 +290,19 @@ def _run(args) -> int:
         print('Tooling lists are out of date. Run scripts/sync/sync_tooling_lists.py')
         return 1
 
-    write_text_utf8_lf(pyproject_path, updated)
+    write_text(pyproject_path, updated, encoding='utf-8', newline='\n')
     print('Updated tooling lists in pyproject.toml.')
     return 0
-
-
-def main() -> int:
-    return run_app(app)
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

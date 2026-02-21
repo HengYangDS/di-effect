@@ -6,13 +6,12 @@
 
 import os
 import shutil
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -22,9 +21,21 @@ from scripts._shared._evidence import EVIDENCE_TAG_OPTION
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import CORE_PACKAGE
+from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+# ============================================================================
+# CLI
+# ============================================================================
 
 app = typer.Typer(
     help='Run mutation tests with mutmut.',
@@ -33,20 +44,8 @@ app = typer.Typer(
 )
 
 PATHS_OPTION = typer.Option(None, '--paths', help='Paths to mutate.')
+
 RUNNER_OPTION = typer.Option(None, '--runner', help='Mutmut runner command.')
-
-# ============================================================================
-# Config
-# ============================================================================
-
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 @app.command()
@@ -97,7 +96,7 @@ def run(
         evidence.close(status='failed', exit_code=1)
         return 1
 
-    paths = args.paths or [str(root / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core')]
+    paths = args.paths or [str(package_module_path(CORE_PACKAGE, root))]
     runner = args.runner or (
         'python -m scripts.run.run_tests --fast --skip-registry-sync --no-env-file '
         '--pytest-args tests/unit/di_effect_core'
@@ -106,7 +105,7 @@ def run(
         record_assumption(
             evidence.evidence_dir,
             context='mutation paths not provided',
-            decision='use di-effect-core default path',
+            decision=f'use {CORE_PACKAGE} default path',
             alternatives=['explicit --paths'],
             reason='run baseline mutation scope without manual input',
         )
@@ -137,13 +136,14 @@ def run(
     return exit_code
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

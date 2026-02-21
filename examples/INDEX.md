@@ -1,10 +1,12 @@
 # di-effect Examples - Interactive Index
 
-**Smart navigation for all 39+ examples organized by use case, difficulty, and time investment**
+## Smart navigation for all 39+ examples organized by use case, difficulty, and time investment
+
+---
 
 ## 🎯 Quick Navigator
 
-**I want to learn...**
+### I want to learn...
 
 - 🔰 [Dependency Injection basics](#dependency-injection) → Start here
 - 🚂 [Building data pipelines](#data-pipelines) → Core skill
@@ -19,7 +21,7 @@
 
 ### 🟢 Beginner (Start Here)
 
-**No prerequisites required - perfect for first-time users**
+#### No prerequisites required - perfect for first-time users
 
 | Example                | Time  | What You'll Learn                       | Run Command                                      |
 | ---------------------- | ----- | --------------------------------------- | ------------------------------------------------ |
@@ -32,7 +34,7 @@
 
 ### 🟡 Intermediate (Build Skills)
 
-**Prerequisites: Complete beginner examples**
+#### Prerequisites: Complete beginner examples
 
 | Example                      | Time  | What You'll Learn                   | Difficulty Boost                |
 | ---------------------------- | ----- | ----------------------------------- | ------------------------------- |
@@ -47,7 +49,7 @@
 
 ### 🔴 Advanced (Master Level)
 
-**Prerequisites: Complete beginner + intermediate**
+#### Prerequisites: Complete beginner + intermediate
 
 | Example                       | Time  | What You'll Learn                  | Complexity Factors                  |
 | ----------------------------- | ----- | ---------------------------------- | ----------------------------------- |
@@ -65,9 +67,9 @@
 
 ### Path 1: Pure Dependency Injection (4-5 hours)
 
-**For developers new to DI or coming from other frameworks**
+#### For developers new to DI or coming from other frameworks
 
-```
+```text
 Step 1: injector_basics.py (10min)
   ↓
 Step 2: hello_di.ipynb (20min) - Interactive practice
@@ -89,9 +91,9 @@ Step 8: markers_advanced.py (20min) - Param/Value/ConfigKey
 
 ### Path 2: Functional Programming (3-4 hours)
 
-**For developers interested in FP patterns in Python**
+#### For developers interested in FP patterns in Python
 
-```
+```text
 Step 1: result_basics.py (10min)
   ↓
 Step 2: result_patterns.py (15min) - Railway programming
@@ -111,9 +113,9 @@ Step 7: factory.py (20min) - Protocol-based abstractions
 
 ### Path 3: Data Engineering (6-8 hours)
 
-**For data engineers building ETL/ELT pipelines**
+#### For data engineers building ETL/ELT pipelines
 
-```
+```text
 Step 1: pipeline.py (20min) - Pipeline DSL basics
   ↓
 Step 2: first_pipeline.ipynb (30min) - Interactive building
@@ -137,9 +139,9 @@ Step 7: production_patterns.ipynb (45min) - Production deploy
 
 ### Path 4: Quantitative Finance (8-10 hours)
 
-**For quants and financial engineers**
+#### For quants and financial engineers
 
-```
+```text
 Step 1: Read Glossary in examples/README.md (10min)
   ↓
 Step 2: cdc_to_pit.py (25min) - CDC/PIT concepts
@@ -253,7 +255,8 @@ See [data_fusion/README.md](data_fusion/README.md) for vendor consolidation patt
 | hotpath_monitoring.py  | 🟡    | 20min | Critical path SLA monitoring      |
 | datahub_integration.py | 🟡    | 10min | DataHub catalog emission          |
 
-See [governance_and_quality/README.md](governance_and_quality/README.md) for complete governance patterns.
+See [governance_and_quality/README.md](governance_and_quality/README.md) for complete governance
+patterns.
 
 ### Advanced Production
 
@@ -265,7 +268,8 @@ See [governance_and_quality/README.md](governance_and_quality/README.md) for com
 | compliance.py    | 🟡    | 20min | PII redaction + cost guardrails  |
 | feature_store.py | 🔴    | 30min | ML feature store integration     |
 
-See [advanced_production/README.md](advanced_production/README.md) for 5-stage production architecture.
+See [advanced_production/README.md](advanced_production/README.md) for 5-stage production
+architecture.
 
 ### Performance
 
@@ -315,41 +319,36 @@ For comprehensive understanding:
 
 ### "I want to understand dependency injection"
 
-**Start**: injector_basics.py + hello_di.ipynb
-**Practice**: injector_dependencies.py → injector_scopes.py
-**Master**: lazy_dependencies.py + markers_advanced.py
+**Start**: injector_basics.py + hello_di.ipynb **Practice**: injector_dependencies.py →
+injector_scopes.py **Master**: lazy_dependencies.py + markers_advanced.py
 
 **Total**: 4-5 hours
 
 ### "I want to build data pipelines"
 
-**Start**: pipeline_hello_world.py + first_pipeline.ipynb
-**Practice**: pipeline_steps.py → spec_plan_runner.py
-**Master**: daily_factor_pipeline.py + production_patterns.ipynb
+**Start**: pipeline_hello_world.py + first_pipeline.ipynb **Practice**: pipeline_steps.py →
+spec_plan_runner.py **Master**: daily_factor_pipeline.py + production_patterns.ipynb
 
 **Total**: 4-5 hours
 
 ### "I want to avoid look-ahead bias in backtesting"
 
-**Start**: Read CDC/PIT glossary
-**Learn**: cdc_to_pit.py → binlog_realtime.py
-**Apply**: fundamental_pit.py → daily_factor_pipeline.py
+**Start**: Read CDC/PIT glossary **Learn**: cdc_to_pit.py → binlog_realtime.py **Apply**:
+fundamental_pit.py → daily_factor_pipeline.py
 
 **Total**: 3-4 hours
 
 ### "I want production-ready error handling"
 
-**Start**: result_basics.py + result_patterns.ipynb
-**Learn**: effect_basics.py → effect_patterns.py
+**Start**: result_basics.py + result_patterns.ipynb **Learn**: effect_basics.py → effect_patterns.py
 **Apply**: production_patterns.ipynb
 
 **Total**: 2-3 hours
 
 ### "I want to integrate with DataHub"
 
-**Prerequisites**: pipeline.py + quality_lineage.py
-**Learn**: datahub_integration.py
-**Apply**: governance_and_quality/\* examples
+**Prerequisites**: pipeline.py + quality_lineage.py **Learn**: datahub_integration.py **Apply**:
+governance_and_quality/\* examples
 
 **Total**: 2 hours
 
@@ -394,7 +393,7 @@ For comprehensive understanding:
 
 ### By Concept Complexity
 
-```
+```text
 Low Complexity (🟢)
 ├─ Dependency Injection basics
 ├─ Result Success/Failure
@@ -425,33 +424,31 @@ High Complexity (🔴)
 **Saturday** (4-5 hours):
 
 1. Morning: Foundations (injector_basics → result_basics → effect_basics)
-1. Afternoon: Pipelines (pipeline.py → first_pipeline.ipynb)
-1. Evening: Practice exercises in notebooks
+2. Afternoon: Pipelines (pipeline.py → first_pipeline.ipynb)
+3. Evening: Practice exercises in notebooks
 
 **Sunday** (4-5 hours):
 
 1. Morning: Data Engineering (data_ingestion/\*)
-1. Afternoon: CDC/PIT (cdc_to_pit.py → binlog_realtime.py)
-1. Evening: Production (production_patterns.ipynb)
+2. Afternoon: CDC/PIT (cdc_to_pit.py → binlog_realtime.py)
+3. Evening: Production (production_patterns.ipynb)
 
 **Outcome**: Ready to build production pipelines
 
 ### Week-Long Deep Dive (5 days, 2 hours/day)
 
-**Monday**: DI fundamentals (injector_basics → injector_dependencies → injector_scopes)
-**Tuesday**: FP patterns (result_basics → effect_basics → effect_patterns)
-**Wednesday**: Pipelines (pipeline.py → pipeline_steps.py → first_pipeline.ipynb)
-**Thursday**: Data sources (data_ingestion/\* → multi_source_fusion.py)
-**Friday**: Production (daily_factor_pipeline.py → production_patterns.ipynb)
+**Monday**: DI fundamentals (injector_basics → injector_dependencies → injector_scopes) **Tuesday**:
+FP patterns (result_basics → effect_basics → effect_patterns) **Wednesday**: Pipelines (pipeline.py
+→ pipeline_steps.py → first_pipeline.ipynb) **Thursday**: Data sources (data_ingestion/\* →
+multi_source_fusion.py) **Friday**: Production (daily_factor_pipeline.py →
+production_patterns.ipynb)
 
 **Outcome**: Complete mastery of di-effect
 
 ### One Month to Expert (4 weeks, 3-4 hours/week)
 
-**Week 1**: Foundations + Notebooks
-**Week 2**: Pipelines + Data Ingestion
-**Week 3**: CDC/PIT + Quant Scenarios
-**Week 4**: Governance + Production Patterns
+**Week 1**: Foundations + Notebooks **Week 2**: Pipelines + Data Ingestion **Week 3**: CDC/PIT +
+Quant Scenarios **Week 4**: Governance + Production Patterns
 
 **Outcome**: Expert-level proficiency
 
@@ -493,10 +490,10 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 ## 🆘 Need Help?
 
 1. **Can't find right example**: Use this index or [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
-1. **Example fails to run**: Check [notebooks/README.md troubleshooting](notebooks/README.md#troubleshooting)
-1. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)
-1. **Still stuck**: Open GitHub issue with `examples` label
+2. **Example fails to run**: Check
+   [notebooks/README.md troubleshooting](notebooks/README.md#troubleshooting)
+3. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)
+4. **Still stuck**: Open GitHub issue with `examples` label
 
-**Last Updated**: 2026-02-21
-**Examples Count**: 39+ files across 9 categories
-**Total Learning Time**: 12-15 hours for complete mastery
+**Last Updated**: 2026-02-21 **Examples Count**: 39+ files across 9 categories **Total Learning
+Time**: 12-15 hours for complete mastery

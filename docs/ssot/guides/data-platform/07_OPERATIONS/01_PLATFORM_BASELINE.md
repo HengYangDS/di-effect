@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -56,7 +57,8 @@ Key takeaways:
 Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
-- Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+- Tier-based expectations are defined in Appendix Q.3 (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
 ---
 
@@ -95,8 +97,10 @@ Notes:
 Notes:
 
 - Apply overrides by `catalog.tier`.
-- Defaults align with Appendix Q.2 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q2-default-thresholds-minimal)).
-- Tier-to-signal mapping lives in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
+- Defaults align with Appendix Q.2 (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q2-default-thresholds-minimal)).
+- Tier-to-signal mapping lives in Appendix Q.3 (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
 ### SLO Exceptions and Escalation
 
@@ -225,7 +229,8 @@ Support windows define security and critical bug fix eligibility.
 | Control | Audit          | `audit.sink`                | audit sink; append-only                |
 | Control | Access         | RBAC/ABAC                   | registry + runtime; deny by default    |
 
-Review quarterly and map mitigations to owners in RACI. Controls are validated in CI and enforced in runtime adapters.
+Review quarterly and map mitigations to owners in RACI. Controls are validated in CI and enforced in
+runtime adapters.
 
 Onboarding checklist:
 
@@ -313,7 +318,8 @@ Notes:
 
 ## Script Registry and Promotion
 
-> **Goal**: Allow analysts to submit `.sql` and `.dos` while keeping app code minimal and policies centralized.
+> **Goal**: Allow analysts to submit `.sql` and `.dos` while keeping app code minimal and policies
+> centralized.
 
 Key takeaways:
 
@@ -324,7 +330,8 @@ Key takeaways:
 Model:
 
 - Scripts are immutable artifacts stored in a registry (repo or service).
-- Pipelines reference script ids/paths; the script registry stores hashes (`script.hash`) for audit and rollback.
+- Pipelines reference script ids/paths; the script registry stores hashes (`script.hash`) for audit
+  and rollback.
 - Execution resolves scripts via `SqlExecutor` or `DolphinDbClient` with platform-owned credentials.
 
 ### Script Registry Fields - Out-of-Band
@@ -533,9 +540,12 @@ Notes:
 
 Notes:
 
-- Use Appendix Q as the acceptance checklist (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
-- Reference [../12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md) for landing templates.
-- Use Appendix R for canary/rollback template (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
+- Use Appendix Q as the acceptance checklist (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
+- Reference [../12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md) for landing
+  templates.
+- Use Appendix R for canary/rollback template (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
 
 ---
 

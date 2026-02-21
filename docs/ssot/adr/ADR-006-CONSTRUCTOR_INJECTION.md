@@ -8,9 +8,12 @@
 - **Latest Version**: 2.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the core injection strategy; user construction flows may differ; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines the core injection strategy; user construction flows may
+> differ; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -40,15 +43,18 @@
 
 ## Background
 
-Injection must balance explicit dependency declaration with usability. Hidden injection reduces testability and type clarity.
+Injection must balance explicit dependency declaration with usability. Hidden injection reduces
+testability and type clarity.
 
-Constructor injection keeps dependencies explicit and alignable with static type checking, which is required for long-term maintainability.
+Constructor injection keeps dependencies explicit and alignable with static type checking, which is
+required for long-term maintainability.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How can the framework enforce explicit dependencies without excessive boilerplate?
+**Core Question**: How can the framework enforce explicit dependencies without excessive
+boilerplate?
 
 ### First-Principles Requirements - Invariants
 
@@ -63,8 +69,10 @@ Constructor injection keeps dependencies explicit and alignable with static type
 - **Signature preservation**: Use makefun or wrapt for helpers that generate callables.
 - **Constructor parity**: Registered provider signatures match the target constructor signature.
 - **Signature caching**: Capture `inspect.signature` once at registration; reuse cached metadata.
-- **Reflection safety**: Reject private/dunder parameters and varargs (`*args`, `**kwargs`) for dependency inference.
-- **App-layer minimization**: Provide explicit registration helpers that reduce boilerplate without hiding dependencies.
+- **Reflection safety**: Reject private/dunder parameters and varargs (`*args`, `**kwargs`) for
+  dependency inference.
+- **App-layer minimization**: Provide explicit registration helpers that reduce boilerplate without
+  hiding dependencies.
 
 ### Assumptions
 
@@ -81,7 +89,8 @@ Constructor injection keeps dependencies explicit and alignable with static type
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -90,15 +99,18 @@ Constructor injection keeps dependencies explicit and alignable with static type
 - **Type Hints**: Public APIs must be typed (see [guidelines.md](../../rules/guidelines.md)).
 - **Immutability**: Core objects favor di_effect_compat.attrs.frozen where appropriate (ADR-001).
 - **TypeVar Policy**: Core type variables follow ADR-009.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency reuse**: Use makefun/wrapt from `pyproject.toml` for signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 
 **Continued**:
 
-- **Reflection safety**: Only inspect explicit constructors/callables; do not infer dependencies from magic/private names.
+- **Reflection safety**: Only inspect explicit constructors/callables; do not infer dependencies
+  from magic/private names.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -135,12 +147,13 @@ Constructor injection keeps dependencies explicit and alignable with static type
 
 - Use constructor injection for all core services.
 - If boilerplate grows, improve registration helpers instead of hiding dependencies.
-- Prefer explicit registration packs and typed config adapters for minimal app code; do not introduce facades.
+- Prefer explicit registration packs and typed config adapters for minimal app code; do not
+  introduce facades.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Explicitness -> constructor injection for dependencies.
-1. Testability -> avoid service locator and hidden dependencies.
+2. Testability -> avoid service locator and hidden dependencies.
 
 ---
 
@@ -168,7 +181,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Only provider registration bridges user constructors into core; core never inspects user objects outside registration.
+**Isolation Mechanism**: Only provider registration bridges user constructors into core; core never
+inspects user objects outside registration.
 
 ---
 

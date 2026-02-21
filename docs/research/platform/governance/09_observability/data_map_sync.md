@@ -22,4 +22,5 @@ Notes:
 
 - Data map updates keep version history.
 - Lineage changes reference `event_id`.
-- Lineage event format is defined per GOV-02.06 in `docs/research/platform/governance/sections/02_lineage_events.md`.
+- Lineage event format is defined per GOV-02.06 in
+  `docs/research/platform/governance/sections/02_lineage_events.md`.

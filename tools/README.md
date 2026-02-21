@@ -1,7 +1,7 @@
 # tools
 
-Configuration-only home for local tool stacks (compose files, templates).
-Runtime state belongs under `var/tools/<tool>/`.
+Configuration-only home for local tool stacks (compose files, templates). Runtime state belongs
+under `var/tools/<tool>/`.
 
 ## Rules
 
@@ -18,11 +18,13 @@ Runtime state belongs under `var/tools/<tool>/`.
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/`.
 - `tools/dagster/`: Dagster config; state in `var/tools/dagster/`.
 - `tools/datahub/`: DataHub config; state in `var/tools/datahub/`.
-- `tools/data_map/`: Data map stack; state in `var/tools/data_map/`. See `tools/data_map/README.md` for scripts.
+- `tools/data_map/`: Data map stack; state in `var/tools/data_map/`. See `tools/data_map/README.md`
+  for scripts.
 - `tools/dbt/`: dbt config; state in `var/tools/dbt/`.
 - `tools/dolphindb/`: DolphinDB scripts; state in `var/tools/dolphindb/`.
 - `tools/dolphinscheduler/`: DolphinScheduler config; state in `var/tools/dolphinscheduler/`.
-- `tools/integration/`: shared services (Postgres/MySQL/Redis/etc); state in `var/tools/integration/`.
+- `tools/integration/`: shared services (Postgres/MySQL/Redis/etc); state in
+  `var/tools/integration/`.
 - `tools/lineage/`: lineage utilities; state in `var/tools/lineage/`.
 - `tools/monitoring/`: monitoring stack; state in `var/tools/monitoring/`.
 - `tools/prefect/`: Prefect flows/config; state in `var/tools/prefect/`.

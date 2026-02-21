@@ -29,4 +29,5 @@ Notes:
 
 - Exports must be traceable to approvals and policy versions.
 - Attach read-only snapshots and checksums where possible.
-- Security baseline automation for exports lives per GOV-09.06 in `docs/research/platform/governance/sections/09_security_baseline.md`.
+- Security baseline automation for exports lives per GOV-09.06 in
+  `docs/research/platform/governance/sections/09_security_baseline.md`.

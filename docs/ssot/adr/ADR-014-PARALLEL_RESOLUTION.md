@@ -8,13 +8,17 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR addresses parallel resolution in the synchronous injector only; it applies to di-effect-core.
+> **Boundary Statement**: This ADR addresses parallel resolution in the synchronous injector only;
+> it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: The synchronous injector remains single-threaded; async resolution is covered in ADR-010.
+> **Usage**: The synchronous injector remains single-threaded; async resolution is covered in
+> ADR-010.
 
 ---
 
@@ -40,7 +44,8 @@
 
 ## Background
 
-Parallelizing synchronous resolution could improve I/O performance, but the GIL limits CPU gains and adds complexity to the core path.
+Parallelizing synchronous resolution could improve I/O performance, but the GIL limits CPU gains and
+adds complexity to the core path.
 
 ---
 
@@ -72,7 +77,8 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -80,10 +86,13 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 - **GIL**: Threads do not scale CPU-bound work.
 - **Determinism**: Resolution must remain deterministic.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over custom pools.
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over
+  custom pools.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -94,7 +103,8 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 ## Decision
 
-**Selected Approach**: Do not implement parallel resolution in the synchronous injector (rejected proposal).
+**Selected Approach**: Do not implement parallel resolution in the synchronous injector (rejected
+proposal).
 
 ---
 
@@ -139,8 +149,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism invariant -> keep the sync path single-threaded.
-1. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
-1. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
+2. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
+3. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
 
 ---
 
@@ -166,7 +176,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Sync resolution remains deterministic and single-threaded; async parallelism is handled by AsyncInjector.
+**Isolation Mechanism**: Sync resolution remains deterministic and single-threaded; async
+parallelism is handled by AsyncInjector.
 
 ---
 

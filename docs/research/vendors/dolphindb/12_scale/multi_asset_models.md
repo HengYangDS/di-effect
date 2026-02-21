@@ -31,8 +31,8 @@
 
 ### DDB-14.09.06 Example DDL snippets
 
-Placeholders: `HASH_BUCKETS`.
-Resolve hash buckets using sizing guidance per DDB-07.01 in `docs/research/vendors/dolphindb/sections/07_templates_ddl.md` DDL templates.
+Placeholders: `HASH_BUCKETS`. Resolve hash buckets using sizing guidance per DDB-07.01 in
+`docs/research/vendors/dolphindb/sections/07_templates_ddl.md` DDL templates.
 
 ```text
 // equity_ref

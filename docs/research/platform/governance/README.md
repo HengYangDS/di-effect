@@ -1,14 +1,16 @@
 # Platform Governance Framework
 
-**Status**: Active & Organized (Updated 2026-02-20)
-**Purpose**: Data platform governance standards, quality gates, and operational procedures
-**Scope**: Platform-wide governance - applies to all data products and services
+**Status**: Active & Organized (Updated 2026-02-20) **Purpose**: Data platform governance standards,
+quality gates, and operational procedures **Scope**: Platform-wide governance - applies to all data
+products and services
 
 ## 🚀 Fast Start
 
-- **For Quick Overview**: [Executive Summary](00_EXECUTIVE_SUMMARY.md) (3 min) - Framework overview by role
+- **For Quick Overview**: [Executive Summary](00_EXECUTIVE_SUMMARY.md) (3 min) - Framework overview
+  by role
 - **For Standards Lookup**: See [Quick Navigation](#-quick-navigation-by-need) below
-- **For DolphinDB Integration**: See [Cross-References to DolphinDB](#-cross-references-dolphindb-integration) section
+- **For DolphinDB Integration**: See
+  [Cross-References to DolphinDB](#-cross-references-dolphindb-integration) section
 
 ---
 
@@ -127,10 +129,10 @@ graph LR
 **Steps**:
 
 1. **Define** using [Products](01_products/README.md) standards
-1. **Quality Gates** from [Quality](02_quality/README.md) framework
-1. **SLA Definition** per [SLA](06_sla/README.md) baselines
-1. **Release** following [Release](04_release/README.md) acceptance criteria
-1. **Monitor** with [Operations](03_operations/README.md) runbooks
+2. **Quality Gates** from [Quality](02_quality/README.md) framework
+3. **SLA Definition** per [SLA](06_sla/README.md) baselines
+4. **Release** following [Release](04_release/README.md) acceptance criteria
+5. **Monitor** with [Operations](03_operations/README.md) runbooks
 
 ### Workflow 2: Compliance & Audit
 
@@ -159,9 +161,9 @@ graph TD
 **Steps**:
 
 1. **Access Control**: [Access](05_access/README.md) isolation & governance
-1. **Audit**: [Audit](12_audit/README.md) accountability & masking
-1. **Compliance**: [Compliance](07_compliance/README.md) standards
-1. **Review**: Periodic audits and updates
+2. **Audit**: [Audit](12_audit/README.md) accountability & masking
+3. **Compliance**: [Compliance](07_compliance/README.md) standards
+4. **Review**: Periodic audits and updates
 
 ### Workflow 3: Incident Response
 
@@ -190,9 +192,9 @@ graph LR
 **Steps**:
 
 1. **Detect**: [Observability](09_observability/README.md) monitoring
-1. **Assess**: [SLA](06_sla/README.md) impact analysis
-1. **Respond**: [Operations](03_operations/README.md) runbooks
-1. **Resolve**: [Advanced](10_advanced/README.md) incident response
+2. **Assess**: [SLA](06_sla/README.md) impact analysis
+3. **Respond**: [Operations](03_operations/README.md) runbooks
+4. **Resolve**: [Advanced](10_advanced/README.md) incident response
 
 ---
 
@@ -209,7 +211,9 @@ These governance standards apply to DolphinDB integration. See corresponding Dol
 | **Monitoring**               | [DolphinDB: Monitoring](../../vendors/dolphindb/10_monitoring/README.md)                |
 | **Compliance**               | [DolphinDB: Integration](../../vendors/dolphindb/11_integration/README.md)              |
 
-**Evidence Pack Mapping**: [DolphinDB Evidence Pack](../../vendors/dolphindb/02_poc_planning/evidence_pack.md) aligns with governance gates documented in [Release Acceptance](04_release/release_acceptance.md).
+**Evidence Pack Mapping**:
+[DolphinDB Evidence Pack](../../vendors/dolphindb/02_poc_planning/evidence_pack.md) aligns with
+governance gates documented in [Release Acceptance](04_release/release_acceptance.md).
 
 ---
 
@@ -272,7 +276,8 @@ These governance standards apply to DolphinDB integration. See corresponding Dol
 - **[DolphinDB Evaluation](../../vendors/dolphindb/README.md)** - Vendor-specific docs
 - **[SSOT Documentation](../../../ssot/README.md)** - Normative standards
 
-**Need Help?** Start with the [Executive Summary](00_EXECUTIVE_SUMMARY.md) or use the [Quick Navigation](#-quick-navigation-by-need) above.
+**Need Help?** Start with the [Executive Summary](00_EXECUTIVE_SUMMARY.md) or use the
+[Quick Navigation](#-quick-navigation-by-need) above.
 
 **Navigation**:
 

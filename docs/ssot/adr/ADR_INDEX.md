@@ -2,12 +2,14 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-19
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ## Purpose
 
-This file is the SSOT for ADR reading order and dependency navigation.
-It does not renumber ADRs or change filenames.
+This file is the SSOT for ADR reading order and dependency navigation. It does not renumber ADRs or
+change filenames.
 
 ---
 

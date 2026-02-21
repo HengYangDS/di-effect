@@ -11,14 +11,16 @@
 - **Decision Date**: 2026-02-10
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ## 1. Executive Summary
 
 > **Section Goal**: Provide a full-picture map and a visible progress ledger.
 
-This document binds first-principles design to execution tracking. It answers
-"where we are" and "what is next" while preserving SSOT, MECE, DRY, and SOLID.
+This document binds first-principles design to execution tracking. It answers "where we are" and
+"what is next" while preserving SSOT, MECE, DRY, and SOLID.
 
 Key outcomes:
 
@@ -59,8 +61,8 @@ flowchart TB
 | Shu   | Tools + composition          | compat + stdlib + DSL      | config, casting, logging, pipeline DSL     |
 | Yong  | Solutions + verticals        | extensions + data platform | dataeng, orchestration, observability      |
 
-**Rule**: Fa is the only runtime engine. Shu and Yong compile into Fa; they do
-not add new runtime layers.
+**Rule**: Fa is the only runtime engine. Shu and Yong compile into Fa; they do not add new runtime
+layers.
 
 ### 2.1 Dao: Invariants (First Principles)
 
@@ -86,8 +88,8 @@ not add new runtime layers.
 
 ### 2.4 Yong: Scenario Composition (Data Platform as Reference)
 
-Data platform is the reference scenario because it exercises every layer:
-spec + compile + policy + connectors + governance + observability.
+Data platform is the reference scenario because it exercises every layer: spec + compile + policy +
+connectors + governance + observability.
 
 | Scenario                  | Canonical artifacts                    | Primary packages                                                | Notes                                                 |
 | ------------------------- | -------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
@@ -125,8 +127,10 @@ SSOT rules:
 - Canonical artifacts carry stable IDs and metadata for observability.
 - No re-export layers; import from the owning package directly.
 
-Data platform execution protocol detail: [guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
-Reference map for Dao -> Fa -> Shu -> Yong: [guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md).
+Data platform execution protocol detail:
+[guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
+Reference map for Dao -> Fa -> Shu -> Yong:
+[guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md).
 
 ---
 
@@ -137,9 +141,9 @@ Reference map for Dao -> Fa -> Shu -> Yong: [guides/data-platform/00_INTRO/02_OV
 Design rules:
 
 1. Canonical edges live in EdgeSpec; DSL is a sugar layer only.
-1. DSL expressions compile into EdgeSpec with `edge_origin` metadata.
-1. Linear flows may omit explicit edges; the compiler expands deterministically.
-1. The compiled graph is immutable and hash-stable (same input -> same output).
+2. DSL expressions compile into EdgeSpec with `edge_origin` metadata.
+3. Linear flows may omit explicit edges; the compiler expands deterministically.
+4. The compiled graph is immutable and hash-stable (same input -> same output).
 
 ```python
 # Pseudocode: DSL sugar -> canonical edges + origin metadata.
@@ -156,8 +160,8 @@ assert compiled.edges == [
 assert compiled.edge_meta[('extract', 'transform')].origin == 'flow'
 ```
 
-**Result**: minimal author syntax, explicit canonical graph, deterministic compile,
-and stable debugging/observability anchors.
+**Result**: minimal author syntax, explicit canonical graph, deterministic compile, and stable
+debugging/observability anchors.
 
 ---
 
@@ -165,8 +169,8 @@ and stable debugging/observability anchors.
 
 > **Section Goal**: Provide an at-a-glance progress map with evidence.
 
-Status derives from the SSOT checklists and test reports. Update here only
-when the underlying evidence changes.
+Status derives from the SSOT checklists and test reports. Update here only when the underlying
+evidence changes.
 
 | Area                                         | Status   | Evidence                                                                              | Notes                                                                 |
 | -------------------------------------------- | -------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -195,10 +199,10 @@ when the underlying evidence changes.
 Update order:
 
 1. Update SSOT doc (design change).
-1. Implement code (compile to canonical artifacts).
-1. Run policy gates and tests.
-1. Update this progress snapshot and the alignment checklist.
-1. Refresh doc counts.
+2. Implement code (compile to canonical artifacts).
+3. Run policy gates and tests.
+4. Update this progress snapshot and the alignment checklist.
+5. Refresh doc counts.
 
 **Source of truth**: `02_SSOT_ALIGNMENT_CHECKLIST.md` for alignment and
 `03_CLOSED_LOOP_CHECKLIST.md` for closure evidence.
@@ -232,10 +236,10 @@ P2:
 Path (single runtime truth throughout):
 
 1. Dao: lock invariants and canonical artifacts; forbid shadow semantics.
-1. Fa: harden deterministic compile + stable plan IDs; policy gates remain non-negotiable.
-1. Shu: expand evidence tooling (plan diff, profiling, replay) and adapter conformance.
-1. Yong: grow scenario templates (data platform first) without adding semantics.
-1. Feedback: evidence-driven optimization loops for policy, observability, and performance.
+2. Fa: harden deterministic compile + stable plan IDs; policy gates remain non-negotiable.
+3. Shu: expand evidence tooling (plan diff, profiling, replay) and adapter conformance.
+4. Yong: grow scenario templates (data platform first) without adding semantics.
+5. Feedback: evidence-driven optimization loops for policy, observability, and performance.
 
 ---
 

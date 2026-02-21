@@ -1,0 +1,46 @@
+"""Shared helpers for sectioned text files."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Sequence
+from typing import Tuple
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'find_section',
+    'require_section',
+]
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def find_section(lines: Sequence[str], section: str) -> Tuple[int, int]:
+    """Find a [section] block in text lines."""
+    start = None
+    for idx, line in enumerate(lines):
+        if line.strip() == f'[{section}]':
+            start = idx
+            break
+    if start is None:
+        return -1, -1
+    end = len(lines)
+    for idx in range(start + 1, len(lines)):
+        if lines[idx].startswith('['):
+            end = idx
+            break
+    return start, end
+
+
+def require_section(lines: Sequence[str], section: str) -> Tuple[int, int]:
+    """Find a [section] block or raise when missing."""
+    start, end = find_section(lines, section)
+    if start == -1:
+        raise ValueError(f'Section [{section}] not found')
+    return start, end

@@ -6,12 +6,13 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-> **Section Goal**: Define the canonical domain model for a multi-market quant data platform with PIT semantics.
+> **Section Goal**: Define the canonical domain model for a multi-market quant data platform with
+> PIT semantics.
 
 This document establishes the SSOT for data-domain and business-domain modeling. It is designed for
 multi-market, multi-asset, multi-frequency data, with point-in-time correctness as a first-class
-requirement. It avoids environment-variable-based time control and instead mandates explicit
-run context metadata.
+requirement. It avoids environment-variable-based time control and instead mandates explicit run
+context metadata.
 
 ## 1. Scope and Non-Goals
 
@@ -75,9 +76,9 @@ Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOIN
 
 > **Section Goal**: Replace env-driven time control with explicit metadata.
 
-RunContext is required for PIT-sensitive and multi-market pipeline runs. It is recorded into
-a RunManifest and propagated to all steps. Use `run.context.required=true` (or `pipeline(..., require_run_context=True)`) in pipeline metadata
-to enforce the requirement.
+RunContext is required for PIT-sensitive and multi-market pipeline runs. It is recorded into a
+RunManifest and propagated to all steps. Use `run.context.required=true` (or
+`pipeline(..., require_run_context=True)`) in pipeline metadata to enforce the requirement.
 
 | Field             | Type     | Required | Purpose                             | Example            |
 | ----------------- | -------- | -------- | ----------------------------------- | ------------------ |
@@ -181,7 +182,8 @@ Invariants:
 
 ### 6.1 Cross-Scenario Asset Identity and Contracts
 
-> **Section Goal**: Keep asset identity and dataset contracts stable across data, ML, research, BI, and AI.
+> **Section Goal**: Keep asset identity and dataset contracts stable across data, ML, research, BI,
+> and AI.
 
 Key takeaways:
 
@@ -297,7 +299,8 @@ Rules:
 - Membership changes are stored as events with validity intervals.
 - `Universe` must be PIT-queryable for any `as_of`.
 
-Service contracts and interfaces are defined in [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md).
+Service contracts and interfaces are defined in
+[15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md).
 
 ---
 
@@ -417,7 +420,8 @@ Rules:
 > **Section Goal**: Anchor the domain model to the execution layer.
 
 - `PipelineSpec` and `StepSpec` accept `run_context`.
-- `run.context.required=true` (or `require_run_context=True`) enforces `run_context` for PIT-sensitive steps.
+- `run.context.required=true` (or `require_run_context=True`) enforces `run_context` for
+  PIT-sensitive steps.
 - Environment variables are reserved for secrets and infra config.
 
 Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.

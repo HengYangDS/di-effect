@@ -2,9 +2,11 @@
 
 - **Project**: di-effect-core DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-21
 - **Status**: Active
-- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao → Fa → Shu → Yong)
+- **Reference map**:
+  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
+  → Fa → Shu → Yong)
 
 ---
 
@@ -110,30 +112,30 @@ Key ADRs:
 ### New Developer
 
 1. [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) (5 min)
-1. [Quick Start](core/00/01_QUICK_START.md) (30 min)
-1. [Code Examples](guides/usage/01_CODE_EXAMPLES.md) (browse)
-1. [Developer Cheatsheet](guides/reference/02_DEVELOPER_CHEATSHEET.md) (reference)
+2. [Quick Start](core/00/01_QUICK_START.md) (30 min)
+3. [Code Examples](guides/usage/01_CODE_EXAMPLES.md) (browse)
+4. [Developer Cheatsheet](guides/reference/02_DEVELOPER_CHEATSHEET.md) (reference)
 
 ### Technical Architect
 
 1. [Project Status](core/00/00_STATUS.md) (15 min)
-1. [Layers & DSL](core/01/01_LAYERS_DSL.md) (40 min)
-1. [ADR Index](adr/README.md) (browse)
-1. [Data Platform Overview](guides/data-platform/00_INTRO/02_OVERVIEW.md) (30 min)
+2. [Layers & DSL](core/01/01_LAYERS_DSL.md) (40 min)
+3. [ADR Index](adr/README.md) (browse)
+4. [Data Platform Overview](guides/data-platform/00_INTRO/02_OVERVIEW.md) (30 min)
 
 ### Data Engineer
 
 1. [Data Platform Fast Read](guides/data-platform/00_INTRO/01_FAST_READ.md) (10 min)
-1. [DSL Contract](guides/data-platform/01_DSL.md) (20 min)
-1. [Connectors Guide](guides/data-platform/04_CONNECTORS/README.md) (browse)
-1. [Operations Runbook](guides/data-platform/07_OPERATIONS/README.md) (reference)
+2. [DSL Contract](guides/data-platform/01_DSL.md) (20 min)
+3. [Connectors Guide](guides/data-platform/04_CONNECTORS/README.md) (browse)
+4. [Operations Runbook](guides/data-platform/07_OPERATIONS/README.md) (reference)
 
 ### SRE / DevOps
 
 1. [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md) (reference)
-1. [Operations Guide](guides/data-platform/07_OPERATIONS/README.md) (browse)
-1. [Performance Tuning](guides/perf/README.md) (browse)
-1. [Lifecycle Diagnostics](core/04/02_LIFECYCLE_DIAGNOSTICS.md) (reference)
+2. [Operations Guide](guides/data-platform/07_OPERATIONS/README.md) (browse)
+3. [Performance Tuning](guides/perf/README.md) (browse)
+4. [Lifecycle Diagnostics](core/04/02_LIFECYCLE_DIAGNOSTICS.md) (reference)
 
 ---
 
@@ -172,18 +174,20 @@ All SSOT validation tools are documented in [NOTICE.md](NOTICE.md):
 - SSOT-03: doc registry
 - ... (24 gates total)
 
-Run full policy gate: `python -m scripts.run.run_policy_gate` (RUN-01)
+Run full policy gate: `python -m scripts.run.run_policy` (RUN-01)
 
 ### Document Registration
 
-All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linking elsewhere. See [NOTICE.md](NOTICE.md) for governance rules.
+All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linking elsewhere. See
+[NOTICE.md](NOTICE.md) for governance rules.
 
 ---
 
 ## 🔗 Related Documentation
 
 - **Repository Root**: See [../README.md](../README.md) for overall documentation hub
-- **Research Documentation**: See [../research/README.md](../research/README.md) for exploratory findings
+- **Research Documentation**: See [../research/README.md](../research/README.md) for exploratory
+  findings
 - **QUICKSTART**: See [../QUICKSTART.md](../QUICKSTART.md) for environment setup
 - **ARCHITECTURE**: See [../ARCHITECTURE.md](../ARCHITECTURE.md) for system overview
 
@@ -198,5 +202,6 @@ All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linkin
 | 2026-02-14 | Add ADR-036 (Resource Limits Placement)                                      |
 | 2026-02-13 | Update MapBackend ADR to v1.4                                                |
 
-**For detailed document structure**, see [guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md)
-**For reading guidance**, see [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md)
+**For detailed document structure**, see
+[guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md) **For reading
+guidance**, see [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md)

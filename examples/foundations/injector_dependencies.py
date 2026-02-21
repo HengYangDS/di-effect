@@ -17,44 +17,6 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
 # ============================================================================
-# Services
-# ============================================================================
-
-
-class Config:
-    """Configuration service."""
-
-    def __init__(self) -> None:
-        self.db_url = 'postgresql://localhost/mydb'
-        print('[Config] Initialized')
-
-
-class Database:
-    """Database service with Config dependency."""
-
-    def __init__(self, config: Inject[Config]) -> None:
-        self.config = config
-        print(f'[Database] Connected to {config.db_url}')
-
-    def query(self, sql: str) -> str:
-        """Execute query."""
-        return f'[DB] Result: {sql}'
-
-
-class UserRepository:
-    """Repository with Database dependency."""
-
-    def __init__(self, db: Inject[Database]) -> None:
-        self.db = db
-        print('[UserRepository] Initialized')
-
-    def find_user(self, user_id: int) -> dict:
-        """Find user by ID."""
-        result = self.db.query(f'SELECT * FROM users WHERE id={user_id}')
-        return {'id': user_id, 'data': result}
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
@@ -114,3 +76,40 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Services
+# ============================================================================
+
+
+class Config:
+    """Configuration service."""
+
+    def __init__(self) -> None:
+        self.db_url = 'postgresql://localhost/mydb'
+        print('[Config] Initialized')
+
+
+class Database:
+    """Database service with Config dependency."""
+
+    def __init__(self, config: Inject[Config]) -> None:
+        self.config = config
+        print(f'[Database] Connected to {config.db_url}')
+
+    def query(self, sql: str) -> str:
+        """Execute query."""
+        return f'[DB] Result: {sql}'
+
+
+class UserRepository:
+    """Repository with Database dependency."""
+
+    def __init__(self, db: Inject[Database]) -> None:
+        self.db = db
+        print('[UserRepository] Initialized')
+
+    def find_user(self, user_id: int) -> dict:
+        """Find user by ID."""
+        result = self.db.query(f'SELECT * FROM users WHERE id={user_id}')
+        return {'id': user_id, 'data': result}

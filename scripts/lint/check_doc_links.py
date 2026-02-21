@@ -20,7 +20,10 @@ import re
 import sys
 from pathlib import Path
 from typing import List
+from typing import Optional
 from urllib.parse import unquote
+
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
@@ -58,10 +61,10 @@ class LinkChecker:
     def _check_file(self, file_path: Path) -> None:
         """Check all links in a single markdown file."""
         try:
-            content = file_path.read_text(encoding='utf-8')
+            content = read_text(file_path, encoding='utf-8')
         except UnicodeDecodeError:
             # Try with BOM
-            content = file_path.read_text(encoding='utf-8-sig')
+            content = read_text(file_path, encoding='utf-8-sig')
 
         # Find all markdown links: [text](url)
         link_pattern = r'\[([^\]]+)\]\(([^\)]+)\)'
@@ -103,7 +106,7 @@ class LinkChecker:
                     # Check anchor exists in target file
                     self._check_anchor(file_path, target_path, anchor_part, link_text, link_url)
 
-    def _resolve_path(self, source_file: Path, relative_url: str) -> Path | None:
+    def _resolve_path(self, source_file: Path, relative_url: str) -> Optional[Path]:
         """Resolve relative link to absolute path."""
         try:
             # Decode URL encoding (%20 -> space, etc.)
@@ -135,9 +138,9 @@ class LinkChecker:
     ) -> None:
         """Check if anchor exists in target markdown file."""
         try:
-            target_content = target_file.read_text(encoding='utf-8')
+            target_content = read_text(target_file, encoding='utf-8')
         except UnicodeDecodeError:
-            target_content = target_file.read_text(encoding='utf-8-sig')
+            target_content = read_text(target_file, encoding='utf-8-sig')
 
         # Find all headings in target file
         heading_pattern = r'^#{1,6}\s+(.+)$'
@@ -201,6 +204,11 @@ class LinkChecker:
             )
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     """Main entry point."""
     project_root = Path(__file__).parent.parent.parent
@@ -216,10 +224,6 @@ def main() -> int:
 
     return 0 if success else 1
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     sys.exit(main())

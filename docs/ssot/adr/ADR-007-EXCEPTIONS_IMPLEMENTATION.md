@@ -8,9 +8,12 @@
 - **Latest Version**: 3.1
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the framework exception base class and implementation policy; domain errors are out of scope; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines the framework exception base class and implementation
+> policy; domain errors are out of scope; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -40,15 +43,19 @@
 
 ## Background
 
-A coherent exception taxonomy drives consistent error codes, logging, and observability. di-effect-core must own this behavior to avoid coupling to legacy packages and to preserve independent evolution across core modules.
+A coherent exception taxonomy drives consistent error codes, logging, and observability.
+di-effect-core must own this behavior to avoid coupling to legacy packages and to preserve
+independent evolution across core modules.
 
-Implementing a dedicated exception base inside di-effect-core ensures stable semantics for the injector, backends, serde, and optional modules without relying on external implementations.
+Implementing a dedicated exception base inside di-effect-core ensures stable semantics for the
+injector, backends, serde, and optional modules without relying on external implementations.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: Should di-effect-core implement its own exception hierarchy or depend on an external implementation?
+**Core Question**: Should di-effect-core implement its own exception hierarchy or depend on an
+external implementation?
 
 ### First-Principles Requirements - Invariants
 
@@ -68,7 +75,8 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 **Continued**:
 
-- **DI diagnostics**: Error payloads include key, path, suggestions, and cycle detail when available.
+- **DI diagnostics**: Error payloads include key, path, suggestions, and cycle detail when
+  available.
 
 ### Assumptions
 
@@ -84,7 +92,8 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -92,11 +101,15 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 - **Result Boundary**: Error channel policy is defined in ADR-028; Result semantics in ADR-023.
 - **Observability**: Exceptions support structured output and hooks (ADR-011).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
-- **Implementation locality**: Exceptions are implemented in `di_effect_core.exceptions`, not reused from other packages.
-- **Dependency Policy**: Use `di_effect_compat.attrs` (attrs wrapper) and pyrsistent for immutable context; avoid unnecessary heavy dependencies in the error path.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
+- **Implementation locality**: Exceptions are implemented in `di_effect_core.exceptions`, not reused
+  from other packages.
+- **Dependency Policy**: Use `di_effect_compat.attrs` (attrs wrapper) and pyrsistent for immutable
+  context; avoid unnecessary heavy dependencies in the error path.
 
 **Continued**:
 
@@ -108,7 +121,8 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 ## Decision
 
-**Selected Approach**: Implement `di_effect_core.exceptions` with a core `Error` base class and a flat hierarchy of framework-specific error subclasses.
+**Selected Approach**: Implement `di_effect_core.exceptions` with a core `Error` base class and a
+flat hierarchy of framework-specific error subclasses.
 
 ### Key Properties Coverage
 
@@ -128,10 +142,12 @@ Implementing a dedicated exception base inside di-effect-core ensures stable sem
 
 **Notes**:
 
-- Error codes follow a stable prefix scheme (example: `DI-REG-001`) and remain immutable once published.
+- Error codes follow a stable prefix scheme (example: `DI-REG-001`) and remain immutable once
+  published.
 - Context merge is shallow, right-biased, and bounded by a max key count to keep logs predictable.
 - Subclass depth is limited to 2 (Error -> category -> specific) to keep taxonomies flat.
-- DI errors include structured fields: `key`, `key_type`, `path`, `registry_version`, `scope`, `cycle`, and `suggestions` when applicable.
+- DI errors include structured fields: `key`, `key_type`, `path`, `registry_version`, `scope`,
+  `cycle`, and `suggestions` when applicable.
 
 ---
 
@@ -176,8 +192,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Separation invariant -> business failures remain in Result, framework failures become exceptions.
-1. Ownership and consistency -> define a core `Error` base in `di_effect_core.exceptions`.
-1. Observability requirements -> add stable error codes, immutable context, and hook emission.
+2. Ownership and consistency -> define a core `Error` base in `di_effect_core.exceptions`.
+3. Observability requirements -> add stable error codes, immutable context, and hook emission.
 
 ---
 

@@ -7,7 +7,8 @@
 - Note: `date` is the partition column; set `date = date(ts)` before write.
 - Note: choose engine per workload (OLAP/TSDB/PKEY/IMOLTP/VectorDB/TextDB).
 - Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`.
-- Resolve partition ranges from data coverage and retention; size `HASH_BUCKETS` from volume and query concurrency.
+- Resolve partition ranges from data coverage and retention; size `HASH_BUCKETS` from volume and
+  query concurrency.
 
 ### DDB-07.01.01 Tick table (TSDB)
 

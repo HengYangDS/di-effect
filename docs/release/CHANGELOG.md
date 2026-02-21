@@ -1,7 +1,8 @@
 # Changelog
 
-All notable changes to the di-effect monorepo will be documented in this file.
-Reference map: [../ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+All notable changes to the di-effect monorepo will be documented in this file. Reference map:
+[../ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
+(Dao -> Fa -> Shu -> Yong)
 
 ## [Unreleased]
 
@@ -13,7 +14,8 @@ Reference map: [../ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../ssot/gu
 
 ### Architecture
 
-This release represents a **complete architectural refactor** establishing the production-ready di-effect ecosystem with 30 packages across 5 tiers.
+This release represents a **complete architectural refactor** establishing the production-ready
+di-effect ecosystem with 30 packages across 5 tiers.
 
 #### Core Principles (Dao -> Fa -> Shu -> Yong)
 
@@ -25,7 +27,8 @@ This release represents a **complete architectural refactor** establishing the p
 #### Ecosystem Structure
 
 - **Tier 1 (Core)**: di-effect-core - runtime engine
-- **Tier 2 (Domain)**: 11 packages (fp/data/perf/async/validators/test/cli/text/security/serialization/system/collections)
+- **Tier 2 (Domain)**: 11 packages
+  (fp/data/perf/async/validators/test/cli/text/security/serialization/system/collections)
 - **Tier 3 (Integration)**: 4 packages (web/db/cloud/stream)
 - **Tier 4 (Advanced)**: 6 packages (distributed/dataframe/reactive/events/saga/observability)
 - **Tier 5 (Enterprise)**: 5 packages (dataeng/governance/ai/api/orchestration)
@@ -38,7 +41,7 @@ This release represents a **complete architectural refactor** establishing the p
 - ✅ **Zero complexity warnings**
 - ✅ **27 automated policy gates** (all passing)
 
-### Performance Baselines (Python 3.14, Windows)
+### Performance Baselines (Python 3.12, Windows)
 
 - Singleton cache hit: **5.7 μs** (174K ops/s)
 - Simple resolution (2-level): **39.6 μs** (25K ops/s)
@@ -85,7 +88,8 @@ This release represents a **complete architectural refactor** establishing the p
 - PMap conversion is centralized via `di_effect_core.collections.pmap`.
 - Airflow adapter export now uses shared orchestration helpers.
 - Airflow adapter now uses the shared orchestration optional loader.
-- Optional dependency import error handling is centralized via `di_effect_core.optional.require_optional`.
+- Optional dependency import error handling is centralized via
+  `di_effect_core.optional.require_optional`.
 - AdapterContext now lives in `di_effect_data.runtime` (imports updated).
 - gRPC optional dependency resolution now targets the `grpcio` distribution.
 - Web adapter header normalization now uses stdlib header mapping helpers.
@@ -95,23 +99,31 @@ This release represents a **complete architectural refactor** establishing the p
 - compat patch imports now use explicit submodule paths (no package-level import indirection).
 - package imports now use explicit submodule paths to avoid package-level aggregation.
 - stdlib parsing helpers now live in `di_effect_core.config.parsing` (no stdlib re-export).
-- PipelineSpec/Builder now infer edges from step `inputs/outputs`, merging with explicit edges before falling back to linear chaining.
-- PipelineBuilder edges/connect/fanout accept step references (callables or StepSpec) to reduce name duplication.
+- PipelineSpec/Builder now infer edges from step `inputs/outputs`, merging with explicit edges
+  before falling back to linear chaining.
+- PipelineBuilder edges/connect/fanout accept step references (callables or StepSpec) to reduce name
+  duplication.
 - Observability logging now safe-encodes event payloads/context for structured output.
 - Observability JSON formatter now safe-encodes data objects before serialization.
-- Data platform PoC examples now rely on edge inference from inputs/outputs where applicable (reduced edge duplication).
+- Data platform PoC examples now rely on edge inference from inputs/outputs where applicable
+  (reduced edge duplication).
 - Ecosystem plan dependency tables now reflect compat/stdlib usage across tiers.
-- Internal package dependencies aligned with actual imports (add compat where used, drop unused deps).
+- Internal package dependencies aligned with actual imports (add compat where used, drop unused
+  deps).
 - Benchmark baseline refreshed on Python 3.13.
 - Cycle detection measurement now excludes import overhead for steadier timing.
 - Policy runner now regenerates the policy appendix from the in-repo registry.
 - SSOT docs are maintained in-repo; upstream tooling and flags removed.
-- Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts, architecture).
+- Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts,
+  architecture).
 - Env bootstrap and layout now route virtualenvs under `var/venvs` (root `.venv`/`venv` guarded).
 - Policy registry JSON export now skips rewrites when unchanged.
-- Computation now carries `map_backend_selection` and rebuilds metadata/dep maps with explicit backend selection.
-- Global MapBackend selection and stdlib config registries were removed; pass selections/sources/loaders explicitly.
-- DI DSL binding is explicit: `di.use(...)` now returns a bound facade; assign it (e.g., `di = di.use(injector)`) before `@di.register`, `di.resolve`, or `di.run`.
+- Computation now carries `map_backend_selection` and rebuilds metadata/dep maps with explicit
+  backend selection.
+- Global MapBackend selection and stdlib config registries were removed; pass
+  selections/sources/loaders explicitly.
+- DI DSL binding is explicit: `di.use(...)` now returns a bound facade; assign it (e.g.,
+  `di = di.use(injector)`) before `@di.register`, `di.resolve`, or `di.run`.
 
 ### Fixed
 
@@ -151,7 +163,8 @@ This release represents a **complete architectural refactor** establishing the p
 
 - Core normalization helper `normalize_str_sequence` (SSOT for string sequences).
 - Unified resilience guard chain in `di_effect_perf.resilience.guard`.
-- Tier 3 baseline packages: di-effect-web, di-effect-db, di-effect-cloud, di-effect-stream (scope helpers).
+- Tier 3 baseline packages: di-effect-web, di-effect-db, di-effect-cloud, di-effect-stream (scope
+  helpers).
 - Web request context builders for headers/ASGI/WSGI.
 - Stream context builders for headers/message objects.
 - DB transaction scope helpers (sync + async).
@@ -161,7 +174,8 @@ This release represents a **complete architectural refactor** establishing the p
 
 - Data pipeline and metadata normalization now reuse core `normalize_str_sequence`.
 - `RetryStrategy` is now immutable (`attrs.frozen`) with normalized `retry_on`.
-- Hook emission and computation wrapper now short-circuit when no listeners are registered, improving hot-path performance.
+- Hook emission and computation wrapper now short-circuit when no listeners are registered,
+  improving hot-path performance.
 - Execution plans now pre-split precompiled/lazy/dynamic dependencies for faster plan execution.
 - Removed `CircularDependencyError` legacy alias; use `DependencyCycleError` exclusively.
 - Removed package-root re-exports in di-effect-ai/api/dataeng/governance; import modules directly.
@@ -170,15 +184,17 @@ This release represents a **complete architectural refactor** establishing the p
 
 ### Fixed
 
-- Event timestamps now use UTC-aware `now()` internally to avoid `datetime.utcnow` deprecation while preserving naive UTC output.
+- Event timestamps now use UTC-aware `now()` internally to avoid `datetime.utcnow` deprecation while
+  preserving naive UTC output.
 
 ---
 
-## [0.2.0] - 2026-01-28
+## [0.1.0] - 2026-01-28
 
 ### Added
 
-- Core + extension packages in a single monorepo (core, compat, stdlib, fp, data, perf, async, observability, test, orchestration).
+- Core + extension packages in a single monorepo (core, compat, stdlib, fp, data, perf, async,
+  observability, test, orchestration).
 - SSOT docs under docs/ssot.
 - Full test matrix support for Python 3.6-3.13 with 100% line and branch coverage.
 - Benchmark runner and baseline comparison utilities.

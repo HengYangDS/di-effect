@@ -4,7 +4,8 @@
 - **Status**: Active
 - **Last Updated**: 2026-02-12
 - **Owner**: Architecture Committee
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 **Back**: [README.md](README.md)
 
@@ -12,12 +13,12 @@
 
 ## 1. Purpose
 
-> **Section Goal**: Define the autonomous execution protocol for agents and
-> document how assumptions, evidence, and safety gates are handled.
+> **Section Goal**: Define the autonomous execution protocol for agents and document how
+> assumptions, evidence, and safety gates are handled.
 
-Autonomous execution is the default operating mode for agents in this repo. It
-means continuing without repeated confirmations while recording assumptions and
-keeping SSOT, evidence, and safety gates consistent.
+Autonomous execution is the default operating mode for agents in this repo. It means continuing
+without repeated confirmations while recording assumptions and keeping SSOT, evidence, and safety
+gates consistent.
 
 ---
 
@@ -43,8 +44,8 @@ Out of scope:
 
 > **Section Goal**: Clarify key terms and avoid ambiguity.
 
-- Autonomous execution: continue without repeated confirmation, while logging
-  assumptions and evidence.
+- Autonomous execution: continue without repeated confirmation, while logging assumptions and
+  evidence.
 - Assumption: a default decision made when multiple choices exist.
 - Evidence: artifacts and logs stored under `var/evidence/<tag>`.
 - Revisit flag: `revisit=true` marks items that require explicit follow-up.

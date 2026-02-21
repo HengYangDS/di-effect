@@ -8,9 +8,13 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the core Effect type set for 1.x; Result and Effect are the only FP abstractions in core; Computation is a policy wrapper; user abstractions are out of scope; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines the core Effect type set for 1.x; Result and Effect are
+> the only FP abstractions in core; Computation is a policy wrapper; user abstractions are out of
+> scope; it applies to di-effect-core.
 >
 > **Ops Note**: Layering and Result semantics are SSOT in ADR-002 and ADR-023.
 >
@@ -42,33 +46,40 @@
 
 ## Background
 
-Python ecosystems offer many effect variants (IO, State, Reader). In a DI-driven FP kernel, too many core types increase learning cost and maintenance burden.
+Python ecosystems offer many effect variants (IO, State, Reader). In a DI-driven FP kernel, too many
+core types increase learning cost and maintenance burden.
 
-A standardized, minimal core type set keeps the 1.x surface area stable while preserving room for extension in 2.x or user space.
+A standardized, minimal core type set keeps the 1.x surface area stable while preserving room for
+extension in 2.x or user space.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: Which Effect types should be included in the 1.x core, and which should be deferred or externalized?
+**Core Question**: Which Effect types should be included in the 1.x core, and which should be
+deferred or externalized?
 
 ### First-Principles Requirements - Invariants
 
 - **Minimality**: The core type set must be small enough to be learnable and testable.
-- **Semantic completeness**: Core types must cover DI composition, error handling, and extension hooks.
+- **Semantic completeness**: Core types must cover DI composition, error handling, and extension
+  hooks.
 
 ### Functional Requirements
 
 - **Common coverage**: Support dependency injection, error handling, and deferred computation.
 - **Simplicity**: Avoid type proliferation in core.
 - **Evolution**: Allow additional types in 2.x without breaking core contracts.
-- **Dependency reuse**: Use existing libraries for helpers (toolz/funcy) in extensions, not new core types.
+- **Dependency reuse**: Use existing libraries for helpers (toolz/funcy) in extensions, not new core
+  types.
 
 ### Assumptions
 
-- **Stable 1.x surface**: The core type set stays fixed for 1.x; expansions occur via extensions or 2.x.
-- **Typed consumers**: Framework users run type checkers (mypy/pyright) and benefit from stable type shapes.
-- **Extension ecosystem**: IO/State/Reader variants are implemented outside core using existing FP helpers.
+- **Stable 1.x surface**: The core type set stays fixed for 1.x; expansions occur via extensions or
+  2.x.
+- **Typed consumers**: Framework users run type checkers (mypy) and benefit from stable type shapes.
+- **Extension ecosystem**: IO/State/Reader variants are implemented outside core using existing FP
+  helpers.
 
 ### Non-Goals
 
@@ -77,30 +88,37 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009), runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009), runtime gaps use
+  ADR-008.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Layering**: Architecture boundaries are defined in ADR-002.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml) and lock
+  files.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke core abstractions.
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid
+  bespoke core abstractions.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 
 ## Decision
 
-**Selected Approach**: The 1.x core provides exactly three types: Result, Effect, and Computation. Result and Effect are the only FP abstractions in core; Computation is a policy wrapper over Effect.
+**Selected Approach**: The 1.x core provides exactly three types: Result, Effect, and Computation.
+Result and Effect are the only FP abstractions in core; Computation is a policy wrapper over Effect.
 
 ### Key Object Mapping - SSOT
 
@@ -113,7 +131,8 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 **Notes**:
 
 - Result and Effect are the only FP abstractions in core; Computation carries metadata and policies.
-- IO/State/Reader variants are not part of the core type set and should be implemented in extensions or user code.
+- IO/State/Reader variants are not part of the core type set and should be implemented in extensions
+  or user code.
 
 ---
 
@@ -134,14 +153,15 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 ## Selection Guidance
 
 1. Need error/value modeling -> use Result.
-1. Need pure composition -> use Effect.
-1. Need metadata, hooks, or policy -> use Computation.
-1. Need IO/State style abstractions -> implement externally in extensions or defer to 2.x; use existing libraries when possible.
+2. Need pure composition -> use Effect.
+3. Need metadata, hooks, or policy -> use Computation.
+4. Need IO/State style abstractions -> implement externally in extensions or defer to 2.x; use
+   existing libraries when possible.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Minimality invariant -> limit core to Result/Effect/Computation.
-1. Evolution requirement -> move specialized effects to extensions.
+2. Evolution requirement -> move specialized effects to extensions.
 
 ---
 
@@ -167,7 +187,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Core types are fixed; specialized effects live outside the core; Computation remains a core policy wrapper rather than an FP abstraction.
+**Isolation Mechanism**: Core types are fixed; specialized effects live outside the core;
+Computation remains a core policy wrapper rather than an FP abstraction.
 
 ---
 

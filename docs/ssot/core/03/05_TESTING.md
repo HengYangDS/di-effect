@@ -6,7 +6,9 @@
 - **Reading Time**: 30 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -14,7 +16,8 @@
 
 This document is the final part of the 03 series and focuses on **testing and quality assurance**:
 
-- **Failure scenario testing**: P1-5 priority, covering factory exceptions, concurrent failures, and async cancellations
+- **Failure scenario testing**: P1-5 priority, covering factory exceptions, concurrent failures, and
+  async cancellations
 - **Completeness checks**: ADR coverage, code statistics, type checking
 
 ---
@@ -22,8 +25,8 @@ This document is the final part of the 03 series and focuses on **testing and qu
 ## Table of Contents
 
 1. [Test suite overview](#1-test-suite-overview)
-1. [P1-5: failure scenario tests](#2-p1-5-failure-scenario-tests)
-1. [Completeness checks](#3-completeness-checks)
+2. [P1-5: failure scenario tests](#2-p1-5-failure-scenario-tests)
+3. [Completeness checks](#3-completeness-checks)
 
 ---
 
@@ -40,9 +43,12 @@ Critical paths: 100%
 Failure path coverage: >80% (P1-5 requirement)
 ```
 
-**App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to keep tests small and deterministic (see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11).
+**App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to
+keep tests small and deterministic (see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and
+guides/usage/01_CODE_EXAMPLES.md Section 11).
 
-**Global injector note**: If you rely on the default `di` injector, call `di.reset()` between tests to avoid cross-test leakage.
+**Global injector note**: If you rely on the default `di` injector, call `di.reset()` between tests
+to avoid cross-test leakage.
 
 ---
 
@@ -336,7 +342,7 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ```text
 Module Lines Purpose
-______________________________________________________________________
+---
 exceptions.py ~120 Exception system (spellcheck + cycle detection)
 result/core.py ~90 Result[E, T] monad
 effect.py ~50 Effect[R, E, T] monad (Layer 1)
@@ -350,7 +356,7 @@ scope.py ~100 Scope management (contextvars)
 lazy.py ~70 Lazy[T] resolution
 hooks.py ~130 Hook system (Pluggy)
 di-effect-observability/plugins/opentelemetry.py ~220 OpenTelemetry integration (extension-only)
-______________________________________________________________________
+---
 Total ~1380 Core implementation (13 modules)
 ```
 
@@ -371,5 +377,5 @@ Read [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) for:
 - Global cache (ADR-016)
 - Constructor injection (ADR-006)
 - Lazy[T] cycle handling
-- Lifecycle protocols (**__post_init__**, **__pre_destroy__**)
+- Lifecycle protocols (****post_init****, ****pre_destroy****)
 - Detailed error diagnostics

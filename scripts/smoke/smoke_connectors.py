@@ -205,6 +205,11 @@ def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
     return None
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     _bootstrap()
     from di_effect_core.optional import optional
@@ -237,10 +242,6 @@ def main() -> int:
     print('connector smoke completed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

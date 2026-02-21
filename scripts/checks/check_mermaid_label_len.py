@@ -13,31 +13,26 @@ Usage:
 from __future__ import print_function
 
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Mermaid label length lint', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 FENCE_START = re.compile(r'^```mermaid\s*$')
@@ -53,8 +48,10 @@ LABEL_PATTERNS = [
 ]
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Mermaid label length lint', add_completion=False)
 
 
 @app.command()
@@ -78,7 +75,12 @@ def run(
     return _run(args)
 
 
-def iter_md_files(root: Path):
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _iter_md_files(root: Path):
     for path in root.rglob('*.md'):
         if path.is_file():
             yield path
@@ -100,11 +102,11 @@ def _iter_labels(line: str) -> Iterable[str]:
             yield match.group(1).strip()
 
 
-def scan_file(path: Path, max_len: int):
+def _scan_file(path: Path, max_len: int):
     hits = []
     in_mermaid = False
     try:
-        lines = path.read_text(encoding='utf-8-sig', errors='ignore').splitlines()
+        lines = read_text(path, encoding='utf-8-sig', errors='ignore').splitlines()
     except OSError:
         return hits
     for idx, line in enumerate(lines, 1):
@@ -128,8 +130,8 @@ def _run(args) -> int:
     """Run."""
     root = Path(args.root)
     total = 0
-    for md in iter_md_files(root):
-        hits = scan_file(md, args.max_len)
+    for md in _iter_md_files(root):
+        hits = _scan_file(md, args.max_len)
         if not hits:
             continue
         rel = md.relative_to(root) if md.is_absolute() or str(md).startswith(str(root)) else md
@@ -144,13 +146,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

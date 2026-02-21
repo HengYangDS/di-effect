@@ -1,6 +1,5 @@
 #!/usr/bin/env python
-"""Sync package metadata policy extras tables from packages/*/pyproject.toml."""
-# ruff: noqa: E402
+"""Sync package metadata policy extras tables from package pyprojects."""
 
 # ============================================================================
 # Imports
@@ -10,31 +9,29 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._mdformat_utils import format_markdown
+from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
+from scripts._shared._pyproject_io import load_pyproject
+from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Sync package metadata policy extras tables.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 DOC_PATH = Path('docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md')
@@ -54,8 +51,10 @@ EXTRA_NOTES = {
 }
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Sync package metadata policy extras tables.', add_completion=False)
 
 
 @app.command()
@@ -78,28 +77,12 @@ def run(
     return _run(args)
 
 
-def read_text(path: Path) -> str:
-    return path.read_text(encoding='utf-8-sig')
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
-def write_text(path: Path, content: str) -> None:
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(content)
-
-
-def load_pyproject(path: Path) -> Dict[str, object]:
-    try:
-        return tomllib.loads(path.read_text(encoding='utf-8-sig'))
-    except (OSError, TypeError, ValueError) as exc:  # pragma: no cover - configuration errors
-        raise ValueError(f'Failed to parse {path}: {exc}') from exc
-
-
-def iter_package_pyprojects(root: Path) -> Iterable[Path]:
-    packages_dir = root / 'packages'
-    yield from sorted(packages_dir.glob('*/pyproject.toml'))
-
-
-def extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
+def _extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
     project = pyproject.get('project')
     if isinstance(project, dict):
         name = project.get('name')
@@ -108,7 +91,7 @@ def extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
     return source.parent.name
 
 
-def extract_extras(pyproject: Dict[str, object], source: Path) -> List[str]:
+def _extract_extras(pyproject: Dict[str, object], source: Path) -> List[str]:
     project = pyproject.get('project')
     if project is None:
         return []
@@ -121,16 +104,16 @@ def extract_extras(pyproject: Dict[str, object], source: Path) -> List[str]:
     return sorted(extras)
 
 
-def collect_extras(root: Path) -> Dict[str, List[str]]:
+def _collect_extras(root: Path) -> Dict[str, List[str]]:
     extras_by_package: Dict[str, List[str]] = {}
-    for pyproject_path in iter_package_pyprojects(root):
+    for pyproject_path in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
-        package_name = extract_project_name(data, pyproject_path)
-        extras_by_package[package_name] = extract_extras(data, pyproject_path)
+        package_name = _extract_project_name(data, pyproject_path)
+        extras_by_package[package_name] = _extract_extras(data, pyproject_path)
     return extras_by_package
 
 
-def build_shared_extras(extras_by_package: Dict[str, List[str]]) -> Dict[str, List[str]]:
+def _build_shared_extras(extras_by_package: Dict[str, List[str]]) -> Dict[str, List[str]]:
     extras_to_packages: Dict[str, List[str]] = {}
     for package, extras in extras_by_package.items():
         for extra in extras:
@@ -142,11 +125,11 @@ def build_shared_extras(extras_by_package: Dict[str, List[str]]) -> Dict[str, Li
     return shared
 
 
-def format_list(values: List[str]) -> str:
+def _format_list(values: List[str]) -> str:
     return ', '.join(values) if values else 'none'
 
 
-def format_shared_table(shared: Dict[str, List[str]]) -> List[str]:
+def _format_shared_table(shared: Dict[str, List[str]]) -> List[str]:
     lines = ['| Extra | Packages | Notes |', '| --- | --- | --- |']
     if not shared:
         lines.append('| none | none | none |')
@@ -162,7 +145,7 @@ def format_shared_table(shared: Dict[str, List[str]]) -> List[str]:
     return lines
 
 
-def format_package_table(
+def _format_package_table(
     extras_by_package: Dict[str, List[str]], shared_extras: List[str]
 ) -> List[str]:
     shared_set = set(shared_extras)
@@ -171,11 +154,11 @@ def format_package_table(
         extras = extras_by_package[package]
         shared = [extra for extra in extras if extra in shared_set]
         unique = [extra for extra in extras if extra not in shared_set]
-        lines.append(f'| {package} | {format_list(shared)} | {format_list(unique)} |')
+        lines.append(f'| {package} | {_format_list(shared)} | {_format_list(unique)} |')
     return lines
 
 
-def replace_block(
+def _replace_block(
     lines: List[str], start_marker: str, end_marker: str, block_lines: List[str]
 ) -> List[str]:
     output: List[str] = []
@@ -202,18 +185,19 @@ def replace_block(
     return output
 
 
-def sync_doc(root: Path, check: bool) -> int:
+def _sync_doc(root: Path, check: bool) -> int:
     doc_path = (root / DOC_PATH).resolve()
-    content = read_text(doc_path)
+    config_dir = resolve_mdformat_config_dir(root)
+    content = read_text(doc_path, encoding='utf-8-sig')
     lines = content.splitlines()
 
-    extras_by_package = collect_extras(root)
-    shared = build_shared_extras(extras_by_package)
-    shared_table = format_shared_table(shared)
-    per_package_table = format_package_table(extras_by_package, sorted(shared.keys()))
+    extras_by_package = _collect_extras(root)
+    shared = _build_shared_extras(extras_by_package)
+    shared_table = _format_shared_table(shared)
+    per_package_table = _format_package_table(extras_by_package, sorted(shared.keys()))
 
-    updated_lines = replace_block(lines, SHARED_START, SHARED_END, shared_table)
-    updated_lines = replace_block(
+    updated_lines = _replace_block(lines, SHARED_START, SHARED_END, shared_table)
+    updated_lines = _replace_block(
         updated_lines, PER_PACKAGE_START, PER_PACKAGE_END, per_package_table
     )
 
@@ -221,15 +205,17 @@ def sync_doc(root: Path, check: bool) -> int:
     if content.endswith('\n'):
         updated += '\n'
 
+    formatted = format_markdown(doc_path, updated, config_dir=config_dir)
+
     if check:
-        if updated != content:
+        if formatted != content:
             print(f'{doc_path} is out of date.', file=sys.stderr)
             return 1
         print(f'{doc_path} is up to date.')
         return 0
 
-    if updated != content:
-        write_text(doc_path, updated)
+    if formatted != content:
+        write_text(doc_path, formatted, encoding='utf-8', newline='\n')
         print(f'Updated {doc_path}')
     else:
         print(f'No changes needed for {doc_path}')
@@ -239,16 +225,17 @@ def sync_doc(root: Path, check: bool) -> int:
 def _run(args) -> int:
     """Run."""
     root = repo_root()
-    return sync_doc(root, args.check)
-
-
-def main() -> int:
-    return run_app(app)
+    return _sync_doc(root, args.check)
 
 
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

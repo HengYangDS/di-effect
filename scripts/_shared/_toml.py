@@ -6,7 +6,10 @@
 
 import sys
 from functools import lru_cache
+from pathlib import Path
 from types import ModuleType
+
+from scripts._shared._text_io import read_text
 
 from ._script_utils import package_src_paths
 from ._script_utils import repo_root
@@ -16,7 +19,8 @@ from ._script_utils import repo_root
 # ============================================================================
 
 __all__ = [
-    'tomllib',
+    'load_toml',
+    'load_toml_checked',
 ]
 
 # ============================================================================
@@ -47,4 +51,22 @@ def _resolve_tomllib() -> ModuleType:
     return compat_tomllib
 
 
-tomllib = _resolve_tomllib()
+def load_toml(path: 'Path', *, encoding: str = 'utf-8-sig') -> dict:
+    """Load TOML from path."""
+    return _tomllib.loads(read_text(path, encoding=encoding))
+
+
+def load_toml_checked(path: 'Path', *, context: str = '') -> dict:
+    """Load TOML and wrap parsing errors."""
+    try:
+        return load_toml(path)
+    except (OSError, TypeError, ValueError) as exc:
+        prefix = f'{context}: ' if context else ''
+        raise ValueError(f'{prefix}Failed to parse {path}: {exc}') from exc
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_tomllib = _resolve_tomllib()

@@ -4,16 +4,28 @@
 # Imports
 # ============================================================================
 
-from __future__ import annotations
-
-import argparse
 from pathlib import Path
+from types import SimpleNamespace
+from typing import List
+from typing import Optional
+
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
 # ============================================================================
 
-ROOT = Path(__file__).resolve().parents[2]
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+ROOT = SCRIPT_ROOT
 
 EXCLUDE_DIRS = {
     '.git',
@@ -27,12 +39,39 @@ EXCLUDE_DIRS = {
 }
 
 # ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Normalize trailing blank lines in markdown files.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check only; no files are modified.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(check=check)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _iter_markdown_files() -> list[Path]:
-    paths: list[Path] = []
+def _iter_markdown_files() -> List[Path]:
+    paths: List[Path] = []
     for path in ROOT.rglob('*.md'):
         rel = path.relative_to(ROOT)
         if any(part in EXCLUDE_DIRS for part in rel.parts):
@@ -50,32 +89,34 @@ def _normalize(text: str) -> str:
     return '\n'.join(lines) + '\n'
 
 
+def _run(args: SimpleNamespace) -> int:
+    changed: List[Path] = []
+    for path in _iter_markdown_files():
+        text = read_text(path, encoding='utf-8')
+        normalized = _normalize(text)
+        if normalized != text:
+            changed.append(path)
+            if not args.check:
+                write_text(path, normalized, encoding='utf-8', newline='\n')
+
+    if changed:
+        if args.check:
+            for path in changed:
+                print(f'Needs EOF cleanup: {path.relative_to(ROOT)}')
+            return 1
+        for path in changed:
+            print(f'Normalized EOF: {path.relative_to(ROOT)}')
+        return 0
+    return 0
+
+
 # ============================================================================
 # Main
 # ============================================================================
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description='Normalize trailing blank lines in markdown files.'
-    )
-    parser.add_argument('--check', action='store_true', help='Check only; no files are modified.')
-    args = parser.parse_args()
-
-    changed = []
-    for path in _iter_markdown_files():
-        text = path.read_text(encoding='utf-8')
-        normalized = _normalize(text)
-        if normalized != text:
-            changed.append(path)
-            if not args.check:
-                path.write_text(normalized, encoding='utf-8')
-
-    if changed:
-        for path in changed:
-            print(f'Needs EOF cleanup: {path.relative_to(ROOT)}')
-        return 1 if args.check else 0
-    return 0
+    return run_app(app)
 
 
 if __name__ == '__main__':

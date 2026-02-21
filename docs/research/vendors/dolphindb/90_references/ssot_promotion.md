@@ -18,8 +18,12 @@ Goal: map research conclusions to SSOT targets and define promotion prerequisite
 
 ### DDB-17.10.02 Promotion steps
 
-- Confirm evidence pack completeness per DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.
-- Verify SDK and plugin baselines per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
-- Validate plugin inventory and catalog endpoint per DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
-- Apply SSOT edits only after acceptance thresholds are met per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`.
+- Confirm evidence pack completeness per DDB-09.01 in
+  `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.
+- Verify SDK and plugin baselines per DDB-01.09 in
+  `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- Validate plugin inventory and catalog endpoint per DDB-03.09 in
+  `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
+- Apply SSOT edits only after acceptance thresholds are met per DDB-07.05 in
+  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`.
 - Link SSOT updates back to research evidence in release notes and POC artifacts.

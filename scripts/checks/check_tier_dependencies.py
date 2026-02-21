@@ -12,32 +12,35 @@ from typing import List
 from typing import Optional
 from typing import Set
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._pyproject_io import load_pyproject
+from scripts._shared._script_utils import CLI_PACKAGE
+from scripts._shared._script_utils import COMPAT_PACKAGE
+from scripts._shared._script_utils import CORE_PACKAGE
+from scripts._shared._script_utils import DATA_PACKAGE
+from scripts._shared._script_utils import iter_package_pyprojects
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 _TOKEN_MAP = {
-    'core': 'di-effect-core',
-    'compat': 'di-effect-compat',
+    'core': CORE_PACKAGE,
+    'compat': COMPAT_PACKAGE,
     'stdlib': 'di-effect-stdlib',
     'fp': 'di-effect-fp',
-    'data': 'di-effect-data',
+    'data': DATA_PACKAGE,
     'validators': 'di-effect-validators',
     'perf': 'di-effect-perf',
     'async': 'di-effect-async',
     'test': 'di-effect-test',
-    'cli': 'di-effect-cli',
+    'cli': CLI_PACKAGE,
     'text': 'di-effect-text',
     'security': 'di-effect-security',
     'serialization': 'di-effect-serialization',
@@ -61,30 +64,18 @@ _TOKEN_MAP = {
 }
 
 _FOUNDATION_ALLOWED = {
-    'di-effect-compat': set(),
-    'di-effect-core': {'di-effect-compat'},
-    'di-effect-stdlib': {'di-effect-core', 'di-effect-compat'},
+    COMPAT_PACKAGE: set(),
+    CORE_PACKAGE: {COMPAT_PACKAGE},
+    'di-effect-stdlib': {CORE_PACKAGE, COMPAT_PACKAGE},
 }
-MIN_DEP_COLUMNS = 2
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def iter_pyproject_paths(root: Path) -> Iterable[Path]:
-    packages_dir = root / 'packages'
-    for package_dir in sorted(packages_dir.iterdir()):
-        if not package_dir.is_dir():
-            continue
-        candidate = package_dir / 'pyproject.toml'
-        if candidate.exists():
-            yield candidate
-
-
-def load_toml(path: Path) -> dict:
-    with path.open('rb') as handle:
-        return tomllib.load(handle)
+def _iter_pyproject_paths(root: Path) -> Iterable[Path]:
+    return iter_package_pyprojects(root)
 
 
 def _plan_path(root: Path) -> Path:
@@ -95,23 +86,52 @@ def _plan_path(root: Path) -> Path:
     return plan_path
 
 
-def _iter_dependency_rows(lines: List[str]) -> Iterable[str]:
-    """Return iter dependency rows."""
-    in_dep_table = False
-    for line in lines:
-        stripped = line.strip()
-        if '| Package | Dependencies |' in stripped:
-            in_dep_table = True
+def _is_table_separator(line: str) -> bool:
+    stripped = line.strip()
+    if not stripped.startswith('|'):
+        return False
+    columns = [col.strip() for col in stripped.strip('|').split('|')]
+    if not columns:
+        return False
+    for col in columns:
+        if not col:
+            return False
+        if any(ch not in '-:' for ch in col):
+            return False
+    return True
+
+
+def _iter_dependency_rows(lines: List[str]) -> Iterable[tuple]:
+    """Yield dependency table rows with package/dependency column indexes."""
+    idx = 0
+    total = len(lines)
+    while idx < total:
+        line = lines[idx].strip()
+        if not line.startswith('|'):
+            idx += 1
             continue
-        if not stripped.startswith('|'):
-            in_dep_table = False
+        header_cols = [col.strip().lower() for col in line.strip('|').split('|')]
+        if (
+            'package' not in header_cols
+            or 'dependencies' not in header_cols
+            or idx + 1 >= total
+            or not _is_table_separator(lines[idx + 1])
+        ):
+            idx += 1
             continue
-        if not in_dep_table:
-            continue
-        if stripped.startswith('| ---'):
-            continue
-        if stripped.startswith('| di-effect-'):
-            yield stripped
+        package_idx = header_cols.index('package')
+        dependency_idx = header_cols.index('dependencies')
+        idx += 2
+        while idx < total:
+            row = lines[idx].strip()
+            if not row.startswith('|'):
+                break
+            if _is_table_separator(row):
+                idx += 1
+                continue
+            yield row, package_idx, dependency_idx
+            idx += 1
+        continue
 
 
 def _map_dependency_tokens(tokens: List[str], plan_path: Path) -> Set[str]:
@@ -125,25 +145,34 @@ def _map_dependency_tokens(tokens: List[str], plan_path: Path) -> Set[str]:
     return deps
 
 
-def _parse_dependency_row(line: str, plan_path: Path) -> Optional[tuple]:
+def _parse_dependency_row(
+    line: str,
+    package_idx: int,
+    dependency_idx: int,
+    plan_path: Path,
+) -> Optional[tuple]:
     """Parse dependency row."""
     columns = [col.strip() for col in line.strip('|').split('|')]
-    if len(columns) < MIN_DEP_COLUMNS:
+    if len(columns) <= max(package_idx, dependency_idx):
         return None
-    package = columns[0]
-    if package == 'di-effect-core':
+    package = columns[package_idx].strip().lower()
+    if not package.startswith('di-effect-') or package == CORE_PACKAGE:
         return None
-    dependency_tokens = [token.strip() for token in columns[1].split(',') if token.strip()]
+    dependency_cell = columns[dependency_idx].strip().lower()
+    if not dependency_cell or dependency_cell in {'-', '—', 'n/a'}:
+        dependency_tokens = []
+    else:
+        dependency_tokens = [token.strip() for token in dependency_cell.split(',') if token.strip()]
     return package, _map_dependency_tokens(dependency_tokens, plan_path)
 
 
-def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
+def _parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
     plan_path = _plan_path(root)
-    lines = plan_path.read_text(encoding='utf-8').splitlines()
+    lines = read_text(plan_path, encoding='utf-8').splitlines()
     allowed: Dict[str, Set[str]] = {}
 
-    for line in _iter_dependency_rows(lines):
-        parsed = _parse_dependency_row(line, plan_path)
+    for line, package_idx, dependency_idx in _iter_dependency_rows(lines):
+        parsed = _parse_dependency_row(line, package_idx, dependency_idx, plan_path)
         if parsed is None:
             continue
         package, deps = parsed
@@ -155,8 +184,8 @@ def parse_plan_dependencies(root: Path) -> Dict[str, Set[str]]:
     return allowed
 
 
-def collect_internal_dependencies(pyproject: Path) -> Set[str]:
-    data = load_toml(pyproject)
+def _collect_internal_dependencies(pyproject: Path) -> Set[str]:
+    data = load_pyproject(pyproject)
     project = data.get('project', {})
     deps = list(project.get('dependencies', []) or [])
     optional = project.get('optional-dependencies', {}) or {}
@@ -173,20 +202,25 @@ def collect_internal_dependencies(pyproject: Path) -> Set[str]:
     return internal
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     root = repo_root()
-    allowed_map = parse_plan_dependencies(root)
+    allowed_map = _parse_plan_dependencies(root)
 
     violations: List[str] = []
     missing: List[str] = []
 
-    for pyproject in iter_pyproject_paths(root):
-        data = load_toml(pyproject)
+    for pyproject in _iter_pyproject_paths(root):
+        data = load_pyproject(pyproject)
         project = data.get('project', {})
         package_name = project.get('name')
         if not package_name:
             continue
-        internal = collect_internal_dependencies(pyproject)
+        internal = _collect_internal_dependencies(pyproject)
         internal.discard(package_name)
 
         if package_name not in allowed_map:
@@ -214,10 +248,6 @@ def main() -> int:
     print('Tier dependency check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

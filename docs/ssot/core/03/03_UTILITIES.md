@@ -6,7 +6,9 @@
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-19
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -32,16 +34,17 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 ## Table of Contents
 
 1. [scope.py](#1-scopepy) - Scope management (ADR-005)
-1. [lazy.py](#2-lazypy) - Lazy[T] (B-3)
-1. [registry.py](#3-registrypy) - registry (ADR-013)
-1. [normalize.py](#4-normalizepy) - canonicalization helpers (SSOT)
-1. [pmap_utils.py](#5-pmap_utilspy) - pmap conversion helper (SSOT)
+2. [lazy.py](#2-lazypy) - Lazy[T] (B-3)
+3. [registry.py](#3-registrypy) - registry (ADR-013)
+4. [normalize.py](#4-normalizepy) - canonicalization helpers (SSOT)
+5. [pmap_utils.py](#5-pmap_utilspy) - pmap conversion helper (SSOT)
 
 ---
 
 ## 1. scope.py
 
-> **Section Goal**: Implement the Scope manager using contextvars to support nested scopes, lookup chains, and automatic cleanup for Request/Session isolation.
+> **Section Goal**: Implement the Scope manager using contextvars to support nested scopes, lookup
+> chains, and automatic cleanup for Request/Session isolation.
 
 **ADR-005**: Scope manager
 
@@ -204,7 +207,8 @@ builder = context_builder('web.request', bindings={'tenant': tenant_id})
 
 ## 2. lazy.py
 
-> **Section Goal**: Implement Lazy[T] proxy using lazy-object-proxy to break cycles and support explicit get() and transparent attribute access.
+> **Section Goal**: Implement Lazy[T] proxy using lazy-object-proxy to break cycles and support
+> explicit get() and transparent attribute access.
 
 **B-3 decision**: Lazy[T] for delayed resolution and cycle breaking
 
@@ -285,7 +289,9 @@ def make_lazy(dep_type: Type[T], injector) -> Lazy[T]:
 
 ## 3. registry.py
 
-> **Section Goal**: Implement the dependency registry with ADR-013 versioning, support type-safe registration, override checks, version tracking, and snapshots for progressive compilation invalidation.
+> **Section Goal**: Implement the dependency registry with ADR-013 versioning, support type-safe
+> registration, override checks, version tracking, and snapshots for progressive compilation
+> invalidation.
 
 **ADR-013**: versioning + progressive compilation
 
@@ -433,7 +439,8 @@ path = normalize_path(['data', 'raw'], field='Path')
 
 ## 5. pmap_utils.py
 
-> **Section Goal**: Provide a single shared helper for optional mapping -> PMap conversion to avoid duplicate `_to_pmap` utilities across core and extensions.
+> **Section Goal**: Provide a single shared helper for optional mapping -> PMap conversion to avoid
+> duplicate `_to_pmap` utilities across core and extensions.
 
 ```python
 """pmap_utils.py - pyrsistent conversion helpers (SSOT)."""
@@ -449,13 +456,13 @@ empty = to_pmap(None)
 
 ```text
 Module Lines Purpose
-______________________________________________________________________
+---
 scope.py ~100 Scope management (contextvars)
 lazy.py ~70 Lazy[T] resolution
 registry.py ~130 Registry + versioning (ADR-013)
 normalize.py ~40 Canonicalization helpers
 pmap_utils.py ~20 PMap conversion helper
-______________________________________________________________________
+---
 Total ~360 Utility implementations (5 modules)
 ```
 

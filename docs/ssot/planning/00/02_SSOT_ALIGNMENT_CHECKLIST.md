@@ -10,7 +10,9 @@
 - **Version**: 0.6
 - **Source SSOT**: docs/ssot (this repo)
 - **Destination**: docs/ssot (this repo)
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ## 1. SSOT Baseline
 
@@ -104,7 +106,9 @@
 
 ## 5. Known SSOT Drift (Requires SSOT Update)
 
-Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mirror these deltas. Benchmark baseline remains environment-specific by design; compare script skips on platform/python mismatch.
+Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mirror these deltas.
+Benchmark baseline remains environment-specific by design; compare script skips on platform/python
+mismatch.
 
 ---
 
@@ -120,9 +124,11 @@ Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mi
 
 ## 7. Pyproject Metadata Audit (2026-02-09)
 
-- Package metadata normalized to Markdown readme format (`file` + `content-type`) across all packages.
+- Package metadata normalized to Markdown readme format (`file` + `content-type`) across all
+  packages.
 - Optional extras remain MECE and `all` unions are complete (RUN-05).
 - Dependency consistency and optional dependency usage checks pass (RUN-02/RUN-04).
 - Patch-level Python minima enforced via `python_full_version` markers where required.
-- Optional metadata (urls/keywords/classifiers) intentionally omitted; add only with uniform, repo-wide policy.
+- Optional metadata (urls/keywords/classifiers) intentionally omitted; add only with uniform,
+  repo-wide policy.
 - Evidence: `var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log`.

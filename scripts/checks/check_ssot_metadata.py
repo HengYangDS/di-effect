@@ -5,20 +5,17 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 KEY_RE = re.compile(r'^\s*-\s*\*\*([^*]+)\*\*:\s*')
@@ -29,7 +26,7 @@ SSOT_ADR_PARTS_MIN = 3
 # ============================================================================
 
 
-def skip_front_matter(lines: list) -> int:
+def _skip_front_matter(lines: list) -> int:
     if lines and lines[0].strip() == '---':
         for idx in range(1, len(lines)):
             if lines[idx].strip() == '---':
@@ -38,14 +35,14 @@ def skip_front_matter(lines: list) -> int:
     return 0
 
 
-def find_h1(lines: list, start: int) -> int:
+def _find_h1(lines: list, start: int) -> int:
     for idx in range(start, len(lines)):
         if lines[idx].startswith('# '):
             return idx
     return -1
 
 
-def collect_metadata(lines: list, start: int) -> list:
+def _collect_metadata(lines: list, start: int) -> list:
     idx = start
     while idx < len(lines) and not lines[idx].strip():
         idx += 1
@@ -65,7 +62,7 @@ def collect_metadata(lines: list, start: int) -> list:
     return metadata
 
 
-def has_last_updated(fields: set, is_adr: bool) -> bool:
+def _has_last_updated(fields: set, is_adr: bool) -> bool:
     return bool(
         'last updated' in fields
         or 'last update' in fields
@@ -108,7 +105,7 @@ def _validate_fields(
         issues.append(f'{rel_path}:{h1_idx + 1} metadata missing Reference map')
     if 'status' not in fields:
         issues.append(f'{rel_path}:{h1_idx + 1} metadata missing Status')
-    if not has_last_updated(fields, is_adr):
+    if not _has_last_updated(fields, is_adr):
         issues.append(f'{rel_path}:{h1_idx + 1} metadata missing Last Updated/Date')
     return issues
 
@@ -118,17 +115,22 @@ def _scan_ssot_file(path: Path, root: Path) -> list:
     if not path.is_file():
         return []
     rel_path = path.relative_to(root)
-    text = path.read_text(encoding='utf-8-sig', errors='replace')
+    text = read_text(path, encoding='utf-8-sig', errors='replace')
     lines = text.splitlines()
-    start = skip_front_matter(lines)
-    h1_idx = find_h1(lines, start)
+    start = _skip_front_matter(lines)
+    h1_idx = _find_h1(lines, start)
     if h1_idx == -1:
         return []
-    metadata = collect_metadata(lines, h1_idx + 1)
+    metadata = _collect_metadata(lines, h1_idx + 1)
     if not metadata:
         return [f'{rel_path}:{h1_idx + 1} missing metadata block']
     fields = _extract_fields(metadata)
     return _validate_fields(fields, rel_path=rel_path, h1_idx=h1_idx, is_adr=_is_adr_path(rel_path))
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
@@ -152,10 +154,6 @@ def main() -> int:
     print('SSOT metadata check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

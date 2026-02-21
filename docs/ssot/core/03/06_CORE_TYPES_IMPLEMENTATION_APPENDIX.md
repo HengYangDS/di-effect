@@ -4,13 +4,17 @@
 - **Parent**: [01_CORE_TYPES_IMPLEMENTATION.md](01_CORE_TYPES_IMPLEMENTATION.md)
 - **Status**: Complete
 - **Last Updated**: 2026-02-21
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
 ## 3. result/core.py
 
-> **Section Goal**: Implement the type-safe Result[E, T] monad, provide map/flat_map/map_error/or_else/fold and sequence/traverse combinators, and define Safe boundaries and observability metadata semantics.
+> **Section Goal**: Implement the type-safe Result[E, T] monad, provide
+> map/flat_map/map_error/or_else/fold and sequence/traverse combinators, and define Safe boundaries
+> and observability metadata semantics.
 
 **Result[E, T] monad** - type-safe error handling
 
@@ -152,13 +156,17 @@ class Failure(Result[E, T]):
     error: E
 ```
 
-Safe boundaries (attempt/safe/map_safe/flat_map_safe) live in `di_effect_core.result.safe`. Extension combinators (map_or/map_or_else, apply, zip/zip_with, swap, ensure, inspect\_\*) live in `di_effect_core.result.extensions` and do not enter the core namespace. `swap` only applies when the Success value is an Exception to preserve the E: Exception constraint.
+Safe boundaries (attempt/safe/map_safe/flat_map_safe) live in `di_effect_core.result.safe`.
+Extension combinators (map_or/map_or_else, apply, zip/zip_with, swap, ensure, inspect\_\*) live in
+`di_effect_core.result.extensions` and do not enter the core namespace. `swap` only applies when the
+Success value is an Exception to preserve the E: Exception constraint.
 
 ---
 
 ## 5. computation.py
 
-> **Section Goal**: Implement Computation[R, E, T] (Layer 2), combine Effect and dependency analysis, extract dependencies via inspect.signature, and apply ADR-008 caching optimization.
+> **Section Goal**: Implement Computation[R, E, T] (Layer 2), combine Effect and dependency
+> analysis, extract dependencies via inspect.signature, and apply ADR-008 caching optimization.
 
 **ADR-002**: Layer 2 - policy wrapper over Effect + dependency metadata + extensions
 

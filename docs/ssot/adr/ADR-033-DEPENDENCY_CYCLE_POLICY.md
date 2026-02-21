@@ -8,9 +8,12 @@
 - **Latest Version**: 1.0
 - **Scope**: di-effect-core / Core / dependency graph
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines how dependency cycles are detected and handled; it does not alter dependency graph export formats.
+> **Boundary Statement**: This ADR defines how dependency cycles are detected and handled; it does
+> not alter dependency graph export formats.
 >
 > **Ops Note**: Error payloads follow ADR-007 and ADR-028; DepKey identity is defined in ADR-030.
 >
@@ -42,15 +45,19 @@
 
 ## Background
 
-Dependency cycles create non-terminating resolution paths and unpredictable initialization order. In an enterprise DI system, cycle handling must be deterministic, explicit, and observable.
+Dependency cycles create non-terminating resolution paths and unpredictable initialization order. In
+an enterprise DI system, cycle handling must be deterministic, explicit, and observable.
 
-Explicit lazy dependencies can break cycles safely when the dependency is truly optional at construction time. The framework must distinguish between strong and lazy edges to preserve correctness.
+Explicit lazy dependencies can break cycles safely when the dependency is truly optional at
+construction time. The framework must distinguish between strong and lazy edges to preserve
+correctness.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core detect and handle dependency cycles while allowing explicit lazy breaks?
+**Core Question**: How should di-effect-core detect and handle dependency cycles while allowing
+explicit lazy breaks?
 
 ### First-Principles Requirements - Invariants
 
@@ -79,31 +86,36 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9 (ADR-008).
 - **DepKey identity**: Dependency identity uses DepKey wrappers (ADR-030).
 - **Error policy**: Dependency cycles are framework errors (ADR-028).
 - **Exceptions**: Use core exception types for cycle errors (ADR-007).
 - **Immutability**: Graph structures are immutable (ADR-001).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib/backports and `lazy-object-proxy` where a Lazy proxy is required; avoid bespoke graph algorithms.
+- **Dependency reuse**: Prefer stdlib/backports and `lazy-object-proxy` where a Lazy proxy is
+  required; avoid bespoke graph algorithms.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 
 ## Decision
 
-**Selected Approach**: Treat strong-edge cycles as errors; allow explicit lazy edges to break cycles with runtime guards.
+**Selected Approach**: Treat strong-edge cycles as errors; allow explicit lazy edges to break cycles
+with runtime guards.
 
 ### Key Properties Coverage
 
@@ -125,7 +137,8 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 
 - Cycle detection runs on the strong-edge graph only.
 - Lazy edges are removed from cycle detection but are guarded at runtime.
-- If Lazy resolution re-enters a currently resolving key, raise DependencyCycleError with a lazy marker.
+- If Lazy resolution re-enters a currently resolving key, raise DependencyCycleError with a lazy
+  marker.
 
 ---
 
@@ -157,7 +170,7 @@ Explicit lazy dependencies can break cycles safely when the dependency is truly 
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism -> graphlib-based cycle detection.
-1. Explicit breaks -> Lazy edges only.
+2. Explicit breaks -> Lazy edges only.
 
 ---
 
@@ -206,8 +219,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Cycle detection rejects strong-edge cycles with stable path output.
-1. Lazy guard detects re-entrant resolution and raises DependencyCycleError.
-1. Cycle diagnostics include DepKey metadata and entrypoint key.
+2. Lazy guard detects re-entrant resolution and raises DependencyCycleError.
+3. Cycle diagnostics include DepKey metadata and entrypoint key.
 
 ---
 

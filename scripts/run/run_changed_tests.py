@@ -15,7 +15,7 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -24,141 +24,19 @@ from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._run_tests_args import append_run_tests_args
+from scripts._shared._script_utils import EXAMPLES_DIRNAME
+from scripts._shared._script_utils import PACKAGES_DIRNAME
+from scripts._shared._script_utils import TESTS_DIRNAME
 from scripts._shared._script_utils import as_list
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(
-    help='Run tests impacted by git changes.',
-    add_completion=False,
-    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
-)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _git_ref_exists(root: Path, ref: str) -> bool:
-    """Return git ref exists."""
-    result = subprocess.run(
-        ['git', 'rev-parse', '--verify', ref],
-        cwd=str(root),
-        check=False,
-        capture_output=True,
-        universal_newlines=True,
-    )
-    return result.returncode == 0
-
-
-def _resolve_base(root: Path, base: Optional[str]) -> str:
-    """Resolve base."""
-    if base:
-        return base
-    env_base = os.getenv('DI_EFFECT_DIFF_BASE')
-    if env_base:
-        return env_base
-    for candidate in ('origin/master', 'origin/main', 'master', 'main', 'HEAD~1'):
-        if _git_ref_exists(root, candidate):
-            return candidate
-    return 'HEAD'
-
-
-def _git_changed_files(root: Path, base: str, head: str) -> List[str]:
-    """Return git changed files."""
-    result = subprocess.run(
-        ['git', 'diff', '--name-only', f'{base}...{head}'],
-        cwd=str(root),
-        check=False,
-        capture_output=True,
-        universal_newlines=True,
-    )
-    if result.returncode != 0:
-        return []
-    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
-
-
-def _normalize_path(path: str) -> str:
-    """Normalize path."""
-    return path.replace('\\', '/')
-
-
-def _map_package_tests(root: Path, package_name: str) -> List[Path]:
-    """Map package tests."""
-    if not package_name.startswith('di-effect-'):
-        return []
-    module = package_name.replace('di-effect-', 'di_effect_')
-    candidates = [
-        root / 'tests' / 'unit' / module,
-        root / 'tests' / 'property' / module,
-    ]
-    return [path for path in candidates if path.exists()]
-
-
-def _collect_from_path(root: Path, path: str) -> List[Path]:
-    """Return collect from path."""
-    if path.startswith('tests/'):
-        candidate = root / Path(path)
-        if candidate.exists():
-            if candidate.is_file() and candidate.suffix != '.py':
-                return []
-            return [candidate]
-        return []
-    if path.startswith('examples/'):
-        integration_path = root / 'tests' / 'integration'
-        return [integration_path] if integration_path.exists() else []
-    if path.startswith('packages/'):
-        parts = path.split('/')
-        if len(parts) > 1:
-            return _map_package_tests(root, parts[1])
-    return []
-
-
-def _collect_tests(
-    root: Path,
-    files: Sequence[str],
-    include_integration: bool,
-    include_e2e: bool,
-) -> Set[Path]:
-    """Return collect tests."""
-    selected: Set[Path] = set()
-    for raw_path in files:
-        path = _normalize_path(raw_path)
-        selected.update(_collect_from_path(root, path))
-    if include_integration:
-        selected.add(root / 'tests' / 'integration')
-    if include_e2e:
-        selected.add(root / 'tests' / 'e2e')
-    return {path for path in selected if path.exists()}
-
-
-def _fallback_paths(root: Path, fallback: str) -> List[Path]:
-    """Return fallback paths."""
-    if fallback == 'none':
-        return []
-    if fallback == 'tests':
-        return [root / 'tests']
-    return [root / 'tests' / 'unit']
-
-
-def _requires_property_tests(paths: Sequence[Path]) -> bool:
-    """Return requires property tests."""
-    for path in paths:
-        parts = {part.lower() for part in path.parts}
-        if 'property' in parts:
-            return True
-    return False
-
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
     base=None,
@@ -186,28 +64,26 @@ _DEFAULTS = SimpleNamespace(
     evidence_tag=None,
 )
 
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Run tests impacted by git changes.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+)
+
 PYTEST_ARGS_OPTION = typer.Option(
     _DEFAULTS.pytest_args,
     '--pytest-args',
     help='Additional pytest args (repeatable).',
 )
 
-
-def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
-    """Return split args."""
-    if '--' not in args:
-        return args, []
-    idx = args.index('--')
-    return args[:idx], args[idx + 1 :]
+# Helpers
 
 
-def _validate_fallback(value: str) -> None:
-    """Validate fallback."""
-    if value not in {'unit', 'tests', 'none'}:
-        raise ValueError('fallback must be one of: unit, tests, none')
-
-
-@app.command(context_settings={'allow_extra_args': True, 'ignore_unknown_options': True})
+@app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     base: Optional[str] = typer.Option(
@@ -364,6 +240,136 @@ def run(  # noqa: PLR0913
     return _run(args, remainder)
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _git_ref_exists(root: Path, ref: str) -> bool:
+    """Return git ref exists."""
+    result = subprocess.run(
+        ['git', 'rev-parse', '--verify', ref],
+        cwd=str(root),
+        check=False,
+        capture_output=True,
+        universal_newlines=True,
+    )
+    return result.returncode == 0
+
+
+def _resolve_base(root: Path, base: Optional[str]) -> str:
+    """Resolve base."""
+    if base:
+        return base
+    env_base = os.getenv('DI_EFFECT_DIFF_BASE')
+    if env_base:
+        return env_base
+    for candidate in ('origin/master', 'origin/main', 'master', 'main', 'HEAD~1'):
+        if _git_ref_exists(root, candidate):
+            return candidate
+    return 'HEAD'
+
+
+def _git_changed_files(root: Path, base: str, head: str) -> List[str]:
+    """Return git changed files."""
+    result = subprocess.run(
+        ['git', 'diff', '--name-only', f'{base}...{head}'],
+        cwd=str(root),
+        check=False,
+        capture_output=True,
+        universal_newlines=True,
+    )
+    if result.returncode != 0:
+        return []
+    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def _normalize_path(path: str) -> str:
+    """Normalize path."""
+    return path.replace('\\', '/')
+
+
+def _map_package_tests(root: Path, package_name: str) -> List[Path]:
+    """Map package tests."""
+    if not package_name.startswith('di-effect-'):
+        return []
+    module = package_name.replace('di-effect-', 'di_effect_')
+    candidates = [
+        root / 'tests' / 'unit' / module,
+        root / 'tests' / 'property' / module,
+    ]
+    return [path for path in candidates if path.exists()]
+
+
+def _collect_from_path(root: Path, path: str) -> List[Path]:
+    """Return collect from path."""
+    if path.startswith(f'{TESTS_DIRNAME}/'):
+        candidate = root / Path(path)
+        if candidate.exists():
+            if candidate.is_file() and candidate.suffix != '.py':
+                return []
+            return [candidate]
+        return []
+    if path.startswith(f'{EXAMPLES_DIRNAME}/'):
+        integration_path = root / TESTS_DIRNAME / 'integration'
+        return [integration_path] if integration_path.exists() else []
+    if path.startswith(f'{PACKAGES_DIRNAME}/'):
+        parts = path.split('/')
+        if len(parts) > 1:
+            return _map_package_tests(root, parts[1])
+    return []
+
+
+def _collect_tests(
+    root: Path,
+    files: Sequence[str],
+    include_integration: bool,
+    include_e2e: bool,
+) -> Set[Path]:
+    """Return collect tests."""
+    selected: Set[Path] = set()
+    for raw_path in files:
+        path = _normalize_path(raw_path)
+        selected.update(_collect_from_path(root, path))
+    if include_integration:
+        selected.add(root / TESTS_DIRNAME / 'integration')
+    if include_e2e:
+        selected.add(root / TESTS_DIRNAME / 'e2e')
+    return {path for path in selected if path.exists()}
+
+
+def _fallback_paths(root: Path, fallback: str) -> List[Path]:
+    """Return fallback paths."""
+    if fallback == 'none':
+        return []
+    if fallback == 'tests':
+        return [root / TESTS_DIRNAME]
+    return [root / TESTS_DIRNAME / 'unit']
+
+
+def _requires_property_tests(paths: Sequence[Path]) -> bool:
+    """Return requires property tests."""
+    for path in paths:
+        parts = {part.lower() for part in path.parts}
+        if 'property' in parts:
+            return True
+    return False
+
+
+def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
+    """Return split args."""
+    if '--' not in args:
+        return args, []
+    idx = args.index('--')
+    return args[:idx], args[idx + 1 :]
+
+
+def _validate_fallback(value: str) -> None:
+    """Validate fallback."""
+    if value not in {'unit', 'tests', 'none'}:
+        raise ValueError('fallback must be one of: unit, tests, none')
+
+
 def _run(args, remainder: List[str]) -> int:
     """Run."""
     root = repo_root()
@@ -425,13 +431,14 @@ def _run(args, remainder: List[str]) -> int:
     return exit_code
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

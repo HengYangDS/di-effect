@@ -13,16 +13,14 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 ROOT = Path('docs/ssot')
@@ -40,11 +38,11 @@ VERSION_RE = re.compile(r'^\d+\.\d+$')
 # ============================================================================
 
 
-def is_code_fence(line: str) -> bool:
+def _is_code_fence(line: str) -> bool:
     return line.strip().startswith('```')
 
 
-def find_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], int]:
+def _find_table_header(lines: List[str], start_idx: int) -> Tuple[List[str], int]:
     idx = start_idx
     while idx < len(lines):
         if lines[idx].strip().startswith('|'):
@@ -90,7 +88,7 @@ def _collect_table_rows(lines: List[str], start_idx: int) -> Tuple[List[List[str
 
 def _parse_table(lines: List[str], start_idx: int) -> Tuple[List[str], List[List[str]], int]:
     """Parse table."""
-    header_cols, row_idx = find_table_header(lines, start_idx)
+    header_cols, row_idx = _find_table_header(lines, start_idx)
     if not header_cols:
         return [], [], row_idx
     rows, next_idx = _collect_table_rows(lines, row_idx)
@@ -180,7 +178,7 @@ def _validate_updates_table(
     return errors
 
 
-def resolve_root() -> Path:
+def _resolve_root() -> Path:
     if ROOT.is_absolute():
         return ROOT
     repo_root = Path(__file__).resolve().parents[2]
@@ -195,7 +193,7 @@ def _scan_lines(lines: List[str], path: Path) -> List[str]:
 
     while idx < len(lines):
         line = lines[idx]
-        if is_code_fence(line):
+        if _is_code_fence(line):
             in_code = not in_code
             idx += 1
             continue
@@ -232,13 +230,18 @@ def _scan_lines(lines: List[str], path: Path) -> List[str]:
 
 def _scan_file(path: Path) -> List[str]:
     """Return scan file."""
-    text = path.read_text(encoding='utf-8-sig')
+    text = read_text(path, encoding='utf-8-sig')
     lines = text.splitlines()
     return _scan_lines(lines, path)
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
-    root = resolve_root()
+    root = _resolve_root()
     if not root.exists():
         print('docs/ssot dir not found.', file=sys.stderr)
         return 2
@@ -256,10 +259,6 @@ def main() -> int:
     print('Version history check: PASS')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

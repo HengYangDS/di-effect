@@ -8,9 +8,12 @@
 
 Notes:
 
-- Use SLA baselines per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md` and quality gates per GOV-02.03 in `docs/research/platform/governance/sections/02_quality_gates.md` to define thresholds.
+- Use SLA baselines per GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md` and quality gates per GOV-02.03
+  in `docs/research/platform/governance/sections/02_quality_gates.md` to define thresholds.
 
-- Track evidence with GOV-09.01 in `docs/research/platform/governance/sections/09_sla_metrics.md` SLA and quality metrics.
+- Track evidence with GOV-09.01 in `docs/research/platform/governance/sections/09_sla_metrics.md`
+  SLA and quality metrics.
 
 - **Last Updated**: 2026-02-20
 

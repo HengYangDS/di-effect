@@ -8,15 +8,19 @@
 - **Latest Version**: 2.3
 - **Scope**: di-effect-observability / Module / observability extensions
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines optional OpenTelemetry integration as an extension plugin; API/SDK dependencies are not core and remain opt-in.
+> **Boundary Statement**: This ADR defines optional OpenTelemetry integration as an extension
+> plugin; API/SDK dependencies are not core and remain opt-in.
 >
 > **Ops Note**: Integration is enabled via plugins; exporters are configured by the application.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Enable OpenTelemetry via the plugin; core remains no-op when the plugin is not registered.
+> **Usage**: Enable OpenTelemetry via the plugin; core remains no-op when the plugin is not
+> registered.
 
 ---
 
@@ -43,13 +47,15 @@
 
 ## Background
 
-Enterprise environments often standardize on OpenTelemetry. Mandatory instrumentation would increase footprint and operational coupling, so integration must be opt-in.
+Enterprise environments often standardize on OpenTelemetry. Mandatory instrumentation would increase
+footprint and operational coupling, so integration must be opt-in.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How can the framework support OpenTelemetry without imposing mandatory usage or configuration?
+**Core Question**: How can the framework support OpenTelemetry without imposing mandatory usage or
+configuration?
 
 ### First-Principles Requirements - Invariants
 
@@ -66,7 +72,8 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 
 ### Assumptions
 
-- **Core dependencies**: OpenTelemetry API/SDK are extension dependencies; exporters are optional and app-managed.
+- **Core dependencies**: OpenTelemetry API/SDK are extension dependencies; exporters are optional
+  and app-managed.
 - **Exporter config**: Exporters are configured by the application, not core.
 - **Contextvars**: Async context propagation relies on contextvars (stdlib or backport).
 
@@ -78,23 +85,29 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Dependency Policy**: OpenTelemetry API/SDK are extension dependencies; core has no tracing dependencies.
-- **Exporter boundary**: Exporters and vendor SDKs are never core dependencies; they live in extensions or application code.
+- **Dependency Policy**: OpenTelemetry API/SDK are extension dependencies; core has no tracing
+  dependencies.
+- **Exporter boundary**: Exporters and vendor SDKs are never core dependencies; they live in
+  extensions or application code.
 - **Hook mechanism**: Observability uses hook interfaces (ADR-011, ADR-027).
 - **Extension index**: Official extensions are listed in ADR-020.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 
-- **Dependency reuse**: Use opentelemetry-api/sdk from `pyproject.toml`; avoid custom tracing stacks.
+- **Dependency reuse**: Use opentelemetry-api/sdk from `pyproject.toml`; avoid custom tracing
+  stacks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -106,7 +119,8 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 
 **Notes**:
 
-- The plugin uses OpenTelemetry API/SDK directly; if tracing is not configured, it behaves as a no-op.
+- The plugin uses OpenTelemetry API/SDK directly; if tracing is not configured, it behaves as a
+  no-op.
 - Span naming and attributes are standardized to keep dashboards comparable across services.
 
 ---
@@ -133,7 +147,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 ### Derivation Steps - From Invariants to Design
 
 1. Zero mandatory overhead -> plugin via registration.
-1. Pluggability -> hook-based integration.
+2. Pluggability -> hook-based integration.
 
 ---
 
@@ -178,7 +192,8 @@ flowchart LR
 
 ## Compatibility Strategy
 
-- OpenTelemetry API/SDK are extension dependencies; exporters and configuration remain application-owned.
+- OpenTelemetry API/SDK are extension dependencies; exporters and configuration remain
+  application-owned.
 - Keep hook interfaces backward compatible.
 
 ---
@@ -197,7 +212,7 @@ flowchart LR
 - **ADR-011**: Observability strategy
 - **ADR-020**: Enterprise architecture and ecosystem layout
 - **ADR-027**: Hook contracts and event taxonomy
-- OpenTelemetry: https://opentelemetry.io/
+- OpenTelemetry: <https://opentelemetry.io/>
 
 ---
 

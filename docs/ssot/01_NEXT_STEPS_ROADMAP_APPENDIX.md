@@ -3,7 +3,8 @@
 - **Parent**: [00_NEXT_STEPS_ROADMAP.md](00_NEXT_STEPS_ROADMAP.md)
 - **Status**: Planning
 - **Last Updated**: 2026-02-21
-- **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa
+  -> Shu -> Yong)
 
 ---
 
@@ -41,9 +42,9 @@
 **Tasks**:
 
 1. Verify `.readthedocs.yml` configuration
-1. Build and test locally
-1. Deploy to ReadTheDocs
-1. Configure custom domain
+2. Build and test locally
+3. Deploy to ReadTheDocs
+4. Configure custom domain
 
 ### 2. Documentation Versioning
 
@@ -58,7 +59,7 @@
 
 **Structure**:
 
-```
+```text
 docs/
   versions/
     v1.0/
@@ -78,13 +79,13 @@ docs/
 - Excellent search UX
 - Easy integration
 
-2. **Local search** (MkDocs/Docusaurus)
+1. **Local search** (MkDocs/Docusaurus)
 
 - No external dependencies
 - Works offline
 - Slower indexing
 
-3. **Elasticsearch**
+1. **Elasticsearch**
 
 - Self-hosted
 - Powerful search
@@ -103,9 +104,9 @@ docs/
 **Tasks**:
 
 1. Ensure all public APIs have docstrings
-1. Configure autodoc in `conf.py`
-1. Generate API reference pages
-1. Link to usage guides
+2. Configure autodoc in `conf.py`
+3. Generate API reference pages
+4. Link to usage guides
 
 ---
 
@@ -163,10 +164,10 @@ pytest --doctest-modules docs/
 **Setup**:
 
 1. CONTRIBUTING.md (✅ already exists)
-1. Documentation templates
-1. PR review checklist
-1. Automated quality checks
-1. Contributor recognition
+2. Documentation templates
+3. PR review checklist
+4. Automated quality checks
+5. Contributor recognition
 
 ---
 

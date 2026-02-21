@@ -8,9 +8,12 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines thread-safety rules for core registries/scopes and Injectors; user concurrency models are out of scope; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines thread-safety rules for core registries/scopes and
+> Injectors; user concurrency models are out of scope; it applies to di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -40,13 +43,15 @@
 
 ## Background
 
-Injectors often run in multi-threaded environments. Full thread safety can add overhead, so the framework needs an explicit strategy that keeps the fast path lean.
+Injectors often run in multi-threaded environments. Full thread safety can add overhead, so the
+framework needs an explicit strategy that keeps the fast path lean.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should the framework provide thread safety without imposing unnecessary overhead on single-threaded use?
+**Core Question**: How should the framework provide thread safety without imposing unnecessary
+overhead on single-threaded use?
 
 ### First-Principles Requirements - Invariants
 
@@ -74,7 +79,8 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -82,15 +88,18 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 
 - **Immutability**: Core structures are immutable (ADR-001).
 - **Scope writes**: Locks apply to mutable Scope store only.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 
 **Continued**:
 
-- **Backend consistency**: MapBackend selection is process-wide and must not vary across threads (ADR-029).
+- **Backend consistency**: MapBackend selection is process-wide and must not vary across threads
+  (ADR-029).
 - **Scope binding**: Scope remains version-bound (ADR-001, ADR-005).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
@@ -99,7 +108,8 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 
 ## Decision
 
-**Selected Approach**: Provide an explicit ThreadSafeInjector; default Injector remains non-thread-safe.
+**Selected Approach**: Provide an explicit ThreadSafeInjector; default Injector remains
+non-thread-safe.
 
 **Notes**:
 
@@ -136,7 +146,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 ### Derivation Steps - From Invariants to Design
 
 1. Safety invariant -> lock-free reads, locked Scope writes.
-1. Performance -> explicit ThreadSafeInjector option.
+2. Performance -> explicit ThreadSafeInjector option.
 
 ---
 
@@ -164,7 +174,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Only Scope writes are locked; immutable structures remain lock-free across threads.
+**Isolation Mechanism**: Only Scope writes are locked; immutable structures remain lock-free across
+threads.
 
 ---
 

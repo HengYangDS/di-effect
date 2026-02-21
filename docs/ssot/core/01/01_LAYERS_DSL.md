@@ -6,7 +6,9 @@
 - **Reading Time**: 25 minutes
 - **Last Updated**: 2026-02-20
 - **Status**: Complete
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -22,13 +24,15 @@
 
 ## Target Audience
 
-Developers who have finished the quick start and want a deeper understanding of the layered architecture and design principles.
+Developers who have finished the quick start and want a deeper understanding of the layered
+architecture and design principles.
 
 ---
 
 ## Prerequisites
 
-- Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md) and [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
+- Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md) and
+  [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
 
 - Understand basic Monad and DI concepts
 
@@ -114,10 +118,12 @@ flowchart LR
 
 #### Diagram highlights
 
-1. **Clear layering**: five-layer architecture from user code to dependencies with explicit boundaries
-1. **Five-layer path**: Layer 0 error boundary -> Layer 1 pure composition -> Layer 2 extension carrier -> Layer 3 dependency management -> Layer 4 orchestration
-1. **Optional concurrency modes**: single-threaded -> thread-safe -> async, choose per scenario
-1. **Isolation**: each layer depends only on lower layers, avoiding cycles and tight coupling
+1. **Clear layering**: five-layer architecture from user code to dependencies with explicit
+   boundaries
+2. **Five-layer path**: Layer 0 error boundary -> Layer 1 pure composition -> Layer 2 extension
+   carrier -> Layer 3 dependency management -> Layer 4 orchestration
+3. **Optional concurrency modes**: single-threaded -> thread-safe -> async, choose per scenario
+4. **Isolation**: each layer depends only on lower layers, avoiding cycles and tight coupling
 
 **Key takeaway**: Layered responsibilities ensure maintainability.
 
@@ -125,9 +131,12 @@ flowchart LR
 
 - **User Code** - application layer, declares dependencies with `@di.injectable`
 - **DSL Layer** - user-friendly API, hides internals
-- **Five layers** - Layer 0 Result -> Layer 1 Effect -> Layer 2 Computation -> Layer 3 Dependency management -> Layer 4 Injector
-- **Concurrency** - single-threaded -> multi-threaded (lock-free reads, locked Scope writes) -> async (`asyncio.gather`)
-- **Foundation** - pyrsistent/graphlib/di_effect_compat modules (networkx optional) and other base dependencies
+- **Five layers** - Layer 0 Result -> Layer 1 Effect -> Layer 2 Computation -> Layer 3 Dependency
+  management -> Layer 4 Injector
+- **Concurrency** - single-threaded -> multi-threaded (lock-free reads, locked Scope writes) ->
+  async (`asyncio.gather`)
+- **Foundation** - pyrsistent/graphlib/di_effect_compat modules (networkx optional) and other base
+  dependencies
 
 ### 1.2 Layer responsibilities
 
@@ -149,7 +158,8 @@ flowchart LR
 
 ### 2.1 Architecture principle - ADR-002 + ADR-007
 
-**Core idea**: Separate composition semantics from runtime, progressively adding responsibility across five layers.
+**Core idea**: Separate composition semantics from runtime, progressively adding responsibility
+across five layers.
 
 ```text
 Result[E, T] # Layer 0: error boundary
@@ -210,7 +220,8 @@ class Effect(Generic[R, E, T]):
 
 ### 2.4 Layer 2: Computation[R, E, T] - policy wrapper over Effect + dependencies
 
-Computation is a policy wrapper over Effect, not an FP abstraction; it carries dependency metadata and extension hooks.
+Computation is a policy wrapper over Effect, not an FP abstraction; it carries dependency metadata
+and extension hooks.
 
 **Design constraints**:
 
@@ -355,24 +366,25 @@ result.fold(handle_error, handle_success)
 
 ## 3. Concurrency Model
 
-> **Section Goal**: Introduce the three-tier concurrency design from single-threaded to multi-threaded to async.
+> **Section Goal**: Introduce the three-tier concurrency design from single-threaded to
+> multi-threaded to async.
 
 ### 3.1 Three-tier architecture - ADR-012, ADR-010
 
-**Tier 1: Injector (single-threaded)**
+#### Tier 1: Injector (single-threaded)
 
 - Default option
 - No lock overhead
 - Use for CLI tools and single-request scripts
 
-**Tier 2: ThreadSafeInjector (multi-threaded)**
+##### Tier 2: ThreadSafeInjector (multi-threaded)
 
 - Lock-free reads, Scope writes locked
 - ScopeManager uses `threading.Lock`
 - ~5% overhead (depends on write ratio)
 - Use for Flask/Django, thread-pool jobs
 
-**Tier 3: AsyncInjector (async)**
+###### Tier 3: AsyncInjector (async)
 
 - `asyncio.gather` for concurrent resolution
 - Scope writes use locks
@@ -514,7 +526,8 @@ class AsyncInjector:
 
 ## 4. Core Components
 
-> **Section Goal**: Detail the design and implementation of DependencyGraph, ScopeManager, ExecutionPlan, and more.
+> **Section Goal**: Detail the design and implementation of DependencyGraph, ScopeManager,
+> ExecutionPlan, and more.
 
 ### 4.1 DependencyGraph - ADR-001
 
@@ -538,7 +551,8 @@ class DependencyGraph:
     _edges: PMap[DepKey, PSet[DepKey]] # dependent -> dependencies
 ```
 
-**Note**: Export direction is **dependency -> dependent** (ADR-018); internal storage can remain dependent -> dependencies and be normalized via `_dependency_edges()`.
+**Note**: Export direction is **dependency -> dependent** (ADR-018); internal storage can remain
+dependent -> dependencies and be normalized via `_dependency_edges()`.
 
 **Algorithms** (graphlib default; networkx optional for full cycle enumeration):
 
@@ -565,7 +579,7 @@ def topological_sort(self) -> List[DepKey]:
         raise DependencyCycleError(cycle + [cycle[0]] if cycle else [])
 ```
 
-2. **Cycle detection** (graphlib; networkx optional for full lists):
+1. **Cycle detection** (graphlib; networkx optional for full lists):
 
 ```python
 from typing import List
@@ -587,7 +601,7 @@ def detect_cycles(self) -> List[List[DepKey]]:
         return [cycle + [cycle[0]]] if cycle else []
 ```
 
-3. **Mermaid export** (ADR-018):
+1. **Mermaid export** (ADR-018):
 
 ```python
 def _key_id(dep) -> str:
@@ -635,7 +649,7 @@ injector = Injector()
 injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 ```
 
-2. **TRANSIENT** (new each time):
+1. **TRANSIENT** (new each time):
 
 ```python
 # New instance per resolve
@@ -650,7 +664,7 @@ injector = Injector()
 injector.register(Request, lambda: Request(), Scope.TRANSIENT)
 ```
 
-3. **REQUEST** (request/task scope):
+1. **REQUEST** (request/task scope):
 
 ```python
 # Request-level singleton (isolated by contextvars)
@@ -763,7 +777,7 @@ class ScopeManager:
         state.scope = ScopeContext()
 ```
 
-4. **SESSION** (session/tenant scope):
+1. **SESSION** (session/tenant scope):
 
 ```python
 # Session-level singleton (reused across requests, supports explicit clear_session)
@@ -836,8 +850,8 @@ class Injector:
 **Compilation optimizations**:
 
 1. Pre-split dependencies into `precompiled`, `lazy`, `dynamic` lists
-1. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
-1. Plan normalization (stable ordering, avoid dict order effects)
+2. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
+3. Plan normalization (stable ordering, avoid dict order effects)
 
 **Performance target**: reduce reflection overhead (see `guides/perf/01_BENCHMARKS.md`)
 
@@ -926,11 +940,11 @@ flowchart LR
  class C,D layer2
 ```
 
-#### Diagram highlights
+#### Diagram highlights (continued)
 
 1. **Simple registration flow**: register -> Registry -> Graph -> version, 4 steps
-1. **Version management**: increment on each registration for plan invalidation
-1. **Graph sync**: registration updates the dependency graph immediately
+2. **Version management**: increment on each registration for plan invalidation
+3. **Graph sync**: registration updates the dependency graph immediately
 
 **Key takeaway**: Registration takes effect immediately.
 
@@ -944,16 +958,17 @@ flowchart LR
 - Extract `{'db': Database, 'cache': Cache}`
 - `cached_property` caches the result
 
-2. **Injector.resolve_all**
+1. **Injector.resolve_all**
 
-- `resolve(Database)`: cycle check -> registration check -> SINGLETON cache -> `factory()` -> `<PostgresDB>`
+- `resolve(Database)`: cycle check -> registration check -> SINGLETON cache -> `factory()` ->
+  `<PostgresDB>`
 - `resolve(Cache)`: `factory()` -> `<RedisCache>`
 
-3. **Execute**: `handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
-1. **Return**: `Result[Exception, User]` (ADR-004)
+1. **Execute**: `handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
+2. **Return**: `Result[Exception, User]` (ADR-004)
 
-Note: `RedisCache` is illustrative; any Redis-protocol engine (for example, Dragonfly)
-works when you stay within core Redis commands.
+Note: `RedisCache` is illustrative; any Redis-protocol engine (for example, Dragonfly) works when
+you stay within core Redis commands.
 
 ### 5.3 Execution flow - compiled, ADR-013
 
@@ -965,14 +980,15 @@ works when you stay within core Redis commands.
 - `entry = _plan_cache.get(comp_key)` -> hit
 - `entry.plan.is_valid(registry_version, graph_version)?` -> yes (version match)
 
-2. **ExecutionPlan.run**
+1. **ExecutionPlan.run**
 
 - Resolve precompiled deps via cached `DepKey` + `Registration`
 - Resolve lazy deps via `Lazy[T]` wrappers
 - Resolve dynamic deps via normal Injector path
 - Apply overrides and run the computation
 
-3. **Return**: `Result[Exception, User]` - avoid reflection; speedup targets in `guides/perf/01_BENCHMARKS.md`
+1. **Return**: `Result[Exception, User]` - avoid reflection; speedup targets in
+   `guides/perf/01_BENCHMARKS.md`
 
 ### 5.4 Async execution flow - ADR-010
 
@@ -985,8 +1001,8 @@ works when you stay within core Redis commands.
 - `await resolve(Cache)`: `await factory()` -> `<RedisCache>`
 - Benefit: targeted speedup via I/O overlap (see `guides/perf/01_BENCHMARKS.md`)
 
-2. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
-1. **Return**: `Result[Exception, User]`
+1. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
+2. **Return**: `Result[Exception, User]`
 
 ---
 

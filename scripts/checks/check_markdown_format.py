@@ -5,22 +5,20 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from typing import Iterable
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
@@ -29,24 +27,25 @@ SERIES_RE = re.compile(r'^\d{2}$')
 CORE_PARTS_MIN = 5
 PACKAGE_README_PARTS = 3
 MAX_HEADING_LEVEL = 6
+NON_CANONICAL_BREAK_RE = re.compile(r'^\s*([*_=-])\1{2,}\s*$')
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def first_non_empty(lines: list, start: int = 0) -> tuple:
+def _first_non_empty(lines: list, start: int = 0) -> tuple:
     for idx in range(start, len(lines)):
         if lines[idx].strip():
             return idx, lines[idx]
     return None, None
 
 
-def is_front_matter(line: str) -> bool:
+def _is_front_matter(line: str) -> bool:
     return line.strip() == '---'
 
 
-def find_front_matter_end(lines: list, start: int) -> int:
+def _find_front_matter_end(lines: list, start: int) -> int:
     for idx in range(start, len(lines)):
         if lines[idx].strip() == '---':
             return idx
@@ -120,14 +119,18 @@ def _check_root_readme(rel_path: Path, title: str) -> list:
 def _check_package_readme(rel_path: Path, title: str) -> list:
     """Return check package readme."""
     parts = rel_path.parts
-    if len(parts) == PACKAGE_README_PARTS and parts[0] == 'packages' and parts[2] == 'README.md':
+    if (
+        len(parts) == PACKAGE_README_PARTS
+        and parts[0] == PACKAGES_DIRNAME
+        and parts[2] == 'README.md'
+    ):
         expected = parts[1]
         if not title.startswith(expected):
             return [f"{rel_path}: H1 title must start with '{expected}'"]
     return []
 
 
-def check_heading_prefix(rel_path: Path, title: str) -> list:
+def _check_heading_prefix(rel_path: Path, title: str) -> list:
     errors = []
     errors.extend(_check_ssot_title(rel_path, title))
     errors.extend(_check_ssot_special_files(rel_path, title))
@@ -140,14 +143,14 @@ def check_heading_prefix(rel_path: Path, title: str) -> list:
 
 def _front_matter_start(lines: list) -> tuple:
     """Return front matter start."""
-    first_idx, first_line = first_non_empty(lines)
+    first_idx, first_line = _first_non_empty(lines)
     if first_line is None:
         return None, None, []
-    if is_front_matter(first_line):
-        end_idx = find_front_matter_end(lines, first_idx + 1)
+    if _is_front_matter(first_line):
+        end_idx = _find_front_matter_end(lines, first_idx + 1)
         if end_idx == -1:
             return first_idx, None, [f'{first_idx + 1} front matter not closed']
-        first_idx, first_line = first_non_empty(lines, end_idx + 1)
+        first_idx, first_line = _first_non_empty(lines, end_idx + 1)
     return first_idx, first_line, []
 
 
@@ -160,7 +163,7 @@ def _check_h1(lines: list, rel_path: Path) -> list:
         errors.append(f'{rel_path}:{first_idx + 1} missing H1 heading at document start')
         return errors
     title = first_line[2:].strip()
-    errors.extend(check_heading_prefix(rel_path, title))
+    errors.extend(_check_heading_prefix(rel_path, title))
     return errors
 
 
@@ -211,6 +214,20 @@ def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
     return errors
 
 
+def _check_canonical_breaks(lines: list, rel_path: Path) -> list:
+    """Return canonical break violations."""
+    errors = []
+    for idx, line in enumerate(lines, 1):
+        if not NON_CANONICAL_BREAK_RE.match(line):
+            continue
+        if line.strip() == '---':
+            continue
+        errors.append(
+            f'{rel_path}:{idx} use "---" for thematic breaks; remove long separators',
+        )
+    return errors
+
+
 def _iter_markdown_files(root: Path) -> Iterable[Path]:
     """Return iter markdown files."""
     skip_roots = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
@@ -223,16 +240,22 @@ def _iter_markdown_files(root: Path) -> Iterable[Path]:
         yield path
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     root = repo_root()
     errors = []
 
     for path in _iter_markdown_files(root):
         rel_path = path.relative_to(root)
-        text = path.read_text(encoding='utf-8-sig', errors='replace')
+        text = read_text(path, encoding='utf-8-sig', errors='replace')
         lines = text.splitlines()
         errors.extend(_check_h1(lines, rel_path))
         errors.extend(_scan_fences_and_headings(lines, rel_path))
+        errors.extend(_check_canonical_breaks(lines, rel_path))
 
     if errors:
         print('Markdown format issues detected:')
@@ -243,10 +266,6 @@ def main() -> int:
     print('Markdown format check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -8,9 +8,13 @@
 - **Latest Version**: 1.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR addresses core type abstractions; Result and Effect are the only FP abstractions in core; user-defined HKT simulations remain out of scope; it applies to di-effect-core.
+> **Boundary Statement**: This ADR addresses core type abstractions; Result and Effect are the only
+> FP abstractions in core; user-defined HKT simulations remain out of scope; it applies to
+> di-effect-core.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -40,15 +44,18 @@
 
 ## Background
 
-HKT can unify Functor/Monad abstractions across core types, reducing combinator duplication. Python lacks native HKT support, and most simulations rely on complex typing tricks or checker plugins.
+HKT can unify Functor/Monad abstractions across core types, reducing combinator duplication. Python
+lacks native HKT support, and most simulations rely on complex typing tricks or checker plugins.
 
-For long-lived enterprise usage, toolchain compatibility and readability outweigh theoretical completeness.
+For long-lived enterprise usage, toolchain compatibility and readability outweigh theoretical
+completeness.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: Should the core introduce HKT simulation to unify type abstractions while preserving toolchain compatibility?
+**Core Question**: Should the core introduce HKT simulation to unify type abstractions while
+preserving toolchain compatibility?
 
 ### First-Principles Requirements - Invariants
 
@@ -78,19 +85,23 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Type system**: Use typing and typing_extensions only; no mypy or pyright plugins.
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
+  ADR-008.
+- **Type system**: Use typing and typing_extensions only; no type-checker plugins.
 - **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **FP Boundary**: Result and Effect are the only FP abstractions in core (ADR-003).
-- **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external typing plugins in core.
+- **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external
+  typing plugins in core.
 
 **Continued**:
 
@@ -102,7 +113,9 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 
 ## Decision
 
-**Selected Approach**: Do not implement HKT simulation in core (rejected proposal). Use first-order generics and type-specific Protocols when needed. This aligns with ADR-003: Result and Effect are the only FP abstractions in core.
+**Selected Approach**: Do not implement HKT simulation in core (rejected proposal). Use first-order
+generics and type-specific Protocols when needed. This aligns with ADR-003: Result and Effect are
+the only FP abstractions in core.
 
 ### Key Properties Coverage
 
@@ -137,7 +150,7 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 ### Derivation Steps - From Invariants to Design
 
 1. Toolchain compatibility -> no HKT simulation in core.
-1. Rule of Three -> Protocols for reuse.
+2. Rule of Three -> Protocols for reuse.
 
 ---
 
@@ -169,7 +182,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Core does not depend on user-defined HKT abstractions and keeps FP adapters in extensions.
+**Isolation Mechanism**: Core does not depend on user-defined HKT abstractions and keeps FP adapters
+in extensions.
 
 ---
 

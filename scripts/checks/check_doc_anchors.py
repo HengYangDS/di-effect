@@ -13,7 +13,6 @@ Exit codes:
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Callable
@@ -24,32 +23,24 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Check internal markdown anchors.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 HEADING_RE = re.compile(r'^(#{1,6})\s+(.*)$')
 LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 _DEFAULTS = SimpleNamespace(
     root='docs/ssot',
@@ -61,6 +52,12 @@ _DEFAULTS = SimpleNamespace(
     ),
     only_readmes=False,
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Check internal markdown anchors.', add_completion=False)
 
 
 @app.command()
@@ -113,17 +110,22 @@ def run(  # noqa: PLR0913
     return _run(args)
 
 
-def strip_code_fences(text: str) -> str:
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _strip_code_fences(text: str) -> str:
     return re.sub(r'```.*?```', '', text, flags=re.S)
 
 
-def slugify_heading(text: str, slugify: Callable[[str], str]) -> str:
+def _slugify_heading(text: str, slugify: Callable[[str], str]) -> str:
     text = re.sub(r'\s+#*\s*$', '', text).strip()
     text = re.sub(r'<[^>]+>', '', text)
     return slugify(text)
 
 
-def iter_md_files(
+def _iter_md_files(
     root: Path,
     include_archives: bool,
     include_translation_backup: bool,
@@ -134,12 +136,12 @@ def iter_md_files(
             continue
         if not include_archives and 'archives' in path.parts:
             continue
-        if is_translation_backup(path) and not include_translation_backup:
+        if _is_translation_backup(path) and not include_translation_backup:
             continue
         yield path
 
 
-def build_heading_slugs(
+def _build_heading_slugs(
     md_files: Iterable[Path],
     slugify: Callable[[str], str],
 ) -> Dict[Path, Set[str]]:
@@ -147,11 +149,11 @@ def build_heading_slugs(
     for path in md_files:
         used: Dict[str, int] = {}
         slugs: Set[str] = set()
-        for line in path.read_text(encoding='utf-8-sig').splitlines():
+        for line in read_text(path, encoding='utf-8-sig').splitlines():
             match = HEADING_RE.match(line)
             if not match:
                 continue
-            slug = slugify_heading(match.group(2), slugify)
+            slug = _slugify_heading(match.group(2), slugify)
             base = slug
             count = used.get(base, 0)
             if count:
@@ -162,28 +164,28 @@ def build_heading_slugs(
     return heading_slugs
 
 
-def is_external(target: str) -> bool:
+def _is_external(target: str) -> bool:
     return bool(re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*://', target))
 
 
-def should_skip_file_target(file_part: str) -> bool:
+def _should_skip_file_target(file_part: str) -> bool:
     return bool(file_part and Path(file_part).suffix and not file_part.lower().endswith('.md'))
 
 
-def is_translation_backup(path: Path) -> bool:
+def _is_translation_backup(path: Path) -> bool:
     return any(part.startswith('translation-backup') for part in path.parts)
 
 
-def find_broken_links(
+def _find_broken_links(
     md_files: Iterable[Path],
     heading_slugs: Dict[Path, Set[str]],
 ) -> List[Tuple[Path, str, str]]:
     broken: List[Tuple[Path, str, str]] = []
     for path in md_files:
-        text = strip_code_fences(path.read_text(encoding='utf-8-sig'))
+        text = _strip_code_fences(read_text(path, encoding='utf-8-sig'))
         for match in LINK_RE.finditer(text):
             target = match.group(1).strip()
-            if not target or is_external(target):
+            if not target or _is_external(target):
                 continue
             if '#' in target:
                 file_part, anchor = target.split('#', 1)
@@ -191,7 +193,7 @@ def find_broken_links(
                 file_part, anchor = target, ''
             if file_part and '?' in file_part:
                 file_part = file_part.split('?', 1)[0]
-            if should_skip_file_target(file_part):
+            if _should_skip_file_target(file_part):
                 continue
 
             target_path = path.resolve() if file_part == '' else (path.parent / file_part).resolve()
@@ -206,7 +208,7 @@ def find_broken_links(
     return broken
 
 
-def resolve_root(root_value: str) -> Path:
+def _resolve_root(root_value: str) -> Path:
     candidate = Path(root_value)
     if candidate.is_absolute():
         return candidate
@@ -216,7 +218,7 @@ def resolve_root(root_value: str) -> Path:
 
 def _run(args) -> int:
     """Run."""
-    root = resolve_root(args.root)
+    root = _resolve_root(args.root)
     if not root.exists():
         print(f'Root not found: {root}')
         return 2
@@ -234,12 +236,12 @@ def _run(args) -> int:
             path
             for path in root.rglob('README.md')
             if (args.include_archives or 'archives' not in path.parts)
-            and (args.include_translation_backup or not is_translation_backup(path))
+            and (args.include_translation_backup or not _is_translation_backup(path))
             and not (exclude_dirs and any(part in exclude_dirs for part in path.parts))
         ]
     else:
         md_files = list(
-            iter_md_files(
+            _iter_md_files(
                 root,
                 args.include_archives,
                 args.include_translation_backup,
@@ -247,8 +249,8 @@ def _run(args) -> int:
             )
         )
 
-    heading_slugs = build_heading_slugs(md_files, slugify)
-    broken = find_broken_links(md_files, heading_slugs)
+    heading_slugs = _build_heading_slugs(md_files, slugify)
+    broken = _find_broken_links(md_files, heading_slugs)
 
     if not broken:
         print('No broken anchors found.')
@@ -260,13 +262,14 @@ def _run(args) -> int:
     return 1
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

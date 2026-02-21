@@ -28,10 +28,11 @@ Goal: identify L1 bottlenecks and close the optimization loop.
 Steps:
 
 1. Decompose: ingest to normalize to aggregate to publish.
-1. Capture P95/P99 and throughput per stage.
-1. Map against SLA budget to find bottlenecks.
+2. Capture P95/P99 and throughput per stage.
+3. Map against SLA budget to find bottlenecks.
 
-Example metric table (align with DDB-14.01 in `docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`):
+Example metric table (align with DDB-14.01 in
+`docs/research/vendors/dolphindb/sections/14_sla_budget_and_gates.md`):
 
 | Stage     | Metric          | Target                                                                                                                                                                                                                                          |
 | --------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,6 +43,8 @@ Example metric table (align with DDB-14.01 in `docs/research/vendors/dolphindb/s
 
 Notes:
 
-- Use the L1 baseline per DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and the policy budget shares to compute absolute values.
+- Use the L1 baseline per DDB-07.05 in
+  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and the policy budget
+  shares to compute absolute values.
 - Optimize only the bottleneck stage, not the whole chain.
 - Always re-run regression and keep rollback ready.

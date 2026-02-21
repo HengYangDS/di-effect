@@ -1,13 +1,14 @@
 # di-effect
 
-Monorepo for the di-effect ecosystem packages.
-Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+Monorepo for the di-effect ecosystem packages. Reference map:
+[docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
+(Dao -> Fa -> Shu -> Yong)
 
 ## Installation
 
 ### Internal Network (CFI)
 
-**Option 1: Git Reference (Recommended)**
+#### Option 1: Git Reference (Recommended)
 
 ```bash
 # Install core package
@@ -17,7 +18,7 @@ pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@
 pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
 ```
 
-**Option 2: Clone + Editable Install**
+##### Option 2: Clone + Editable Install
 
 ```bash
 git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
@@ -29,7 +30,7 @@ pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
 ```
 
-**Option 3: Internal PyPI (if configured)**
+###### Option 3: Internal PyPI (if configured)
 
 ```bash
 pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
@@ -79,7 +80,6 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 - [docs/README.md](docs/README.md) - Documentation index
 - [docs/ssot/README.md](docs/ssot/README.md) - Design SSOT index
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) - Contributing guide
-- [SECURITY.md](SECURITY.md) - Security policy
 
 ---
 
@@ -103,7 +103,8 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 - di-effect-system: System helpers (filelock).
 - di-effect-collections: Collection helpers (bidict).
 - di-effect-web: Web integration helpers (request scope wrappers).
-- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).
+- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis
+  (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).
 - di-effect-cloud: Cloud environment helpers (credentials and regions).
 - di-effect-stream: Streaming helpers (message scope + Kafka/RabbitMQ connectors).
 - di-effect-distributed: Distributed compute helpers (Dask/Ray).
@@ -151,21 +152,26 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ## Development
 
-- Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional), RUN-75..RUN-79 (check/lint/format/type-check).
+- Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional),
+  RUN-75..RUN-79 (check/lint/format/type-check).
 - Conda environment: `.config/env/environment.yml`.
 - uv lockfiles: `.config/requirements/requirements-dev.lock` (plus optional lockfiles via RUN-72).
 - CI templates: `.config/ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
-- IDE sync (PyCharm): `make ide-sync` updates the tracked template under `.config/ide/pycharm`; apply locally with `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `make ide-check`.
-- Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
+- IDE sync (PyCharm): `make ide-sync` updates the tracked template under `.config/ide/pycharm`;
+  apply locally with `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or
+  `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `make ide-check`.
+- Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs +
+  canonical CLI).
 - Env bootstrap helper: ENV-00 (see runbook for options).
 - Optional deps: `.config/requirements/requirements-optional-pydantic1.txt` (pydantic\<2) or
-  `.config/requirements/requirements-optional-pydantic2.txt` (pydantic>=2) are generated from pyproject (not SSOT);
-  use RUN-73 for lockfiles.
+  `.config/requirements/requirements-optional-pydantic2.txt` (pydantic>=2) are generated from
+  pyproject (not SSOT); use RUN-73 for lockfiles.
 - Build a package: RUN-97.
 - Install editable: ENV-12.
 - SSOT maintenance: update `docs/ssot` directly; use SSOT-09 for count checks.
-- Optional: install `immutables` for the fastest map backend (ENV-13; Windows may require Visual C++ Build Tools if no wheel exists).
+- Optional: install `immutables` for the fastest map backend (ENV-13; Windows may require Visual C++
+  Build Tools if no wheel exists).
 - Dev deps bundle: ENV-04 (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
 - Regenerate requirements (from pyproject), tooling, policy appendices: RUN-61..RUN-64.
 - Policy gate details: RUN-02..RUN-07 and SSOT-15..SSOT-21 (see runbook for full list).
@@ -175,22 +181,30 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Docs build (Sphinx): RUN-16.
 - Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
 - Maintenance: RUN-50/RUN-51 (see runbook for dry-run variants).
-- Integration env template: `.config/env/.env.integration.example` (copy to `.env` or export vars); local defaults: `.config/env/.env.integration.local`.
+- Integration env template: `.config/env/.env.integration.example` (copy to
+  `.config/env/.env.integration.local` or export vars; keep the local file untracked).
 - Integration stack + suite: RUN-40/RUN-41.
 - Smoke scripts (env-gated): RUN-24/RUN-25 (set `DI_EFFECT_SMOKE_ENABLE=1`).
 - Run tox quality gates: RUN-98.
-- Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker` (optional synthetic data), and `allure-pytest` for Allure reports.
+- Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker`
+  (optional synthetic data), and `allure-pytest` for Allure reports.
 
 ---
 
 ## Autonomous workflow
 
 - Run unattended maintenance and policy checks with RUN-53.
+
 - Summarize and gate assumption defaults with RUN-54.
+
 - Review `var/evidence/<tag>/assumptions.json` and `assumptions-summary.txt` for revisit items.
+
 - Example (daily):
-  - `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit`
-  - `python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
+
+  ```bash
+  python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit
+  python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit
+  ```
 
 ---
 

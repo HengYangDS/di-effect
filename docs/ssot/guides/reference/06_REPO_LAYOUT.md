@@ -4,7 +4,8 @@
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
 - **Last Updated**: 2026-02-21
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 ---
 
@@ -54,7 +55,8 @@
 Use MECE buckets; keep each output in exactly one place:
 
 - **Evidence**: `var/evidence/` (auditable runs, logs, snapshots).
-- **Artifacts**: `var/artifacts/` (generated assets and deliverables; docs builds under `var/artifacts/docs/`).
+- **Artifacts**: `var/artifacts/` (generated assets and deliverables; docs builds under
+  `var/artifacts/docs/`).
 - **Benchmarks**: `var/benchmarks/` (pytest-benchmark outputs and baselines).
 - **Reports**: `var/reports/` (test, coverage, quality reports).
 - **Caches**: `var/cache/` (disposable caches only).
@@ -63,11 +65,11 @@ Use MECE buckets; keep each output in exactly one place:
 - **Tmp**: `var/tmp/` (scratch space and legacy migrations).
 - **Venvs**: `var/venvs/` (local environments).
 
-The `var/` top level must contain only canonical directories. SSOT-27 enforces
-this; use RUN-50 to normalize and move strays into the canonical tree.
+The `var/` top level must contain only canonical directories. SSOT-27 enforces this; use RUN-50 to
+normalize and move strays into the canonical tree.
 
-Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are
-not committed; regenerate with RUN-16 or `make docs`.
+Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are not committed;
+regenerate with RUN-16 or `make docs`.
 
 ---
 
@@ -76,7 +78,8 @@ not committed; regenerate with RUN-16 or `make docs`.
 - `tools/` stores config and compose definitions only.
 - See `tools/README.md` for the config-to-state mapping.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
-- Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under `var/tools/integration/`.
+- Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under
+  `var/tools/integration/`.
 - Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to override.
 - dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
 - Use RUN-52 to normalize tool state when it lands under `tools/`.
@@ -86,12 +89,16 @@ not committed; regenerate with RUN-16 or `make docs`.
 ## Rules
 
 - All generated output must go under `var/`.
-- Dependency manifests and lockfiles (`.config/requirements/requirements-*.txt`, `.config/requirements/requirements-*.lock`) are versioned inputs, not runtime artifacts.
-- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
+- Dependency manifests and lockfiles (`.config/requirements/requirements-*.txt`,
+  `.config/requirements/requirements-*.lock`) are versioned inputs, not runtime artifacts.
+- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
+  `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
+  `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
 - Tool state must not live under `tools/` (guarded by SSOT-24).
 - Tool caches (for example, `tools/**/__pycache__`) must be removed; use RUN-51.
 - Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/`.
-- Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of `tools/`.
+- Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of
+  `tools/`.
 
 ---
 

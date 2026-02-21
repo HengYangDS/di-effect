@@ -2,12 +2,14 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ## Purpose
 
-This map lists ADR-to-ADR references for impact analysis.
-It is a navigation aid, not a replacement for SSOT decisions inside each ADR.
+This map lists ADR-to-ADR references for impact analysis. It is a navigation aid, not a replacement
+for SSOT decisions inside each ADR.
 
 ---
 
@@ -21,8 +23,10 @@ It is a navigation aid, not a replacement for SSOT decisions inside each ADR.
 
 ## Implementation Gates (post-acceptance)
 
-- ADR-034: determinism tests (spec build/compile) + policy registry (`di_effect_data/policy/registry.toml`) lint passes.
-- ADR-035: parity tests (at least one orchestrator) + deterministic export ordering tests + policy registry (`di_effect_data/policy/registry.toml`) lint passes.
+- ADR-034: determinism tests (spec build/compile) + policy registry
+  (`di_effect_data/policy/registry.toml`) lint passes.
+- ADR-035: parity tests (at least one orchestrator) + deterministic export ordering tests + policy
+  registry (`di_effect_data/policy/registry.toml`) lint passes.
 
 ---
 

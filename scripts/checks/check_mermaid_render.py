@@ -1,0 +1,391 @@
+"""Validate Mermaid blocks by rendering with mermaid-cli."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed
+from pathlib import Path
+from types import SimpleNamespace
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Set
+from typing import Tuple
+
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import normalize_path
+from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+DEFAULT_ROOT = Path('docs')
+DEFAULT_CONFIG = Path('.config/markdown/mermaid.json')
+DEFAULT_OUTPUT = Path('var/artifacts/docs/mermaid')
+
+FENCE_START_RE = re.compile(r'^\s*([`~]{3,})\s*mermaid(?:\s+.*)?$')
+FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
+
+EXCLUDE_DIRS = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to scan (defaults to --root).',
+)
+
+app = typer.Typer(help='Render Mermaid blocks to validate syntax.', add_completion=False)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    root: str = typer.Option(
+        str(DEFAULT_ROOT),
+        '--root',
+        help='Root directory to scan for Markdown files.',
+    ),
+    mermaid_config: str = typer.Option(
+        str(DEFAULT_CONFIG),
+        '--mermaid-config',
+        help='Mermaid CLI config file path.',
+    ),
+    output_dir: str = typer.Option(
+        str(DEFAULT_OUTPUT),
+        '--output-dir',
+        help='Output directory for rendered Mermaid diagrams.',
+    ),
+    jobs: int = typer.Option(
+        0,
+        '--jobs',
+        '-j',
+        help='Number of parallel render jobs (0 = auto).',
+    ),
+    cache: bool = typer.Option(
+        True,
+        '--cache/--no-cache',
+        help='Reuse renders when Mermaid blocks are unchanged.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    paths: List[Path] = PATHS_ARGUMENT,
+) -> int:
+    args = SimpleNamespace(
+        root=root,
+        mermaid_config=mermaid_config,
+        output_dir=output_dir,
+        jobs=jobs,
+        cache=cache,
+        paths=paths,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    repo = repo_root()
+    env_jobs = os.getenv('DI_EFFECT_MERMAID_JOBS')
+    if env_jobs and args.jobs == 0:
+        try:
+            args.jobs = int(env_jobs)
+        except ValueError:
+            print(f'Invalid DI_EFFECT_MERMAID_JOBS: {env_jobs}', file=sys.stderr)
+    env_cache = os.getenv('DI_EFFECT_MERMAID_CACHE')
+    if env_cache:
+        args.cache = env_cache.strip().lower() in ('1', 'true', 'yes', 'on')
+    root_path = normalize_path(Path(args.root), repo)
+    config_path = normalize_path(Path(args.mermaid_config), repo)
+    output_dir = normalize_path(Path(args.output_dir), repo)
+    return _run(args, repo, root_path, config_path, output_dir)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _probe_command(cmd: Sequence[str]) -> bool:
+    try:
+        result = subprocess.run(
+            [*cmd, '--version'],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return False
+    return result.returncode == 0
+
+
+def _wrap_cmd(exe: str) -> Sequence[str]:
+    if sys.platform.startswith('win') and exe.lower().endswith(('.cmd', '.bat')):
+        return ['cmd', '/c', exe]
+    return [exe]
+
+
+def _select_command(repo: Path) -> Sequence[str]:
+    local_bin = repo / 'node_modules' / '.bin'
+    local_mmdc = local_bin / 'mmdc'
+    local_mmdc_cmd = local_bin / 'mmdc.cmd'
+    if local_mmdc_cmd.exists():
+        return _wrap_cmd(str(local_mmdc_cmd))
+    if local_mmdc.exists():
+        return _wrap_cmd(str(local_mmdc))
+    mmdc = shutil.which('mmdc')
+    if mmdc:
+        return _wrap_cmd(mmdc)
+    npx = shutil.which('npx')
+    if npx:
+        cmd = _wrap_cmd(npx)
+        return [*cmd, '--yes', '@mermaid-js/mermaid-cli']
+    print(
+        'mermaid-cli is not available. Install mmdc or ensure npx can fetch it.',
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+
+def _is_excluded(path: Path) -> bool:
+    return any(part in EXCLUDE_DIRS for part in path.parts)
+
+
+def _expand_paths(paths: List[Path]) -> List[Path]:
+    expanded: List[Path] = []
+    seen: Set[Path] = set()
+    for path in paths:
+        if path.is_dir():
+            for md_path in path.rglob('*.md'):
+                if _is_excluded(md_path):
+                    continue
+                if md_path not in seen:
+                    seen.add(md_path)
+                    expanded.append(md_path)
+            continue
+        if path.suffix.lower() != '.md':
+            continue
+        if _is_excluded(path):
+            continue
+        if path not in seen:
+            seen.add(path)
+            expanded.append(path)
+    return expanded
+
+
+def _extract_blocks(path: Path) -> List[str]:
+    try:
+        lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+    except OSError:
+        return []
+    blocks: List[str] = []
+    current: List[str] = []
+    fence_char = None
+    fence_len = 0
+    in_mermaid = False
+
+    for line in lines:
+        stripped = line.strip()
+        if not in_mermaid:
+            match = FENCE_START_RE.match(stripped)
+            if match:
+                fence_char = match.group(1)[0]
+                fence_len = len(match.group(1))
+                in_mermaid = True
+                current = []
+            continue
+
+        end_match = FENCE_END_RE.match(stripped)
+        if (
+            end_match
+            and end_match.group(1)[0] == fence_char
+            and len(end_match.group(1)) >= fence_len
+        ):
+            blocks.append('\n'.join(current))
+            in_mermaid = False
+            fence_char = None
+            fence_len = 0
+            current = []
+            continue
+
+        current.append(line)
+
+    return blocks
+
+
+def _artifact_paths(output_dir: Path, rel_path: Path, index: int) -> Tuple[Path, Path, Path]:
+    digest = hashlib.sha1(f'{rel_path.as_posix()}:{index}'.encode('utf-8')).hexdigest()[:12]
+    stem = rel_path.stem.replace(' ', '_')
+    base = f'{stem}_{index:02d}_{digest}'
+    return output_dir / f'{base}.mmd', output_dir / f'{base}.svg', output_dir / f'{base}.sha1'
+
+
+def _block_hash(block: str, config_hash: str) -> str:
+    digest = hashlib.sha1()
+    digest.update(config_hash.encode('utf-8'))
+    digest.update(b'\n')
+    digest.update(block.encode('utf-8'))
+    return digest.hexdigest()
+
+
+def _resolve_jobs(jobs: int) -> int:
+    if jobs <= 0:
+        cpu_count = os.cpu_count() or 1
+        if os.getenv('CI'):
+            return max(4, min(8, cpu_count))
+        return max(4, min(16, cpu_count))
+    return max(1, jobs)
+
+
+def _render_block(
+    cmd: Sequence[str],
+    config_path: Path,
+    input_path: Path,
+    output_path: Path,
+    root: Path,
+) -> int:
+    render_cmd = [
+        *cmd,
+        '-i',
+        str(input_path),
+        '-o',
+        str(output_path),
+        '--quiet',
+        '--configFile',
+        str(config_path),
+    ]
+    result = subprocess.run(render_cmd, cwd=str(root), check=False)
+    return result.returncode
+
+
+def _run(  # noqa: C901, PLR0912, PLR0915
+    args: SimpleNamespace,
+    repo: Path,
+    root_path: Path,
+    config_path: Path,
+    output_dir_path: Path,
+) -> int:
+    if not config_path.exists():
+        print(f'Config file not found: {config_path}', file=sys.stderr)
+        return 2
+    output_dir_path.mkdir(parents=True, exist_ok=True)
+
+    normalized_paths = [normalize_path(path, repo) for path in args.paths] if args.paths else []
+    if not normalized_paths:
+        normalized_paths = [root_path]
+    normalized_paths = _expand_paths(normalized_paths)
+
+    if not normalized_paths:
+        print('No Markdown files to scan.')
+        return 0
+
+    cmd = _select_command(repo)
+    failures = 0
+    total_blocks = 0
+    skipped = 0
+    render_jobs: List[Tuple[Path, int, str, Path, Path, Path]] = []
+
+    try:
+        config_hash = hashlib.sha1(config_path.read_bytes()).hexdigest()
+    except OSError as exc:
+        print(f'Failed to read config file: {config_path} ({exc})', file=sys.stderr)
+        return 2
+
+    for md_path in normalized_paths:
+        rel = md_path.relative_to(repo)
+        blocks = _extract_blocks(md_path)
+        if not blocks:
+            continue
+        for idx, block in enumerate(blocks, 1):
+            total_blocks += 1
+            input_path, output_path, hash_path = _artifact_paths(output_dir_path, rel, idx)
+            content_hash = _block_hash(block, config_hash)
+            if args.cache and output_path.exists() and hash_path.exists():
+                try:
+                    cached_hash = read_text(hash_path, encoding='utf-8').strip()
+                except OSError:
+                    cached_hash = ''
+                if cached_hash == content_hash:
+                    skipped += 1
+                    continue
+            write_text(input_path, block + '\n', encoding='utf-8', newline='\n')
+            render_jobs.append((rel, idx, content_hash, input_path, output_path, hash_path))
+
+    if total_blocks == 0:
+        print('No Mermaid blocks found.')
+        return 0
+
+    if render_jobs:
+        jobs_count = _resolve_jobs(args.jobs)
+        with ThreadPoolExecutor(max_workers=jobs_count) as executor:
+            future_map = {
+                executor.submit(_render_block, cmd, config_path, job[3], job[4], repo): job
+                for job in render_jobs
+            }
+            for future in as_completed(future_map):
+                job = future_map[future]
+                rel, idx, content_hash, _input_path, _output_path, hash_path = job
+                try:
+                    exit_code = future.result()
+                except Exception as exc:
+                    failures += 1
+                    print(f'{rel}:{idx} Mermaid render failed ({exc}).')
+                    continue
+                if exit_code != 0:
+                    failures += 1
+                    print(f'{rel}:{idx} Mermaid render failed.')
+                    continue
+                try:
+                    write_text(hash_path, content_hash + '\n', encoding='utf-8', newline='\n')
+                except OSError as exc:
+                    print(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
+
+    if failures:
+        print(f'Failed to render {failures} Mermaid block(s).')
+        return 1
+
+    rendered = len(render_jobs)
+    if skipped:
+        print(
+            f'Rendered {rendered} Mermaid block(s); skipped {skipped} unchanged block(s).',
+        )
+    else:
+        print(f'Rendered {rendered} Mermaid block(s) successfully.')
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

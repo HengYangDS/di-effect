@@ -15,7 +15,8 @@
 
 Notes:
 
-- Thresholds are defined in SSOT Appendix Q.2: `../../../../ssot/guides/data-platform/90_APPENDIX.md`.
+- Thresholds are defined in SSOT Appendix Q.2:
+  `../../../../ssot/guides/data-platform/90_APPENDIX.md`.
 - Thresholds should be refined by asset class and venue.
 - Gold datasets block on violations; Silver/Bronze can degrade.
 - Use SSOT Appendix Q.2 as the canonical quality gate list; this table is an index.

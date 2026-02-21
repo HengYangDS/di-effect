@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-02-16
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 
 Back: [README.md](README.md)
 
@@ -18,9 +19,9 @@ Back: [README.md](README.md)
 ## Precedence Order (Highest to Lowest)
 
 1. CLI options (`--flag`, `--value`)
-1. Environment variables (`DI_EFFECT_<SCRIPT>_<KEY>`)
-1. Config file values (`--config` + optional `--config-section`)
-1. Script defaults
+2. Environment variables (`DI_EFFECT_<SCRIPT>_<KEY>`)
+3. Config file values (`--config` + optional `--config-section`)
+4. Script defaults
 
 ---
 
@@ -91,17 +92,26 @@ Use `--export` to emit resolved values as TOML/JSON for CI reproducibility:
 
 Use doctor to generate a config template (TOML by default):
 
-- `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`
+- Template command:
+
+  ```bash
+  di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy
+  ```
+
 - Add `--template-format json` for JSON output.
+
 - Use `--template-output path/to/config.toml` (or `--config` when templating) to write to a file.
 
 You can also scaffold via `di-effect init`:
 
-- `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`
+- Scaffold command:
+
+  ```bash
+  di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy
+  ```
 
 ---
 
 ## JSON Logging
 
-Use `--log-json` to switch log output to JSON. This is useful for CI and
-structured log collection.
+Use `--log-json` to switch log output to JSON. This is useful for CI and structured log collection.

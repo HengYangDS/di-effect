@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -27,8 +28,8 @@
 
 > **Goal**: Prove DB and object store connectors are modeled via `source.*` and `sink.*` metadata.
 
-This PoC runs a full ETL that reads from an object store-like source (`s3`/`oss` metadata),
-loads to a database (`rdbms` metadata), then reads back and exports to object store.
+This PoC runs a full ETL that reads from an object store-like source (`s3`/`oss` metadata), loads to
+a database (`rdbms` metadata), then reads back and exports to object store.
 
 ---
 
@@ -153,13 +154,16 @@ run_pipeline_with_io(spec, io_manager)
 
 - The PoC uses a stubbed S3 client; `register_object_store_io` decodes CSV when `source.format=csv`.
 - `parse_orders` still casts into numeric types for the transform step.
-- `rdbms` is implemented with SQLite for a dependency-free demo; production adapters map to real DBs.
-- For multi-sink, add multiple `load_step` nodes sharing the same upstream dataset; explicit edges are optional.
+- `rdbms` is implemented with SQLite for a dependency-free demo; production adapters map to real
+  DBs.
+- For multi-sink, add multiple `load_step` nodes sharing the same upstream dataset; explicit edges
+  are optional.
 
 ---
 
 ## Evidence Bundle
 
 - Example file: `examples/data_ingestion/hybrid_storage.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_db_object_store_example`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_db_object_store_example`
 - DSL policy keys: `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

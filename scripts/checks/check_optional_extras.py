@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -14,27 +13,22 @@ from typing import Mapping
 from typing import Optional
 from typing import Set
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._pyproject_io import load_project_table
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Validate optional-dependencies groups for SSOT/MECE.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 EXCLUDED_PARTS = {
     '.git',
@@ -52,8 +46,10 @@ EXCLUDED_PARTS = {
 }
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Validate optional-dependencies groups for SSOT/MECE.', add_completion=False)
 
 
 @app.command()
@@ -78,24 +74,17 @@ def run(
     return _run(args)
 
 
-def iter_pyprojects(root: Path) -> Iterable[Path]:
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _iter_pyprojects(root: Path) -> Iterable[Path]:
     for path in sorted(root.rglob('pyproject.toml')):
         rel_parts = path.relative_to(root).parts
         if any(part in EXCLUDED_PARTS for part in rel_parts):
             continue
         yield path
-
-
-def load_pyproject(path: Path) -> Optional[Dict[str, object]]:
-    try:
-        content = path.read_text(encoding='utf-8-sig')
-        data = tomllib.loads(content)
-    except (OSError, TypeError, ValueError) as exc:
-        raise ValueError(f'Failed to parse {path}: {exc}') from exc
-    project = data.get('project')
-    if not isinstance(project, dict):
-        return None
-    return project
 
 
 def _collect_duplicates(values: List[str]) -> Set[str]:
@@ -222,9 +211,9 @@ def _run(args) -> int:
     root = repo_root() if args.root is None else Path(args.root).resolve()
     errors: List[str] = []
 
-    for path in iter_pyprojects(root):
+    for path in _iter_pyprojects(root):
         rel_path = path.relative_to(root).as_posix()
-        project = load_pyproject(path)
+        project = load_project_table(path)
         if project is None:
             continue
         project_name = project.get('name')
@@ -257,13 +246,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

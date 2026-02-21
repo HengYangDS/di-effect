@@ -12,18 +12,16 @@ from typing import Any
 from typing import Callable
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import build_pythonpath
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import write_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
 # Helpers
@@ -49,12 +47,6 @@ def _require(module_proxy, label: str, optional_available: Callable[[Any], bool]
     if not optional_available(module_proxy):
         raise RuntimeError(f'missing optional dependency: {label}')
     return module_proxy.require(label)
-
-
-def _write_text(path: str, text: str) -> None:
-    """Write text."""
-    with open(path, 'w', encoding='utf-8', newline='\n') as handle:
-        handle.write(text)
 
 
 def _smoke_csv(
@@ -135,6 +127,11 @@ def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, A
     )
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     if not _is_enabled():
         print('DI_EFFECT_SMOKE_ENABLE not set; skipping dataframe IO smoke.')
@@ -176,18 +173,16 @@ def main() -> int:
             optional_available=optional_available,
         )
     else:
-        _write_text(
-            os.path.join(tempfile.gettempdir(), 'di_effect_smoke.txt'),
+        write_text(
+            Path(tempfile.gettempdir()) / 'di_effect_smoke.txt',
             'pyarrow missing; skipped parquet/feather',
+            encoding='utf-8',
+            newline='\n',
         )
 
     print('dataframe IO smoke completed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

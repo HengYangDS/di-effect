@@ -16,4 +16,7 @@ Notes:
 
 - Backups include metadata, access policies, and job configs.
 - Restore drills record `restore_run_id` and verification results.
-- RPO/RTO targets align with GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`; drill cadence aligns with GOV-03.03 in `docs/research/platform/governance/sections/03_drill_checklist.md` and GOV-09.04 in `docs/research/platform/governance/sections/09_chaos_drills.md`.
+- RPO/RTO targets align with GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md`; drill cadence aligns with
+  GOV-03.03 in `docs/research/platform/governance/sections/03_drill_checklist.md` and GOV-09.04 in
+  `docs/research/platform/governance/sections/09_chaos_drills.md`.

@@ -16,15 +16,6 @@ from typing import Iterable
 from typing import Tuple
 
 # ============================================================================
-# Constants
-# ============================================================================
-
-_CONTENT_TYPE = 'application/json'
-_OK = '200 OK'
-_NOT_FOUND = '404 Not Found'
-_METHOD_NOT_ALLOWED = '405 Method Not Allowed'
-
-# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -38,6 +29,15 @@ def _json_response(payload: dict, status: str) -> Tuple[str, list, Iterable[byte
     ]
     return status, headers, (body,)
 
+
+# ============================================================================
+# Constants
+# ============================================================================
+
+_CONTENT_TYPE = 'application/json'
+_OK = '200 OK'
+_NOT_FOUND = '404 Not Found'
+_METHOD_NOT_ALLOWED = '405 Method Not Allowed'
 
 # ============================================================================
 # WSGI App

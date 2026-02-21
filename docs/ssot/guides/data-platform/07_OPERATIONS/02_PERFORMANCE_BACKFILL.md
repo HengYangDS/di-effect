@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -53,8 +54,8 @@ Notes:
 
 - Pooling is configured in DI providers, not pipeline code.
 - Adapters consume pooled clients and expose only `source.*` and `sink.*` metadata.
-- Redis pool settings apply to Redis-protocol engines (for example, Dragonfly) when
-  metadata/URIs still use `redis`.
+- Redis pool settings apply to Redis-protocol engines (for example, Dragonfly) when metadata/URIs
+  still use `redis`.
 
 | Resource    | Provider Config                  | Notes                                 |
 | ----------- | -------------------------------- | ------------------------------------- |
@@ -199,7 +200,7 @@ Rules:
 
 ### Capacity Estimation (Minimal)
 
-- Storage capacity = daily rows * row size * retention days * replica count.
+- Storage capacity = daily rows *row size* retention days * replica count.
 - Hot memory = hot partition data size * hot access ratio.
 - Compute = peak QPS * avg latency / target concurrency.
 

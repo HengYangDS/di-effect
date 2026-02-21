@@ -5,7 +5,6 @@
 # ============================================================================
 
 import shutil
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -13,7 +12,7 @@ from typing import Optional
 
 from scripts._shared._artifact_policy import VAR_ARTIFACT_SUBDIRS
 from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -22,16 +21,11 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Normalize var/ layout.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 LEGACY_DIR_MAP = {
@@ -44,6 +38,43 @@ LEGACY_DIR_MAP = {
     'poetry-dev': 'venvs/poetry-dev',
     'test-reports': 'reports/tests',
 }
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Normalize var/ layout.', add_completion=False)
+
+# Helpers
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    apply: bool = typer.Option(False, '--apply', help='Execute moves instead of dry-run.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(apply=apply)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = repo_root()
+    var_root = root / 'var'
+    actions: List[str] = []
+
+    _prepare_var_dirs(var_root, args.apply)
+    _move_legacy_dirs(var_root, actions, args.apply)
+    _move_root_files(var_root, actions, args.apply)
+    _move_remaining(var_root, actions, args.apply)
+    return _emit_actions(actions, args.apply)
+
 
 # ============================================================================
 # Helpers
@@ -182,41 +213,14 @@ def _emit_actions(actions: List[str], apply: bool) -> int:
     return 0
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    apply: bool = typer.Option(False, '--apply', help='Execute moves instead of dry-run.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(apply=apply)
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    root = repo_root()
-    var_root = root / 'var'
-    actions: List[str] = []
-
-    _prepare_var_dirs(var_root, args.apply)
-    _move_legacy_dirs(var_root, actions, args.apply)
-    _move_root_files(var_root, actions, args.apply)
-    _move_remaining(var_root, actions, args.apply)
-    return _emit_actions(actions, args.apply)
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
     return run_app(app)
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

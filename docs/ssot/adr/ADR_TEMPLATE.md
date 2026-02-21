@@ -10,15 +10,20 @@
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: [One sentence describing the boundary (avoid duplication with "Scope"; explicitly exclude legacy systems if relevant)]
+> **Boundary Statement**: \[One sentence describing the boundary (avoid duplication with "Scope";
+> explicitly exclude legacy systems if relevant)\]
 >
-> **Ops Note**: [If dual-path/soft dependency is used, point to Compatibility Strategy or state critical requirements]
+> **Ops Note**: \[If dual-path/soft dependency is used, point to Compatibility Strategy or state
+> critical requirements\]
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: [Start from invariants and assumptions, then constraints and design; state explicit in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references]
+> **Usage**: \[Start from invariants and assumptions, then constraints and design; state explicit
+> in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references\]
 
 ---
 
@@ -74,7 +79,8 @@ Trigger checklist (create an ADR if any apply):
 
 ## Background
 
-[2-3 short paragraphs for business/technical background and long-term evolution goals; avoid repetition]
+\[2-3 short paragraphs for business/technical background and long-term evolution goals; avoid
+repetition\]
 
 ---
 
@@ -84,7 +90,8 @@ Trigger checklist (create an ADR if any apply):
 
 ### First-Principles Requirements - Invariants
 
-> Only the design's intrinsic properties belong here. Environment, dependencies, and version limits go to "Constraints".
+> Only the design's intrinsic properties belong here. Environment, dependencies, and version limits
+> go to "Constraints".
 
 - **Semantic invariant**: [Must-hold mathematical/logical property]
 - **Behavioral invariant**: [Hard constraint on I/O or state evolution]
@@ -107,7 +114,8 @@ Trigger checklist (create an ADR if any apply):
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in the SSOT performance targets. This ADR defines which budgets apply; do not duplicate target values here.
+**Budget note**: Targets are centralized in the SSOT performance targets. This ADR defines which
+budgets apply; do not duplicate target values here.
 
 ---
 
@@ -115,8 +123,10 @@ Trigger checklist (create an ADR if any apply):
 
 - **Compatibility**: \[Python version range; CI matrix is the SSOT in `tox.ini` `envlist`\]
 - **Backports**: \[Allowed/not allowed, e.g., `typing_extensions`\]
-- **Project Standard**: \[e.g., di_effect_compat.attrs.frozen, no dataclasses; see [guidelines.md](../../rules/guidelines.md)\]
-- **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in `pyproject.toml` and lock files\]
+- **Project Standard**: \[e.g., di_effect_compat.attrs.frozen, no dataclasses; see
+  [guidelines.md](../../rules/guidelines.md)\]
+- **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in `pyproject.toml`
+  and lock files\]
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
 - **SSOT**: [Dependencies/compatibility/versions/CI only referenced here, not duplicated]
 
@@ -166,7 +176,8 @@ Trigger checklist (create an ADR if any apply):
 
 ### Decision Tree
 
-Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use HTML line breaks in labels.
+Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use HTML line
+breaks in labels.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -187,14 +198,15 @@ flowchart LR
 ### Derivation Steps
 
 1. [Invariant/constraint] -> [Design/structure]
-1. [Invariant/constraint] -> [Design/structure]
-1. [Invariant/constraint] -> [Design/structure]
+2. [Invariant/constraint] -> [Design/structure]
+3. [Invariant/constraint] -> [Design/structure]
 
 ---
 
 ## Architecture Boundary
 
-Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use HTML line breaks in labels.
+Label rule: keep Mermaid labels single-line; shorten text or split nodes. Do not use HTML line
+breaks in labels.
 
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
@@ -247,18 +259,19 @@ flowchart LR
 
 ### Performance Conclusion
 
-System and performance check results are in [B. Performance and Test Results](#b-performance-and-test-results).
-If there are no performance targets or checks, remove this section and "Acceptance".
-If only partial performance checks exist, state coverage and gaps; keep targets as SSOT here.
-If you use estimates, label them explicitly and describe the method; prefer measured data.
+System and performance check results are in
+[B. Performance and Test Results](#b-performance-and-test-results). If there are no performance
+targets or checks, remove this section and "Acceptance". If only partial performance checks exist,
+state coverage and gaps; keep targets as SSOT here. If you use estimates, label them explicitly and
+describe the method; prefer measured data.
 
 **Acceptance**: Implementation stage only.
 
 1. [CI install covers all supported versions]
-1. [Fast path / optional dependency install + wheels coverage]
-1. [Fallback path auto-degrade + core tests pass]
-1. [Performance regression thresholds enforced in CI]
-1. [Parity/property tests for dual-path or multi-backend behavior]
+2. [Fast path / optional dependency install + wheels coverage]
+3. [Fallback path auto-degrade + core tests pass]
+4. [Performance regression thresholds enforced in CI]
+5. [Parity/property tests for dual-path or multi-backend behavior]
 
 ### Cost and Scope
 
@@ -304,7 +317,7 @@ Remove this section if scoring is not needed.
 | [Dimension C] |   9.0 | [Notes] |
 | [Dimension D] |   9.0 | [Notes] |
 
-**Overall Score**: **[X.X / 10]**
+### Overall Score\*\*: \*\*[X.X / 10]
 
 **Scoring prerequisites (design stage)**:
 
@@ -389,7 +402,8 @@ Remove this section if scoring is not needed.
 
 ## Version History
 
-Keep 3-5 milestone entries. Use reverse chronological order (newest first). Record minor versions only (X.Y); roll patch-level fixes into the minor entry. Use `YYYY-MM-DD` in the Date column.
+Keep 3-5 milestone entries. Use reverse chronological order (newest first). Record minor versions
+only (X.Y); roll patch-level fixes into the minor entry. Use `YYYY-MM-DD` in the Date column.
 
 | Version | Date       | Change                               |
 | ------- | ---------- | ------------------------------------ |

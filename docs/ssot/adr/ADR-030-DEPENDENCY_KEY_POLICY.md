@@ -8,15 +8,20 @@
 - **Latest Version**: 1.1
 - **Scope**: di-effect-core / Core / dependency identity
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines how dependencies are identified in the registry, graph, and injector; it does not define runtime behavior or business naming conventions.
+> **Boundary Statement**: This ADR defines how dependencies are identified in the registry, graph,
+> and injector; it does not define runtime behavior or business naming conventions.
 >
-> **Ops Note**: Graph export must include key metadata (ADR-018); error payloads include key diagnostics (ADR-007).
+> **Ops Note**: Graph export must include key metadata (ADR-018); error payloads include key
+> diagnostics (ADR-007).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Use explicit key wrappers for identity; public APIs may accept bare Python types as shorthand for `TypeKey`. No implicit conversion between type and name keys.
+> **Usage**: Use explicit key wrappers for identity; public APIs may accept bare Python types as
+> shorthand for `TypeKey`. No implicit conversion between type and name keys.
 
 ---
 
@@ -42,15 +47,20 @@
 
 ## Background
 
-Enterprise DI systems commonly mix type-based dependencies with named configuration entries. Without a strict identity policy, collisions and ambiguous lookups emerge, breaking reproducibility and auditability.
+Enterprise DI systems commonly mix type-based dependencies with named configuration entries. Without
+a strict identity policy, collisions and ambiguous lookups emerge, breaking reproducibility and
+auditability.
 
-di-effect-core needs a single, explicit identity model that remains deterministic across codebases, supports both type and name use cases, and produces consistent diagnostics in logs and graph exports.
+di-effect-core needs a single, explicit identity model that remains deterministic across codebases,
+supports both type and name use cases, and produces consistent diagnostics in logs and graph
+exports.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core define dependency identity so that type-based DI and name-based keys are explicit, deterministic, and collision-safe across the entire runtime?
+**Core Question**: How should di-effect-core define dependency identity so that type-based DI and
+name-based keys are explicit, deterministic, and collision-safe across the entire runtime?
 
 ### First-Principles Requirements - Invariants
 
@@ -80,25 +90,30 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Immutability**: Keys are immutable and hashable (ADR-001).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; avoid bespoke identity frameworks.
+- **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; avoid bespoke identity
+  frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 
 ## Decision
 
-**Selected Approach**: Define `DepKey = TypeKey | NameKey` with explicit aliasing, deterministic normalization at API boundaries, and canonical string identity.
+**Selected Approach**: Define `DepKey = TypeKey | NameKey` with explicit aliasing, deterministic
+normalization at API boundaries, and canonical string identity.
 
 ### Key Properties Coverage
 
@@ -120,10 +135,12 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 **Notes**:
 
 - `TypeKey` uses the type object as identity; canonical string is `module.qualname`.
-- `NameKey` uses a canonical dot-separated string; case-sensitive and normalized to remove empty segments.
+- `NameKey` uses a canonical dot-separated string; case-sensitive and normalized to remove empty
+  segments.
 - `Path` is a sequence of name segments; `Path -> NameKey` is a pure function.
 - Aliasing is explicit and stored in registry metadata; no auto-conversion between key kinds.
-- Public APIs may accept bare Python types as shorthand for `TypeKey`; internal storage is always `DepKey`.
+- Public APIs may accept bare Python types as shorthand for `TypeKey`; internal storage is always
+  `DepKey`.
 
 ---
 
@@ -141,7 +158,8 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 ### Explicit Key Wrappers - Selected
 
-- **Strengths**: Deterministic identity, explicit boundaries, safe bridging between type and name namespaces.
+- **Strengths**: Deterministic identity, explicit boundaries, safe bridging between type and name
+  namespaces.
 - **Constraints**: Slightly more verbose in user code.
 
 ---
@@ -152,12 +170,13 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 - Use `NameKey` for configuration-driven or alias-based dependencies.
 - Use `Path` when constructing hierarchical names; avoid manual string concatenation.
 - Use alias mapping to bridge TypeKey and NameKey; never rely on implicit conversion.
-- Bare Python types are allowed at API boundaries as shorthand for `TypeKey`; never pass raw strings where a `NameKey` is required.
+- Bare Python types are allowed at API boundaries as shorthand for `TypeKey`; never pass raw strings
+  where a `NameKey` is required.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Deterministic identity -> explicit key wrappers.
-1. Explicitness -> deterministic normalization (type -> TypeKey) only; alias map for key bridging.
+2. Explicitness -> deterministic normalization (type -> TypeKey) only; alias map for key bridging.
 
 ---
 

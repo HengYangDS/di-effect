@@ -87,7 +87,7 @@ docs:
 	python scripts/run/run_docs.py
 
 dev-install:
-	python -m pip install --upgrade pip
+	python -c "import subprocess, sys; spec = 'pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
 	python -m pip install -r .config/requirements/requirements-dev.txt
 
 optional-install-pydantic1:

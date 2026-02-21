@@ -18,7 +18,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -26,33 +26,20 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import ensure_duckdb_path
 from scripts._shared._script_utils import load_env_file
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
-from scripts._shared._toml import tomllib
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(
-    help='Run di-effect tests.',
-    add_completion=False,
-    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
-)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
-
-# ============================================================================
-# Helpers
-# ============================================================================
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
     pytest_args=None,
@@ -82,25 +69,21 @@ _DEFAULTS = SimpleNamespace(
     evidence_tag=None,
 )
 
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Run di-effect tests.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+)
+
 PYTEST_ARGS_OPTION = typer.Option(
     _DEFAULTS.pytest_args,
     '--pytest-args',
     help='Additional pytest args (repeatable).',
 )
-
-
-def _normalize_remainder(raw_args: List[str]) -> List[str]:
-    """Normalize remainder."""
-    remainder = list(raw_args)
-    if remainder and remainder[0] == 'run':
-        remainder = remainder[1:]
-    if remainder and remainder[0] == '--':
-        remainder = remainder[1:]
-    return remainder
-
-
-def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
-    return evidence.run_command(command, env=env, cwd=cwd)
 
 
 @app.command()
@@ -271,12 +254,31 @@ def run(  # noqa: PLR0913
     return _run(args, remainder)
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _normalize_remainder(raw_args: List[str]) -> List[str]:
+    """Normalize remainder."""
+    remainder = list(raw_args)
+    if remainder and remainder[0] == 'run':
+        remainder = remainder[1:]
+    if remainder and remainder[0] == '--':
+        remainder = remainder[1:]
+    return remainder
+
+
+def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+    return evidence.run_command(command, env=env, cwd=cwd)
+
+
 def _load_pytest_addopts(root: Path) -> Optional[str]:
     """Load pytest addopts."""
     pyproject_path = root / 'pyproject.toml'
     if not pyproject_path.exists():
         return None
-    data = tomllib.loads(pyproject_path.read_text(encoding='utf-8-sig'))
+    data = load_pyproject(pyproject_path)
     tool = data.get('tool')
     if not isinstance(tool, dict):
         return None
@@ -326,7 +328,7 @@ def _strip_addopts(
     return ' '.join(shlex.quote(token) for token in cleaned)
 
 
-def resolve_allure_command(root: Path) -> Optional[List[str]]:
+def _resolve_allure_command(root: Path) -> Optional[List[str]]:
     env_path = os.environ.get('ALLURE_BIN')
     if env_path:
         return [env_path]
@@ -426,7 +428,7 @@ def _copy_allure_history(results_dir: Path, report_dir: Path) -> None:
     shutil.copytree(str(history_src), str(history_dst))
 
 
-def prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> None:
+def _prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> None:
     results_dir.mkdir(parents=True, exist_ok=True)
     _write_allure_environment(results_dir, root)
     _write_allure_executor(results_dir)
@@ -434,7 +436,7 @@ def prepare_allure_results(results_dir: Path, report_dir: Path, root: Path) -> N
     _copy_allure_history(results_dir, report_dir)
 
 
-def run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
+def _run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
     steps = [
         (
             'Validating policy registry...',
@@ -451,7 +453,7 @@ def run_registry_sync(env: dict, root: Path, evidence: EvidenceSession) -> int:
     ]
     for message, command in steps:
         evidence.emit(message)
-        exit_code = run_command(command, env, root, evidence)
+        exit_code = _run_command(command, env, root, evidence)
         if exit_code != 0:
             return exit_code
     return 0
@@ -590,7 +592,7 @@ def _apply_no_coverage(args: SimpleNamespace, pytest_args: List[str]) -> None:
         pytest_args.append('--no-cov')
 
 
-def build_pytest_args(
+def _build_pytest_args(
     args: SimpleNamespace,
     remainder: List[str],
     root: Path,
@@ -610,7 +612,7 @@ def build_pytest_args(
     return pytest_args, artifacts
 
 
-def configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Optional[Path]:
+def _configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Optional[Path]:
     if args.no_report:
         return None
     report_dir = Path(args.report_dir) if args.report_dir else root / 'var' / 'reports' / 'tests'
@@ -629,11 +631,11 @@ def configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Optio
     return report_dir
 
 
-def run_allure_report(
+def _run_allure_report(
     args: SimpleNamespace, env: dict, root: Path, evidence: EvidenceSession
 ) -> int:
     evidence.emit('Generating Allure report...')
-    allure_cmd = resolve_allure_command(root)
+    allure_cmd = _resolve_allure_command(root)
     if allure_cmd is None:
         evidence.emit('ERROR: Allure CLI not found. Set ALLURE_BIN or install the CLI.')
         return 1
@@ -647,7 +649,7 @@ def run_allure_report(
     ]
     if args.allure_single_file:
         allure_args.append('--single-file')
-    exit_code = run_command(allure_args, env, root, evidence)
+    exit_code = _run_command(allure_args, env, root, evidence)
     if exit_code != 0:
         return exit_code
     if not args.allure_single_file:
@@ -718,7 +720,7 @@ def _load_env_file(
 
 def _prepare_report_env(args: SimpleNamespace, env: dict, root: Path) -> Optional[Path]:
     """Prepare report env."""
-    report_root = configure_test_report(args, env, root)
+    report_root = _configure_test_report(args, env, root)
     if args.allure:
         env['DI_EFFECT_ALLURE_RESULTS_DIR'] = args.allure_results_dir
         env['DI_EFFECT_ALLURE_REPORT_DIR'] = args.allure_report_dir
@@ -735,7 +737,7 @@ def _run_pytest_suite(
     report_root: Optional[Path],
 ) -> int:
     """Run pytest suite."""
-    pytest_args, artifacts = build_pytest_args(args, remainder, root, report_root)
+    pytest_args, artifacts = _build_pytest_args(args, remainder, root, report_root)
     if artifacts.get('junit_xml'):
         env['DI_EFFECT_JUNIT_XML'] = artifacts['junit_xml']
     if artifacts.get('coverage_xml'):
@@ -743,7 +745,7 @@ def _run_pytest_suite(
     if artifacts.get('coverage_json'):
         env['DI_EFFECT_COVERAGE_JSON'] = artifacts['coverage_json']
     evidence.emit('Running pytest...')
-    return run_command([sys.executable, '-m', 'pytest', *pytest_args], env, root, evidence)
+    return _run_command([sys.executable, '-m', 'pytest', *pytest_args], env, root, evidence)
 
 
 def _run_allure_suite(
@@ -755,12 +757,12 @@ def _run_allure_suite(
     """Run allure suite."""
     if not args.allure:
         return 0
-    prepare_allure_results(
+    _prepare_allure_results(
         Path(args.allure_results_dir),
         Path(args.allure_report_dir),
         root,
     )
-    return run_allure_report(args, env, root, evidence)
+    return _run_allure_report(args, env, root, evidence)
 
 
 def _run(args, remainder: List[str]) -> int:
@@ -784,7 +786,7 @@ def _run(args, remainder: List[str]) -> int:
             evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
 
         if not args.skip_registry_sync:
-            exit_code = run_registry_sync(env, root, evidence)
+            exit_code = _run_registry_sync(env, root, evidence)
             if exit_code != 0:
                 return exit_code
 
@@ -810,13 +812,14 @@ def _run(args, remainder: List[str]) -> int:
         evidence.close(status=status, exit_code=exit_code)
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

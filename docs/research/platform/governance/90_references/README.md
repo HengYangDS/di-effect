@@ -12,7 +12,9 @@
 
 ## Overview
 
-This category provides reference materials, glossary definitions, tier classification rules, and supporting documentation for the platform governance framework. Use these materials for quick lookups and clarification of governance concepts.
+This category provides reference materials, glossary definitions, tier classification rules, and
+supporting documentation for the platform governance framework. Use these materials for quick
+lookups and clarification of governance concepts.
 
 ---
 
@@ -80,7 +82,8 @@ This category provides reference materials, glossary definitions, tier classific
 
 ### Integration with Other Documentation
 
-- **DolphinDB Evaluation**: [../../../vendors/dolphindb/README.md](../../../vendors/dolphindb/README.md)
+- **DolphinDB Evaluation**:
+  [../../../vendors/dolphindb/README.md](../../../vendors/dolphindb/README.md)
 - **SSOT Documentation**: [../../../../ssot/README.md](../../../../ssot/README.md)
 - **Research Index**: [../../../README.md](../../../README.md)
 
@@ -91,20 +94,20 @@ This category provides reference materials, glossary definitions, tier classific
 ### For New Users
 
 1. Start with the glossary to understand key terms
-1. Navigate to specific governance areas using cross-references
-1. Refer back to this page for quick term lookups
+2. Navigate to specific governance areas using cross-references
+3. Refer back to this page for quick term lookups
 
 ### For Document Authors
 
 1. Use consistent terminology from the glossary
-1. Add new terms to glossary.md when introducing concepts
-1. Link to this page for term definitions
+2. Add new terms to glossary.md when introducing concepts
+3. Link to this page for term definitions
 
 ### For Governance Implementation
 
 1. Reference tier classifications for data categorization
-1. Use priority levels for incident classification
-1. Follow framework structure for new governance policies
+2. Use priority levels for incident classification
+3. Follow framework structure for new governance policies
 
 ---
 

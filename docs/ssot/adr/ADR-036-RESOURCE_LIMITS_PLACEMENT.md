@@ -8,13 +8,18 @@
 - **Latest Version**: 1.4
 - **Scope**: di-effect-core / Architecture / package boundaries
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines where resource limits, resilience patterns, and safety mechanisms belong in the di-effect ecosystem architecture.
+> **Boundary Statement**: This ADR defines where resource limits, resilience patterns, and safety
+> mechanisms belong in the di-effect ecosystem architecture.
 >
-> **Release Gate**: Implementation stage; see "Acceptance" in [Impact Assessment](#impact-assessment)
+> **Release Gate**: Implementation stage; see "Acceptance" in
+> [Impact Assessment](#impact-assessment)
 >
-> **Usage**: Use this ADR to determine whether a safety feature belongs in core, perf, or observability packages.
+> **Usage**: Use this ADR to determine whether a safety feature belongs in core, perf, or
+> observability packages.
 
 ---
 
@@ -44,17 +49,20 @@
 The di-effect ecosystem follows a five-tier architecture (ADR-020):
 
 1. **Compat**: Runtime backports and backends
-1. **Core**: Pure dependency injection kernel
-1. **Stdlib**: Optional utilities (config/serde/logging)
-1. **Extensions**: Specialized packages (perf, observability, data, orchestration)
-1. **Ecosystem**: Third-party plugins
+2. **Core**: Pure dependency injection kernel
+3. **Stdlib**: Optional utilities (config/serde/logging)
+4. **Extensions**: Specialized packages (perf, observability, data, orchestration)
+5. **Ecosystem**: Third-party plugins
 
-Recent enterprise enhancement work raised a critical question: **Should resource limits and safety boundaries live in core or extension packages?**
+Recent enterprise enhancement work raised a critical question: **Should resource limits and safety
+boundaries live in core or extension packages?**
 
 Two legitimate perspectives exist:
 
-- **Core safety view**: Basic resource limits (MAX_RESOLUTION_DEPTH, timeouts) prevent denial-of-service and should be in core
-- **Extension pattern view**: Resilience patterns (circuit breakers, retry, bulkhead) are operational concerns and belong in extensions
+- **Core safety view**: Basic resource limits (MAX_RESOLUTION_DEPTH, timeouts) prevent
+  denial-of-service and should be in core
+- **Extension pattern view**: Resilience patterns (circuit breakers, retry, bulkhead) are
+  operational concerns and belong in extensions
 
 This ADR resolves the placement question definitively.
 
@@ -62,12 +70,14 @@ This ADR resolves the placement question definitively.
 
 ## Problem Statement
 
-**Core Question**: Which safety mechanisms belong in `di-effect-core` versus `di-effect-perf` (resilience) or `di-effect-observability` (monitoring)?
+**Core Question**: Which safety mechanisms belong in `di-effect-core` versus `di-effect-perf`
+(resilience) or `di-effect-observability` (monitoring)?
 
 ### First-Principles Requirements - Invariants
 
 - **Core independence**: Core must operate without mandatory extension dependencies (ADR-020)
-- **Defense in depth**: Core must protect against pathological inputs (unbounded recursion, memory exhaustion)
+- **Defense in depth**: Core must protect against pathological inputs (unbounded recursion, memory
+  exhaustion)
 - **Extension autonomy**: Extensions evolve independently with semantic versioning
 - **No duplication**: Each capability has exactly one canonical implementation
 
@@ -79,13 +89,13 @@ This ADR resolves the placement question definitively.
 - Contract validation (version checks, type safety)
 - Resource exceptions for limit violations
 
-2. **Perf package** must include:
+1. **Perf package** must include:
 
 - Operational resilience patterns (circuit breaker, retry, timeout, bulkhead)
 - Performance optimization (caching, batching, parallel execution)
 - Integration with external resilience libraries (tenacity)
 
-3. **Observability package** must include:
+1. **Observability package** must include:
 
 - Metrics collection (Prometheus, OpenTelemetry)
 - Structured logging integration (structlog)
@@ -93,7 +103,8 @@ This ADR resolves the placement question definitively.
 
 ### Assumptions
 
-- Core depends on: compat, typing-extensions, packaging, pyrsistent, pluggy, lazy-object-proxy, cachetools
+- Core depends on: compat, typing-extensions, packaging, pyrsistent, pluggy, lazy-object-proxy,
+  cachetools
 - Extensions depend on core but not on each other
 - Users install extensions explicitly via extras (e.g., `pip install di-effect-perf[all]`)
 
@@ -105,14 +116,16 @@ This ADR resolves the placement question definitively.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply to each package tier.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply to each package tier.
 
 ---
 
 ## Constraints
 
 - **Core independence**: No mandatory extensions (ADR-020)
-- **Dependency policy**: Core may include curated dependencies; zero-dependency is not a goal (ADR-020)
+- **Dependency policy**: Core may include curated dependencies; zero-dependency is not a goal
+  (ADR-020)
 - **Hook-based extensibility**: Extensions integrate through hooks (ADR-011, ADR-027)
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist`
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
@@ -121,7 +134,8 @@ This ADR resolves the placement question definitively.
 
 ## Decision
 
-**Selected Approach**: Resource limits and contract validation stay in core; operational resilience patterns stay in perf.
+**Selected Approach**: Resource limits and contract validation stay in core; operational resilience
+patterns stay in perf.
 
 ### Package Responsibility Matrix - SSOT
 
@@ -148,10 +162,14 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000       # Enforced in ScopeManager
 
 **Rationale for each limit**:
 
-- `MAX_RESOLUTION_DEPTH`: Prevents unbounded recursion in dependency resolution (enforced in injector/resolve_ops/resolve.py)
-- `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in graph/core.py)
-- `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in `di-effect-perf/resilience/timeout.py`
-- `MAX_FACTORY_EXECUTION_TIME_MS`: Guidance constant; actual enforcement is in `di-effect-perf` or user code
+- `MAX_RESOLUTION_DEPTH`: Prevents unbounded recursion in dependency resolution (enforced in
+  injector/resolve_ops/resolve.py)
+- `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in
+  graph/core.py)
+- `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in
+  `di-effect-perf/resilience/timeout.py`
+- `MAX_FACTORY_EXECUTION_TIME_MS`: Guidance constant; actual enforcement is in `di-effect-perf` or
+  user code
 - `MAX_SINGLETON_CACHE_SIZE`: Enforced in scope/manager.py to prevent unbounded cache growth
 
 ### Configuration and Overrides
@@ -205,23 +223,27 @@ resources.py         # psutil resource monitoring
 
 ### Why Resource Limits Stay in Core
 
-1. **Defense in depth**: Core must protect itself from denial-of-service without requiring extensions
-1. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector via `DIConfig.limits` (set a limit to `None`)
-1. **Zero coordination**: These limits prevent pathological behavior even when perf package is not installed
-1. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
+1. **Defense in depth**: Core must protect itself from denial-of-service without requiring
+   extensions
+2. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector
+   via `DIConfig.limits` (set a limit to `None`)
+3. **Zero coordination**: These limits prevent pathological behavior even when perf package is not
+   installed
+4. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
 
 ### Why Resilience Patterns Stay in Perf
 
-1. **Operational concerns**: Circuit breakers and retry policies are deployment-specific, not framework-level
-1. **External dependencies**: Resilience often integrates with external systems (Redis, monitoring)
-1. **Versioning independence**: Perf package evolves independently from core DI semantics
-1. **User choice**: Not all deployments need circuit breakers; they're optional by design
+1. **Operational concerns**: Circuit breakers and retry policies are deployment-specific, not
+   framework-level
+2. **External dependencies**: Resilience often integrates with external systems (Redis, monitoring)
+3. **Versioning independence**: Perf package evolves independently from core DI semantics
+4. **User choice**: Not all deployments need circuit breakers; they're optional by design
 
 ### Why Observability Stays Separate
 
 1. **Different stakeholders**: Metrics and tracing serve operations teams, not framework internals
-1. **Heavy dependencies**: Prometheus, OpenTelemetry, structlog are large dependencies
-1. **Hook-based integration**: Observability consumes core hooks without modifying core behavior
+2. **Heavy dependencies**: Prometheus, OpenTelemetry, structlog are large dependencies
+3. **Hook-based integration**: Observability consumes core hooks without modifying core behavior
 
 ---
 
@@ -274,8 +296,8 @@ Examples:
 ### Derivation Steps - From Invariants to Design
 
 1. Core independence + DoS prevention -> Resource limits in core
-1. Extension autonomy + operational concerns -> Resilience in perf
-1. Hook-based extensibility + monitoring -> Observability separate
+2. Extension autonomy + operational concerns -> Resilience in perf
+3. Hook-based extensibility + monitoring -> Observability separate
 
 ---
 
@@ -310,7 +332,8 @@ flowchart TB
  class Perf,Obs extension
 ```
 
-**Isolation Mechanism**: Core enforces basic safety without depending on extensions; extensions add operational resilience and monitoring via hooks.
+**Isolation Mechanism**: Core enforces basic safety without depending on extensions; extensions add
+operational resilience and monitoring via hooks.
 
 ---
 
@@ -334,8 +357,8 @@ flowchart TB
 **Acceptance**: Documentation stage.
 
 1. Update `docs/ARCHITECTURE.md` to reference this ADR
-1. Add package responsibility matrix to `docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md`
-1. Verify no duplicate resilience implementations exist in core
+2. Add package responsibility matrix to `docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md`
+3. Verify no duplicate resilience implementations exist in core
 
 ---
 

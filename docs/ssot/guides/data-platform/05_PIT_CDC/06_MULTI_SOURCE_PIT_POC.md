@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -23,12 +24,12 @@
 
 ## Purpose
 
-> **Goal**: Show Stage 1 multi-source fusion (RDBMS + CSV) feeding CDC/PIT zipper output for A-share daily bars.
+> **Goal**: Show Stage 1 multi-source fusion (RDBMS + CSV) feeding CDC/PIT zipper output for A-share
+> daily bars.
 
-This PoC demonstrates two upstream sources (RDBMS + CSV) normalized into a
-CDC event stream, merged into a PIT zipper table written to DolphinDB
-(`sink.type = dolphindb`). Checkpoint and reconciliation metrics are emitted
-as file sinks alongside the zipper output.
+This PoC demonstrates two upstream sources (RDBMS + CSV) normalized into a CDC event stream, merged
+into a PIT zipper table written to DolphinDB (`sink.type = dolphindb`). Checkpoint and
+reconciliation metrics are emitted as file sinks alongside the zipper output.
 
 ---
 
@@ -91,7 +92,8 @@ RUN-80 examples.data_fusion.multi_source_pit
 
 - SQLite is used as a stand-in for MySQL in the PoC.
 - CDC normalization is handled by `di_effect_data.fusion.build_multi_source_cdc_payload`.
-- PIT merge + checkpointing uses `di_effect_data.cdc.merge_cdc_events` and `di_effect_data.cdc.build_checkpoint`.
+- PIT merge + checkpointing uses `di_effect_data.cdc.merge_cdc_events` and
+  `di_effect_data.cdc.build_checkpoint`.
 - Metrics are stored in `cdc_metrics.json` to prove multi-source overlap handling.
 
 ---
@@ -99,4 +101,5 @@ RUN-80 examples.data_fusion.multi_source_pit
 ## Evidence Bundle
 
 - Example file: `examples/data_fusion/multi_source_pit.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_pit_example`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_pit_example`

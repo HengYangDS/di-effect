@@ -31,3 +31,13 @@ def configure_pycache_prefix(script_root: Path) -> None:
         except (AttributeError, TypeError, ValueError):
             return
         sys.dont_write_bytecode = False
+
+
+def bootstrap_script(script_path: Path) -> Path:
+    """Return script root after configuring sys.path and pycache."""
+    script_root = script_path.resolve().parents[2]
+    root_value = str(script_root)
+    if root_value not in sys.path:
+        sys.path.insert(0, root_value)
+    configure_pycache_prefix(script_root)
+    return script_root

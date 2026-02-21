@@ -1,7 +1,7 @@
 # GitLab Release Creation Guide - v0.3.0
 
-**Purpose**: Create official GitLab Release for di-effect v0.3.0
-**GitLab URL**: http://192.168.64.101:18086/cfi-data-foundation/di-effect
+**Purpose**: Create official GitLab Release for di-effect v0.3.0 **GitLab URL**:
+<http://192.168.64.101:18086/cfi-data-foundation/di-effect>
 
 ## Prerequisites
 
@@ -14,9 +14,9 @@
 
 ## Step 1: Navigate to Release Page
 
-1. Open GitLab: http://192.168.64.101:18086/cfi-data-foundation/di-effect
-1. Click **"Deployments"** → **"Releases"** in left sidebar
-1. Click **"New release"** button (top right)
+1. Open GitLab: <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
+2. Click **"Deployments"** → **"Releases"** in left sidebar
+3. Click **"New release"** button (top right)
 
 ---
 
@@ -29,7 +29,7 @@
 
 ### Release Title
 
-```
+```text
 di-effect v0.3.0 - Complete Ecosystem Architecture Refactor
 ```
 
@@ -46,7 +46,7 @@ Copy content from `docs/release/RELEASE_NOTES_v0.3.0.md` (full content, all sect
 - **Git Tag**: v0.3.0
 - **Merge Commit**: caa78c5
 
-______________________________________________________________________
+---
 
 ## 🎉 Overview
 
@@ -57,7 +57,7 @@ system with 30 packages across 5 tiers.
 This is a **breaking release** requiring migration from previous versions.
 See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
-______________________________________________________________________
+---
 
 ## 📦 Highlights
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 - Complete migration guide
 - Comprehensive installation guide
 
-______________________________________________________________________
+---
 
 ## 📥 Installation
 
@@ -89,7 +89,7 @@ ______________________________________________________________________
 pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 ````
 
-**Method 2: Clone + Editable**
+#### Method 2: Clone + Editable
 
 ```bash
 git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
@@ -98,8 +98,7 @@ git checkout v0.3.0
 pip install -e packages/di-effect-core
 ```
 
-**Method 3: Download Wheels**
-Download wheel files from this release and install:
+**Method 3: Download Wheels** Download wheel files from this release and install:
 
 ```bash
 pip install di_effect_core-0.3.0-py3-none-any.whl
@@ -140,12 +139,11 @@ See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
 Architecture Committee, Development Team, CFI Data Foundation
 
-🤖 Generated with Claude Code
-Co-Authored-By: Claude <noreply@anthropic.com>
+🤖 Generated with Claude Code Co-Authored-By: Claude <noreply@anthropic.com>
 
-````
+````text
 
-______________________________________________________________________
+---
 
 ## Step 3: Upload Release Assets (Wheel Files)
 
@@ -165,7 +163,7 @@ packages/di-effect-compat/dist/di_effect_compat-0.3.0.tar.gz
 
 Essential packages:
 
-```
+```text
 di_effect_core-0.3.0-py3-none-any.whl
 di_effect_compat-0.3.0-py3-none-any.whl
 di_effect_stdlib-0.3.0-py3-none-any.whl
@@ -177,9 +175,9 @@ di_effect_data-0.3.0-py3-none-any.whl
 In GitLab Release form:
 
 1. Click **"Upload file"** button
-1. Select wheel file(s) from `packages/*/dist/`
-1. Repeat for all packages
-1. Or drag-and-drop multiple files at once
+2. Select wheel file(s) from `packages/*/dist/`
+3. Repeat for all packages
+4. Or drag-and-drop multiple files at once
 
 ---
 
@@ -204,7 +202,7 @@ In GitLab Release form:
 ## Step 5: Publish Release
 
 1. Review all information
-1. Click **"Create release"** button
+2. Click **"Create release"** button
 
 ---
 
@@ -214,11 +212,11 @@ After release creation:
 
 1. **Verify Release Page**
 
-   - URL: http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0
+   - URL: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
    - Check release notes rendered correctly
    - Verify wheel files are downloadable
 
-1. **Test Download**
+2. **Test Download**
 
    ```bash
    # Download a wheel from GitLab
@@ -229,9 +227,9 @@ After release creation:
    python -c "from di_effect_core import Injector; print('✅ Works!')"
    ```
 
-1. **Verify Release Link**
+3. **Verify Release Link**
 
-   - Share with team: http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0
+   - Share with team: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
 
 ---
 
@@ -239,7 +237,7 @@ After release creation:
 
 ### Email Template
 
-```
+```yaml
 Subject: di-effect v0.3.0 Released
 
 Team,
@@ -274,8 +272,7 @@ Best regards,
 
 ### Cannot Create Release
 
-**Problem**: "Tag does not exist" error
-**Solution**: Verify tag pushed to origin
+**Problem**: "Tag does not exist" error **Solution**: Verify tag pushed to origin
 
 ```bash
 git tag -l  # Check local tags
@@ -284,17 +281,16 @@ git push origin v0.3.0  # Push tag
 
 ### Upload Failed
 
-**Problem**: File too large or network error
-**Solution**:
+**Problem**: File too large or network error **Solution**:
 
 1. Upload smaller batches
-1. Use GitLab API for bulk upload
-1. Host wheels on shared network drive instead
+2. Use GitLab API for bulk upload
+3. Host wheels on shared network drive instead
 
 ### Release Notes Not Formatted
 
-**Problem**: Markdown not rendering
-**Solution**: Ensure proper markdown syntax (no tabs, correct headers)
+**Problem**: Markdown not rendering **Solution**: Ensure proper markdown syntax (no tabs, correct
+headers)
 
 ---
 
@@ -342,7 +338,7 @@ After publishing:
 After release:
 
 1. Monitor for installation issues
-1. Update internal documentation links
-1. Prepare for v0.3.1 or v0.4.0 planning
+2. Update internal documentation links
+3. Prepare for v0.3.1 or v0.4.0 planning
 
 **Need Help?** Contact DevOps or see GitLab documentation.

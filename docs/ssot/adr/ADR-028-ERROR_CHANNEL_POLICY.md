@@ -8,9 +8,12 @@
 - **Latest Version**: 1.0
 - **Scope**: di-effect-core / Core / error boundary
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the error channel policy for di-effect-core (exceptions vs Result); domain error modeling and external exception hierarchies are out of scope.
+> **Boundary Statement**: This ADR defines the error channel policy for di-effect-core (exceptions
+> vs Result); domain error modeling and external exception hierarchies are out of scope.
 >
 > **Ops Note**: Result semantics are SSOT in ADR-023; framework exceptions are SSOT in ADR-007.
 >
@@ -42,15 +45,18 @@
 
 ## Background
 
-di-effect-core uses both exceptions and Result. Without a single policy, different modules may treat the same failure differently, creating ambiguity in logs, tests, and operational dashboards.
+di-effect-core uses both exceptions and Result. Without a single policy, different modules may treat
+the same failure differently, creating ambiguity in logs, tests, and operational dashboards.
 
-Enterprise systems require explicit error channels for consistent handling, auditability, and observability. This policy centralizes those rules and prevents drift across modules.
+Enterprise systems require explicit error channels for consistent handling, auditability, and
+observability. This policy centralizes those rules and prevents drift across modules.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: When should di-effect-core raise exceptions, and when should it return Result failures?
+**Core Question**: When should di-effect-core raise exceptions, and when should it return Result
+failures?
 
 ### First-Principles Requirements - Invariants
 
@@ -67,7 +73,8 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 ### Assumptions
 
-- **Framework errors**: DI configuration, registry, and optional dependency errors are framework failures.
+- **Framework errors**: DI configuration, registry, and optional dependency errors are framework
+  failures.
 - **Business errors**: Domain failures are represented in Result as values.
 
 ### Non-Goals
@@ -77,7 +84,8 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
@@ -87,9 +95,12 @@ Enterprise systems require explicit error channels for consistent handling, audi
 - **Exception Hierarchy**: Framework exceptions are SSOT in ADR-007.
 - **Safe encoding**: Structured logs use ADR-026 safe encoding.
 - **Hook safety**: Hook errors are swallowed (ADR-027).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
+  ADR-008.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
 
@@ -101,7 +112,8 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 ## Decision
 
-**Selected Approach**: Use exceptions for framework failures and Result failures for business/domain failures, with explicit conversion at defined boundaries only.
+**Selected Approach**: Use exceptions for framework failures and Result failures for business/domain
+failures, with explicit conversion at defined boundaries only.
 
 ### Key Properties Coverage
 
@@ -124,7 +136,8 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 **Notes**:
 
-- `Injector.run` returns `Result[E, T]` for business errors and raises framework exceptions (ADR-004).
+- `Injector.run` returns `Result[E, T]` for business errors and raises framework exceptions
+  (ADR-004).
 - Framework exceptions must inherit from `di_effect_core.exceptions.Error`.
 - Result failures are values; exceptions are control flow only for framework errors.
 - Framework error payloads must include key identity and resolution path when available.
@@ -145,7 +158,8 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 ### Dual channel with explicit boundary - Selected
 
-- **Strengths**: Clear separation, composability for business errors, fast failure for framework issues.
+- **Strengths**: Clear separation, composability for business errors, fast failure for framework
+  issues.
 - **Constraints**: Requires strict discipline and documentation.
 
 ---
@@ -173,7 +187,7 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Boundary clarity -> framework failures are exceptions.
-1. Explicit conversion -> Safe APIs only.
+2. Explicit conversion -> Safe APIs only.
 
 ---
 
@@ -197,7 +211,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise exceptions by default.
+**Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise
+exceptions by default.
 
 ---
 
@@ -219,8 +234,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. `Injector.run` never returns nested Results.
-1. Framework exceptions inherit from `Error`.
-1. Safe APIs are the only exception capture boundary.
+2. Framework exceptions inherit from `Error`.
+3. Safe APIs are the only exception capture boundary.
 
 ---
 

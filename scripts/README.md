@@ -1,29 +1,39 @@
 # Scripts
 
-Repository automation and validation scripts.
-Reference map: [../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+Repository automation and validation scripts. Reference map:
+[../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
+(Dao -> Fa -> Shu -> Yong)
 
-Canonical invocation forms live in docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md.
-Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
+Canonical invocation forms live in docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md. Items without
+IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 ## Environment + maintenance
 
-- `scripts/env/bootstrap_env.py` (ENV-00): print environment bootstrap commands (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`.
-- `scripts/maintenance/clean_artifacts.py` (RUN-51): clean legacy artifacts (root + optional `--include-tools` / `--include-var`).
-- `scripts/maintenance/normalize_var_layout.py` (RUN-50): move legacy var outputs into the canonical layout.
-- `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into `var/tools/`.
+- `scripts/env/bootstrap_env.py` (ENV-00): print environment bootstrap commands
+  (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`.
+- `scripts/maintenance/clean_artifacts.py` (RUN-51): clean legacy artifacts (root + optional
+  `--include-tools` / `--include-var`).
+- `scripts/maintenance/normalize_var_layout.py` (RUN-50): move legacy var outputs into the canonical
+  layout.
+- `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
+  `var/tools/`.
 
 ---
 
 ## Run helpers
 
 - `scripts/run/run_examples.py` (RUN-20): core DI + orchestration + pipeline + IO + web examples.
-- `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to snapshot logs in `var/evidence/<tag>/`).
-- `scripts/run/run_tests.py` (RUN-10/RUN-11/RUN-15): unit + integration tests (syncs registry first; reports in `var/reports/tests/`).
+- `scripts/run/run_data_platform_examples.py` (RUN-21): data platform PoCs (add `--include-e2e` to
+  run the quant daily E2E; use `--env-file` to load integration env; use `--evidence-tag <tag>` to
+  snapshot logs in `var/evidence/<tag>/`).
+- `scripts/run/run_tests.py` (RUN-10/RUN-11/RUN-15): unit + integration tests (syncs registry first;
+  reports in `var/reports/tests/`).
 - `scripts/run/run_docs.py` (RUN-16): build Sphinx docs (outputs to `var/artifacts/docs/html/`).
 - `scripts/run/run_matrix_tests.py` (RUN-13): multi-Python test matrix (3.6-3.13).
-- `scripts/run/run_changed_tests.py` (RUN-12): run tests impacted by git diff (includes integration tests when examples change, enables property tests when selected).
-- `scripts/run/run_ide_apply.py` (RUN-83): apply the tracked PyCharm template to a local IDE settings directory.
+- `scripts/run/run_changed_tests.py` (RUN-12): run tests impacted by git diff (includes integration
+  tests when examples change, enables property tests when selected).
+- `scripts/run/run_ide_apply.py` (RUN-83): apply the tracked PyCharm template to a local IDE
+  settings directory.
 - `scripts/run/run_integration_stack.py` (RUN-40): docker-compose integration stack.
 - `scripts/run/run_integration_suite.py` (RUN-41): bring up stack + run integration suite.
 - `scripts/run/run_policy.py` (RUN-01): run all policy gates.
@@ -34,7 +44,8 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 ## Ops
 
-- `scripts/ops/airflow_ops.py` (RUN-26): pause/unpause/trigger/clean Airflow DAG runs via docker compose.
+- `scripts/ops/airflow_ops.py` (RUN-26): pause/unpause/trigger/clean Airflow DAG runs via docker
+  compose.
 
 ---
 
@@ -42,29 +53,42 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 - `scripts/checks/check_bom.py` (SSOT-17): detect UTF-8 BOMs.
 - `scripts/checks/check_optional_dependencies.py` (RUN-04): verify optional import usage.
-- `scripts/checks/check_optional_extras.py` (RUN-05): enforce SSOT/MECE for optional dependency groups.
-- `scripts/checks/check_dependency_consistency.py` (RUN-02): enforce dependency version consistency across packages.
-- `scripts/checks/check_package_metadata.py` (RUN-03): enforce package metadata consistency (version/requires-python/license/readme/authors/build-system).
-- `scripts/checks/check_package_build_targets.py` (RUN-08): enforce Hatch wheel build target consistency.
+- `scripts/checks/check_optional_extras.py` (RUN-05): enforce SSOT/MECE for optional dependency
+  groups.
+- `scripts/checks/check_dependency_consistency.py` (RUN-02): enforce dependency version consistency
+  across packages.
+- `scripts/checks/check_package_metadata.py` (RUN-03): enforce package metadata consistency
+  (version/requires-python/license/readme/authors/build-system).
+- `scripts/checks/check_package_build_targets.py` (RUN-08): enforce Hatch wheel build target
+  consistency.
 - `scripts/checks/check_py36_compat.py` (RUN-06): check Python 3.6 syntax compatibility.
-- `scripts/checks/check_typevar_imports.py` (SSOT-13): ensure canonical TypeVars are imported from `types.py`.
+- `scripts/checks/check_typevar_imports.py` (SSOT-13): ensure canonical TypeVars are imported from
+  `types.py`.
 - `scripts/checks/check_tier_dependencies.py` (SSOT-15): enforce tier boundaries.
 - `scripts/checks/check_internal_imports.py` (SSOT-16): ensure internal deps are declared.
 - `scripts/checks/check_doc_anchors.py` (SSOT-01): validate doc anchors.
 - `scripts/checks/check_doc_naming.py` (SSOT-02): enforce SSOT doc naming rules.
 - `scripts/checks/check_doc_registry.py` (SSOT-03): validate REGISTRY coverage and consistency.
 - `scripts/checks/check_adr_metadata.py` (SSOT-22): validate ADR metadata against Version History.
-- `scripts/checks/check_superseded_adr_refs.py` (SSOT-05): flag superseded ADR references without annotation.
+- `scripts/checks/check_superseded_adr_refs.py` (SSOT-05): flag superseded ADR references without
+  annotation.
 - `scripts/checks/check_mermaid_label_len.py` (SSOT-04): lint Mermaid labels for length.
-- `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, non-canonical thematic breaks (`---`), and non-bulleted metadata blocks.
+- `scripts/checks/check_mermaid_render.py`: render Mermaid blocks via mermaid-cli to validate
+  syntax.
+- `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`,
+  non-canonical thematic breaks (`---`), and non-bulleted metadata blocks.
 - `scripts/checks/check_markdown_format.py` (SSOT-19): catch unclosed fences and malformed headings.
-- `scripts/checks/check_markdown_structure.py` (SSOT-25): enforce heading hierarchy and table column consistency.
-- `scripts/checks/check_ssot_metadata.py` (SSOT-26): require metadata blocks with Status, Last Updated/Date, and Reference map in SSOT docs.
+- `scripts/checks/check_markdown_structure.py` (SSOT-25): enforce heading hierarchy and table column
+  consistency.
+- `scripts/checks/check_markdown_lint.py`: markdownlint-cli2 rule lint for non-SSOT Markdown.
+- `scripts/checks/check_ssot_metadata.py` (SSOT-26): require metadata blocks with Status, Last
+  Updated/Date, and Reference map in SSOT docs.
 - `scripts/checks/check_root_artifacts.py` (SSOT-23): guard against root artifact directories.
 - `scripts/checks/check_tools_state.py` (SSOT-24): guard against tool state under `tools/`.
 - `scripts/checks/check_var_layout.py` (SSOT-27): guard against non-canonical entries under `var/`.
 - `scripts/checks/check_legacy_artifact_paths.py` (SSOT-20): flag legacy artifact paths in docs.
-- `scripts/checks/check_pipeline_specs.py` (SSOT-21): validate example pipeline specs under strict policy rules.
+- `scripts/checks/check_pipeline_specs.py` (SSOT-21): validate example pipeline specs under strict
+  policy rules.
 - `scripts/checks/check_compat_imports.py` (SSOT-14): validate compat usage.
 - `scripts/checks/check_diff_coverage.py` (RUN-07): diff coverage gate for changed lines (CI-only).
 - `scripts/checks/check_no_cjk.py` (SSOT-07): prevent unintended CJK in core files.
@@ -75,14 +99,19 @@ Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 ## Generators + sync
 
-- `scripts/generate/generate_optional_requirement_groups.py` (RUN-63): generate optional requirement groups (pydantic split).
-- `scripts/generate/generate_dev_requirements.py` (RUN-61): aggregate dev deps (package dependencies + dev tools).
+- `scripts/generate/generate_optional_requirement_groups.py` (RUN-63): generate optional requirement
+  groups (pydantic split).
+- `scripts/generate/generate_dev_requirements.py` (RUN-61): aggregate dev deps (package dependencies
+  \+ dev tools).
 - `scripts/generate/generate_policy_appendix.py` (RUN-64): rebuild policy appendix.
 - `scripts/generate/export_policy_registry_json.py` (SSOT-12): export registry snapshot.
 - `scripts/sync/sync_tooling_lists.py` (RUN-62): sync tooling package lists in root pyproject.
-- `scripts/sync/sync_ide_settings.py` (SSOT-29): sync PyCharm IDE template from SSOT (default `.config/ide/pycharm`).
-- `scripts/sync/sync_package_metadata.py` (RUN-66): sync package metadata fields from di-effect-core.
-- `scripts/sync/sync_package_build_targets.py` (RUN-67): sync Hatch wheel build targets in package pyprojects.
+- `scripts/sync/sync_ide_settings.py` (SSOT-29): sync PyCharm IDE template from SSOT (default
+  `.config/ide/pycharm`).
+- `scripts/sync/sync_package_metadata.py` (RUN-66): sync package metadata fields from
+  di-effect-core.
+- `scripts/sync/sync_package_build_targets.py` (RUN-67): sync Hatch wheel build targets in package
+  pyprojects.
 - `scripts/sync/sync_package_metadata_policy.py` (RUN-65): sync package metadata extras tables.
 - `scripts/sync/update_design_doc_counts.py` (SSOT-09): update design doc line counts.
 

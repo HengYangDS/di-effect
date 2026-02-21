@@ -6,7 +6,9 @@
 - **Reading Time**: 20 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-08
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -40,7 +42,8 @@ Developers who need to understand the internal module layout and extension mecha
 **`di_effect_core/`** modules:
 
 - **`__init__.py`** - public API exports
-- Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`, `Scope`, `Error`, `Lazy`
+- Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`,
+  `Scope`, `Error`, `Lazy`
 - TypeVars are **not** re-exported; import from `di_effect_core.types` (ADR-009)
 - **`types.py`** - core TypeVar registry (ADR-009)
 - **`result/`** - Layer 0: Result[E, T]
@@ -74,8 +77,8 @@ Developers who need to understand the internal module layout and extension mecha
 - Class: `DependencyGraph`
 - Dependencies: `pyrsistent` (pmap, pset)
 - **`exceptions.py`** - Exception system (ADR-007)
-- Definitions: `Error`, `DependencyNotFoundError`, `DependencyCycleError`, `InvalidScopeError`
-  -- **`compiler.py`** - ExecutionPlan (ADR-013)
+- Definitions: `Error`, `DependencyNotFoundError`, `DependencyCycleError`, `InvalidScopeError` --
+  **`compiler.py`** - ExecutionPlan (ADR-013)
 
 **Continued**:
 
@@ -145,7 +148,8 @@ flowchart LR
  class compat_attrs,pyrsistent layer3
 ```
 
-Note: Lazy dependencies are recorded as edges but are excluded from topological sort and cycle detection; graph exports do not annotate lazy edges.
+Note: Lazy dependencies are recorded as edges but are excluded from topological sort and cycle
+detection; graph exports do not annotate lazy edges.
 
 ### 6.3 External dependencies - pyproject.toml
 
@@ -162,7 +166,9 @@ Note: Lazy dependencies are recorded as edges but are excluded from topological 
 | **cachetools**                                | global cache (TTLCache)                           | ADR-016         |
 | **pluggy**                                    | hook system (event extension points)              | ADR-011/ADR-015 |
 
-> **Note**: graphlib is the default for topological sort and deterministic cycle detection; networkx is optional for advanced diagnostics (full cycle enumeration). graphlib uses the stdlib import path (older versions depend on graphlib_backport) and is not wrapped by compat modules.
+> **Note**: graphlib is the default for topological sort and deterministic cycle detection; networkx
+> is optional for advanced diagnostics (full cycle enumeration). graphlib uses the stdlib import
+> path (older versions depend on graphlib_backport) and is not wrapped by compat modules.
 
 **Internal dependency example**:
 
@@ -259,9 +265,9 @@ def my_decorator(func: Any) -> Any:
 ### 8.1 Must-follow constraints
 
 1. **One-way dependencies**: Layer N can only depend on Layer N-1
-1. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
-1. **Type safety**: 100% RUN-90
-1. **No exception leakage**: framework errors inherit from Error
+2. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
+3. **Type safety**: 100% RUN-90
+4. **No exception leakage**: framework errors inherit from Error
 
 ### 8.2 Performance constraints - ADR targets
 
@@ -281,9 +287,9 @@ def my_decorator(func: Any) -> Any:
 - `@cached_property` -> `di_effect_compat.cache.cached_property`
 - `contextvars` uses same module name (3.6 uses backport)
 
-2. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)
-1. **typing**: use typing_extensions for generic support
-1. **Backward compatibility**: existing exceptions API preserved (ADR-007)
+1. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)
+2. **typing**: use typing_extensions for generic support
+3. **Backward compatibility**: existing exceptions API preserved (ADR-007)
 
 ---
 
@@ -296,19 +302,19 @@ This architecture fully implements the ADR decisions:
 - Clear responsibility boundaries
 - Composition semantics decoupled from runtime
 
-2. **Three-tier concurrency** (ADR-012, ADR-010)
+1. **Three-tier concurrency** (ADR-012, ADR-010)
 
 - Injector -> ThreadSafeInjector -> AsyncInjector
 - Progressive complexity
 
-3. **Advanced features** (ADR-013, ADR-016, ADR-008, ADR-007)
+1. **Advanced features** (ADR-013, ADR-016, ADR-008, ADR-007)
 
 - Progressive compilation (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 - Optional global cache
 - Framework errors inherit Error
 - Unified compat module import path
 
-4. **Performance optimization**
+1. **Performance optimization**
 
 - pyrsistent (immutability + structural sharing)
 - lightweight graph algorithms (Kahn + DFS)
@@ -319,7 +325,8 @@ This architecture fully implements the ADR decisions:
 
 ## Next Steps
 
-Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad laws.
+Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad
+laws.
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

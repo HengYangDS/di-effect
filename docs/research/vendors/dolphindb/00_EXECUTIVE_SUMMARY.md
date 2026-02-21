@@ -49,23 +49,23 @@
 ### For Decision Makers
 
 1. [Overview](01_fit_assessment/overview.md) - 5min read
-1. [Compatibility Risks](01_fit_assessment/compatibility_risks.md) - Risk assessment
-1. [Phase Plan](04_phase_execution/README.md) - Timeline and milestones
-1. [Evidence Pack Template](02_poc_planning/evidence_pack.md) - POC deliverables
+2. [Compatibility Risks](01_fit_assessment/compatibility_risks.md) - Risk assessment
+3. [Phase Plan](04_phase_execution/README.md) - Timeline and milestones
+4. [Evidence Pack Template](02_poc_planning/evidence_pack.md) - POC deliverables
 
 ### For Architects
 
 1. [Architecture Overview](03_integration/architecture.md) - Technical deep dive
-1. [Ecosystem Integration](03_integration/ecosystem.md) - Integration patterns
-1. [Performance & Security](03_integration/performance_security.md) - Non-functionals
-1. [Data Models](03_integration/data_models.md) - Partitioning strategies
+2. [Ecosystem Integration](03_integration/ecosystem.md) - Integration patterns
+3. [Performance & Security](03_integration/performance_security.md) - Non-functionals
+4. [Data Models](03_integration/data_models.md) - Partitioning strategies
 
 ### For Implementation Teams
 
 1. [POC Validation Plan](02_poc_planning/validation_plan.md) - Execution guide
-1. [Acceptance Metrics](02_poc_planning/acceptance_metrics.md) - Success criteria
-1. [Learning Path](02_poc_planning/learning_path.md) - Team onboarding
-1. [Phase 1 POC](04_phase_execution/phase1_poc.md) - Detailed execution plan
+2. [Acceptance Metrics](02_poc_planning/acceptance_metrics.md) - Success criteria
+3. [Learning Path](02_poc_planning/learning_path.md) - Team onboarding
+4. [Phase 1 POC](04_phase_execution/phase1_poc.md) - Detailed execution plan
 
 ---
 
@@ -222,7 +222,8 @@
 | Research productivity     | $XXX,XXX       | Medium                 |
 | **Total**                 | **$XXX,XXX**   | **Potential ROI 2-3x** |
 
-**Note**: Update these placeholders in Phase 0 with actual vendor quotes and detailed capacity planning.
+**Note**: Update these placeholders in Phase 0 with actual vendor quotes and detailed capacity
+planning.
 
 ---
 
@@ -273,8 +274,10 @@
 ### Internal Documents
 
 - Full evaluation: [vendors/dolphindb/README.md](README.md)
-- SSOT integration: [SSOT SQL/DolphinDB](../../../ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
-- SSOT POC: [SSOT DolphinDB POC](../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
+- SSOT integration:
+  [SSOT SQL/DolphinDB](../../../ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
+- SSOT POC:
+  [SSOT DolphinDB POC](../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
 
 ### External Resources
 

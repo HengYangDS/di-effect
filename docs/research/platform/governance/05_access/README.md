@@ -12,7 +12,9 @@
 
 ## Overview
 
-This category defines access control policies, data isolation strategies, query/job governance, and audit reporting standards to ensure secure and compliant data platform operations. Security is enforced at multiple layers from authentication to data masking.
+This category defines access control policies, data isolation strategies, query/job governance, and
+audit reporting standards to ensure secure and compliant data platform operations. Security is
+enforced at multiple layers from authentication to data masking.
 
 ---
 
@@ -58,20 +60,20 @@ This category defines access control policies, data isolation strategies, query/
 ### For Security Teams
 
 1. Define access policies: [isolation.md](isolation.md)
-1. Implement masking: [access_masking.md](access_masking.md)
-1. Configure audit logging: [audit_report.md](audit_report.md)
+2. Implement masking: [access_masking.md](access_masking.md)
+3. Configure audit logging: [audit_report.md](audit_report.md)
 
 ### For Platform Engineers
 
 1. Set up query limits: [query_governance.md](query_governance.md)
-1. Configure job queues: [job_governance.md](job_governance.md)
-1. Implement isolation boundaries
+2. Configure job queues: [job_governance.md](job_governance.md)
+3. Implement isolation boundaries
 
 ### For Compliance Officers
 
 1. Review audit reports: [audit_report.md](audit_report.md)
-1. Verify data masking compliance
-1. Validate access controls
+2. Verify data masking compliance
+3. Validate access controls
 
 ---
 

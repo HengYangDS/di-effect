@@ -1,0 +1,66 @@
+config:
+  default: true
+  MD003:
+    style: atx
+  MD004:
+    style: dash
+  MD007:
+    indent: 2
+  MD009:
+    br_spaces: 0
+    strict: true
+  MD010:
+    code_blocks: true
+  MD012:
+    maximum: 1
+  MD013:
+    line_length: 100
+    code_blocks: false
+    tables: false
+    headings: false
+  MD024:
+    siblings_only: true
+  MD026: false
+  MD029:
+    style: one_or_ordered
+  MD030:
+    ul_single: 1
+    ol_single: 1
+    ul_multi: 1
+    ol_multi: 1
+  MD033:
+    allowed_elements:
+      - details
+      - summary
+      - kbd
+      - sub
+      - sup
+  MD035:
+    style: "---"
+  MD040: true
+  MD041: false
+  MD043: false
+  MD044: false
+  MD046:
+    style: fenced
+  MD048:
+    style: backtick
+  MD049:
+    style: asterisk
+  MD050:
+    style: asterisk
+  MD051: false
+  MD060:
+    style: consistent
+globs:
+  - "**/*.md"
+ignores:
+  - ".git/**"
+  - ".venv/**"
+  - "venv/**"
+  - "var/**"
+  - "node_modules/**"
+  - "dist/**"
+  - "build/**"
+  - ".tox/**"
+  - "docs/_generated/**"

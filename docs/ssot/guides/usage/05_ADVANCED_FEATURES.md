@@ -4,7 +4,8 @@
 - **Last Updated**: 2026-02-20
 - **Purpose**: Advanced features including concurrency, async, type system, and testing
 - **Status**: Active
-- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
+  Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
 ---
@@ -303,7 +304,8 @@ def test_notify_with_mock() -> Any:
 
 **Testing utilities**:
 
-- `Injector.register(Database, lambda: FakeDatabase(), override=True)`: temporary dependency override (test double)
+- `Injector.register(Database, lambda: FakeDatabase(), override=True)`: temporary dependency
+  override (test double)
 - `Injector()` fixture: create a fresh injector per test (isolation)
 
 ### 5.2 Effect Testing
@@ -339,7 +341,7 @@ def test_effect_monad_laws() -> Any:
 
 ---
 
-## Document Navigation
+## Document Navigation (continued)
 
 - **Previous**: [04 Basic Usage](04_BASIC_USAGE.md)
 - **Next**: [06 Optimization & Error Handling](06_OPTIMIZATION_ERROR.md)
@@ -372,5 +374,4 @@ This module contains the following Example IDs:
 
 ## Maintenance
 
-**Document owner**: DI+Effect framework team
-**Review cadence**: Required before every release
+**Document owner**: DI+Effect framework team **Review cadence**: Required before every release

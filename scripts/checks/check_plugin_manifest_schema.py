@@ -17,6 +17,10 @@ from scripts._shared._bootstrap import configure_pycache_prefix
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 def _bootstrap() -> None:
     """Bootstrap."""
@@ -24,17 +28,12 @@ def _bootstrap() -> None:
         sys.path.insert(0, str(SCRIPT_ROOT))
     configure_pycache_prefix(SCRIPT_ROOT)
 
-    packages_dir = SCRIPT_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
+    from scripts._shared._script_utils import iter_package_dirs
 
-
-# ============================================================================
-# Helpers
-# ============================================================================
+    for entry in iter_package_dirs(SCRIPT_ROOT):
+        src = entry / 'src'
+        if src.is_dir():
+            sys.path.insert(0, str(src))
 
 
 def _append_error(errors: List[str], message: str) -> None:
@@ -93,6 +92,11 @@ def _check_validation(errors: List[str]) -> None:
         _append_error(errors, 'Invalid manifest payload should produce errors.')
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     _bootstrap()
     errors: List[str] = []
@@ -106,10 +110,6 @@ def main() -> int:
     print('Plugin manifest schema check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

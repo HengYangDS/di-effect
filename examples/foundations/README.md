@@ -1,6 +1,8 @@
 # Foundations Examples
 
-**Core di-effect concepts in optimal learning order.**
+## Core di-effect concepts in optimal learning order.
+
+---
 
 ## Learning Path
 
@@ -8,50 +10,48 @@ Work through these examples in 4 phases:
 
 ### Phase 1: Dependency Injection (5 examples)
 
-1. **`injector_basics.py`** - Your first DI example
-   *Learn: Service registration, Inject[T], resolution*
+1. **`injector_basics.py`** - Your first DI example *Learn: Service registration, Inject[T],
+   resolution*
 
-1. **`injector_dependencies.py`** - Dependency graph construction
-   *Learn: Dependency chains, auto-wiring, graph resolution*
+2. **`injector_dependencies.py`** - Dependency graph construction *Learn: Dependency chains,
+   auto-wiring, graph resolution*
 
-1. **`injector_providers.py`** - Provider pattern with factory functions
-   *Learn: register(factory=...), provider functions, lazy initialization*
+3. **`injector_providers.py`** - Provider pattern with factory functions *Learn:
+   register(factory=...), provider functions, lazy initialization*
 
-1. **`injector_scopes.py`** - Service lifecycle management
-   *Learn: SINGLETON vs TRANSIENT scopes*
+4. **`injector_scopes.py`** - Service lifecycle management *Learn: SINGLETON vs TRANSIENT scopes*
 
-1. **`injector_async.py`** - Concurrent dependency resolution
-   *Learn: AsyncInjector, parallel execution*
+5. **`injector_async.py`** - Concurrent dependency resolution *Learn: AsyncInjector, parallel
+   execution*
 
 ### Phase 2: Error Handling (2 examples)
 
-6. **`result_basics.py`** - Error handling without exceptions
-   *Learn: Result[E, T], Success/Failure, is_success()*
+1. **`result_basics.py`** - Error handling without exceptions *Learn: Result[E, T], Success/Failure,
+   is_success()*
 
-1. **`result_patterns.py`** - Railway-oriented programming
-   *Learn: map(), flat_map(), error propagation*
+2. **`result_patterns.py`** - Railway-oriented programming *Learn: map(), flat_map(), error
+   propagation*
 
 ### Phase 3: Functional Effects (3 examples)
 
-8. **`effect_basics.py`** - Deferred computation with context
-   *Learn: Effect[R, E, T], lazy evaluation, context passing*
+1. **`effect_basics.py`** - Deferred computation with context *Learn: Effect[R, E, T], lazy
+   evaluation, context passing*
 
-1. **`effect_patterns.py`** - Composing effects for complex workflows
-   *Learn: Effect chains, error handling, practical patterns*
+2. **`effect_patterns.py`** - Composing effects for complex workflows *Learn: Effect chains, error
+   handling, practical patterns*
 
-1. **`computation_basics.py`** - Wrapping functions for DI
-   *Learn: Computation[R, E, T], dependency metadata*
+3. **`computation_basics.py`** - Wrapping functions for DI *Learn: Computation[R, E, T], dependency
+   metadata*
 
 ### Phase 4: Advanced Techniques (3 examples)
 
-11. **`factory.py`** - Factory pattern with protocols
-    *Learn: Protocol types, factory lambdas, implementation swapping*
+1. **`factory.py`** - Factory pattern with protocols *Learn: Protocol types, factory lambdas,
+   implementation swapping*
 
-01. **`markers_advanced.py`** - Beyond Inject[T]
-    *Learn: Param[T], Value[str], ConfigKey[str]*
+2. **`markers_advanced.py`** - Beyond Inject[T] *Learn: Param[T], Value[str], ConfigKey[str]*
 
-01. **`lazy_dependencies.py`** - Breaking circular dependencies
-    *Learn: Lazy[T], cycle resolution strategies*
+3. **`lazy_dependencies.py`** - Breaking circular dependencies *Learn: Lazy[T], cycle resolution
+   strategies*
 
 ---
 
@@ -188,8 +188,8 @@ Each example connects to other concepts. Here's how they relate:
 ## Tips
 
 1. **Follow the order** - Each example builds on previous concepts
-1. **Run the code** - Don't just read, execute and experiment
-1. **Read docstrings** - Each file explains what/why/how
-1. **Modify and break** - Best way to learn is by experimenting
-1. **Take breaks** - Absorb one phase before moving to next
-1. **Use cross-references** - Jump to related examples when concepts connect
+2. **Run the code** - Don't just read, execute and experiment
+3. **Read docstrings** - Each file explains what/why/how
+4. **Modify and break** - Best way to learn is by experimenting
+5. **Take breaks** - Absorb one phase before moving to next
+6. **Use cross-references** - Jump to related examples when concepts connect

@@ -17,7 +17,9 @@
 - Confirm version and compatibility level.
 - Enable HA for critical stream tables.
 - Validate subscription recovery and replay paths.
-- SLA dashboards and alerts ready (aligned to DDB-07.05 in `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`).
+- SLA dashboards and alerts ready (aligned to DDB-07.05 in
+  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` and GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md`).
 - Rollback path and incident plan complete.
 
 ---

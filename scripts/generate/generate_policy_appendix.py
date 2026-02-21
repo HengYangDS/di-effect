@@ -10,30 +10,31 @@ from types import SimpleNamespace
 from typing import Mapping
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._mdformat_utils import format_markdown
+from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Generate policy appendix table.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
+
+app = typer.Typer(help='Generate policy appendix table.', add_completion=False)
 
 
 @app.command()
@@ -53,6 +54,11 @@ def run(
         script_path=Path(__file__),
     )
     return _run()
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _bootstrap_paths() -> None:
@@ -115,26 +121,20 @@ def _replace_section(content: str, table: str) -> str:
     return f'{before}{begin}\n{table}\n{end}{after}'
 
 
-def _write_text(path: Path, content: str) -> None:
-    """Write text."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(content)
-
-
 def _has_markers(content: str) -> bool:
     """Return whether markers."""
     return '<!-- REGISTRY:BEGIN -->' in content and '<!-- REGISTRY:END -->' in content
 
 
-def _update_target(path: Path, table: str) -> str:
+def _update_target(path: Path, table: str, *, config_dir: Optional[Path]) -> str:
     """Return update target."""
-    content = path.read_text(encoding='utf-8')
+    content = read_text(path, encoding='utf-8')
     if not _has_markers(content):
         raise ValueError(f'registry markers missing in {path}')
     updated = _replace_section(content, table)
+    updated = format_markdown(path, updated, config_dir=config_dir)
     if updated != content:
-        _write_text(path, updated)
+        write_text(path, updated, encoding='utf-8', newline='\n', ensure_parent=True)
         print(f'Updated policy appendix in {path}')
     else:
         print(f'Policy appendix already up to date in {path}')
@@ -151,6 +151,7 @@ def _run() -> int:
         return 1
 
     root = repo_root()
+    config_dir = resolve_mdformat_config_dir(root)
     guide_path = root / 'docs' / 'ssot' / 'guides' / 'data-platform' / '90_APPENDIX.md'
     if not guide_path.exists():
         print(
@@ -167,7 +168,7 @@ def _run() -> int:
 
     table = _build_table(registry.keys.values())
     try:
-        _update_target(guide_path, table)
+        _update_target(guide_path, table, config_dir=config_dir)
     except ValueError as exc:
         print(f'ERROR: {exc}', file=sys.stderr)
         return 1
@@ -175,13 +176,14 @@ def _run() -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -6,7 +6,9 @@
 - **Reading Time**: 25 minutes
 - **Status**: Complete
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
 ---
 
@@ -38,7 +40,8 @@ Developers who need advanced DI features and production-readiness capabilities.
 
 ## 3. Constructor injection
 
-> **Section Goal**: Automatically resolve constructor dependencies via decorators and avoid manual registration.
+> **Section Goal**: Automatically resolve constructor dependencies via decorators and avoid manual
+> registration.
 
 **ADR-006**: @di.register class decorator
 
@@ -107,9 +110,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Three-phase flow**: decorate analysis -> register factory -> resolve dependencies
-1. **Automated injection**: analyze **__init__** signature and generate factory automatically
-1. **Type extraction**: filter type hints for injectable dependencies
-1. **Transparent return**: decorator returns the original class unchanged
+2. **Automated injection**: analyze ****init**** signature and generate factory automatically
+3. **Type extraction**: filter type hints for injectable dependencies
+4. **Transparent return**: decorator returns the original class unchanged
 
 **Constraints**:
 
@@ -266,12 +269,12 @@ flowchart LR
  class R1,R2,R3 layer3
 ```
 
-#### Diagram highlights
+#### Diagram highlights (continued)
 
 1. **Deferred resolution**: create Lazy proxy during init, resolve on first access.
-1. **Cycle breaking**: UserService init does not trigger OrderService resolution.
-1. **On-demand loading**: .get() or attribute access triggers resolver.
-1. **Transparent proxy**: Lazy behaves like the real object.
+2. **Cycle breaking**: UserService init does not trigger OrderService resolution.
+3. **On-demand loading**: .get() or attribute access triggers resolver.
+4. **Transparent proxy**: Lazy behaves like the real object.
 
 **Key takeaway**: Lazy breaks cycles through deferred resolution.
 
@@ -338,9 +341,10 @@ cycles = injector.dependency_graph.detect_cycles()
 
 ## 5. Lifecycle protocol
 
-> **Section Goal**: Provide lifecycle hooks for initialization and cleanup to ensure safe resource management.
+> **Section Goal**: Provide lifecycle hooks for initialization and cleanup to ensure safe resource
+> management.
 
-**B-5 decision**: **__post_init__** and **__pre_destroy__**
+### B-5 decision\*\*: ****post_init**** and \*\***pre_destroy**
 
 ### 5.1 Lifecycle flow
 
@@ -377,12 +381,12 @@ flowchart LR
  class D1,D2,D3 layer3
 ```
 
-#### Diagram highlights
+#### Diagram highlights (continued 3)
 
 1. **Three phases**: create -> use -> destroy.
-1. **Hook timing**: **__post_init__** after injection; **__pre_destroy__** before teardown.
-1. **Resource management**: connect on create, release on destroy.
-1. **Business isolation**: usage phase focuses on logic, lifecycle handled automatically.
+2. **Hook timing**: ****post_init**** after injection; ****pre_destroy**** before teardown.
+3. **Resource management**: connect on create, release on destroy.
+4. **Business isolation**: usage phase focuses on logic, lifecycle handled automatically.
 
 **Key takeaway**: Lifecycle hooks manage resources reliably.
 
@@ -492,7 +496,8 @@ injector.shutdown() # triggers __pre_destroy__
 
 ## 6. Enhanced error diagnostics
 
-> **Section Goal**: Provide intelligent diagnostics including spell checks, dependency path tracing, and fix suggestions.
+> **Section Goal**: Provide intelligent diagnostics including spell checks, dependency path tracing,
+> and fix suggestions.
 
 **B-6 decision**: spelling + full path + fix guidance
 
@@ -537,12 +542,12 @@ flowchart LR
  class R1,R2,R3 layer3
 ```
 
-#### Diagram highlights
+#### Diagram highlights (continued 4)
 
 1. **Three-phase diagnostics**: detect -> analyze -> report.
-1. **Path tracing**: record full dependency path for quick root cause.
-1. **Smart suggestions**: spell + similarity recommendations reduce debug time.
-1. **Registry snapshot**: show all registered types for troubleshooting.
+2. **Path tracing**: record full dependency path for quick root cause.
+3. **Smart suggestions**: spell + similarity recommendations reduce debug time.
+4. **Registry snapshot**: show all registered types for troubleshooting.
 
 **Key takeaway**: Intelligent diagnostics speed up root cause analysis.
 
@@ -657,7 +662,8 @@ plan_snapshot = injector.plan_cache_snapshot()
 
 ## 8. Health checks - P2-13
 
-> **Section Goal**: Provide production health monitoring for DI injectors, supporting K8s probes and Prometheus metrics (optional observability extra).
+> **Section Goal**: Provide production health monitoring for DI injectors, supporting K8s probes and
+> Prometheus metrics (optional observability extra).
 
 **Implementation phase**: Phase 4 (production readiness)
 
@@ -693,12 +699,12 @@ flowchart LR
  class U1,U2 layer3
 ```
 
-#### Diagram highlights
+#### Diagram highlights (continued 5)
 
 1. **Three-state model**: HEALTHY -> DEGRADED -> UNHEALTHY.
-1. **Progressive degradation**: optional failure -> degraded, critical failure -> unhealthy.
-1. **Recoverability**: both degraded and unhealthy can return to healthy.
-1. **Color semantics**: green healthy, yellow warning, red failure.
+2. **Progressive degradation**: optional failure -> degraded, critical failure -> unhealthy.
+3. **Recoverability**: both degraded and unhealthy can return to healthy.
+4. **Color semantics**: green healthy, yellow warning, red failure.
 
 **Key takeaway**: staged health states support graceful degradation.
 
@@ -742,7 +748,8 @@ class HealthCheck:
 
 ## Next Steps
 
-Read [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) for the phased implementation plan.
+Read [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) for the phased
+implementation plan.
 
 - **Copyright**: (c) 2026 di-effect-core Project
 - **License**: Apache 2.0

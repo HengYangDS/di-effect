@@ -4,19 +4,16 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 LEGACY_MARKERS = (
@@ -26,7 +23,7 @@ LEGACY_MARKERS = (
 )
 
 # ============================================================================
-# Helpers
+# Main
 # ============================================================================
 
 
@@ -40,7 +37,7 @@ def main() -> int:
     offenders = []
     for path in sorted(docs_root.rglob('*.md')):
         try:
-            lines = path.read_text(encoding='utf-8-sig', errors='replace').splitlines()
+            lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
         except OSError:
             continue
         for idx, line in enumerate(lines, 1):
@@ -60,10 +57,6 @@ def main() -> int:
     print('Legacy artifact path check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

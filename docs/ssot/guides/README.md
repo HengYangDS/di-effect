@@ -3,13 +3,15 @@
 - **Last Updated**: 2026-02-12
 - **Scope**: current guides and reference materials
 - **Status**: Active
-- **Reference map**: [data platform SSOT](data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [data platform SSOT](data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu
+  -> Yong)
 
 ---
 
 ## Reference
 
-- [reference/README.md](reference/README.md) - quick reference, cheat sheet, glossary, testing, runbook, autonomy
+- [reference/README.md](reference/README.md) - quick reference, cheat sheet, glossary, testing,
+  runbook, autonomy
 
 ---
 

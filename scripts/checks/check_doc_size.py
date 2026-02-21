@@ -13,6 +13,7 @@ Thresholds:
 Usage:
     python scripts/checks/check_doc_size.py
     python scripts/checks/check_doc_size.py --fail-on-warnings
+    python scripts/checks/check_doc_size.py --warn-only
 """
 
 # ============================================================================
@@ -22,7 +23,10 @@ Usage:
 import sys
 from pathlib import Path
 from typing import List
+from typing import Set
 from typing import Tuple
+
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
@@ -58,12 +62,12 @@ SIZE_EXEMPTIONS = {
 # ============================================================================
 
 
-def _load_path_exemptions(ssot_root: Path) -> set[str]:
+def _load_path_exemptions(ssot_root: Path) -> Set[str]:
     path = ssot_root / '.size_exemptions.txt'
     if not path.exists():
         return set()
     try:
-        lines = path.read_text(encoding='utf-8').splitlines()
+        lines = read_text(path, encoding='utf-8').splitlines()
     except OSError:
         return set()
     exemptions = set()
@@ -157,6 +161,11 @@ class DocSizeChecker:
             print(f'\n[ERROR] {len(self.errors)} documents exceed hard threshold')
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     """Main entry point."""
     project_root = Path(__file__).parent.parent.parent
@@ -167,6 +176,7 @@ def main() -> int:
         return 1
 
     fail_on_warnings = '--fail-on-warnings' in sys.argv
+    warn_only = '--warn-only' in sys.argv
 
     checker = DocSizeChecker(docs_root)
     success = checker.check_all()
@@ -175,12 +185,11 @@ def main() -> int:
     if fail_on_warnings and checker.warnings:
         return 1
 
+    if warn_only:
+        return 0
+
     return 0 if success else 1
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     sys.exit(main())

@@ -10,6 +10,10 @@ Usage:
     python scripts/maintenance/fix_doc_format.py [--check] [--file FILE] [--include-archive]
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pathlib
 import re
 import sys
@@ -17,35 +21,27 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Fix common SSOT documentation formatting issues.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 REPO_ROOT = repo_root()
 DOCS_ROOT = REPO_ROOT / 'docs' / 'ssot'
 
-CHECK_OPTION = typer.Option(False, '--check', help='Check only, do not modify files.')
-FILE_OPTION = typer.Option(None, '--file', help='Fix specific file instead of all SSOT docs.')
-INCLUDE_ARCHIVE_OPTION = typer.Option(
-    False, '--include-archive', help='Include docs/ssot/.archive in the scan.'
-)
-VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')
 
 FIX_TYPES = (
     'list_indentation',
@@ -53,6 +49,65 @@ FIX_TYPES = (
     'multiple_blank_lines',
     'line_endings',
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+CHECK_OPTION = typer.Option(False, '--check', help='Check only, do not modify files.')
+
+FILE_OPTION = typer.Option(None, '--file', help='Fix specific file instead of all SSOT docs.')
+
+INCLUDE_ARCHIVE_OPTION = typer.Option(
+    False, '--include-archive', help='Include docs/ssot/.archive in the scan.'
+)
+
+VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')
+
+app = typer.Typer(help='Fix common SSOT documentation formatting issues.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = CHECK_OPTION,
+    file: Optional[pathlib.Path] = FILE_OPTION,
+    include_archive: bool = INCLUDE_ARCHIVE_OPTION,
+    verbose: bool = VERBOSE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Main entry point."""
+    args = SimpleNamespace(
+        check=check,
+        file=file,
+        include_archive=include_archive,
+        verbose=verbose,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    files = _collect_files(file, include_archive=include_archive)
+    total_fixes_by_type = dict.fromkeys(FIX_TYPES, 0)
+    files_fixed = 0
+
+    for filepath in files:
+        fixes = _fix_file(filepath, check_only=check)
+        if sum(fixes.values()) > 0:
+            files_fixed += 1
+            if verbose:
+                _print_file_fixes(filepath, fixes)
+        for fix_type, count in fixes.items():
+            total_fixes_by_type[fix_type] += count
+
+    return _print_summary(check, files_fixed, total_fixes_by_type)
+
 
 # ============================================================================
 # Helpers
@@ -105,7 +160,7 @@ def _print_summary(check: bool, files_fixed: int, total_fixes_by_type: dict) -> 
     return 0
 
 
-def fix_list_indentation(content: str) -> tuple[str, int]:
+def _fix_list_indentation(content: str) -> Tuple[str, int]:
     """Fix list indentation to use 2-space increments.
 
     Returns:
@@ -136,7 +191,7 @@ def fix_list_indentation(content: str) -> tuple[str, int]:
     return '\n'.join(fixed_lines), fixes
 
 
-def fix_trailing_whitespace(content: str) -> tuple[str, int]:
+def _fix_trailing_whitespace(content: str) -> Tuple[str, int]:
     """Remove trailing whitespace from all lines.
 
     Returns:
@@ -155,7 +210,7 @@ def fix_trailing_whitespace(content: str) -> tuple[str, int]:
     return '\n'.join(fixed_lines), fixes
 
 
-def fix_multiple_blank_lines(content: str) -> tuple[str, int]:
+def _fix_multiple_blank_lines(content: str) -> Tuple[str, int]:
     """Replace multiple consecutive blank lines with single blank line.
 
     Returns:
@@ -169,7 +224,7 @@ def fix_multiple_blank_lines(content: str) -> tuple[str, int]:
     return content, fixes
 
 
-def fix_line_endings(content: str) -> tuple[str, int]:
+def _fix_line_endings(content: str) -> Tuple[str, int]:
     """Ensure LF line endings only.
 
     Returns:
@@ -182,7 +237,7 @@ def fix_line_endings(content: str) -> tuple[str, int]:
     return content, 0
 
 
-def fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
+def _fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
     """Fix formatting issues in a single file.
 
     Args:
@@ -193,20 +248,20 @@ def fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
         Dictionary with fix counts per type
     """
     try:
-        content = filepath.read_text(encoding='utf-8')
+        content = read_text(filepath, encoding='utf-8')
 
         fixes = dict.fromkeys(FIX_TYPES, 0)
 
         # Apply fixes
-        content, fixes['line_endings'] = fix_line_endings(content)
-        content, fixes['list_indentation'] = fix_list_indentation(content)
-        content, fixes['trailing_whitespace'] = fix_trailing_whitespace(content)
-        content, fixes['multiple_blank_lines'] = fix_multiple_blank_lines(content)
+        content, fixes['line_endings'] = _fix_line_endings(content)
+        content, fixes['list_indentation'] = _fix_list_indentation(content)
+        content, fixes['trailing_whitespace'] = _fix_trailing_whitespace(content)
+        content, fixes['multiple_blank_lines'] = _fix_multiple_blank_lines(content)
 
         total_fixes = sum(fixes.values())
 
         if total_fixes > 0 and not check_only:
-            filepath.write_text(content, encoding='utf-8', newline='\n')
+            write_text(filepath, content, encoding='utf-8', newline='\n')
 
         return fixes
 
@@ -218,57 +273,6 @@ def fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
 # ============================================================================
 # Main
 # ============================================================================
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    check: bool = CHECK_OPTION,
-    file: Optional[pathlib.Path] = FILE_OPTION,
-    include_archive: bool = INCLUDE_ARCHIVE_OPTION,
-    verbose: bool = VERBOSE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Main entry point."""
-    args = SimpleNamespace(
-        check=check,
-        file=file,
-        include_archive=include_archive,
-        verbose=verbose,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    files = _collect_files(file, include_archive=include_archive)
-    total_fixes_by_type = dict.fromkeys(FIX_TYPES, 0)
-    files_fixed = 0
-
-    print(f'{"Checking" if check else "Fixing"} {len(files)} files...\n')
-
-    for filepath in files:
-        fixes = fix_file(filepath, check_only=check)
-        if not fixes:
-            continue
-
-        total_file_fixes = sum(fixes.values())
-        if total_file_fixes == 0:
-            continue
-
-        files_fixed += 1
-        if verbose:
-            _print_file_fixes(filepath, fixes)
-
-        for fix_type, count in fixes.items():
-            total_fixes_by_type[fix_type] += count
-
-    return _print_summary(check, files_fixed, total_fixes_by_type)
 
 
 def main() -> int:

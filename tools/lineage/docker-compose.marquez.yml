@@ -4,7 +4,7 @@ services:
     container_name: di-effect-marquez-db
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: DI_Effect_666!
+      POSTGRES_PASSWORD: ChangeMe_123!
       POSTGRES_DB: marquez
     ports:
       - "5434:5432"
@@ -27,12 +27,12 @@ services:
       DB_HOST: marquez-db
       DB_PORT: "5432"
       DB_USER: admin
-      DB_PASSWORD: DI_Effect_666!
+      DB_PASSWORD: ChangeMe_123!
       DB_NAME: marquez
       POSTGRES_HOST: marquez-db
       POSTGRES_PORT: "5432"
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: DI_Effect_666!
+      POSTGRES_PASSWORD: ChangeMe_123!
     ports:
       - "5000:5000"
     volumes:

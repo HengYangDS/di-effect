@@ -13,35 +13,28 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._pyproject_io import load_pyproject
+from scripts._shared._script_utils import CORE_PACKAGE
+from scripts._shared._script_utils import iter_package_pyprojects
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-CANONICAL_PACKAGE = 'di-effect-core'
+CANONICAL_PACKAGE = CORE_PACKAGE
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def load_pyproject(path: Path) -> Dict[str, object]:
-    content = path.read_text(encoding='utf-8-sig')
-    return tomllib.loads(content)
-
-
-def iter_package_pyprojects(root: Path) -> Iterable[Tuple[str, Path]]:
-    packages_dir = root / 'packages'
-    for pyproject in sorted(packages_dir.glob('*/pyproject.toml')):
+def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]]:
+    for pyproject in iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
         project = data.get('project')
         if not isinstance(project, dict):
@@ -51,11 +44,11 @@ def iter_package_pyprojects(root: Path) -> Iterable[Tuple[str, Path]]:
             yield name, pyproject
 
 
-def normalize_license(value: object) -> object:
+def _normalize_license(value: object) -> object:
     return value
 
 
-def normalize_readme(value: object) -> Optional[Tuple[str, Optional[str], Optional[str]]]:
+def _normalize_readme(value: object) -> Optional[Tuple[str, Optional[str], Optional[str]]]:
     if value is None:
         return None
     if isinstance(value, str):
@@ -70,7 +63,7 @@ def normalize_readme(value: object) -> Optional[Tuple[str, Optional[str], Option
     return ('other', str(value), None)
 
 
-def normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
+def _normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
     if not value:
         return ()
     if not isinstance(value, list):
@@ -86,7 +79,7 @@ def normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
     return tuple(sorted(entries))
 
 
-def normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[str]]:
+def _normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[str]]:
     if not isinstance(value, dict):
         return (), None
     requires = value.get('requires')
@@ -122,10 +115,10 @@ def _load_canonical_metadata(packages: Dict[str, Path]) -> CanonicalMetadata:
         project=canonical_project,
         version=canonical_project.get('version'),
         requires=canonical_project.get('requires-python'),
-        license_value=normalize_license(canonical_project.get('license')),
-        readme_value=normalize_readme(canonical_project.get('readme')),
-        authors_value=normalize_authors(canonical_project.get('authors')),
-        build_value=normalize_build_system(canonical_data.get('build-system')),
+        license_value=_normalize_license(canonical_project.get('license')),
+        readme_value=_normalize_readme(canonical_project.get('readme')),
+        authors_value=_normalize_authors(canonical_project.get('authors')),
+        build_value=_normalize_build_system(canonical_data.get('build-system')),
     )
 
 
@@ -139,10 +132,10 @@ def _project_mismatches(
     mismatches: List[str] = []
     version = project.get('version')
     requires = project.get('requires-python')
-    license_value = normalize_license(project.get('license'))
-    readme_value = normalize_readme(project.get('readme'))
-    authors_value = normalize_authors(project.get('authors'))
-    build_value = normalize_build_system(data.get('build-system'))
+    license_value = _normalize_license(project.get('license'))
+    readme_value = _normalize_readme(project.get('readme'))
+    authors_value = _normalize_authors(project.get('authors'))
+    build_value = _normalize_build_system(data.get('build-system'))
 
     if version != canonical.version:
         mismatches.append(f'{name}: version {version!r} != {canonical.version!r}')
@@ -170,9 +163,14 @@ def _print_mismatches(mismatches: List[str]) -> None:
         print(f'- {item}')
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     root = repo_root()
-    packages = dict(iter_package_pyprojects(root))
+    packages = dict(_iter_package_pyprojects_with_names(root))
 
     try:
         canonical = _load_canonical_metadata(packages)
@@ -195,10 +193,6 @@ def main() -> int:
     print('Package metadata consistency check passed.')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

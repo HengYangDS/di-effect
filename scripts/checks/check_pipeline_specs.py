@@ -108,6 +108,11 @@ def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, 
     return (len(errors) == 0), tuple(errors)
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     _bootstrap()
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -121,10 +126,6 @@ def main() -> int:
         print(f' - {item}', file=sys.stderr)
     return 1
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

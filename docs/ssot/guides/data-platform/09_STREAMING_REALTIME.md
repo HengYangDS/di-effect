@@ -54,8 +54,8 @@ Key takeaways:
 Notes:
 
 - Keep offsets and watermarks in external stores.
-- Redis store types include Redis-protocol engines (for example, Dragonfly);
-  keep `checkpoint.store.type` as `redis` for portability.
+- Redis store types include Redis-protocol engines (for example, Dragonfly); keep
+  `checkpoint.store.type` as `redis` for portability.
 - `trigger.*` is sufficient for event-driven orchestration.
 - For Kafka sources, set `source.params` (bootstrap servers, topics) or `source.uri`.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
@@ -95,10 +95,12 @@ steps:
 
 ## Quant Centralized Hot Path (5s SLA)
 
-> **Goal**: Deliver centralized (non-colo) tick/quote/snapshot + minute bars within 5 seconds end-to-end.
+> **Goal**: Deliver centralized (non-colo) tick/quote/snapshot + minute bars within 5 seconds
+> end-to-end.
 
-This section assumes colo ultra-low latency is handled by a separate L0 system; the platform described here is
-the centralized backhaul and distribution layer for quant research, trading, risk, and data services.
+This section assumes colo ultra-low latency is handled by a separate L0 system; the platform
+described here is the centralized backhaul and distribution layer for quant research, trading, risk,
+and data services.
 
 ### Hot/Cold Path Split
 
@@ -111,7 +113,7 @@ the centralized backhaul and distribution layer for quant research, trading, ris
 
 ### Hot Path Flow (\<=5s)
 
-```
+```text
 ingest -> normalize -> dedupe -> stream_window -> minute_base(v0) -> publish -> patch(v1+)
 ```
 
@@ -230,8 +232,11 @@ on b.symbol = p.symbol and b.minute_ts = p.minute_ts
 
 Reference skeletons:
 
-- Airflow: [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) (nightly reconcile/backfill)
-- Dagster: [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) (hot path streaming assets)
+- Airflow:
+  [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py)
+  (nightly reconcile/backfill)
+- Dagster: [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) (hot path
+  streaming assets)
 
 ### SLA Budget + Degradation
 
@@ -248,7 +253,8 @@ Degradation strategy:
 - Increase watermark temporarily to avoid stalls.
 - Defer full quality checks to cold path.
 
-Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+Operational detail:
+[07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
 ---
 
@@ -272,7 +278,7 @@ Minimum inputs:
 
 Suggested sync flow:
 
-```
+```text
 monitoring -> health_score calc -> data map snapshot update
 ```
 
@@ -297,8 +303,10 @@ Minimal snapshot payload (example):
 Notes:
 
 - `backlog_limit_rows` is a catalog/data map config value, not a policy key.
-- Health scoring rules live in the runbook; see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
-- For snapshot fields, see [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
+- Health scoring rules live in the runbook; see
+  [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+- For snapshot fields, see
+  [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 
 ---
 
@@ -317,7 +325,8 @@ Notes:
 
 Helper APIs:
 
-- `di_effect_data.streaming.read_kafka_source`: micro-batch read using `source.params` + `source.uri`.
+- `di_effect_data.streaming.read_kafka_source`: micro-batch read using `source.params` +
+  `source.uri`.
 - `di_effect_data.streaming.register_kafka_io`: register Kafka source in `IOManager`.
 - `di_effect_data.streaming.kafka_source_step`: low-code step spec builder for Kafka ingestion.
 
@@ -336,8 +345,10 @@ Helper APIs:
 ## Evidence Bundle
 
 - Example file: `examples/advanced_production/streaming.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`
-- Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events are used.
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`
+- Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events
+  are used.
 
 ---
 
@@ -350,5 +361,7 @@ Helper APIs:
 
 ## Related Guides
 
-- [16_QUANT_PLATFORM_BLUEPRINT.md](16_QUANT_PLATFORM_BLUEPRINT.md) - quant platform blueprint (centralized, non-colo)
-- [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md) - hot path SLA runbook
+- [16_QUANT_PLATFORM_BLUEPRINT.md](16_QUANT_PLATFORM_BLUEPRINT.md) - quant platform blueprint
+  (centralized, non-colo)
+- [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md) - hot path
+  SLA runbook

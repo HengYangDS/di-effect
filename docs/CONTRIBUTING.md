@@ -1,22 +1,21 @@
 # Contributing
 
-Thanks for contributing to di-effect!
-Reference map: `ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md` (Dao -> Fa -> Shu -> Yong)
+Thanks for contributing to di-effect! Reference map:
+`ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md` (Dao -> Fa -> Shu -> Yong)
 
 ## Branching
 
 - master: release and stable integration
 - dev: active development work
 
-Open merge requests from feature branches into dev, then merge dev into master
-for releases.
+Open merge requests from feature branches into dev, then merge dev into master for releases.
 
 ---
 
 ## Development Setup
 
-Use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print uv/conda/poetry
-setup commands.
+Use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print uv/conda/poetry setup
+commands.
 
 ### pip + venv
 
@@ -45,9 +44,9 @@ Optional groups (pydantic split):
 
 ### Poetry (optional)
 
-Poetry is optional and best suited for a subset of packages. Create a local
-Poetry project and add packages as editable path dependencies. Use ENV-08 to
-install Poetry. Once the project exists, use ENV-09 to install dev deps.
+Poetry is optional and best suited for a subset of packages. Create a local Poetry project and add
+packages as editable path dependencies. Use ENV-08 to install Poetry. Once the project exists, use
+ENV-09 to install dev deps.
 
 ---
 
@@ -76,8 +75,10 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 ## Optional Local Hooks
 
-- Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged files).
-- Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at `.config/.pre-commit-config.yaml`).
+- Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
+  files).
+- Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
+  `.config/.pre-commit-config.yaml`).
 
 ---
 
@@ -90,7 +91,8 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 ## Requirements Files
 
-- .config/requirements/requirements-dev.txt and .config/requirements/requirements-optional-pydantic\*.txt are auto-generated.
+- .config/requirements/requirements-dev.txt and
+  .config/requirements/requirements-optional-pydantic\*.txt are auto-generated.
 - SSOT is pyproject.toml (tool.di_effect.dev_requirements + package metadata).
 - Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 

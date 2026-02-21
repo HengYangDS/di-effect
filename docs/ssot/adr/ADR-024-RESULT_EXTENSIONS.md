@@ -8,15 +8,19 @@
 - **Latest Version**: 1.4
 - **Scope**: di-effect-core / Module / result.extensions
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines non-core Result combinators and optional ergonomics; Result core semantics remain governed by ADR-023.
+> **Boundary Statement**: This ADR defines non-core Result combinators and optional ergonomics;
+> Result core semantics remain governed by ADR-023.
 >
 > **Ops Note**: Extensions are opt-in imports; core remains the default surface.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Start from invariants and assumptions, then constraints and design; keep aliases and compatibility in scope only if explicitly adopted.
+> **Usage**: Start from invariants and assumptions, then constraints and design; keep aliases and
+> compatibility in scope only if explicitly adopted.
 
 ---
 
@@ -42,28 +46,37 @@
 
 ## Background
 
-Result core is intentionally minimal to preserve explicit error boundaries, predictable composition, and auditability. However, teams often need ergonomics such as `map_or` or `swap`, and some users expect returns-style conveniences.
+Result core is intentionally minimal to preserve explicit error boundaries, predictable composition,
+and auditability. However, teams often need ergonomics such as `map_or` or `swap`, and some users
+expect returns-style conveniences.
 
-If these conveniences are placed in core, they expand the surface area and raise the cognitive load for enterprise users. A separate extension module allows optional ergonomics without weakening core guarantees.
+If these conveniences are placed in core, they expand the surface area and raise the cognitive load
+for enterprise users. A separate extension module allows optional ergonomics without weakening core
+guarantees.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How do we provide optional Result ergonomics while preserving core semantics, explicit boundaries, and low cognitive load for enterprise teams?
+**Core Question**: How do we provide optional Result ergonomics while preserving core semantics,
+explicit boundaries, and low cognitive load for enterprise teams?
 
 ### First-Principles Requirements - Invariants
 
-- **Semantic invariant**: Extensions must be definable in terms of core Result algebra without introducing new constructors or semantics.
-- **Behavioral invariant**: Extensions must not introduce implicit exception capture, implicit truthiness, or metadata loss.
+- **Semantic invariant**: Extensions must be definable in terms of core Result algebra without
+  introducing new constructors or semantics.
+- **Behavioral invariant**: Extensions must not introduce implicit exception capture, implicit
+  truthiness, or metadata loss.
 
 ### Functional Requirements
 
-- **Explicit boundaries**: Extension functions must be exact by default; Safe variants remain explicit and scoped.
+- **Explicit boundaries**: Extension functions must be exact by default; Safe variants remain
+  explicit and scoped.
 - **No short aliases**: Avoid `ok/err` and synonym overloads in the extension surface.
 - **Optional import**: Extensions must not be imported by default into core namespaces.
 - **Composable**: Extensions must preserve short-circuit semantics and metadata propagation.
-- **No overlap**: sequence/traverse stay in Result core (ADR-023); extensions only add derived ergonomics.
+- **No overlap**: sequence/traverse stay in Result core (ADR-023); extensions only add derived
+  ergonomics.
 
 ### Assumptions
 
@@ -72,31 +85,40 @@ If these conveniences are placed in core, they expand the surface area and raise
 
 ### Non-Goals
 
-- **Compat naming**: returns-style aliases (alias for flat_map, alt, lash) are not part of the default extension surface.
-- **Do-notation**: Generator-based do-notation is out of scope due to plugin and control-flow complexity.
+- **Compat naming**: returns-style aliases (alias for flat_map, alt, lash) are not part of the
+  default extension surface.
+- **Do-notation**: Generator-based do-notation is out of scope due to plugin and control-flow
+  complexity.
 - **Async Result**: async variants remain outside di-effect-core.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow [guidelines.md](../../rules/guidelines.md).
+- **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow
+  [guidelines.md](../../rules/guidelines.md).
 - **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files; older versions may be pinned while newer versions use compatible ranges.
-- **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
-- **Dependency reuse**: Extensions should remain dependency-free; optional adapters may reuse existing helper libs in extensions only.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+  lock files; older versions may be pinned while newer versions use compatible ranges.
+- **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this
+  ADR only references them.
+- **Dependency reuse**: Extensions should remain dependency-free; optional adapters may reuse
+  existing helper libs in extensions only.
 
 ---
 
 ## Decision
 
-**Selected Approach**: Provide an opt-in Result extensions module with explicit, non-alias combinators only.
+**Selected Approach**: Provide an opt-in Result extensions module with explicit, non-alias
+combinators only.
 
 ### Key Properties Coverage
 
@@ -119,13 +141,15 @@ If these conveniences are placed in core, they expand the surface area and raise
 - **Applicative helpers**: `apply`, `zip`, `zip_with`.
 - **Structural helpers**: `swap` (only when Success value is an Exception).
 - **Validation helpers**: `ensure` (predicate + error factory; exact, no capture).
-- **Inspection helpers**: `inspect_success`, `inspect_failure` (side effects only; exceptions propagate).
+- **Inspection helpers**: `inspect_success`, `inspect_failure` (side effects only; exceptions
+  propagate).
 
 **Notes**:
 
 - Extensions are explicit imports; no short aliases or synonym overloads.
 - All helpers are definable from core combinators and must not catch exceptions.
-- Metadata follows core merge rules; multi-result helpers merge tracing and audit metadata right-biased.
+- Metadata follows core merge rules; multi-result helpers merge tracing and audit metadata
+  right-biased.
 
 ---
 
@@ -171,8 +195,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic invariant -> extensions defined by core combinators only.
-1. Behavioral invariant -> no implicit capture or truthiness.
-1. Enterprise usability -> explicit names, no synonym overloads.
+2. Behavioral invariant -> no implicit capture or truthiness.
+3. Enterprise usability -> explicit names, no synonym overloads.
 
 ---
 
@@ -382,7 +406,8 @@ def inspect_failure(result: Result[E, T], f: Callable[[E], None]) -> Result[E, T
 
 Notes:
 
-- `swap` is only valid when Success values are Exception instances; otherwise use explicit conversion.
+- `swap` is only valid when Success values are Exception instances; otherwise use explicit
+  conversion.
 
 ### B. Performance and Test Results
 

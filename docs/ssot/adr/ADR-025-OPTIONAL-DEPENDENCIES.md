@@ -8,15 +8,20 @@
 - **Latest Version**: 1.5
 - **Scope**: di-effect-core / Module / optional dependency management
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the optional dependency resolution module for di-effect-core; it is part of core and may depend on pluggy, packaging, and lazy-object-proxy.
+> **Boundary Statement**: This ADR defines the optional dependency resolution module for
+> di-effect-core; it is part of core and may depend on pluggy, packaging, and lazy-object-proxy.
 >
-> **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`; hook contracts are defined in ADR-027.
+> **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`; hook contracts are
+> defined in ADR-027.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Gate optional features with `optional()` and extras; core must remain import-safe when dependencies are missing.
+> **Usage**: Gate optional features with `optional()` and extras; core must remain import-safe when
+> dependencies are missing.
 
 ---
 
@@ -43,17 +48,23 @@
 
 ## Background
 
-di-effect-core supports multiple optional capabilities (observability, backends, serde, performance adapters). These features should not force hard dependencies at import time, but must remain discoverable, version-checked, and observable when activated.
+di-effect-core supports multiple optional capabilities (observability, backends, serde, performance
+adapters). These features should not force hard dependencies at import time, but must remain
+discoverable, version-checked, and observable when activated.
 
-The core package includes independent implementations for exceptions, backports, backends, and serde; the optional loader is a core module that coexists with these foundations.
+The core package includes independent implementations for exceptions, backports, backends, and
+serde; the optional loader is a core module that coexists with these foundations.
 
-The existing optional loader in legacy code provides a strong baseline: lazy imports, version validation, thread safety, and hook integration. di-effect-core will implement an independent module with equivalent semantics, aligned with core exceptions and backports.
+The existing optional loader in legacy code provides a strong baseline: lazy imports, version
+validation, thread safety, and hook integration. di-effect-core will implement an independent module
+with equivalent semantics, aligned with core exceptions and backports.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core resolve optional dependencies lazily while ensuring deterministic behavior, version validation, thread safety, and observability?
+**Core Question**: How should di-effect-core resolve optional dependencies lazily while ensuring
+deterministic behavior, version validation, thread safety, and observability?
 
 ### First-Principles Requirements - Invariants
 
@@ -68,18 +79,22 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 - Provide `optional(name, spec=None, import_path=None)` that returns a proxy object.
 - Proxy exposes `.available`, `.version`, `.require(feature='')`, and context manager support.
 - Provide `optional_available(optional_proxy, override=None)` for SSOT availability checks.
-- Provide `require_optional(optional_proxy, feature, label, module=None)` for consistent optional import handling.
+- Provide `require_optional(optional_proxy, feature, label, module=None)` for consistent optional
+  import handling.
 - Version validation uses PEP 440 specifiers and `importlib.metadata` via backports.
 - Version lookup uses a bounded LRU cache to avoid repeated metadata calls.
 - Provide an opt-in hook adapter (`optional_with_hooks`) that emits `di.optional.resolve` (ADR-027).
 - All errors are surfaced as `di_effect_core.exceptions.DependencyError`.
-- Optional adapters must expose explicit mapping for scope, error boundary, and observability hooks (when enabled).
+- Optional adapters must expose explicit mapping for scope, error boundary, and observability hooks
+  (when enabled).
 
 ### Assumptions
 
 - `di_effect_core.exceptions.DependencyError` exists and is the canonical error type.
-- `di_effect_compat.metadata` provides `version()` for package lookup (backports shim remains available).
-- `di_effect_core.hooks.core.HookManager` is the plugin manager; optional hook emission uses it (ADR-027).
+- `di_effect_compat.metadata` provides `version()` for package lookup (backports shim remains
+  available).
+- `di_effect_core.hooks.core.HookManager` is the plugin manager; optional hook emission uses it
+  (ADR-027).
 - `lazy-object-proxy` and `packaging` are core dependencies.
 
 ### Non-Goals
@@ -91,24 +106,29 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Dependency Policy**: `pluggy`, `packaging`, and `lazy-object-proxy` are allowed in core.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Error Type**: Use `di_effect_core.exceptions.DependencyError` only.
-- **Backports**: Version lookup must use `di_effect_compat.metadata` (backports shim remains available) (ADR-008, ADR-032).
+- **Backports**: Version lookup must use `di_effect_compat.metadata` (backports shim remains
+  available) (ADR-008, ADR-032).
 - **Extension index**: Optional extensions are listed in ADR-020.
 
 **Continued**:
 
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
-- **Compat boundary**: Backport packages are accessed via `di_effect_compat`; stdlib path is used when identical (ADR-032).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
+- **Compat boundary**: Backport packages are accessed via `di_effect_compat`; stdlib path is used
+  when identical (ADR-032).
 - **Isolation**: The module does not import optional packages at import time.
 - **Observability safety**: Hook failures must not raise (ADR-011).
 - **Error policy**: Optional dependency failures are framework exceptions (ADR-028).
@@ -118,7 +138,9 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 
 ## Decision
 
-**Selected Approach**: Keep `di_effect_core.optional.core` hook-free for lazy access and version validation; provide `optional_with_hooks` as an opt-in observability adapter that emits `di.optional.resolve`.
+**Selected Approach**: Keep `di_effect_core.optional.core` hook-free for lazy access and version
+validation; provide `optional_with_hooks` as an opt-in observability adapter that emits
+`di.optional.resolve`.
 
 **Public Module**: `di_effect_core.optional.core`.
 
@@ -157,19 +179,21 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 ### Adapter Contract - SSOT
 
 1. **Provider mapping**: External resources map to DepKey explicitly.
-1. **Scope mapping**: Adapter declares lifecycle expectations (singleton/request/session).
-1. **Boundary mapping**: Operational failures raise core exceptions; business failures use Result.
-1. **Observability mapping**: Adapters emit core hook payloads via optional hooks (ADR-027).
-1. **Dependency gating**: Optional dependencies are lazy and version-checked at first use.
+2. **Scope mapping**: Adapter declares lifecycle expectations (singleton/request/session).
+3. **Boundary mapping**: Operational failures raise core exceptions; business failures use Result.
+4. **Observability mapping**: Adapters emit core hook payloads via optional hooks (ADR-027).
+5. **Dependency gating**: Optional dependencies are lazy and version-checked at first use.
 
 **Notes**:
 
 - Invalid specifiers are treated as missing specifiers, preserving graceful degradation.
 - Resolution state includes module, version, and error metadata.
 - Hook calls (via `optional_with_hooks`) are invoked after state is finalized.
-- Hook dispatch (via `optional_with_hooks`) is wrapped to prevent plugin exceptions from propagating (ADR-011).
+- Hook dispatch (via `optional_with_hooks`) is wrapped to prevent plugin exceptions from propagating
+  (ADR-011).
 - Proxy `__repr__` includes name, spec, status, and version for debugging.
-- Orchestration adapters follow the extension adapter contract; pipeline policy registry (`di_effect_data/policy/registry.toml`) rules follow the pipeline spec.
+- Orchestration adapters follow the extension adapter contract; pipeline policy registry
+  (`di_effect_data/policy/registry.toml`) rules follow the pipeline spec.
 
 ---
 
@@ -177,7 +201,8 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 
 ### Lazy proxy with version validation - Selected
 
-- **Strengths**: Full feature parity with legacy behavior; clear user ergonomics; observable outcomes.
+- **Strengths**: Full feature parity with legacy behavior; clear user ergonomics; observable
+  outcomes.
 - **Constraints**: Introduces additional dependencies in core (allowed by policy).
 
 ### Manual try/except at call sites
@@ -203,8 +228,8 @@ The existing optional loader in legacy code provides a strong baseline: lazy imp
 ### Derivation Steps - From Invariants to Design
 
 1. Lazy resolution -> proxy-based import deferral.
-1. Deterministic outcome + thread safety -> single importer with lock and event.
-1. Observability -> hook emission via `optional_with_hooks`.
+2. Deterministic outcome + thread safety -> single importer with lock and event.
+3. Observability -> hook emission via `optional_with_hooks`.
 
 ---
 
@@ -249,16 +274,17 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Import `di_effect_core.optional.core` across supported Python versions.
-1. Verify `.available` and `.require()` semantics for missing and installed dependencies.
-1. Validate hook emission on success and failure when using `optional_with_hooks`.
-1. Validate version mismatch errors include installed and required versions.
-1. Validate hook exceptions do not affect dependency resolution when using `optional_with_hooks`.
+2. Verify `.available` and `.require()` semantics for missing and installed dependencies.
+3. Validate hook emission on success and failure when using `optional_with_hooks`.
+4. Validate version mismatch errors include installed and required versions.
+5. Validate hook exceptions do not affect dependency resolution when using `optional_with_hooks`.
 
 ---
 
 ## Compatibility Strategy
 
-- Use `di_effect_compat.metadata` for version lookup across Python versions (backports shim remains available).
+- Use `di_effect_compat.metadata` for version lookup across Python versions (backports shim remains
+  available).
 - Use PEP 440 validation via `packaging.SpecifierSet`.
 - Keep error semantics aligned with `DependencyError`.
 - Maintain API parity with legacy optional loader to ease migration.
@@ -289,9 +315,9 @@ flowchart LR
 **Continued**:
 
 - **ADR-028**: Error channel policy
-- pluggy: https://pypi.org/project/pluggy/
-- packaging: https://pypi.org/project/packaging/
-- lazy-object-proxy: https://pypi.org/project/lazy-object-proxy/
+- pluggy: <https://pypi.org/project/pluggy/>
+- packaging: <https://pypi.org/project/packaging/>
+- lazy-object-proxy: <https://pypi.org/project/lazy-object-proxy/>
 
 ---
 

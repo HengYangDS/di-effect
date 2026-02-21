@@ -1,7 +1,7 @@
 # Optional Tooling Configs
 
-This directory holds developer tooling configs and manifests to keep the repo
-root clean. These files are not required for normal development.
+This directory holds developer tooling configs and manifests to keep the repo root clean. These
+files are not required for normal development.
 
 ## pre-commit
 
@@ -21,6 +21,18 @@ Local hooks:
 - ide-settings-check: IDE settings sync check (SSOT parity, template under `.config/ide/pycharm`).
 - run-package-metadata-policy (RUN-65): keep package metadata extras tables synced.
 - check-typevar-imports (SSOT-13): enforce canonical TypeVar imports in di-effect-core.
+- markdownlint: markdownlint-cli2 for non-SSOT Markdown.
+- mermaid-render: render Mermaid blocks to validate syntax (honors `DI_EFFECT_MERMAID_JOBS` and
+  `DI_EFFECT_MERMAID_CACHE`, accepts `--mermaid-config`).
+
+---
+
+## Markdown lint configs
+
+- `markdownlint-cli2`: `.config/markdown/.markdownlint-cli2.yaml`
+- `mermaid-cli`: `.config/markdown/mermaid.json`
+- `mdformat`: `.config/markdown/.mdformat.toml` (centralized config for
+  scripts/run_markdown_format.py)
 
 ---
 
@@ -36,8 +48,8 @@ Tracked CI templates live under `.config/ci/` for reuse across platforms.
 ## Env templates
 
 - Conda env file: `.config/env/environment.yml` (see ENV-01 in the runbook).
-- Integration env template: `.config/env/.env.integration.example`
-  (copy to `.config/env/.env.integration.local` for local overrides).
+- Integration env template: `.config/env/.env.integration.example` (copy to
+  `.config/env/.env.integration.local` for local overrides).
 
 ---
 
@@ -46,8 +58,8 @@ Tracked CI templates live under `.config/ci/` for reuse across platforms.
 Tracked PyCharm template lives at `.config/ide/pycharm`.
 
 - Update template: `make ide-sync`
-- Apply locally (after opening the project in PyCharm): `python -m scripts.run.run_ide_apply`
-  (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`)
+- Apply locally (after opening the project in PyCharm): `python -m scripts.run.run_ide_apply` (or
+  `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`)
 
 ---
 
@@ -62,5 +74,7 @@ Tracked PyCharm template lives at `.config/ide/pycharm`.
 
 ## Notes
 
-- Core settings live in pyproject.toml and scripts/ (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
-- Keep root-required files in the repo root (.gitignore, .gitattributes, pyproject.toml, tox.ini, etc).
+- Core settings live in pyproject.toml and scripts/ (see
+  docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
+- Keep root-required files in the repo root (.gitignore, .gitattributes, pyproject.toml, tox.ini,
+  etc).

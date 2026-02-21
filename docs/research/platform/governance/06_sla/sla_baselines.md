@@ -15,6 +15,9 @@ Default SLA baselines used across governance templates and examples:
 Notes:
 
 - Override per dataset via SLA contracts and data map fields.
-- Resolve placeholders (`policy.sla.l1.baseline_s`, `policy.sla.l1.baseline_ms`, `policy.sla.l2.baseline_s`, `policy.sla.l3.baseline_s`) via the policy registry.
-- Default values and enforcement live in SSOT (`docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`, `docs/ssot/guides/data-platform/90_APPENDIX.md`).
+- Resolve placeholders (`policy.sla.l1.baseline_s`, `policy.sla.l1.baseline_ms`,
+  `policy.sla.l2.baseline_s`, `policy.sla.l3.baseline_s`) via the policy registry.
+- Default values and enforcement live in SSOT
+  (`docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`,
+  `docs/ssot/guides/data-platform/90_APPENDIX.md`).
 - Changes to baselines must be audited and reflected in runbooks.

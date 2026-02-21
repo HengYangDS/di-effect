@@ -14,7 +14,8 @@ Goal: convert evaluation into an executable rollout plan.
 | Phase 3 - Scale             | scaled operations     | multi-tenant, cost, runbooks          | governance loop (per GOV-04.07 in `docs/research/platform/governance/sections/04_release_acceptance.md`, GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`) |
 | Phase 4 - Optimize          | value maximization    | ROI and performance tuning            | KPI targets                                                                                                                                                                             |
 
-Note: phases are internal adoption gates; scope and status guidance live in `docs/research/vendors/dolphindb/README.md`.
+Note: phases are internal adoption gates; scope and status guidance live in
+`docs/research/vendors/dolphindb/README.md`.
 
 Dependencies:
 

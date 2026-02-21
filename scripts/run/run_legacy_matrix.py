@@ -11,7 +11,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -23,24 +23,11 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(
-    help='Run a fast Python 3.6/3.7 smoke matrix.',
-    add_completion=False,
-    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
-)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
-
-# ============================================================================
-# Helpers
-# ============================================================================
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
     envlist='py36,py37',
@@ -51,6 +38,16 @@ _DEFAULTS = SimpleNamespace(
     evidence_tag=None,
 )
 
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Run a fast Python 3.6/3.7 smoke matrix.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+)
+
 PYTEST_ARGS_OPTION = typer.Option(
     _DEFAULTS.pytest_args,
     '--pytest-args',
@@ -58,15 +55,7 @@ PYTEST_ARGS_OPTION = typer.Option(
 )
 
 
-def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
-    """Return split args."""
-    if '--' not in args:
-        return args, []
-    idx = args.index('--')
-    return args[:idx], args[idx + 1 :]
-
-
-@app.command(context_settings={'allow_extra_args': True, 'ignore_unknown_options': True})
+@app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     envlist: str = typer.Option(
@@ -120,6 +109,19 @@ def run(  # noqa: PLR0913
     return _run(args, remainder)
 
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
+    """Return split args."""
+    if '--' not in args:
+        return args, []
+    idx = args.index('--')
+    return args[:idx], args[idx + 1 :]
+
+
 def _run(args, remainder: List[str]) -> int:
     """Run."""
     root = repo_root()
@@ -171,13 +173,14 @@ def _run(args, remainder: List[str]) -> int:
     return exit_code
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

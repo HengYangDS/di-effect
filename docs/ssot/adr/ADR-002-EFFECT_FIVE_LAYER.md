@@ -8,9 +8,12 @@
 - **Latest Version**: 3.4
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the layered architecture from type foundation to runtime execution; business code and plugins are out of scope; it applies to di-effect-core.
+> **Boundary Statement**: This ADR defines the layered architecture from type foundation to runtime
+> execution; business code and plugins are out of scope; it applies to di-effect-core.
 >
 > **Ops Note**: Type and data structure SSOTs live in ADR-001, ADR-009, and ADR-023.
 >
@@ -42,37 +45,48 @@
 
 ## Background
 
-di-effect-core must balance formal FP semantics with enterprise extension needs. A single-layer design blends computation, dependency management, and runtime concerns, while excessive decomposition increases cognitive overhead.
+di-effect-core must balance formal FP semantics with enterprise extension needs. A single-layer
+design blends computation, dependency management, and runtime concerns, while excessive
+decomposition increases cognitive overhead.
 
-A stable layered architecture is required to ensure long-term evolution, clear ownership, and testable boundaries over a 10-year horizon.
+A stable layered architecture is required to ensure long-term evolution, clear ownership, and
+testable boundaries over a 10-year horizon.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should the framework structure its core layers to preserve FP semantics while enabling enterprise-grade extension and runtime orchestration?
+**Core Question**: How should the framework structure its core layers to preserve FP semantics while
+enabling enterprise-grade extension and runtime orchestration?
 
 ### First-Principles Requirements - Invariants
 
 - **Semantic separation**: Pure composition must not depend on runtime execution or DI state.
 - **Boundary clarity**: Each layer has a single responsibility and no cyclic dependency.
-- **Deterministic composition**: Composition semantics are stable regardless of runtime configuration.
+- **Deterministic composition**: Composition semantics are stable regardless of runtime
+  configuration.
 
 ### Functional Requirements
 
-- **Layered responsibilities**: Computation semantics, dependency management, and runtime execution are isolated.
+- **Layered responsibilities**: Computation semantics, dependency management, and runtime execution
+  are isolated.
 - **Type alignment**: R/E/T semantics are consistent with ADR-009 and ADR-023.
 - **Extension safety**: Observability and policy hooks do not pollute core composition.
 - **Testability**: Each layer can be tested independently.
 - **Evolution**: Layer boundaries remain stable across major versions.
-- **Runtime isolation**: Layer 3/4 respects Scope version binding and retention policy (ADR-001, ADR-005).
-- **Minimal app workflow**: Register -> resolve/run -> handle Result or framework exceptions without extensions.
+- **Runtime isolation**: Layer 3/4 respects Scope version binding and retention policy (ADR-001,
+  ADR-005).
+- **Minimal app workflow**: Register -> resolve/run -> handle Result or framework exceptions without
+  extensions.
 
 **Continued**:
 
-- **Surface discipline**: The default path uses Registry/Injector only; optional features remain outside core flows.
-- **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via `di_effect_compat.attrs`, pyrsistent) rather than custom frameworks.
-- **No duplication**: Layer 3/4 reuse registry/graph/Scope components instead of parallel runtime stacks.
+- **Surface discipline**: The default path uses Registry/Injector only; optional features remain
+  outside core flows.
+- **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via
+  `di_effect_compat.attrs`, pyrsistent) rather than custom frameworks.
+- **No duplication**: Layer 3/4 reuse registry/graph/Scope components instead of parallel runtime
+  stacks.
 
 ### Assumptions
 
@@ -85,23 +99,28 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); use di_effect_compat.attrs.frozen for simple value objects; no dataclasses.
+- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); use
+  di_effect_compat.attrs.frozen for simple value objects; no dataclasses.
 - **Immutability**: Core data structures follow ADR-001.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+  lock files.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke core frameworks.
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid
+  bespoke core frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -152,9 +171,11 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 ### Effect vs Computation: Structural vs Nominal Dependencies
 
-- `Effect[R, E, T]` allows structural `R` (Protocols, Tuples, unions), which is ideal for static composition and type checking.
+- `Effect[R, E, T]` allows structural `R` (Protocols, Tuples, unions), which is ideal for static
+  composition and type checking.
 - The DI registry resolves nominal classes at runtime; it cannot resolve arbitrary structural types.
-- `Computation.dep` enumerates concrete classes to bridge this gap, keeping runtime resolution deterministic while preserving type-level expressiveness.
+- `Computation.dep` enumerates concrete classes to bridge this gap, keeping runtime resolution
+  deterministic while preserving type-level expressiveness.
 
 ---
 
@@ -185,8 +206,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic separation -> Layer 0-2 exclude runtime concerns.
-1. Extension safety -> Layer 2 isolates metadata and policies.
-1. Runtime orchestration -> Layer 3-4 manage dependencies and execution.
+2. Extension safety -> Layer 2 isolates metadata and policies.
+3. Runtime orchestration -> Layer 3-4 manage dependencies and execution.
 
 ---
 
@@ -219,7 +240,8 @@ flowchart LR
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
-**Isolation Mechanism**: Core layers define semantics only; runtime layers execute them; user code remains unconstrained.
+**Isolation Mechanism**: Core layers define semantics only; runtime layers execute them; user code
+remains unconstrained.
 
 ---
 
@@ -242,8 +264,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Public type signatures match ADR-009 and ADR-023.
-1. Computation extensions do not alter Effect semantics.
-1. Core examples cover Layer 0-4 minimal paths.
+2. Computation extensions do not alter Effect semantics.
+3. Core examples cover Layer 0-4 minimal paths.
 
 ---
 

@@ -1,0 +1,120 @@
+"""Run Mermaid render checks with optional overrides."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import List
+from typing import Optional
+
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+_DEFAULTS = SimpleNamespace(
+    root='docs',
+    jobs=None,
+    cache=None,
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to scan (defaults to --root).',
+)
+
+app = typer.Typer(help='Run Mermaid render checks.', add_completion=False)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    root: str = typer.Option(
+        _DEFAULTS.root,
+        '--root',
+        help='Root directory to scan for Markdown files.',
+    ),
+    jobs: Optional[int] = typer.Option(
+        _DEFAULTS.jobs,
+        '--jobs',
+        '-j',
+        help='Override Mermaid render parallelism.',
+    ),
+    cache: Optional[bool] = typer.Option(
+        _DEFAULTS.cache,
+        '--cache/--no-cache',
+        help='Enable/disable Mermaid render cache.',
+    ),
+    mermaid_config: Optional[str] = typer.Option(
+        None,
+        '--mermaid-config',
+        help='Mermaid CLI config file path override.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    paths: List[Path] = PATHS_ARGUMENT,
+) -> int:
+    args = SimpleNamespace(
+        root=root,
+        jobs=jobs,
+        cache=cache,
+        mermaid_config=mermaid_config,
+        paths=paths,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_mermaid_render',
+        '--root',
+        args.root,
+    ]
+    if args.jobs is not None:
+        command.extend(['--jobs', str(args.jobs)])
+    if args.cache is not None:
+        command.append('--cache' if args.cache else '--no-cache')
+    if args.mermaid_config:
+        command.extend(['--mermaid-config', args.mermaid_config])
+    if args.paths:
+        command.extend([str(path) for path in args.paths])
+
+    return subprocess.run(command, check=False).returncode
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

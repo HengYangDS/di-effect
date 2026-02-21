@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -21,28 +21,222 @@ from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._script_utils import CLI_PACKAGE
+from scripts._shared._script_utils import COMPAT_PACKAGE
+from scripts._shared._script_utils import CORE_PACKAGE
+from scripts._shared._script_utils import DATA_PACKAGE
+from scripts._shared._script_utils import DOCS_DIRNAME
+from scripts._shared._script_utils import EXAMPLES_DIRNAME
+from scripts._shared._script_utils import PACKAGES_DIRNAME
+from scripts._shared._script_utils import SCRIPTS_DIRNAME
+from scripts._shared._script_utils import TESTS_DIRNAME
+from scripts._shared._script_utils import TOOLS_DIRNAME
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
-
-app = typer.Typer(help='Run di-effect policy gates.', add_completion=False)
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run di-effect policy gates.', add_completion=False)
+
+# Helpers
+
+
+_DEFAULTS = SimpleNamespace(
+    verbose_output=False,
+    evidence_dir=None,
+    evidence_tag=None,
+    list_gates=False,
+    list_json=False,
+    fast=False,
+    changed_only=False,
+    base=None,
+    head=None,
+    mermaid_jobs=None,
+    mermaid_cache=None,
+    mermaid_config=None,
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
+    list_gates: bool = typer.Option(
+        _DEFAULTS.list_gates,
+        '--list',
+        help='List policy gates without running them.',
+    ),
+    list_json: bool = typer.Option(
+        _DEFAULTS.list_json,
+        '--json',
+        help='Emit gate list as JSON (requires --list).',
+    ),
+    fast: bool = typer.Option(
+        _DEFAULTS.fast,
+        '--fast',
+        help='Run fast policy mode.',
+    ),
+    changed_only: bool = typer.Option(
+        _DEFAULTS.changed_only,
+        '--changed-only',
+        help='Only run checks relevant to changed files.',
+    ),
+    base: Optional[str] = typer.Option(
+        _DEFAULTS.base,
+        '--base',
+        help='Base git ref for changed-only.',
+    ),
+    head: Optional[str] = typer.Option(
+        _DEFAULTS.head,
+        '--head',
+        help='Head git ref for changed-only.',
+    ),
+    mermaid_jobs: Optional[int] = typer.Option(
+        _DEFAULTS.mermaid_jobs,
+        '--mermaid-jobs',
+        help='Override Mermaid render parallelism.',
+    ),
+    mermaid_cache: Optional[bool] = typer.Option(
+        _DEFAULTS.mermaid_cache,
+        '--mermaid-cache/--no-mermaid-cache',
+        help='Enable/disable Mermaid render cache.',
+    ),
+    mermaid_config: Optional[str] = typer.Option(
+        _DEFAULTS.mermaid_config,
+        '--mermaid-config',
+        help='Mermaid CLI config file path override.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+        list_gates=list_gates,
+        list_json=list_json,
+        fast=fast,
+        changed_only=changed_only,
+        base=base,
+        head=head,
+        mermaid_jobs=mermaid_jobs,
+        mermaid_cache=mermaid_cache,
+        mermaid_config=mermaid_config,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    _validate_list_mode(args)
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    if args.fast:
+        args.changed_only = True
+    if args.base is None:
+        args.base = os.getenv('DI_EFFECT_DIFF_BASE')
+    root = repo_root()
+    changed_files, change_flags = _resolve_changed(root, args)
+    steps = _policy_steps(
+        args.changed_only,
+        args.base,
+        args.head,
+        root,
+        changed_files,
+        change_flags,
+        args.mermaid_jobs,
+        args.mermaid_cache,
+        args.mermaid_config,
+    )
+    if args.list_gates:
+        _emit_gate_list(
+            steps,
+            changed_only=args.changed_only,
+            change_flags=change_flags,
+            changed_files=changed_files,
+            list_json=args.list_json,
+        )
+        return 0
+    env = apply_pythonpath()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='policy-gates.log',
+        metadata={
+            'tool': 'run_policy',
+            'changed_only': args.changed_only,
+            'base': args.base,
+            'head': args.head,
+        },
+    )
+
+    if args.verbose_output:
+        evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
+
+    changed_files, change_flags, steps = _handle_changed_only(
+        args, changed_files, change_flags, root, steps, evidence
+    )
+
+    exit_code = 0
+    try:
+        exit_code, ran_any = _run_steps(
+            steps,
+            args=args,
+            env=env,
+            root=root,
+            evidence=evidence,
+            change_flags=change_flags,
+            changed_files=changed_files,
+        )
+        if exit_code == 0:
+            if args.changed_only and not ran_any:
+                evidence.emit('No policy gates required for changed-only run.')
+            else:
+                evidence.emit('Policy gates completed successfully.')
+        return exit_code
+    finally:
+        status = 'success' if exit_code == 0 else 'failed'
+        evidence.record_latest(
+            'policy_gates',
+            extra={'status': status, 'exit_code': exit_code},
+        )
+        evidence.close(status=status, exit_code=exit_code)
+
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
     return evidence.run_command(command, env=env, cwd=cwd)
 
 
@@ -65,15 +259,22 @@ def _build_change_flags(paths: List[str]) -> dict:
     """Build change flags."""
     normalized = _normalize_changed(paths)
     flags = {
-        'packages': _has_prefix(normalized, ['packages/']),
-        'core': _has_prefix(normalized, ['packages/di-effect-core/']),
-        'compat': _has_prefix(normalized, ['packages/di-effect-compat/']),
-        'data': _has_prefix(normalized, ['packages/di-effect-data/']),
-        'cli': _has_prefix(normalized, ['scripts/', 'tools/', 'packages/di-effect-cli/']),
-        'examples': _has_prefix(normalized, ['examples/']),
-        'docs': _has_prefix(normalized, ['docs/']),
-        'docs_ssot': _has_prefix(normalized, ['docs/ssot/']),
-        'planning': _has_prefix(normalized, ['docs/ssot/planning/']),
+        'packages': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
+        'core': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{CORE_PACKAGE}/']),
+        'compat': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{COMPAT_PACKAGE}/']),
+        'data': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{DATA_PACKAGE}/']),
+        'cli': _has_prefix(
+            normalized,
+            [
+                f'{SCRIPTS_DIRNAME}/',
+                f'{TOOLS_DIRNAME}/',
+                f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/',
+            ],
+        ),
+        'examples': _has_prefix(normalized, [f'{EXAMPLES_DIRNAME}/']),
+        'docs': _has_prefix(normalized, [f'{DOCS_DIRNAME}/']),
+        'docs_ssot': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/']),
+        'planning': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/planning/']),
         'idea': _has_prefix(normalized, ['.idea/']) or _has_suffix(normalized, ['.iml']),
         'requirements': _has_prefix(normalized, ['requirements'])
         or _has_suffix(normalized, ['.lock']),
@@ -89,12 +290,12 @@ def _build_change_flags(paths: List[str]) -> dict:
 def _ruff_default_paths() -> List[str]:
     """Return ruff default paths."""
     return [
-        'packages',
-        'scripts',
-        'tests',
-        'examples',
-        'tools',
-        'docs',
+        PACKAGES_DIRNAME,
+        SCRIPTS_DIRNAME,
+        TESTS_DIRNAME,
+        EXAMPLES_DIRNAME,
+        TOOLS_DIRNAME,
+        DOCS_DIRNAME,
         'conftest.py',
         'sitecustomize.py',
     ]
@@ -140,13 +341,16 @@ def _should_run_step(
     return any(flags.get(requirement, False) for requirement in requires)
 
 
-def _policy_steps(
+def _policy_steps(  # noqa: PLR0913
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],
     root: Path,
     changed_files: Optional[List[str]],
     flags: dict,
+    mermaid_jobs: Optional[int],
+    mermaid_cache: Optional[bool],
+    mermaid_config: Optional[str],
 ) -> List[dict]:
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
@@ -162,6 +366,18 @@ def _policy_steps(
             module_layout_command.extend(['--base', base])
         if head:
             module_layout_command.extend(['--head', head])
+    mermaid_command = [
+        sys.executable,
+        'scripts/checks/check_mermaid_render.py',
+        '--root',
+        'docs',
+    ]
+    if mermaid_jobs is not None:
+        mermaid_command.extend(['--jobs', str(mermaid_jobs)])
+    if mermaid_cache is not None:
+        mermaid_command.append('--cache' if mermaid_cache else '--no-cache')
+    if mermaid_config is not None:
+        mermaid_command.extend(['--mermaid-config', mermaid_config])
     steps = [
         _make_step(
             'Validate policy registry',
@@ -289,7 +505,7 @@ def _policy_steps(
             [
                 sys.executable,
                 'scripts/checks/check_typevar_imports.py',
-                'packages/di-effect-core/src/di_effect_core',
+                str(package_module_path(CORE_PACKAGE, root)),
             ],
             requires=['core'],
         ),
@@ -369,6 +585,11 @@ def _policy_steps(
             requires=['markdown'],
         ),
         _make_step(
+            'Check markdown format (mdformat)',
+            [sys.executable, '-m', 'scripts.run.run_markdown_format', '--check', '--include-ssot'],
+            requires=['markdown'],
+        ),
+        _make_step(
             'Check markdown format',
             [sys.executable, 'scripts/checks/check_markdown_format.py'],
             requires=['markdown'],
@@ -377,6 +598,16 @@ def _policy_steps(
             'Check markdown structure',
             [sys.executable, 'scripts/checks/check_markdown_structure.py'],
             requires=['markdown'],
+        ),
+        _make_step(
+            'Check markdown lint',
+            [sys.executable, 'scripts/checks/check_markdown_lint.py'],
+            requires=['markdown'],
+        ),
+        _make_step(
+            'Check Mermaid render',
+            mermaid_command,
+            requires=['docs'],
         ),
         _make_step(
             'Check SSOT metadata',
@@ -481,19 +712,6 @@ def _list_steps_payload(
     return payload
 
 
-_DEFAULTS = SimpleNamespace(
-    verbose_output=False,
-    evidence_dir=None,
-    evidence_tag=None,
-    list_gates=False,
-    list_json=False,
-    fast=False,
-    changed_only=False,
-    base=None,
-    head=None,
-)
-
-
 def _validate_list_mode(args: SimpleNamespace) -> None:
     """Validate list mode."""
     if args.list_json and not args.list_gates:
@@ -534,7 +752,17 @@ def _handle_changed_only(
         )
         args.changed_only = False
         change_flags = {}
-        steps = _policy_steps(args.changed_only, args.base, args.head, root, None, change_flags)
+        steps = _policy_steps(
+            args.changed_only,
+            args.base,
+            args.head,
+            root,
+            None,
+            change_flags,
+            args.mermaid_jobs,
+            args.mermaid_cache,
+            args.mermaid_config,
+        )
         return None, change_flags, steps
     evidence.emit(f'changed_files={len(changed_files)}')
     return changed_files, change_flags, steps
@@ -602,156 +830,20 @@ def _run_steps(
         ran_any = True
         evidence.emit(f'{label}...')
         step_env = _step_env(label, env)
-        exit_code = run_command(step['command'], step_env, root, evidence)
+        exit_code = _run_command(step['command'], step_env, root, evidence)
         if exit_code != 0:
             break
     return exit_code, ran_any
 
 
-@app.command()
-def run(  # noqa: PLR0913
-    ctx: typer.Context,
-    verbose_output: bool = typer.Option(
-        _DEFAULTS.verbose_output,
-        '--verbose-output',
-        help='Emit verbose output.',
-    ),
-    evidence_dir: Optional[str] = typer.Option(
-        _DEFAULTS.evidence_dir,
-        '--evidence-dir',
-        help='Evidence directory override.',
-    ),
-    evidence_tag: Optional[str] = typer.Option(
-        _DEFAULTS.evidence_tag,
-        '--evidence-tag',
-        help='Evidence tag override.',
-    ),
-    list_gates: bool = typer.Option(
-        _DEFAULTS.list_gates,
-        '--list',
-        help='List policy gates without running them.',
-    ),
-    list_json: bool = typer.Option(
-        _DEFAULTS.list_json,
-        '--json',
-        help='Emit gate list as JSON (requires --list).',
-    ),
-    fast: bool = typer.Option(
-        _DEFAULTS.fast,
-        '--fast',
-        help='Run fast policy mode.',
-    ),
-    changed_only: bool = typer.Option(
-        _DEFAULTS.changed_only,
-        '--changed-only',
-        help='Only run checks relevant to changed files.',
-    ),
-    base: Optional[str] = typer.Option(
-        _DEFAULTS.base,
-        '--base',
-        help='Base git ref for changed-only.',
-    ),
-    head: Optional[str] = typer.Option(
-        _DEFAULTS.head,
-        '--head',
-        help='Head git ref for changed-only.',
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(
-        verbose_output=verbose_output,
-        evidence_dir=evidence_dir,
-        evidence_tag=evidence_tag,
-        list_gates=list_gates,
-        list_json=list_json,
-        fast=fast,
-        changed_only=changed_only,
-        base=base,
-        head=head,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    _validate_list_mode(args)
-    validate_evidence_options(args.evidence_dir, args.evidence_tag)
-    if args.fast:
-        args.changed_only = True
-    if args.base is None:
-        args.base = os.getenv('DI_EFFECT_DIFF_BASE')
-    root = repo_root()
-    changed_files, change_flags = _resolve_changed(root, args)
-    steps = _policy_steps(
-        args.changed_only, args.base, args.head, root, changed_files, change_flags
-    )
-    if args.list_gates:
-        _emit_gate_list(
-            steps,
-            changed_only=args.changed_only,
-            change_flags=change_flags,
-            changed_files=changed_files,
-            list_json=args.list_json,
-        )
-        return 0
-    env = apply_pythonpath()
-    evidence = EvidenceSession.from_args(
-        root=root,
-        args=args,
-        log_name='policy-gates.log',
-        metadata={
-            'tool': 'run_policy',
-            'changed_only': args.changed_only,
-            'base': args.base,
-            'head': args.head,
-        },
-    )
-
-    if args.verbose_output:
-        evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
-
-    changed_files, change_flags, steps = _handle_changed_only(
-        args, changed_files, change_flags, root, steps, evidence
-    )
-
-    exit_code = 0
-    try:
-        exit_code, ran_any = _run_steps(
-            steps,
-            args=args,
-            env=env,
-            root=root,
-            evidence=evidence,
-            change_flags=change_flags,
-            changed_files=changed_files,
-        )
-        if exit_code == 0:
-            if args.changed_only and not ran_any:
-                evidence.emit('No policy gates required for changed-only run.')
-            else:
-                evidence.emit('Policy gates completed successfully.')
-        return exit_code
-    finally:
-        status = 'success' if exit_code == 0 else 'failed'
-        evidence.record_latest(
-            'policy_gates',
-            extra={'status': status, 'exit_code': exit_code},
-        )
-        evidence.close(status=status, exit_code=exit_code)
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
     return run_app(app)
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

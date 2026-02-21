@@ -1,5 +1,4 @@
 """Sync PyCharm IDE settings from SSOT (template in config/ide/pycharm)."""
-# ruff: noqa: E402
 
 # ============================================================================
 # Imports
@@ -7,24 +6,21 @@
 
 import io
 import os
-import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._python_config import get_python_default
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text
+from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -32,9 +28,7 @@ from scripts._shared._typer import typer
 # Config
 # ============================================================================
 
-configure_pycache_prefix(SCRIPT_ROOT)
-
-app = typer.Typer(help='Sync PyCharm IDE settings from SSOT.', add_completion=False)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 _DEFAULTS = SimpleNamespace(
@@ -46,6 +40,12 @@ _DEFAULTS = SimpleNamespace(
     mypy_path=None,
     run_on_save=False,
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Sync PyCharm IDE settings from SSOT.', add_completion=False)
 
 
 @app.command()
@@ -110,10 +110,9 @@ def run(  # noqa: PLR0913
     return _run(args)
 
 
-def _load_pyproject(path: Path) -> dict:
-    """Load pyproject."""
-    content = path.read_text(encoding='utf-8-sig')
-    return tomllib.loads(content)
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _resolve_line_length(data: dict) -> int:
@@ -144,11 +143,6 @@ def _indent(elem: ET.Element, level: int = 0) -> None:
         elem.tail = indent_text
 
 
-def _read_text(path: Path) -> str:
-    """Read text."""
-    return path.read_text(encoding='utf-8')
-
-
 def _serialize(tree: ET.ElementTree) -> str:
     """Serialize."""
     root = tree.getroot()
@@ -159,12 +153,6 @@ def _serialize(tree: ET.ElementTree) -> str:
     if not text.endswith('\n'):
         text += '\n'
     return text
-
-
-def _write_text(path: Path, content: str) -> None:
-    """Write text."""
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(content)
 
 
 def _find_component(root: ET.Element, name: str, create: bool = False) -> Optional[ET.Element]:
@@ -356,12 +344,12 @@ def _sync_file(
     if not path.exists():
         missing.append(str(path))
         return
-    original = _read_text(path)
+    original = read_text(path, encoding='utf-8')
     if original == updated:
         return
     changed.append(str(path))
     if not check:
-        _write_text(path, updated)
+        write_text(path, updated, encoding='utf-8', newline='\n')
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -373,7 +361,7 @@ def _run(args: SimpleNamespace) -> int:
         return 2
 
     pyproject = root / 'pyproject.toml'
-    data = _load_pyproject(pyproject)
+    data = load_pyproject(pyproject)
     line_length = _resolve_line_length(data)
     python_default = get_python_default(root)
     sdk_name = (
@@ -464,13 +452,14 @@ def _run(args: SimpleNamespace) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

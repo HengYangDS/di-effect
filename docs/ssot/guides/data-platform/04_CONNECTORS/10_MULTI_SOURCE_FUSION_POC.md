@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-12
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -23,11 +24,12 @@
 
 ## Purpose
 
-> **Goal**: Demonstrate multi-source fusion and reconciliation for A-share daily bars (RDBMS + CSV) before PIT merge.
+> **Goal**: Demonstrate multi-source fusion and reconciliation for A-share daily bars (RDBMS + CSV)
+> before PIT merge.
 
-This PoC is batch-first and illustrates a two-source extract
-(`source.type = rdbms` + `source.type = file`) that merges overlapping
-records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
+This PoC is batch-first and illustrates a two-source extract (`source.type = rdbms` +
+`source.type = file`) that merges overlapping records based on `updated_at`, then fans out to
+DolphinDB and CSV sinks.
 
 ---
 
@@ -131,5 +133,6 @@ run_pipeline_with_io(spec, io_manager)
 ## Evidence Bundle
 
 - Example file: `examples/data_fusion/multi_source_fusion.py`
-- Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`
+- Smoke test:
+  `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

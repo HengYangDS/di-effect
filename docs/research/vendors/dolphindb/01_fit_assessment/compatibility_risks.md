@@ -4,7 +4,8 @@
 
 ## DDB-01.07 Compatibility and Upgrade Risks (Baseline: per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`)
 
-Note: These items are version-specific; revalidate against release notes and update DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md` on each upgrade.
+Note: These items are version-specific; revalidate against release notes and update DDB-01.09 in
+`docs/research/vendors/dolphindb/sections/01_version_facts.md` on each upgrade.
 
 ### DDB-01.07.01 SQL and semantic changes
 
@@ -28,8 +29,10 @@ Note: These items are version-specific; revalidate against release notes and upd
 
 ### DDB-01.07.04 Other compatibility notes
 
-- Versioned limits and constraints: DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- Versioned limits and constraints: DDB-01.09 in
+  `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
 - `objectComponent` returns left/operator/right.
 - `loadText` parses boolean empty values as null.
 - `enlist/flatten` dictionary behavior updated.
-- Runtime support changes follow DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- Runtime support changes follow DDB-01.09 in
+  `docs/research/vendors/dolphindb/sections/01_version_facts.md`.

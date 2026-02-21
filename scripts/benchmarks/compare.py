@@ -5,9 +5,9 @@ Compares current pytest-benchmark results against a baseline to detect
 performance regressions.
 
 Usage:
-    python scripts/benchmarks/compare.py                    # Compare against current baseline
-    python scripts/benchmarks/compare.py --threshold 0.15   # Allow 15% regression
-    python scripts/benchmarks/compare.py --fail             # Exit 1 on any regression
+    python -m scripts.benchmarks.compare
+    python -m scripts.benchmarks.compare --threshold 0.15
+    python -m scripts.benchmarks.compare --fail
 """
 
 # ============================================================================
@@ -15,29 +15,106 @@ Usage:
 # ============================================================================
 
 import json
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Tuple
 
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._cli import CLIError
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
 # ============================================================================
 # Config
 # ============================================================================
 
-BENCHMARKS_DIR = Path('var/benchmarks')
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+
+BENCHMARKS_DIR = SCRIPT_ROOT / 'var' / 'benchmarks'
 LATEST_FILE = BENCHMARKS_DIR / 'latest.json'
 BASELINE_FILE = BENCHMARKS_DIR / '.baseline/current.json'
 
 DEFAULT_THRESHOLD = 0.20  # 20% regression threshold
 
 # ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Compare benchmark results against baseline.', add_completion=False)
+
+THRESHOLD_OPTION = typer.Option(
+    DEFAULT_THRESHOLD,
+    '--threshold',
+    help='Regression threshold (0.2 = 20%).',
+)
+FAIL_OPTION = typer.Option(False, '--fail', help='Exit 1 on any regression.')
+CURRENT_OPTION = typer.Option(
+    LATEST_FILE,
+    '--current',
+    help='Path to current benchmark results JSON.',
+)
+BASELINE_OPTION = typer.Option(
+    BASELINE_FILE,
+    '--baseline',
+    help='Path to baseline benchmark results JSON.',
+)
+
+
+@app.callback()
+def _apply_config(
+    ctx: typer.Context,
+    config_path: str = CONFIG_OPTION,
+    config_section: str = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> None:
+    args = SimpleNamespace()
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+
+
+@app.command()
+def run(
+    threshold: float = THRESHOLD_OPTION,
+    fail: bool = FAIL_OPTION,
+    current: Path = CURRENT_OPTION,
+    baseline: Path = BASELINE_OPTION,
+) -> int:
+    current_data = _load_results(current)
+    baseline_data = _load_results(baseline)
+
+    regressions, improvements, unchanged = _compare_results(
+        _extract_benchmarks(current_data),
+        _extract_benchmarks(baseline_data),
+        threshold,
+    )
+    _print_results(regressions, improvements, unchanged)
+
+    if fail and regressions:
+        raise CLIError('Regression threshold exceeded.')
+
+    print('Comparison complete.')
+    return 0
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
 
-def load_results(path: Path) -> Dict:
+def _load_results(path: Path) -> Dict:
     """Load pytest-benchmark JSON results.
 
     Args:
@@ -47,13 +124,16 @@ def load_results(path: Path) -> Dict:
         Parsed JSON data.
     """
     if not path.exists():
-        raise FileNotFoundError(f'Results not found: {path}')
+        raise CLIError(
+            f'Results not found: {path}',
+            hint='Run benchmarks first: pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json',
+        )
 
-    with open(path) as f:
-        return json.load(f)
+    with open(path) as handle:
+        return json.load(handle)
 
 
-def extract_benchmarks(data: Dict) -> Dict[str, float]:
+def _extract_benchmarks(data: Dict) -> Dict[str, float]:
     """Extract benchmark name->median time mapping.
 
     Args:
@@ -62,7 +142,7 @@ def extract_benchmarks(data: Dict) -> Dict[str, float]:
     Returns:
         Dict mapping benchmark names to median execution time (seconds).
     """
-    results = {}
+    results: Dict[str, float] = {}
     for bench in data.get('benchmarks', []):
         name = bench['name']
         # pytest-benchmark stores times in seconds
@@ -72,8 +152,10 @@ def extract_benchmarks(data: Dict) -> Dict[str, float]:
     return results
 
 
-def compare_results(
-    current: Dict[str, float], baseline: Dict[str, float], threshold: float
+def _compare_results(
+    current: Dict[str, float],
+    baseline: Dict[str, float],
+    threshold: float,
 ) -> Tuple[List[Dict], List[Dict], List[Dict]]:
     """Compare current results against baseline.
 
@@ -85,9 +167,9 @@ def compare_results(
     Returns:
         Tuple of (regressions, improvements, unchanged).
     """
-    regressions = []
-    improvements = []
-    unchanged = []
+    regressions: List[Dict] = []
+    improvements: List[Dict] = []
+    unchanged: List[Dict] = []
 
     for name, current_time in current.items():
         if name not in baseline:
@@ -116,7 +198,9 @@ def compare_results(
     return regressions, improvements, unchanged
 
 
-def print_results(regressions: List[Dict], improvements: List[Dict], unchanged: List[Dict]) -> None:
+def _print_results(
+    regressions: List[Dict], improvements: List[Dict], unchanged: List[Dict]
+) -> None:
     """Print comparison results.
 
     Args:
@@ -129,7 +213,7 @@ def print_results(regressions: List[Dict], improvements: List[Dict], unchanged: 
     print('=' * 80)
 
     if regressions:
-        print(f'\n❌ REGRESSIONS ({len(regressions)}):\n')
+        print(f'\nREGRESSIONS ({len(regressions)}):\n')
         for item in sorted(regressions, key=lambda x: x['ratio'], reverse=True):
             print(
                 f'  {item["name"]:<50} '
@@ -138,7 +222,7 @@ def print_results(regressions: List[Dict], improvements: List[Dict], unchanged: 
             )
 
     if improvements:
-        print(f'\n✓ IMPROVEMENTS ({len(improvements)}):\n')
+        print(f'\nIMPROVEMENTS ({len(improvements)}):\n')
         for item in sorted(improvements, key=lambda x: x['ratio']):
             print(
                 f'  {item["name"]:<50} '
@@ -147,7 +231,7 @@ def print_results(regressions: List[Dict], improvements: List[Dict], unchanged: 
             )
 
     if unchanged:
-        print(f'\n○ UNCHANGED ({len(unchanged)}):\n')
+        print(f'\nUNCHANGED ({len(unchanged)}):\n')
         for item in sorted(unchanged, key=lambda x: x['current']):
             print(f'  {item["name"]:<50} {item["current"]:>8.2f}ms (~{item["ratio"]:>+5.1%})')
 
@@ -162,111 +246,15 @@ def print_results(regressions: List[Dict], improvements: List[Dict], unchanged: 
     print('=' * 80 + '\n')
 
 
-def _usage_error(message: str) -> None:
-    print(f'Error: {message}', file=sys.stderr)
-    print(__doc__, file=sys.stderr)
-    raise SystemExit(1)
+# ============================================================================
+# Main
+# ============================================================================
 
 
-def _parse_float(value: str, name: str) -> float:
-    try:
-        return float(value)
-    except ValueError:
-        _usage_error(f'Invalid {name} value: {value!r}')
-    raise SystemExit(1)
-
-
-def _consume_value(argv: List[str], idx: int, name: str) -> Tuple[str, int]:
-    if idx + 1 >= len(argv):
-        _usage_error(f'Missing value for {name}')
-    return argv[idx + 1], idx + 2
-
-
-def _parse_args(argv: List[str]) -> SimpleNamespace:
-    threshold = DEFAULT_THRESHOLD
-    fail = False
-    current = LATEST_FILE
-    baseline = BASELINE_FILE
-
-    idx = 0
-    while idx < len(argv):
-        token = argv[idx]
-        if token in ('-h', '--help'):
-            print(__doc__)
-            raise SystemExit(0)
-        if token == '--fail':
-            fail = True
-            idx += 1
-            continue
-        if token.startswith('--threshold='):
-            threshold = _parse_float(token.split('=', 1)[1], 'threshold')
-            idx += 1
-            continue
-        if token == '--threshold':
-            value, idx = _consume_value(argv, idx, '--threshold')
-            threshold = _parse_float(value, 'threshold')
-            continue
-        if token.startswith('--current='):
-            current = Path(token.split('=', 1)[1])
-            idx += 1
-            continue
-        if token == '--current':
-            value, idx = _consume_value(argv, idx, '--current')
-            current = Path(value)
-            continue
-        if token.startswith('--baseline='):
-            baseline = Path(token.split('=', 1)[1])
-            idx += 1
-            continue
-        if token == '--baseline':
-            value, idx = _consume_value(argv, idx, '--baseline')
-            baseline = Path(value)
-            continue
-        _usage_error(f'Unknown option: {token}')
-
-    return SimpleNamespace(
-        threshold=threshold,
-        fail=fail,
-        current=current,
-        baseline=baseline,
-    )
-
-
-def main():
+def main() -> int:
     """CLI entry point."""
-    args = _parse_args(sys.argv[1:])
-
-    # Load results
-    try:
-        current_data = load_results(args.current)
-        baseline_data = load_results(args.baseline)
-    except FileNotFoundError as e:
-        print(f'Error: {e}', file=sys.stderr)
-        print('\nRun benchmarks first:', file=sys.stderr)
-        print(
-            '  pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json',
-            file=sys.stderr,
-        )
-        print('\nOr create baseline:', file=sys.stderr)
-        print('  python scripts/benchmarks/baseline.py save initial', file=sys.stderr)
-        sys.exit(1)
-
-    # Extract benchmarks
-    current = extract_benchmarks(current_data)
-    baseline = extract_benchmarks(baseline_data)
-
-    # Compare
-    regressions, improvements, unchanged = compare_results(current, baseline, args.threshold)
-
-    # Print results
-    print_results(regressions, improvements, unchanged)
-
-    # Exit code
-    if args.fail and regressions:
-        sys.exit(1)
-    else:
-        sys.exit(0)
+    return run_app(app)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

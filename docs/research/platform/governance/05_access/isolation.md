@@ -7,9 +7,9 @@
 Execution flow:
 
 1. Submit access request with `tenant_id`, `role`, `dataset_id`.
-1. Approval generates a policy version with audit logs.
-1. Enforce field filters and masking at view/API layers.
-1. Periodic review and access revocation with compliance reports.
+2. Approval generates a policy version with audit logs.
+3. Enforce field filters and masking at view/API layers.
+4. Periodic review and access revocation with compliance reports.
 
 Isolation levels:
 

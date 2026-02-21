@@ -15,7 +15,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -27,16 +27,194 @@ from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
-app = typer.Typer(help='Run daily SSOT evidence snapshots.', add_completion=False)
-
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run daily SSOT evidence snapshots.', add_completion=False)
+
+# Helpers
+
+
+_DEFAULTS = SimpleNamespace(
+    snapshot_id=None,
+    skip_policy=False,
+    skip_golden_path=False,
+    include_examples=False,
+    include_e2e=False,
+    env_file=None,
+    artifacts_dir='var/artifacts/golden_path',
+    continue_on_failure=False,
+    verbose_output=False,
+    evidence_dir=None,
+    evidence_tag=None,
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913
+    ctx: typer.Context,
+    snapshot_id: Optional[str] = typer.Option(
+        _DEFAULTS.snapshot_id,
+        '--snapshot-id',
+        help='Snapshot identifier override.',
+    ),
+    skip_policy: bool = typer.Option(
+        _DEFAULTS.skip_policy,
+        '--skip-policy',
+        help='Skip policy gates.',
+    ),
+    skip_golden_path: bool = typer.Option(
+        _DEFAULTS.skip_golden_path,
+        '--skip-golden-path',
+        help='Skip golden path run.',
+    ),
+    include_examples: bool = typer.Option(
+        _DEFAULTS.include_examples,
+        '--include-examples',
+        help='Include data platform examples.',
+    ),
+    include_e2e: bool = typer.Option(
+        _DEFAULTS.include_e2e,
+        '--include-e2e',
+        help='Include e2e examples.',
+    ),
+    env_file: Optional[str] = typer.Option(
+        _DEFAULTS.env_file,
+        '--env-file',
+        help='Environment file for examples.',
+    ),
+    artifacts_dir: str = typer.Option(
+        _DEFAULTS.artifacts_dir,
+        '--artifacts-dir',
+        help='Artifacts directory for golden path.',
+    ),
+    continue_on_failure: bool = typer.Option(
+        _DEFAULTS.continue_on_failure,
+        '--continue-on-failure',
+        help='Continue on failures.',
+    ),
+    verbose_output: bool = typer.Option(
+        _DEFAULTS.verbose_output,
+        '--verbose-output',
+        help='Emit verbose output.',
+    ),
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        snapshot_id=snapshot_id,
+        skip_policy=skip_policy,
+        skip_golden_path=skip_golden_path,
+        include_examples=include_examples,
+        include_e2e=include_e2e,
+        env_file=env_file,
+        artifacts_dir=artifacts_dir,
+        continue_on_failure=continue_on_failure,
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    root = repo_root()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='daily-snapshot.log',
+        metadata={
+            'tool': 'run_daily_snapshots',
+            'skip_policy': args.skip_policy,
+            'skip_golden_path': args.skip_golden_path,
+            'include_examples': args.include_examples,
+            'include_e2e': args.include_e2e,
+        },
+    )
+
+    snapshot_id = _safe_id(args.snapshot_id or args.evidence_tag or _utc_stamp())
+    base_evidence_dir = evidence.evidence_dir
+    if args.snapshot_id is None and base_evidence_dir:
+        record_assumption(
+            base_evidence_dir,
+            context='snapshot id not provided',
+            decision=f'use auto snapshot id {snapshot_id}',
+            alternatives=['explicit --snapshot-id'],
+            reason='ensure reproducible evidence grouping without manual input',
+        )
+    if args.verbose_output:
+        evidence.emit(f'snapshot_id={snapshot_id}')
+        if base_evidence_dir:
+            evidence.emit(f'evidence_dir={base_evidence_dir}')
+
+    env = dict(os.environ)
+    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
+
+    steps: List[Dict[str, object]] = []
+    started_at = _utc_now()
+    exit_code = 0
+
+    try:
+        exit_code = _run_snapshot_steps(
+            args,
+            snapshot_id=snapshot_id,
+            base_evidence_dir=base_evidence_dir,
+            evidence=evidence,
+            env=env,
+            root=root,
+            steps=steps,
+        )
+    finally:
+        finished_at = _utc_now()
+        summary_path = None
+        if base_evidence_dir:
+            summary_path = base_evidence_dir / 'daily-snapshot.json'
+            payload = {
+                'snapshot_id': snapshot_id,
+                'started_at': started_at,
+                'finished_at': finished_at,
+                'steps': steps,
+            }
+            with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
+                handle.write(
+                    json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
+                )
+        status = 'success' if exit_code == 0 else 'failed'
+        evidence.record_latest(
+            'daily_snapshot',
+            extra={
+                'status': status,
+                'exit_code': exit_code,
+                'snapshot_id': snapshot_id,
+                'summary': str(summary_path) if summary_path else None,
+            },
+        )
+        evidence.close(status=status, exit_code=exit_code)
+    return exit_code
+
 
 # ============================================================================
 # Helpers
@@ -239,187 +417,14 @@ def _run_snapshot_steps(
     return exit_code
 
 
-_DEFAULTS = SimpleNamespace(
-    snapshot_id=None,
-    skip_policy=False,
-    skip_golden_path=False,
-    include_examples=False,
-    include_e2e=False,
-    env_file=None,
-    artifacts_dir='var/artifacts/golden_path',
-    continue_on_failure=False,
-    verbose_output=False,
-    evidence_dir=None,
-    evidence_tag=None,
-)
-
-
-@app.command()
-def run(  # noqa: PLR0913
-    ctx: typer.Context,
-    snapshot_id: Optional[str] = typer.Option(
-        _DEFAULTS.snapshot_id,
-        '--snapshot-id',
-        help='Snapshot identifier override.',
-    ),
-    skip_policy: bool = typer.Option(
-        _DEFAULTS.skip_policy,
-        '--skip-policy',
-        help='Skip policy gates.',
-    ),
-    skip_golden_path: bool = typer.Option(
-        _DEFAULTS.skip_golden_path,
-        '--skip-golden-path',
-        help='Skip golden path run.',
-    ),
-    include_examples: bool = typer.Option(
-        _DEFAULTS.include_examples,
-        '--include-examples',
-        help='Include data platform examples.',
-    ),
-    include_e2e: bool = typer.Option(
-        _DEFAULTS.include_e2e,
-        '--include-e2e',
-        help='Include e2e examples.',
-    ),
-    env_file: Optional[str] = typer.Option(
-        _DEFAULTS.env_file,
-        '--env-file',
-        help='Environment file for examples.',
-    ),
-    artifacts_dir: str = typer.Option(
-        _DEFAULTS.artifacts_dir,
-        '--artifacts-dir',
-        help='Artifacts directory for golden path.',
-    ),
-    continue_on_failure: bool = typer.Option(
-        _DEFAULTS.continue_on_failure,
-        '--continue-on-failure',
-        help='Continue on failures.',
-    ),
-    verbose_output: bool = typer.Option(
-        _DEFAULTS.verbose_output,
-        '--verbose-output',
-        help='Emit verbose output.',
-    ),
-    evidence_dir: Optional[str] = typer.Option(
-        _DEFAULTS.evidence_dir,
-        '--evidence-dir',
-        help='Evidence directory override.',
-    ),
-    evidence_tag: Optional[str] = typer.Option(
-        _DEFAULTS.evidence_tag,
-        '--evidence-tag',
-        help='Evidence tag override.',
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    args = SimpleNamespace(
-        snapshot_id=snapshot_id,
-        skip_policy=skip_policy,
-        skip_golden_path=skip_golden_path,
-        include_examples=include_examples,
-        include_e2e=include_e2e,
-        env_file=env_file,
-        artifacts_dir=artifacts_dir,
-        continue_on_failure=continue_on_failure,
-        verbose_output=verbose_output,
-        evidence_dir=evidence_dir,
-        evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    validate_evidence_options(args.evidence_dir, args.evidence_tag)
-    root = repo_root()
-    evidence = EvidenceSession.from_args(
-        root=root,
-        args=args,
-        log_name='daily-snapshot.log',
-        metadata={
-            'tool': 'run_daily_snapshots',
-            'skip_policy': args.skip_policy,
-            'skip_golden_path': args.skip_golden_path,
-            'include_examples': args.include_examples,
-            'include_e2e': args.include_e2e,
-        },
-    )
-
-    snapshot_id = _safe_id(args.snapshot_id or args.evidence_tag or _utc_stamp())
-    base_evidence_dir = evidence.evidence_dir
-    if args.snapshot_id is None and base_evidence_dir:
-        record_assumption(
-            base_evidence_dir,
-            context='snapshot id not provided',
-            decision=f'use auto snapshot id {snapshot_id}',
-            alternatives=['explicit --snapshot-id'],
-            reason='ensure reproducible evidence grouping without manual input',
-        )
-    if args.verbose_output:
-        evidence.emit(f'snapshot_id={snapshot_id}')
-        if base_evidence_dir:
-            evidence.emit(f'evidence_dir={base_evidence_dir}')
-
-    env = dict(os.environ)
-    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
-
-    steps: List[Dict[str, object]] = []
-    started_at = _utc_now()
-    exit_code = 0
-
-    try:
-        exit_code = _run_snapshot_steps(
-            args,
-            snapshot_id=snapshot_id,
-            base_evidence_dir=base_evidence_dir,
-            evidence=evidence,
-            env=env,
-            root=root,
-            steps=steps,
-        )
-    finally:
-        finished_at = _utc_now()
-        summary_path = None
-        if base_evidence_dir:
-            summary_path = base_evidence_dir / 'daily-snapshot.json'
-            payload = {
-                'snapshot_id': snapshot_id,
-                'started_at': started_at,
-                'finished_at': finished_at,
-                'steps': steps,
-            }
-            with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
-                handle.write(
-                    json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
-                )
-        status = 'success' if exit_code == 0 else 'failed'
-        evidence.record_latest(
-            'daily_snapshot',
-            extra={
-                'status': status,
-                'exit_code': exit_code,
-                'snapshot_id': snapshot_id,
-                'summary': str(summary_path) if summary_path else None,
-            },
-        )
-        evidence.close(status=status, exit_code=exit_code)
-    return exit_code
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:
     return run_app(app)
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

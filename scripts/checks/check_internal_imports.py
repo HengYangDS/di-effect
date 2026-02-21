@@ -9,44 +9,30 @@ import re
 import sys
 from pathlib import Path
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._pyproject_io import load_pyproject
+from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
-from scripts._shared._toml import tomllib
+from scripts._shared._text_io import read_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
-configure_pycache_prefix(SCRIPT_ROOT)
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def iter_packages(root: Path) -> Iterable[Path]:
-    packages_dir = root / 'packages'
-    for entry in sorted(packages_dir.iterdir()):
-        if entry.is_dir():
-            yield entry
-
-
-def load_pyproject(path: Path) -> Dict[str, object]:
-    content = path.read_text(encoding='utf-8-sig')
-    return tomllib.loads(content)
-
-
-def internal_deps(pyproject: Dict[str, object], project_name: str) -> Set[str]:
+def _internal_deps(pyproject: Dict[str, object], project_name: str) -> Set[str]:
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return set()
@@ -76,7 +62,7 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
     return base.endswith(']')
 
 
-def module_to_package(module: str) -> Optional[str]:
+def _module_to_package(module: str) -> Optional[str]:
     if not module.startswith('di_effect_'):
         return None
     root = module.split('.', 1)[0]
@@ -96,7 +82,7 @@ def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                package = module_to_package(alias.name)
+                package = _module_to_package(alias.name)
                 if package:
                     imported.add(package)
         elif isinstance(node, ast.ImportFrom):
@@ -104,19 +90,19 @@ def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
                 continue
             if not node.module:
                 continue
-            package = module_to_package(node.module)
+            package = _module_to_package(node.module)
             if package:
                 imported.add(package)
     return imported
 
 
-def collect_internal_imports(src_dir: Path) -> Set[str]:
+def _collect_internal_imports(src_dir: Path) -> Set[str]:
     imported: Set[str] = set()
     optional_pattern = re.compile(
         r"(?:optional|require_optional)\(\s*['\"](di-effect-[^'\"]+)['\"]"
     )
     for path in src_dir.rglob('*.py'):
-        text = path.read_text(encoding='utf-8', errors='ignore')
+        text = read_text(path, encoding='utf-8', errors='ignore')
         imported.update(_collect_imports_from_text(text, optional_pattern))
     return imported
 
@@ -134,8 +120,8 @@ def _package_import_mismatches(
     package_name = project.get('name')
     if not package_name:
         return None, [], []
-    declared = internal_deps(data, package_name)
-    imported = collect_internal_imports(src_dir)
+    declared = _internal_deps(data, package_name)
+    imported = _collect_internal_imports(src_dir)
     imported.discard(package_name)
     missing = sorted(dep for dep in imported if dep not in declared)
     unused = sorted(dep for dep in declared if dep not in imported)
@@ -160,12 +146,17 @@ def _print_violations(violations: List[Tuple[str, List[str]]]) -> None:
             print(f'  missing in pyproject: {", ".join(missing)}', file=sys.stderr)
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     root = repo_root()
     violations: List[Tuple[str, List[str]]] = []
     unused_deps: List[Tuple[str, List[str]]] = []
 
-    for package_dir in iter_packages(root):
+    for package_dir in _iter_package_dirs(root):
         package_name, missing, unused = _package_import_mismatches(package_dir)
         if not package_name:
             continue
@@ -182,10 +173,6 @@ def main() -> int:
     _print_violations(violations)
     return 1
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

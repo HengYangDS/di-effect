@@ -14,5 +14,7 @@ Notes:
 
 - `publish_sla_s` measures event_time to external availability.
 - Historical data beyond hot storage goes to object storage with PIT traceability.
-- Resolve `policy.sla.l1.baseline_s` to the baselines per GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`.
-- Retention baselines follow SSOT in `../../../../ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md`.
+- Resolve `policy.sla.l1.baseline_s` to the baselines per GOV-06.07 in
+  `docs/research/platform/governance/sections/06_sla_baselines.md`.
+- Retention baselines follow SSOT in
+  `../../../../ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md`.

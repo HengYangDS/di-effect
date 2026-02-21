@@ -5,6 +5,6 @@
 ## DDB-02.09 Capability Roadmap
 
 1. Base layer: ingest + TSDB/OLAP + partitioned queries.
-1. Advanced layer: streaming engines + unified batch/stream.
-1. Ecosystem layer: plugins/APIs + monitoring + backup + SSO.
-1. Deepening layer: CEP/VectorDB/TextDB + AI DataLoader.
+2. Advanced layer: streaming engines + unified batch/stream.
+3. Ecosystem layer: plugins/APIs + monitoring + backup + SSO.
+4. Deepening layer: CEP/VectorDB/TextDB + AI DataLoader.

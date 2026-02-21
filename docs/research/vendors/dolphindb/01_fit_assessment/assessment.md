@@ -14,10 +14,12 @@
 ### DDB-01.08.02 Constraints and risks
 
 - Low-latency engine requires licensing.
-- Baseline compatibility changes require regression testing (per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`).
+- Baseline compatibility changes require regression testing (per DDB-01.09 in
+  `docs/research/vendors/dolphindb/sections/01_version_facts.md`).
 - Plugins and SDKs need coordinated binary upgrades and strict version alignment.
 - Python 3.6 and 3.7 are dropped in the latest Python API notes; update runtime baselines early.
-- Grafana front-end plugin is not maintained; prefer the backend plugin per DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
+- Grafana front-end plugin is not maintained; prefer the backend plugin per DDB-03.09 in
+  `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
 - Ecosystem lock-in and integration cost must be assessed.
 
 ### DDB-01.08.03 Layer mapping

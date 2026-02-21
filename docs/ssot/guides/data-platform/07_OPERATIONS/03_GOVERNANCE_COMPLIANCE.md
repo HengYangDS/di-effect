@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -37,9 +38,9 @@ Key takeaways:
 Change workflow:
 
 1. Propose new `schema.version` and compatibility.
-1. Run shadow validation in test.
-1. Promote with `release.version` pinned.
-1. Deprecate old version after TTL.
+2. Run shadow validation in test.
+3. Promote with `release.version` pinned.
+4. Deprecate old version after TTL.
 
 Compatibility rules (minimal):
 
@@ -299,9 +300,9 @@ Lifecycle states (minimal):
 Deletion flow:
 
 1. Submit delete request + approvals.
-1. Check `governance.legal_hold` + downstream dependencies.
-1. Execute purge and generate `purge_report.json`.
-1. Update data map + emit audit event.
+2. Check `governance.legal_hold` + downstream dependencies.
+3. Execute purge and generate `purge_report.json`.
+4. Update data map + emit audit event.
 
 Notes:
 
@@ -392,7 +393,8 @@ Required fields (minimal):
 - exceptions and expirations
 - decision + follow-up actions
 
-Template: see Appendix O (Access Review Template) in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-o-access-review-template-minimal).
+Template: see Appendix O (Access Review Template) in
+[../90_APPENDIX.md](../90_APPENDIX.md#appendix-o-access-review-template-minimal).
 
 ### 6. Governance Access Flow
 

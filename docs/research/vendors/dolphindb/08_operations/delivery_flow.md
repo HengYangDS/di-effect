@@ -5,6 +5,6 @@
 ## DDB-10.05 Research-to-Production Delivery Flow
 
 1. Factor development with batch validation.
-1. Replay validation for batch/stream parity.
-1. Streaming rollout via Reactive State Engine.
-1. Production monitoring for SLA and quality.
+2. Replay validation for batch/stream parity.
+3. Streaming rollout via Reactive State Engine.
+4. Production monitoring for SLA and quality.

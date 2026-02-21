@@ -6,7 +6,8 @@
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-02-10
-- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
+  Yong)
 
 ---
 
@@ -43,7 +44,9 @@ Replay testing profile:
 
 Notes:
 
-- Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Appendix A is the documentation mirror (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys)).
+- Replay configs use policy registry (`di_effect_data/policy/registry.toml`) keys (SSOT); Appendix A
+  is the documentation mirror (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys)).
 
 Required artifacts:
 
@@ -109,10 +112,13 @@ Data map alert thresholds:
 
 Notes:
 
-- Use Appendix Q for minimum acceptance evidence (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
-- Use Appendix Q.1 for signal dictionary (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q1-signal-dictionary-minimal)).
+- Use Appendix Q for minimum acceptance evidence (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)).
+- Use Appendix Q.1 for signal dictionary (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q1-signal-dictionary-minimal)).
 - Keep a rollback plan and a single owner (`ownership.team`).
-- Use Appendix R for canary/rollback template (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
+- Use Appendix R for canary/rollback template (see
+  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
 
 ### 3.1 Canary and Rollback Template (Minimal)
 
@@ -406,8 +412,7 @@ Metric families (minimal):
 | Usability       | active consumers      | growth         | outreach       |
 | Cost efficiency | cost per row          | within budget  | optimize       |
 
-Health score (example):
-`health_score = 0.4*freshness + 0.3*quality + 0.2*reliability + 0.1*usage`
+Health score (example): `health_score = 0.4*freshness + 0.3*quality + 0.2*reliability + 0.1*usage`
 
 Metric ownership:
 
@@ -617,7 +622,8 @@ Notes:
 
 - Use `source.failover.mode=manual` for regulated datasets.
 - Degraded runs should lower `quality.severity` to warn unless explicitly approved.
-- The failover flow is defined in [02_SCHEMA_CHECKPOINT.md](../04_CONNECTORS/02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal).
+- The failover flow is defined in
+  [02_SCHEMA_CHECKPOINT.md](../04_CONNECTORS/02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal).
 
 ### 8.2 Failover/Degrade Runbook (Minimal)
 
@@ -756,9 +762,9 @@ Notes:
 Minimum flow:
 
 1. Detect subscription timeout or disconnect.
-1. Resolve new leader and rebuild subscription.
-1. Replay from `last_offset` to close gaps.
-1. Validate `row_count` and `quality.pass`.
+2. Resolve new leader and rebuild subscription.
+3. Replay from `last_offset` to close gaps.
+4. Validate `row_count` and `quality.pass`.
 
 Notes:
 

@@ -8,15 +8,21 @@
 - **Latest Version**: 1.5
 - **Scope**: di-effect-core / Module / serde
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines the serialization strategy for the serde module, including evaluation of third-party serializers; it does not define API schema validation or network payload contracts.
+> **Boundary Statement**: This ADR defines the serialization strategy for the serde module,
+> including evaluation of third-party serializers; it does not define API schema validation or
+> network payload contracts.
 >
-> **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`; optional integration uses `optional.py`.
+> **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`; optional integration uses
+> `optional.py`.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Prefer safe, deterministic encoding for logs and diagnostics; schema validation remains outside core.
+> **Usage**: Prefer safe, deterministic encoding for logs and diagnostics; schema validation remains
+> outside core.
 
 ---
 
@@ -43,29 +49,42 @@
 
 ## Background
 
-The current serde module provides a safe encoder and JSON integration for logging, diagnostics, and best-effort API responses. It handles core Python types, collections with cycle detection, structured exceptions, and optional scientific types, and it supports hook-based encoders via an opt-in wrapper without changing core logic.
+The current serde module provides a safe encoder and JSON integration for logging, diagnostics, and
+best-effort API responses. It handles core Python types, collections with cycle detection,
+structured exceptions, and optional scientific types, and it supports hook-based encoders via an
+opt-in wrapper without changing core logic.
 
-Requests to adopt marshmallow or similar libraries require a clear boundary: schema-driven serialization and validation are valuable for API contracts, but they introduce dependencies, require explicit schemas, and shift the module away from its "safe, dependency-robust, exception-free" contract.
+Requests to adopt marshmallow or similar libraries require a clear boundary: schema-driven
+serialization and validation are valuable for API contracts, but they introduce dependencies,
+require explicit schemas, and shift the module away from its "safe, dependency-robust,
+exception-free" contract.
 
-di-effect-core favors dependency-robust choices; serde still keeps a safe stdlib-first default and uses optional adapters for schema or performance-oriented libraries.
+di-effect-core favors dependency-robust choices; serde still keeps a safe stdlib-first default and
+uses optional adapters for schema or performance-oriented libraries.
 
-This ADR evaluates marshmallow and other serialization options and sets the strategy for core and optional integrations.
+This ADR evaluates marshmallow and other serialization options and sets the strategy for core and
+optional integrations.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: What serialization strategy should serde adopt, and how should third-party serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be integrated without violating core guarantees?
+**Core Question**: What serialization strategy should serde adopt, and how should third-party
+serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be
+integrated without violating core guarantees?
 
 ### First-Principles Requirements - Invariants
 
 - **Safe encoding**: Encoding must not raise in logging or diagnostics paths.
-- **Deterministic output**: Equivalent inputs produce stable outputs, with explicit truncation rules.
-- **Dependency-robust core**: Core serde must remain safe and deterministic without requiring schema or C-extension dependencies; adapters may use them.
+- **Deterministic output**: Equivalent inputs produce stable outputs, with explicit truncation
+  rules.
+- **Dependency-robust core**: Core serde must remain safe and deterministic without requiring schema
+  or C-extension dependencies; adapters may use them.
 
 ### Functional Requirements
 
-- JSON-safe output for primitives, collections, temporal types, enums, UUIDs, decimals, and exceptions.
+- JSON-safe output for primitives, collections, temporal types, enums, UUIDs, decimals, and
+  exceptions.
 - Cycle detection for collections and exception chains.
 - Extensibility via opt-in hook-based encoders or registries.
 - Optional integration with external libraries via lazy, explicit opt-in.
@@ -84,19 +103,25 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
+  ADR-008.
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Policy**: Core remains stdlib-first; optional adapters are explicit and lazy.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges and extras are SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Safe encoder contract**: Exception-free, deterministic, dependency-robust behavior (SSOT in this ADR).
+- **Dependency Versions**: Version ranges and extras are SSOT in
+  [pyproject.toml](../../../pyproject.toml).
+- **Safe encoder contract**: Exception-free, deterministic, dependency-robust behavior (SSOT in this
+  ADR).
 
 **Continued**:
 
@@ -108,7 +133,10 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ## Decision
 
-**Selected Approach**: Keep the internal safe encoder and JSON integration as the core serialization path, and allow optional adapters for third-party serializers via an opt-in hook wrapper (`serde.hooks.safe_encode_with_hooks`) and lazy optional dependencies. Marshmallow and similar schema frameworks are not core dependencies.
+**Selected Approach**: Keep the internal safe encoder and JSON integration as the core serialization
+path, and allow optional adapters for third-party serializers via an opt-in hook wrapper
+(`serde.hooks.safe_encode_with_hooks`) and lazy optional dependencies. Marshmallow and similar
+schema frameworks are not core dependencies.
 
 ### Key Properties Coverage
 
@@ -139,13 +167,15 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ### Internal safe encoder + opt-in hooks - Selected
 
-- **Strengths**: Safe for logging, deterministic, dependency-robust, extensible, compatible with optional adapters.
+- **Strengths**: Safe for logging, deterministic, dependency-robust, extensible, compatible with
+  optional adapters.
 - **Constraints**: Not a full schema validation system; best-effort output.
 
 ### Marshmallow as core
 
 - **Strengths**: Explicit schema validation and serialization contracts.
-- **Constraints**: Requires schema definitions, adds dependency surface, not suitable for arbitrary objects or log-safe encoding.
+- **Constraints**: Requires schema definitions, adds dependency surface, not suitable for arbitrary
+  objects or log-safe encoding.
 
 ### Pydantic as core
 
@@ -160,12 +190,14 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 ### msgspec / orjson / ujson / rapidjson as core
 
 - **Strengths**: High performance JSON encoding.
-- **Constraints**: Still requires default encoders for custom types; C-extension wheel availability; not cycle-safe by default.
+- **Constraints**: Still requires default encoders for custom types; C-extension wheel availability;
+  not cycle-safe by default.
 
 ### jsonpickle as core
 
 - **Strengths**: Serializes arbitrary object graphs with minimal configuration.
-- **Constraints**: Includes type metadata, security concerns, and non-deterministic output; unsuitable for logs and telemetry.
+- **Constraints**: Includes type metadata, security concerns, and non-deterministic output;
+  unsuitable for logs and telemetry.
 
 ---
 
@@ -174,7 +206,8 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 - Use `serde.safe_encode` for logging, diagnostics, and exception serialization.
 - Use marshmallow or pydantic in application code when strict API schemas are required.
 - Use cattrs for attrs-based structured internal payloads (no dataclasses).
-- Use optional performance backends (orjson for JSON, msgpack for binary) only when performance checks prove value.
+- Use optional performance backends (orjson for JSON, msgpack for binary) only when performance
+  checks prove value.
 
 ### Decision Tree
 
@@ -197,8 +230,8 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Safe encoding invariant -> `serde.safe_encode` never raises; failures return safe strings.
-1. Deterministic output -> cycle detection, truncation rules, and stable ordering in core encoders.
-1. Dependency-robust core -> stdlib `json` by default; schema libs remain optional adapters.
+2. Deterministic output -> cycle detection, truncation rules, and stable ordering in core encoders.
+3. Dependency-robust core -> stdlib `json` by default; schema libs remain optional adapters.
 
 ---
 
@@ -244,11 +277,15 @@ flowchart LR
 ## Compatibility Strategy
 
 - **Fallback path**: stdlib `json` + `serde.safe_encode` (default).
-- **Fast path**: optional `orjson` adapter if installed (Python 3.7+); msgspec is evaluation-only unless supplied by users.
-- **Binary path**: optional `msgpack` adapter may be provided via the performance extra; not used for log-safe JSON.
+- **Fast path**: optional `orjson` adapter if installed (Python 3.7+); msgspec is evaluation-only
+  unless supplied by users.
+- **Binary path**: optional `msgpack` adapter may be provided via the performance extra; not used
+  for log-safe JSON.
 - **Selection rule**: explicit opt-in in application code or plugin registration.
-- **Adapter rules**: adapters must be lazy via `optional()` and must return `None` to defer when unsupported.
-- **Version gating**: adapters must honor the project Python support policy; no core hard-dep on libs that drop 3.6.
+- **Adapter rules**: adapters must be lazy via `optional()` and must return `None` to defer when
+  unsupported.
+- **Version gating**: adapters must honor the project Python support policy; no core hard-dep on
+  libs that drop 3.6.
 
 ---
 

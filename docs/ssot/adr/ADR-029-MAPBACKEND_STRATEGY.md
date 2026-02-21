@@ -8,9 +8,12 @@
 - **Latest Version**: 1.5
 - **Scope**: di-effect-core / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
+  (Dao -> Fa -> Shu -> Yong)
 
-> **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat boundary is defined in ADR-032; immutability and version semantics are defined in ADR-001.
+> **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat
+> boundary is defined in ADR-032; immutability and version semantics are defined in ADR-001.
 >
 > **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`.
 >
@@ -43,15 +46,19 @@
 
 ## Background
 
-Core data structures use a map abstraction for high-frequency lookup and updates. Enterprise environments require a fast backend when available, with a deterministic fallback when C extensions are unavailable.
+Core data structures use a map abstraction for high-frequency lookup and updates. Enterprise
+environments require a fast backend when available, with a deterministic fallback when C extensions
+are unavailable.
 
-A single MapBackend policy avoids drift, ensures consistent semantics, and enables diagnostics that detect backend differences across nodes.
+A single MapBackend policy avoids drift, ensures consistent semantics, and enables diagnostics that
+detect backend differences across nodes.
 
 ---
 
 ## Problem Statement
 
-**Core Question**: How should di-effect-core select and govern MapBackend implementations while ensuring stable semantics and diagnostics across environments?
+**Core Question**: How should di-effect-core select and govern MapBackend implementations while
+ensuring stable semantics and diagnostics across environments?
 
 ### First-Principles Requirements - Invariants
 
@@ -67,7 +74,8 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 ### Assumptions
 
-- **Fast path**: `immutables.Map` is available when the `immutables` extra is installed with a compatible wheel.
+- **Fast path**: `immutables.Map` is available when the `immutables` extra is installed with a
+  compatible wheel.
 - **Fallback**: `pyrsistent.pmap` is always available (core dependency).
 
 ### Non-Goals
@@ -78,19 +86,25 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
+**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use ADR-008.
+- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
+- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
+  ADR-008.
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
-- **Compat boundary**: MapBackend selection lives in `di_effect_compat.map_backend`; core depends on compat directly (ADR-032).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
+- **Compat boundary**: MapBackend selection lives in `di_effect_compat.map_backend`; core depends on
+  compat directly (ADR-032).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges and extras SSOT in [pyproject.toml](../../../pyproject.toml).
+- **Dependency Versions**: Version ranges and extras SSOT in
+  [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
 
@@ -100,7 +114,8 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 ## Decision
 
-**Selected Approach**: MapBackend uses a unified interface with auto selection (immutables fast path, pyrsistent fallback) and a strict semantics contract.
+**Selected Approach**: MapBackend uses a unified interface with auto selection (immutables fast
+path, pyrsistent fallback) and a strict semantics contract.
 
 **Notes**:
 
@@ -143,13 +158,13 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 - Use `map_backend()` for all core maps; never instantiate backend classes directly.
 - Do not rely on iteration order; sort when deterministic output is needed.
-- Use `select_map_backend()` to pin a backend explicitly and pass the selection
-  into `map_backend()`/`map_backend_info()`; global selection is removed.
+- Use `select_map_backend()` to pin a backend explicitly and pass the selection into
+  `map_backend()`/`map_backend_info()`; global selection is removed.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Deterministic choice -> explicit selection per injector or call.
-1. Semantics parity -> shared contract + property tests.
+2. Semantics parity -> shared contract + property tests.
 
 ---
 
@@ -175,7 +190,8 @@ flowchart LR
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
 ```
 
-**Isolation Mechanism**: Core code depends on the compat MapBackend selector; backend choice is hidden behind the compat boundary.
+**Isolation Mechanism**: Core code depends on the compat MapBackend selector; backend choice is
+hidden behind the compat boundary.
 
 ---
 
@@ -198,8 +214,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Auto selection is cached and deterministic.
-1. Parity tests cover MapBackend semantics.
-1. Diagnostics payload is exposed in observability hooks.
+2. Parity tests cover MapBackend semantics.
+3. Diagnostics payload is exposed in observability hooks.
 
 ---
 
@@ -209,10 +225,13 @@ flowchart LR
 
 - **Fast path**: `immutables.Map` when installed via extras.
 - **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
-- **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard error.
+- **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard
+  error.
 - **Unified interface**: `MapBackend` Protocol with consistent semantics (Appendix A2).
-- **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global state.
-- **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports compat directly.
+- **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
+  state.
+- **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports
+  compat directly.
 
 ---
 
@@ -233,8 +252,8 @@ flowchart LR
 - **ADR-012**: Thread safety strategy
 - **ADR-027**: Hook contracts and event taxonomy
 - **ADR-032**: Compatibility base boundary
-- immutables: https://github.com/MagicStack/immutables
-- pyrsistent: https://pyrsistent.readthedocs.io/
+- immutables: <https://github.com/MagicStack/immutables>
+- pyrsistent: <https://pyrsistent.readthedocs.io/>
 
 ---
 
@@ -443,7 +462,8 @@ payload = {
 **Test Environment**:
 
 - System baseline (historical): Python 3.6.13, conda env, immutables C extension available.
-- Micro performance check (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent available.
+- Micro performance check (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent
+  available.
 - Hardware and OS (this update): Windows 11 Pro Education 10.0.26100 64-bit.
 - CPU and memory (this update): Intel Core i5-14600KF; RAM 31.79 GB.
 
@@ -451,7 +471,8 @@ payload = {
 
 - Python 3.6 dependency install (fallback path): ENV-12
 - Fast path dependency: ENV-13
-- Micro performance check (Python 3.6): run the MapBackend performance harness with size=1000, loops=50000, repeats=15.
+- Micro performance check (Python 3.6): run the MapBackend performance harness with size=1000,
+  loops=50000, repeats=15.
 
 **Statistics**: median; 50,000 ops/run x 15 repeats, single-threaded.
 
