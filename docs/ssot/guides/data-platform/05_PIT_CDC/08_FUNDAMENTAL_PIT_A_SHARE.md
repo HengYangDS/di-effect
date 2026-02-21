@@ -77,7 +77,7 @@ This produces a PIT-consistent factor dataset without CDC zipper mechanics.
 
 See:
 
-- `examples/data_platform/scenarios/a_share_fundamental_pit_poc.py`
+- `examples/quant_scenarios/fundamental_pit.py`
 - `tests/integration/data_platform/test_data_platform_examples.py` (a-share fundamental PIT test)
 
 ---
@@ -92,5 +92,5 @@ For overwrite-style snapshots (daily bars, positions, holdings), PIT is built by
 
 Reference implementation:
 
-- `examples/data_platform/e2e/quant_daily_e2e.py`
+- `examples/quant_scenarios/daily_factor_pipeline.py`
 - `docs/ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md`

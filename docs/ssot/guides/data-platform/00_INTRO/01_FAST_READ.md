@@ -98,12 +98,12 @@ Notes:
 
 | Stage | Example(s) | Notes |
 | ----- | ---------- | ----- |
-| 0 | `examples/data_platform/ingestion/rdbms_poc.py`, `examples/data_platform/fusion/multi_sink_poc.py`, `examples/data_platform/ingestion/db_object_store_poc.py`, `examples/data_platform/ingestion/object_store_ingestion_poc.py`, `examples/data_platform/ingestion/redis_snapshot_poc.py`, `examples/data_platform/ingestion/memmap_poc.py` | Batch ETL + multi-sink + object store + redis snapshot + memmap IO |
-| 1 | `examples/data_platform/cdc/cdc_pit_poc.py`, `examples/data_platform/cdc/binlog_cdc_pit_poc.py`, `examples/data_platform/stages/stage1_monitoring_poc.py` | CDC/PIT + monitoring + data map |
-| 2 | `examples/data_platform/stages/stage2_governance_poc.py` | Catalog + lineage + OpenLineage payload |
-| 3 | `examples/data_platform/stages/stage3_streaming_poc.py` | Streaming trigger + PIT parity (micro-batch) |
-| 4 | `examples/data_platform/stages/stage4_compliance_cost_poc.py` | RBAC/ABAC + redaction + cost guardrails |
-| 5 | `examples/data_platform/stages/stage5_feature_store_poc.py` | Training snapshot -> features -> online publish -> training dataset |
+| 0 | `examples/data_ingestion/rdbms_connector.py`, `examples/data_fusion/multi_sink.py`, `examples/data_ingestion/hybrid_storage.py`, `examples/data_ingestion/object_store.py`, `examples/data_ingestion/redis_snapshot.py`, `examples/data_ingestion/memmap_storage.py` | Batch ETL + multi-sink + object store + redis snapshot + memmap IO |
+| 1 | `examples/cdc_and_pit/cdc_to_pit.py`, `examples/cdc_and_pit/binlog_realtime.py`, `examples/advanced_production/monitoring.py` | CDC/PIT + monitoring + data map |
+| 2 | `examples/advanced_production/governance.py` | Catalog + lineage + OpenLineage payload |
+| 3 | `examples/advanced_production/streaming.py` | Streaming trigger + PIT parity (micro-batch) |
+| 4 | `examples/advanced_production/compliance.py` | RBAC/ABAC + redaction + cost guardrails |
+| 5 | `examples/advanced_production/feature_store.py` | Training snapshot -> features -> online publish -> training dataset |
 
 ---
 
@@ -111,7 +111,7 @@ Notes:
 
 - Batch runner: RUN-21 in [05_RUNBOOK_REGISTRY.md](../../reference/05_RUNBOOK_REGISTRY.md)
 - Smoke tests: `tests/integration/data_platform/test_data_platform_examples.py` (stage0-5 + CDC/PIT + binlog)
-- Optional E2E: `examples/data_platform/e2e/quant_daily_e2e.py` + `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
+- Optional E2E: `examples/quant_scenarios/daily_factor_pipeline.py` + `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local run evidence (examples + e2e snapshot): `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - Snapshot evidence (policy + golden path + examples/e2e): `var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log`
 

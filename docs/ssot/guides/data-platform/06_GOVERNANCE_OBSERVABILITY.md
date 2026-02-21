@@ -505,7 +505,7 @@ Recommended integrations:
 
 PoC (data map + lineage + quality engines):
 
-- Script: `examples/data_platform/governance/data_map_quality_lineage_poc.py`
+- Script: `examples/governance_and_qualityernance/data_map_quality_lineage_poc.py`
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
 - Engines:
   - Built-in checks: `di_effect_dataeng.quality`
@@ -515,7 +515,7 @@ PoC (data map + lineage + quality engines):
 
 DataHub emit PoC (catalog payloads):
 
-- Script: `examples/data_platform/governance/datahub_emit_poc.py`
+- Script: `examples/governance_and_qualityernance/datahub_emit_poc.py`
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
@@ -724,7 +724,7 @@ Notes:
 - If `health_weights` is omitted, use the runbook defaults.
 - Changes are owned by platform/governance and audited like SLO overrides.
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` in `tools/data_map/scripts/generate_snapshot.py`.
-- Sample overrides: `examples/data_platform/governance/data_map_health_overrides.sample.json`.
+- Sample overrides: `examples/governance_and_qualityernance/data_map_health_overrides.sample.json`.
 - Generator: `tools/data_map/scripts/generate_health_overrides.py`.
 
 Operational anchor: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
@@ -783,10 +783,10 @@ Notes:
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/stages/stage1_monitoring_poc.py`
-- Example file: `examples/data_platform/stages/stage2_governance_poc.py`
-- Example file: `examples/data_platform/governance/data_map_hot_path_health_poc.py`
-- Example file: `examples/data_platform/stages/stage4_compliance_cost_poc.py`
+- Example file: `examples/advanced_production/monitoring.py`
+- Example file: `examples/advanced_production/governance.py`
+- Example file: `examples/governance_and_qualityernance/data_map_hot_path_health_poc.py`
+- Example file: `examples/advanced_production/compliance.py`
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 - Smoke test (stage2): `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`
 - Smoke test (hot path health): `tests/integration/data_platform/test_data_platform_examples.py::test_data_map_hot_path_health_example`

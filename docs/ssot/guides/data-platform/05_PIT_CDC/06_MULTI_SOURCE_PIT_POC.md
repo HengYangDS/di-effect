@@ -44,7 +44,7 @@ as file sinks alongside the zipper output.
 
 ## PoC DSL (Multi-source to PIT)
 
-File: `examples/data_platform/fusion/multi_source_pit_poc.py`
+File: `examples/data_fusion/multi_source_pit.py`
 
 ```python
 from di_effect_data.io_spec.files import file_source
@@ -82,7 +82,7 @@ spec = (
 Run:
 
 ```text
-RUN-80 examples.data_platform.fusion.multi_source_pit_poc
+RUN-80 examples.data_fusion.multi_source_pit
 ```
 
 ---
@@ -98,5 +98,5 @@ RUN-80 examples.data_platform.fusion.multi_source_pit_poc
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/fusion/multi_source_pit_poc.py`
+- Example file: `examples/data_fusion/multi_source_pit.py`
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_pit_example`

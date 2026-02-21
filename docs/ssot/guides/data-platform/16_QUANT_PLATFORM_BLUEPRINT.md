@@ -852,13 +852,13 @@ Example A: tick to minute to memmap (L1 + export)
 
 - Ingest tick -> minute aggregation -> publish minute_base + patch -> export memmap.
 - The same PipelineSpec runs locally and exports to Dagster for production.
-- Evidence: `examples/data_platform/stages/stage3_streaming_poc.py`.
+- Evidence: `examples/advanced_production/streaming.py`.
 
 Example B: fundamentals PIT + daily factors (L3)
 
 - Snapshot + CDC -> ODS zipper -> PIT query -> factor calculation -> export.
 - Ensures as-of correctness for backtests and audits.
-- Evidence: `examples/data_platform/stages/stage1_monitoring_poc.py`.
+- Evidence: `examples/advanced_production/monitoring.py`.
 
 Example C: intraday news and analyst notes (L2 patch)
 

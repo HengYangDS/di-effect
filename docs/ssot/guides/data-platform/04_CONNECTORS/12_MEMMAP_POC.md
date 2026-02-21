@@ -44,7 +44,7 @@ DSL and IO runtime as other connectors.
 
 ## PoC DSL (Memmap IO)
 
-File: `examples/data_platform/ingestion/memmap_poc.py`
+File: `examples/data_ingestion/memmap_storage.py`
 
 ```python
 from di_effect_data.memmap.steps import memmap_source_step, memmap_sink_step
@@ -84,7 +84,7 @@ flowchart TD
 
 ## PoC DSL (DolphinDB -> Memmap Dir)
 
-File: `examples/data_platform/ingestion/dolphindb_to_memmap_poc.py`
+File: `examples/data_ingestion/dolphindb_timeseries.py`
 
 ```python
 from di_effect_data.io_spec.dolphindb import dolphindb_source
@@ -150,7 +150,7 @@ Manifest (example):
 Run:
 
 ```text
-RUN-80 examples.data_platform.ingestion.memmap_poc
+RUN-80 examples.data_ingestion.memmap_storage
 ```
 
 The PoC uses:
@@ -175,8 +175,8 @@ The PoC uses:
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/ingestion/memmap_poc.py`
-- Example file: `examples/data_platform/ingestion/dolphindb_to_memmap_poc.py`
+- Example file: `examples/data_ingestion/memmap_storage.py`
+- Example file: `examples/data_ingestion/dolphindb_timeseries.py`
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_memmap_poc_example`
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_dolphindb_memmap_poc_example`
 - DSL policy keys: `memmap.*`, `source.*`, `sink.*` in `docs/ssot/guides/data-platform/90_APPENDIX.md`

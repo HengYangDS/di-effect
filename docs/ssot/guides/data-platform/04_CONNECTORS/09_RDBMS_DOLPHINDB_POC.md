@@ -42,7 +42,7 @@ and a CSV export sink.
 
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
-File: `examples/data_platform/ingestion/rdbms_poc.py`
+File: `examples/data_ingestion/rdbms_connector.py`
 
 ```python
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
@@ -88,7 +88,7 @@ spec = pipeline('orders_rdbms_to_ddb_csv').steps(
 Run:
 
 ```text
-RUN-80 examples.data_platform.ingestion.rdbms_poc
+RUN-80 examples.data_ingestion.rdbms_connector
 ```
 
 Low-code runner:
@@ -120,6 +120,6 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/ingestion/rdbms_poc.py`
+- Example file: `examples/data_ingestion/rdbms_connector.py`
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`
 - Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`

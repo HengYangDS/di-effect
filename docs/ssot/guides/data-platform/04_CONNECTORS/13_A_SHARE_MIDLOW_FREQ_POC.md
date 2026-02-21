@@ -33,11 +33,11 @@ We prioritize:
 ## Example Coverage
 
 - Daily + fundamentals PIT + factor + backtest + orders:
-  - `examples/data_platform/scenarios/a_share_fundamental_pit_poc.py`
+  - `examples/quant_scenarios/fundamental_pit.py`
 - Minute bar intraday features:
-  - `examples/data_platform/scenarios/a_share_minute_poc.py`
+  - `examples/quant_scenarios/minute_bars.py`
 - Optional tick/snapshot microstructure:
-  - `examples/data_platform/scenarios/a_share_tick_snapshot_poc.py`
+  - `examples/quant_scenarios/tick_snapshot.py`
 
 These are not abstract demos; they emulate a realistic A-share workflow.
 

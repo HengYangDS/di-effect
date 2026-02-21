@@ -1,0 +1,15 @@
+# Temporary size exemptions (option 1: no split)
+# Paths are relative to docs/ssot.
+adr/ADR-023-RESULT_TYPE_DEFINITION.md
+core/05/05_PHASE4_PRODUCTION.md
+core/00/02_EXAMPLES_FAQ.md
+core/03/01_CORE_TYPES_IMPLEMENTATION.md
+00_NEXT_STEPS_ROADMAP.md
+planning/00/01_ECOSYSTEM_PLAN.md
+guides/design/01_DESIGN_STYLE_GUIDE.md
+guides/data-platform/03_ADAPTERS.md
+guides/data-platform/04_CONNECTORS/01_DISTRIBUTED_COMPUTE.md
+guides/data-platform/05_PIT_CDC/03_CDC_MERGE_CHECKPOINT.md
+guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md
+guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md
+guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md

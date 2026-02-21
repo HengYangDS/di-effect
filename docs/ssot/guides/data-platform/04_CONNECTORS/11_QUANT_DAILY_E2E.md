@@ -96,7 +96,7 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
-File: `examples/data_platform/e2e/quant_daily_e2e.py`
+File: `examples/quant_scenarios/daily_factor_pipeline.py`
 
 ```python
 spec = (
@@ -130,7 +130,7 @@ spec = (
 
 > **Section Goal**: Capture the in-db factor logic and script submission entry point.
 
-File: `examples/data_platform/scripts/quant_factor_daily.dos`
+File: `examples/scripts/quant_factor_daily.dos`
 
 ```text
 def calc_daily_factor_asof(td, source_table, target_table, as_of_ts) {
@@ -218,8 +218,8 @@ RunContext drives as-of determinism; override by building a custom run_context:
 python - <<'PY'
 from pathlib import Path
 
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
-from examples.data_platform._shared._run_context_utils import build_run_context
+from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 run_context = build_run_context(trade_date='2026-01-02', as_of_ts='2026-01-02T15:00:00')
 spec = build_quant_daily_pipeline(
@@ -234,7 +234,7 @@ PY
 Run the demo:
 
 ```text
-RUN-80 examples.data_platform.e2e.quant_daily_e2e
+RUN-80 examples.quant_scenarios.daily_factor_pipeline
 ```
 
 ---
@@ -260,7 +260,7 @@ DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=DI_Effect_666!
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/artifacts/e2e
-RUN-80 examples.data_platform.e2e.quant_daily_e2e
+RUN-80 examples.quant_scenarios.daily_factor_pipeline
 ```
 
 Result (stdout):
@@ -374,8 +374,8 @@ For the fine-grained run, each step is executed as a task (XCom-backed):
 
 ```python
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
-from examples.data_platform.e2e.quant_daily_e2e import run_quant_daily_airflow_step
+from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_airflow_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import run_quant_daily_airflow_step
 
 spec = build_quant_daily_airflow_pipeline()
 def task_factory(_spec, step, _payload):
@@ -423,7 +423,7 @@ Logs + artifacts:
 Researcher script registry (emits `script_registry.json`):
 
 ```python
-from examples.data_platform.e2e.quant_daily_e2e import _register_scripts
+from examples.quant_scenarios.daily_factor_pipeline import _register_scripts
 
 _register_scripts(base_dir)
 ```
@@ -432,9 +432,9 @@ _register_scripts(base_dir)
 
 ## Evidence Bundle
 
-- Example: `examples/data_platform/e2e/quant_daily_e2e.py`
-- SQL: `examples/data_platform/sql/a_share_daily.sql`
-- DolphinDB script: `examples/data_platform/scripts/quant_factor_daily.dos`
+- Example: `examples/quant_scenarios/daily_factor_pipeline.py`
+- SQL: `examples/sql/a_share_daily.sql`
+- DolphinDB script: `examples/scripts/quant_factor_daily.dos`
 - E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

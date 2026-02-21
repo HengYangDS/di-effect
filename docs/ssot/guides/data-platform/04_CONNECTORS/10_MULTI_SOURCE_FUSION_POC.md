@@ -43,7 +43,7 @@ records based on `updated_at`, then fans out to DolphinDB and CSV sinks.
 
 ## PoC DSL (Multi-Source Fusion)
 
-File: `examples/data_platform/fusion/multi_source_fusion_poc.py`
+File: `examples/data_fusion/multi_source_fusion.py`
 
 ```python
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
@@ -98,7 +98,7 @@ spec = (
 Run:
 
 ```text
-RUN-80 examples.data_platform.fusion.multi_source_fusion_poc
+RUN-80 examples.data_fusion.multi_source_fusion
 ```
 
 Low-code runner:
@@ -130,6 +130,6 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_platform/fusion/multi_source_fusion_poc.py`
+- Example file: `examples/data_fusion/multi_source_fusion.py`
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

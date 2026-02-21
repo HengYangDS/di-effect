@@ -159,9 +159,9 @@ Key takeaways:
 | Table              | Purpose                 | Partition key | Notes |
 | ------------------ | ----------------------- | ------------- | ----- |
 | `cdc_checkpoint`   | resume CDC              | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint---minimal) |
-| `cdc_event_log`    | idempotency             | `event_id`    | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-idempotency---event-log) |
-| `cdc_watermark`    | event-time boundary     | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-watermark-and-late-buffer---minimal-schema) |
-| `cdc_late_buffer`  | late-event buffer       | `table_name`  | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-watermark-and-late-buffer---minimal-schema) |
+| `cdc_event_log`    | idempotency             | `event_id`    | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
+| `cdc_watermark`    | event-time boundary     | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
+| `cdc_late_buffer`  | late-event buffer       | `table_name`  | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
 | `cdc_gap_registry` | missing intervals       | `table_name`  | see [04_PIT_QUERY_FAILURES.md](04_PIT_QUERY_FAILURES.md#gap-registry-table-dolphindb) |
 
 Notes:
