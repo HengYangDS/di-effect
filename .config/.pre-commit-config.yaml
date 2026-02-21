@@ -79,6 +79,12 @@ repos:
         language: system
         pass_filenames: false
         files: \.md$
+      - id: normalize-markdown-thematic-breaks
+        name: Normalize markdown thematic breaks
+        entry: python scripts/maintenance/normalize_markdown_thematic_breaks.py
+        language: system
+        pass_filenames: false
+        files: \.md$
       - id: check-doc-metrics
         name: Generate documentation metrics
         entry: python scripts/checks/check_doc_metrics.py
