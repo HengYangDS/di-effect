@@ -26,8 +26,8 @@ from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 from di_effect_core.injector.services import async_resolver
 from di_effect_core.injector.services.async_executor import AsyncExecutor
+from di_effect_core.injector.services.async_registry import AsyncRegistryOps
 from di_effect_core.injector.services.async_scopes import AsyncScopes
-from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -61,6 +61,7 @@ class AsyncInjector:
         self._async_resolver = async_resolver.AsyncResolver(self)
         self._async_executor = AsyncExecutor(self, self._async_resolver)
         self._async_scopes = AsyncScopes(self)
+        self._registry_ops = AsyncRegistryOps(self)
 
     # Accessors
     @property
@@ -93,7 +94,7 @@ class AsyncInjector:
             dependency: Dependency key.
             lazy: Whether the dependency is lazy.
         """
-        self._sync.add_dependency(dependent, dependency, lazy=lazy)
+        self._registry_ops.add_dependency(dependent, dependency, lazy=lazy)
 
     def register(
         self,
@@ -115,13 +116,7 @@ class AsyncInjector:
         Raises:
             TypeError: If a name-based key is provided without a factory.
         """
-        if dep_key is not None and factory is None:
-            key = normalize_dep_key(dep_key)
-            if not isinstance(key, keys.TypeKey):
-                raise TypeError(
-                    'AsyncInjector requires an explicit factory for name-based registration'
-                )
-        return self._sync.register(dep_key, factory, scope=scope, override=override)
+        return self._registry_ops.register(dep_key, factory, scope=scope, override=override)
 
     def register_cached(
         self,
@@ -162,7 +157,7 @@ class AsyncInjector:
             target_key: Target dependency key.
             override: Whether to override existing alias.
         """
-        self._sync.alias(alias_key, target_key, override=override)
+        self._registry_ops.alias(alias_key, target_key, override=override)
 
     # Resolution
     async def resolve(self, dep_key: keys.DepKey) -> Any:

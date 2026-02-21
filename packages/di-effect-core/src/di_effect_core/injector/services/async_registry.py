@@ -13,7 +13,6 @@ from typing import Any
 from typing import Callable
 from typing import Mapping
 from typing import Optional
-from typing import cast
 
 import di_effect_core.keys.core as keys
 from di_effect_core.exceptions.missing import DependencyNotFoundError
@@ -70,7 +69,7 @@ class AsyncRegistryOps:
     def register(
         self,
         dep_key: Optional[keys.DepKey] = None,
-        factory: Optional[Callable[[], Any]] = None,
+        factory: Optional[Callable[..., Any]] = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
@@ -107,7 +106,6 @@ class AsyncRegistryOps:
             factory, dep_map = build_ctor_factory_async(self._ctx, factory)
         else:
             factory, dep_map = build_provider_factory_async(self._ctx, factory)
-        factory = cast(Callable[..., Any], factory)
         self._ctx._registry.register(key, factory, scope=scope, override=override)
         reg = self._ctx._registry.get(key, resolve_alias=False)
         if reg is None:

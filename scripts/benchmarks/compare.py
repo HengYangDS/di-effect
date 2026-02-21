@@ -17,6 +17,7 @@ Usage:
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Tuple
@@ -161,24 +162,79 @@ def print_results(regressions: List[Dict], improvements: List[Dict], unchanged: 
     print('=' * 80 + '\n')
 
 
+def _usage_error(message: str) -> None:
+    print(f'Error: {message}', file=sys.stderr)
+    print(__doc__, file=sys.stderr)
+    raise SystemExit(1)
+
+
+def _parse_float(value: str, name: str) -> float:
+    try:
+        return float(value)
+    except ValueError:
+        _usage_error(f'Invalid {name} value: {value!r}')
+    raise SystemExit(1)
+
+
+def _consume_value(argv: List[str], idx: int, name: str) -> Tuple[str, int]:
+    if idx + 1 >= len(argv):
+        _usage_error(f'Missing value for {name}')
+    return argv[idx + 1], idx + 2
+
+
+def _parse_args(argv: List[str]) -> SimpleNamespace:
+    threshold = DEFAULT_THRESHOLD
+    fail = False
+    current = LATEST_FILE
+    baseline = BASELINE_FILE
+
+    idx = 0
+    while idx < len(argv):
+        token = argv[idx]
+        if token in ('-h', '--help'):
+            print(__doc__)
+            raise SystemExit(0)
+        if token == '--fail':
+            fail = True
+            idx += 1
+            continue
+        if token.startswith('--threshold='):
+            threshold = _parse_float(token.split('=', 1)[1], 'threshold')
+            idx += 1
+            continue
+        if token == '--threshold':
+            value, idx = _consume_value(argv, idx, '--threshold')
+            threshold = _parse_float(value, 'threshold')
+            continue
+        if token.startswith('--current='):
+            current = Path(token.split('=', 1)[1])
+            idx += 1
+            continue
+        if token == '--current':
+            value, idx = _consume_value(argv, idx, '--current')
+            current = Path(value)
+            continue
+        if token.startswith('--baseline='):
+            baseline = Path(token.split('=', 1)[1])
+            idx += 1
+            continue
+        if token == '--baseline':
+            value, idx = _consume_value(argv, idx, '--baseline')
+            baseline = Path(value)
+            continue
+        _usage_error(f'Unknown option: {token}')
+
+    return SimpleNamespace(
+        threshold=threshold,
+        fail=fail,
+        current=current,
+        baseline=baseline,
+    )
+
+
 def main():
     """CLI entry point."""
-    import argparse
-
-    parser = argparse.ArgumentParser(description='Compare benchmark results against baseline.')
-    parser.add_argument(
-        '--threshold',
-        type=float,
-        default=DEFAULT_THRESHOLD,
-        help='Regression threshold (default: 0.20 = 20%%)',
-    )
-    parser.add_argument('--fail', action='store_true', help='Exit 1 if any regressions found')
-    parser.add_argument('--current', type=Path, default=LATEST_FILE, help='Current results JSON')
-    parser.add_argument(
-        '--baseline', type=Path, default=BASELINE_FILE, help='Baseline results JSON'
-    )
-
-    args = parser.parse_args()
+    args = _parse_args(sys.argv[1:])
 
     # Load results
     try:

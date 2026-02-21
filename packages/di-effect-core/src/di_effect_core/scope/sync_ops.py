@@ -60,12 +60,14 @@ def _get_or_create_singleton(
                 return cached
             _check_singleton_limit(singletons, max_singletons)
             instance = create_instance()
-            set_singletons(singletons.set(key, instance))
+            current = get_singletons()
+            set_singletons(current.set(key, instance))
             return instance
 
     _check_singleton_limit(singletons, max_singletons)
     instance = create_instance()
-    set_singletons(singletons.set(key, instance))
+    current = get_singletons()
+    set_singletons(current.set(key, instance))
     return instance
 
 

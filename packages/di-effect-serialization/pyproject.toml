@@ -41,6 +41,10 @@ msgpack = [
   "msgpack>=1.0.0",
 ]
 
+msgspec = [
+  "msgspec>=0.18.0; python_version >= '3.7'",
+]
+
 orjson = [
   "orjson>=3.7.0; python_version >= '3.7'",
 ]
@@ -50,6 +54,7 @@ orjson = [
 # ---------------------------------------------------------------------------
 all = [
   "di-effect-serialization[msgpack]",
+  "di-effect-serialization[msgspec]",
   "di-effect-serialization[orjson]",
 ]
 

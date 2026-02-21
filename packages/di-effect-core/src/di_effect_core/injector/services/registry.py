@@ -22,6 +22,7 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.global_cache import is_missing
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.resolve_ops.factory import build_ctor_factory
+from di_effect_core.injector.resolve_ops.factory import build_provider_factory
 from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.scope import Scope
@@ -73,7 +74,7 @@ class RegistryOps:
     def register(
         self,
         dep_key: Optional[keys.DepKey] = None,
-        factory: Optional[Callable[[], Any]] = None,
+        factory: Optional[Callable[..., Any]] = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
@@ -106,6 +107,10 @@ class RegistryOps:
                 factory, dep_map = build_ctor_factory(self._ctx, key.dep_type)
             else:
                 raise TypeError('factory must be provided for name-based registration')
+        elif isinstance(factory, type):
+            factory, dep_map = build_ctor_factory(self._ctx, factory)
+        else:
+            factory, dep_map = build_provider_factory(self._ctx, factory)
 
         self._ctx._registry.register(key, factory, scope=scope, override=override)
         reg = self._ctx._registry.get(key, resolve_alias=False)

@@ -186,7 +186,7 @@ class Injector:
     def register(
         self,
         dep_key: DepKey,
-        factory: Optional[Callable[[], Any]] = ...,
+        factory: Optional[Callable[..., Any]] = ...,
         *,
         scope: Scope = ...,
         override: bool = ...,
@@ -195,7 +195,7 @@ class Injector:
     def register(
         self,
         dep_key: Optional[DepKey] = None,
-        factory: Optional[Callable[[], Any]] = None,
+        factory: Optional[Callable[..., Any]] = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,

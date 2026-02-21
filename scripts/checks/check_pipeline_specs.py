@@ -43,24 +43,22 @@ def _bootstrap() -> None:
 
 def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
     """Return collect specs."""
-    from examples.data_platform.cdc.binlog_cdc_pit_poc import build_binlog_cdc_poc  # noqa: I001
-    from examples.data_platform.cdc.cdc_pit_poc import build_cdc_pit_poc
-    from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
-    from examples.data_platform.fusion.multi_sink_poc import build_multi_sink_poc
-    from examples.data_platform.fusion.multi_source_fusion_poc import build_multi_source_poc
-    from examples.data_platform.fusion.multi_source_pit_poc import build_multi_source_pit_poc
-    from examples.data_platform.ingestion.db_object_store_poc import (
+    from examples.advanced_production.feature_store import build_stage5_feature_store_spec  # noqa: I001
+    from examples.advanced_production.governance import build_stage2_governance_spec
+    from examples.advanced_production.monitoring import build_stage1_monitoring_spec
+    from examples.advanced_production.streaming import build_stage3_streaming_spec
+    from examples.cdc_and_pit.binlog_realtime import build_binlog_cdc_poc
+    from examples.cdc_and_pit.cdc_to_pit import build_cdc_pit_poc
+    from examples.data_fusion.multi_sink import build_multi_sink_poc
+    from examples.data_fusion.multi_source_fusion import build_multi_source_poc
+    from examples.data_fusion.multi_source_pit import build_multi_source_pit_poc
+    from examples.data_ingestion.hybrid_storage import (
         build_db_to_object_store_poc,
         build_object_store_to_db_poc,
     )
-    from examples.data_platform.ingestion.rdbms_poc import build_rdbms_poc
-    from examples.data_platform.stages.stage1_monitoring_poc import build_stage1_monitoring_spec
-    from examples.data_platform.stages.stage2_governance_poc import build_stage2_governance_spec
-    from examples.data_platform.stages.stage3_streaming_poc import build_stage3_streaming_spec
-    from examples.data_platform.stages.stage5_feature_store_poc import (
-        build_stage5_feature_store_spec,
-    )
-    from examples.orchestration.orchestration_minimal import build_spec
+    from examples.data_ingestion.rdbms_connector import build_rdbms_poc
+    from examples.dsl_and_pipelines.pipeline import build_spec
+    from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_airflow_pipeline
 
     db_path = base_dir / 'orders.db'
     csv_path = base_dir / 'orders.csv'

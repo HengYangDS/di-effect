@@ -209,7 +209,7 @@ Auto-generated table. Run RUN-65 to refresh.
 | di-effect-reactive | none | rx |
 | di-effect-saga | none | none |
 | di-effect-security | none | bcrypt, cryptography, pyjwt |
-| di-effect-serialization | orjson | msgpack |
+| di-effect-serialization | orjson | msgpack, msgspec |
 | di-effect-stdlib | logging | config, datetime |
 | di-effect-stream | kafka | rabbitmq |
 | di-effect-system | none | filelock |

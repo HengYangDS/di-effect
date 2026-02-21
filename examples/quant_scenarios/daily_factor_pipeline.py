@@ -20,10 +20,6 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._io_utils import write_json
-from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_data.cdc.checkpoint import build_checkpoint
@@ -63,6 +59,9 @@ from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload
 from di_effect_orchestration.xcom import materialize_payload
 from di_effect_orchestration.xcom import safe_path_component
+from examples.solutions.data_platform._shared._io_utils import write_json
+from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Config
@@ -85,6 +84,8 @@ DOS_PATH = BASE_DIR / 'scripts' / 'quant_factor_daily.dos'
 REPO_ROOT = BASE_DIR.parents[1]
 DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 ENV_FALLBACK_FILES = (
+    REPO_ROOT / '.config' / 'env' / '.env.integration.local',
+    REPO_ROOT / '.config' / 'env' / '.env.integration.example',
     REPO_ROOT / '.env.integration.local',
     REPO_ROOT / '.env.integration.example',
 )

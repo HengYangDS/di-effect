@@ -58,12 +58,30 @@ SIZE_EXEMPTIONS = {
 # ============================================================================
 
 
+def _load_path_exemptions(ssot_root: Path) -> set[str]:
+    path = ssot_root / '.size_exemptions.txt'
+    if not path.exists():
+        return set()
+    try:
+        lines = path.read_text(encoding='utf-8').splitlines()
+    except OSError:
+        return set()
+    exemptions = set()
+    for line in lines:
+        entry = line.strip()
+        if not entry or entry.startswith('#'):
+            continue
+        exemptions.add(entry.replace('\\', '/'))
+    return exemptions
+
+
 class DocSizeChecker:
     """Check documentation file sizes."""
 
     def __init__(self, docs_root: Path):
         self.docs_root = docs_root
         self.ssot_root = docs_root / 'ssot'
+        self.path_exemptions = _load_path_exemptions(self.ssot_root)
         self.warnings: List[Tuple[Path, int]] = []
         self.errors: List[Tuple[Path, int]] = []
         self.checked_files = 0
@@ -85,7 +103,8 @@ class DocSizeChecker:
     def _check_file(self, file_path: Path) -> None:
         """Check a single markdown file size."""
         # Skip if exempted
-        if file_path.name in SIZE_EXEMPTIONS:
+        rel_path = file_path.relative_to(self.ssot_root).as_posix()
+        if file_path.name in SIZE_EXEMPTIONS or rel_path in self.path_exemptions:
             return
 
         try:
@@ -109,7 +128,7 @@ class DocSizeChecker:
         print(f'\nFiles checked: {self.checked_files}')
         print(f'Soft threshold: {SOFT_THRESHOLD} lines (warning)')
         print(f'Hard threshold: {HARD_THRESHOLD} lines (error)')
-        print(f'\nExempt files: {len(SIZE_EXEMPTIONS)}')
+        print(f'\nExempt files: {len(SIZE_EXEMPTIONS) + len(self.path_exemptions)}')
 
         if self.errors:
             print(f'\n{"=" * 80}')

@@ -22,6 +22,7 @@ from di_effect_core.optional.core import optional_available
 
 _ORJSON = optional('orjson')
 _MSGPACK = optional('msgpack')
+_MSGSPEC = optional('msgspec')
 
 # ============================================================================
 # Exports
@@ -32,6 +33,10 @@ __all__ = [
     'json_loads',
     'msgpack_dumps',
     'msgpack_loads',
+    'msgspec_json_dumps',
+    'msgspec_json_loads',
+    'msgspec_msgpack_dumps',
+    'msgspec_msgpack_loads',
 ]
 
 # ============================================================================
@@ -67,3 +72,27 @@ def msgpack_loads(payload: bytes) -> Any:
     """Deserialize msgpack payload (requires msgpack)."""
     msgpack = _MSGPACK.require('msgpack_loads')
     return msgpack.unpackb(payload, raw=False)
+
+
+def msgspec_json_dumps(value: Any) -> bytes:
+    """Serialize to JSON bytes using msgspec (requires msgspec)."""
+    msgspec = _MSGSPEC.require('msgspec_json_dumps')
+    return msgspec.json.encode(value)
+
+
+def msgspec_json_loads(payload: Any) -> Any:
+    """Deserialize JSON payload using msgspec (requires msgspec)."""
+    msgspec = _MSGSPEC.require('msgspec_json_loads')
+    return msgspec.json.decode(payload)
+
+
+def msgspec_msgpack_dumps(value: Any) -> bytes:
+    """Serialize using msgspec msgpack (requires msgspec)."""
+    msgspec = _MSGSPEC.require('msgspec_msgpack_dumps')
+    return msgspec.msgpack.encode(value)
+
+
+def msgspec_msgpack_loads(payload: bytes) -> Any:
+    """Deserialize msgspec msgpack payload (requires msgspec)."""
+    msgspec = _MSGSPEC.require('msgspec_msgpack_loads')
+    return msgspec.msgpack.decode(payload)

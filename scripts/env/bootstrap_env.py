@@ -133,7 +133,7 @@ def _conda_section() -> Tuple[str, List[str]]:
     return (
         'conda',
         [
-            'conda env create -f environment.yml',
+            'conda env create -f .config/env/environment.yml',
             '# activate the env before installing optional deps',
             '# conda activate di-effect',
             '# optional: python -m pip install -r requirements-optional-pydantic2.txt',
