@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-03.03 Replay/Degrade/Rollback Drill Checklist
 
 | Drill              | Frequency   | Goal                   | Acceptance                                                                                                 |

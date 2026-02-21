@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-06.07 SLA Baselines (L1/L2/L3)
 
 Default SLA baselines used across governance templates and examples:

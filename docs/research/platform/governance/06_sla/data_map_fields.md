@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-06.06 Data Map Required Fields (Short)
 
 | Field                    | Required | Meaning            | Example                  |

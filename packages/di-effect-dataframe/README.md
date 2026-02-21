@@ -2,8 +2,6 @@
 
 Dataframe helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_dataframe.frames`

@@ -2,8 +2,6 @@
 
 Cloud environment helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_cloud.credentials`

@@ -52,15 +52,12 @@ flowchart LR
 
 **Total**: 38 days code implementation
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
+- [02_PHASE1_MVP](02_PHASE1_MVP.md)
+- [03_PHASE2_CORE_FEATURES](03_PHASE2_CORE_FEATURES.md)
+- [04_PHASE3_ADVANCED](04_PHASE3_ADVANCED.md)
+- [05_PHASE4_PRODUCTION](05_PHASE4_PRODUCTION.md)
 
-02_PHASE1_MVP
-03_PHASE2_CORE_FEATURES
-04_PHASE3_ADVANCED
-05_PHASE4_PRODUCTION
-:::
 
 ---
 ## Quick Navigation

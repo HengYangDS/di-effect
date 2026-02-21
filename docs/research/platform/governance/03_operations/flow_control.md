@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-05.04 Flow Control and Backpressure Strategy
 
 Goal: protect L1 hot path during peak load and avoid cascading jitter.

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-16.03 Large-Scale Import and Write Throughput
 
 Goal: preserve linear scaling for bulk import and historical backfill.

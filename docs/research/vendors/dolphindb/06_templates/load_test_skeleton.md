@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-08.10 Parameterized Load Test (Skeleton)
 
 Placeholders: `ROW_COUNT`, `SYMBOLS`, `BATCH_SIZE`, `PRICE_MAX`, `SIZE_MAX`.

@@ -4,8 +4,6 @@
 **Purpose**: Independent research, vendor evaluations, and platform exploration
 **Scope**: Exploratory analysis - not normative (see [SSOT](../ssot/README.md) for binding specs)
 
-______________________________________________________________________
-
 ## 🚀 Fast Track (< 5 minutes)
 
 ### I need to...
@@ -346,10 +344,8 @@ ______________________________________________________________________
 - **[Governance Full README](platform/governance/README.md)** - Complete governance framework
 
 **Need Help?** Start with the [Quick Navigation Index](#-quick-navigation-index) or jump to the relevant [Executive Summary](#-fast-track--5-minutes).
-:::{toctree}
-:hidden:
-:maxdepth: 1
 
-platform/governance/README
-vendors/dolphindb/README
-:::
+**Navigation**:
+
+- [platform/governance/README](platform/governance/README.md)
+- [vendors/dolphindb/README](vendors/dolphindb/README.md)

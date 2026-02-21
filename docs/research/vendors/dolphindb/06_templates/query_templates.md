@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-08.09 Query Templates (High-Frequency Scenarios)
 
 ```text

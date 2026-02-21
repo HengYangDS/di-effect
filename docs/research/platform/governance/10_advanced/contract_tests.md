@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-10.08 Contract Test Suite and CI Gates
 
 Goal: verify contracts, quality, and compatibility before release.

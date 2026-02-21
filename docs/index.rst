@@ -27,6 +27,7 @@ Quick Start Paths
 
    README
    QUICKSTART
+   examples
    ARCHITECTURE
    CONTRIBUTING
 
@@ -47,3 +48,10 @@ Quick Start Paths
    :caption: SSOT (Normative)
 
    ssot/index
+
+.. toctree::
+   :maxdepth: 1
+   :hidden:
+   :caption: All Docs
+
+   _generated/all_docs

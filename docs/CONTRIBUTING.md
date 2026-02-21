@@ -3,8 +3,6 @@
 Thanks for contributing to di-effect!
 Reference map: `ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md` (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
-
 ## Branching
 
 - master: release and stable integration
@@ -36,8 +34,8 @@ setup commands.
 
 Optional groups (pydantic split):
 
-- requirements-optional-pydantic1.txt
-- requirements-optional-pydantic2.txt
+- .config/requirements/requirements-optional-pydantic1.txt
+- .config/requirements/requirements-optional-pydantic2.txt
 
 ### conda
 
@@ -92,7 +90,7 @@ ______________________________________________________________________
 
 ## Requirements Files
 
-- requirements-dev.txt and requirements-optional-pydantic\*.txt are auto-generated.
+- .config/requirements/requirements-dev.txt and .config/requirements/requirements-optional-pydantic\*.txt are auto-generated.
 - SSOT is pyproject.toml (tool.di_effect.dev_requirements + package metadata).
 - Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 

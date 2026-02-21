@@ -2,8 +2,6 @@
 
 Pipeline DSL and metadata validation for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_data.backfill`

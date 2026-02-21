@@ -4,8 +4,6 @@ Project delivery, operations handover, pilot launches, and training
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Deliverables
@@ -28,16 +26,13 @@ ______________________________________________________________________
 
 - **[Training Enablement](training_enablement.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-deliverables_closeout
-metrics_risks_cadence
-operations_handover
-pilot_launch
-training_enablement
-:::
+- [deliverables_closeout](deliverables_closeout.md)
+- [metrics_risks_cadence](metrics_risks_cadence.md)
+- [operations_handover](operations_handover.md)
+- [pilot_launch](pilot_launch.md)
+- [training_enablement](training_enablement.md)
 
 ______________________________________________________________________
 

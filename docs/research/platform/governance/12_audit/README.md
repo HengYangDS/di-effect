@@ -4,8 +4,6 @@ Audit trails, data masking, compliance reporting, and accountability
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Access & Accountability
@@ -28,16 +26,13 @@ ______________________________________________________________________
 
 - **[Masking Sampling](masking_sampling.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-accountability_access
-api_compat_retention
-data_map_export
-error_budget_lineage
-masking_sampling
-:::
+- [accountability_access](accountability_access.md)
+- [api_compat_retention](api_compat_retention.md)
+- [data_map_export](data_map_export.md)
+- [error_budget_lineage](error_budget_lineage.md)
+- [masking_sampling](masking_sampling.md)
 
 ______________________________________________________________________
 

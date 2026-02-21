@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-01.04 Consumer Scenario Mapping
 
 | Consumer          | Tier        | Access           | Latency target                                                                                     | Notes                     |

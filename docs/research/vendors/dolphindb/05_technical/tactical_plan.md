@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-06.04 Tactical Delivery Plan (Template)
 
 ### DDB-06.04.01 Milestones (8-12 weeks)

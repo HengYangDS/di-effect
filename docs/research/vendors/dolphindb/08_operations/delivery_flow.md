@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-10.05 Research-to-Production Delivery Flow
 
 1. Factor development with batch validation.

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-10.04 Retention, Deletion, and Legal Hold
 
 Lifecycle states:

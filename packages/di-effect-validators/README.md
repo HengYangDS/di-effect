@@ -2,8 +2,6 @@
 
 Validation helpers and adapters for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_validators.adapters`

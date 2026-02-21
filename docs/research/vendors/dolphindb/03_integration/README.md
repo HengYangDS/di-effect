@@ -8,8 +8,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 | Document                                           | Description                                 | Read Time |
@@ -52,16 +50,14 @@ ______________________________________________________________________
 - **Fit Assessment**: [01. Fit Assessment](../01_fit_assessment/README.md)
 - **POC Planning**: [02. POC Planning](../02_poc_planning/README.md)
 - **Phase Execution**: [04. Phase Execution](../04_phase_execution/README.md)
-  :::{toctree}
-  :hidden:
-  :maxdepth: 1
 
-architecture
-data_models
-decision_matrices
-ecosystem
-integration_map
-performance_security
-roadmap_acceptance
-streaming_patterns
-:::
+**Navigation**:
+
+- [architecture](architecture.md)
+- [data_models](data_models.md)
+- [decision_matrices](decision_matrices.md)
+- [ecosystem](ecosystem.md)
+- [integration_map](integration_map.md)
+- [performance_security](performance_security.md)
+- [roadmap_acceptance](roadmap_acceptance.md)
+- [streaming_patterns](streaming_patterns.md)

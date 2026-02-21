@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-10.07 Critical Dependency List and Drills
 
 Dependency fields:

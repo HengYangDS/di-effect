@@ -3,8 +3,6 @@
 **Purpose**: Create official GitLab Release for di-effect v0.3.0
 **GitLab URL**: http://192.168.64.101:18086/cfi-data-foundation/di-effect
 
-______________________________________________________________________
-
 ## Prerequisites
 
 - ✅ Tag v0.3.0 pushed to origin

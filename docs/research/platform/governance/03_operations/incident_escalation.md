@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-06.01 Alert Escalation and On-Call Coordination
 
 Severity and response:

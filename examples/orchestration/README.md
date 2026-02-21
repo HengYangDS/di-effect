@@ -1,7 +1,5 @@
 # Orchestration Examples
 
-______________________________________________________________________
-
 ## Overview
 
 This directory demonstrates **production orchestration patterns** for scheduling and coordinating quantitative data platform workflows. The focus is on dependency injection-based orchestration, showing how to structure daily batch jobs, real-time processing, and multi-service coordination.

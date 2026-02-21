@@ -29,6 +29,7 @@ html_static_path = ['_static']
 html_permalinks_icon = '#'
 
 suppress_warnings = ['toc.not_included']
+linkcheck_report_timeouts_as_broken = False
 
 
 def setup(app):

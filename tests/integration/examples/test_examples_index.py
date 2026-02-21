@@ -54,7 +54,7 @@ def test_examples_readme_lists_files():
         Path('data_ingestion') / 'dataframe_io.py',
         Path('data_ingestion') / 'rdbms_connector.py',
         # Orchestration
-        Path('orchestration') / 'web_flask.py',
+        Path('orchestration') / 'factor_scheduler.py',
         # CDC and PIT (2 files)
         Path('cdc_and_pit') / 'cdc_to_pit.py',
         Path('cdc_and_pit') / 'binlog_realtime.py',

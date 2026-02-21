@@ -2,8 +2,6 @@
 
 Serialization helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_serialization.serialization`

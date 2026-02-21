@@ -3,8 +3,6 @@
 This repository is a monorepo for the di-effect ecosystem packages.
 Reference map: [ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
-
 ## Installation (For Users)
 
 If you want to **use** di-effect in your project (not develop it), see
@@ -54,10 +52,10 @@ Example:
 python -m venv var/venvs/dev
 # activate the venv before installing
 python -m pip install --upgrade pip
-python -m pip install -r requirements-dev.txt
+python -m pip install -r .config/requirements/requirements-dev.txt
 ```
 
-Note: `requirements-dev.txt` is generated from pyproject (SSOT); regenerate with RUN-61.
+Note: `.config/requirements/requirements-dev.txt` is generated from pyproject (SSOT); regenerate with RUN-61.
 
 ______________________________________________________________________
 
@@ -72,7 +70,7 @@ Example:
 
 ```bash
 uv venv var/venvs/dev
-uv pip sync requirements-dev.lock
+uv pip sync .config/requirements/requirements-dev.lock
 ```
 
 Optional dependencies are managed via the pydantic split requirement files
@@ -81,8 +79,8 @@ version.
 
 Optional dependency groups (pick one):
 
-- requirements-optional-pydantic1.txt: optional deps that remain on pydantic\<2.
-- requirements-optional-pydantic2.txt: deps that require pydantic>=2 (airflow,
+- .config/requirements/requirements-optional-pydantic1.txt: optional deps that remain on pydantic\<2.
+- .config/requirements/requirements-optional-pydantic2.txt: deps that require pydantic>=2 (airflow,
   langchain, mcp, etc).
 
 Generate optional lockfiles: RUN-73.

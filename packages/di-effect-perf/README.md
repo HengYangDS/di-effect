@@ -2,8 +2,6 @@
 
 Performance and resilience extensions for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_perf.async_utils`

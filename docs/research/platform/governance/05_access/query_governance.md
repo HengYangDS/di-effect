@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-05.06 Query Governance and Resource Limits
 
 Goal: protect clusters from low-quality queries and preserve L1.

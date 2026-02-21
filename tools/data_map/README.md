@@ -3,8 +3,6 @@
 Config-only stack for the data map app and helper scripts. Runtime state lives
 under `var/tools/data_map/`.
 
-______________________________________________________________________
-
 ## Scripts
 
 - `scripts/generate_snapshot.py`: Build a data map snapshot from the demo pipeline.

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-17.06 Roadmap and Milestones
 
 Goal: convert evaluation into an executable rollout plan.

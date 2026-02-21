@@ -2,8 +2,6 @@
 
 **Fast lookup for common patterns and concepts**
 
-______________________________________________________________________
-
 ## 🚀 Quick Start Commands
 
 ```bash

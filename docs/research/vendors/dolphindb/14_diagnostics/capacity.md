@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-16.06 Observability and Diagnostics
 
 Goal: move from intuition to metrics-driven troubleshooting.

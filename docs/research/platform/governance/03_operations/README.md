@@ -10,8 +10,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Overview
 
 This category provides operational runbooks, health scoring frameworks, incident response procedures, and monitoring standards for data platform operations. These standards ensure consistent operational excellence and rapid incident resolution.
@@ -104,16 +102,13 @@ ______________________________________________________________________
 - **Coverage**: Health monitoring, runbooks, incident management, metrics
 - **Status**: Active operational standards
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-drill_checklist
-flow_control
-health_alerts
-health_score
-incident_escalation
-metric_definitions
-risk_monitoring
-runbook_template
-:::
+- [drill_checklist](drill_checklist.md)
+- [flow_control](flow_control.md)
+- [health_alerts](health_alerts.md)
+- [health_score](health_score.md)
+- [incident_escalation](incident_escalation.md)
+- [metric_definitions](metric_definitions.md)
+- [risk_monitoring](risk_monitoring.md)
+- [runbook_template](runbook_template.md)

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-02.06 Unified Batch/Stream Compute
 
 - Research phase: batch logic to reproduce factor calculations.

@@ -4,8 +4,6 @@ Operational procedures, release management, and production workflows
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Delivery & Production
@@ -28,19 +26,16 @@ ______________________________________________________________________
 - **[Runbook](runbook.md)**
 - **[Sli Slo](sli_slo.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-delivery_flow
-ingest_standardization
-metadata_isolation
-productization_service
-release_management
-runbook
-schema_evolution
-sli_slo
-:::
+- [delivery_flow](delivery_flow.md)
+- [ingest_standardization](ingest_standardization.md)
+- [metadata_isolation](metadata_isolation.md)
+- [productization_service](productization_service.md)
+- [release_management](release_management.md)
+- [runbook](runbook.md)
+- [schema_evolution](schema_evolution.md)
+- [sli_slo](sli_slo.md)
 
 ______________________________________________________________________
 

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-06.04 External Vendor SLA and Failover Strategy
 
 Vendor registry (example):

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-06.05 Schema and Script Standards
 
 ### DDB-06.05.01 Schema conventions

@@ -2,8 +2,6 @@
 
 Observability extensions for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_observability.contracts`

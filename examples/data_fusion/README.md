@@ -8,8 +8,6 @@
 
 Comprehensive examples demonstrating **multi-source data fusion** for quantitative data platforms. Learn to combine data from multiple sources (RDBMS, CSV, S3), resolve conflicts using timestamp-based strategies, and integrate fusion with CDC/PIT workflows.
 
-______________________________________________________________________
-
 ## Why Data Fusion?
 
 **Production Problem**: Real-world quantitative platforms receive data from multiple vendors:

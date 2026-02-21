@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-04.07 Data Product Release Acceptance Checklist
 
 Gates:

@@ -4,8 +4,6 @@ Technical specifications, baselines, and infrastructure standards
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Capacity & Performance
@@ -49,28 +47,25 @@ ______________________________________________________________________
 
 - **[Schema Script Standards](schema_script_standards.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-acceptance_optimizations
-baseline_load_test
-canary_rollback
-capacity_baselines
-consistency_quality
-execution_checklist
-lifecycle_tiers
-observability_alerting
-org_raci
-reference_blueprint
-reliability_recovery
-risk_migration
-risks_capacity
-schema_script_standards
-security_access
-tactical_plan
-validation_matrix
-:::
+- [acceptance_optimizations](acceptance_optimizations.md)
+- [baseline_load_test](baseline_load_test.md)
+- [canary_rollback](canary_rollback.md)
+- [capacity_baselines](capacity_baselines.md)
+- [consistency_quality](consistency_quality.md)
+- [execution_checklist](execution_checklist.md)
+- [lifecycle_tiers](lifecycle_tiers.md)
+- [observability_alerting](observability_alerting.md)
+- [org_raci](org_raci.md)
+- [reference_blueprint](reference_blueprint.md)
+- [reliability_recovery](reliability_recovery.md)
+- [risk_migration](risk_migration.md)
+- [risks_capacity](risks_capacity.md)
+- [schema_script_standards](schema_script_standards.md)
+- [security_access](security_access.md)
+- [tactical_plan](tactical_plan.md)
+- [validation_matrix](validation_matrix.md)
 
 ______________________________________________________________________
 

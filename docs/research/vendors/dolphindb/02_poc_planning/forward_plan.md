@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-02.03 Forward Plan
 
 - Confirm target version and license scope, especially the low-latency engine.

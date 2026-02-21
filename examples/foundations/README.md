@@ -2,8 +2,6 @@
 
 **Core di-effect concepts in optimal learning order.**
 
-______________________________________________________________________
-
 ## Learning Path
 
 Work through these examples in 4 phases:

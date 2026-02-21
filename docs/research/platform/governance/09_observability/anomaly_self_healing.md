@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-09.07 Anomaly Detection and Self-Healing
 
 Goal: reduce MTTR through automation.

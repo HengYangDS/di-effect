@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-05.05 Risk Register and Mitigations
 
 ### DDB-05.05.01 Technical risks

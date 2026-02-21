@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-13.07 Alignment with di-effect (Recommended)
 
 | Focus             | DolphinDB implementation             | di-effect alignment                           |

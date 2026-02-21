@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-21
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -12,15 +12,12 @@
 
 | Path | Purpose | Notes |
 | --- | --- | --- |
-| `.ci/` | CI templates | GitLab/GitHub, policy gates. |
-| `.config/` | Tooling configs | Pre-commit, lint, formatting, IDE templates. |
-| `.github/` | GitHub workflows | Actions/workflows; keep templates under `.ci/`. |
+| `.config/` | Tooling configs | Pre-commit, CI templates (`.config/ci/`), requirements manifests (`.config/requirements/`), IDE templates. |
+| `.github/` | GitHub workflows | Actions/workflows; keep templates under `.config/ci/`. |
 | `.githooks/` | Git hooks | Enable with `git config core.hooksPath .githooks`. |
 | `docs/` | Documentation | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative). |
 | `examples/` | Examples | Runtime artifacts go to `var/`. |
 | `packages/` | Monorepo packages | src layout per package. |
-| `requirements-*.txt` | Dependency manifests | Generated from pyproject SSOT (RUN-61/RUN-63). |
-| `requirements-*.lock` | Dependency locks | Generated from manifests (RUN-72). |
 | `rules/` | Policy rules | Guideline and checklists. |
 | `scripts/` | Automation | See RUN/ENV registry. |
 | `tests/` | Test suites | Outputs go to `var/reports/tests/`. |
@@ -88,7 +85,7 @@ not committed; regenerate with RUN-16 or `make docs`.
 ## Rules
 
 - All generated output must go under `var/`.
-- Dependency manifests and lockfiles (`requirements-*.txt`, `requirements-*.lock`) are versioned inputs, not runtime artifacts.
+- Dependency manifests and lockfiles (`.config/requirements/requirements-*.txt`, `.config/requirements/requirements-*.lock`) are versioned inputs, not runtime artifacts.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`, `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`, `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
 - Tool state must not live under `tools/` (guarded by SSOT-24).
 - Tool caches (for example, `tools/**/__pycache__`) must be removed; use RUN-51.

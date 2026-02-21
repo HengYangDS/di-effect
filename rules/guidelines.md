@@ -1,7 +1,3 @@
-______________________________________________________________________
-
-## apply: always
-
 # Development Guidelines
 
 - **Primary Audience:** AI Agents (execution guidance)
@@ -10,8 +6,6 @@ ______________________________________________________________________
 > **Design Philosophy:** "Transform complexity into simplicity through clear contracts, composable modules, and evolutionary design."
 >
 > **Usage Note:** Principle-first; detailed compatibility mappings and operational scripts live in SSOT references.
-
-______________________________________________________________________
 
 ## Table of Contents
 

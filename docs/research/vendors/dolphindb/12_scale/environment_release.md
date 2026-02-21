@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-14.12 Multi-Environment Config and Release
 
 - Separate Dev/Staging/Prod environments.

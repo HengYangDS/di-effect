@@ -3,8 +3,6 @@
 Purpose: reduce agent back-and-forth by codifying safe defaults for execution.
 See `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for the SSOT protocol.
 
-______________________________________________________________________
-
 ## Default behaviors
 
 - Proceed without confirmation for doc edits, refactors, sync scripts, and evidence updates.

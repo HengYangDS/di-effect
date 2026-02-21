@@ -1,6 +1,6 @@
 # Documentation System - Next Steps Roadmap
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-21
 - **Status**: Planning
 - **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Current State**: Phase 1-7 Complete, Production Ready
@@ -71,7 +71,7 @@
 **Recommended Commit Strategy**:
 ```bash
 # Commit 1: Configuration updates
-git add .config/ .gitattributes Makefile tox.ini requirements-dev.txt
+git add .config/ .gitattributes Makefile tox.ini .config/requirements/requirements-dev.txt
 git commit -m "chore: Clean up configuration and remove obsolete paths"
 
 # Commit 2: SSOT documentation updates

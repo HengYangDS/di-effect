@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-06.02 Data Product SLA Contract and API Rate Limits
 
 SLA contract (JSON):

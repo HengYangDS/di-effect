@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-10.03 Release and Change Management
 
 - Verify compatibility levels and change lists pre-upgrade.

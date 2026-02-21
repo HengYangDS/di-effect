@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-08.02 Stream Engine Configuration Examples
 
 ### DDB-08.02.01 Time-Series Engine (window aggregation)

@@ -1,7 +1,7 @@
 # Documentation Portal Deployment Checklist
 
 - **Status**: Ready for Deployment
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-21
 - **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Doc ID**: DOC-ROOT-013
 - **Version**: 1.0
@@ -90,7 +90,7 @@ following completion of Phase 9 (CI/CD Integration & Format Validation).
 - [ ] **Configure advanced settings**
   - Admin → Advanced Settings
     - Python interpreter: CPython 3.x
-    - Requirements file: `requirements-dev.txt` (optional)
+    - Requirements file: `.config/requirements/requirements-dev.txt` (optional)
     - Documentation type: Sphinx
     - Sphinx configuration file: `docs/conf.py`
 
@@ -385,7 +385,7 @@ python -m scripts.run.run_policy_gate
 ### Common Issues
 
 **Issue**: Sphinx build fails with "Unknown directive: mermaid"
-**Solution**: Ensure `sphinxcontrib-mermaid` in requirements-dev.txt
+**Solution**: Ensure `sphinxcontrib-mermaid` in .config/requirements/requirements-dev.txt
 
 **Issue**: Links broken after deployment
 **Solution**: Check if using relative paths correctly (should be `../` not `/`)

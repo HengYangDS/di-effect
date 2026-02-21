@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-05.03 Observability and Alerting (Minimum Viable)
 
 ### DDB-05.03.01 System metrics

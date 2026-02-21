@@ -2,8 +2,6 @@
 
 **Learn di-effect data platform framework through real-world quantitative finance scenarios.**
 
-______________________________________________________________________
-
 ## 🎯 Quick Start
 
 ```bash
@@ -229,6 +227,7 @@ ______________________________________________________________________
 | File                  | Orchestrator          | Pattern                  | Lines |
 | --------------------- | --------------------- | ------------------------ | ----- |
 | `factor_scheduler.py` | Quantitative Platform | Daily factor calculation | ~400  |
+| `web_flask.py`        | WSGI                  | Health and metadata API  | ~120  |
 
 **Note**: Demonstrates realistic quant platform orchestration with multi-service DI, caching, and error handling. Airflow/Dagster exports are handled via `di-effect-orchestration` package adapters
 
@@ -502,8 +501,8 @@ ______________________________________________________________________
 
 - [Architecture Overview](../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md)
 - [Spec/Plan/Runner Protocol](../docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md)
-- [ADR-034: Pipeline DSL](../docs/ssot/adrs/ADR-034_pipeline_dsl_specification.md)
-- [ADR-035: Orchestration Adapter Contract](../docs/ssot/adrs/ADR-035_orchestration_adapter_contract.md)
+- [ADR-034: Pipeline DSL](../docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md)
+- [ADR-035: Orchestration Adapter Contract](../docs/ssot/adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md)
 
 ### External Resources
 

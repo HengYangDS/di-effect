@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-02.05 Asset Naming and Versioning Standards
 
 - `dataset_id`: `ds://{domain}/{name}`, avoid env prefixes.

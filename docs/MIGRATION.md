@@ -2,8 +2,6 @@
 
 **Smooth transition from Spring, Guice, Dependency Injector, or Injector to di-effect**
 
-______________________________________________________________________
-
 ## 🎯 Quick Comparison Table
 
 | Feature                     | Spring (Java)   | Google Guice  | dependency_injector (Py) | di-effect                    |

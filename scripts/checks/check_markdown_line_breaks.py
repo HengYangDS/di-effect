@@ -57,17 +57,23 @@ def strip_inline_code(line: str) -> str:
     return ''.join(result)
 
 
-def is_thematic_break(line: str) -> bool:
+def thematic_break_marker(line: str) -> Optional[str]:
     stripped = line.strip()
     if not stripped:
-        return False
+        return None
     condensed = ''.join(ch for ch in stripped if not ch.isspace())
     if len(condensed) < MIN_BREAK_LEN:
-        return False
+        return None
     marker = condensed[0]
     if marker not in {'-', '*', '_'}:
-        return False
-    return all(ch == marker for ch in condensed)
+        return None
+    if all(ch == marker for ch in condensed):
+        return marker
+    return None
+
+
+def is_thematic_break(line: str) -> bool:
+    return thematic_break_marker(line) is not None
 
 
 def is_metadata_candidate(line: str) -> bool:
@@ -153,6 +159,46 @@ def _update_fence_state(
     return fence, fence_len, True
 
 
+def _update_frontmatter_state(
+    line_no: int,
+    stripped: str,
+    in_frontmatter: bool,
+) -> tuple[bool, bool]:
+    """Return updated frontmatter state and whether to skip the line."""
+    if line_no == 1 and stripped == '---':
+        return True, True
+    if in_frontmatter:
+        if stripped == '---':
+            return False, True
+        return True, True
+    return in_frontmatter, False
+
+
+def _check_inline_breaks(stripped_line: str, rel_path: str, line_no: int) -> list:
+    offenders = []
+    if BREAK_RE.search(stripped_line):
+        offenders.append(f'{rel_path}:{line_no} contains <br> or </br>')
+    if stripped_line.rstrip().endswith('\\'):
+        offenders.append(f'{rel_path}:{line_no} ends with a backslash')
+    return offenders
+
+
+def _check_thematic_break(
+    marker: str,
+    line_no: int,
+    lines: list,
+    rel_path: str,
+) -> list:
+    offenders = []
+    if marker != '-':
+        offenders.append(f'{rel_path}:{line_no} thematic break must use ---')
+    if line_no > 1:
+        prev_line = lines[line_no - 2]
+        if prev_line.strip():
+            offenders.append(f'{rel_path}:{line_no} thematic break needs a blank line above')
+    return offenders
+
+
 def _scan_line_rules(lines: list, rel_path: str) -> list:
     """Return scan line rules."""
     offenders = []
@@ -162,12 +208,8 @@ def _scan_line_rules(lines: list, rel_path: str) -> list:
 
     for line_no, line in enumerate(lines, 1):
         stripped = line.strip()
-        if line_no == 1 and stripped == '---':
-            in_frontmatter = True
-            continue
-        if in_frontmatter:
-            if stripped == '---':
-                in_frontmatter = False
+        in_frontmatter, skip_line = _update_frontmatter_state(line_no, stripped, in_frontmatter)
+        if skip_line:
             continue
 
         fence, fence_len, is_fence = _update_fence_state(line, fence, fence_len)
@@ -175,14 +217,10 @@ def _scan_line_rules(lines: list, rel_path: str) -> list:
             continue
 
         stripped_line = strip_inline_code(line)
-        if BREAK_RE.search(stripped_line):
-            offenders.append(f'{rel_path}:{line_no} contains <br> or </br>')
-        if stripped_line.rstrip().endswith('\\'):
-            offenders.append(f'{rel_path}:{line_no} ends with a backslash')
-        if is_thematic_break(line) and line_no > 1:
-            prev_line = lines[line_no - 2]
-            if prev_line.strip():
-                offenders.append(f'{rel_path}:{line_no} thematic break needs a blank line above')
+        offenders.extend(_check_inline_breaks(stripped_line, rel_path, line_no))
+        marker = thematic_break_marker(line)
+        if marker:
+            offenders.extend(_check_thematic_break(marker, line_no, lines, rel_path))
 
     return offenders
 

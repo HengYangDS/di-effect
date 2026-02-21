@@ -3,8 +3,6 @@
 This directory contains platform-agnostic CI templates. Copy and customize the
 file that matches your hosting platform.
 
-______________________________________________________________________
-
 ## Templates
 
 - github-actions.yml.template
@@ -27,8 +25,8 @@ ______________________________________________________________________
 ## Notes
 
 - Template runs on every push; narrow the push filter if you only want the default branch.
-- Install requirements from requirements-dev.txt (and optionally
-  requirements-optional-pydantic1.txt or requirements-optional-pydantic2.txt);
+- Install requirements from .config/requirements/requirements-dev.txt (and optionally
+  .config/requirements/requirements-optional-pydantic1.txt or .config/requirements/requirements-optional-pydantic2.txt);
   all are generated from pyproject (not SSOT).
 - Adjust Python version matrix to your support policy.
 - Legacy matrix jobs (py36/py37) run a fast test pass to enforce minimum compatibility.

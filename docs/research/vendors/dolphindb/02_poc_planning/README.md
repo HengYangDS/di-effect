@@ -8,8 +8,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Overview
 
 This category contains POC execution plans, validation criteria, acceptance metrics, and evidence pack templates for systematic DolphinDB evaluation.
@@ -145,26 +143,24 @@ ______________________________________________________________________
 
 - [DolphinDB POC](../../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
 - [Quant Daily E2E](../../../../ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md)
-  :::{toctree}
-  :hidden:
-  :maxdepth: 1
 
-acceptance_metrics
-batch_stream_script
-evidence_pack
-execution_cadence
-forward_plan
-l1_checklist
-learning_path
-load_test_script
-source_onboarding
-strategy_batch_stream
-strategy_ecosystem
-strategy_engine
-strategy_modeling
-strategy_pipeline
-strategy_roadmap
-templates_ddl
-test_matrix
-validation_plan
-:::
+**Navigation**:
+
+- [acceptance_metrics](acceptance_metrics.md)
+- [batch_stream_script](batch_stream_script.md)
+- [evidence_pack](evidence_pack.md)
+- [execution_cadence](execution_cadence.md)
+- [forward_plan](forward_plan.md)
+- [l1_checklist](l1_checklist.md)
+- [learning_path](learning_path.md)
+- [load_test_script](load_test_script.md)
+- [source_onboarding](source_onboarding.md)
+- [strategy_batch_stream](strategy_batch_stream.md)
+- [strategy_ecosystem](strategy_ecosystem.md)
+- [strategy_engine](strategy_engine.md)
+- [strategy_modeling](strategy_modeling.md)
+- [strategy_pipeline](strategy_pipeline.md)
+- [strategy_roadmap](strategy_roadmap.md)
+- [templates_ddl](templates_ddl.md)
+- [test_matrix](test_matrix.md)
+- [validation_plan](validation_plan.md)

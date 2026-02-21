@@ -10,8 +10,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Overview
 
 This category defines access control policies, data isolation strategies, query/job governance, and audit reporting standards to ensure secure and compliant data platform operations. Security is enforced at multiple layers from authentication to data masking.
@@ -115,13 +113,10 @@ ______________________________________________________________________
 - **Coverage**: Access control, isolation, audit, query/job governance
 - **Status**: Active security standards
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-access_masking
-audit_report
-isolation
-job_governance
-query_governance
-:::
+- [access_masking](access_masking.md)
+- [audit_report](audit_report.md)
+- [isolation](isolation.md)
+- [job_governance](job_governance.md)
+- [query_governance](query_governance.md)

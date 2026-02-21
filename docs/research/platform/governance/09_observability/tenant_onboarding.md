@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-08.05 Tenant Onboarding and Access Provisioning
 
 Process:

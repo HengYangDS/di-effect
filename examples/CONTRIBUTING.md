@@ -2,8 +2,6 @@
 
 **Guidelines for creating, improving, and maintaining examples**
 
-______________________________________________________________________
-
 ## 🎯 Purpose of This Guide
 
 This document helps contributors create high-quality examples that:

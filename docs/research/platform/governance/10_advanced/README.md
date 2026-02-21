@@ -4,8 +4,6 @@ Advanced governance procedures, cross-region strategies, and lifecycle managemen
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Change Management
@@ -40,22 +38,19 @@ ______________________________________________________________________
 
 - **[Retention Legal Hold](retention_legal_hold.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-change_freeze
-contract_tests
-cross_region_strategy
-dependency_drills
-incident_response
-key_lifecycle
-platform_value
-portal_self_service
-retention_legal_hold
-retirement
-retirement_notice_windows
-:::
+- [change_freeze](change_freeze.md)
+- [contract_tests](contract_tests.md)
+- [cross_region_strategy](cross_region_strategy.md)
+- [dependency_drills](dependency_drills.md)
+- [incident_response](incident_response.md)
+- [key_lifecycle](key_lifecycle.md)
+- [platform_value](platform_value.md)
+- [portal_self_service](portal_self_service.md)
+- [retention_legal_hold](retention_legal_hold.md)
+- [retirement](retirement.md)
+- [retirement_notice_windows](retirement_notice_windows.md)
 
 ______________________________________________________________________
 

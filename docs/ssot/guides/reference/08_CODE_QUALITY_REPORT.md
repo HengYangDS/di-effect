@@ -171,30 +171,30 @@ Current quality metrics **exceed all targets**. No critical improvements needed.
 ### Priority 2: Optional Enhancements
 
 1. **Multi-version testing for compat package**
-   - Set up CI matrix for Python 3.8-3.14
-   - Test fallback import paths
-   - Estimated effort: 2-4 hours
+  - Set up CI matrix for Python 3.8-3.14
+  - Test fallback import paths
+  - Estimated effort: 2-4 hours
 
 2. **Benchmark CI integration**
-   - Add benchmark runs to CI pipeline
-   - Auto-detect regressions
-   - Estimated effort: 4-6 hours
+  - Add benchmark runs to CI pipeline
+  - Auto-detect regressions
+  - Estimated effort: 4-6 hours
 
 3. **Code documentation**
-   - Add docstring examples to complex methods
-   - Generate API documentation with Sphinx
-   - Estimated effort: 8-12 hours
+  - Add docstring examples to complex methods
+  - Generate API documentation with Sphinx
+  - Estimated effort: 8-12 hours
 
 ### Priority 3: Future Considerations
 
 1. **Mutation testing**
-   - Use `mutmut` to validate test effectiveness
-   - Estimated effort: 1-2 days
+  - Use `mutmut` to validate test effectiveness
+  - Estimated effort: 1-2 days
 
 2. **Performance profiling**
-   - Profile hot paths with py-spy
-   - Optimize critical sections
-   - Estimated effort: 2-3 days
+  - Profile hot paths with py-spy
+  - Optimize critical sections
+  - Estimated effort: 2-3 days
 
 ---
 ## Quality Gates

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-17.10 SSOT Promotion Map
 
 Goal: map research conclusions to SSOT targets and define promotion prerequisites.

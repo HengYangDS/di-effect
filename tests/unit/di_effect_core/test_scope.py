@@ -18,7 +18,7 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_core.scope.manager import _dispose_instance
+from di_effect_core.scope.state import _dispose_instance
 
 # ============================================================================
 # Helpers

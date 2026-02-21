@@ -73,6 +73,12 @@ repos:
         language: system
         files: \.md$
         exclude: ^docs/ssot/
+      - id: normalize-markdown-eof
+        name: Normalize markdown EOF
+        entry: python scripts/maintenance/normalize_markdown_eof.py
+        language: system
+        pass_filenames: false
+        files: \.md$
       - id: check-doc-metrics
         name: Generate documentation metrics
         entry: python scripts/checks/check_doc_metrics.py

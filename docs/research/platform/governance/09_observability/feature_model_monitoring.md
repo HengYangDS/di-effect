@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-08.01 Feature Store and Model Monitoring Loop
 
 Goal: maintain online/offline feature consistency and model stability.

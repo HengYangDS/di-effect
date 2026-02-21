@@ -2,8 +2,6 @@
 
 Reactive stream helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_reactive.reactive`

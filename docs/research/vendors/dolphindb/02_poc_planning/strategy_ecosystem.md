@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-02.08 API, Ecosystem, and Governance
 
 ### DDB-02.08.01 API and ecosystem

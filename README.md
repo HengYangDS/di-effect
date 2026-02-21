@@ -3,8 +3,6 @@
 Monorepo for the di-effect ecosystem packages.
 Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
-______________________________________________________________________
-
 ## Installation
 
 ### Internal Network (CFI)
@@ -155,14 +153,14 @@ ______________________________________________________________________
 
 - Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional), RUN-75..RUN-79 (check/lint/format/type-check).
 - Conda environment: `.config/env/environment.yml`.
-- uv lockfiles: `requirements-dev.lock` (plus optional lockfiles via RUN-72).
-- CI templates: `.ci/` (GitLab/GitHub/Makefile).
+- uv lockfiles: `.config/requirements/requirements-dev.lock` (plus optional lockfiles via RUN-72).
+- CI templates: `.config/ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
 - IDE sync (PyCharm): `make ide-sync` updates the tracked template under `.config/ide/pycharm`; apply locally with `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `make ide-check`.
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
 - Env bootstrap helper: ENV-00 (see runbook for options).
-- Optional deps: `requirements-optional-pydantic1.txt` (pydantic\<2) or
-  `requirements-optional-pydantic2.txt` (pydantic>=2) are generated from pyproject (not SSOT);
+- Optional deps: `.config/requirements/requirements-optional-pydantic1.txt` (pydantic\<2) or
+  `.config/requirements/requirements-optional-pydantic2.txt` (pydantic>=2) are generated from pyproject (not SSOT);
   use RUN-73 for lockfiles.
 - Build a package: RUN-97.
 - Install editable: ENV-12.

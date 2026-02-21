@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-04.02 Data Consistency and Quality
 
 - Data contracts: standardized fields and time semantics.

@@ -1,9 +1,7 @@
 # Optional Tooling Configs
 
-This directory holds optional developer tooling configs to keep the repo root
-clean. These files are not required for normal development.
-
-______________________________________________________________________
+This directory holds developer tooling configs and manifests to keep the repo
+root clean. These files are not required for normal development.
 
 ## pre-commit
 
@@ -26,6 +24,15 @@ Local hooks:
 
 ______________________________________________________________________
 
+## CI templates
+
+Tracked CI templates live under `.config/ci/` for reuse across platforms.
+
+- GitHub Actions: `.config/ci/github-actions.yml.template`
+- GitLab: `.config/ci/gitlab-ci.yml.template`
+
+______________________________________________________________________
+
 ## Env templates
 
 - Conda env file: `.config/env/environment.yml` (see ENV-01 in the runbook).
@@ -44,7 +51,16 @@ Tracked PyCharm template lives at `.config/ide/pycharm`.
 
 ______________________________________________________________________
 
+## Requirements manifests
+
+- Dev requirements: `.config/requirements/requirements-dev.txt` (RUN-61).
+- Optional splits: `.config/requirements/requirements-optional-pydantic1.txt`,
+  `.config/requirements/requirements-optional-pydantic2.txt` (RUN-63).
+- Lockfiles: `.config/requirements/*.lock` (RUN-72).
+
+______________________________________________________________________
+
 ## Notes
 
 - Core settings live in pyproject.toml and scripts/ (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
-- Keep root-required files in the repo root (.gitignore, tox.ini, etc).
+- Keep root-required files in the repo root (.gitignore, .gitattributes, pyproject.toml, tox.ini, etc).

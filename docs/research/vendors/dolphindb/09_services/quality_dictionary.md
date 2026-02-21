@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-11.06 Data Dictionary and Quality Rules
 
 ### DDB-11.06.01 Field dictionary template

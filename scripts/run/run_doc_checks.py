@@ -66,6 +66,10 @@ def _build_steps(args: SimpleNamespace) -> List[dict]:
             [sys.executable, '-m', 'scripts.checks.check_markdown_line_breaks'],
         ),
         _make_step(
+            'Check markdown EOF',
+            [sys.executable, 'scripts/maintenance/normalize_markdown_eof.py', '--check'],
+        ),
+        _make_step(
             'Check markdown format',
             [sys.executable, '-m', 'scripts.checks.check_markdown_format'],
         ),

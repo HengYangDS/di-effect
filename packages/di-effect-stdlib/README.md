@@ -2,8 +2,6 @@
 
 Optional utilities for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_stdlib.casting`

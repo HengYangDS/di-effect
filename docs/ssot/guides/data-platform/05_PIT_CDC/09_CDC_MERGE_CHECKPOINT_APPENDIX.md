@@ -10,7 +10,7 @@
 
 ---
 
-### Stream vs Table Checkpoint Consistency
+## Stream vs Table Checkpoint Consistency
 
 Use two checkpoint levels:
 
@@ -24,7 +24,10 @@ Consistency rules:
 - If stream < any table, treat as inconsistent: roll back the table checkpoint or re-run merge.
 - If table merges lag, do **not** advance stream checkpoint beyond the last fully merged event.
 
-### CDC Idempotency - Event Log
+
+---
+
+## CDC Idempotency - Event Log
 
 ```text
 // Event log for idempotent retries.
@@ -48,7 +51,10 @@ Notes:
 - Parallelize only across disjoint `pk` ranges to avoid write conflicts.
 - Store `table_name` as STRING in meta tables to keep a single STRING-hash meta DB; normalize SYMBOL names at write time.
 
-### CDC Merge - Batch + Parallel Safety
+
+---
+
+## CDC Merge - Batch + Parallel Safety
 
 ```text
 // Partition work by pk_bucket assigned at CDC ingest time.
@@ -76,7 +82,10 @@ Notes:
 - Workers must not overlap `pk_bucket` ranges; this guarantees no write conflicts.
 - Use the same `worker_count` for both CDC ingest and zipper merge workers.
 
-### CDC Merge Template - Production
+
+---
+
+## CDC Merge Template - Production
 
 ```text
 zipper = loadTable("dfs://ods", "ods_zipper")
@@ -137,7 +146,10 @@ Notes:
 - Prefer `tableInsert` for partitioned tables to avoid local append overhead.
 - If you need strict bitemporal correctness, prefer `(source_ts, source_seq)` ordering and dedup first.
 
-### Retry/Replay Runbook - Compact
+
+---
+
+## Retry/Replay Runbook - Compact
 
 | Scenario      | Window                   | Action           | Safeguard            | Retention                   |
 | ------------- | ------------------------ | ---------------- | -------------------- | --------------------------- |
@@ -151,7 +163,10 @@ Notes:
 - Checkpoints are authoritative for resume; snapshots are authoritative for repair.
 - Keep event log, checkpoints, and gap registry aligned to the same retention policy.
 
-### Zipper Validation - Minimal
+
+---
+
+## Zipper Validation - Minimal
 
 ```text
 zipper = loadTable("dfs://ods", "ods_zipper")
@@ -166,7 +181,10 @@ version_backwards = select * from t context by pk having version < prev(version)
 // Inspect non-empty result sets to locate violations.
 ```
 
-### CDC Watermark and Late Buffer - Minimal Schema
+
+---
+
+## CDC Watermark and Late Buffer - Minimal Schema
 
 > **Goal**: Define the meta tables used by streaming merge and replay.
 
@@ -199,7 +217,10 @@ Notes:
 - Cast SYMBOL fields (`table_name`, `op`) to STRING on insert (see streaming merge snippet).
 - Keep meta table retention aligned with backfill SLA.
 
-### Streaming Merge - Watermark + Late Arrivals
+
+---
+
+## Streaming Merge - Watermark + Late Arrivals
 
 ```text
 // Use watermark to define "safe" event time, keep late events in a side buffer.
@@ -243,7 +264,10 @@ Notes:
 - Late events can be replayed in a bounded backfill window.
 - Keep late buffer retention aligned with backfill SLA.
 
-### Watermark Commit - Atomic-ish
+
+---
+
+## Watermark Commit - Atomic-ish
 
 ```text
 // Commit pattern: merge -> validate -> update watermark.
@@ -263,7 +287,10 @@ Notes:
 - If validation fails, do not advance watermark; open incident and run repair.
 - For strict atomicity, store watermark in the same transactional system as zipper updates.
 
-### Watermark + Checkpoint Consistency Matrix
+
+---
+
+## Watermark + Checkpoint Consistency Matrix
 
 | Scenario      | Watermark      | Checkpoint                | Action           | Rationale                |
 | ------------- | -------------- | ------------------------- | ---------------- | ------------------------ |
@@ -278,7 +305,10 @@ Notes:
 - Always advance watermark after checkpoint; never the reverse.
 - If checkpoint is ahead of watermark, rewind checkpoint to watermark.
 
-### Checkpoint Rollback + Replay - Minimal
+
+---
+
+## Checkpoint Rollback + Replay - Minimal
 
 ```text
 chk = loadTable("dfs://meta", "cdc_checkpoint")
@@ -301,7 +331,10 @@ Notes:
 - Use this only after validating that watermark is correct and stable.
 - Keep replay windows bounded to avoid full reprocess.
 
-### Late Buffer Audit + Cleanup
+
+---
+
+## Late Buffer Audit + Cleanup
 
 ```text
 late_buf = loadTable("dfs://meta", "cdc_late_buffer")
@@ -319,7 +352,10 @@ Notes:
 - Keep late buffer retention >= backfill window.
 - If late buffer grows, increase replay frequency or widen watermark lag.
 
-### Late Buffer Trigger - Policy
+
+---
+
+## Late Buffer Trigger - Policy
 
 | Signal             | Condition        | Action              | Guardrail        |
 | ------------------ | ---------------- | ------------------- | ---------------- |
@@ -332,7 +368,10 @@ Notes:
 - Use the smallest replay window that fixes the observed drift.
 - Prefer replay off-peak to reduce zipper contention.
 
-### Snapshot Repair - Dry-Run Diff
+
+---
+
+## Snapshot Repair - Dry-Run Diff
 
 ```text
 // Diff snapshot vs zipper without applying changes.
@@ -353,7 +392,10 @@ Notes:
 - Use these result sets to estimate repair impact before mutating zipper.
 - For large tables, hash payloads and compare hashes to reduce memory.
 
-### Late Event Repair - Targeted
+
+---
+
+## Late Event Repair - Targeted
 
 ```text
 // For a late event, re-open and rebuild only the affected pk range.

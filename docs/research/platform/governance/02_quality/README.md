@@ -10,8 +10,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Overview
 
 This category defines quality gates, lineage tracking patterns, and drift detection mechanisms to ensure data products meet quality standards throughout their lifecycle. Quality validation begins at ingestion and continues through transformation, serving, and consumption.
@@ -101,14 +99,11 @@ ______________________________________________________________________
 - **Coverage**: Quality gates, lineage, drift detection, naming conventions
 - **Status**: Active standards
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-ingest_matrix
-lineage_events
-naming_versioning
-quality_drift
-quality_gates
-research_prod_consistency
-:::
+- [ingest_matrix](ingest_matrix.md)
+- [lineage_events](lineage_events.md)
+- [naming_versioning](naming_versioning.md)
+- [quality_drift](quality_drift.md)
+- [quality_gates](quality_gates.md)
+- [research_prod_consistency](research_prod_consistency.md)

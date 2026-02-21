@@ -2,8 +2,6 @@
 
 **Smart navigation for all 39+ examples organized by use case, difficulty, and time investment**
 
-______________________________________________________________________
-
 ## 🎯 Quick Navigator
 
 **I want to learn...**

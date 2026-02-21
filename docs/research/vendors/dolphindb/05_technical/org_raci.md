@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-06.03 Organizational RACI
 
 - Data team: modeling and quality standards.

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-02.01 POC Validation Checklist
 
 - Ingest throughput: multi-TB tick/bar import rate + compression ratio.

@@ -264,6 +264,7 @@ def _write_outputs(outputs: List[Tuple[Path, List[str]]]) -> int:
 def _run(args) -> int:
     """Run."""
     root = repo_root()
+    requirements_dir = root / '.config' / 'requirements'
     group_sets = _build_group_sets(_load_groups(root))
     pydantic1_requirements, pydantic2_requirements = _collect_requirements(
         root,
@@ -274,12 +275,13 @@ def _run(args) -> int:
     )
 
     outputs = [
-        (root / 'requirements-optional-pydantic1.txt', pydantic1_requirements),
-        (root / 'requirements-optional-pydantic2.txt', pydantic2_requirements),
+        (requirements_dir / 'requirements-optional-pydantic1.txt', pydantic1_requirements),
+        (requirements_dir / 'requirements-optional-pydantic2.txt', pydantic2_requirements),
     ]
 
     if args.check:
         return _check_outputs(outputs)
+    requirements_dir.mkdir(parents=True, exist_ok=True)
     return _write_outputs(outputs)
 
 

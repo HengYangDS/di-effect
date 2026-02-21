@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-10.10 Retirement Notice Windows
 
 Default notice windows used by retirement templates and change announcements are defined in SSOT:

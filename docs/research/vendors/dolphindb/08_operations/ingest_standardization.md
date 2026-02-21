@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-10.08 Data Ingest and Standardization
 
 ### DDB-10.08.01 Unified event fields

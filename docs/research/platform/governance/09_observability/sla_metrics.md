@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-09.01 SLA/SLI Metrics and Dashboards
 
 Metric list:

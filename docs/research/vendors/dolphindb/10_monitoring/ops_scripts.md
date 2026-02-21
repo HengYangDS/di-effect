@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-12.01 Operations Script Templates
 
 ### DDB-12.01.01 Subscription rebuild

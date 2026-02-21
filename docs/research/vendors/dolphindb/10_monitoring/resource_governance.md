@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-12.08 Resource Governance
 
 - L1 hot path uses fixed pools; isolate streaming and batch.

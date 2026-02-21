@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-05.08 Security and Compliance Audit Report
 
 Audit scope:

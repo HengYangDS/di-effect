@@ -8,8 +8,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 | Document                                   | Description                           | Read Time |
@@ -48,14 +46,12 @@ ______________________________________________________________________
 
 - **Main Evaluation**: [DolphinDB README](../README.md)
 - **Executive Summary**: [00_EXECUTIVE_SUMMARY.md](../00_EXECUTIVE_SUMMARY.md)
-  :::{toctree}
-  :hidden:
-  :maxdepth: 1
 
-conclusion
-config_baselines
-glossary
-pitfalls
-query_isolation
-ssot_promotion
-:::
+**Navigation**:
+
+- [conclusion](conclusion.md)
+- [config_baselines](config_baselines.md)
+- [glossary](glossary.md)
+- [pitfalls](pitfalls.md)
+- [query_isolation](query_isolation.md)
+- [ssot_promotion](ssot_promotion.md)

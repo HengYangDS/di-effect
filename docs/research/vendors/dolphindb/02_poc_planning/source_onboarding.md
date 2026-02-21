@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-07.07 Source Onboarding Mapping (Current Environment)
 
 | Upstream source | Recommended ingest           | DolphinDB capability         | Notes                                       |

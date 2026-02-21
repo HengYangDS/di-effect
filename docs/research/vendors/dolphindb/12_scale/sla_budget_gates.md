@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-14.01 L1 SLA Budget Breakdown (Template)
 
 | Stage            | Budget (P99)                                                     | Primary signal   | Notes                                                                                                           |

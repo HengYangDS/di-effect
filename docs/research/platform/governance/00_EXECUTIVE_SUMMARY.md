@@ -5,8 +5,6 @@
 - **Purpose**: Fast reference for governance standards and templates
 - **Audience**: Platform owners, compliance officers, operations teams
 
-______________________________________________________________________
-
 ## TL;DR (60 seconds)
 
 **Purpose**: Establish governance standards for data platform operations

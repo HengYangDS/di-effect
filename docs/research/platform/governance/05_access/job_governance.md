@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-05.03 Job Orchestration and Dependency Governance
 
 Goal: manage batch/replay/maintenance under unified SLA control.

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-16.04 Script and UDF Versioning
 
 Goal: reproducible logic across scripts and UDFs.

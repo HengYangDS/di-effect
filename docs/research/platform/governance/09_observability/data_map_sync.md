@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-09.03 Data Map Sync and Lineage Updates
 
 Triggers:

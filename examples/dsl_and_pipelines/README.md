@@ -1,7 +1,5 @@
 # Pipeline DSL Examples
 
-______________________________________________________________________
-
 ## Overview
 
 This directory demonstrates **di-effect's declarative Pipeline DSL** for building data transformation workflows. The Pipeline DSL enables you to define complex data processing pipelines declaratively, with automatic dependency resolution, parallel execution, and built-in error handling.

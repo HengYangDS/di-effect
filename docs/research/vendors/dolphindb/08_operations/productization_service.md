@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-10.04 Data Productization and Service Layer
 
 - Separate feature tables from serving tables.

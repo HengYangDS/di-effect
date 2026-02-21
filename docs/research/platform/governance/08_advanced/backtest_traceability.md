@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-08.02 Backtest Traceability and Experiment Management
 
 Goal: make research results reproducible, auditable, and rollback-safe.

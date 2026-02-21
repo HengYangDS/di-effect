@@ -2,8 +2,6 @@
 
 Database session helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_db.dolphindb`

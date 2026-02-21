@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-02.01 Field-Level Access and Masking Template
 
 | role          | allow_fields        | mask_fields   | notes                         |

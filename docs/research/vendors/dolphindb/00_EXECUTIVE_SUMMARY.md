@@ -5,8 +5,6 @@
 - **Purpose**: Fast decision guide for DolphinDB adoption
 - **Audience**: Decision makers, architects, project managers
 
-______________________________________________________________________
-
 ## TL;DR (60 seconds)
 
 **Recommendation**: ✅ **Proceed to POC** with risk mitigation plan

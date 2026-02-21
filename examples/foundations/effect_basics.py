@@ -11,9 +11,9 @@ Run: python -m examples.foundations.effect_basics
 # Imports
 # ============================================================================
 
+from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.result.result import Result
 from di_effect_core.runtime.effect import Effect
 
 # ============================================================================

@@ -8,8 +8,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Overview
 
 This category contains assessment documents for evaluating DolphinDB against platform requirements, including capability analysis, compatibility risks, and version baselines.
@@ -82,16 +80,14 @@ ______________________________________________________________________
 
 - [SQL DolphinDB Connector](../../../../ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
 - [DolphinDB POC](../../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
-  :::{toctree}
-  :hidden:
-  :maxdepth: 1
 
-assessment
-capabilities
-compatibility_risks
-overview
-release_highlights
-sdk_plugins
-streaming_batch
-version_facts
-:::
+**Navigation**:
+
+- [assessment](assessment.md)
+- [capabilities](capabilities.md)
+- [compatibility_risks](compatibility_risks.md)
+- [overview](overview.md)
+- [release_highlights](release_highlights.md)
+- [sdk_plugins](sdk_plugins.md)
+- [streaming_batch](streaming_batch.md)
+- [version_facts](version_facts.md)

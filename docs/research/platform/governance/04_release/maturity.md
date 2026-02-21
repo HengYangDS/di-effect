@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-04.04 Capability Maturity Model
 
 - L0: data available (ingest only).

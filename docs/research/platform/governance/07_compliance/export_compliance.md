@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-07.05 Data Export and Sharing Compliance Gateway
 
 Controls:

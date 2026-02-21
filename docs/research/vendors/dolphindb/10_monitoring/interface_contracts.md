@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-12.04 Interface Contract Examples (REST/JDBC/Stream)
 
 ### DDB-12.04.01 REST query (example)

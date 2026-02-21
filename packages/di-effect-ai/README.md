@@ -2,8 +2,6 @@
 
 AI adapter helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_ai.adapters`

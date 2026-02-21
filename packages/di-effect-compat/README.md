@@ -2,8 +2,6 @@
 
 Compatibility shims for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_compat.attrs`

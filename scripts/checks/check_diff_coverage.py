@@ -242,7 +242,7 @@ def _summarize(
         'examples/',
         'scripts/',
         'tools/',
-        '.ci/',
+        '.config/ci/',
         '.config/',
         '.idea/',
         'var/',

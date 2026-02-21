@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-05.02 Replay/Patch/Revise Orchestration and Output Report
 
 Job types:

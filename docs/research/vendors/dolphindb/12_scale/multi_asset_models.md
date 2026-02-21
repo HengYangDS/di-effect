@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-14.09 Multi-Asset Model Extensions (Recommended)
 
 ### DDB-14.09.01 Equity and ETF

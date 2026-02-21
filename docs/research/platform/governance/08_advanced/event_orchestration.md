@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-08.04 Event-Driven Governance Orchestration
 
 Goal: automate governance actions with events.

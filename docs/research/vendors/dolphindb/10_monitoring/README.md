@@ -4,8 +4,6 @@ Monitoring dashboards, capacity planning, and resource governance
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Monitoring
@@ -36,21 +34,18 @@ ______________________________________________________________________
 - **[Interface Contracts](interface_contracts.md)**
 - **[Domain Dictionary](domain_dictionary.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-capacity_estimation
-dashboard
-domain_dictionary
-interface_contracts
-multi_cluster_collab
-ops_scripts
-partition_tuning
-regression_scenarios
-release_mechanism
-resource_governance
-:::
+- [capacity_estimation](capacity_estimation.md)
+- [dashboard](dashboard.md)
+- [domain_dictionary](domain_dictionary.md)
+- [interface_contracts](interface_contracts.md)
+- [multi_cluster_collab](multi_cluster_collab.md)
+- [ops_scripts](ops_scripts.md)
+- [partition_tuning](partition_tuning.md)
+- [regression_scenarios](regression_scenarios.md)
+- [release_mechanism](release_mechanism.md)
+- [resource_governance](resource_governance.md)
 
 ______________________________________________________________________
 

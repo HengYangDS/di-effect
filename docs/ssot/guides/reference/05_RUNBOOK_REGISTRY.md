@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-21
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -33,13 +33,13 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 <!-- CLI-INVENTORY:START -->
 | Command | Purpose | Source |
 | --- | --- | --- |
-| `python -m scripts.benchmarks.compare` | Compare benchmark results against baseline. | `scripts/benchmarks/compare.py` |
 | `python -m scripts.checks.check_cli_completions` | Check that CLI completion scripts are up to date. | `scripts/checks/check_cli_completions.py` |
 | `python -m scripts.checks.check_cli_config` | Check CLI scripts for config option wiring. | `scripts/checks/check_cli_config.py` |
 | `python -m scripts.checks.check_cli_framework` | Ensure repo CLI scripts do not use argparse. | `scripts/checks/check_cli_framework.py` |
 | `python -m scripts.checks.check_cli_smoke` | Smoke test CLI scripts by running --help (and --version when available). | `scripts/checks/check_cli_smoke.py` |
 | `python -m scripts.checks.check_diff_coverage` | Check coverage on changed lines using a coverage JSON report. | `scripts/checks/check_diff_coverage.py` |
 | `python -m scripts.checks.check_doc_anchors` | Check internal markdown anchor links in docs/ssot. | `scripts/checks/check_doc_anchors.py` |
+| `python -m scripts.checks.check_doc_format` | Check documentation formatting issues. | `scripts/checks/check_doc_format.py` |
 | `python -m scripts.checks.check_doc_naming` | Validate SSOT doc naming conventions. | `scripts/checks/check_doc_naming.py` |
 | `python -m scripts.checks.check_doc_registry` | Validate REGISTRY coverage and consistency. | `scripts/checks/check_doc_registry.py` |
 | `python -m scripts.checks.check_mermaid_label_len` | Scan Markdown files for Mermaid labels longer than a threshold. | `scripts/checks/check_mermaid_label_len.py` |
@@ -52,7 +52,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python -m scripts.checks.validate_policy_registry` | Validate the policy registry TOML. | `scripts/checks/validate_policy_registry.py` |
 | `python -m scripts.env.bootstrap_env` | Print environment bootstrap commands for common tooling. | `scripts/env/bootstrap_env.py` |
 | `python -m scripts.generate.generate_completions` | Generate shell completion scripts for repo CLI apps. | `scripts/generate/generate_completions.py` |
-| `python -m scripts.generate.generate_dev_requirements` | Generate requirements-dev. | `scripts/generate/generate_dev_requirements.py` |
+| `python -m scripts.generate.generate_dev_requirements` | Generate dev requirements file. | `scripts/generate/generate_dev_requirements.py` |
 | `python -m scripts.generate.generate_optional_requirement_groups` | Generate grouped optional requirement files (pydantic split). | `scripts/generate/generate_optional_requirement_groups.py` |
 | `python -m scripts.generate.generate_package_requirements` | Generate package requirements. | `scripts/generate/generate_package_requirements.py` |
 | `python -m scripts.generate.generate_policy_appendix` | Generate the policy appendix table from the registry. | `scripts/generate/generate_policy_appendix.py` |
@@ -70,16 +70,19 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python -m scripts.run.run_daily_snapshots` | Run daily evidence snapshots for policy and data platform golden path. | `scripts/run/run_daily_snapshots.py` |
 | `python -m scripts.run.run_data_platform_examples` | Run data platform example scripts with the repo PYTHONPATH. | `scripts/run/run_data_platform_examples.py` |
 | `python -m scripts.run.run_data_platform_golden_path` | Run the data platform golden path scenario. | `scripts/run/run_data_platform_golden_path.py` |
+| `python -m scripts.run.run_doc_checks` | Run documentation checks (repo-wide Markdown + SSOT + Sphinx linkcheck). | `scripts/run/run_doc_checks.py` |
 | `python -m scripts.run.run_docs` | Build documentation with Sphinx. | `scripts/run/run_docs.py` |
 | `python -m scripts.run.run_examples` | Run example scripts with the repo PYTHONPATH. | `scripts/run/run_examples.py` |
 | `python -m scripts.run.run_ide_apply` | Apply the tracked PyCharm template to a local IDE settings directory. | `scripts/run/run_ide_apply.py` |
 | `python -m scripts.run.run_integration_stack` | Manage the integration docker compose stack. | `scripts/run/run_integration_stack.py` |
 | `python -m scripts.run.run_integration_suite` | Run integration stack and connector tests. | `scripts/run/run_integration_suite.py` |
 | `python -m scripts.run.run_legacy_matrix` | Run a fast Python 3. | `scripts/run/run_legacy_matrix.py` |
+| `python -m scripts.run.run_markdown_format` | Format Markdown files with mdformat. | `scripts/run/run_markdown_format.py` |
 | `python -m scripts.run.run_matrix_tests` | Run test matrix across multiple Python versions. | `scripts/run/run_matrix_tests.py` |
 | `python -m scripts.run.run_mutation_tests` | Run mutation tests using mutmut (optional). | `scripts/run/run_mutation_tests.py` |
 | `python -m scripts.run.run_mypy` | Run mypy with SSOT Python target. | `scripts/run/run_mypy.py` |
 | `python -m scripts.run.run_policy` | Run policy gates for SSOT alignment and dependency hygiene. | `scripts/run/run_policy.py` |
+| `python -m scripts.run.run_pyright` | Run pyright for the repo. | `scripts/run/run_pyright.py` |
 | `python -m scripts.run.run_tests` | Cross-platform test runner for di-effect. | `scripts/run/run_tests.py` |
 | `python -m scripts.run.run_wsgi_service` | Run or smoke-test the WSGI service example with repo PYTHONPATH. | `scripts/run/run_wsgi_service.py` |
 | `python -m scripts.sync.sync_cli_inventory` | Sync CLI inventory block in the runbook registry. | `scripts/sync/sync_cli_inventory.py` |
@@ -101,9 +104,9 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | --- | --- | --- | --- | --- |
 | ENV-00 | `python -m scripts.env.bootstrap_env --tool uv` | Print setup commands | stdout | Use `--tool conda\|poetry\|pip\|all`; add `--apply` to execute. Optional: `--python`, `--venv-dir`, `--poetry-dir`. |
 | ENV-01 | `conda env create -f environment.yml` | Create base dev env | conda env `di-effect` | Activate with `conda activate di-effect`. |
-| ENV-02 | `uv venv var/venvs/dev` | Create uv-managed venv | `var/venvs/dev/` | Follow with `uv pip sync requirements-dev.lock`. |
-| ENV-03 | `uv pip sync requirements-dev.lock` | Sync dev deps via uv | venv site-packages | Run inside `var/venvs/dev` or pass `--python`. |
-| ENV-04 | `pip install -r requirements-dev.txt` | Baseline dev deps | venv site-packages | Use when uv/conda are unavailable. Generated from pyproject SSOT (`tool.di_effect.dev_requirements`). |
+| ENV-02 | `uv venv var/venvs/dev` | Create uv-managed venv | `var/venvs/dev/` | Follow with `uv pip sync .config/requirements/requirements-dev.lock`. |
+| ENV-03 | `uv pip sync .config/requirements/requirements-dev.lock` | Sync dev deps via uv | venv site-packages | Run inside `var/venvs/dev` or pass `--python`. |
+| ENV-04 | `pip install -r .config/requirements/requirements-dev.txt` | Baseline dev deps | venv site-packages | Use when uv/conda are unavailable. Generated from pyproject SSOT (`tool.di_effect.dev_requirements`). |
 | ENV-05 | `pip install -e packages/di-effect-dataeng[great_expectations]` | Install Great Expectations adapter | venv site-packages | Optional data quality engine. |
 | ENV-06 | `pip install -e packages/di-effect-dataeng[soda]` | Install Soda Core adapter | venv site-packages | Optional data quality engine. |
 | ENV-07 | `pip install -e packages/di-effect-governance[datahub]` | Install DataHub governance adapter | venv site-packages | Requires DataHub for emit. |
@@ -115,8 +118,8 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | ENV-13 | `pip install -e packages/di-effect-compat[immutables]` | Install immutables fast path | venv site-packages | Optional MapBackend acceleration. |
 | ENV-14 | `python -m venv var/venvs/dev` | Create stdlib venv | `var/venvs/dev/` | Activate before installing deps. |
 | ENV-15 | `python -m pip install --upgrade pip` | Upgrade pip | venv site-packages | Run inside the venv. |
-| ENV-17 | `pip install -r requirements-optional-pydantic2.txt` | Install pydantic>=2 optional deps | venv site-packages | Use ENV-18 when pydantic<2 is required. Generated from pyproject (not SSOT). |
-| ENV-18 | `pip install -r requirements-optional-pydantic1.txt` | Install pydantic<2 optional deps | venv site-packages | Use when pydantic2 is unavailable. Generated from pyproject (not SSOT). |
+| ENV-17 | `pip install -r .config/requirements/requirements-optional-pydantic2.txt` | Install pydantic>=2 optional deps | venv site-packages | Use ENV-18 when pydantic<2 is required. Generated from pyproject (not SSOT). |
+| ENV-18 | `pip install -r .config/requirements/requirements-optional-pydantic1.txt` | Install pydantic<2 optional deps | venv site-packages | Use when pydantic2 is unavailable. Generated from pyproject (not SSOT). |
 | ENV-19 | `python -m pip install pre-commit` | Install pre-commit | venv site-packages | Optional tooling; pair with RUN-93/RUN-96. |
 
 ---
@@ -302,9 +305,9 @@ Example (daily):
 
 | ID | Command | Purpose | Outputs | Notes |
 | --- | --- | --- | --- | --- |
-| RUN-61 | `python -m scripts.generate.generate_dev_requirements` | Regenerate dev requirements list | `requirements-dev.txt` | SSOT: `pyproject.toml` (`tool.di_effect.dev_requirements`). Add `--include-internal` to include internal packages. |
+| RUN-61 | `python -m scripts.generate.generate_dev_requirements` | Regenerate dev requirements list | `.config/requirements/requirements-dev.txt` | SSOT: `pyproject.toml` (`tool.di_effect.dev_requirements`). Add `--include-internal` to include internal packages. |
 | RUN-62 | `python -m scripts.sync.sync_tooling_lists` | Sync tooling package lists | `pyproject.toml` | Add `--check` for verification only. |
-| RUN-63 | `python -m scripts.generate.generate_optional_requirement_groups` | Regenerate optional requirement groups | `requirements-optional-pydantic1.txt`, `requirements-optional-pydantic2.txt` | SSOT: pyproject.toml (project.optional-dependencies). Add `--check` for verification only. |
+| RUN-63 | `python -m scripts.generate.generate_optional_requirement_groups` | Regenerate optional requirement groups | `.config/requirements/requirements-optional-pydantic1.txt`, `.config/requirements/requirements-optional-pydantic2.txt` | SSOT: pyproject.toml (project.optional-dependencies). Add `--check` for verification only. |
 | RUN-64 | `python -m scripts.generate.generate_policy_appendix` | Regenerate policy appendix | `docs/ssot/guides/data-platform/90_APPENDIX.md` | Local-only update from the in-repo policy registry. |
 | RUN-65 | `python -m scripts.sync.sync_package_metadata_policy` | Sync package metadata extras tables | `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md` | Add `--check` for verification only. |
 | RUN-66 | `python -m scripts.sync.sync_package_metadata` | Sync package metadata fields | `packages/*/pyproject.toml` | Add `--check` for verification only. |
@@ -320,8 +323,8 @@ Example (daily):
 | --- | --- | --- | --- | --- |
 | RUN-70 | `make policy` | Makefile policy gate | stdout | Wraps RUN-01. |
 | RUN-71 | `make test` | Makefile test suite | `var/reports/tests/` | Wraps RUN-10. |
-| RUN-72 | `make lock` | Regenerate all lockfiles | `requirements-dev.lock`, `requirements-optional-pydantic1.lock`, `requirements-optional-pydantic2.lock` | Uses uv with a pinned Python version. |
-| RUN-73 | `make lock-optional` | Generate optional lockfiles | `requirements-optional-pydantic1.lock`, `requirements-optional-pydantic2.lock` | Runs both pydantic splits. |
+| RUN-72 | `make lock` | Regenerate all lockfiles | `.config/requirements/requirements-dev.lock`, `.config/requirements/requirements-optional-pydantic1.lock`, `.config/requirements/requirements-optional-pydantic2.lock` | Uses uv with a pinned Python version. |
+| RUN-73 | `make lock-optional` | Generate optional lockfiles | `.config/requirements/requirements-optional-pydantic1.lock`, `.config/requirements/requirements-optional-pydantic2.lock` | Runs both pydantic splits. |
 | RUN-74 | `make docs` | Build docs site | `var/artifacts/docs/html/` | Wraps RUN-16 (Sphinx). |
 | RUN-75 | `make check` | Makefile policy + lint + tests | stdout | Wraps RUN-01 + RUN-90..92 + RUN-10. |
 | RUN-76 | `make lint` | Makefile lint + format + type check | stdout | Ruff format/check + mypy (RUN-90..92). |

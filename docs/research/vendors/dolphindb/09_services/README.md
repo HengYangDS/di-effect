@@ -4,8 +4,6 @@ Service contracts, APIs, quality standards, and testing
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Contracts & Versioning
@@ -30,18 +28,15 @@ ______________________________________________________________________
 
 - **[People Improvement](people_improvement.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-audit_isolation
-contracts_versioning
-people_improvement
-quality_dictionary
-service_interfaces
-serving_views
-testing_gates
-:::
+- [audit_isolation](audit_isolation.md)
+- [contracts_versioning](contracts_versioning.md)
+- [people_improvement](people_improvement.md)
+- [quality_dictionary](quality_dictionary.md)
+- [service_interfaces](service_interfaces.md)
+- [serving_views](serving_views.md)
+- [testing_gates](testing_gates.md)
 
 ______________________________________________________________________
 

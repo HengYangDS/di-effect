@@ -2,8 +2,6 @@
 
 **Choose the right patterns for your use case**
 
-______________________________________________________________________
-
 ## 🎯 Quick Decision Tree
 
 ```

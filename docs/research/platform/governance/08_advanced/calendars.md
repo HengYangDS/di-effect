@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-08.03 Cross-Market Calendars and Contract Rolls
 
 Goal: unify trading days and continuous contract semantics.

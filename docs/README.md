@@ -2,8 +2,6 @@
 
 **Welcome to the DI+Effect documentation hub.** This guide helps you navigate our comprehensive documentation suite efficiently.
 
-______________________________________________________________________
-
 ## 🚀 Quick Start (Choose Your Path)
 
 | Role                       | Start Here                                                       | Time   | Next Steps                                                                                                               |

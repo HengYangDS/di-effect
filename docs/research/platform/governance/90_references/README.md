@@ -10,8 +10,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Overview
 
 This category provides reference materials, glossary definitions, tier classification rules, and supporting documentation for the platform governance framework. Use these materials for quick lookups and clarification of governance concepts.
@@ -124,9 +122,6 @@ ______________________________________________________________________
 - **Coverage**: Terminology, tier rules, cross-references
 - **Status**: Active reference materials
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-glossary
-:::
+- [glossary](glossary.md)

@@ -35,6 +35,7 @@ from di_effect_stdlib.config.sources.types import LayerSpec
 
 _DYNACONF = optional('dynaconf')
 _PYDANTIC = optional('pydantic', '<2')
+_PYDANTIC_V2 = optional('pydantic', '>=2')
 
 # ============================================================================
 # Exports
@@ -44,6 +45,7 @@ __all__ = [
     'load_config',
     'load_dynaconf_settings',
     'load_pydantic_model',
+    'load_pydantic2_model',
 ]
 
 # ============================================================================
@@ -103,6 +105,32 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
 
     try:
         return model_cls.parse_obj(dict(data))
+    except pydantic_exceptions as exc:
+        raise _ConfigError(
+            'Failed to validate config with pydantic',
+            model=getattr(model_cls, '__name__', 'model'),
+        ) from exc
+
+
+def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
+    """Validate a config mapping with pydantic v2.
+
+    Args:
+        model_cls: Pydantic model class.
+        data: Mapping of config values.
+    Returns:
+        Validated model instance.
+    Raises:
+        _ConfigError: If validation fails or pydantic is unavailable.
+    """
+    if not optional_available(_PYDANTIC_V2):
+        raise _ConfigError('pydantic>=2 is required for validation', dependency='pydantic')
+    pydantic = _PYDANTIC_V2.require('load_pydantic2_model')
+    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
+
+    try:
+        return model_cls.model_validate(dict(data))
     except pydantic_exceptions as exc:
         raise _ConfigError(
             'Failed to validate config with pydantic',

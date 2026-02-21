@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-12.05 Monitoring Dashboard Layout
 
 - Ingest: throughput, error rate, latency.

@@ -8,8 +8,6 @@
 
 Advanced production-ready patterns for **enterprise-grade quantitative data platforms**. Learn streaming micro-batch processing, cost guardrails, access control, feature store integration, comprehensive monitoring, and multi-stage governance workflows.
 
-______________________________________________________________________
-
 ## Why Advanced Production Patterns?
 
 **Production Reality**: Building a data platform for institutional finance requires enterprise capabilities:

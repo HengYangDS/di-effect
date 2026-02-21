@@ -5,8 +5,6 @@
 **Scope**: Complete evaluation of DolphinDB for quant platform integration
 **Note**: Independent research; not part of the SSOT corpus
 
-______________________________________________________________________
-
 ## Quick Start
 
 ### Fast Decision Guide
@@ -154,27 +152,24 @@ ______________________________________________________________________
 - **Coverage**: Complete evaluation from fit assessment to production optimization
 - **Organized**: 2026-02-20 (Phase 2 migration complete)
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-00_EXECUTIVE_SUMMARY
-01_fit_assessment/README
-02_poc_planning/README
-03_integration/README
-04_phase_execution/README
-05_technical/README
-06_templates/README
-07_optimization/README
-08_operations/README
-09_services/README
-10_monitoring/README
-11_integration/README
-12_scale/README
-13_export/README
-14_diagnostics/README
-90_references/README
-:::
+- [00_EXECUTIVE_SUMMARY](00_EXECUTIVE_SUMMARY.md)
+- [01_fit_assessment/README](01_fit_assessment/README.md)
+- [02_poc_planning/README](02_poc_planning/README.md)
+- [03_integration/README](03_integration/README.md)
+- [04_phase_execution/README](04_phase_execution/README.md)
+- [05_technical/README](05_technical/README.md)
+- [06_templates/README](06_templates/README.md)
+- [07_optimization/README](07_optimization/README.md)
+- [08_operations/README](08_operations/README.md)
+- [09_services/README](09_services/README.md)
+- [10_monitoring/README](10_monitoring/README.md)
+- [11_integration/README](11_integration/README.md)
+- [12_scale/README](12_scale/README.md)
+- [13_export/README](13_export/README.md)
+- [14_diagnostics/README](14_diagnostics/README.md)
+- [90_references/README](90_references/README.md)
 
 ______________________________________________________________________
 

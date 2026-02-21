@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-02.02 Learning Path
 
 1. Architecture overview: About + Distributed Architecture + Multi-Model.

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-05.07 Delivery Package and Self-Service Consumption
 
 Package contents:

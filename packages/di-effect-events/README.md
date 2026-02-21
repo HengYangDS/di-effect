@@ -2,8 +2,6 @@
 
 Event sourcing helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_events.adapters`

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-10.01 Naming and Metadata Standards
 
 ### DDB-10.01.01 Dataset naming

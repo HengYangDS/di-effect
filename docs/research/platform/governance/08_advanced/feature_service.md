@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-03.08 Feature Service and Online/Offline Consistency
 
 Goal: use the same feature logic for research and online inference.

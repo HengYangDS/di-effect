@@ -2,8 +2,6 @@
 
 Data engineering helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_dataeng.assets`

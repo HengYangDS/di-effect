@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-07.05 POC Acceptance Template (Quantified Metrics)
 
 ### DDB-07.05.01 Performance and latency

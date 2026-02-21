@@ -1,7 +1,5 @@
 # Data Ingestion Examples
 
-______________________________________________________________________
-
 ## Overview
 
 This directory demonstrates **data source integration patterns** for quantitative data platforms. Learn how to connect to various databases, object stores, and data sources commonly used in financial data infrastructure.

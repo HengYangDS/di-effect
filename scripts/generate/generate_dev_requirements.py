@@ -1,4 +1,4 @@
-"""Generate requirements-dev.txt from package dependencies and dev tools."""
+"""Generate .config/requirements/requirements-dev.txt from package dependencies and dev tools."""
 
 # ============================================================================
 # Imports
@@ -24,7 +24,7 @@ from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
 app = typer.Typer(
-    help='Generate requirements-dev.txt from package dependencies.',
+    help='Generate .config/requirements/requirements-dev.txt from package dependencies.',
     add_completion=False,
 )
 
@@ -59,7 +59,9 @@ DEV_REQUIREMENTS_MARKERS = 'markers'
 def run(
     ctx: typer.Context,
     output: str = typer.Option(
-        'requirements-dev.txt', '--output', help='Output requirements file path.'
+        '.config/requirements/requirements-dev.txt',
+        '--output',
+        help='Output requirements file path.',
     ),
     check: bool = typer.Option(False, '--check', help='Check whether output is up to date.'),
     include_internal: bool = typer.Option(
@@ -264,6 +266,7 @@ def _run(args) -> int:
         print(f'{output_path} is up to date.')
         return 0
 
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(content)
     print(f'Wrote {output_path}')

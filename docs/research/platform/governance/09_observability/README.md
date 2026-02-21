@@ -4,8 +4,6 @@ Observability, monitoring, security baselines, and data management
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Monitoring & Models
@@ -35,20 +33,17 @@ ______________________________________________________________________
 
 - **[Sla Metrics](sla_metrics.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-anomaly_self_healing
-caching_nearline
-chaos_drills
-data_map_sync
-feature_model_monitoring
-schema_registry
-security_baseline
-sla_metrics
-tenant_onboarding
-:::
+- [anomaly_self_healing](anomaly_self_healing.md)
+- [caching_nearline](caching_nearline.md)
+- [chaos_drills](chaos_drills.md)
+- [data_map_sync](data_map_sync.md)
+- [feature_model_monitoring](feature_model_monitoring.md)
+- [schema_registry](schema_registry.md)
+- [security_baseline](security_baseline.md)
+- [sla_metrics](sla_metrics.md)
+- [tenant_onboarding](tenant_onboarding.md)
 
 ______________________________________________________________________
 

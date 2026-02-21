@@ -3,8 +3,6 @@
 This file is the execution guide for AI agents working on the di-effect
 monorepo.
 
-______________________________________________________________________
-
 ## Scope
 
 - Repo root: `C:\Users\Administrator\projects\di-effect`

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-10.01 Cross-Cluster and Data Sovereignty Strategy
 
 Goal: meet sovereignty and multi-region availability needs.

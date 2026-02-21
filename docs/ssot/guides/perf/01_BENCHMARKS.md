@@ -365,6 +365,6 @@ def test_registry_cache(benchmark):
 
 ## See Also
 
-- [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/)
+- [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/en/latest/)
 - [Resource Limits Tuning](02_RESOURCE_LIMITS_TUNING.md)
 - [Metrics Aggregation](03_METRICS_AGGREGATION.md)

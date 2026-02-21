@@ -4,8 +4,6 @@
 
 Interactive Jupyter notebooks for hands-on learning of di-effect patterns.
 
-______________________________________________________________________
-
 ## Why Jupyter Notebooks?
 
 **Complement, not replace** the Python examples:

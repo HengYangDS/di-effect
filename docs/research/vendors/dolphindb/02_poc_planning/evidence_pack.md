@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-09.01 POC Evidence Pack Template
 
 ### DDB-09.01.01 Evidence checklist

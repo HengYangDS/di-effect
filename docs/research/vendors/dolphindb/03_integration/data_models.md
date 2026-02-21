@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-03.02 Data Model Templates and Partitioning
 
 - Tick: `ts, sym, price, size, side, exch, seq` (TSDB; date VALUE/RANGE + sym HASH).

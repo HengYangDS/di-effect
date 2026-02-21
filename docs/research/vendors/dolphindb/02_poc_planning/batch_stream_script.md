@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-07.02 Batch/Stream Consistency Script (Skeleton)
 
 ```text

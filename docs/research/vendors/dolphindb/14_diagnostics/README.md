@@ -4,8 +4,6 @@ Performance diagnostics, profiling, and troubleshooting
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Capacity & Throughput
@@ -29,17 +27,14 @@ ______________________________________________________________________
 
 - **[Script Versioning](script_versioning.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-capacity
-import_throughput
-multi_model_mapping
-perf_profiling
-script_versioning
-streaming_cep
-:::
+- [capacity](capacity.md)
+- [import_throughput](import_throughput.md)
+- [multi_model_mapping](multi_model_mapping.md)
+- [perf_profiling](perf_profiling.md)
+- [script_versioning](script_versioning.md)
+- [streaming_cep](streaming_cep.md)
 
 ______________________________________________________________________
 

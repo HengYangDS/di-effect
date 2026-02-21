@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-07.03 Backup/Snapshot/Restore Strategy
 
 Goal: define RPO/RTO and drill frequency by tier.

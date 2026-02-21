@@ -1,7 +1,5 @@
 # CDC and Point-in-Time (PIT) Examples
 
-______________________________________________________________________
-
 ## Overview
 
 This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) data processing patterns** - critical techniques for preventing look-ahead bias in quantitative finance backtesting and ensuring data integrity.

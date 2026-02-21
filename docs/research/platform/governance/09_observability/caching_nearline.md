@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-09.05 Data Service Caching and Nearline Compute
 
 Goal: offload hot queries from realtime paths.

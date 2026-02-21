@@ -4,8 +4,6 @@ Performance tuning, query optimization, and advanced techniques
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Performance
@@ -22,16 +20,13 @@ ______________________________________________________________________
 
 - **[Subscription Fault Tolerance](subscription_fault_tolerance.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-patch_backfill
-performance_tuning
-pit_cdc
-query_optimization
-subscription_fault_tolerance
-:::
+- [patch_backfill](patch_backfill.md)
+- [performance_tuning](performance_tuning.md)
+- [pit_cdc](pit_cdc.md)
+- [query_optimization](query_optimization.md)
+- [subscription_fault_tolerance](subscription_fault_tolerance.md)
 
 ______________________________________________________________________
 

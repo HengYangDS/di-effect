@@ -101,7 +101,7 @@ def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
             f'python -m venv {venv_path}',
             '# activate the venv before installing',
             'python -m pip install --upgrade pip',
-            'python -m pip install -r requirements-dev.txt',
+            'python -m pip install -r .config/requirements/requirements-dev.txt',
         ],
     )
 
@@ -120,10 +120,10 @@ def _uv_section(
         'uv',
         [
             venv_cmd,
-            'uv pip sync requirements-dev.lock',
-            '# optional: uv pip install -r requirements-optional-pydantic2.txt',
-            '# optional: uv pip install -r requirements-optional-pydantic1.txt',
-            f'# optional: uv pip compile --python {target_python} requirements-dev.txt -o requirements-dev.lock',
+            'uv pip sync .config/requirements/requirements-dev.lock',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2.txt',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic1.txt',
+            f'# optional: uv pip compile --python {target_python} .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock',
         ],
     )
 
@@ -136,7 +136,7 @@ def _conda_section() -> Tuple[str, List[str]]:
             'conda env create -f .config/env/environment.yml',
             '# activate the env before installing optional deps',
             '# conda activate di-effect',
-            '# optional: python -m pip install -r requirements-optional-pydantic2.txt',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt',
         ],
     )
 

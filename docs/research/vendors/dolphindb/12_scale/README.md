@@ -4,8 +4,6 @@ Scaling strategies, multi-asset models, and multi-market deployments
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Scale Strategy
@@ -31,19 +29,16 @@ ______________________________________________________________________
 - **[Cost Ops Governance](cost_ops_governance.md)**
 - **[Sla Budget Gates](sla_budget_gates.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-assumptions
-cost_ops_governance
-environment_release
-index_late_data
-multi_asset_models
-multi_market_dr
-scale_out_strategy
-sla_budget_gates
-:::
+- [assumptions](assumptions.md)
+- [cost_ops_governance](cost_ops_governance.md)
+- [environment_release](environment_release.md)
+- [index_late_data](index_late_data.md)
+- [multi_asset_models](multi_asset_models.md)
+- [multi_market_dr](multi_market_dr.md)
+- [scale_out_strategy](scale_out_strategy.md)
+- [sla_budget_gates](sla_budget_gates.md)
 
 ______________________________________________________________________
 

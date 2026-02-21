@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-07.02 End-to-End Reconciliation Pipeline
 
 Scope:

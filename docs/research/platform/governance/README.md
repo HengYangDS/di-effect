@@ -4,8 +4,6 @@
 **Purpose**: Data platform governance standards, quality gates, and operational procedures
 **Scope**: Platform-wide governance - applies to all data products and services
 
-______________________________________________________________________
-
 ## 🚀 Fast Start
 
 - **For Quick Overview**: [Executive Summary](00_EXECUTIVE_SUMMARY.md) (3 min) - Framework overview by role
@@ -275,23 +273,21 @@ ______________________________________________________________________
 - **[SSOT Documentation](../../../ssot/README.md)** - Normative standards
 
 **Need Help?** Start with the [Executive Summary](00_EXECUTIVE_SUMMARY.md) or use the [Quick Navigation](#-quick-navigation-by-need) above.
-:::{toctree}
-:hidden:
-:maxdepth: 1
 
-00_EXECUTIVE_SUMMARY
-01_products/README
-02_quality/README
-03_operations/README
-04_release/README
-05_access/README
-06_sla/README
-07_compliance/README
-08_advanced/README
-09_observability/README
-10_advanced/README
-11_cost/README
-12_audit/README
-13_delivery/README
-90_references/README
-:::
+**Navigation**:
+
+- [00_EXECUTIVE_SUMMARY](00_EXECUTIVE_SUMMARY.md)
+- [01_products/README](01_products/README.md)
+- [02_quality/README](02_quality/README.md)
+- [03_operations/README](03_operations/README.md)
+- [04_release/README](04_release/README.md)
+- [05_access/README](05_access/README.md)
+- [06_sla/README](06_sla/README.md)
+- [07_compliance/README](07_compliance/README.md)
+- [08_advanced/README](08_advanced/README.md)
+- [09_observability/README](09_observability/README.md)
+- [10_advanced/README](10_advanced/README.md)
+- [11_cost/README](11_cost/README.md)
+- [12_audit/README](12_audit/README.md)
+- [13_delivery/README](13_delivery/README.md)
+- [90_references/README](90_references/README.md)

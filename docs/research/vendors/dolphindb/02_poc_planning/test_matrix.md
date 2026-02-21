@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-07.06 POC Test Scenario Matrix
 
 ### DDB-07.06.01 Coverage matrix

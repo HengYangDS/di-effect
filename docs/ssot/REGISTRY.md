@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-21
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -82,6 +82,7 @@ Rules:
 | DOC-ROOT-005 | 00_HOW_TO_READ.md | Reference | Active | User guide for navigating SSOT |
 | DOC-ROOT-012 | 00_NEXT_STEPS_ROADMAP.md | Planning | Active | Future enhancements and roadmap |
 | DOC-ROOT-013 | 00_DEPLOYMENT_CHECKLIST.md | Checklist | Active | Documentation portal deployment guide |
+| DOC-ROOT-014 | 01_NEXT_STEPS_ROADMAP_APPENDIX.md | Appendix | Active | Detailed roadmap appendix |
 
 ### 4.2 Core
 
@@ -109,6 +110,8 @@ Rules:
 | DOC-CORE-020 | core/05/03_PHASE2_CORE_FEATURES.md | Spec | Complete | Phase 2: Core Features (15 days) |
 | DOC-CORE-021 | core/05/04_PHASE3_ADVANCED.md | Spec | Complete | Phase 3: Advanced (8 days) |
 | DOC-CORE-022 | core/05/05_PHASE4_PRODUCTION.md | Spec | Complete | Phase 4: Production (5 days) |
+| DOC-CORE-023 | core/00/03_EXAMPLES_FAQ_APPENDIX.md | Appendix | Active | Examples FAQ appendix |
+| DOC-CORE-024 | core/03/06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md | Appendix | Active | Core types implementation appendix |
 
 ### 4.3 ADR
 
@@ -184,6 +187,7 @@ Rules:
 | DOC-GUIDE-021 | guides/reference/08_CLI_CONFIG_PRECEDENCE.md | Guide | Active |  |
 | DOC-GUIDE-022 | guides/reference/09_AUTONOMOUS_EXECUTION.md | Guide | Active |  |
 | DOC-GUIDE-023 | guides/reference/10_IDE_TOOLING.md | Guide | Active |  |
+| DOC-GUIDE-036 | guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md | Guide | Active | Documentation style guide |
 | DOC-GUIDE-024 | guides/perf/02_RESOURCE_LIMITS_TUNING.md | Guide | Active |  |
 | DOC-GUIDE-025 | guides/perf/03_METRICS_AGGREGATION.md | Guide | Active |  |
 | DOC-GUIDE-026 | guides/perf/04_CI_INTEGRATION.md | Guide | Active |  |
@@ -248,6 +252,7 @@ Rules:
 | DOC-DATA-047 | guides/data-platform/15_REFERENCE_SERVICES.md | Guide | Active |  |
 | DOC-DATA-048 | guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md | Guide | Active |  |
 | DOC-DATA-049 | guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md | Guide | Active |  |
+| DOC-DATA-050 | guides/data-platform/05_PIT_CDC/09_CDC_MERGE_CHECKPOINT_APPENDIX.md | Appendix | Active | CDC merge/checkpoint appendix |
 
 ### 4.6 Planning
 
@@ -258,6 +263,7 @@ Rules:
 | DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md | Plan | Active |  |
 | DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md | Plan | Active |  |
 | DOC-PLAN-005 | planning/README.md | Index | Active |  |
+| DOC-PLAN-006 | planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md | Appendix | Active | Ecosystem plan appendix |
 
 ---
 
@@ -265,6 +271,7 @@ Rules:
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 3.2 | 2026-02-21 | Register appendices (roadmap, ecosystem plan, examples FAQ, core types, CDC merge) and documentation style guide. |
 | 3.1 | 2026-02-20 | **MAJOR**: Remove intermediate process docs from registry after cleanup (retire DOC-ROOT-006..015, DOC-GUIDE-034). |
 | 3.0 | 2026-02-20 | **MAJOR**: Archive intermediate phase reports under .archive and retain audit/progress summaries (DOC-ROOT-006..015). |
 | 2.0 | 2026-02-20 | **MAJOR**: Consolidate documentation quality tooling and style guide registration. |

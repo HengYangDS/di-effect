@@ -4,8 +4,6 @@ DDL templates, stream processing examples, and code skeletons
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### DDL Templates
@@ -33,21 +31,18 @@ ______________________________________________________________________
 - **[Pipeline Skeleton](pipeline_skeleton.md)**
 - **[Query Templates](query_templates.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-ddl_cash_corp_actions
-ddl_risk_nav
-ddl_signals
-load_test_skeleton
-pipeline_skeleton
-query_templates
-stream_engine_examples
-streaming_ddl_core
-streaming_quality
-streaming_sql_cep
-:::
+- [ddl_cash_corp_actions](ddl_cash_corp_actions.md)
+- [ddl_risk_nav](ddl_risk_nav.md)
+- [ddl_signals](ddl_signals.md)
+- [load_test_skeleton](load_test_skeleton.md)
+- [pipeline_skeleton](pipeline_skeleton.md)
+- [query_templates](query_templates.md)
+- [stream_engine_examples](stream_engine_examples.md)
+- [streaming_ddl_core](streaming_ddl_core.md)
+- [streaming_quality](streaming_quality.md)
+- [streaming_sql_cep](streaming_sql_cep.md)
 
 ______________________________________________________________________
 

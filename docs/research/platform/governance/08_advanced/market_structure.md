@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-03.04 Order Book and Microstructure Strategy
 
 Goal: preserve L2/L3 depth while stabilizing L1.

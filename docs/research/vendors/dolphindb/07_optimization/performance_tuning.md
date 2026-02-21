@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-09.06 Performance and Reliability Tuning (Short List)
 
 - Partition design follows access patterns; avoid over-fragmentation.

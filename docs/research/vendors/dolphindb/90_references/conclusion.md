@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-17.05 Conclusion and Closeout
 
 Key conclusions:

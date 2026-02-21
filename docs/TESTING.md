@@ -2,8 +2,6 @@
 
 **Comprehensive testing strategies for DI, Result, Effect, and Pipeline patterns**
 
-______________________________________________________________________
-
 ## 🎯 Testing Principles
 
 ### Core Philosophy

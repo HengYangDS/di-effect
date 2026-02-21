@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-01.03 Core Capability Landscape
 
 ### DDB-01.03.01 Positioning and system traits

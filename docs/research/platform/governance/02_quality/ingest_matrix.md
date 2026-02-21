@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-02.02 Ingest Strategy Matrix
 
 | Source type    | Mode          | Target layer | Idempotent key | Latency and backfill                        |

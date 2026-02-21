@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-04.03 Capacity Planning and Performance Baselines
 
 - Estimate 12-24 month growth from daily increments.

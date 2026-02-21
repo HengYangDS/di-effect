@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-01.05 Release Notes Highlights (Baseline: per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`)
 
 ### DDB-01.05.01 New features

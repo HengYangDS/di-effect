@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-02.03 Quality Gate Thresholds (By Data Type)
 
 | Type          | Key check      | Threshold source  | Failure action   |

@@ -4,8 +4,6 @@
 - **Git Tag**: v0.3.0
 - **Merge Commit**: caa78c5
 
-______________________________________________________________________
-
 ## 🎉 Overview
 
 This release represents a **complete architectural refactor** of the di-effect

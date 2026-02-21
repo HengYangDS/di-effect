@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-05.01 Multi-Tenant Isolation and Field-Level Enforcement
 
 Execution flow:

@@ -4,8 +4,6 @@ Integration with DI+Effect, promotion checklists, and end-to-end flows
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### DI+Effect Integration
@@ -25,16 +23,13 @@ ______________________________________________________________________
 - **[Ops Checklists](ops_checklists.md)**
 - **[Promotion Checklist](promotion_checklist.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-alignment_di_effect
-catalog_security
-end_to_end_path
-ops_checklists
-promotion_checklist
-:::
+- [alignment_di_effect](alignment_di_effect.md)
+- [catalog_security](catalog_security.md)
+- [end_to_end_path](end_to_end_path.md)
+- [ops_checklists](ops_checklists.md)
+- [promotion_checklist](promotion_checklist.md)
 
 ______________________________________________________________________
 

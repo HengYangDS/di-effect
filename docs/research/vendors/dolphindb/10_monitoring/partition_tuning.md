@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-12.07 Partition and Index Tuning
 
 - Core tables include `date` and `sym` partition keys.

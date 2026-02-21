@@ -2,8 +2,6 @@
 
 Text utilities for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_text.text`

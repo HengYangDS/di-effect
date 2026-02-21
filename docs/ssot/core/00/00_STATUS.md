@@ -28,7 +28,7 @@ The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs
 | Document                                                                                                                                           | Lines | Content                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------- |
 | [../00/01_QUICK_START.md](../00/01_QUICK_START.md) | 776 | Quick start, core concepts, API reference |
-| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 610 | Examples, performance, FAQ |
+| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md) | 166 | Examples, performance, FAQ |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) | 1249 | Architecture, concurrency model, data flow |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) | 1265 | Type system, five-layer architecture, generics |
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1955 | **Full implementation code (core modules)** |
@@ -350,7 +350,7 @@ RUN-94
 
 - [Python Functional Programming HOWTO](https://docs.python.org/3/howto/functional.html)
 - [Dependency Injection Principles](https://martinfowler.com/articles/injection.html)
-- [Effect Systems](https://www.microsoft.com/en-us/research/publication/effect-handlers/)
+- [Effect Systems](https://www.microsoft.com/en-us/research/publication/effect-handlers-evidently/)
 - [networkx Documentation](https://networkx.org/documentation/stable/)
 - [graphlib Documentation](https://docs.python.org/3/library/graphlib.html)
 

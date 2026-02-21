@@ -1,7 +1,5 @@
 # Quantitative Scenarios Examples
 
-______________________________________________________________________
-
 ## Overview
 
 This directory contains **complete end-to-end quantitative data platform scenarios** demonstrating real-world production patterns for Chinese A-share markets. These are not toy examples - they represent actual patterns used in institutional quantitative funds.

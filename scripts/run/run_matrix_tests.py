@@ -104,7 +104,7 @@ _DEFAULTS = SimpleNamespace(
     env_file=None,
     no_env_file=False,
     bootstrap=True,
-    bootstrap_requirements='requirements-dev.txt',
+    bootstrap_requirements='.config/requirements/requirements-dev.txt',
     evidence_dir=None,
     evidence_tag=None,
 )

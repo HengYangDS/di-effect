@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-10.10 Access Credentials and Key Lifecycle
 
 - Rotate credentials and keys on schedule.

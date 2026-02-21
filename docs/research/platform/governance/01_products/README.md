@@ -8,8 +8,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 | Document                                   | Description                                  | Read Time |
@@ -78,14 +76,12 @@ ______________________________________________________________________
 - **Quality**: [02. Quality](../02_quality/README.md) - Quality gates and lineage
 - **Operations**: [03. Operations](../03_operations/README.md) - Runbooks and health monitoring
 - **Release**: [04. Release](../04_release/README.md) - Release management
-  :::{toctree}
-  :hidden:
-  :maxdepth: 1
 
-batch
-consumer_mapping
-data_map_entity
-e2e_example
-hot_path
-pit_semantics
-:::
+**Navigation**:
+
+- [batch](batch.md)
+- [consumer_mapping](consumer_mapping.md)
+- [data_map_entity](data_map_entity.md)
+- [e2e_example](e2e_example.md)
+- [hot_path](hot_path.md)
+- [pit_semantics](pit_semantics.md)

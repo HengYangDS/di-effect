@@ -28,6 +28,7 @@ from di_effect_core.result.outcomes import Success
 # ============================================================================
 
 _PYDANTIC = optional('pydantic', '<2')
+_PYDANTIC_V2 = optional('pydantic', '>=2')
 _MARSHMALLOW = optional('marshmallow')
 
 # ============================================================================
@@ -36,8 +37,10 @@ _MARSHMALLOW = optional('marshmallow')
 
 __all__ = [
     'validate_pydantic',
+    'validate_pydantic2',
     'validate_marshmallow',
     'report_from_pydantic_error',
+    'report_from_pydantic2_error',
     'report_from_marshmallow_error',
 ]
 
@@ -71,6 +74,11 @@ def report_from_pydantic_error(error: Exception) -> ValidationReport:
             )
         )
     return ValidationReport(tuple(issues))
+
+
+def report_from_pydantic2_error(error: Exception) -> ValidationReport:
+    """Build a report from a pydantic v2 ValidationError."""
+    return report_from_pydantic_error(error)
 
 
 def report_from_marshmallow_error(error: Exception) -> ValidationReport:
@@ -107,6 +115,18 @@ def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[Validat
         model = model_cls.parse_obj(dict(data))
     except (pydantic_error, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_pydantic_error(exc))
+    return Success(model)
+
+
+def validate_pydantic2(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
+    """Validate input mapping using pydantic v2."""
+    pydantic = _PYDANTIC_V2.require('di_effect_validators.pydantic2')
+    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+
+    try:
+        model = model_cls.model_validate(dict(data))
+    except (pydantic_error, RuntimeError, TypeError, ValueError) as exc:
+        return Failure(report_from_pydantic2_error(exc))
     return Success(model)
 
 

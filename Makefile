@@ -88,13 +88,13 @@ docs:
 
 dev-install:
 	python -m pip install --upgrade pip
-	python -m pip install -r requirements-dev.txt
+	python -m pip install -r .config/requirements/requirements-dev.txt
 
 optional-install-pydantic1:
-	python -m pip install -r requirements-optional-pydantic1.txt
+	python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
 
 optional-install-pydantic2:
-	python -m pip install -r requirements-optional-pydantic2.txt
+	python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
 
 env-help:
 	python scripts/env/bootstrap_env.py
@@ -115,17 +115,17 @@ clean-artifacts-dry:
 	python scripts/maintenance/clean_artifacts.py
 
 lock-dev:
-	uv pip compile --python $(PYTHON_DEFAULT) requirements-dev.txt -o requirements-dev.lock
+	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock
 
 lock: lock-dev lock-optional
 
 lock-optional: lock-optional-pydantic1 lock-optional-pydantic2
 
 lock-optional-pydantic1:
-	uv pip compile --python $(PYTHON_DEFAULT) requirements-optional-pydantic1.txt -o requirements-optional-pydantic1.lock
+	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic1.txt -o .config/requirements/requirements-optional-pydantic1.lock
 
 lock-optional-pydantic2:
-	uv pip compile --python $(PYTHON_DEFAULT) requirements-optional-pydantic2.txt -o requirements-optional-pydantic2.lock
+	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2.txt -o .config/requirements/requirements-optional-pydantic2.lock
 
 airflow-pause:
 	python scripts/ops/airflow_ops.py pause --dag-id $(DAG_ID)

@@ -3,8 +3,6 @@
 Configuration-only home for local tool stacks (compose files, templates).
 Runtime state belongs under `var/tools/<tool>/`.
 
-______________________________________________________________________
-
 ## Rules
 
 - Keep `tools/` config-only; never commit logs, DBs, or caches here.

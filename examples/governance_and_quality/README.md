@@ -8,8 +8,6 @@
 
 Production-grade examples for **data governance, quality checks, lineage tracking, and catalog integration**. Learn to implement comprehensive data quality frameworks, track data lineage across pipelines, and integrate with enterprise data catalogs like DataHub.
 
-______________________________________________________________________
-
 ## Why Governance & Quality?
 
 **Production Problem**: Quantitative platforms handle billions of rows across hundreds of datasets:

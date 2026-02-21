@@ -2,8 +2,6 @@
 
 Saga orchestration helpers for di-effect.
 
-______________________________________________________________________
-
 ## Modules
 
 - `di_effect_saga.saga`

@@ -4,8 +4,6 @@ Data export, downstream consumption, and training data pipelines
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Downstream
@@ -24,15 +22,12 @@ ______________________________________________________________________
 
 - **[Governance Templates Note](governance_templates_note.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-downstream_consumption
-exchange_formats
-governance_templates_note
-training_data
-:::
+- [downstream_consumption](downstream_consumption.md)
+- [exchange_formats](exchange_formats.md)
+- [governance_templates_note](governance_templates_note.md)
+- [training_data](training_data.md)
 
 ______________________________________________________________________
 

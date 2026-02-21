@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## GOV-10.03 Platform Productization and Self-Service Portal
 
 Goal: lower onboarding cost and improve consumption efficiency.

@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-01.07 Compatibility and Upgrade Risks (Baseline: per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`)
 
 Note: These items are version-specific; revalidate against release notes and update DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md` on each upgrade.

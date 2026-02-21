@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-12.02 Data Domain Dictionary (Example)
 
 | Domain | Table        | Key fields     | Quality rule IDs                 |

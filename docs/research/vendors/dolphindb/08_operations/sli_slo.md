@@ -2,8 +2,6 @@
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## DDB-10.06 SLI/SLO Templates
 
 - SLI: P99 stream latency, P95 query latency, ingest throughput.

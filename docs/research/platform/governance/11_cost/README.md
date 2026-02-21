@@ -4,8 +4,6 @@ Cost optimization, workload classification, and resource tiering
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
-
 ## Documents
 
 ### Deployment
@@ -29,17 +27,14 @@ ______________________________________________________________________
 - **[Tier Rules](tier_rules.md)**
 - **[Workload Classification](workload_classification.md)**
 
-:::{toctree}
-:hidden:
-:maxdepth: 1
+**Navigation**:
 
-anomaly_alerts
-canary_dual_write
-change_announcements
-requirements_backlog
-tier_rules
-workload_classification
-:::
+- [anomaly_alerts](anomaly_alerts.md)
+- [canary_dual_write](canary_dual_write.md)
+- [change_announcements](change_announcements.md)
+- [requirements_backlog](requirements_backlog.md)
+- [tier_rules](tier_rules.md)
+- [workload_classification](workload_classification.md)
 
 ______________________________________________________________________
 

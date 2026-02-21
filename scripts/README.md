@@ -6,8 +6,6 @@ Reference map: [../docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](../do
 Canonical invocation forms live in docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md.
 Items without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
-______________________________________________________________________
-
 ## Environment + maintenance
 
 - `scripts/env/bootstrap_env.py` (ENV-00): print environment bootstrap commands (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`.
