@@ -328,6 +328,5 @@ After release:
 2. Update internal documentation links
 3. Prepare for v0.3.1 or v0.4.0 planning
 
----
 
 **Need Help?** Contact DevOps or see GitLab documentation.

@@ -8,7 +8,7 @@ apply: always
 - **Secondary Audience:** Human developers (reference)
 
 > **Design Philosophy:** "Transform complexity into simplicity through clear contracts, composable modules, and evolutionary design."
-
+>
 > **Usage Note:** Principle-first; detailed compatibility mappings and operational scripts live in SSOT references.
 
 ---

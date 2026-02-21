@@ -71,7 +71,6 @@ Install from requirements:
 pip install -r requirements.txt
 ```
 
----
 
 ### Method 2: Clone + Editable Install (Development)
 
@@ -110,7 +109,6 @@ git fetch origin
 git checkout v0.3.1  # or latest tag
 ```
 
----
 
 ### Method 3: Internal PyPI (If Configured)
 
@@ -138,7 +136,6 @@ pip install di-effect-data==0.3.0
 
 **Note**: Check with your DevOps team if internal PyPI is available.
 
----
 
 ### Method 4: Local Wheel Install (Offline)
 

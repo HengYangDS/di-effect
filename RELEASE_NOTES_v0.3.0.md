@@ -326,7 +326,6 @@ Python.
 
 Full changelog: [CHANGELOG.md](CHANGELOG.md)
 
----
 
 🤖 Generated with Claude Code
 Co-Authored-By: Claude <noreply@anthropic.com>
