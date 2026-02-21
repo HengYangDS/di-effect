@@ -3,11 +3,11 @@
   <component name="RuffConfigService">
     <option name="alwaysUseGlobalRuff" value="true" />
     <option name="globalRuffExecutablePath" value="ruff" />
-    <option name="runRuffOnSave" value="false" />
     <option name="runRuffOnReformatCode" value="true" />
+    <option name="runRuffOnSave" value="false" />
     <option name="useRuffFormat" value="true" />
+    <option name="useRuffImportOptimizer" value="true" />
     <option name="useRuffLsp" value="false" />
     <option name="useRuffServer" value="false" />
-    <option name="useRuffImportOptimizer" value="true" />
     </component>
   </project>

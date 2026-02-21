@@ -1,6 +1,6 @@
 # IDE Templates
 
-This directory contains tracked IDE templates for consistent, cross-platform settings.
+Tracked IDE templates for consistent, cross-platform settings.
 
 ## PyCharm
 
@@ -8,5 +8,7 @@ This directory contains tracked IDE templates for consistent, cross-platform set
 - Sync template from SSOT: `make ide-sync`
 - Apply to local `.idea` after opening the project: `python -m scripts.run.run_ide_apply` (or
   `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`)
+
+## References
 
 See `docs/ssot/guides/reference/10_IDE_TOOLING.md` for details.
