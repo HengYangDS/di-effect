@@ -16,7 +16,7 @@ from urllib import parse
 from urllib import request
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
 
 # ============================================================================
 # Config

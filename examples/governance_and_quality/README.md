@@ -8,26 +8,29 @@
 
 Production-grade examples for **data governance, quality checks, lineage tracking, and catalog integration**. Learn to implement comprehensive data quality frameworks, track data lineage across pipelines, and integrate with enterprise data catalogs like DataHub.
 
----
+______________________________________________________________________
 
 ## Why Governance & Quality?
 
 **Production Problem**: Quantitative platforms handle billions of rows across hundreds of datasets:
 
-| Challenge | Without Governance | With di-effect Governance |
-|-----------|-------------------|---------------------------|
-| **Data Quality** | Ad-hoc validation, silent failures | Automated checks with Great Expectations/Soda |
-| **Lineage Tracking** | Manual documentation (outdated) | Auto-generated from pipeline specs |
-| **Schema Changes** | Breaking changes, production incidents | Version tracking + compatibility checks |
-| **Hot Path Monitoring** | Generic alerts (too noisy) | Critical path health dashboards |
-| **Catalog Integration** | Manual metadata entry (error-prone) | Auto-sync with DataHub/Dataplex |
+| Challenge               | Without Governance                     | With di-effect Governance                     |
+| ----------------------- | -------------------------------------- | --------------------------------------------- |
+| **Data Quality**        | Ad-hoc validation, silent failures     | Automated checks with Great Expectations/Soda |
+| **Lineage Tracking**    | Manual documentation (outdated)        | Auto-generated from pipeline specs            |
+| **Schema Changes**      | Breaking changes, production incidents | Version tracking + compatibility checks       |
+| **Hot Path Monitoring** | Generic alerts (too noisy)             | Critical path health dashboards               |
+| **Catalog Integration** | Manual metadata entry (error-prone)    | Auto-sync with DataHub/Dataplex               |
 
 **Real-World Impact**:
+
 - **30% reduction** in production incidents (caught by quality checks)
 - **90% less time** spent debugging lineage issues (auto-generated graphs)
 - **Zero manual effort** for catalog updates (auto-synced from specs)
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -42,7 +45,7 @@ pip install -e packages/di-effect-governance
 
 # Optional: Data quality engines
 pip install great-expectations  # For Great Expectations integration
-pip install soda-core-pandas     # For Soda checks integration
+pip install soda-core-pandas-dask # For Soda checks integration
 
 # Optional: DataHub integration
 pip install acryl-datahub        # For DataHub catalog emission
@@ -62,7 +65,9 @@ pip install acryl-datahub        # For DataHub catalog emission
 - 2 GB RAM (for quality check execution)
 - Optional: DataHub instance (for catalog integration)
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Examples in This Directory
 
@@ -73,6 +78,7 @@ pip install acryl-datahub        # For DataHub catalog emission
 **Description**: Integrated data quality, lineage tracking, and data map snapshot generation
 
 **What You'll Learn**:
+
 - Generate data map snapshots from pipeline specs
 - Extract lineage graphs automatically
 - Run quality checks with multiple engines (builtin, Great Expectations, Soda)
@@ -162,7 +168,7 @@ python -m examples.governance_and_quality.quality_lineage
 # lineage_edges: 42
 # quality_builtin_ok: True
 # quality_ge_available: True  (if great-expectations installed)
-# quality_soda_available: True  (if soda-core-pandas installed)
+# quality_soda_available: True  (if soda-core-pandas-dask installed)
 # artifacts_dir: var/artifacts/e2e/data_map_quality_lineage/
 #
 # Files created:
@@ -176,24 +182,25 @@ python -m examples.governance_and_quality.quality_lineage
 **Key Insights**:
 
 1. **Data Map Snapshot** contains:
+
    - All datasets in pipeline (15 total)
    - Schema information (columns, types)
    - Metadata (owners, tags, tiers)
    - Snapshot timestamp for versioning
 
-2. **Lineage Graph** tracks:
+1. **Lineage Graph** tracks:
+
    - Upstream dependencies (which datasets feed into this one)
    - Downstream consumers (which datasets depend on this one)
    - Pipeline attribution (which pipeline created the relationship)
 
-3. **Quality Frameworks Comparison**:
+1. **Quality Frameworks Comparison**:
 
-| Framework | Strengths | Weaknesses | Use When |
-|-----------|-----------|------------|----------|
-| **Builtin** | Zero dependencies, fast | Limited checks | Basic validation |
-| **Great Expectations** | Rich expectations library | Heavy dependency | Complex validation |
-| **Soda** | YAML DSL, readable | Requires pandas | Data analyst-friendly |
-
+| Framework              | Strengths                 | Weaknesses       | Use When              |
+| ---------------------- | ------------------------- | ---------------- | --------------------- |
+| **Builtin**            | Zero dependencies, fast   | Limited checks   | Basic validation      |
+| **Great Expectations** | Rich expectations library | Heavy dependency | Complex validation    |
+| **Soda**               | YAML DSL, readable        | Requires pandas  | Data analyst-friendly |
 
 ### 2. hotpath_monitoring.py
 
@@ -202,6 +209,7 @@ python -m examples.governance_and_quality.quality_lineage
 **Description**: Hot path health monitoring for critical real-time pipelines
 
 **What You'll Learn**:
+
 - Identify critical paths in data workflows
 - Add health metadata to data map snapshots
 - Monitor hot path SLAs (Service Level Agreements)
@@ -280,7 +288,8 @@ python -m examples.governance_and_quality.hotpath_monitoring
 **Production Use Case**: Real-time monitoring of market data pipelines (tick → minute bars)
 
 **Critical Paths Identified**:
-- `ds://market/minute_rt`: Real-time minute bars (SLA: <1s latency)
+
+- `ds://market/minute_rt`: Real-time minute bars (SLA: \<1s latency)
 - Upstream: `ds://ods/market/tick_ods` (raw tick data)
 - Downstream: Quant strategies, risk systems, compliance dashboards
 
@@ -297,7 +306,6 @@ metrics = export_prometheus_metrics(snapshot, dataset='ds://market/minute_rt')
 # - pipeline_availability{dataset="minute_rt"} 0.9999
 ```
 
-
 ### 3. datahub_integration.py
 
 **Time**: 10 minutes | **Level**: 🟡 Intermediate | **Lines**: 166
@@ -305,6 +313,7 @@ metrics = export_prometheus_metrics(snapshot, dataset='ds://market/minute_rt')
 **Description**: Emit data catalog metadata to DataHub for enterprise governance
 
 **What You'll Learn**:
+
 - Define catalog entries with `CatalogEntry` and `DataAssetRef`
 - Generate DataHub-compatible payloads
 - Emit metadata to DataHub instance (optional)
@@ -393,28 +402,34 @@ DataHub UI updated (no manual entry!)
 ```
 
 **DataHub Integration Benefits**:
+
 - ✅ Zero manual catalog updates (auto-synced from specs)
 - ✅ Schema versioning tracked automatically
 - ✅ Ownership and classification enforced
 - ✅ Search and discovery for data consumers
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Learning Order
 
 ### For New Users (Start Here)
 
 **1. datahub_integration.py (10 min)**
+
 - Simplest example: define catalog entries
 - Learn DataHub payload structure
 - Optional emission (dry-run by default)
 
 **2. hotpath_monitoring.py (20 min)**
+
 - Learn critical path identification
 - Add health SLA metadata
 - Generate monitoring dashboards
 
 **3. quality_lineage.py (40 min)**
+
 - Complete governance workflow
 - Compare quality frameworks
 - Auto-generate lineage graphs
@@ -422,22 +437,27 @@ DataHub UI updated (no manual entry!)
 ### For Experienced Users
 
 Jump directly to `quality_lineage.py` for the complete pattern combining:
+
 - Data map snapshot generation
 - Lineage graph extraction
 - Multi-framework quality checks
 - Artifact export for visualization
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Integration Points
 
 ### With Other Examples
 
 **Prerequisites** (must understand first):
+
 - [`dsl_and_pipelines/`](../dsl_and_pipelines/README.md) - Learn pipeline spec structure
 - [`quant_scenarios/`](../quant_scenarios/README.md) - See production pipelines to govern
 
 **Next Steps** (after mastering governance):
+
 - [`orchestration/`](../orchestration/README.md) - Schedule quality checks with daily jobs
 - [`advanced_production/`](../advanced_production/README.md) - Full production patterns
 
@@ -476,7 +496,9 @@ requests.post(
 )
 ```
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Real-World Applications
 
@@ -515,15 +537,15 @@ def daily_quality_validation():
 ```
 
 **Production Metrics**:
+
 - 50 pipelines × 4 datasets/pipeline = 200 datasets validated
 - 3 quality checks/dataset = 600 checks/day
 - Processing time: 10 minutes (parallel execution)
 - Incidents prevented: 15-20/month (before reaching production)
 
-
 ### 2. Hot Path SLA Monitoring (Extend Example)
 
-**Scenario**: Real-time trading system requires minute bars with <1s latency SLA.
+**Scenario**: Real-time trading system requires minute bars with \<1s latency SLA.
 
 **Challenge**: Generic monitoring alerts are too noisy (100+ alerts/day, mostly false positives).
 
@@ -562,10 +584,10 @@ apply_health_template(snapshot, 'ds://market/minute_rt', sla={
 ```
 
 **Impact**:
+
 - Alert noise: 100+ alerts/day → 2-3 critical alerts/week (98% reduction)
 - Mean time to detection (MTTD): 15 minutes → 30 seconds (30x improvement)
 - False positive rate: 80% → 5%
-
 
 ### 3. Catalog-Driven Development (Design Pattern)
 
@@ -590,16 +612,20 @@ for entry in entries:
 ```
 
 **Before Auto-Sync**:
+
 - Manual catalog updates: 2-3 hours/dataset
 - Catalog accuracy: 60% (outdated metadata)
 - Time to discovery: 1-2 weeks (manual search)
 
 **After Auto-Sync**:
+
 - Catalog updates: Automatic (0 manual effort)
 - Catalog accuracy: 98% (synced from code)
 - Time to discovery: Real-time (searchable immediately)
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Performance Considerations
 
@@ -622,11 +648,10 @@ with ThreadPoolExecutor(max_workers=8) as executor:
 
 **Benchmark** (200 datasets, 3 checks/dataset):
 
-| Mode | Time | Speedup |
-|------|------|---------|
-| Sequential | 60 minutes | 1x |
-| Parallel (8 workers) | 8 minutes | **7.5x** |
-
+| Mode                 | Time       | Speedup  |
+| -------------------- | ---------- | -------- |
+| Sequential           | 60 minutes | 1x       |
+| Parallel (8 workers) | 8 minutes  | **7.5x** |
 
 ### 2. Lineage Graph Caching
 
@@ -650,9 +675,11 @@ else:
     save_cache(cache_key, lineage.to_json())
 ```
 
-**Impact**: 5s computation → <50ms cache hit (100x speedup)
+**Impact**: 5s computation → \<50ms cache hit (100x speedup)
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Common Pitfalls
 
@@ -673,7 +700,6 @@ ge_expectations = [
 # ✅ FAST: Builtin check (50 ms)
 builtin_checks = resolve_quality_checks(('row_count',), params={'row_count': {'min_rows': 1}})
 ```
-
 
 ### Pitfall 2: Missing Lineage Metadata
 
@@ -699,7 +725,6 @@ lineage.add(
 )
 ```
 
-
 ### Pitfall 3: DataHub Emission Without Testing
 
 **Symptom**: DataHub catalog polluted with test/dev datasets.
@@ -717,7 +742,9 @@ if os.getenv('ENVIRONMENT') == 'production':
     emit_datahub_catalog(entry, platform='dolphindb', env='PROD', server=PROD_URL)
 ```
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Troubleshooting
 
@@ -732,7 +759,6 @@ pip install great-expectations
 ```
 
 **Note**: Great Expectations is optional. Builtin quality checks work without it.
-
 
 ### Issue 2: "DataHub emission failed: connection refused"
 
@@ -750,7 +776,6 @@ echo $DI_EFFECT_DATAHUB_URL
 
 **Workaround**: Use dry-run mode (default) to generate payloads without emission.
 
-
 ### Issue 3: "Lineage graph has no edges"
 
 **Cause**: Pipeline spec doesn't define explicit dataset outputs.
@@ -767,7 +792,9 @@ def extract_bars(): ...
 def extract_bars(): ...
 ```
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Additional Resources
 
@@ -794,23 +821,27 @@ def extract_bars(): ...
 - **Great Expectations**: [greatexpectations.io](https://greatexpectations.io)
 - **Soda**: [soda.io](https://www.soda.io)
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Next Steps
 
 After mastering governance and quality:
 
 1. **Apply to Production** → [`quant_scenarios/`](../quant_scenarios/README.md)
+
    - Integrate quality checks into factor pipelines
    - Track lineage for audit compliance
 
-2. **Orchestrate Validation** → [`orchestration/`](../orchestration/README.md)
+1. **Orchestrate Validation** → [`orchestration/`](../orchestration/README.md)
+
    - Schedule daily quality validation jobs
    - Alert on failures via Slack/PagerDuty
 
-3. **Advanced Patterns** → [`advanced_production/`](../advanced_production/README.md)
+1. **Advanced Patterns** → [`advanced_production/`](../advanced_production/README.md)
+
    - Real-time quality monitoring
    - Streaming lineage updates
-
 
 **Questions?** Open an issue with the `governance` label: [di-effect Issues](https://github.com/your-org/di-effect/issues)

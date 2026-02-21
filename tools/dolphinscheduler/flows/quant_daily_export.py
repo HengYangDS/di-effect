@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION

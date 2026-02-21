@@ -22,7 +22,7 @@ from prefect import get_run_logger
 from prefect import task
 
 from di_effect_data.pipeline import PipelineSpec
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
 
 # ============================================================================
 # Helpers

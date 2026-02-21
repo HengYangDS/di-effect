@@ -30,7 +30,7 @@ from di_effect_dataeng.quality.core import run_quality_checks
 
 _PANDAS = optional('pandas')
 _GREAT_EXPECTATIONS = optional('great-expectations', import_path='great_expectations')
-_SODA_CORE = optional('soda-core-pandas', import_path='soda')
+_SODA_CORE = optional('soda-core-pandas-dask', import_path='soda')
 
 # ============================================================================
 # Exports
@@ -129,7 +129,7 @@ def run_soda_checks(  # noqa: C901
     module = require_optional(
         _SODA_CORE,
         feature='soda',
-        label='soda-core-pandas',
+        label='soda-core-pandas-dask',
         module=soda_module,
     )
     scan_cls = _resolve_soda_scan(module)

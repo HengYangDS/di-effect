@@ -8,6 +8,7 @@ Reference map: [docs/ssot/guides/data-platform/00_INTRO/02_OVERVIEW.md](docs/sso
 ### Internal Network (CFI)
 
 **Option 1: Git Reference (Recommended)**
+
 ```bash
 # Install core package
 pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
@@ -17,6 +18,7 @@ pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@
 ```
 
 **Option 2: Clone + Editable Install**
+
 ```bash
 git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
 cd di-effect
@@ -28,13 +30,16 @@ pip install -e packages/di-effect-data
 ```
 
 **Option 3: Internal PyPI (if configured)**
+
 ```bash
 pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
 ```
 
-See [INSTALL.md](INSTALL.md) for detailed installation guide.
+See [docs/INSTALL.md](docs/INSTALL.md) for detailed installation guide.
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Quick Start
 
@@ -66,20 +71,26 @@ print(user_service.get_user(1))
 
 See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Docs and Entry Points
-- [INSTALL.md](INSTALL.md) - Installation guide
+
+- [docs/INSTALL.md](docs/INSTALL.md) - Installation guide
 - [docs/QUICKSTART.md](docs/QUICKSTART.md) - Quick start guide
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Architecture overview
 - [docs/README.md](docs/README.md) - Documentation index
 - [docs/ssot/README.md](docs/ssot/README.md) - Design SSOT index
-- [CONTRIBUTING.md](CONTRIBUTING.md) - Contributing guide
+- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) - Contributing guide
 - [SECURITY.md](SECURITY.md) - Security policy
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Packages
+
 - di-effect-core: Core runtime (Effect + DI).
 - di-effect-compat: Backports and backend shims.
 - di-effect-stdlib: Optional utilities and helpers.
@@ -113,15 +124,18 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 
 See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Layout
+
 - packages/: Python packages (src layout, hatchling).
 - docs/: Architecture and design documents.
 - docs/ssot/: Final design SSOT (core, ADRs, guides).
 - tests/: Test suites (unit, integration, e2e, property).
 - scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
-- examples/: Minimal end-to-end examples.
+- examples/: Minimal end-to-end examples (notebooks under examples/notebooks/).
 - rules/: Policy guardrails and guidelines.
 - tools/: Tool configs and docker-compose definitions (runtime state in `var/tools/`).
 - var/: Runtime artifacts (artifacts/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
@@ -129,9 +143,12 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
 See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Compatibility
+
 - Supported Python: 3.6-3.13 (tested on 3.6-3.13).
 - Default dev Python: 3.12 (SSOT: `tool.di_effect.python.default`).
 - Compatibility shims live in di-effect-compat; no re-exports.
@@ -140,18 +157,21 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
     `di_effect_compat.zoneinfo` for stdlib/backport shims.
   - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.metadata`.
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Development
+
 - Makefile shortcuts: RUN-70 (policy), RUN-71 (test), RUN-72 (lock), RUN-73 (lock-optional), RUN-75..RUN-79 (check/lint/format/type-check).
-- Conda environment: `environment.yml`.
+- Conda environment: `.config/env/environment.yml`.
 - uv lockfiles: `requirements-dev.lock` (plus optional lockfiles via RUN-72).
 - CI templates: `.ci/` (GitLab/GitHub/Makefile).
 - Optional tooling configs: `.config/` (pre-commit).
 - IDE sync (PyCharm): `make ide-sync` updates the tracked template under `.config/ide/pycharm`; apply locally with `python -m scripts.run.run_ide_apply` (or `make ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `make ide-check`.
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs + canonical CLI).
 - Env bootstrap helper: ENV-00 (see runbook for options).
-- Optional deps: `requirements-optional-pydantic1.txt` (pydantic<2) or
+- Optional deps: `requirements-optional-pydantic1.txt` (pydantic\<2) or
   `requirements-optional-pydantic2.txt` (pydantic>=2) are generated from pyproject (not SSOT);
   use RUN-73 for lockfiles.
 - Build a package: RUN-97.
@@ -167,15 +187,18 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Docs build (Sphinx): RUN-16.
 - Examples + services: RUN-20/RUN-21/RUN-23 (WSGI smoke: RUN-22).
 - Maintenance: RUN-50/RUN-51 (see runbook for dry-run variants).
-- Integration env template: `.env.integration.example` (copy to `.env` or export vars); local defaults: `.env.integration.local`.
+- Integration env template: `.config/env/.env.integration.example` (copy to `.env` or export vars); local defaults: `.config/env/.env.integration.local`.
 - Integration stack + suite: RUN-40/RUN-41.
 - Smoke scripts (env-gated): RUN-24/RUN-25 (set `DI_EFFECT_SMOKE_ENABLE=1`).
 - Run tox quality gates: RUN-98.
 - Test deps: `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-xdist`, `pytest-timeout`, `faker` (optional synthetic data), and `allure-pytest` for Allure reports.
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Autonomous workflow
+
 - Run unattended maintenance and policy checks with RUN-53.
 - Summarize and gate assumption defaults with RUN-54.
 - Review `var/evidence/<tag>/assumptions.json` and `assumptions-summary.txt` for revisit items.
@@ -183,9 +206,12 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit`
   - `python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
 
----
+______________________________________________________________________
+
+______________________________________________________________________
 
 ## Examples
+
 - See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.
 
 See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for the ecosystem plan.
