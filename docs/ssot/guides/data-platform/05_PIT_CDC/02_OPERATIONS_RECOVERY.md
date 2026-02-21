@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
 - [PIT Operations and Risk Management](#pit-operations-and-risk-management)
 - [PIT Recovery Workflow](#pit-recovery-workflow)
 
----
+______________________________________________________________________
 
 ## PIT Operations and Risk Management
 
@@ -36,10 +36,10 @@ Rollback window:
 
 Restore flow (compact):
 
-1) Identify drifted partitions (checksum or PIT validation).
-2) Restore archived partitions to a staging area.
-3) Swap partitions atomically (or by controlled detach/attach).
-4) Re-run PIT validation and emit audit event.
+1. Identify drifted partitions (checksum or PIT validation).
+1. Restore archived partitions to a staging area.
+1. Swap partitions atomically (or by controlled detach/attach).
+1. Re-run PIT validation and emit audit event.
 
 Minimal restore checklist:
 
@@ -57,13 +57,13 @@ Key takeaways:
 - Repairs must be idempotent and auditable.
 - Validate, then reopen traffic.
 
-| Step | Trigger         | Action                             | Output          |
-| ---- | --------------- | ---------------------------------- | --------------- |
+| Step | Trigger             | Action                             | Output          |
+| ---- | ------------------- | ---------------------------------- | --------------- |
 | 1    | `pit.gap.count` > 0 | freeze compaction + capture window | incident record |
-| 2    | checksum drift  | snapshot diff + identify pk range  | repair plan     |
-| 3    | CDC down        | resume or snapshot repair          | zipper patched  |
-| 4    | validation fail | restore partitions + replay        | PIT restored    |
-| 5    | recovery        | unfreeze + monitor                 | normal          |
+| 2    | checksum drift      | snapshot diff + identify pk range  | repair plan     |
+| 3    | CDC down            | resume or snapshot repair          | zipper patched  |
+| 4    | validation fail     | restore partitions + replay        | PIT restored    |
+| 5    | recovery            | unfreeze + monitor                 | normal          |
 
 Notes:
 
@@ -120,7 +120,7 @@ Risk score (0-10):
 
 Rules:
 
-- Score <= 3: auto-approve in maintenance window.
+- Score \<= 3: auto-approve in maintenance window.
 - Score 4-6: manual approval required.
 - Score >= 7: block; require incident review.
 
@@ -183,7 +183,7 @@ Notes:
 - Use the same `backfill.window` and `backfill.event_window` across systems.
 - Always tag runs with `release.version` and `ownership.team`.
 
----
+______________________________________________________________________
 
 ## PIT Recovery Workflow
 
@@ -255,14 +255,14 @@ Key takeaways:
 
 Validation steps (minimal):
 
-| Step | Action                                  | Artifact                          | Pass criteria                     |
-| ---- | --------------------------------------- | --------------------------------- | --------------------------------- |
-| 1    | capture pre-run lineage snapshot        | lineage snapshot (before)         | snapshot stored                   |
-| 2    | run replay with pinned version + hashes | replay run logs                   | `release.version` + `script.hash` (registry) |
-| 3    | compare expected vs emitted lineage     | lineage diff report               | no unexpected edge loss           |
-| 4    | generate impact report                  | impact analysis report (Appendix N) | approvals captured              |
-| 5    | validate data/quality                   | checksum + `quality.pass`         | pass                              |
-| 6    | publish updated data map snapshot       | lineage snapshot (after)          | staleness <= SLA                  |
+| Step | Action                                  | Artifact                            | Pass criteria                                |
+| ---- | --------------------------------------- | ----------------------------------- | -------------------------------------------- |
+| 1    | capture pre-run lineage snapshot        | lineage snapshot (before)           | snapshot stored                              |
+| 2    | run replay with pinned version + hashes | replay run logs                     | `release.version` + `script.hash` (registry) |
+| 3    | compare expected vs emitted lineage     | lineage diff report                 | no unexpected edge loss                      |
+| 4    | generate impact report                  | impact analysis report (Appendix N) | approvals captured                           |
+| 5    | validate data/quality                   | checksum + `quality.pass`           | pass                                         |
+| 6    | publish updated data map snapshot       | lineage snapshot (after)            | staleness \<= SLA                            |
 
 Notes:
 
@@ -274,7 +274,8 @@ Notes:
 
 > **Goal**: Provide concrete parameter sets for common recovery cases.
 
-1) **Late arrivals replay**
+1. **Late arrivals replay**
+
 ```text
 backfill.window=2024-01-01/2024-01-02
 backfill.event_window=PT6H
@@ -282,7 +283,8 @@ backfill.max_runs=8
 checkpoint.freeze=true
 ```
 
-2) **CDC gap repair**
+2. **CDC gap repair**
+
 ```text
 backfill.window=2024-01-10/2024-01-12
 backfill.event_window=PT24H
@@ -291,7 +293,8 @@ partition.key=ds
 partition.value=2024-01-10
 ```
 
-3) **Snapshot restore**
+3. **Snapshot restore**
+
 ```text
 backfill.window=2024-01-05/2024-01-05
 checkpoint.freeze=true
@@ -318,16 +321,16 @@ Acceptance criteria:
 
 > **Goal**: Standardize audit fields for PIT recovery runs.
 
-| Field             | Type | Example                 | Notes                   |
-| ----------------- | ---- | ----------------------- | ----------------------- |
-| `event`           | str  | `pit.recovery`          | fixed name              |
-| `release.version` | str  | `2.1.0`                 | pipeline version        |
-| `run_id`          | str  | `run_20240101_001`      | orchestrator id         |
-| `window`          | str  | `2024-01-01/2024-01-02` | `backfill.window`       |
-| `event_window`    | str  | `PT6H`                  | `backfill.event_window` |
+| Field             | Type | Example                 | Notes                     |
+| ----------------- | ---- | ----------------------- | ------------------------- |
+| `event`           | str  | `pit.recovery`          | fixed name                |
+| `release.version` | str  | `2.1.0`                 | pipeline version          |
+| `run_id`          | str  | `run_20240101_001`      | orchestrator id           |
+| `window`          | str  | `2024-01-01/2024-01-02` | `backfill.window`         |
+| `event_window`    | str  | `PT6H`                  | `backfill.event_window`   |
 | `script.hash`     | str  | `sha256:...`            | script registry integrity |
-| `ownership.team`  | str  | `data-platform`         | owner                   |
-| `result`          | str  | `success`               | `success`/`fail`        |
+| `ownership.team`  | str  | `data-platform`         | owner                     |
+| `result`          | str  | `success`               | `success`/`fail`          |
 
 Notes:
 
@@ -351,6 +354,7 @@ Checklist:
 > **Goal**: Provide a standard communication for recovery outcomes.
 
 Template:
+
 ```text
 Title: PIT Recovery Completed - {pipeline_name}
 Window: {backfill.window} (event window {backfill.event_window})

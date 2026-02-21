@@ -18,7 +18,7 @@
 >
 > **Usage**: Keep core data structures immutable; only `Scope` provides a mutable runtime store exception.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,6 +31,7 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
@@ -38,7 +39,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -46,11 +47,12 @@ di-effect-core manages the registry, dependency graph, execution plan, and Scope
 
 Immutable structures provide structural sharing, traceability, and concurrency safety, making them a reasonable core foundation.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How should the framework core choose data structures that meet performance targets while supporting version management, concurrency safety, and deep immutability?
+
 ### First-Principles Requirements - Invariants
 
 - **Version semantics**: Updates return a new version within the immutable boundary; old versions remain rollback-safe within a defined retention window (Scope is a runtime-store exception).
@@ -81,7 +83,7 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 - **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 - **Target applicability**: Targets are absolute per backend; CI gates each backend independently.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -93,7 +95,7 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 - **Dependency Versions**: Minimums are attrs >= 22.2.0, pyrsistent >= 0.18; MapBackend backend versions (immutables) are defined in ADR-029; pins/ranges and env markers are SSOT in [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned versions, Python 3.7+ uses compatible ranges.
 - **SSOT**: Dependencies/compatibility/versions/CI are only referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -101,18 +103,18 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 
 ### Key Properties Coverage
 
-| Invariant         | How the design guarantees it                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| Version semantics | Persistent MapBackend + explicit version counters in mutable shells                               |
-| Retention policy  | Bounded retention (current + previous) + explicit release + Scope version binding                 |
-| Deep immutability | attrs.frozen + tuples for value objects; pyrsistent for graph                                      |
-| Hashability       | ExecutionPlan dependency tuples are canonical tokens; compiler normalizes unordered inputs        |
-| Thread safety     | Lock-free reads; CoW + Scope lock for writes                                                      |
+| Invariant         | How the design guarantees it                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| Version semantics | Persistent MapBackend + explicit version counters in mutable shells                        |
+| Retention policy  | Bounded retention (current + previous) + explicit release + Scope version binding          |
+| Deep immutability | attrs.frozen + tuples for value objects; pyrsistent for graph                              |
+| Hashability       | ExecutionPlan dependency tuples are canonical tokens; compiler normalizes unordered inputs |
+| Thread safety     | Lock-free reads; CoW + Scope lock for writes                                               |
 
 ### Key Object Mapping - SSOT
 
 | Component       | Data Structure                                   | Rationale                                 |
-| --------------- |--------------------------------------------------| ----------------------------------------- |
+| --------------- | ------------------------------------------------ | ----------------------------------------- |
 | Registry        | Mutable shell + `MapBackend`                     | Version semantics + hot path performance  |
 | DependencyGraph | `attrs.frozen` + `pmap` + `pset`                 | Graph structure + structural sharing      |
 | ExecutionPlan   | `attrs.frozen` + tuple                           | Stable cache key + ordered access         |
@@ -130,7 +132,7 @@ Immutable structures provide structural sharing, traceability, and concurrency s
 - MapBackend selection, semantics, and diagnostics are defined in ADR-029; core components use MapBackend for hot-path maps.
 - MapBackend remains a core abstraction; keep the interface minimal and selection centralized per ADR-029.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -147,13 +149,13 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 
 ### di_effect_compat.attrs.frozen
 
-- **Simple value objects**: Shallow immutability is enough for <5 fields without nested collections.
+- **Simple value objects**: Shallow immutability is enough for \<5 fields without nested collections.
 - **Uniform style**: Project standard uses attrs via `di_effect_compat.attrs` only, avoids dual stacks.
 - **Decision note**: Compared with dataclasses, attrs is richer in Python 3.6 (no backport needed) and matches project standards.
 - **Compatibility**: Use `di_effect_compat.attrs.frozen`; compat only disables slots for Generic classes when the runtime cannot support slots + Generic. `cached_property` relies on `__dict__` on older Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -184,11 +186,11 @@ flowchart LR
 **Note**: "Hot path" refers to the profiling gate in guidelines (profiled, high-frequency maps; no guesswork).
 
 1. **Runtime store** -> `MapBackend + Lock` (auto prefers fast path, falls back on failure)
-2. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
-3. **Deep immutability** -> `pyrsistent`
-4. **Simple value object** -> `di_effect_compat.attrs.frozen`
+1. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
+1. **Deep immutability** -> `pyrsistent`
+1. **Simple value object** -> `di_effect_compat.attrs.frozen`
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -228,7 +230,7 @@ flowchart LR
 
 **Isolation Mechanism**: Effect is the only boundary; the framework manages Effect composition without intruding on Effect internals or business data structures. The user layer remains unconstrained.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -256,18 +258,18 @@ MapBackend micro performance evidence is in ADR-029; system-level targets are de
 **Acceptance**: Implementation stage only.
 
 1. CI install verification: ENV-12 covers Python 3.6 and 3.7+ (dependencies constrained by `pyproject.toml` markers).
-2. Version retention test: after 100 generations and releasing all scopes, <= 1 retained after GC; default retention window (current + previous) enforced.
-3. Scope version binding test: Scope does not mix instances across registry versions; switching versions requires new Scope or explicit reset.
-4. Deterministic plan normalization test: identical logical plan yields the same dependency token ordering across backends and Python versions (3.6-3.13).
-5. MapBackend selection, parity, and diagnostics acceptance criteria are defined in ADR-029.
+1. Version retention test: after 100 generations and releasing all scopes, \<= 1 retained after GC; default retention window (current + previous) enforced.
+1. Scope version binding test: Scope does not mix instances across registry versions; switching versions requires new Scope or explicit reset.
+1. Deterministic plan normalization test: identical logical plan yields the same dependency token ordering across backends and Python versions (3.6-3.13).
+1. MapBackend selection, parity, and diagnostics acceptance criteria are defined in ADR-029.
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
 MapBackend selection, semantics, and diagnostics are defined in ADR-029. This ADR focuses on immutability semantics and version retention.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -278,7 +280,7 @@ MapBackend selection, semantics, and diagnostics are defined in ADR-029. This AD
 | Pure immutables | Fast but low-level API                                                          | Not suitable for complex object modeling |
 | Custom stores   | Controllable but high maintenance cost                                          | Not recommended                          |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -291,12 +293,13 @@ MapBackend selection, semantics, and diagnostics are defined in ADR-029. This AD
 - immutables: https://github.com/MagicStack/immutables
 
 **Continued**:
+
 - pyrsistent: https://pyrsistent.readthedocs.io/
 - attrs: https://www.attrs.org/
 - Persistent data structures: https://en.wikipedia.org/wiki/Persistent_data_structure
 - HAMT: https://en.wikipedia.org/wiki/Hash_array_mapped_trie
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -443,7 +446,7 @@ MapBackend semantics contract and parity assertions are defined in ADR-029.
 - Versioned core structures carry a monotonically increasing `version` (or `version_id`).
 - Default retention window keeps current + previous versions (2) to support rollback without unbounded growth.
 - For canary/hot updates, retention can be widened via config (max generations or TTL), with explicit release when a version is retired.
-- Old versions are released when no active Scope references them; after release, GC should leave <= 1 retained.
+- Old versions are released when no active Scope references them; after release, GC should leave \<= 1 retained.
 - Scope binds to a registry version; switching versions requires a new Scope or explicit reset/clear to avoid mixed-version instances.
 
 #### A10. ExecutionPlan Canonicalization Contract
@@ -479,16 +482,16 @@ Notes:
 
 MapBackend microbench results are defined in ADR-029. System-level targets remain in "Performance and Stability Targets".
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | -------------------------------------------------- |
-| 2.10 | 2026-02-20 | Add explicit MapBackend selection to computation examples |
-| 2.9 | 2026-01-31 | Align canonicalization test wording with version-based stability |
-| 2.8 | 2026-01-31 | Clarify deterministic plan normalization acceptance criteria |
-| 2.7 | 2026-01-31 | Align immutability examples with attrs/tuples and graph pmap/pset |
-| 2.6 | 2026-01-28 | Clarify cached_property relies on __dict__ on older Python |
-| 2.5 | 2026-01-26 | Split MapBackend strategy/diagnostics into ADR-029 |
-| 1.0 | 2026-01-21 | Initial version, pyrsistent-only approach |
+| Version | Date       | Change                                                            |
+| ------- | ---------- | ----------------------------------------------------------------- |
+| 2.10    | 2026-02-20 | Add explicit MapBackend selection to computation examples         |
+| 2.9     | 2026-01-31 | Align canonicalization test wording with version-based stability  |
+| 2.8     | 2026-01-31 | Clarify deterministic plan normalization acceptance criteria      |
+| 2.7     | 2026-01-31 | Align immutability examples with attrs/tuples and graph pmap/pset |
+| 2.6     | 2026-01-28 | Clarify cached_property relies on __dict__ on older Python        |
+| 2.5     | 2026-01-26 | Split MapBackend strategy/diagnostics into ADR-029                |
+| 1.0     | 2026-01-21 | Initial version, pyrsistent-only approach                         |

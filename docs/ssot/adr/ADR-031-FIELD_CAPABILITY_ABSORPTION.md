@@ -18,7 +18,7 @@
 >
 > **Usage**: Use Registry, DependencyGraph, and Injector directly; no facade is required.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ Legacy designs used a Field metaphor to group registrations and observations. Th
 
 The objective is to keep functionality while removing redundant runtime surfaces, accepting a breaking change to maximize clarity, testability, and long-term maintainability.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How can di-effect-core preserve Field capabilities while removing the Field facade and keeping a single, explicit runtime surface?
+
 ### First-Principles Requirements - Invariants
 
 - **Single runtime surface**: Core exposes one set of runtime contracts only.
@@ -79,7 +81,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -92,11 +94,12 @@ The objective is to keep functionality while removing redundant runtime surfaces
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
+
 - **Dependency reuse**: Prefer packages in `pyproject.toml`; no additional facade frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -125,7 +128,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 - Any legacy naming convenience belongs in extensions, not core.
 - Named registrations and graph operations emit the same core hooks.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -139,7 +142,7 @@ The objective is to keep functionality while removing redundant runtime surfaces
 - **Strengths**: Single authoritative API, clearer semantics, lower maintenance cost.
 - **Constraints**: Breaking change for Field users; requires migration guidance.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -151,10 +154,10 @@ The objective is to keep functionality while removing redundant runtime surfaces
 ### Derivation Steps - From Invariants to Design
 
 1. Single runtime surface -> remove facade layer.
-2. Explicit identity -> DepKey wrappers only.
-3. Determinism -> explicit graph APIs and ordered operations.
+1. Explicit identity -> DepKey wrappers only.
+1. Determinism -> explicit graph APIs and ordered operations.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -185,7 +188,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core exposes a single runtime surface; any legacy naming is extension-only.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -202,7 +205,7 @@ flowchart LR
 | Breaking change | Legacy Field usage breaks | High   | Migration guide and optional extension adapters |
 | User confusion  | Transition period         | Medium | Clear docs and updated examples                 |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -211,7 +214,7 @@ flowchart LR
 | Keep facade        | Duplicate semantics and surfaces | Not adopted |
 | Full Field runtime | Parallel system and drift        | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -223,7 +226,7 @@ flowchart LR
 - **ADR-030**: Dependency key policy
 - **ADR-020**: Enterprise architecture and ecosystem layout
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -242,11 +245,11 @@ Notes:
 - Mapping is conceptual; no facade types exist in core.
 - Any legacy naming convenience belongs in extensions.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------- |
-| 2.0 | 2026-01-26 | Absorb capabilities and remove facade |
-| 1.0 | 2026-01-26 | Field facade integration (superseded) |
+| Version | Date       | Change                                |
+| ------- | ---------- | ------------------------------------- |
+| 2.0     | 2026-01-26 | Absorb capabilities and remove facade |
+| 1.0     | 2026-01-26 | Field facade integration (superseded) |

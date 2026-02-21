@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -34,7 +34,7 @@
 - [Ownership and On-Call](#ownership-and-on-call)
 - [Related References](#related-references)
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -51,7 +51,7 @@ Does not cover:
 - L0 colo ultra-low latency systems.
 - L3 batch-only datasets (covered in PIT/CDC operations docs).
 
----
+______________________________________________________________________
 
 ## SLOs and Budget
 
@@ -59,20 +59,20 @@ Does not cover:
 
 SLO targets:
 
-| Dataset | SLA target | Notes |
-| --- | --- | --- |
-| tick/quote/snapshot | <= 5s end-to-end | event_time -> publish |
-| minute_base v0 | <= 5s after minute end | strict publish window |
-| minute_patch | <= 60s after late event | patch is append-only |
-| L2 intraday enrich | <= 5 min | may patch L1 outputs |
-| L3 finalize | T+0/T+1 | PIT correctness gate |
+| Dataset             | SLA target               | Notes                 |
+| ------------------- | ------------------------ | --------------------- |
+| tick/quote/snapshot | \<= 5s end-to-end        | event_time -> publish |
+| minute_base v0      | \<= 5s after minute end  | strict publish window |
+| minute_patch        | \<= 60s after late event | patch is append-only  |
+| L2 intraday enrich  | \<= 5 min                | may patch L1 outputs  |
+| L3 finalize         | T+0/T+1                  | PIT correctness gate  |
 
 Budget allocation (P99, example):
 
-- ingest/backhaul <= 1.5s
-- normalize + dedupe <= 0.7s
-- aggregate + write <= 2.0s
-- publish <= 0.8s
+- ingest/backhaul \<= 1.5s
+- normalize + dedupe \<= 0.7s
+- aggregate + write \<= 2.0s
+- publish \<= 0.8s
 
 Notes:
 
@@ -80,7 +80,7 @@ Notes:
 - L3 finalization can lag without violating L1 SLA.
 - Track stage timing where available so budgets are observable, not inferred.
 
----
+______________________________________________________________________
 
 ## Error Budget and Go-No-Go (Minimal)
 
@@ -89,34 +89,34 @@ Notes:
 Error budget (example, monthly):
 
 - Window: 1 minute.
-- Target: 99.9% of windows meet `hot.e2e_latency_ms` p99 <= 5000 and `hot.publish_error_rate` <= 1%.
+- Target: 99.9% of windows meet `hot.e2e_latency_ms` p99 \<= 5000 and `hot.publish_error_rate` \<= 1%.
 - Budget: `total_windows * 0.1%` (20 trading days * 390 minutes = 7800 windows -> 7-8 windows).
 - Track by dataset when possible; roll up by `catalog.tier`.
 
 Budget burn actions (minimal):
 
-| Condition | Action |
-| --- | --- |
+| Condition                          | Action                                                      |
+| ---------------------------------- | ----------------------------------------------------------- |
 | > 50% budget burn before mid-month | freeze non-critical changes; require approval for overrides |
-| > 80% budget burn | no-go for new releases; prefer degradation ladder |
-| >= 100% budget burn | declare incident; reduce scope until stable |
+| > 80% budget burn                  | no-go for new releases; prefer degradation ladder           |
+| >= 100% budget burn                | declare incident; reduce scope until stable                 |
 
 Go/No-Go checklist (major change or new dataset):
 
-| Gate | Threshold | Evidence |
-| --- | --- | --- |
-| L1 P99 coverage | <= 5s for >= 95% trading windows (last 5 days) | hot path dashboard |
-| Patch backlog | <= tier threshold for >= 95% windows | patch backlog panel |
-| PIT reconcile | diff <= 0.5% for last backfill window | PIT report |
-| Failover drill | RTO <= 60s, no data gap | drill record (see reliability runbook) |
-| Runbook readiness | on-call + rollback plan approved | audit event |
+| Gate              | Threshold                                       | Evidence                               |
+| ----------------- | ----------------------------------------------- | -------------------------------------- |
+| L1 P99 coverage   | \<= 5s for >= 95% trading windows (last 5 days) | hot path dashboard                     |
+| Patch backlog     | \<= tier threshold for >= 95% windows           | patch backlog panel                    |
+| PIT reconcile     | diff \<= 0.5% for last backfill window          | PIT report                             |
+| Failover drill    | RTO \<= 60s, no data gap                        | drill record (see reliability runbook) |
+| Runbook readiness | on-call + rollback plan approved                | audit event                            |
 
 Notes:
 
 - Use `catalog.tier` to tighten thresholds for gold datasets.
 - If any P1 incident is active, default to no-go.
 
----
+______________________________________________________________________
 
 ## Signals and Dashboards
 
@@ -148,26 +148,26 @@ Dashboards:
 - DolphinDB write health (latency, failures).
 - Consumer lag (Kafka/Redis offsets).
 
----
+______________________________________________________________________
 
 ## Alert Tiering
 
 > **Goal**: Keep paging aligned to business impact.
 
-| Severity | Trigger | Action | Owner |
-| --- | --- | --- | --- |
-| P1 | `hot.e2e_latency_ms` p99 > 5000 for 3 windows | page + degrade | ops + platform |
-| P1 | `hot.publish_error_rate` > 1% for 2 windows | page + failover | ops |
-| P2 | `stream.watermark_lag_ms` > 3000 for 5 windows | ticket + tune | platform |
-| P2 | `patch.backlog_rows` > threshold | ticket + batch patch | data eng |
-| P3 | `stream.backpressure_ratio` > 1.0 for 10 min | notify + rebalance | ops |
+| Severity | Trigger                                        | Action               | Owner          |
+| -------- | ---------------------------------------------- | -------------------- | -------------- |
+| P1       | `hot.e2e_latency_ms` p99 > 5000 for 3 windows  | page + degrade       | ops + platform |
+| P1       | `hot.publish_error_rate` > 1% for 2 windows    | page + failover      | ops            |
+| P2       | `stream.watermark_lag_ms` > 3000 for 5 windows | ticket + tune        | platform       |
+| P2       | `patch.backlog_rows` > threshold               | ticket + batch patch | data eng       |
+| P3       | `stream.backpressure_ratio` > 1.0 for 10 min   | notify + rebalance   | ops            |
 
 Notes:
 
 - Always include `release.version` and `ownership.team` in alert payloads.
 - Suppress duplicates within a 10-15 min debounce window.
 
----
+______________________________________________________________________
 
 ## Consumer SLO Mapping
 
@@ -175,28 +175,28 @@ Notes:
 
 Consumer to tier:
 
-| Consumer | Tier | Primary signals |
-| --- | --- | --- |
-| Live trading | Gold | `hot.e2e_latency_ms`, `hot.publish_error_rate` |
-| Risk | Gold | `hot.minute_publish_delay_ms`, `patch.backlog_rows` |
-| Research (analysis) | Silver | `hot.e2e_latency_ms`, `stream.watermark_lag_ms` |
-| Mining | Silver | `patch.backlog_rows`, `stream.backpressure_ratio` |
-| Reporting | Bronze | `hot.publish_error_rate`, `patch.backlog_rows` |
+| Consumer            | Tier   | Primary signals                                     |
+| ------------------- | ------ | --------------------------------------------------- |
+| Live trading        | Gold   | `hot.e2e_latency_ms`, `hot.publish_error_rate`      |
+| Risk                | Gold   | `hot.minute_publish_delay_ms`, `patch.backlog_rows` |
+| Research (analysis) | Silver | `hot.e2e_latency_ms`, `stream.watermark_lag_ms`     |
+| Mining              | Silver | `patch.backlog_rows`, `stream.backpressure_ratio`   |
+| Reporting           | Bronze | `hot.publish_error_rate`, `patch.backlog_rows`      |
 
 Tier thresholds (defaults):
 
-| Tier | P99 e2e latency | Publish error rate | Patch backlog | Action |
-| --- | --- | --- | --- | --- |
-| Gold | > 5s for 3 windows | > 1% for 2 windows | > 100k rows | page + degrade |
-| Silver | > 15s for 5 windows | > 2% for 3 windows | > 300k rows | ticket + tune |
-| Bronze | > 60s for 10 windows | > 5% for 5 windows | > 1M rows | notify |
+| Tier   | P99 e2e latency      | Publish error rate | Patch backlog | Action         |
+| ------ | -------------------- | ------------------ | ------------- | -------------- |
+| Gold   | > 5s for 3 windows   | > 1% for 2 windows | > 100k rows   | page + degrade |
+| Silver | > 15s for 5 windows  | > 2% for 3 windows | > 300k rows   | ticket + tune  |
+| Bronze | > 60s for 10 windows | > 5% for 5 windows | > 1M rows     | notify         |
 
 Notes:
 
 - `catalog.tier` selects the default thresholds.
 - Override per dataset when business impact is higher or lower.
 
----
+______________________________________________________________________
 
 ## Dataset Overrides
 
@@ -233,7 +233,7 @@ Audit expectations:
 - Record expiry date and rollback plan in the audit payload.
 - Revert to tier defaults after the expiry window.
 
----
+______________________________________________________________________
 
 ## Audit Payload Template
 
@@ -266,7 +266,7 @@ Checklist (minimum fields):
 - rollback plan
 - release version and ownership team
 
----
+______________________________________________________________________
 
 ## Data Map Status Template
 
@@ -300,7 +300,7 @@ Cadence:
 
 - Update on each P1/P2 incident, backfill completion, and daily close.
 
----
+______________________________________________________________________
 
 ## Dataset Health Score
 
@@ -316,13 +316,13 @@ Inputs (minimum set):
 
 Scoring rubric (default weights):
 
-| Component | Weight | Mapping (0..1) |
-| --- | --- | --- |
-| Latency | 0.30 | 1 if p99 <= SLA, linear to 0 at 2x SLA |
-| Freshness | 0.25 | 1 if publish_delay <= SLA, linear to 0 at 2x SLA |
-| Quality | 0.25 | 0 if `quality.pass=false`, else `1 - min(1, error_rate / max_error_rate)` |
-| Backlog | 0.10 | `1 - min(1, backlog_rows / backlog_limit)` |
-| Coverage | 0.10 | `lineage_coverage_pct` (or `completeness_pct`) |
+| Component | Weight | Mapping (0..1)                                                            |
+| --------- | ------ | ------------------------------------------------------------------------- |
+| Latency   | 0.30   | 1 if p99 \<= SLA, linear to 0 at 2x SLA                                   |
+| Freshness | 0.25   | 1 if publish_delay \<= SLA, linear to 0 at 2x SLA                         |
+| Quality   | 0.25   | 0 if `quality.pass=false`, else `1 - min(1, error_rate / max_error_rate)` |
+| Backlog   | 0.10   | `1 - min(1, backlog_rows / backlog_limit)`                                |
+| Coverage  | 0.10   | `lineage_coverage_pct` (or `completeness_pct`)                            |
 
 Score calculation (example):
 
@@ -331,11 +331,11 @@ Score calculation (example):
 
 Status mapping (defaults):
 
-| Tier | Green | Yellow | Red |
-| --- | --- | --- | --- |
-| Gold | >= 90 | 75-89 | < 75 |
-| Silver | >= 85 | 70-84 | < 70 |
-| Bronze | >= 80 | 65-79 | < 65 |
+| Tier   | Green | Yellow | Red  |
+| ------ | ----- | ------ | ---- |
+| Gold   | >= 90 | 75-89  | < 75 |
+| Silver | >= 85 | 70-84  | < 70 |
+| Bronze | >= 80 | 65-79  | < 65 |
 
 Payload fields (data map update):
 
@@ -382,7 +382,7 @@ Workflow (minimal):
 Schema reference: [../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 Governance anchor: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md#data-map-health-extensions---hot-path).
 
----
+______________________________________________________________________
 
 ## Health Alert Routing (Minimal)
 
@@ -390,18 +390,18 @@ Governance anchor: [../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVAB
 
 Routing defaults:
 
-| Status | Score | Example trigger | Response target |
-| --- | --- | --- | --- |
-| green | >= 90 | all SLAs met | routine monitoring |
-| yellow | 75-89 | P99 near threshold | acknowledge within 30 minutes |
-| red | < 75 | SLA breach or quality fail | mitigate within 5 minutes |
+| Status | Score | Example trigger            | Response target               |
+| ------ | ----- | -------------------------- | ----------------------------- |
+| green  | >= 90 | all SLAs met               | routine monitoring            |
+| yellow | 75-89 | P99 near threshold         | acknowledge within 30 minutes |
+| red    | < 75  | SLA breach or quality fail | mitigate within 5 minutes     |
 
 Notes:
 
 - Alert thresholds must match the runbook and tier rules.
 - `status` is for routing only; mitigation follows the runbook playbook.
 
----
+______________________________________________________________________
 
 ## Backlog Limit Baselines
 
@@ -409,11 +409,11 @@ Notes:
 
 Defaults (minute_patch):
 
-| Tier | backlog_limit_rows | Notes |
-| --- | --- | --- |
-| Gold | 100000 | align with P1 patch backlog threshold |
-| Silver | 300000 | align with P2 patch backlog threshold |
-| Bronze | 1000000 | align with P3 patch backlog threshold |
+| Tier   | backlog_limit_rows | Notes                                 |
+| ------ | ------------------ | ------------------------------------- |
+| Gold   | 100000             | align with P1 patch backlog threshold |
+| Silver | 300000             | align with P2 patch backlog threshold |
+| Bronze | 1000000            | align with P3 patch backlog threshold |
 
 Rules:
 
@@ -433,11 +433,11 @@ backlog_limit_rows = active_symbols * allowed_backlog_minutes
 
 Suggested `allowed_backlog_minutes`:
 
-| Tier | Minutes | Notes |
-| --- | --- | --- |
-| Gold | 20 | aligns with 5s SLA + fast recovery |
-| Silver | 60 | aligns with P2 patch backlog window |
-| Bronze | 200 | best-effort, non-critical |
+| Tier   | Minutes | Notes                               |
+| ------ | ------- | ----------------------------------- |
+| Gold   | 20      | aligns with 5s SLA + fast recovery  |
+| Silver | 60      | aligns with P2 patch backlog window |
+| Bronze | 200     | best-effort, non-critical           |
 
 Example (5,000 symbols, gold):
 
@@ -456,11 +456,11 @@ Notes:
 
 Defaults (rows):
 
-| Dataset class | Gold | Silver | Bronze | Notes |
-| --- | --- | --- | --- | --- |
+| Dataset class    | Gold   | Silver | Bronze  | Notes                                   |
+| ---------------- | ------ | ------ | ------- | --------------------------------------- |
 | tick/quote patch | 200000 | 600000 | 2000000 | high volume, patch only for late/repair |
-| snapshot patch | 120000 | 360000 | 1200000 | aligns to 1-3 hours of late snapshots |
-| minute patch | 100000 | 300000 | 1000000 | aligns to tier thresholds |
+| snapshot patch   | 120000 | 360000 | 1200000 | aligns to 1-3 hours of late snapshots   |
+| minute patch     | 100000 | 300000 | 1000000 | aligns to tier thresholds               |
 
 Guardrails:
 
@@ -468,7 +468,7 @@ Guardrails:
 - For multi-market datasets, use the highest-volume market as the baseline or split by market.
 - Re-evaluate quarterly or after a 2x change in `hot.events_per_s`.
 
----
+______________________________________________________________________
 
 ## Override Approval Checklist
 
@@ -489,7 +489,7 @@ Rollback gates:
 - Run PIT backfill for affected window if needed.
 - Update data map status to green after 3 clean windows.
 
----
+______________________________________________________________________
 
 ## Escalation Playbook
 
@@ -497,21 +497,21 @@ Rollback gates:
 
 P1 (SLA breach, publish errors):
 
-1) Page ops + platform; declare incident.
-2) Apply degradation ladder step 1-2 immediately.
-3) Trigger failover if source or storage errors persist.
-4) Notify trading + risk stakeholders within 15 minutes.
+1. Page ops + platform; declare incident.
+1. Apply degradation ladder step 1-2 immediately.
+1. Trigger failover if source or storage errors persist.
+1. Notify trading + risk stakeholders within 15 minutes.
 
 P2 (lag or backlog growth):
 
-1) Open ticket; assign platform + data engineering.
-2) Tune watermarks, scale consumers, or batch patch writes.
-3) Schedule backfill if backlog persists beyond 60 minutes.
+1. Open ticket; assign platform + data engineering.
+1. Tune watermarks, scale consumers, or batch patch writes.
+1. Schedule backfill if backlog persists beyond 60 minutes.
 
 P3 (non-critical drift):
 
-1) Notify owner; track in weekly report.
-2) Document root cause and prevention steps.
+1. Notify owner; track in weekly report.
+1. Document root cause and prevention steps.
 
 Closure criteria:
 
@@ -519,7 +519,7 @@ Closure criteria:
 - `hot.publish_error_rate` below threshold.
 - Patch backlog cleared or backfill scheduled with evidence.
 
----
+______________________________________________________________________
 
 ## Incident Communications
 
@@ -542,7 +542,7 @@ Closure notice:
 - Include incident window, root cause summary, and follow-up actions.
 - Link to [06_INCIDENT_TEMPLATE.md](06_INCIDENT_TEMPLATE.md) for the postmortem.
 
----
+______________________________________________________________________
 
 ## Degradation Ladder
 
@@ -550,18 +550,18 @@ Closure notice:
 
 Ordered actions:
 
-1) Drop heavy metrics from L1 (keep OHLCV only).
-2) Increase watermark for late-event handling.
-3) Batch patch writes (reduce patch frequency).
-4) Defer L2 enrich and non-critical joins.
-5) Trigger L3 backfill and reconcile.
+1. Drop heavy metrics from L1 (keep OHLCV only).
+1. Increase watermark for late-event handling.
+1. Batch patch writes (reduce patch frequency).
+1. Defer L2 enrich and non-critical joins.
+1. Trigger L3 backfill and reconcile.
 
 Rules:
 
 - Record each degradation action in the audit sink.
 - Roll back degradations only after 3 clean windows.
 
----
+______________________________________________________________________
 
 ## Backfill and Reconcile
 
@@ -575,18 +575,18 @@ Trigger conditions:
 
 Procedure (minimal):
 
-1) Freeze patch writes for the affected window.
-2) Recompute minute bars from tick/quote source for the window.
-3) Write patch rows with incremented `patch_version`.
-4) Validate `quality.pass` and PIT invariants.
-5) Resume patch and update the data map status.
+1. Freeze patch writes for the affected window.
+1. Recompute minute bars from tick/quote source for the window.
+1. Write patch rows with incremented `patch_version`.
+1. Validate `quality.pass` and PIT invariants.
+1. Resume patch and update the data map status.
 
 Notes:
 
 - Keep backfill windows small and deterministic.
 - Use PIT as the final authority for audit.
 
----
+______________________________________________________________________
 
 ## Failover and Resilience
 
@@ -607,7 +607,7 @@ Orchestration:
 - Dagster handles hot path streaming.
 - Airflow handles scheduled backfill and reconciliation.
 
----
+______________________________________________________________________
 
 ## Daily Checklist
 
@@ -631,7 +631,7 @@ Post-market:
 - Validate PIT checks and data map status.
 - Archive hot data per retention policy.
 
----
+______________________________________________________________________
 
 ## Ownership and On-Call
 
@@ -649,7 +649,7 @@ On-call:
 - Shared rotation during trading hours.
 - P1 pages: ops + platform; P2: data engineering; P3: owner.
 
----
+______________________________________________________________________
 
 ## Related References
 

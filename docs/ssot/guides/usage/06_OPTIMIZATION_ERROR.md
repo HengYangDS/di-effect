@@ -7,7 +7,7 @@
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -15,7 +15,7 @@
 - **Next**: [07 Conventions & Types](07_CONVENTIONS_TYPES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## 6. Performance Optimization Examples
 
@@ -96,7 +96,7 @@ sig3 = _cached_signature(expensive_signature_function)
 # Target speedup: see guides/perf/01_BENCHMARKS.md
 ```
 
----
+______________________________________________________________________
 
 ## 7. Error Handling Examples
 
@@ -182,7 +182,7 @@ except DependencyCycleError as e:
     #         self._b = b
 ```
 
----
+______________________________________________________________________
 
 ## 8. Visualization Examples
 
@@ -229,7 +229,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 # UserService --> Cache
 ```
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -237,7 +237,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 - **Next**: [07 Conventions & Types](07_CONVENTIONS_TYPES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Example ID Index
 
@@ -249,16 +249,16 @@ This module contains the following Example IDs:
 - `ERROR-CYCLE-001`: Circular Dependency Error
 - `VIZ-GRAPH-001`: Dependency Graph Export
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Changes |
-| ------- | ---------- | ---------------------------------------------------------------------- |
-| 2.0 | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
-| 1.5 | 2026-02-01 | Original content from unified CODE_EXAMPLES.md |
+| Version | Date       | Changes                                                              |
+| ------- | ---------- | -------------------------------------------------------------------- |
+| 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
+| 1.5     | 2026-02-01 | Original content from unified CODE_EXAMPLES.md                       |
 
----
+______________________________________________________________________
 
 ## Maintenance
 

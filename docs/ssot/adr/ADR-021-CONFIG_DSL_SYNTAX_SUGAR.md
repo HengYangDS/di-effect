@@ -15,9 +15,8 @@
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
 > **Usage**: Treat the config adapter and light syntax sugar as optional; prefer explicit code for core logic and external config libraries for validation.
->
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -30,13 +29,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -44,11 +44,12 @@ Enterprises often require configuration-driven DI and policy setup. A pure DSL c
 
 The ecosystem already provides mature configuration and validation libraries (dynaconf, python-dotenv, marshmallow, pydantic v1). Reusing those reduces risk and accelerates adoption.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: Should the framework provide a configuration adapter or syntax sugar layer without compromising type safety?
+
 ### First-Principles Requirements - Invariants
 
 - **Core purity**: Core Effect semantics remain unchanged.
@@ -79,7 +80,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -92,10 +93,11 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
+
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -108,7 +110,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - The adapter maps config to typed di_effect_compat.attrs.frozen models before Injector execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic v1).
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -127,7 +129,7 @@ The ecosystem already provides mature configuration and validation libraries (dy
 - **Strengths**: Config usability without polluting core semantics.
 - **Constraints**: Requires validation and mapping utilities.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -137,9 +139,9 @@ The ecosystem already provides mature configuration and validation libraries (dy
 ### Derivation Steps - From Invariants to Design
 
 1. Core purity -> config layer outside core.
-2. Type safety -> validate config before execution.
+1. Type safety -> validate config before execution.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -164,7 +166,7 @@ flowchart LR
 
 **Isolation Mechanism**: Config parsing and validation live outside core; only typed adapters reach the Injector.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -181,7 +183,7 @@ flowchart LR
 | Type info loss    | Runtime errors        | Medium | Schema validation in config layer                       |
 | DIY DSL creep     | Maintenance and drift | Medium | Enforce library reuse and reject custom parsers in core |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -190,7 +192,7 @@ flowchart LR
 | Full DSL  | Weak type safety                   | Not adopted |
 | Code-only | Insufficient configuration support | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -203,10 +205,11 @@ flowchart LR
 - python-dotenv: https://pypi.org/project/python-dotenv/
 
 **Continued**:
+
 - marshmallow: https://marshmallow.readthedocs.io/
 - pydantic v1: https://docs.pydantic.dev/1.10/
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -314,11 +317,11 @@ Notes:
 - Pydantic v1 is optional and stays outside core; map to di_effect_compat.attrs.frozen if needed.
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ------------------------------------------------------- |
-| 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-22 | Initial hybrid approach |
+| Version | Date       | Change                                          |
+| ------- | ---------- | ----------------------------------------------- |
+| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-22 | Initial hybrid approach                         |

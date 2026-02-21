@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## This Document Covers
 
@@ -17,13 +17,13 @@
 - Section 8. FAQ
 - Section 9. Next steps
 
----
+______________________________________________________________________
 
 ## Target Audience
 
 Developers who have finished the quick start and want real-world examples and common questions.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -31,17 +31,18 @@ Developers who have finished the quick start and want real-world examples and co
 - Understand basic DI and Effect concepts
 
 **Note on output in examples**: These samples return or collect data objects rather than printing. In production:
+
 - Use structured logging: `logger.info('event_name', **data.to_dict())`
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
 - See [ADR-011: Observability Strategy](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md)
 
----
+______________________________________________________________________
 
 ## 6. End-to-End Examples
 
 Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
----
+______________________________________________________________________
 
 ## 7. Performance Characteristics
 
@@ -49,12 +50,12 @@ Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ### 7.1 Benchmark Results
 
-| Scenario                            | Performance        | Comparison                            |
-| ----------------------------------- | ------------------ | ------------------------------------- |
-| DI resolution (not compiled)        | Baseline           | Baseline                              |
+| Scenario                            | Performance        | Comparison                                |
+| ----------------------------------- | ------------------ | ----------------------------------------- |
+| DI resolution (not compiled)        | Baseline           | Baseline                                  |
 | DI resolution (compiled, ADR-013)   | Faster             | Targets in`guides/perf/01_BENCHMARKS.md`  |
 | Compilation overhead (one-time)     | Workload-dependent | Measure via`guides/perf/01_BENCHMARKS.md` |
-| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                   |
+| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                       |
 | Effect.map chain (10 steps)         | In-memory          | Measure via`guides/perf/01_BENCHMARKS.md` |
 | ThreadSafeInjector overhead         | Bounded            | Measure via`guides/perf/01_BENCHMARKS.md` |
 
@@ -73,7 +74,7 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 ### 7.3 Optimization Suggestions
 
 1. **Use compilation**: enable `auto_compile=True` by default
-2. **Choose scope wisely**:
+1. **Choose scope wisely**:
 
 - Database -> SINGLETON
 - Request -> TRANSIENT
@@ -81,15 +82,15 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 - TenantState -> SESSION
 
 3. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
-4. **Avoid overusing DI**: simple functions do not need DI
+1. **Avoid overusing DI**: simple functions do not need DI
 
----
+______________________________________________________________________
 
 ## 8. FAQ
 
 Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
----
+______________________________________________________________________
 
 ## 9. Next Steps
 
@@ -126,11 +127,13 @@ See [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md):
 - Unit tests
 
 **Phase 2 (2-3 weeks)**: Concurrency + compilation
+
 - ThreadSafeInjector + AsyncInjector
 - Progressive compilation
 - Performance testing
 
 **Phase 3 (1-2 weeks)**: Advanced features
+
 - Lazy[T] + cycle detection
 - Global cache
 - Plugin system
@@ -153,13 +156,13 @@ RUN-10 --pytest-args tests/
 RUN-90
 ```
 
----
+______________________________________________________________________
 
 ## Appendix A: ADR Quick Index
 
 Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
----
+______________________________________________________________________
 
 ## Appendix B: Glossary
 

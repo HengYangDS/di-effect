@@ -8,11 +8,12 @@
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 **Core terms**:
+
 - **Type-level (generics)**: `R, E, T` - single-letter initials scheme
 - **Metadata (DI layer)**: `dep` - dependency declaration (symmetric with `ctx`)
 - **Value-level (runtime)**: `ctx` - Effect runtime context
 
----
+______________________________________________________________________
 
 ## Usage Notes
 
@@ -34,10 +35,10 @@ Follow the classic translation triad:
 ### Requirements
 
 1. **Must use** terms in the "Standard term" column
-2. **Must not use** terms in the "Forbidden terms" column
-3. Prefer English terms in code; keep comments in English for consistency
+1. **Must not use** terms in the "Forbidden terms" column
+1. Prefer English terms in code; keep comments in English for consistency
 
----
+______________________________________________________________________
 
 ## Quick Index
 
@@ -55,17 +56,18 @@ Follow the classic translation triad:
 
 - **Alphabet index**: C(Computation, ctx Section 2.3/2.4/3.2) | D(DI, dep Section 1.1/2.3/3.1) | E(Effect Section 2.1/8.1) | F(Failure Section 2.2) | I(Injector Section 1.1/4.1) | L(Lazy Section 1.3) | R(Result, Registry, R Section 2.2/4.2/8.1) | S(Success, Scope Section 2.2/1.2) | T(T Section 8.1)
 - **Category index**: Dependency injection (Injector, Registry Section 1.1/4.1/4.2) | Type system (Effect, Result Section 2.1/2.2/8.1) | Lifecycle (Scope Section 1.2) | Architecture (Dependency Graph Section 3.1/5.1) | Enterprise features (Success/Failure Section 2.2)
+
 ### Data Platform Terms
 
-| Term                              | Gloss (EN)                    | Section | Notes                                      |
-| --------------------------------- | ----------------------------- | ------- | ------------------------------------------ |
+| Term                              | Gloss (EN)                    | Section | Notes                                       |
+| --------------------------------- | ----------------------------- | ------- | ------------------------------------------- |
 | **ds://**                         | dataset identifier            | 9.2     | Logical dataset id for metadata and lineage |
 | **dfs://**                        | DolphinDB database path       | 9.2     | Physical DolphinDB database path            |
-| **Deterministic export ordering** | deterministic export ordering | 9.2     | Adapter export stability gate              |
-| **Local parity**                  | local parity                  | 9.2     | Local Injector vs adapter equivalence      |
-| **Adapter parity**                | adapter parity                | 9.2     | Cross-orchestrator export equivalence      |
-| **Strict validation**             | strict validation             | 9.2     | CI policy mode, errors on invalid metadata |
-| **Runtime context**               | runtime context               | 9.2     | Normalized AdapterContext fields           |
+| **Deterministic export ordering** | deterministic export ordering | 9.2     | Adapter export stability gate               |
+| **Local parity**                  | local parity                  | 9.2     | Local Injector vs adapter equivalence       |
+| **Adapter parity**                | adapter parity                | 9.2     | Cross-orchestrator export equivalence       |
+| **Strict validation**             | strict validation             | 9.2     | CI policy mode, errors on invalid metadata  |
+| **Runtime context**               | runtime context               | 9.2     | Normalized AdapterContext fields            |
 
 ### Common Confusions
 
@@ -78,7 +80,7 @@ Follow the classic translation triad:
 | **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand                | Section 2.2 FAQ Q3 |
 | **DI vs IoC**                    | Concrete implementation vs abstract design principle                | Section 1.1 FAQ Q7 |
 
----
+______________________________________________________________________
 
 ## 1. Core Concepts
 
@@ -105,17 +107,17 @@ Follow the classic translation triad:
 
 #### 1.1.1 Dependency Identity - ADR-030
 
-| Standard term (EN) | Gloss (EN)     | Forbidden terms                   | Notes                 |
-| ------------------ | -------------- | --------------------------------- | --------------------- |
-| DepKey             | dependency key | raw string keys                   | SSOT identity wrapper |
-| TypeKey            | type key       | implicit type <-> name conversion | Wraps Python type     |
-| NameKey            | name key       | ad-hoc string IDs                 | Wraps canonical name  |
+| Standard term (EN) | Gloss (EN)     | Forbidden terms                    | Notes                 |
+| ------------------ | -------------- | ---------------------------------- | --------------------- |
+| DepKey             | dependency key | raw string keys                    | SSOT identity wrapper |
+| TypeKey            | type key       | implicit type \<-> name conversion | Wraps Python type     |
+| NameKey            | name key       | ad-hoc string IDs                  | Wraps canonical name  |
 
 **Rules**:
 
 1. Use explicit key wrappers (`TypeKey`/`NameKey`) for identity.
-2. Bare Python types are allowed as shorthand at API boundaries and normalized to `TypeKey`.
-3. No implicit conversion between type and name keys.
+1. Bare Python types are allowed as shorthand at API boundaries and normalized to `TypeKey`.
+1. No implicit conversion between type and name keys.
 
 **Example**:
 
@@ -218,7 +220,7 @@ class ConsumerLegacy:
         pass
 ```
 
----
+______________________________________________________________________
 
 ## 2. Effect System
 
@@ -294,7 +296,7 @@ if result.is_success():
 ```
 
 - **Core combinators**: map / flat_map / map_error / or_else / fold / sequence / traverse (fail-fast).
-- **Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_* (`di_effect_core.result.extensions`).
+- **Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect\_\* (`di_effect_core.result.extensions`).
 - **Types**: `class Result(Generic[E, T]): pass` | `class Success(Result[E, T]): pass` | `class Failure(Result[E, T]): pass`
 
 **Reference**: ADR-023
@@ -406,7 +408,7 @@ result = get_user(42).run(ctx)
 
 **Reference**: ADR-002, ADR-004
 
----
+______________________________________________________________________
 
 ## 3. Architecture Concepts
 
@@ -476,7 +478,7 @@ registry.add(UserService, factory) # unclear semantics
 registry.get(UserService) # confused with dict
 ```
 
----
+______________________________________________________________________
 
 ## 4. Concurrency Model
 
@@ -546,18 +548,18 @@ async def run_flow() -> Any:
 # await async_injector.run_async(fetch_data)
 ```
 
----
+______________________________________________________________________
 
 ## 5. Error Handling
 
 ### 5.1 Exception Types
 
-| Standard term (EN)      | Gloss (EN)                 | Forbidden terms        | Notes           |
-| ----------------------- | -------------------------- | ---------------------- | --------------- |
-| DependencyNotFoundError | dependency not found error | MissingDependencyError | Exception class |
-| DependencyCycleError | circular dependency error  | CircularDependencyError, CyclicDependencyError  | Exception class |
-| CompilationError        | compilation error          | BuildError             | Exception class |
-| InjectionError          | injection error            | -                      | Exception class |
+| Standard term (EN)      | Gloss (EN)                 | Forbidden terms                                | Notes           |
+| ----------------------- | -------------------------- | ---------------------------------------------- | --------------- |
+| DependencyNotFoundError | dependency not found error | MissingDependencyError                         | Exception class |
+| DependencyCycleError    | circular dependency error  | CircularDependencyError, CyclicDependencyError | Exception class |
+| CompilationError        | compilation error          | BuildError                                     | Exception class |
+| InjectionError          | injection error            | -                                              | Exception class |
 
 **Example**:
 
@@ -579,7 +581,7 @@ raise DependencyCycleError(f"Cycle: {cycle}")
 raise MissingDependencyError('Database') # less precise semantics
 ```
 
----
+______________________________________________________________________
 
 ## 6. ADR Terminology
 
@@ -611,19 +613,19 @@ Consequences: All framework errors inherit from Error; tests verify context and 
 Status: Approved # use Accepted
 ```
 
----
+______________________________________________________________________
 
 ## 7. Performance Terminology
 
 ### 7.1 Optimization
 
-| Standard term (EN) | Gloss (EN)  | Forbidden terms | Notes                        |
-| ------------------ | ----------- | --------------- | ---------------------------- |
-| compilation        | compilation | build           | Dependency graph compilation |
-| cache              | cache       | -               | Noun                         |
-| performance check  | performance check | benchmark, perf_test | Noun                     |
-| throughput         | throughput  | -               | Performance metric           |
-| latency            | latency     | -               | Performance metric           |
+| Standard term (EN) | Gloss (EN)        | Forbidden terms      | Notes                        |
+| ------------------ | ----------------- | -------------------- | ---------------------------- |
+| compilation        | compilation       | build                | Dependency graph compilation |
+| cache              | cache             | -                    | Noun                         |
+| performance check  | performance check | benchmark, perf_test | Noun                         |
+| throughput         | throughput        | -                    | Performance metric           |
+| latency            | latency           | -                    | Performance metric           |
 
 **Example**:
 
@@ -642,7 +644,7 @@ performance_result = run_performance_check()
 build_time = 10 # compilation is not build
 ```
 
----
+______________________________________________________________________
 
 ## 8. Type System
 
@@ -697,7 +699,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 
 **Reference**: ADR-002
 
----
+______________________________________________________________________
 
 ## 9. Testing Terminology
 
@@ -742,7 +744,7 @@ test_injector = Injector()
 | Strict validation             | strict validation             | hard validation                              | CI mode: invalid metadata -> error; runtime warns                      |
 | Runtime context               | runtime context (adapter)     | run context                                  | Normalized `run_id/task_id/schedule_time/attempt/upstream_tasks`       |
 
----
+______________________________________________________________________
 
 ## 10. Documentation Terminology
 
@@ -757,11 +759,11 @@ test_injector = Injector()
 
 ### 10.2 Repo Artifacts
 
-| Standard term (EN) | Gloss (EN)        | Forbidden terms      | Notes                                  |
-| ------------------ | ----------------- | -------------------- | -------------------------------------- |
-| Artifact           | generated output  | build output, assets | Stored under `var/artifacts/`, not committed |
+| Standard term (EN) | Gloss (EN)       | Forbidden terms      | Notes                                        |
+| ------------------ | ---------------- | -------------------- | -------------------------------------------- |
+| Artifact           | generated output | build output, assets | Stored under `var/artifacts/`, not committed |
 
----
+______________________________________________________________________
 
 ## 11. Forbidden Abbreviations
 
@@ -821,7 +823,7 @@ for i in range(10):
     _ = i
 ```
 
----
+______________________________________________________________________
 
 ## 12. Terminology Quick Map - EN Gloss
 
@@ -862,7 +864,7 @@ for i in range(10):
 | with_tracing | add tracing   | Result operation (enterprise feature)   |
 | with_audit   | add audit     | Result operation (enterprise extension) |
 
----
+______________________________________________________________________
 
 ## 13. FAQ
 
@@ -871,12 +873,15 @@ for i in range(10):
 ### Q1: Why use `dep` instead of `dependencies`?
 
 **A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See** Section 2.3, Section 11.1
+
 ### Q2: What is the difference between `R` and `ctx`?
 
 **A**: **Type-level vs value-level**: R is the generic parameter (`Effect[R, E, T]`), ctx is the runtime value (`_run(ctx: R)`). Analogy: R = "car" type, ctx = "my red Tesla" instance. **See** Section 2.4, Section 8.1
+
 ### Q3: Why Success/Failure instead of Ok/Err?
 
 **A**: **Enterprise self-documentation**: code reviews are instantly clear; onboarding is easier; long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See** Section 2.2
+
 ### Q4: Will `dep` and `ctx` be confused?
 
 **A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer (application developers). **See** Section 2.4
@@ -884,50 +889,55 @@ for i in range(10):
 ### Q5: What does `Effect[R, E, T]` mean?
 
 **A**: **Initials**: R = Requirement (dependencies), E = Error, T = Type (value). Mnemonic: R-E-T. **See** Section 8.1
+
 ### Q6: When to use `Computation` vs `Effect`?
 
 **A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata). Relationship: `Computation = Effect + metadata/policy`. **See** Section 2.3, ADR-002
+
 ### Q7: Why forbid `IoC`?
 
 **A**: **Precision**: IoC is too abstract (design principle); DI is concrete (implementation). Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather than "design pattern." **See** Section 1.1
+
 ### Q8: Why single-letter `R,E,T` instead of `Ctx, Err, Type`?
 
 **A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3) concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx scheme. **See** Section 8.1, ADR-002
+
 ### Q9: How to find terms quickly?
 
 **A**: Use `Ctrl+F`, check Section 12 quick maps, or use the quick index at the top.
+
 ### Q10: "See" vs "Reference"?
 
 **A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast navigation.
 
----
+______________________________________________________________________
 
 ## 14. Version History
 
-| Version | Date | Key changes |
-| --------- | ---------- | ---------------------------------------------------------------------------------- |
-| 2.9 | 2026-02-11 | Add dataset identifier and artifact terminology |
-| 2.8 | 2026-01-31 | Rename dependency cycle error to DependencyCycleError; forbid legacy alias |
-| 2.7 | 2026-01-27 | Add data platform parity/validation terms |
-| 2.6 | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%) |
-| 2.0 | 2026-01-23 | Enterprise upgrade: Success/Failure replace Ok/Err |
+| Version | Date       | Key changes                                                                |
+| ------- | ---------- | -------------------------------------------------------------------------- |
+| 2.9     | 2026-02-11 | Add dataset identifier and artifact terminology                            |
+| 2.8     | 2026-01-31 | Rename dependency cycle error to DependencyCycleError; forbid legacy alias |
+| 2.7     | 2026-01-27 | Add data platform parity/validation terms                                  |
+| 2.6     | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%)              |
+| 2.0     | 2026-01-23 | Enterprise upgrade: Success/Failure replace Ok/Err                         |
 
----
+______________________________________________________________________
 
 ## 15. Terminology Review Process
 
 ### Adding a term
 
 1. Submit a term proposal (English term, gloss, rationale)
-2. Team review (consistency, necessity)
-3. Update GLOSSARY.md
-4. Global search/replace old terms
+1. Team review (consistency, necessity)
+1. Update GLOSSARY.md
+1. Global search/replace old terms
 
 ### Deprecating a term
 
 1. Add to the "Forbidden terms" column
-2. Replace across all docs
-3. Update version history
+1. Replace across all docs
+1. Update version history
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release

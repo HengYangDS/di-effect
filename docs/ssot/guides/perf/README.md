@@ -11,7 +11,7 @@ Performance guides cover benchmarking, resource limits, and observability for pr
 
 **Philosophy**: Use standard tooling (pytest-benchmark) and clear separation of concerns (tests / tools / data / docs).
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -87,7 +87,7 @@ Performance guides cover benchmarking, resource limits, and observability for pr
 
 **Use Case**: Problem solving, optimization
 
----
+______________________________________________________________________
 
 ## Quick Start
 
@@ -137,11 +137,12 @@ summary = aggregator.summary()
 print(f"P99 latency: {summary.p99_resolution_time_ms:.2f}ms")
 ```
 
----
+______________________________________________________________________
 
 ## Directory Structure
 
 ### Tests
+
 ```
 tests/benchmarks/              # Benchmark tests
 |-- conftest.py                # Shared fixtures
@@ -151,6 +152,7 @@ tests/benchmarks/              # Benchmark tests
 ```
 
 ### Tools
+
 ```
 scripts/benchmarks/            # Benchmark utilities
 |-- baseline.py                # Manage baseline snapshots
@@ -158,6 +160,7 @@ scripts/benchmarks/            # Benchmark utilities
 ```
 
 ### Data
+
 ```
 var/benchmarks/                # Generated data (gitignored)
 |-- .baseline/                 # Versioned baselines
@@ -167,44 +170,48 @@ var/benchmarks/                # Generated data (gitignored)
 `-- latest.json                # Latest run results
 ```
 
----
+______________________________________________________________________
 
 ## Design Principles
 
 ### 1. Standard Tooling
+
 - Use pytest-benchmark (industry standard)
 - No custom benchmark runners
 - Standard JSON output format
 
 ### 2. Separation of Concerns
+
 - Tests in `tests/benchmarks/`
 - Tools in `scripts/benchmarks/`
 - Data in `var/benchmarks/`
 - Docs in `docs/ssot/guides/perf/`
 
 ### 3. Versioned Baselines
+
 - Baseline snapshots: `var/benchmarks/.baseline/NNNN_name.json`
 - Current baseline: symlink or copy to active snapshot
 - Historical tracking for trend analysis
 
 ### 4. CI-Friendly
+
 - Exit codes for regression detection
 - Configurable thresholds
 - JSON output for automation
 
----
+______________________________________________________________________
 
 ## Performance Targets
 
-| Aspect | Target | Benchmark |
-|--------|--------|-----------|
-| Compilation speedup | 3x | `test_compilation_with_cache` vs `test_compilation_without_cache` |
-| Cache speedup | 20x | `test_singleton_cache_hits` vs `test_transient_no_cache` |
-| Simple resolution | < 5ms | `test_simple_resolution` (2-level graph) |
-| Deep resolution | < 10ms | `test_deep_resolution` (10-level graph) |
-| Wide resolution | < 8ms | `test_wide_resolution` (10 dependencies) |
+| Aspect              | Target | Benchmark                                                         |
+| ------------------- | ------ | ----------------------------------------------------------------- |
+| Compilation speedup | 3x     | `test_compilation_with_cache` vs `test_compilation_without_cache` |
+| Cache speedup       | 20x    | `test_singleton_cache_hits` vs `test_transient_no_cache`          |
+| Simple resolution   | < 5ms  | `test_simple_resolution` (2-level graph)                          |
+| Deep resolution     | < 10ms | `test_deep_resolution` (10-level graph)                           |
+| Wide resolution     | < 8ms  | `test_wide_resolution` (10 dependencies)                          |
 
----
+______________________________________________________________________
 
 ## See Also
 

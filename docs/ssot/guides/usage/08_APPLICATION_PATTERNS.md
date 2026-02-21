@@ -7,7 +7,7 @@
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -15,7 +15,7 @@
 - **Next**: None (last module)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Overview
 
@@ -23,7 +23,7 @@ This section provides reusable patterns that reduce application-layer code while
 
 See guides/usage/03_ENTERPRISE_POSITIONING.md §9 for SSOT decisions.
 
----
+______________________________________________________________________
 
 ## 11. Application-Layer Minimization Patterns
 
@@ -104,7 +104,7 @@ config = load_config(
 )
 ```
 
-### 11.4 DepKey Alias Map - TypeKey <-> NameKey
+### 11.4 DepKey Alias Map - TypeKey \<-> NameKey
 
 - **Example ID**: `APP-ALIAS-001`
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.3
@@ -317,6 +317,7 @@ consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
 ```
 
 **Notes**:
+
 - Redis URLs can target Redis-protocol engines (for example, Dragonfly).
 
 ### 11.13 Package Capability Reuse - Curated Dependencies
@@ -896,7 +897,7 @@ cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
 ```
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -904,7 +905,7 @@ injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
 - **Next**: None (last module)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Example ID Index
 
@@ -913,7 +914,7 @@ This module contains 21 Application Pattern Example IDs:
 - `APP-MODULE-001`: Registry Module Packs
 - `APP-CONFIG-001`: Typed Config Adapter Boundary
 - `APP-CONFIG-002`: Layered BaseConfig Loader
-- `APP-ALIAS-001`: DepKey Alias Map - TypeKey <-> NameKey
+- `APP-ALIAS-001`: DepKey Alias Map - TypeKey \<-> NameKey
 - `APP-PROVIDER-001`: Provider Template + Lifecycle Protocol
 - `APP-RESULT-001`: Result Pipeline Composition
 - `APP-HOOKS-001`: Data-Only Hooks for Debugging
@@ -935,41 +936,48 @@ This module contains 21 Application Pattern Example IDs:
 - `APP-SPEC-ISSUE-001`: SpecIssue Filter + Format
 - `APP-SPEC-HASH-001`: Spec Fingerprint + Injector Cache
 
----
+______________________________________________________________________
 
 ## Pattern Categories
 
 ### Configuration Management (3 patterns)
+
 - APP-CONFIG-001, APP-CONFIG-002, APP-ALIAS-001
 
 ### Provider Patterns (4 patterns)
+
 - APP-MODULE-001, APP-PROVIDER-001, APP-MANIFEST-001, APP-SPEC-PACK-001
 
 ### Testing & Mocking (2 patterns)
+
 - APP-OVERLAY-001, APP-TEST-001
 
 ### System Integration (3 patterns)
+
 - APP-ADAPTER-001, APP-DF-IO-001, APP-CONNECTOR-001
 
 ### Composition Patterns (5 patterns)
+
 - APP-RESULT-001, APP-REUSE-001, APP-BOOT-001, APP-SPEC-001, APP-SPEC-MERGE-001
 
 ### Validation & Diagnostics (4 patterns)
+
 - APP-HOOKS-001, APP-HOOK-PACK-001, APP-SPEC-VALID-001, APP-SPEC-ISSUE-001
 
 ### Advanced Spec Patterns (3 patterns)
+
 - APP-SPEC-PIPE-001, APP-SPEC-OVERLAY-001, APP-SPEC-HASH-001
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Changes |
-| ------- | ---------- | ---------------------------------------------------------------------- |
-| 2.0 | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation; added pattern categories |
-| 1.5 | 2026-02-01 | Original Application-Layer Minimization Patterns section (Section 11) |
+| Version | Date       | Changes                                                                                        |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation; added pattern categories |
+| 1.5     | 2026-02-01 | Original Application-Layer Minimization Patterns section (Section 11)                          |
 
----
+______________________________________________________________________
 
 ## Maintenance
 

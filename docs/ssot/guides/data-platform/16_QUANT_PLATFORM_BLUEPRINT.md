@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -39,7 +39,7 @@
 - [Cost Model (First-Tier, Top Quant)](#cost-model-first-tier-top-quant)
 - [Next Steps](#next-steps)
 
----
+______________________________________________________________________
 
 ## Scope and Inputs
 
@@ -52,7 +52,7 @@ Inputs (confirmed):
 - Upstream sources: MySQL sync, FTP, object storage, API, files, intraday transfer, colo backhaul.
 - Core storage: DolphinDB as the unified warehouse with PIT; object storage and file storage for cold.
 - Orchestration: Airflow 3 and Dagster; runtime on K8s and VM pools.
-- SLA: tick/snapshot/minute <= 5 seconds end-to-end; batch latency less strict.
+- SLA: tick/snapshot/minute \<= 5 seconds end-to-end; batch latency less strict.
 - Availability: high availability; PIT correctness mandatory.
 - Governance: field-level access control, lineage, data map.
 - Consumers: data analysis, data mining, strategy research, live trading, risk, reporting, data service API.
@@ -60,7 +60,7 @@ Inputs (confirmed):
 
 This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and feeds the centralized hot path.
 
----
+______________________________________________________________________
 
 ## Architecture Assessment
 
@@ -74,15 +74,15 @@ Key points:
 
 Package grouping (condensed):
 
-| Group | Packages (examples) | Role | Assessment |
-| --- | --- | --- | --- |
-| Kernel | di-effect-core, di-effect-compat, di-effect-stdlib | deterministic runtime | clear boundaries, good stability |
-| Platform DSL | di-effect-data, di-effect-dataeng | spec + policy + data workflows | reasonable split between DSL and engineering |
-| Orchestration | di-effect-orchestration | scheduler adapters | correct isolation of schedulers |
-| Governance + obs | di-effect-governance, di-effect-observability, di-effect-security | audit, lineage, access control | good separation, avoid cross-coupling |
-| Integration | di-effect-db, di-effect-cloud, di-effect-api, di-effect-stream | IO, storage, messaging | aligned to adapter model |
-| Compute | di-effect-distributed, di-effect-dataframe | distributed compute, dataframe IO | optional by design |
-| Other | di-effect-events, di-effect-reactive, di-effect-saga, di-effect-web | optional patterns | ok as long as kept optional |
+| Group            | Packages (examples)                                                 | Role                              | Assessment                                   |
+| ---------------- | ------------------------------------------------------------------- | --------------------------------- | -------------------------------------------- |
+| Kernel           | di-effect-core, di-effect-compat, di-effect-stdlib                  | deterministic runtime             | clear boundaries, good stability             |
+| Platform DSL     | di-effect-data, di-effect-dataeng                                   | spec + policy + data workflows    | reasonable split between DSL and engineering |
+| Orchestration    | di-effect-orchestration                                             | scheduler adapters                | correct isolation of schedulers              |
+| Governance + obs | di-effect-governance, di-effect-observability, di-effect-security   | audit, lineage, access control    | good separation, avoid cross-coupling        |
+| Integration      | di-effect-db, di-effect-cloud, di-effect-api, di-effect-stream      | IO, storage, messaging            | aligned to adapter model                     |
+| Compute          | di-effect-distributed, di-effect-dataframe                          | distributed compute, dataframe IO | optional by design                           |
+| Other            | di-effect-events, di-effect-reactive, di-effect-saga, di-effect-web | optional patterns                 | ok as long as kept optional                  |
 
 Risks to watch:
 
@@ -90,7 +90,7 @@ Risks to watch:
 - Governance and observability need strong versioning discipline because they cut across services.
 - Ensure adapters do not leak vendor runtime behavior into core semantics.
 
----
+______________________________________________________________________
 
 ## Core Value and Design Highlights
 
@@ -111,7 +111,7 @@ Design highlights:
 - Multi-scenario reuse (data platform as reference scenario).
 - Structured event envelopes enable lineage and audit without ad hoc logging.
 
----
+______________________________________________________________________
 
 ## Enterprise Value
 
@@ -125,7 +125,7 @@ Enterprise outcomes:
 - Lower incident cost: PIT + backfill make recovery deterministic.
 - Multi-tenant governance: access and redaction are policy-driven.
 
----
+______________________________________________________________________
 
 ## Quant Scenario Fit (Pros and Cons)
 
@@ -140,14 +140,14 @@ Pros:
 
 Cons and mitigations:
 
-| Risk | Impact | Mitigation |
-| --- | --- | --- |
-| 5s SLA on centralized path | burst delays on backhaul or compute | strict budget + degrade policy + patch tables |
-| Governance overhead | slower delivery if enforced too early | phase in strict policies, use profiles |
-| Multi-tenant in shared DB | row/column policy complexity | tenant_id + dataset_id + view-level filters |
-| Dataset growth to 1000 | metadata and lineage scale pressure | automated catalog sync, owner enforcement |
+| Risk                       | Impact                                | Mitigation                                    |
+| -------------------------- | ------------------------------------- | --------------------------------------------- |
+| 5s SLA on centralized path | burst delays on backhaul or compute   | strict budget + degrade policy + patch tables |
+| Governance overhead        | slower delivery if enforced too early | phase in strict policies, use profiles        |
+| Multi-tenant in shared DB  | row/column policy complexity          | tenant_id + dataset_id + view-level filters   |
+| Dataset growth to 1000     | metadata and lineage scale pressure   | automated catalog sync, owner enforcement     |
 
----
+______________________________________________________________________
 
 ## Target Architecture
 
@@ -155,12 +155,12 @@ Cons and mitigations:
 
 Layered view:
 
-| Layer | SLA | Scope | Examples | Notes |
-| --- | --- | --- | --- | --- |
-| L0 | sub-second | colo proximity | raw feed, order book | separate system |
-| L1 | <= 5s | centralized hot path | tick, quote, snapshot, minute | strict SLA |
-| L2 | 1-5 min | intraday enrich | news, analyst, supply chain | patch L1 if late |
-| L3 | T+0/T+1 | batch and audit | fundamentals, corp actions | PIT final |
+| Layer | SLA        | Scope                | Examples                      | Notes            |
+| ----- | ---------- | -------------------- | ----------------------------- | ---------------- |
+| L0    | sub-second | colo proximity       | raw feed, order book          | separate system  |
+| L1    | \<= 5s     | centralized hot path | tick, quote, snapshot, minute | strict SLA       |
+| L2    | 1-5 min    | intraday enrich      | news, analyst, supply chain   | patch L1 if late |
+| L3    | T+0/T+1    | batch and audit      | fundamentals, corp actions    | PIT final        |
 
 High-level flow:
 
@@ -170,7 +170,7 @@ sources -> landing -> ODS (PIT) -> curated -> serving -> exports
 
 L1 is fast and minimal. L2/L3 enforce full quality and finalize PIT.
 
----
+______________________________________________________________________
 
 ## Data Flow and Storage
 
@@ -184,13 +184,13 @@ Storage strategy:
 
 Data flow:
 
-1) Ingest raw (MySQL, FTP, object storage, API, intraday transfer).
-2) Normalize schema and time fields; persist to ODS tables.
-3) Merge CDC and snapshot to PIT zipper tables (L3 final).
-4) Build curated views and derived datasets.
-5) Export to consumers (API, memmap, BI, risk).
+1. Ingest raw (MySQL, FTP, object storage, API, intraday transfer).
+1. Normalize schema and time fields; persist to ODS tables.
+1. Merge CDC and snapshot to PIT zipper tables (L3 final).
+1. Build curated views and derived datasets.
+1. Export to consumers (API, memmap, BI, risk).
 
----
+______________________________________________________________________
 
 ## Serving Strategy and Consumer SLAs
 
@@ -198,23 +198,23 @@ Data flow:
 
 Consumer lanes:
 
-| Consumer | Primary surface | Data class | SLA | Notes |
-| --- | --- | --- | --- | --- |
-| Research (analysis) | DolphinDB query + memmap | minute/daily/fundamentals | T+0/T+1 | batch-first, PIT required |
-| Mining | DolphinDB + feature exports | minute/intraday | 5 min to 1 hr | model-ready data, patch OK |
-| Strategy research | memmap + snapshots | daily/minute | minutes to hours | reproducible snapshots |
-| Live trading | hot API + cache | tick/snapshot/minute | <= 5s | minimal fields, strict SLA |
-| Risk | API + curated tables | minute/daily | <= 5s intraday | stable schemas |
-| Reporting | BI/exports | daily/fundamentals | T+1 | immutable outputs |
-| Data service | unified API | tier-based | 5s/5min/T+1 | multi-tenant gate |
+| Consumer            | Primary surface             | Data class                | SLA              | Notes                      |
+| ------------------- | --------------------------- | ------------------------- | ---------------- | -------------------------- |
+| Research (analysis) | DolphinDB query + memmap    | minute/daily/fundamentals | T+0/T+1          | batch-first, PIT required  |
+| Mining              | DolphinDB + feature exports | minute/intraday           | 5 min to 1 hr    | model-ready data, patch OK |
+| Strategy research   | memmap + snapshots          | daily/minute              | minutes to hours | reproducible snapshots     |
+| Live trading        | hot API + cache             | tick/snapshot/minute      | \<= 5s           | minimal fields, strict SLA |
+| Risk                | API + curated tables        | minute/daily              | \<= 5s intraday  | stable schemas             |
+| Reporting           | BI/exports                  | daily/fundamentals        | T+1              | immutable outputs          |
+| Data service        | unified API                 | tier-based                | 5s/5min/T+1      | multi-tenant gate          |
 
 Tiered SLO defaults (override per dataset):
 
-| Tier | Hot path freshness | Minute v0 publish p99 | L2 enrich SLA | L3 finalize | Availability | Lineage coverage |
-| --- | --- | --- | --- | --- | --- | --- |
-| Gold | <= 5s | <= 5s | <= 5 min | T+0 03:00 | 99.9% | >= 0.95 |
-| Silver | <= 15s | <= 15s | <= 30 min | T+1 08:00 | 99.5% | >= 0.90 |
-| Bronze | <= 60s | <= 60s | <= 2 hrs | T+2 12:00 | 99.0% | >= 0.80 |
+| Tier   | Hot path freshness | Minute v0 publish p99 | L2 enrich SLA | L3 finalize | Availability | Lineage coverage |
+| ------ | ------------------ | --------------------- | ------------- | ----------- | ------------ | ---------------- |
+| Gold   | \<= 5s             | \<= 5s                | \<= 5 min     | T+0 03:00   | 99.9%        | >= 0.95          |
+| Silver | \<= 15s            | \<= 15s               | \<= 30 min    | T+1 08:00   | 99.5%        | >= 0.90          |
+| Bronze | \<= 60s            | \<= 60s               | \<= 2 hrs     | T+2 12:00   | 99.0%        | >= 0.80          |
 
 Notes:
 
@@ -229,7 +229,7 @@ Serving rules:
 - Exports (memmap/files) are versioned and tied to `release.version`.
 - All serving surfaces enforce `tenant_id`, `dataset_id`, and policy metadata.
 
----
+______________________________________________________________________
 
 ## Data Tiering and Retention
 
@@ -237,15 +237,15 @@ Serving rules:
 
 Baseline tiering (adjust by volume and budget):
 
-| Dataset type | Hot store (DolphinDB) | Warm store (DolphinDB compressed) | Cold store | Baseline retention |
-| --- | --- | --- | --- | --- |
-| tick/quote/snapshot | 7-30 days | 90-180 days | object storage (Parquet) | 3-5 years |
-| minute bars | 180-365 days | 2-3 years | object storage | 5+ years |
-| daily bars + adj | 3+ years | 5+ years | object storage | 7+ years |
-| fundamentals | 3+ years | 5+ years | object storage | 7+ years |
-| analyst/news | 90-180 days | 1-2 years | object storage | 3+ years |
-| PIT meta (zipper) | 3+ years | 5+ years | object storage | 7+ years |
-| lineage/catalog | 1+ years | 2+ years | object storage | 3+ years |
+| Dataset type        | Hot store (DolphinDB) | Warm store (DolphinDB compressed) | Cold store               | Baseline retention |
+| ------------------- | --------------------- | --------------------------------- | ------------------------ | ------------------ |
+| tick/quote/snapshot | 7-30 days             | 90-180 days                       | object storage (Parquet) | 3-5 years          |
+| minute bars         | 180-365 days          | 2-3 years                         | object storage           | 5+ years           |
+| daily bars + adj    | 3+ years              | 5+ years                          | object storage           | 7+ years           |
+| fundamentals        | 3+ years              | 5+ years                          | object storage           | 7+ years           |
+| analyst/news        | 90-180 days           | 1-2 years                         | object storage           | 3+ years           |
+| PIT meta (zipper)   | 3+ years              | 5+ years                          | object storage           | 7+ years           |
+| lineage/catalog     | 1+ years              | 2+ years                          | object storage           | 3+ years           |
 
 Policy hooks:
 
@@ -258,7 +258,7 @@ Notes:
 - Hot retention is tuned for SLA and query latency, not for compliance.
 - Cold storage is the audit anchor for long history and replays.
 
----
+______________________________________________________________________
 
 ## Dataset Scale Plan (200 -> 1000)
 
@@ -266,11 +266,11 @@ Notes:
 
 Phased growth plan:
 
-| Phase | Target | Focus | Automation | Guardrails |
-| --- | --- | --- | --- | --- |
-| 1 | 200 -> 400 | market + daily expansion | schema auto-capture, catalog sync | required metadata + quality checks |
-| 2 | 400 -> 700 | alternative data (news/analyst/supply) | lineage auto-emit, classification | governance profile for sensitive data |
-| 3 | 700 -> 1000 | derived features + internal data | data product templates | cost caps + tier gates |
+| Phase | Target      | Focus                                  | Automation                        | Guardrails                            |
+| ----- | ----------- | -------------------------------------- | --------------------------------- | ------------------------------------- |
+| 1     | 200 -> 400  | market + daily expansion               | schema auto-capture, catalog sync | required metadata + quality checks    |
+| 2     | 400 -> 700  | alternative data (news/analyst/supply) | lineage auto-emit, classification | governance profile for sensitive data |
+| 3     | 700 -> 1000 | derived features + internal data       | data product templates            | cost caps + tier gates                |
 
 Onboarding template (minimum metadata):
 
@@ -286,20 +286,20 @@ Onboarding template (minimum metadata):
 
 Storage sizing heuristics (relative, validate with real volumes):
 
-| Category | Share of hot storage | Share of cold storage | Notes |
-| --- | --- | --- | --- |
-| tick/quote/snapshot | 50-70% | 60-80% | dominates raw volume |
-| minute bars | 10-20% | 10-15% | core research base |
-| daily + fundamentals | 5-10% | 5-10% | low volume, long retention |
-| alternative data | 5-15% | 5-15% | bursty, variable schema |
-| metadata + lineage | < 3% | < 3% | always retained |
+| Category             | Share of hot storage | Share of cold storage | Notes                      |
+| -------------------- | -------------------- | --------------------- | -------------------------- |
+| tick/quote/snapshot  | 50-70%               | 60-80%                | dominates raw volume       |
+| minute bars          | 10-20%               | 10-15%                | core research base         |
+| daily + fundamentals | 5-10%                | 5-10%                 | low volume, long retention |
+| alternative data     | 5-15%                | 5-15%                 | bursty, variable schema    |
+| metadata + lineage   | < 3%                 | < 3%                  | always retained            |
 
 Notes:
 
 - Use `catalog.tier` (gold/silver/bronze) to set SLO and retention by default.
 - Storage shares are directional; actuals depend on coverage and column counts.
 
----
+______________________________________________________________________
 
 ## Retention and Cost Envelope
 
@@ -307,19 +307,19 @@ Notes:
 
 Envelope by domain (baseline, adjust per tier):
 
-| Domain | Hot retention | Warm retention | Cold retention | Cost driver | Guardrail |
-| --- | --- | --- | --- | --- | --- |
-| tick/quote/snapshot | 7-30 days | 90-180 days | 3-5 years | raw volume | compress + strict hot TTL |
-| minute bars | 180-365 days | 2-3 years | 5+ years | query volume | downsample + cache |
-| daily bars + adj | 3+ years | 5+ years | 7+ years | low volume | keep full history |
-| fundamentals | 3+ years | 5+ years | 7+ years | long history | PIT compaction |
-| alternative data | 90-180 days | 1-2 years | 3+ years | schema drift | schema version gates |
-| governance/lineage | 1+ years | 2+ years | 3+ years | metadata growth | index pruning |
+| Domain              | Hot retention | Warm retention | Cold retention | Cost driver     | Guardrail                 |
+| ------------------- | ------------- | -------------- | -------------- | --------------- | ------------------------- |
+| tick/quote/snapshot | 7-30 days     | 90-180 days    | 3-5 years      | raw volume      | compress + strict hot TTL |
+| minute bars         | 180-365 days  | 2-3 years      | 5+ years       | query volume    | downsample + cache        |
+| daily bars + adj    | 3+ years      | 5+ years       | 7+ years       | low volume      | keep full history         |
+| fundamentals        | 3+ years      | 5+ years       | 7+ years       | long history    | PIT compaction            |
+| alternative data    | 90-180 days   | 1-2 years      | 3+ years       | schema drift    | schema version gates      |
+| governance/lineage  | 1+ years      | 2+ years       | 3+ years       | metadata growth | index pruning             |
 
 Budget anchors:
 
 - Data budget: 20M RMB; treat as annual storage + vendor + egress pool.
-- Aim to keep hot store <= 20-30% of data budget; cold store <= 40-50%.
+- Aim to keep hot store \<= 20-30% of data budget; cold store \<= 40-50%.
 - Reserve 10-15% for replays and backfills.
 
 Policy bindings:
@@ -333,7 +333,7 @@ Notes:
 - Always measure actual dataset size before extending hot retention.
 - Use `resource.queue` and `resource.concurrency` caps to limit expensive backfills.
 
----
+______________________________________________________________________
 
 ## Hot Path (5s) and Patch Semantics
 
@@ -354,7 +354,7 @@ Rules:
 
 Reference details: [09_STREAMING_REALTIME.md](09_STREAMING_REALTIME.md).
 
----
+______________________________________________________________________
 
 ## Hot Path Metadata Template
 
@@ -411,7 +411,7 @@ Notes:
 - Keep `catalog.tier` and `dataset.tier` aligned for policy defaults.
 - Use `governance.classification` to trigger redaction and approval gates.
 
----
+______________________________________________________________________
 
 ## L2/L3 Metadata Templates
 
@@ -486,7 +486,7 @@ Notes:
 - L2 schedules are typically 1-5 minutes; L3 is nightly.
 - Use `backfill.event_window` for intraday, `backfill.window` for daily.
 
----
+______________________________________________________________________
 
 ## PIT Backfill Run Template
 
@@ -527,11 +527,11 @@ metadata:
 
 Backfill steps (minimal):
 
-1) Freeze patch writes for the target window.
-2) Recompute minute bars from tick/quote sources.
-3) Write patch rows with incremented `patch_version`.
-4) Validate `quality.pass`, `pit.gap.count`, and parity diff.
-5) Resume patch writes and emit lineage + audit events.
+1. Freeze patch writes for the target window.
+1. Recompute minute bars from tick/quote sources.
+1. Write patch rows with incremented `patch_version`.
+1. Validate `quality.pass`, `pit.gap.count`, and parity diff.
+1. Resume patch writes and emit lineage + audit events.
 
 Outputs and evidence:
 
@@ -544,7 +544,7 @@ Notes:
 - Keep backfill windows small; avoid overlapping runs.
 - Always include `release.version` and `ownership.team` in audit payloads.
 
----
+______________________________________________________________________
 
 ## PIT Backfill Acceptance Gates
 
@@ -552,13 +552,13 @@ Notes:
 
 Acceptance checks:
 
-| Check | Signal | Default threshold | Action on fail |
-| --- | --- | --- | --- |
-| Volume parity | `data.volume.rows` | diff <= 0.5% | block publish |
-| Quality | `quality.pass` | true | block publish |
-| PIT gaps | `pit.gap.count` | 0 | freeze + replay |
-| Freshness (if L1) | `hot.e2e_latency_ms` | within tier | degrade |
-| Lineage coverage | `lineage.coverage_pct` | >= tier target | block promotion |
+| Check             | Signal                 | Default threshold | Action on fail  |
+| ----------------- | ---------------------- | ----------------- | --------------- |
+| Volume parity     | `data.volume.rows`     | diff \<= 0.5%     | block publish   |
+| Quality           | `quality.pass`         | true              | block publish   |
+| PIT gaps          | `pit.gap.count`        | 0                 | freeze + replay |
+| Freshness (if L1) | `hot.e2e_latency_ms`   | within tier       | degrade         |
+| Lineage coverage  | `lineage.coverage_pct` | >= tier target    | block promotion |
 
 Evidence bundle (minimum):
 
@@ -572,7 +572,7 @@ Notes:
 - Thresholds follow `catalog.tier` defaults unless overridden.
 - Any `pit.gap.count > 0` blocks promotion regardless of tier.
 
----
+______________________________________________________________________
 
 ## DolphinDB DDL (Hot Path)
 
@@ -629,7 +629,7 @@ Notes:
 - Keep tick data retention shorter; archive to object storage after PIT reconcile.
 - Patch tables are append-only; do not rewrite hot data.
 
----
+______________________________________________________________________
 
 ## Orchestration Skeletons (Hot and Cold)
 
@@ -684,10 +684,11 @@ Notes:
 - L3 runs during low-traffic windows; backfills are gated by PIT checks.
 
 Reference skeletons:
+
 - [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton job.
 - [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) - L3 reconcile + PIT finalize DAG.
 
----
+______________________________________________________________________
 
 ## Governance, Lineage, Data Map (Definitions)
 
@@ -711,7 +712,7 @@ Data map:
 - Searchable metadata, not just schema.
 - Used by analysts, risk, and data services.
 
----
+______________________________________________________________________
 
 ## Multi-Tenancy and Access Control
 
@@ -737,15 +738,15 @@ Enforcement points:
 
 Access matrix (quant example):
 
-| Role | Gold (hot) | Silver (core) | Bronze (experimental) | PII |
-| --- | --- | --- | --- | --- |
-| Research | read | read | read | deny unless approved |
-| Mining | read | read | read/write | deny unless approved |
-| Trading | read (latency-critical) | read | deny | deny |
-| Risk | read | read | read | masked |
-| Platform | admin | admin | admin | approved |
-| Ops | infra only | infra only | infra only | deny |
-| Governance | audit | audit | audit | approved |
+| Role       | Gold (hot)              | Silver (core) | Bronze (experimental) | PII                  |
+| ---------- | ----------------------- | ------------- | --------------------- | -------------------- |
+| Research   | read                    | read          | read                  | deny unless approved |
+| Mining     | read                    | read          | read/write            | deny unless approved |
+| Trading    | read (latency-critical) | read          | deny                  | deny                 |
+| Risk       | read                    | read          | read                  | masked               |
+| Platform   | admin                   | admin         | admin                 | approved             |
+| Ops        | infra only              | infra only    | infra only            | deny                 |
+| Governance | audit                   | audit         | audit                 | approved             |
 
 Notes:
 
@@ -761,7 +762,7 @@ from snapshot_ods
 where tenant_id = $tenant_id
 ```
 
----
+______________________________________________________________________
 
 ## Field-Level Redaction Matrix
 
@@ -769,12 +770,12 @@ where tenant_id = $tenant_id
 
 Baseline matrix (example):
 
-| Classification | Example fields | Default access | Redaction | Notes |
-| --- | --- | --- | --- | --- |
-| public | symbol, trade_date | allow | none | safe for broad sharing |
-| internal | price, volume, vwap | allow | none | internal usage only |
-| confidential | order_id, position_id | restricted | mask | requires role + approval |
-| pii | account_id, client_name, email, phone | deny | hash or null | approval + audit required |
+| Classification | Example fields                        | Default access | Redaction    | Notes                     |
+| -------------- | ------------------------------------- | -------------- | ------------ | ------------------------- |
+| public         | symbol, trade_date                    | allow          | none         | safe for broad sharing    |
+| internal       | price, volume, vwap                   | allow          | none         | internal usage only       |
+| confidential   | order_id, position_id                 | restricted     | mask         | requires role + approval  |
+| pii            | account_id, client_name, email, phone | deny           | hash or null | approval + audit required |
 
 Redaction policy (example):
 
@@ -812,7 +813,7 @@ Implementation notes:
 - Keep masking deterministic for audit; avoid reversible encryption for public views.
 - Store raw PII only in restricted zones; downstream views should never expose it.
 
----
+______________________________________________________________________
 
 ## SLA Runbook and Degradation
 
@@ -820,10 +821,10 @@ Implementation notes:
 
 SLA budget:
 
-- ingest <= 1s
-- normalize + dedupe <= 1s
-- aggregate + write <= 2s
-- publish <= 1s
+- ingest \<= 1s
+- normalize + dedupe \<= 1s
+- aggregate + write \<= 2s
+- publish \<= 1s
 
 Monitor signals:
 
@@ -834,15 +835,15 @@ Monitor signals:
 
 Degradation ladder (ordered):
 
-1) Drop heavy metrics from L1 (keep OHLCV only).
-2) Increase watermark temporarily (reduce late-event stalls).
-3) Reduce patch frequency, batch patch writes.
-4) Defer non-critical L2 enrich until L1 stabilizes.
-5) Trigger L3 backfill and reconcile.
+1. Drop heavy metrics from L1 (keep OHLCV only).
+1. Increase watermark temporarily (reduce late-event stalls).
+1. Reduce patch frequency, batch patch writes.
+1. Defer non-critical L2 enrich until L1 stabilizes.
+1. Trigger L3 backfill and reconcile.
 
 Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
----
+______________________________________________________________________
 
 ## Concrete Examples (Framework in Action)
 
@@ -865,7 +866,7 @@ Example C: intraday news and analyst notes (L2 patch)
 - Ingest news -> enrich -> attach to symbol/time -> patch minute metadata table.
 - L1 stays fast; L2 delivers context and is corrected by PIT later.
 
----
+______________________________________________________________________
 
 ## Team Plan (12 to 15, No Leader)
 
@@ -878,22 +879,22 @@ Observation:
 
 Phase 1 (12 people):
 
-| Group | FTE | Focus |
-| --- | --- | --- |
-| Platform | 3 | DSL, orchestration adapters, data services |
-| Data engineering | 3 | ingestion, CDC/PIT, DolphinDB modeling |
-| Research (analysis + mining) | 4 | analysis, mining, quality rules, ownership |
-| Infra and ops | 2 | K8s/VM, storage, monitoring, on-call |
+| Group                        | FTE | Focus                                      |
+| ---------------------------- | --- | ------------------------------------------ |
+| Platform                     | 3   | DSL, orchestration adapters, data services |
+| Data engineering             | 3   | ingestion, CDC/PIT, DolphinDB modeling     |
+| Research (analysis + mining) | 4   | analysis, mining, quality rules, ownership |
+| Infra and ops                | 2   | K8s/VM, storage, monitoring, on-call       |
 
 Phase 2 (15 people, separate analysis and mining):
 
-| Group | FTE | Focus |
-| --- | --- | --- |
-| Platform + governance | 3 | platform runtime, metadata, governance automation |
-| Data engineering | 3 | ingestion, CDC/PIT, batch pipelines |
-| Analytics | 3 | data products, BI, data quality ownership |
-| Mining | 3 | feature research, intraday signals, model data |
-| Infra and ops | 3 | SRE, storage, cost control, on-call |
+| Group                 | FTE | Focus                                             |
+| --------------------- | --- | ------------------------------------------------- |
+| Platform + governance | 3   | platform runtime, metadata, governance automation |
+| Data engineering      | 3   | ingestion, CDC/PIT, batch pipelines               |
+| Analytics             | 3   | data products, BI, data quality ownership         |
+| Mining                | 3   | feature research, intraday signals, model data    |
+| Infra and ops         | 3   | SRE, storage, cost control, on-call               |
 
 Ops responsibility:
 
@@ -901,7 +902,7 @@ Ops responsibility:
 - Platform and data engineering own data incidents and backfills.
 - A shared on-call rotation is required for trading hours.
 
----
+______________________________________________________________________
 
 ## Team With Agents and Frontier Tech
 
@@ -918,7 +919,7 @@ Suggested range:
 - 12 to 13 people (no leader) with mature automation.
 - 10 to 11 only if scope is restricted or SLAs are relaxed.
 
----
+______________________________________________________________________
 
 ## Cost Model (First-Tier, Top Quant)
 
@@ -931,13 +932,13 @@ Assumptions:
 
 15 people (no leader) baseline:
 
-| Group | FTE | Total comp per person (RMB) | Subtotal (RMB) |
-| --- | --- | --- | --- |
-| Platform + governance | 3 | 1.2M to 1.8M | 3.6M to 5.4M |
-| Data engineering | 3 | 1.1M to 1.6M | 3.3M to 4.8M |
-| Analytics | 3 | 0.8M to 1.2M | 2.4M to 3.6M |
-| Mining | 3 | 1.3M to 2.0M | 3.9M to 6.0M |
-| Infra and ops | 3 | 1.0M to 1.5M | 3.0M to 4.5M |
+| Group                 | FTE | Total comp per person (RMB) | Subtotal (RMB) |
+| --------------------- | --- | --------------------------- | -------------- |
+| Platform + governance | 3   | 1.2M to 1.8M                | 3.6M to 5.4M   |
+| Data engineering      | 3   | 1.1M to 1.6M                | 3.3M to 4.8M   |
+| Analytics             | 3   | 0.8M to 1.2M                | 2.4M to 3.6M   |
+| Mining                | 3   | 1.3M to 2.0M                | 3.9M to 6.0M   |
+| Infra and ops         | 3   | 1.0M to 1.5M                | 3.0M to 4.5M   |
 
 Total (no leader): 16.2M to 24.3M RMB, typical target 20M to 22M.
 
@@ -951,7 +952,7 @@ Leader compensation (top quant, first-tier):
 - Total comp: 13.0M to 18.0M RMB.
 - Typical target: 15M to 16M RMB with balanced seniority.
 
----
+______________________________________________________________________
 
 ## Next Steps
 

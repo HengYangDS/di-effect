@@ -613,11 +613,11 @@ Follow all checklists and templates above.
 **PR Description Template**:
 
 ```markdown
----
+______________________________________________________________________
 ## Summary
 Brief description of the example
 
----
+______________________________________________________________________
 ## Category
 - [ ] foundations
 - [ ] dsl_and_pipelines
@@ -629,17 +629,17 @@ Brief description of the example
 - [ ] orchestration
 - [ ] advanced_production
 
----
+______________________________________________________________________
 ## Difficulty
 - [ ] 🟢 Beginner
 - [ ] 🟡 Intermediate
 - [ ] 🔴 Advanced
 
----
+______________________________________________________________________
 ## What This Example Teaches
 - Bullet points of key concepts
 
----
+______________________________________________________________________
 ## Checklist
 - [ ] Follows template structure
 - [ ] Module docstring complete
@@ -651,7 +651,7 @@ Brief description of the example
 - [ ] Related Examples footer added
 - [ ] English only
 
----
+______________________________________________________________________
 ## Related Examples
 - Prerequisites: [list]
 - Next steps: [list]

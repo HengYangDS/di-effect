@@ -6,7 +6,7 @@
 - **Last Updated**: 2026-02-09
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -17,13 +17,14 @@
 - [00_04 Coverage Matrix](#00_04-coverage-matrix)
 - [Next Steps](#next-steps)
 
----
+______________________________________________________________________
 
 ## Spec/Plan/Runner Protocol
 
 > **Goal**: one execution protocol for all data-platform runs, adapters, and audits.
 
 Reference map:
+
 - Dao -> Fa -> Shu -> Yong in [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md).
 - Full-picture SSOT in [00_04_FULL_PICTURE_PROGRESS.md](../../planning/00/04_FULL_PICTURE_PROGRESS.md).
 
@@ -47,23 +48,23 @@ Key points:
 - Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.
 - RunContext is required for PIT-sensitive runs; enforce with `run.context.required=true` (or `pipeline(..., require_run_context=True)`) and adapters must preserve it in exports.
 
----
+______________________________________________________________________
 
 ## Data Platform Canonical Mapping
 
-| Concept | Canonical Artifact | Evidence |
-| --- | --- | --- |
-| Pipeline spec | `PipelineSpec`, `StepSpec` | `packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py`, `docs/ssot/guides/data-platform/01_DSL.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
-| Plan | `PipelinePlan`, `PipelineCompiler.compile_spec` | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py` |
-| Runner | `PipelineRunner.run_plan` -> `Injector.run` | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `packages/di-effect-core/src/di_effect_core/spec_plan.py` |
-| Metadata policy SSOT | `di_effect_data/policy/registry.toml` + Appendix A mirror | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
-| Policy validation | `validate_metadata` with policy engine | `packages/di-effect-data/src/di_effect_data/metadata.py`, `docs/ssot/core/06/02_POLICY_ENGINE.md` |
-| Orchestrator export | Adapter contracts compile PipelineSpec to native artifacts | `docs/ssot/guides/data-platform/03_ADAPTERS.md` |
-| Script registry | immutable script artifacts + hash pin | `packages/di-effect-data/src/di_effect_data/script_registry.py`, `docs/ssot/guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md` |
-| Observability signals | event envelope + hook schema | `docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md`, `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md` |
-| Run context | `RunContext` (PIT, calendar, symbology, universe) | `docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md` |
+| Concept               | Canonical Artifact                                         | Evidence                                                                                                                                                              |
+| --------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pipeline spec         | `PipelineSpec`, `StepSpec`                                 | `packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py`, `docs/ssot/guides/data-platform/01_DSL.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
+| Plan                  | `PipelinePlan`, `PipelineCompiler.compile_spec`            | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`                                                                                                         |
+| Runner                | `PipelineRunner.run_plan` -> `Injector.run`                | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `packages/di-effect-core/src/di_effect_core/spec_plan.py`                                              |
+| Metadata policy SSOT  | `di_effect_data/policy/registry.toml` + Appendix A mirror  | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md)    |
+| Policy validation     | `validate_metadata` with policy engine                     | `packages/di-effect-data/src/di_effect_data/metadata.py`, `docs/ssot/core/06/02_POLICY_ENGINE.md`                                                                     |
+| Orchestrator export   | Adapter contracts compile PipelineSpec to native artifacts | `docs/ssot/guides/data-platform/03_ADAPTERS.md`                                                                                                                       |
+| Script registry       | immutable script artifacts + hash pin                      | `packages/di-effect-data/src/di_effect_data/script_registry.py`, `docs/ssot/guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE.md`                               |
+| Observability signals | event envelope + hook schema                               | `docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md`, `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md`                                                            |
+| Run context           | `RunContext` (PIT, calendar, symbology, universe)          | `docs/ssot/guides/data-platform/14_DOMAIN_MODELING.md`                                                                                                                |
 
----
+______________________________________________________________________
 
 ## Cross-Scenario Alignment
 
@@ -75,7 +76,7 @@ Key takeaways:
 - Deterministic compile and Result boundaries remain the invariant regardless of orchestration target.
 - See Appendix U in [90_APPENDIX.md](90_APPENDIX.md) for the shared contract matrix.
 
----
+______________________________________________________________________
 
 ## Deterministic Compile Rules
 
@@ -95,20 +96,20 @@ Canonical references:
 - `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`
 - `packages/di-effect-data/src/di_effect_data/policy/registry.toml`
 
----
+______________________________________________________________________
 
 ## 00_04 Coverage Matrix
 
-| 00_04 item | Canonical artifact | Evidence |
-| --- | --- | --- |
-| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/core/01/01_LAYERS_DSL.md` |
-| Canonical SSOT model | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/REGISTRY.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
-| DSL minimalism + deterministic compile | Edge normalization + stable order + metadata precedence | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md` |
-| Metadata SSOT + lint | Registry TOML + Appendix A mirror + lint script | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
-| Progress snapshot + update protocol | Alignment + closed-loop checklists | `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/ssot/planning/00/03_CLOSED_LOOP_CHECKLIST.md` |
-| Doc registry | Single doc index | `docs/ssot/REGISTRY.md` |
+| 00_04 item                                 | Canonical artifact                                                | Evidence                                                                                                                                                           |
+| ------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/core/01/01_LAYERS_DSL.md`                                                                          |
+| Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/ssot/REGISTRY.md`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md`                                |
+| DSL minimalism + deterministic compile     | Edge normalization + stable order + metadata precedence           | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `docs/ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md`                                               |
+| Metadata SSOT + lint                       | Registry TOML + Appendix A mirror + lint script                   | `packages/di-effect-data/src/di_effect_data/policy/registry.toml`, `docs/ssot/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
+| Progress snapshot + update protocol        | Alignment + closed-loop checklists                                | `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/ssot/planning/00/03_CLOSED_LOOP_CHECKLIST.md`                                                        |
+| Doc registry                               | Single doc index                                                  | `docs/ssot/REGISTRY.md`                                                                                                                                            |
 
----
+______________________________________________________________________
 
 ## Next Steps
 

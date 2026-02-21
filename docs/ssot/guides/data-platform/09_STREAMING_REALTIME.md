@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -21,7 +21,7 @@
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 - [Related Guides](#related-guides)
 
----
+______________________________________________________________________
 
 ## Scope and Principles
 
@@ -34,22 +34,22 @@ Key takeaways:
 - PIT + backfill remain the safety net for replay and correction.
 - Streaming pipelines reuse the same Spec -> Plan -> Run substrate.
 
----
+______________________________________________________________________
 
 ## Minimal Contract
 
 > **Goal**: Keep streaming metadata consistent with batch contracts.
 
-| Metadata key           | Purpose                        | Example             |
-| ---------------------- | ------------------------------ | ------------------- |
-| `trigger.type`         | run trigger                    | `event`             |
-| `trigger.source`       | event source                   | `kafka`             |
-| `trigger.event`        | event identity                 | `topic://orders`    |
-| `checkpoint.store.type`| stream checkpoint backend      | `redis`             |
-| `checkpoint.store.uri` | checkpoint store URI           | `redis://checkpoint:6379/0` |
-| `checkpoint.key`       | consumer checkpoint key        | `orders:offset`     |
-| `obs.freshness_sla_s`  | latency SLO (seconds)          | `60`                |
-| `backfill.late_policy` | late data handling             | `quarantine`        |
+| Metadata key            | Purpose                   | Example                     |
+| ----------------------- | ------------------------- | --------------------------- |
+| `trigger.type`          | run trigger               | `event`                     |
+| `trigger.source`        | event source              | `kafka`                     |
+| `trigger.event`         | event identity            | `topic://orders`            |
+| `checkpoint.store.type` | stream checkpoint backend | `redis`                     |
+| `checkpoint.store.uri`  | checkpoint store URI      | `redis://checkpoint:6379/0` |
+| `checkpoint.key`        | consumer checkpoint key   | `orders:offset`             |
+| `obs.freshness_sla_s`   | latency SLO (seconds)     | `60`                        |
+| `backfill.late_policy`  | late data handling        | `quarantine`                |
 
 Notes:
 
@@ -60,15 +60,15 @@ Notes:
 - For Kafka sources, set `source.params` (bootstrap servers, topics) or `source.uri`.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 
----
+______________________________________________________________________
 
 ## Integration Patterns
 
-| Pattern                     | Description                                   | When to use                     |
-| --------------------------- | --------------------------------------------- | ------------------------------- |
-| CDC stream ingestion        | CDC -> stream processor -> sink               | near real-time sync             |
-| Event-triggered pipelines   | events trigger batch-like steps               | lightweight event workflows     |
-| Dual-path batch + streaming | stream for freshness, batch for correctness   | strict consistency + low latency|
+| Pattern                     | Description                                 | When to use                      |
+| --------------------------- | ------------------------------------------- | -------------------------------- |
+| CDC stream ingestion        | CDC -> stream processor -> sink             | near real-time sync              |
+| Event-triggered pipelines   | events trigger batch-like steps             | lightweight event workflows      |
+| Dual-path batch + streaming | stream for freshness, batch for correctness | strict consistency + low latency |
 
 Minimal example (event-driven step):
 
@@ -91,7 +91,7 @@ steps:
       checkpoint.key: orders:offset
 ```
 
----
+______________________________________________________________________
 
 ## Quant Centralized Hot Path (5s SLA)
 
@@ -102,14 +102,14 @@ the centralized backhaul and distribution layer for quant research, trading, ris
 
 ### Hot/Cold Path Split
 
-| Layer | SLA target | Scope | Examples | Notes |
-| --- | --- | --- | --- | --- |
-| L0 (colo) | sub-second | exchange proximity | raw feeds, order book | separate system; only backhaul to center |
-| L1 (hot) | <=5s | centralized critical path | tick/quote/snapshot, minute bars | strict budget, minimal checks |
-| L2 (warm) | 1-5 min | intraday enrich | news, analyst, supply/industry, virtual position adjust | may patch hot outputs |
-| L3 (cold) | T+0/T+1 | batch & audits | fundamentals, corp actions, ST/halts, daily factors | full quality + PIT finalize |
+| Layer     | SLA target | Scope                     | Examples                                                | Notes                                    |
+| --------- | ---------- | ------------------------- | ------------------------------------------------------- | ---------------------------------------- |
+| L0 (colo) | sub-second | exchange proximity        | raw feeds, order book                                   | separate system; only backhaul to center |
+| L1 (hot)  | \<=5s      | centralized critical path | tick/quote/snapshot, minute bars                        | strict budget, minimal checks            |
+| L2 (warm) | 1-5 min    | intraday enrich           | news, analyst, supply/industry, virtual position adjust | may patch hot outputs                    |
+| L3 (cold) | T+0/T+1    | batch & audits            | fundamentals, corp actions, ST/halts, daily factors     | full quality + PIT finalize              |
 
-### Hot Path Flow (<=5s)
+### Hot Path Flow (\<=5s)
 
 ```
 ingest -> normalize -> dedupe -> stream_window -> minute_base(v0) -> publish -> patch(v1+)
@@ -134,13 +134,13 @@ Key notes:
 
 Use the standard streaming contract keys and fix the SLA:
 
-| Metadata key | Value (L1 hot path) | Notes |
-| --- | --- | --- |
-| `obs.freshness_sla_s` | `5` | end-to-end target for tick/snapshot/minute |
-| `trigger.type` | `event` | event-driven execution |
-| `trigger.source` | `kafka` (or `redis`) | depends on upstream transport |
-| `checkpoint.store.type` | `redis` | offsets + watermarks |
-| `backfill.late_policy` | `patch` | late data generates patch rows |
+| Metadata key            | Value (L1 hot path)  | Notes                                      |
+| ----------------------- | -------------------- | ------------------------------------------ |
+| `obs.freshness_sla_s`   | `5`                  | end-to-end target for tick/snapshot/minute |
+| `trigger.type`          | `event`              | event-driven execution                     |
+| `trigger.source`        | `kafka` (or `redis`) | depends on upstream transport              |
+| `checkpoint.store.type` | `redis`              | offsets + watermarks                       |
+| `backfill.late_policy`  | `patch`              | late data generates patch rows             |
 
 ### DolphinDB Table Templates (Hot Path)
 
@@ -223,12 +223,13 @@ on b.symbol = p.symbol and b.minute_ts = p.minute_ts
 
 ### Scheduler Responsibilities (Dagster vs Airflow)
 
-| Scheduler | Primary duties | Trigger |
-| --- | --- | --- |
-| Dagster | hot path streaming assets, minute aggregation, SLA monitors | event or 1s micro-batch |
-| Airflow | nightly reconcile, PIT fix, governance exports, backfill | time (T+0/T+1) |
+| Scheduler | Primary duties                                              | Trigger                 |
+| --------- | ----------------------------------------------------------- | ----------------------- |
+| Dagster   | hot path streaming assets, minute aggregation, SLA monitors | event or 1s micro-batch |
+| Airflow   | nightly reconcile, PIT fix, governance exports, backfill    | time (T+0/T+1)          |
 
 Reference skeletons:
+
 - Airflow: [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py) (nightly reconcile/backfill)
 - Dagster: [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) (hot path streaming assets)
 
@@ -236,10 +237,10 @@ Reference skeletons:
 
 Budget split (example):
 
-- ingest <= 1s
-- normalize + dedupe <= 1s
-- aggregate + write <= 2s
-- publish <= 1s
+- ingest \<= 1s
+- normalize + dedupe \<= 1s
+- aggregate + write \<= 2s
+- publish \<= 1s
 
 Degradation strategy:
 
@@ -249,7 +250,7 @@ Degradation strategy:
 
 Operational detail: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
----
+______________________________________________________________________
 
 ## Hot Path Health Score and Data Map Sync
 
@@ -299,20 +300,20 @@ Notes:
 - Health scoring rules live in the runbook; see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 - For snapshot fields, see [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 
----
+______________________________________________________________________
 
 ## Adapter Deliverables (Minimum)
 
 > **Goal**: Make streaming integrations operational with minimal artifacts.
 
-| Deliverable        | Description                         | Verification signal   |
-| ------------------ | ----------------------------------- | --------------------- |
-| Source connector   | stream source connector + auth      | offsets advance       |
-| Checkpoint store   | offset/watermark persistence        | checkpoint resumes    |
-| Lineage + catalog  | dataset ids + lineage emit          | lineage graph updates |
-| Latency metrics    | freshness + lag signals             | SLO dashboard green   |
-| Backpressure       | batch size vs capacity ratio        | backpressure ratio OK |
-| PIT fallback       | backfill path for correctness       | replay succeeds       |
+| Deliverable       | Description                    | Verification signal   |
+| ----------------- | ------------------------------ | --------------------- |
+| Source connector  | stream source connector + auth | offsets advance       |
+| Checkpoint store  | offset/watermark persistence   | checkpoint resumes    |
+| Lineage + catalog | dataset ids + lineage emit     | lineage graph updates |
+| Latency metrics   | freshness + lag signals        | SLO dashboard green   |
+| Backpressure      | batch size vs capacity ratio   | backpressure ratio OK |
+| PIT fallback      | backfill path for correctness  | replay succeeds       |
 
 Helper APIs:
 
@@ -320,7 +321,7 @@ Helper APIs:
 - `di_effect_data.streaming.register_kafka_io`: register Kafka source in `IOManager`.
 - `di_effect_data.streaming.kafka_source_step`: low-code step spec builder for Kafka ingestion.
 
----
+______________________________________________________________________
 
 ## Operational Guardrails
 
@@ -330,7 +331,7 @@ Helper APIs:
 - Define retry budgets to avoid backpressure cascades.
 - Track `stream.backpressure_ratio` and alert when sustained > 1.0.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 
@@ -338,14 +339,14 @@ Helper APIs:
 - Smoke test: `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`
 - Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events are used.
 
----
+______________________________________________________________________
 
 ## What This Guide Does Not Redesign
 
 - Stream processors, broker semantics, or delivery guarantees.
 - Vendor-specific ingestion APIs or consumer SDKs.
 
----
+______________________________________________________________________
 
 ## Related Guides
 

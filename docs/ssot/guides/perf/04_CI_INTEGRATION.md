@@ -4,13 +4,13 @@
 - **Last Updated**: 2026-02-19
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
----
+______________________________________________________________________
 
 ## Overview
 
 Integrate benchmark regression detection into CI/CD pipelines to catch performance degradations before they reach production.
 
----
+______________________________________________________________________
 
 ## GitHub Actions Example
 
@@ -126,7 +126,7 @@ jobs:
           path: var/benchmarks/.baseline
 ```
 
----
+______________________________________________________________________
 
 ## GitLab CI Example
 
@@ -187,7 +187,7 @@ update_baseline:
     - main
 ```
 
----
+______________________________________________________________________
 
 ## Jenkins Pipeline Example
 
@@ -251,7 +251,7 @@ pipeline {
 }
 ```
 
----
+______________________________________________________________________
 
 ## Configuration
 
@@ -275,25 +275,30 @@ THRESHOLDS = {
 Choose baseline update strategy:
 
 1. **Manual**: Update baseline on each release
+
    ```bash
    python -m scripts.benchmarks.baseline save v1.2.0
    ```
 
-2. **Automatic on main**: Auto-update when merging to main
+1. **Automatic on main**: Auto-update when merging to main
+
    ```yaml
-  - name: Auto-save baseline
-     if: github.ref == 'refs/heads/main'
-     run: python -m scripts.benchmarks.baseline save main
    ```
+
+- name: Auto-save baseline
+  if: github.ref == 'refs/heads/main'
+  run: python -m scripts.benchmarks.baseline save main
+
+````
 
 3. **Weekly snapshot**: Scheduled baseline updates
-   ```yaml
-   on:
-     schedule:
-    - cron: '0 0 * * 0'  # Sunday midnight
-   ```
+```yaml
+on:
+  schedule:
+ - cron: '0 0 * * 0'  # Sunday midnight
+````
 
----
+______________________________________________________________________
 
 ## Notifications
 
@@ -339,11 +344,12 @@ Choose baseline update strategy:
     to: team@example.com
 ```
 
----
+______________________________________________________________________
 
 ## Best Practices
 
 ### 1. Fail Fast
+
 ```yaml
 - name: Quick smoke test
   run: pytest tests/benchmarks/test_compilation.py::test_compilation_with_cache --benchmark-only
@@ -354,6 +360,7 @@ Choose baseline update strategy:
 ```
 
 ### 2. Parallel Execution
+
 ```yaml
 strategy:
   matrix:
@@ -365,6 +372,7 @@ parallel: 3
 ```
 
 ### 3. Cache Dependencies
+
 ```yaml
 - uses: actions/cache@v4
   with:
@@ -373,6 +381,7 @@ parallel: 3
 ```
 
 ### 4. Conditional Runs
+
 ```yaml
 # Only run on performance-related changes
 - name: Check if benchmarks needed
@@ -387,7 +396,7 @@ parallel: 3
   run: pytest tests/benchmarks/
 ```
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
@@ -423,7 +432,7 @@ timeout-minutes: 60  # Increase from 30
 - run: pytest tests/benchmarks/test_compilation.py --benchmark-only
 ```
 
----
+______________________________________________________________________
 
 ## See Also
 

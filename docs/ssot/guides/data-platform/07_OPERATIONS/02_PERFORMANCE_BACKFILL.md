@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -16,7 +16,7 @@
 - [Connection Pool, Parallelism, and Resource Management](#connection-pool-parallelism-and-resource-management)
 - [Backfill, Partitioning, Checkpoint, Retry](#backfill-partitioning-checkpoint-retry)
 
----
+______________________________________________________________________
 
 ## Performance and Robustness
 
@@ -37,7 +37,7 @@ Principles:
 - Preserve Result boundaries.
 - Immutable specs for stable cache keys and reproducibility.
 
----
+______________________________________________________________________
 
 ## Connection Pool, Parallelism, and Resource Management
 
@@ -84,7 +84,7 @@ Notes:
 - Keep shared resources isolated with scopes or external locks.
 - Avoid implicit parallelism in the sync Injector.
 
----
+______________________________________________________________________
 
 ## Backfill, Partitioning, Checkpoint, Retry
 
@@ -130,12 +130,12 @@ Cross-mode validation (minimal):
 
 Backfill adapter mapping:
 
-| Orchestrator     | Mapping                                                                                                                                                                    | Notes                                          |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Orchestrator     | Mapping                                                                                                                                                            | Notes                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
 | Airflow          | `catchup=True` when `backfill.window`/`event_window`; `max_active_runs` from `backfill.max_runs`; `pool`/`pool_slots` from `resource.queue`/`resource.concurrency` | pools limit fan-out                            |
-| Dagster          | `DailyPartitionsDefinition(start_date, end_date)` from `backfill.window`                                                                                                   | partitions                                     |
-| Prefect          | pass `backfill.*` as deployment parameters; create flow run with tag `backfill`                                                                                        | `get_client().create_flow_run_from_deployment` |
-| DolphinScheduler | complement run with `processDefinitionCode`; `startParams=backfill.window`; `triggerType='complement'`; `maxRunning` from `backfill.max_runs`                  | version-specific                               |
+| Dagster          | `DailyPartitionsDefinition(start_date, end_date)` from `backfill.window`                                                                                           | partitions                                     |
+| Prefect          | pass `backfill.*` as deployment parameters; create flow run with tag `backfill`                                                                                    | `get_client().create_flow_run_from_deployment` |
+| DolphinScheduler | complement run with `processDefinitionCode`; `startParams=backfill.window`; `triggerType='complement'`; `maxRunning` from `backfill.max_runs`                      | version-specific                               |
 
 ### Replay/Patch/Revise Job Report Template (Minimal)
 
@@ -143,11 +143,11 @@ Backfill adapter mapping:
 
 Job types:
 
-| Type | Trigger | Goal | Resource pool |
-| --- | --- | --- | --- |
-| replay | historical recompute | window consistency | batch |
-| patch | late-event repair | L1/L2 correction | patch |
-| revise | logic change | versioned outputs | batch |
+| Type   | Trigger              | Goal               | Resource pool |
+| ------ | -------------------- | ------------------ | ------------- |
+| replay | historical recompute | window consistency | batch         |
+| patch  | late-event repair    | L1/L2 correction   | patch         |
+| revise | logic change         | versioned outputs  | batch         |
 
 Required fields (minimum):
 
@@ -179,10 +179,10 @@ Notes:
 
 Partitioning + checkpoint:
 
-| Spec             | Fields                                           | Notes                                                                                                                                                       |
-| ---------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec             | Fields                                           | Notes                                                                                                                                               |
+| ---------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PartitionSpec`  | `key`, `granularity`, `mode='batch'`, `timezone` | Airflow data intervals, Dagster partitions, Prefect schedules; streaming uses windowed partitions with watermarks; store in `PipelineSpec.metadata` |
-| `CheckpointSpec` | `key`, `store`, `interval`, `metadata`           | store in Redis/PostgreSQL/object storage; streaming uses watermarks/offsets; attach in `StepSpec.metadata`                                                  |
+| `CheckpointSpec` | `key`, `store`, `interval`, `metadata`           | store in Redis/PostgreSQL/object storage; streaming uses watermarks/offsets; attach in `StepSpec.metadata`                                          |
 
 Contract:
 

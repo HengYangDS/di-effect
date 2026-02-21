@@ -4,13 +4,13 @@
 - **Last Updated**: 2026-02-20
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
----
+______________________________________________________________________
 
 ## Overview
 
 Export performance metrics to monitoring systems (Prometheus, Datadog, CloudWatch) for production observability.
 
----
+______________________________________________________________________
 
 ## Prometheus Integration
 
@@ -132,7 +132,7 @@ sum(rate(di_effect_cache_hits_total[5m]))
 rate(di_effect_compilation_duration_seconds_count[5m])
 ```
 
----
+______________________________________________________________________
 
 ## Datadog Integration
 
@@ -225,7 +225,7 @@ logs_config:
 }
 ```
 
----
+______________________________________________________________________
 
 ## CloudWatch Integration
 
@@ -313,7 +313,7 @@ Resources:
       ComparisonOperator: LessThanThreshold
 ```
 
----
+______________________________________________________________________
 
 ## Grafana Dashboards
 
@@ -355,7 +355,7 @@ Resources:
 }
 ```
 
----
+______________________________________________________________________
 
 ## Alert Rules
 
@@ -394,16 +394,18 @@ groups:
           description: "Cache hit rate is {{ $value | humanizePercentage }}"
 ```
 
----
+______________________________________________________________________
 
 ## Best Practices
 
 ### 1. Metric Naming
+
 - Use consistent prefixes: `di_effect.*`
 - Include units in names: `_seconds`, `_bytes`
 - Use tags/labels for dimensions
 
 ### 2. Sampling
+
 For high-volume applications, sample metrics:
 
 ```python
@@ -417,6 +419,7 @@ if should_record_metric():
 ```
 
 ### 3. Aggregation
+
 Pre-aggregate metrics before export:
 
 ```python
@@ -431,6 +434,7 @@ record_aggregated_metrics(summary)
 ```
 
 ### 4. Error Tracking
+
 Always track errors separately:
 
 ```python
@@ -443,7 +447,7 @@ except Exception as e:
     raise
 ```
 
----
+______________________________________________________________________
 
 ## See Also
 

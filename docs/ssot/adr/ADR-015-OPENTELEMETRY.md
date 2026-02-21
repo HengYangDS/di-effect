@@ -17,9 +17,8 @@
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
 > **Usage**: Enable OpenTelemetry via the plugin; core remains no-op when the plugin is not registered.
->
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -32,6 +31,7 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
@@ -39,17 +39,18 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Enterprise environments often standardize on OpenTelemetry. Mandatory instrumentation would increase footprint and operational coupling, so integration must be opt-in.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How can the framework support OpenTelemetry without imposing mandatory usage or configuration?
+
 ### First-Principles Requirements - Invariants
 
 - **Zero mandatory overhead**: Core must run without OpenTelemetry configured or enabled.
@@ -79,7 +80,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -92,11 +93,12 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
+
 - **Dependency reuse**: Use opentelemetry-api/sdk from `pyproject.toml`; avoid custom tracing stacks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -107,7 +109,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 - The plugin uses OpenTelemetry API/SDK directly; if tracing is not configured, it behaves as a no-op.
 - Span naming and attributes are standardized to keep dashboards comparable across services.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -121,7 +123,7 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 - **Strengths**: Zero cost when disabled; compatible with enterprise stacks.
 - **Constraints**: Requires explicit configuration.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -131,9 +133,9 @@ Enterprise environments often standardize on OpenTelemetry. Mandatory instrument
 ### Derivation Steps - From Invariants to Design
 
 1. Zero mandatory overhead -> plugin via registration.
-2. Pluggability -> hook-based integration.
+1. Pluggability -> hook-based integration.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -157,7 +159,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core emits hooks only; OpenTelemetry lives entirely in optional plugins.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -172,14 +174,14 @@ flowchart LR
 | ---------------------- | -------------- | ------ | -------------------------------- |
 | Integration complexity | Setup friction | Medium | Provide example plugins and docs |
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
 - OpenTelemetry API/SDK are extension dependencies; exporters and configuration remain application-owned.
 - Keep hook interfaces backward compatible.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -188,7 +190,7 @@ flowchart LR
 | Always-on integration | Removes opt-in boundary    | Not adopted |
 | No integration        | Enterprise tracing blocked | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -197,7 +199,7 @@ flowchart LR
 - **ADR-027**: Hook contracts and event taxonomy
 - OpenTelemetry: https://opentelemetry.io/
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -244,12 +246,12 @@ Notes:
 - Use stable names to keep dashboards consistent across deployments.
 - Attributes should avoid sensitive data and remain low-cardinality.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                                |
 | ------- | ---------- | ----------------------------------------------------- |
-| 2.3 | 2026-01-26 | Move OTel API/SDK to extensions; keep core hooks only |
-| 2.2 | 2026-01-26 | Clarify exporter boundary |
-| 1.0 | 2026-01-21 | Plugin-based integration proposed |
+| 2.3     | 2026-01-26 | Move OTel API/SDK to extensions; keep core hooks only |
+| 2.2     | 2026-01-26 | Clarify exporter boundary                             |
+| 1.0     | 2026-01-21 | Plugin-based integration proposed                     |

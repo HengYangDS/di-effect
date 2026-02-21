@@ -4,18 +4,20 @@
 - **Last Updated**: 2026-02-19
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
----
+______________________________________________________________________
 
 ## Common Issues
 
 ### 1. Slow Resolution Performance
 
 **Symptoms**:
+
 - High P99 latency (> 100ms)
 - Resolution takes longer than expected
 - Application feels sluggish
 
 **Diagnosis**:
+
 ```python
 service, metrics = injector.resolve_with_metrics(MyService)
 print(f"Resolution time: {metrics.resolution_time_ms}ms")
@@ -28,6 +30,7 @@ print(f"Max stack depth: {metrics.max_stack_depth}")
 **Solutions**:
 
 #### A. Enable compilation cache
+
 ```python
 from di_effect_core.injector.config import DIConfig
 
@@ -36,12 +39,14 @@ injector = Injector(config=config)
 ```
 
 #### B. Warm critical services
+
 ```python
 # At application startup
 injector.resolve(MyService)
 ```
 
 #### C. Check for deep dependency chains
+
 ```python
 # If max_stack_depth > 20, consider refactoring
 if metrics.max_stack_depth > 20:
@@ -52,11 +57,13 @@ if metrics.max_stack_depth > 20:
 ### 2. Low Cache Hit Rate
 
 **Symptoms**:
+
 - Cache hit rate < 80%
 - Many repeated resolutions
 - High `cache_misses` count
 
 **Diagnosis**:
+
 ```python
 hit_rate = metrics.cache_hits / (metrics.cache_hits + metrics.cache_misses)
 print(f"Cache hit rate: {hit_rate:.1%}")
@@ -68,6 +75,7 @@ if hit_rate < 0.8:
 **Solutions**:
 
 #### A. Check singleton scopes
+
 ```python
 # Make sure services are registered as singletons
 @attrs.define
@@ -79,6 +87,7 @@ injector.register(MyService, MyService, scope='singleton')
 ```
 
 #### B. Verify registration order
+
 ```python
 # Register dependencies before dependent services
 injector.register(Database, Database)  # Register first
@@ -86,6 +95,7 @@ injector.register(Repository, Repository)  # Then dependent
 ```
 
 #### C. Check for dynamic dependencies
+
 ```python
 # Avoid this pattern (creates new instances every time)
 class BadService:
@@ -101,11 +111,13 @@ class GoodService:
 ### 3. Memory Growth
 
 **Symptoms**:
+
 - Application memory usage grows over time
 - Eventually OOM errors
 - `graph_size` keeps increasing
 
 **Diagnosis**:
+
 ```python
 stats = injector.dependency_graph.get_statistics()
 print(f"Graph size: {stats.node_count}")
@@ -120,6 +132,7 @@ print(f"Objects: {len(gc.get_objects())}")
 **Solutions**:
 
 #### A. Check for scope leaks
+
 ```python
 # Ensure scoped services are properly disposed
 with injector.scope() as scoped_injector:
@@ -129,6 +142,7 @@ with injector.scope() as scoped_injector:
 ```
 
 #### B. Limit singleton cache size
+
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
@@ -140,6 +154,7 @@ injector = Injector(config=config)
 ```
 
 #### C. Review circular dependencies
+
 ```python
 # Check for cycles
 try:
@@ -152,11 +167,13 @@ except DependencyCycleError as e:
 ### 4. Compilation Takes Too Long
 
 **Symptoms**:
+
 - First resolution very slow (> 1s)
 - `compilation_time_ms` high
 - Startup time long
 
 **Diagnosis**:
+
 ```python
 print(f"Compilation time: {metrics.compilation_time_ms}ms")
 print(f"Graph size: {metrics.graph_size}")
@@ -168,6 +185,7 @@ if metrics.compilation_time_ms > 1000:
 **Solutions**:
 
 #### A. Compile incrementally
+
 ```python
 # Compile in stages for critical computations
 plan_core = injector.compile_spec(core_computation)
@@ -175,6 +193,7 @@ plan_feature = injector.compile_spec(feature_computation)
 ```
 
 #### B. Use lazy compilation
+
 ```python
 config = DIConfig(auto_compile=False)
 injector = Injector(config=config)
@@ -185,6 +204,7 @@ if need_performance:
 ```
 
 #### C. Profile compilation
+
 ```python
 import cProfile
 
@@ -200,11 +220,13 @@ pr.print_stats(sort='cumulative')
 ### 5. Excessive Dependencies
 
 **Symptoms**:
+
 - `dependencies_resolved` very high
 - Many transitive dependencies
 - Complex dependency graph
 
 **Diagnosis**:
+
 ```python
 print(f"Dependencies resolved: {metrics.dependencies_resolved}")
 
@@ -215,6 +237,7 @@ if metrics.dependencies_resolved > 50:
 **Solutions**:
 
 #### A. Use dependency interfaces
+
 ```python
 # Instead of depending on concrete types
 class ServiceA:
@@ -229,6 +252,7 @@ class ServiceB:
 ```
 
 #### B. Group related dependencies
+
 ```python
 # Create a "context" object
 @attrs.define
@@ -244,6 +268,7 @@ class Service:
 ```
 
 #### C. Use lazy dependencies
+
 ```python
 from di_effect_core.runtime.lazy import Lazy
 
@@ -260,11 +285,13 @@ class Service:
 ### 6. Resolution Depth Exceeded
 
 **Symptoms**:
+
 - `ResourceLimitError` thrown
 - `max_resolution_depth` exceeded
 - Circular dependency suspected
 
 **Diagnosis**:
+
 ```python
 from di_effect_core.exceptions.resource import ResourceLimitError
 
@@ -279,6 +306,7 @@ except ResourceLimitError as e:
 **Solutions**:
 
 #### A. Increase depth limit (temporary)
+
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
@@ -289,6 +317,7 @@ injector = Injector(config=config)
 ```
 
 #### B. Break circular dependencies
+
 ```python
 # Use Lazy[T] to break cycles
 @attrs.define
@@ -303,6 +332,7 @@ class ServiceB:
 ```
 
 #### C. Refactor dependency chain
+
 ```python
 # Flatten deep chains
 # Before: A -> B -> C -> D -> E (depth 5)
@@ -312,11 +342,13 @@ class ServiceB:
 ### 7. Benchmark Variance
 
 **Symptoms**:
+
 - Benchmark results unstable
 - High standard deviation
 - Inconsistent P99 values
 
 **Diagnosis**:
+
 ```bash
 pytest tests/benchmarks/ -v --benchmark-columns=min,max,mean,stddev
 ```
@@ -324,6 +356,7 @@ pytest tests/benchmarks/ -v --benchmark-columns=min,max,mean,stddev
 **Solutions**:
 
 #### A. Increase warmup
+
 ```bash
 pytest tests/benchmarks/ \
   --benchmark-warmup=on \
@@ -331,11 +364,13 @@ pytest tests/benchmarks/ \
 ```
 
 #### B. Disable garbage collection
+
 ```bash
 pytest tests/benchmarks/ --benchmark-disable-gc
 ```
 
 #### C. Run more iterations
+
 ```bash
 pytest tests/benchmarks/ \
   --benchmark-min-rounds=100 \
@@ -343,6 +378,7 @@ pytest tests/benchmarks/ \
 ```
 
 #### D. Isolate benchmarks
+
 ```python
 # Use setup/teardown to reset state
 def test_resolution(benchmark):
@@ -358,7 +394,7 @@ def test_resolution(benchmark):
     )
 ```
 
----
+______________________________________________________________________
 
 ## Debugging Tools
 
@@ -425,7 +461,7 @@ def resolve_many():
 resolve_many()
 ```
 
----
+______________________________________________________________________
 
 ## Performance Checklist
 
@@ -441,7 +477,7 @@ Before deploying to production:
 - [ ] **Monitoring**: Metrics exported
 - [ ] **Alerts**: Performance alerts configured
 
----
+______________________________________________________________________
 
 ## Getting Help
 
@@ -480,7 +516,7 @@ injector.register(SlowService, SlowService)
 service = injector.resolve(SlowService)
 ```
 
----
+______________________________________________________________________
 
 ## See Also
 

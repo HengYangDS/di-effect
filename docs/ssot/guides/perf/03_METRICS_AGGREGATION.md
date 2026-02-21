@@ -8,7 +8,7 @@
 
 The `MetricsAggregator` provides statistical analysis of resolution metrics across multiple operations. Use it to monitor batch resolutions, analyze performance patterns, and identify outliers.
 
----
+______________________________________________________________________
 
 ## Quick Start
 
@@ -35,7 +35,7 @@ print(f"P99 latency: {summary.p99_resolution_time_ms:.2f}ms")
 print(f"Cache hit rate: {summary.avg_cache_hit_rate:.1%}")
 ```
 
----
+______________________________________________________________________
 
 ## Use Cases
 
@@ -189,7 +189,8 @@ def handle_request(request):
         end_request_metrics()
 ```
 
----
+______________________________________________________________________
+
 ## API Reference
 
 ### MetricsAggregator
@@ -248,24 +249,24 @@ Immutable dataclass containing aggregated statistics.
 
 #### Attributes
 
-| Attribute | Type | Description |
-|-----------|------|-------------|
-| `total_operations` | `int` | Total number of resolution operations |
-| `total_resolution_time_ms` | `float` | Sum of all resolution times |
-| `total_cache_hits` | `int` | Sum of all cache hits |
-| `total_cache_misses` | `int` | Sum of all cache misses |
-| `total_dependencies_resolved` | `int` | Sum of all dependencies resolved |
-| `total_compilation_time_ms` | `float` | Sum of all compilation times |
-| `max_stack_depth` | `int` | Maximum stack depth observed |
-| `max_graph_size` | `int` | Maximum graph size observed |
-| `max_cache_pressure` | `float` | Maximum cache pressure observed (0.0-1.0) |
-| `max_singleton_count` | `int` | Maximum singleton cache size observed |
-| `max_singletons_limit` | `int` or `None` | Maximum configured singleton limit observed |
-| `avg_resolution_time_ms` | `float` | Average resolution time per operation |
-| `avg_cache_hit_rate` | `float` | Average cache hit rate (0.0-1.0) |
-| `p50_resolution_time_ms` | `float` | 50th percentile (median) resolution time |
-| `p95_resolution_time_ms` | `float` | 95th percentile resolution time |
-| `p99_resolution_time_ms` | `float` | 99th percentile resolution time |
+| Attribute                     | Type            | Description                                 |
+| ----------------------------- | --------------- | ------------------------------------------- |
+| `total_operations`            | `int`           | Total number of resolution operations       |
+| `total_resolution_time_ms`    | `float`         | Sum of all resolution times                 |
+| `total_cache_hits`            | `int`           | Sum of all cache hits                       |
+| `total_cache_misses`          | `int`           | Sum of all cache misses                     |
+| `total_dependencies_resolved` | `int`           | Sum of all dependencies resolved            |
+| `total_compilation_time_ms`   | `float`         | Sum of all compilation times                |
+| `max_stack_depth`             | `int`           | Maximum stack depth observed                |
+| `max_graph_size`              | `int`           | Maximum graph size observed                 |
+| `max_cache_pressure`          | `float`         | Maximum cache pressure observed (0.0-1.0)   |
+| `max_singleton_count`         | `int`           | Maximum singleton cache size observed       |
+| `max_singletons_limit`        | `int` or `None` | Maximum configured singleton limit observed |
+| `avg_resolution_time_ms`      | `float`         | Average resolution time per operation       |
+| `avg_cache_hit_rate`          | `float`         | Average cache hit rate (0.0-1.0)            |
+| `p50_resolution_time_ms`      | `float`         | 50th percentile (median) resolution time    |
+| `p95_resolution_time_ms`      | `float`         | 95th percentile resolution time             |
+| `p99_resolution_time_ms`      | `float`         | 99th percentile resolution time             |
 
 #### Methods
 
@@ -304,7 +305,7 @@ Example output:
 }
 ```
 
----
+______________________________________________________________________
 
 ## Percentile Calculation
 
@@ -323,7 +324,7 @@ For values `[1.0, 2.0, 5.0, 10.0, 20.0]`:
 - **P95**: rank = 0.95 * 4 = 3.8 -> `10.0 + 0.8 * (20.0 - 10.0)` = `18.0`
 - **P99**: rank = 0.99 * 4 = 3.96 -> `10.0 + 0.96 * (20.0 - 10.0)` = `19.6`
 
----
+______________________________________________________________________
 
 ## Best Practices
 
@@ -414,7 +415,8 @@ def check_anomalies(summary, baseline):
         send_alerts(alerts)
 ```
 
----
+______________________________________________________________________
+
 ## Testing
 
 ### Unit Tests
@@ -466,7 +468,8 @@ def test_batch_resolution_metrics(injector):
     assert 0.0 <= summary.avg_cache_hit_rate <= 1.0
 ```
 
----
+______________________________________________________________________
+
 ## Performance Considerations
 
 ### Memory Usage
@@ -490,7 +493,8 @@ aggregator = MetricsAggregator()
 
 **Recommendation**: Call `summary()` infrequently (e.g., once per time window).
 
----
+______________________________________________________________________
+
 ## See Also
 
 - [Resource Limits Tuning Guide](02_RESOURCE_LIMITS_TUNING.md)

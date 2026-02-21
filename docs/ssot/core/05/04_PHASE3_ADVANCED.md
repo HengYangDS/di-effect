@@ -6,7 +6,7 @@
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 
@@ -20,13 +20,13 @@
   - [ADR-033](../../adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
   - [../../guides/perf/01_BENCHMARKS.md](../../guides/perf/01_BENCHMARKS.md) - Performance targets
 
----
+______________________________________________________________________
 
 ## Document Purpose
 
 This document details the **Phase 3 Advanced Features implementation**, covering performance optimization through progressive compilation and developer experience improvements through constructor injection, lazy resolution, and lifecycle management. This phase takes 8 days and balances performance with usability.
 
----
+______________________________________________________________________
 
 ## Section Goal
 
@@ -56,13 +56,13 @@ flowchart LR
 ### Diagram Key Points
 
 1. **Dual track**: Performance optimization (compilation+cache) and developer experience (injection+Lazy+diagnostics)
-2. **Performance goal**: compilation speedup targets in `guides/perf/01_BENCHMARKS.md` + optional GlobalCache cross-instance sharing
-3. **Experience improvements**: Constructor injection, Lazy cycle breaking, lifecycle management
-4. **8 days total**: 3 days performance + 5 days experience, full advanced feature coverage
+1. **Performance goal**: compilation speedup targets in `guides/perf/01_BENCHMARKS.md` + optional GlobalCache cross-instance sharing
+1. **Experience improvements**: Constructor injection, Lazy cycle breaking, lifecycle management
+1. **8 days total**: 3 days performance + 5 days experience, full advanced feature coverage
 
 **Key insight**: Balance performance and experience
 
----
+______________________________________________________________________
 
 ## 1. Scope
 
@@ -76,7 +76,7 @@ flowchart LR
 
 **Total**: 8 days
 
----
+______________________________________________________________________
 
 ## 2. Key Tasks
 
@@ -130,9 +130,9 @@ class Injector:
 **Progressive compilation workflow**:
 
 1. **First calls**: Interpret the computation (slow but flexible)
-2. **Threshold reached**: Compile to execution plan (one-time cost)
-3. **Subsequent calls**: Execute compiled plan (fast path)
-4. **Invalidation**: Recompile when registry/graph versions change
+1. **Threshold reached**: Compile to execution plan (one-time cost)
+1. **Subsequent calls**: Execute compiled plan (fast path)
+1. **Invalidation**: Recompile when registry/graph versions change
 
 **Performance targets**:
 
@@ -147,7 +147,7 @@ class Injector:
 - [OK] Compilation threshold configurable
 - [OK] Plan invalidation on registry/graph changes
 - [OK] Speedup meets performance targets
-- [OK] Memory overhead acceptable (<10% for typical workloads)
+- [OK] Memory overhead acceptable (\<10% for typical workloads)
 
 #### Day 3: GlobalCache (ADR-016)
 
@@ -249,9 +249,9 @@ class OrderService:
 **Design decisions**:
 
 1. **Explicit markers**: Use `Inject[T]` to distinguish injected from regular parameters
-2. **Type hint extraction**: Use `inspect` and `get_type_hints` for parameter analysis
-3. **Forward references**: Support string forward references for circular imports
-4. **Lazy injection**: Combine with `Lazy[T]` for cycle breaking
+1. **Type hint extraction**: Use `inspect` and `get_type_hints` for parameter analysis
+1. **Forward references**: Support string forward references for circular imports
+1. **Lazy injection**: Combine with `Lazy[T]` for cycle breaking
 
 **Acceptance criteria**:
 
@@ -412,30 +412,30 @@ class DiagnosticInjector(Injector):
 - [OK] Diagnostic traces capture full resolution tree
 - [OK] Minimal overhead when diagnostics disabled
 
----
+______________________________________________________________________
 
 ## 3. Phase 3 Deliverables
 
-| Deliverable           | Description                       |
-| --------------------- | --------------------------------- |
-| Performance features  | Compilation + GlobalCache         |
-| DX features           | Constructor injection + Lazy[T]   |
-| Lifecycle management  | Post-init and pre-destroy hooks   |
-| Diagnostics           | Resolution tracing and debugging  |
-| Performance results   | Performance validation            |
-| Examples              | examples/advanced/*.py            |
+| Deliverable          | Description                      |
+| -------------------- | -------------------------------- |
+| Performance features | Compilation + GlobalCache        |
+| DX features          | Constructor injection + Lazy[T]  |
+| Lifecycle management | Post-init and pre-destroy hooks  |
+| Diagnostics          | Resolution tracing and debugging |
+| Performance results  | Performance validation           |
+| Examples             | examples/advanced/\*.py          |
 
----
+______________________________________________________________________
 
 ## 4. Performance Validation
 
 After Phase 3 completion, validate against performance targets:
 
 - Compilation speedup: 10x for hot paths
-- Memory overhead: <10% for typical workloads
+- Memory overhead: \<10% for typical workloads
 - Async speedup: 2-3x for independent dependencies
 
----
+______________________________________________________________________
 
 ## Summary
 

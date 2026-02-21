@@ -7,28 +7,28 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Quick Navigation
 
-| Document                                                                                          | Content                                   | Reading Time |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------ |
-| **../00/01_QUICK_START.md** (current)                                                                  | Quick start, core concepts, API reference | 20 minutes   |
-| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                        | Full examples, performance, FAQ           | 20 minutes   |
+| Document                                                                                                              | Content                                   | Reading Time |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------ |
+| **../00/01_QUICK_START.md** (current)                                                                                 | Quick start, core concepts, API reference | 20 minutes   |
+| [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                                  | Full examples, performance, FAQ           | 20 minutes   |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)     | Full architecture, concurrency model      | 30 minutes   |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) | Type system details                       | 25 minutes   |
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
 1. [Why This Framework](#1-why-this-framework)
-2. [Core Concepts](#2-core-concepts)
-3. [Quick Start](#3-quick-start)
-4. [ADR Decision Summary](#4-adr-decision-summary)
-5. [API Reference](#5-api-reference)
+1. [Core Concepts](#2-core-concepts)
+1. [Quick Start](#3-quick-start)
+1. [ADR Decision Summary](#4-adr-decision-summary)
+1. [API Reference](#5-api-reference)
 
----
+______________________________________________________________________
 
 ## 1. Why This Framework
 
@@ -37,6 +37,7 @@
 ### 1.1 Problems Solved
 
 **Problem 1: Dependency management is messy**
+
 ```python
 # Manual dependency wiring (traditional approach)
 
@@ -85,6 +86,7 @@ def create_order_handler() -> Any:
 ```
 
 **DI framework solution**
+
 ```python
 from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
@@ -159,6 +161,7 @@ Note: `redis_url` may point to any Redis-protocol engine (for example, Dragonfly
 you stay within core Redis commands.
 
 **Problem 2: Error handling is cumbersome**
+
 ```python
 # Traditional exception handling
 
@@ -215,6 +218,7 @@ def process_user(user_id: Any) -> Any:
 ```
 
 **Effect framework solution**
+
 ```python
 from typing import Tuple
 
@@ -269,17 +273,17 @@ else:
 
 ### 1.2 Core Advantages
 
-| Capability                | Traditional              | DI + Effect Framework                                           |
-| ------------------------- | ------------------------ | --------------------------------------------------------------- |
-| **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                      |
-| **Error handling**        | Nested try/except        | Result[E, T] monad                                              |
-| **Testing**               | Hard (global state)      | Easy (overrides injection)                                      |
-| **Type safety**           | Partial                  | 100% (RUN-90)                                                   |
-| **Concurrency**           | Manual locks             | Three-tier model                                                |
+| Capability                | Traditional              | DI + Effect Framework                                               |
+| ------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                          |
+| **Error handling**        | Nested try/except        | Result[E, T] monad                                                  |
+| **Testing**               | Hard (global state)      | Easy (overrides injection)                                          |
+| **Type safety**           | Partial                  | 100% (RUN-90)                                                       |
+| **Concurrency**           | Manual locks             | Three-tier model                                                    |
 | **Performance**           | N/A                      | Targets in `guides/perf/01_BENCHMARKS.md` (progressive compilation) |
-| **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                           |
+| **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                               |
 
----
+______________________________________________________________________
 
 ## 2. Core Concepts
 
@@ -386,7 +390,7 @@ handler_message = result.fold(
 - **Decision**: Framework errors inherit from `di_effect_core.exceptions.Error`.
 - **Benefit**: Structured context and consistent observability; business errors stay in Result.
 
----
+______________________________________________________________________
 
 ## 3. Quick Start
 
@@ -490,7 +494,7 @@ result = injector.run(process_user, user_id=-1)
 failure_error = result.error # Example: error case
 ```
 
----
+______________________________________________________________________
 
 ## 4. ADR Decision Summary
 
@@ -509,52 +513,52 @@ failure_error = result.error # Example: error case
 | **005** | Scope abstraction              | SINGLETON/TRANSIENT/REQUEST/SESSION lifecycles                  |
 | **006** | Constructor injection          | @di.injectable/@di.register decorators                          |
 | **007** | Exception taxonomy             | Framework errors inherit Error base                             |
-| **008** | Backports integration          | Python 3.6-3.13 compatibility                                       |
+| **008** | Backports integration          | Python 3.6-3.13 compatibility                                   |
 | **009** | Type variable management       | Central TypeVar registry (R, E, T; A/B only theoretical)        |
 | **010** | Async processing               | AsyncInjector with `asyncio.gather`                             |
 | **011** | Observability strategy         | Return, Do Not Print (return data objects)                      |
 
 ### 4.2 Auto-Accepted Items - 6 non-controversial
 
-| Item    | Content                                  | Effort  |
-| ------- | ---------------------------------------- | ------- |
+| Item    | Content                              | Effort  |
+| ------- | ------------------------------------ | ------- |
 | **B-1** | signature cache (compat.cache.cache) | 0.5 day |
-| **B-2** | reflection safety limits                 | 0.5 day |
-| **B-3** | Lazy[T] breaks cycles                    | 3 days  |
-| **B-4** | generic constraint (E: bound)            | 0.5 day |
-| **B-5** | Lifecycle protocol                       | 2 days  |
-| **B-6** | detailed diagnostics                     | 3 days  |
+| **B-2** | reflection safety limits             | 0.5 day |
+| **B-3** | Lazy[T] breaks cycles                | 3 days  |
+| **B-4** | generic constraint (E: bound)        | 0.5 day |
+| **B-5** | Lifecycle protocol                   | 2 days  |
+| **B-6** | detailed diagnostics                 | 3 days  |
 
 ### 4.3 Other Key Decisions - ADR-007 to ADR-033
 
-| ADR     | Decision                    | Notes                                                                    |
-| ------- | --------------------------- | ------------------------------------------------------------------------ |
-| **007** | Exception taxonomy          | Framework errors inherit Error base                                      |
-| **008** | Backports integration       | Python 3.6-3.13 compatibility                                                |
-| **009** | Type variable management    | Central TypeVar registry (R, E, T; A/B only theoretical)                 |
-| **010** | Async processing            | AsyncInjector with `asyncio.gather`                                      |
-| **011** | Observability strategy      | Return, Do Not Print (return data objects)                               |
-| **012** | Thread safety               | ThreadSafeInjector (lock-free reads, locked Scope writes)                |
-| **013** | Progressive compilation     | Versioned plan, speedup targets in `guides/perf/01_BENCHMARKS.md`            |
-| **014** | Parallel resolution         | Not in 1.0 (use AsyncInjector)                                           |
-| **015** | OpenTelemetry               | Pluggy hooks support (extension-only)                                    |
-| **016** | Global cache                | Optional GlobalCache overlay (process-local; HybridCache extension-only) |
-| **017** | HKT simulation              | Not in 1.0 (ecosystem not mature)                                        |
+| ADR     | Decision                     | Notes                                                                    |
+| ------- | ---------------------------- | ------------------------------------------------------------------------ |
+| **007** | Exception taxonomy           | Framework errors inherit Error base                                      |
+| **008** | Backports integration        | Python 3.6-3.13 compatibility                                            |
+| **009** | Type variable management     | Central TypeVar registry (R, E, T; A/B only theoretical)                 |
+| **010** | Async processing             | AsyncInjector with `asyncio.gather`                                      |
+| **011** | Observability strategy       | Return, Do Not Print (return data objects)                               |
+| **012** | Thread safety                | ThreadSafeInjector (lock-free reads, locked Scope writes)                |
+| **013** | Progressive compilation      | Versioned plan, speedup targets in `guides/perf/01_BENCHMARKS.md`        |
+| **014** | Parallel resolution          | Not in 1.0 (use AsyncInjector)                                           |
+| **015** | OpenTelemetry                | Pluggy hooks support (extension-only)                                    |
+| **016** | Global cache                 | Optional GlobalCache overlay (process-local; HybridCache extension-only) |
+| **017** | HKT simulation               | Not in 1.0 (ecosystem not mature)                                        |
 | **018** | Graph export + visualization | Mermaid + JSON formats + stats output                                    |
-| **020** | Enterprise architecture     | Multi-repo strategy plan                                                 |
-| **021** | Config adapter              | Typed config via dynaconf/python-dotenv; no custom parser                |
-| **022** | Operator laws               | Result/Effect operator laws + law checks                                 |
-| **023** | Result definition           | Success/Failure algebra; explicit error channel                          |
-| **024** | Result extensions           | Non-core combinators live in extensions                                  |
-| **025** | Optional dependencies       | Lazy imports; adapter rules; no core bloat                               |
-| **026** | Serialization               | Safe JSON encoding with size/recursion bounds                            |
-| **027** | Hook taxonomy               | Hook names + payload contracts (core emits)                              |
-| **028** | Error channel strategy      | Business errors in Result; framework errors as exceptions                |
-| **029** | MapBackend strategy         | Compat-owned backends; core uses stable map API                          |
-| **030** | DepKey policy               | TypeKey/NameKey + alias rules (deterministic identity)                   |
-| **031** | Field capability absorption | No facade; absorb capabilities into core contracts                       |
-| **032** | Compat boundary             | `di-effect-compat` is public; no core re-exports                         |
-| **033** | Cycle policy                | Deterministic cycle handling + Lazy[T] rules                             |
+| **020** | Enterprise architecture      | Multi-repo strategy plan                                                 |
+| **021** | Config adapter               | Typed config via dynaconf/python-dotenv; no custom parser                |
+| **022** | Operator laws                | Result/Effect operator laws + law checks                                 |
+| **023** | Result definition            | Success/Failure algebra; explicit error channel                          |
+| **024** | Result extensions            | Non-core combinators live in extensions                                  |
+| **025** | Optional dependencies        | Lazy imports; adapter rules; no core bloat                               |
+| **026** | Serialization                | Safe JSON encoding with size/recursion bounds                            |
+| **027** | Hook taxonomy                | Hook names + payload contracts (core emits)                              |
+| **028** | Error channel strategy       | Business errors in Result; framework errors as exceptions                |
+| **029** | MapBackend strategy          | Compat-owned backends; core uses stable map API                          |
+| **030** | DepKey policy                | TypeKey/NameKey + alias rules (deterministic identity)                   |
+| **031** | Field capability absorption  | No facade; absorb capabilities into core contracts                       |
+| **032** | Compat boundary              | `di-effect-compat` is public; no core re-exports                         |
+| **033** | Cycle policy                 | Deterministic cycle handling + Lazy[T] rules                             |
 
 ### 4.4 Extension Boundary ADRs - Accepted
 
@@ -563,7 +567,7 @@ failure_error = result.error # Example: error case
 | **034** | Pipeline DSL specification     | Extension-only PipelineSpec/StepSpec + metadata schema             |
 | **035** | Orchestration adapter contract | Deterministic export ordering + parity tests; adapter policy rules |
 
----
+______________________________________________________________________
 
 ## 5. API Reference
 
@@ -762,7 +766,7 @@ class Scope(Enum):
     SESSION = 'session' # One instance per session/tenant
 ```
 
----
+______________________________________________________________________
 
 ## Next Steps
 

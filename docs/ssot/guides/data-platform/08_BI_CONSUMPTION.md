@@ -7,7 +7,8 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
+
 ## Contents
 
 - [Scope and Principles](#scope-and-principles)
@@ -18,7 +19,7 @@
 - [Integration Patterns](#integration-patterns)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
----
+______________________________________________________________________
 
 ## Scope and Principles
 
@@ -63,19 +64,19 @@ graph LR
  Sem --> Api
 ```
 
----
+______________________________________________________________________
 
 ## Capability Map
 
-| Capability        | Minimal definition                        | Boundary                          |
-| ----------------- | ----------------------------------------- | --------------------------------- |
-| Semantic layer    | consistent metric + dimension definitions | external service + adapters       |
-| Metrics registry  | canonical KPIs with versioned logic       | catalog/metadata adapters         |
-| Data marts        | curated, domain-facing datasets           | pipelines + storage systems       |
-| BI workspaces     | dashboards and exploration                | external BI systems               |
-| Serving cache     | query acceleration and reuse              | cache engines and query gateways  |
+| Capability       | Minimal definition                        | Boundary                         |
+| ---------------- | ----------------------------------------- | -------------------------------- |
+| Semantic layer   | consistent metric + dimension definitions | external service + adapters      |
+| Metrics registry | canonical KPIs with versioned logic       | catalog/metadata adapters        |
+| Data marts       | curated, domain-facing datasets           | pipelines + storage systems      |
+| BI workspaces    | dashboards and exploration                | external BI systems              |
+| Serving cache    | query acceleration and reuse              | cache engines and query gateways |
 
----
+______________________________________________________________________
 
 ## Minimal Contracts
 
@@ -116,7 +117,7 @@ Notes:
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 - `quality.*` are metadata keys; `quality.pass` is a signal emitted by the quality adapter.
 
----
+______________________________________________________________________
 
 ## Metric Versioning and Definition Governance (Minimal)
 
@@ -128,11 +129,11 @@ Key takeaways:
 - Use `release.version` to tag metric set promotions.
 - Breaking changes require a new `schema.version` and migration window.
 
-| Change type | Action | Evidence |
-| --- | --- | --- |
-| Add metric | update `bi.metrics` list | catalog entry |
-| Rename metric | add alias + deprecate old | change notice |
-| Logic change | bump `schema.version` | diff report |
+| Change type     | Action                      | Evidence       |
+| --------------- | --------------------------- | -------------- |
+| Add metric      | update `bi.metrics` list    | catalog entry  |
+| Rename metric   | add alias + deprecate old   | change notice  |
+| Logic change    | bump `schema.version`       | diff report    |
 | Breaking change | new `schema.name` + version | migration plan |
 
 Notes:
@@ -140,36 +141,36 @@ Notes:
 - Metric registry stays external; keep references in `bi.*`.
 - Align deprecation windows with API or dataset versioning.
 
----
+______________________________________________________________________
 
 ## Query Governance and Limits (Minimal)
 
 > **Goal**: Keep BI exploration safe without starving production pipelines.
 
-| Limit | Default | Enforcement | Notes |
-| --- | --- | --- | --- |
-| Timeout | 3s interactive | gateway | align with `sla.max_duration_s` |
-| Max rows | 100k | driver/gateway | prevent full scans |
-| Concurrency | per team quota | engine | tag by `ownership.team` |
-| Cache TTL | 5-15 min | cache layer | avoid repeated heavy queries |
+| Limit       | Default        | Enforcement    | Notes                           |
+| ----------- | -------------- | -------------- | ------------------------------- |
+| Timeout     | 3s interactive | gateway        | align with `sla.max_duration_s` |
+| Max rows    | 100k           | driver/gateway | prevent full scans              |
+| Concurrency | per team quota | engine         | tag by `ownership.team`         |
+| Cache TTL   | 5-15 min       | cache layer    | avoid repeated heavy queries    |
 
 Notes:
 
 - Use `workload.class=interactive` and `resource.queue` to isolate BI load.
 - Limits are service configs; do not add new metadata keys outside the registry.
 
----
+______________________________________________________________________
 
 ## Integration Patterns
 
-| Pattern          | How it works                                      | Notes                               |
-| ---------------- | ------------------------------------------------- | ----------------------------------- |
-| Semantic views   | publish curated views/tables for BI               | simplest for SQL-based BI           |
-| Metric adapter   | map metrics to catalog and BI metadata            | consistent KPI definitions          |
-| Data APIs        | expose datasets as APIs for apps/notebooks        | reuse lineage + governance metadata |
-| Acceleration     | cache or materialize BI-ready datasets            | prefer pushdown, avoid duplication  |
+| Pattern        | How it works                               | Notes                               |
+| -------------- | ------------------------------------------ | ----------------------------------- |
+| Semantic views | publish curated views/tables for BI        | simplest for SQL-based BI           |
+| Metric adapter | map metrics to catalog and BI metadata     | consistent KPI definitions          |
+| Data APIs      | expose datasets as APIs for apps/notebooks | reuse lineage + governance metadata |
+| Acceleration   | cache or materialize BI-ready datasets     | prefer pushdown, avoid duplication  |
 
----
+______________________________________________________________________
 
 ## Reference BI Services (Local)
 
@@ -180,17 +181,17 @@ Key takeaways:
 - These services are optional and run outside the core.
 - Compose files live under `tools/bi/` for quick local validation.
 
-| Service | Compose | URL | Default |
-| --- | --- | --- | --- |
+| Service  | Compose                                         | URL                     | Default                                      |
+| -------- | ----------------------------------------------- | ----------------------- | -------------------------------------------- |
 | Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://localhost:3002` | first-run setup (use `admin/DI_Effect_666!`) |
-| Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://localhost:8088` | `admin/DI_Effect_666!` |
+| Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://localhost:8088` | `admin/DI_Effect_666!`                       |
 
 Notes:
 
 - Keep BI metadata (`bi.*`) in pipeline metadata to enable discovery.
 - Pin image versions and configure external DBs for production deployments.
 
----
+______________________________________________________________________
 
 ## Stage 2 PoC Reference
 
@@ -205,7 +206,7 @@ Example:
 
 - `examples/advanced_production/governance.py`
 
----
+______________________________________________________________________
 
 ## What This Guide Does Not Redesign
 

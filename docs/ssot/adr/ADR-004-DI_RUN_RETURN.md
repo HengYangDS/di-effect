@@ -18,7 +18,7 @@
 >
 > **Usage**: Business failures return Result; framework failures raise exceptions.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ DI execution needs a clear failure boundary: framework configuration errors shou
 
 A stable return type avoids nested wrappers and makes type checking predictable.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: What should Injector.run return, and how do we separate framework errors from business errors?
+
 ### First-Principles Requirements - Invariants
 
 - **Boundary clarity**: Framework errors do not enter the Result channel.
@@ -78,7 +80,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -91,11 +93,12 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 - **Observability**: Exceptions and Result logs use safe encoding (ADR-011, ADR-023).
 
 **Continued**:
+
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -118,7 +121,7 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 - **Notes**: Nested Result types are explicitly disallowed for Injector.run.
 - **Notes**: AsyncInjector.run returns `Awaitable[Result[E, T]]` with identical boundary rules.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -132,20 +135,20 @@ A stable return type avoids nested wrappers and makes type checking predictable.
 - **Strengths**: Clear boundary and simple type signature.
 - **Constraints**: Requires disciplined use of framework exception types.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
 1. Business errors -> return Failure in Result.
-2. Framework errors -> raise framework exception.
-3. Do not wrap Result inside another Result.
+1. Framework errors -> raise framework exception.
+1. Do not wrap Result inside another Result.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Boundary clarity -> framework errors raise exceptions.
-2. Composability -> business errors use Result[E, T].
+1. Composability -> business errors use Result[E, T].
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -173,7 +176,7 @@ flowchart LR
 
 **Isolation Mechanism**: Framework errors terminate at the core boundary; business errors cross the boundary as Result failures.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -193,19 +196,19 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Injector.run never returns nested Result.
-2. Framework exceptions inherit from `di_effect_core.exceptions.Error` (ADR-007).
-3. AsyncInjector.run returns Awaitable[Result[E, T]] with no nested Result.
+1. Framework exceptions inherit from `di_effect_core.exceptions.Error` (ADR-007).
+1. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
-| Option                               | Assessment                  | Conclusion  |
-| ------------------------------------ | --------------------------- | ----------- |
-| Result[FrameworkError, Result[E, T]] | Too verbose and error-prone | Not adopted |
-| Optional[T] + exceptions             | Loses error payload         | Not adopted |
+| Option                                 | Assessment                  | Conclusion  |
+| -------------------------------------- | --------------------------- | ----------- |
+| Result\[FrameworkError, Result[E, T]\] | Too verbose and error-prone | Not adopted |
+| Optional[T] + exceptions               | Loses error payload         | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -215,7 +218,7 @@ flowchart LR
 - **ADR-023**: Result type definition
 - **ADR-028**: Error channel policy
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -275,11 +278,11 @@ async def run_with_async_injector(injector: Any, computation: Any) -> Any:
     return result
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
-| 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Initial return strategy |
+| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-21 | Initial return strategy                         |

@@ -6,7 +6,7 @@
 - **Last Updated**: 2026-02-21
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## 20. Execution Roadmap (Stages 0-5)
 
@@ -15,15 +15,15 @@
 This roadmap is the executable subset approved for immediate delivery.
 Status is tracked in `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
-| Stage | Scope | Status | Evidence |
-| --- | --- | --- | --- |
-| Stage 0 | SSOT + Alignment | Complete | SSOT alignment + checklist |
-| Stage 1 | Quality gates | Complete | tox/CI + performance checks |
-| Stage 2 | Core/design closure | Complete | optional graph + HybridCache policy + config helpers |
-| Stage 3 | Tier 2 extensions | Complete | async/test/fp delivered |
-| Stage 4 | Tier 3 integrations | Complete | web/db/cloud/stream adapters |
-| Stage 5 | Tier 4 advanced extensions | Complete | distributed/dataframe/reactive/events/saga |
-| Stage 6 | Tier 5 enterprise scenarios | Complete | dataeng/governance/ai/api |
+| Stage   | Scope                       | Status   | Evidence                                             |
+| ------- | --------------------------- | -------- | ---------------------------------------------------- |
+| Stage 0 | SSOT + Alignment            | Complete | SSOT alignment + checklist                           |
+| Stage 1 | Quality gates               | Complete | tox/CI + performance checks                          |
+| Stage 2 | Core/design closure         | Complete | optional graph + HybridCache policy + config helpers |
+| Stage 3 | Tier 2 extensions           | Complete | async/test/fp delivered                              |
+| Stage 4 | Tier 3 integrations         | Complete | web/db/cloud/stream adapters                         |
+| Stage 5 | Tier 4 advanced extensions  | Complete | distributed/dataframe/reactive/events/saga           |
+| Stage 6 | Tier 5 enterprise scenarios | Complete | dataeng/governance/ai/api                            |
 
 ### Stage 0: SSOT + Alignment
 

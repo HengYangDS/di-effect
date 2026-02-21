@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
 
----
+______________________________________________________________________
 
 ## Triggers and Events
 
@@ -59,13 +59,13 @@ Notes:
 
 ### Event API Examples - Prefect, DolphinScheduler
 
-| System           | Action            | Example Endpoint                                                                               | Auth                     | Payload Keys                                                                                                                                                               |
-| ---------------- | ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Prefect          | Create automation | `POST {PREFECT_API_URL}/automations` (if base includes `/api`)                                 | Bearer `PREFECT_API_KEY` | `name`, `enabled`, `description`; `trigger:{type:event,match:{event},within}`; `actions:[{type:run-deployment,deployment_id,parameters:{'trigger.event': event}}]` |
-| Prefect          | Emit event        | `POST {PREFECT_API_URL}/events` (if base includes `/api`)                                      | Bearer `PREFECT_API_KEY` | `event`, `resource:{id,name}`, `related:[]`, `payload:{source}`, `occurred`                                                                                                |
-| Prefect          | Create flow run   | `POST {PREFECT_API_URL}/deployments/{deployment_id}/create_flow_run` (if base includes `/api`) | n/a                      | `parameters:{'trigger.event': event_id}`                                                                                                                                   |
-| Prefect          | SDK flow run      | `client.create_flow_run_from_deployment(deployment_id=deployment_id, parameters=params, tags=tags)` | SDK                      | `deployment_id`, `parameters`, `tags`                                                                                                                                      |
-| DolphinScheduler | Start process     | `POST {DS_URL}/projects/{project_code}/executors/start-process-instance`                       | header `token: DS_TOKEN` | `processDefinitionCode`, `startParams` (`trigger.event=event_id` or JSON by version)                                                                                       |
+| System           | Action            | Example Endpoint                                                                                    | Auth                     | Payload Keys                                                                                                                                                       |
+| ---------------- | ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Prefect          | Create automation | `POST {PREFECT_API_URL}/automations` (if base includes `/api`)                                      | Bearer `PREFECT_API_KEY` | `name`, `enabled`, `description`; `trigger:{type:event,match:{event},within}`; `actions:[{type:run-deployment,deployment_id,parameters:{'trigger.event': event}}]` |
+| Prefect          | Emit event        | `POST {PREFECT_API_URL}/events` (if base includes `/api`)                                           | Bearer `PREFECT_API_KEY` | `event`, `resource:{id,name}`, `related:[]`, `payload:{source}`, `occurred`                                                                                        |
+| Prefect          | Create flow run   | `POST {PREFECT_API_URL}/deployments/{deployment_id}/create_flow_run` (if base includes `/api`)      | n/a                      | `parameters:{'trigger.event': event_id}`                                                                                                                           |
+| Prefect          | SDK flow run      | `client.create_flow_run_from_deployment(deployment_id=deployment_id, parameters=params, tags=tags)` | SDK                      | `deployment_id`, `parameters`, `tags`                                                                                                                              |
+| DolphinScheduler | Start process     | `POST {DS_URL}/projects/{project_code}/executors/start-process-instance`                            | header `token: DS_TOKEN` | `processDefinitionCode`, `startParams` (`trigger.event=event_id` or JSON by version)                                                                               |
 
 ### Event Payload Contract
 
@@ -103,6 +103,7 @@ Notes:
 - DolphinScheduler API paths and auth headers are deployment/version-specific; prefer SDK where possible.
 
 **Continued**:
+
 - The core remains schedule-agnostic; event detection stays in adapters when native triggers are missing.
 
 ### Orchestrator Consistency - Core Behaviors
@@ -128,7 +129,7 @@ Parity rules:
 - Adapter exports must preserve `inputs/outputs` and step ordering.
 - Retry and timeout defaults are adapter-owned, never implicit in core.
 
----
+______________________________________________________________________
 
 ## Adapter Contract and Mapping
 
@@ -183,12 +184,12 @@ assert_manifest(adapter)
 
 ### Orchestrator Mapping - Graph + Runtime + Policy
 
-| Orchestrator     | Native Graph    | Step Wrapper            | Context                        | Policy Mapping                                   |
-| ---------------- | --------------- | ----------------------- | ------------------------------ | ------------------------------------------------ |
-| Airflow          | DAG + Operators | PythonOperator/TaskFlow | `context` dict -> DI overrides | retries, SLA, schedule, pools        |
-| Dagster          | Assets/Ops      | `op`/`asset`            | `AssetExecutionContext`        | assets from `inputs/outputs`, retries        |
-| Prefect          | Flow + Task     | `task` + `flow`         | `task_run`/`flow_run`          | retries, timeouts, tags, concurrency |
-| DolphinScheduler | Workflow + Task | Python task (SDK/REST)  | task instance context          | retries, timeouts, queues                |
+| Orchestrator     | Native Graph    | Step Wrapper            | Context                        | Policy Mapping                        |
+| ---------------- | --------------- | ----------------------- | ------------------------------ | ------------------------------------- |
+| Airflow          | DAG + Operators | PythonOperator/TaskFlow | `context` dict -> DI overrides | retries, SLA, schedule, pools         |
+| Dagster          | Assets/Ops      | `op`/`asset`            | `AssetExecutionContext`        | assets from `inputs/outputs`, retries |
+| Prefect          | Flow + Task     | `task` + `flow`         | `task_run`/`flow_run`          | retries, timeouts, tags, concurrency  |
+| DolphinScheduler | Workflow + Task | Python task (SDK/REST)  | task instance context          | retries, timeouts, queues             |
 
 ### Execution Kernel and Runner
 
@@ -245,7 +246,7 @@ Recommended keys by adapter:
 | Prefect          | `flow_run_id`, `task_run_id`, `flow_name`, `task_name`                 |
 | DolphinScheduler | `process_instance_id`, `task_instance_id`, `process_name`, `task_name` |
 
----
+______________________________________________________________________
 
 ## Local Run Parity
 
@@ -266,26 +267,26 @@ Notes:
 - Record evidence in CI artifacts (logs + fixtures + export snapshots).
 - Use [RUN-10](../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the examples below.
 
-| Gate                          | Evidence                                       | Minimal check (keyword)                      |
-| ----------------------------- | ---------------------------------------------- | -------------------------------------------- |
-| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                       |
-| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                            |
-| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                             |
-| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`              |
-| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                 |
+| Gate                          | Evidence                                       | Minimal check (keyword)                        |
+| ----------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                         |
+| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                              |
+| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                               |
+| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`                |
+| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                   |
 | Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
 
 ### Integration Acceptance (Minimum)
 
 > **Goal**: Validate non-orchestrator integrations with lightweight evidence.
 
-| Capability        | Evidence artifact                 | Verification signal   |
-| ----------------- | --------------------------------- | --------------------- |
-| Lineage           | lineage export snapshot           | graph renders         |
-| Catalog/data map  | catalog ingest report             | dataset searchable    |
-| BI/semantic layer | BI model snapshot + access policy | dashboard connects    |
-| Data quality      | quality report + thresholds       | `quality.pass` signal |
-| API/sharing       | API contract + audit logs         | audit sink receives   |
+| Capability        | Evidence artifact                 | Verification signal    |
+| ----------------- | --------------------------------- | ---------------------- |
+| Lineage           | lineage export snapshot           | graph renders          |
+| Catalog/data map  | catalog ingest report             | dataset searchable     |
+| BI/semantic layer | BI model snapshot + access policy | dashboard connects     |
+| Data quality      | quality report + thresholds       | `quality.pass` signal  |
+| API/sharing       | API contract + audit logs         | audit sink receives    |
 | Source resilience | failover audit events + staleness | freshness within bound |
 
 Notes:
@@ -298,13 +299,13 @@ Notes:
 
 > **Goal**: Map adapter tests to acceptance evidence with minimal coverage.
 
-| Capability        | Test focus                 | CI check (keyword)                 | Evidence artifact           | Gate |
-| ----------------- | -------------------------- | ---------------------------------- | --------------------------- | ---- |
-| Lineage           | export + event schema      | `lineage_export`                   | lineage export snapshot     | P1   |
-| Catalog/data map  | ingest + ownership fields  | `catalog_ingest`                   | ingest report               | P1   |
-| BI/semantic layer | BI metadata + access tags  | `bi_metadata`                      | BI model snapshot           | P2   |
-| Data quality      | check execution + thresholds | `quality_checks`                 | quality report              | P1   |
-| API/sharing       | audit events + SLA fields  | `api_audit`                        | audit log extract           | P1   |
+| Capability        | Test focus                   | CI check (keyword) | Evidence artifact       | Gate |
+| ----------------- | ---------------------------- | ------------------ | ----------------------- | ---- |
+| Lineage           | export + event schema        | `lineage_export`   | lineage export snapshot | P1   |
+| Catalog/data map  | ingest + ownership fields    | `catalog_ingest`   | ingest report           | P1   |
+| BI/semantic layer | BI metadata + access tags    | `bi_metadata`      | BI model snapshot       | P2   |
+| Data quality      | check execution + thresholds | `quality_checks`   | quality report          | P1   |
+| API/sharing       | audit events + SLA fields    | `api_audit`        | audit log extract       | P1   |
 
 Notes:
 
@@ -369,7 +370,7 @@ Notes:
 - Result objects are returned for full error visibility.
 - Data movement is external; inject data via overrides for local tests.
 
----
+______________________________________________________________________
 
 ## Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler
 
@@ -390,19 +391,19 @@ Key takeaways:
 
 Examples:
 
-| Orchestrator     | Hook                                                                                                                | Notes         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------- | ------------- |
-| Airflow          | set `task.inlets/outlets` from `inputs/outputs` using `Dataset(f'ds://{name}')`                                     | lineage       |
+| Orchestrator     | Hook                                                                                                            | Notes         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- | ------------- |
+| Airflow          | set `task.inlets/outlets` from `inputs/outputs` using `Dataset(f'ds://{name}')`                                 | lineage       |
 | Dagster          | map `inputs/outputs` to `AssetIn/AssetOut`; wrap execution with `unwrap_result` and pass `dagster_ctx` override | assets        |
-| Prefect          | emit artifacts and raise on `Failure`; keep payloads small and secrets out                                          | observability |
-| DolphinScheduler | POST `{DS_URL}/projects/{project_code}/process-definition` with `DS_TOKEN` using PipelineSpec step order            | REST export   |
+| Prefect          | emit artifacts and raise on `Failure`; keep payloads small and secrets out                                      | observability |
+| DolphinScheduler | POST `{DS_URL}/projects/{project_code}/process-definition` with `DS_TOKEN` using PipelineSpec step order        | REST export   |
 
 Notes:
 
 - These are adapter extensions.
 - Use them only when the orchestrator provides the feature.
 
----
+______________________________________________________________________
 
 ## Pipeline Validation - Optional
 
@@ -456,7 +457,7 @@ Notes:
 - Use the returned order for local execution.
 - Place `validate_spec` in a shared module (for example `di_effect_data.validation`).
 
----
+______________________________________________________________________
 
 ## Extension Packaging - Proposed
 
@@ -468,14 +469,14 @@ Key takeaways:
 
 Packaging map:
 
-| Area               | Packages                                                                                                                            | Notes        |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Core               | `di-effect-data`, `di-effect-orchestration`                                                                                     | core runtime |
-| Orchestrators      | `di-effect-orchestration` modules: airflow, dagster, prefect, dolphinscheduler                                                  | adapters     |
-| Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO); `di-effect-distributed` (Dask/Ray); `di-effect-stream` (Kafka/RabbitMQ)     | compute      |
+| Area               | Packages                                                                                                                             | Notes        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| Core               | `di-effect-data`, `di-effect-orchestration`                                                                                          | core runtime |
+| Orchestrators      | `di-effect-orchestration` modules: airflow, dagster, prefect, dolphinscheduler                                                       | adapters     |
+| Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO); `di-effect-distributed` (Dask/Ray); `di-effect-stream` (Kafka/RabbitMQ)              | compute      |
 | Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB); `di-effect-cloud` (S3/OSS/Blob); `di-effect-stream` (Kafka/RabbitMQ) | connectors   |
-| Quality/metadata   | `di-effect-governance` (catalog/lineage/quality); `di-effect-dataeng` (ETL/quality/BI)                                          | governance   |
-| Govern/ops         | `di-effect-observability`, `di-effect-governance`, `di-effect-orchestration`, `di-effect-ai` (optional)                         | ops          |
+| Quality/metadata   | `di-effect-governance` (catalog/lineage/quality); `di-effect-dataeng` (ETL/quality/BI)                                               | governance   |
+| Govern/ops         | `di-effect-observability`, `di-effect-governance`, `di-effect-orchestration`, `di-effect-ai` (optional)                              | ops          |
 
 Example (connector helpers):
 
@@ -498,7 +499,7 @@ Notes:
 - The ecosystem plan treats io/sql/quality/catalog/lineage/sla/backfill/resource as future verticals.
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`, `di-effect-governance`, or `di-effect-orchestration` (see [planning/00/01_ECOSYSTEM_PLAN.md](../../planning/00/01_ECOSYSTEM_PLAN.md)).
 
----
+______________________________________________________________________
 
 ## Adapter Test Matrix - Minimal
 
@@ -508,26 +509,26 @@ Key takeaways:
 - Policy mapping must be verifiable.
 - Data/quality/governance checks are first-class.
 
-| Area           | Goal                                                                              | Applies             | Notes                                                          |
-| -------------- | --------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------- |
-| Graph/Parity   | determinism, local parity                                                         | all                 | topological order, fixture outputs                             |
-| Context/Policy | context binding, policy semantics                                                 | all + CI            | override keys, trigger/backfill rules                          |
-| Reliability    | retry mapping, failure mapping                                                    | all                 | Failure raises                                                 |
-| Resources      | parallel fan-out, resource mapping, SLA mapping                           | orchestrators       | no cross-step races, pool/queue match, breach triggers |
-| Data           | quality gating, schema validation, lineage export, observability SLIs | adapters            | edge count match, freshness/volume                         |
-| Connectors     | SQL/DDB execution, source/sink parity                                         | IO/SQL/DDB          | rows/counts, keys resolved                                 |
-| Governance     | redaction                                                                         | governance adapters | no sensitive logs                                              |
+| Area           | Goal                                                                  | Applies             | Notes                                                  |
+| -------------- | --------------------------------------------------------------------- | ------------------- | ------------------------------------------------------ |
+| Graph/Parity   | determinism, local parity                                             | all                 | topological order, fixture outputs                     |
+| Context/Policy | context binding, policy semantics                                     | all + CI            | override keys, trigger/backfill rules                  |
+| Reliability    | retry mapping, failure mapping                                        | all                 | Failure raises                                         |
+| Resources      | parallel fan-out, resource mapping, SLA mapping                       | orchestrators       | no cross-step races, pool/queue match, breach triggers |
+| Data           | quality gating, schema validation, lineage export, observability SLIs | adapters            | edge count match, freshness/volume                     |
+| Connectors     | SQL/DDB execution, source/sink parity                                 | IO/SQL/DDB          | rows/counts, keys resolved                             |
+| Governance     | redaction                                                             | governance adapters | no sensitive logs                                      |
 
 ### Integration Test Samples (Minimal)
 
 > **Goal**: Offer concrete test examples for non-orchestrator integrations.
 
-| Capability        | Test name (example)             | Assertion focus               | Evidence artifact      | Tier gate |
-| ----------------- | ------------------------------- | ----------------------------- | ---------------------- | --------- |
-| Streaming         | `test_stream_checkpoint_resume` | checkpoint resume + lag emit  | checkpoint snapshot    | Gold/Silver |
-| Feature store/ML  | `test_feature_pit_snapshot`     | PIT join correctness          | PIT dataset snapshot   | Gold      |
-| BI/semantic layer | `test_bi_model_metadata`        | `bi.*` + catalog alignment    | BI model snapshot      | Gold/Silver |
-| Data APIs/sharing | `test_api_audit_events`         | audit events + SLA fields     | audit log extract      | Gold/Silver |
+| Capability        | Test name (example)             | Assertion focus              | Evidence artifact    | Tier gate   |
+| ----------------- | ------------------------------- | ---------------------------- | -------------------- | ----------- |
+| Streaming         | `test_stream_checkpoint_resume` | checkpoint resume + lag emit | checkpoint snapshot  | Gold/Silver |
+| Feature store/ML  | `test_feature_pit_snapshot`     | PIT join correctness         | PIT dataset snapshot | Gold        |
+| BI/semantic layer | `test_bi_model_metadata`        | `bi.*` + catalog alignment   | BI model snapshot    | Gold/Silver |
+| Data APIs/sharing | `test_api_audit_events`         | audit events + SLA fields    | audit log extract    | Gold/Silver |
 
 Notes:
 

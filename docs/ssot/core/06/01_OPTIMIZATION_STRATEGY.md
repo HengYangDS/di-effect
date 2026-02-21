@@ -7,21 +7,21 @@
 
 > **Section Goal**: Provide a dialectical, system-level optimization plan that deepens SSOT/MECE/DRY/SOLID while improving performance, testability, maintainability, observability, agility, convenience, and extensibility.
 
----
+______________________________________________________________________
 
 ## 1. Dialectical Analysis (Thesis → Antithesis → Synthesis)
 
 > **Section Goal**: Expose core contradictions and synthesize stable architectural axioms.
 
-| Tension | Thesis | Antithesis | Synthesis (Axiom) |
-| --- | --- | --- | --- |
-| Speed vs. Clarity | Inline fast paths | Abstractions slow | **Kernelized fast paths + explicit plan cache** |
-| Flexibility vs. Consistency | Many ad-hoc APIs | Single strict API | **Spec/Plan/Runner protocol with adapters** |
-| Observability vs. Overhead | Trace everything | Sampling loses detail | **Event envelope + sampling by policy** |
-| DX vs. Purity | Convenience helpers | Semantic drift | **Thin stdlib on core semantics** |
-| Extensibility vs. Stability | Plugin free-for-all | Rigid contracts | **Small, versioned extension points** |
+| Tension                     | Thesis              | Antithesis            | Synthesis (Axiom)                               |
+| --------------------------- | ------------------- | --------------------- | ----------------------------------------------- |
+| Speed vs. Clarity           | Inline fast paths   | Abstractions slow     | **Kernelized fast paths + explicit plan cache** |
+| Flexibility vs. Consistency | Many ad-hoc APIs    | Single strict API     | **Spec/Plan/Runner protocol with adapters**     |
+| Observability vs. Overhead  | Trace everything    | Sampling loses detail | **Event envelope + sampling by policy**         |
+| DX vs. Purity               | Convenience helpers | Semantic drift        | **Thin stdlib on core semantics**               |
+| Extensibility vs. Stability | Plugin free-for-all | Rigid contracts       | **Small, versioned extension points**           |
 
----
+______________________________________________________________________
 
 ## 2. Kernelized Architecture (SSOT/MECE)
 
@@ -57,48 +57,48 @@ flowchart LR
  class Std,Perf,Obs,Data layer2
 ```
 
----
+______________________________________________________________________
 
 ## 3. Unified Mechanisms (SSOT Targets)
 
 > **Section Goal**: Identify the small set of mechanisms that absorb duplication.
 
-| Mechanism | Scope | SSOT Target | Notes |
-| --- | --- | --- | --- |
-| `Normalize` | All keys/types/names | Single source of canonicalization | No local variants |
-| `Policy` | Validation/constraints | Single rule engine | Emits `Issue` only |
-| `Spec/Plan/Runner` | Build/compile/execute | One protocol for all flows | DI + Data + Orchestration |
-| `Event` | Logging/metrics/traces | One event envelope | Policy-driven sampling |
+| Mechanism          | Scope                  | SSOT Target                       | Notes                     |
+| ------------------ | ---------------------- | --------------------------------- | ------------------------- |
+| `Normalize`        | All keys/types/names   | Single source of canonicalization | No local variants         |
+| `Policy`           | Validation/constraints | Single rule engine                | Emits `Issue` only        |
+| `Spec/Plan/Runner` | Build/compile/execute  | One protocol for all flows        | DI + Data + Orchestration |
+| `Event`            | Logging/metrics/traces | One event envelope                | Policy-driven sampling    |
 
----
+______________________________________________________________________
 
 ## 4. Optimization Matrix (7 Dimensions)
 
 > **Section Goal**: Map design moves to measurable outcomes.
 
-| Dimension | Design Move | Metric |
-| --- | --- | --- |
-| Performance | Cached plans + micro-ops | p95 latency, alloc count |
-| Testability | Pure cores + injected time/env | flaky rate, mutation score |
-| Maintainability | Kernel + strict boundaries | defect density |
-| Observability | Event envelope + sampling | trace coverage |
-| Agility | Protocol-based adapters | change lead time |
-| Convenience | Thin stdlib helpers | onboarding time |
-| Extensibility | Versioned extension points | plugin break rate |
+| Dimension       | Design Move                    | Metric                     |
+| --------------- | ------------------------------ | -------------------------- |
+| Performance     | Cached plans + micro-ops       | p95 latency, alloc count   |
+| Testability     | Pure cores + injected time/env | flaky rate, mutation score |
+| Maintainability | Kernel + strict boundaries     | defect density             |
+| Observability   | Event envelope + sampling      | trace coverage             |
+| Agility         | Protocol-based adapters        | change lead time           |
+| Convenience     | Thin stdlib helpers            | onboarding time            |
+| Extensibility   | Versioned extension points     | plugin break rate          |
 
----
+______________________________________________________________________
 
 ## 5. Execution Plan (Phased)
 
 > **Section Goal**: Provide a minimal-risk, maximal-impact rollout.
 
 1. **Normalize Plane**: move all normalize logic into `core.normalize`, refactor callers.
-2. **Policy Plane**: unify validators and metadata rules into one policy engine.
-3. **Spec/Plan/Runner Plane**: one protocol for compilation/execution.
-4. **Event Plane**: standardize event envelope and sampling policy.
-5. **Perf Guards**: merge retry/bulkhead/timeout/circuit into guard chain.
+1. **Policy Plane**: unify validators and metadata rules into one policy engine.
+1. **Spec/Plan/Runner Plane**: one protocol for compilation/execution.
+1. **Event Plane**: standardize event envelope and sampling policy.
+1. **Perf Guards**: merge retry/bulkhead/timeout/circuit into guard chain.
 
----
+______________________________________________________________________
 
 ## 6. Guardrails (Non-Negotiables)
 
@@ -110,19 +110,19 @@ flowchart LR
 - **No duplicate issue creation**: only `validators.issue`.
 - **No ad-hoc execution**: all execution through Spec/Plan/Runner.
 
----
+______________________________________________________________________
 
 ## 7. Risks and Mitigations
 
 > **Section Goal**: make trade-offs explicit and testable.
 
-| Risk | Impact | Mitigation |
-| --- | --- | --- |
-| Over-generalization | Slow dev cycles | Phase gates + minimal kernel |
-| Over-abstraction | Performance regressions | plan cache + profiling gates |
-| Policy bloat | Complex rules | rule registry + audit tests |
+| Risk                | Impact                  | Mitigation                   |
+| ------------------- | ----------------------- | ---------------------------- |
+| Over-generalization | Slow dev cycles         | Phase gates + minimal kernel |
+| Over-abstraction    | Performance regressions | plan cache + profiling gates |
+| Policy bloat        | Complex rules           | rule registry + audit tests  |
 
----
+______________________________________________________________________
 
 ## 8. Breaking Change Policy (Allowed)
 
@@ -132,7 +132,7 @@ flowchart LR
 - Replace duplicated interfaces with protocol adapters.
 - Prefer removal over backward shims unless required by tests.
 
----
+______________________________________________________________________
 
 ## 9. Acceptance Checklist
 

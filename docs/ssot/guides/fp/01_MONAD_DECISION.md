@@ -9,22 +9,22 @@
 
 > **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core Result/Effect, and where they live.
 
----
+______________________________________________________________________
 
 ## 1. Decision Summary
 
-| Need | Use | Location | Notes |
-| --- | --- | --- | --- |
-| Error/value channel | `Result[E, T]` | `di-effect-core` | Core error monad |
+| Need                     | Use               | Location         | Notes                      |
+| ------------------------ | ----------------- | ---------------- | -------------------------- |
+| Error/value channel      | `Result[E, T]`    | `di-effect-core` | Core error monad           |
 | DI + error + composition | `Effect[R, E, T]` | `di-effect-core` | Core runtime + composition |
-| Side effects without DI | `IO[E, T]` | `di-effect-fp` | Compiles to Effect |
-| Explicit state threading | `State[S, T]` | `di-effect-fp` | Pure state transitions |
-| Dependency context only | `Reader[R, T]` | `di-effect-fp` | Lightweight DI substitute |
-| Log accumulation only | `Writer[W, T]` | `di-effect-fp` | Pure log accumulation |
+| Side effects without DI  | `IO[E, T]`        | `di-effect-fp`   | Compiles to Effect         |
+| Explicit state threading | `State[S, T]`     | `di-effect-fp`   | Pure state transitions     |
+| Dependency context only  | `Reader[R, T]`    | `di-effect-fp`   | Lightweight DI substitute  |
+| Log accumulation only    | `Writer[W, T]`    | `di-effect-fp`   | Pure log accumulation      |
 
 > **Note**: Effect already covers IO + Reader concerns when DI context and hooks are required. IO/Reader are special-purpose only.
 
----
+______________________________________________________________________
 
 ## 2. Decision Tree
 
@@ -52,7 +52,7 @@ flowchart LR
  class Start terminal
 ```
 
----
+______________________________________________________________________
 
 ## 3. Monad Roles and Boundaries
 
@@ -75,11 +75,13 @@ flowchart LR
 > **Section Goal**: Side effects as values when DI is not needed.
 
 Use IO when:
+
 - You need pure, testable descriptions of effects without registry context.
 - You are composing effectful operations outside DI (scripts, small libs).
 - You want to defer execution and later compile to Effect.
 
 Avoid IO when:
+
 - You already need DI or hook policies (use Effect directly).
 
 ### 3.4 State (Extension)
@@ -87,10 +89,12 @@ Avoid IO when:
 > **Section Goal**: Explicit state threading for pure transformations.
 
 Use State when:
+
 - You need deterministic state transitions without external mutable state.
 - State must be part of the return type and composition.
 
 Avoid State when:
+
 - State is already in DI context or can be passed explicitly.
 
 ### 3.5 Reader (Extension)
@@ -98,10 +102,12 @@ Avoid State when:
 > **Section Goal**: Dependency context without IO.
 
 Use Reader when:
+
 - You want a pure, functional dependency context without registry/hook cost.
 - You need simple context passing for library code.
 
 Avoid Reader when:
+
 - You already use DI or need lifecycle/registry integration.
 
 ### 3.6 Writer (Extension)
@@ -109,13 +115,15 @@ Avoid Reader when:
 > **Section Goal**: Accumulate logs/metrics as values.
 
 Use Writer when:
+
 - You want purely functional log accumulation for deterministic tests.
 - You need to collect metrics without side effects.
 
 Avoid Writer when:
+
 - You need real-time logging/observability (use hooks/observability).
 
----
+______________________________________________________________________
 
 ## 4. Promotion Criteria (Extension -> Core)
 
@@ -124,26 +132,26 @@ Avoid Writer when:
 Promote only if all are true:
 
 1. **Cross-package usage**: ≥ 3 packages depend on it (Rule of Three).
-2. **Core fit**: Maps to Layer 1 only; no new runtime layers (ADR-002).
-3. **Behavioral clarity**: No overlap with Result/Effect (MECE).
-4. **Performance evidence**: Measured benefit or reduced allocations.
-5. **Law coverage**: Functor/Monad laws validated by tests.
-6. **ADR approved**: New ADR documenting scope and constraints.
+1. **Core fit**: Maps to Layer 1 only; no new runtime layers (ADR-002).
+1. **Behavioral clarity**: No overlap with Result/Effect (MECE).
+1. **Performance evidence**: Measured benefit or reduced allocations.
+1. **Law coverage**: Functor/Monad laws validated by tests.
+1. **ADR approved**: New ADR documenting scope and constraints.
 
----
+______________________________________________________________________
 
 ## 5. Testing and Observability Impact
 
-| Monad | Testing Benefit | Observability Cost | Mitigation |
-| --- | --- | --- | --- |
-| Result | Deterministic failure tests | None | N/A |
-| Effect | Test with DI + hooks | Hooks add overhead | Use hook suppression |
-| IO | Pure tests with deferred exec | No hooks by default | Compile to Effect |
-| State | Deterministic state tests | No hooks | Wrap in Effect if needed |
-| Reader | Pure context tests | No hooks | Wrap in Effect |
-| Writer | Deterministic log tests | No live logging | Emit logs later |
+| Monad  | Testing Benefit               | Observability Cost  | Mitigation               |
+| ------ | ----------------------------- | ------------------- | ------------------------ |
+| Result | Deterministic failure tests   | None                | N/A                      |
+| Effect | Test with DI + hooks          | Hooks add overhead  | Use hook suppression     |
+| IO     | Pure tests with deferred exec | No hooks by default | Compile to Effect        |
+| State  | Deterministic state tests     | No hooks            | Wrap in Effect if needed |
+| Reader | Pure context tests            | No hooks            | Wrap in Effect           |
+| Writer | Deterministic log tests       | No live logging     | Emit logs later          |
 
----
+______________________________________________________________________
 
 ## 6. Minimal Examples
 
@@ -166,7 +174,7 @@ def inc(x: int) -> State[int, int]:
     return State(lambda s: (s + x, s + x))
 ```
 
----
+______________________________________________________________________
 
 ## References
 
@@ -177,10 +185,10 @@ def inc(x: int) -> State[int, int]:
 - guides/reference/03_GLOSSARY.md (Effect/Result definitions)
 - packages/di-effect-fp (IO/State/Reader/Writer implementations)
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| --- | --- | --- |
-| 0.1 | 2026-02-03 | Initial guide |
+| Version | Date       | Change        |
+| ------- | ---------- | ------------- |
+| 0.1     | 2026-02-03 | Initial guide |

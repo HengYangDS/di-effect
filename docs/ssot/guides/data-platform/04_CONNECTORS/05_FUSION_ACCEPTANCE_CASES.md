@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -17,7 +17,7 @@
 - [Case 2: Dual Vendor Feeds](#case-2-dual-vendor-feeds)
 - [Quick Evidence Bundle (Minimal)](#quick-evidence-bundle-minimal)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Use when:
 - Primary + backup sources are fused.
 - You need evidence for acceptance gates.
 
----
+______________________________________________________________________
 
 ## Case 1: RDBMS Primary + S3 Backup
 
@@ -40,12 +40,12 @@ Scenario:
 
 Acceptance checks:
 
-| Check         | Evidence                          | Pass criteria               |
-| ------------ | --------------------------------- | --------------------------- |
-| Row count     | counts by partition               | within `obs.volume.min/max` |
-| Checksum      | hash diff by partition            | within tolerance            |
-| Freshness     | `data.freshness.s` vs `obs.freshness_sla_s` | within SLA        |
-| Degrade trace | audit event + `source.degraded`   | recorded                    |
+| Check         | Evidence                                    | Pass criteria               |
+| ------------- | ------------------------------------------- | --------------------------- |
+| Row count     | counts by partition                         | within `obs.volume.min/max` |
+| Checksum      | hash diff by partition                      | within tolerance            |
+| Freshness     | `data.freshness.s` vs `obs.freshness_sla_s` | within SLA                  |
+| Degrade trace | audit event + `source.degraded`             | recorded                    |
 
 Sample diff SQL (portable):
 
@@ -80,7 +80,7 @@ Notes:
 - Use the same merge key and timestamp as in `source.params`.
 - Store diff outputs in audit sink.
 
----
+______________________________________________________________________
 
 ## Case 2: Dual Vendor Feeds
 
@@ -92,11 +92,11 @@ Scenario:
 
 Acceptance checks:
 
-| Check              | Evidence                     | Pass criteria        |
-| ----------------- | ---------------------------- | -------------------- |
-| Schema alignment   | schema registry or schema diff | compatible          |
-| Key uniqueness     | dedup sample report           | no duplicate keys    |
-| Merge determinism  | repeat merge result checksum  | stable               |
+| Check             | Evidence                       | Pass criteria     |
+| ----------------- | ------------------------------ | ----------------- |
+| Schema alignment  | schema registry or schema diff | compatible        |
+| Key uniqueness    | dedup sample report            | no duplicate keys |
+| Merge determinism | repeat merge result checksum   | stable            |
 
 Minimal normalization step:
 
@@ -115,7 +115,7 @@ Notes:
 - Normalize before merge if source schemas differ.
 - Enforce `backfill.dedup_key` on the merge step.
 
----
+______________________________________________________________________
 
 ## Quick Evidence Bundle (Minimal)
 

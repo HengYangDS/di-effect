@@ -18,7 +18,7 @@
 >
 > **Usage**: Use this ADR as the single authority for hook interfaces, event names, and payload fields; plugins and docs must not redefine payload schemas.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ Hooks are the primary extensibility mechanism for observability, optional depend
 
 Enterprise deployments require stable, versioned hook interfaces with strict safety guarantees. A single event taxonomy reduces ambiguity and creates a predictable integration surface.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How do we define a stable hook taxonomy and payload schema that preserves safety, minimizes overhead, and supports long-term extensibility?
+
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Hook names and payload schemas are stable and versioned.
@@ -79,7 +81,7 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -93,9 +95,10 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -103,30 +106,30 @@ Enterprise deployments require stable, versioned hook interfaces with strict saf
 
 ### Key Properties Coverage
 
-| Invariant            | How the design guarantees it                            |
-| -------------------- | ------------------------------------------------------- |
+| Invariant            | How the design guarantees it                                 |
+| -------------------- | ------------------------------------------------------------ |
 | Stable taxonomy      | Single hook list in this ADR and `di_effect_core.hooks.core` |
-| No-raise hook safety | Emission wrapper suppresses plugin exceptions           |
+| No-raise hook safety | Emission wrapper suppresses plugin exceptions                |
 
 ### Hook Interface - SSOT
 
-| Hook name | Required args                          | Purpose                                   |
-| --------- | -------------------------------------- | ----------------------------------------- |
-| `on_event` | `event: EventEnvelope`                | Handle core event envelope                |
-| `encode`  | `obj`, `obj_type`                       | Custom encoder used by `serde.hooks.safe_encode_with_hooks` |
+| Hook name  | Required args          | Purpose                                                     |
+| ---------- | ---------------------- | ----------------------------------------------------------- |
+| `on_event` | `event: EventEnvelope` | Handle core event envelope                                  |
+| `encode`   | `obj`, `obj_type`      | Custom encoder used by `serde.hooks.safe_encode_with_hooks` |
 
 ### Event Taxonomy - SSOT
 
-| Event name             | Required payload fields                                   | Optional payload fields   | Purpose                        |
-| ---------------------- | --------------------------------------------------------- | ------------------------- | ------------------------------ |
-| `di.resolve.start`     | `dependency`, `scope`, `path`, `backend`                  | -                         | Start DI resolution            |
-| `di.resolve.end`       | `dependency`, `scope`, `path`, `backend`, `duration_ms`   | -                         | End DI resolution              |
-| `di.resolve.error`     | `dependency`, `scope`, `path`, `backend`, `error`, `error_type` | `error_code`           | DI resolution failure          |
-| `di.computation.start` | `computation`                                             | -                         | Start Computation execution    |
-| `di.computation.end`   | `computation`, `duration_ms`                              | -                         | End Computation execution      |
-| `di.scope.enter`       | `scope`, `bindings`                                       | -                         | Scope enter event              |
-| `di.scope.exit`        | `scope`, `stats`                                          | -                         | Scope exit event               |
-| `di.optional.resolve`  | `package`, `spec`, `status`, `version`                    | `error`, `error_type`, `error_code`     | Optional dependency resolution |
+| Event name             | Required payload fields                                         | Optional payload fields             | Purpose                        |
+| ---------------------- | --------------------------------------------------------------- | ----------------------------------- | ------------------------------ |
+| `di.resolve.start`     | `dependency`, `scope`, `path`, `backend`                        | -                                   | Start DI resolution            |
+| `di.resolve.end`       | `dependency`, `scope`, `path`, `backend`, `duration_ms`         | -                                   | End DI resolution              |
+| `di.resolve.error`     | `dependency`, `scope`, `path`, `backend`, `error`, `error_type` | `error_code`                        | DI resolution failure          |
+| `di.computation.start` | `computation`                                                   | -                                   | Start Computation execution    |
+| `di.computation.end`   | `computation`, `duration_ms`                                    | -                                   | End Computation execution      |
+| `di.scope.enter`       | `scope`, `bindings`                                             | -                                   | Scope enter event              |
+| `di.scope.exit`        | `scope`, `stats`                                                | -                                   | Scope exit event               |
+| `di.optional.resolve`  | `package`, `spec`, `status`, `version`                          | `error`, `error_type`, `error_code` | Optional dependency resolution |
 
 ### EventEnvelope Schema - SSOT
 
@@ -156,7 +159,7 @@ Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`
 - Event payload fields and envelope schema are additive-only; removing fields is a breaking change.
 - `context` is a mapping to keep emission overhead minimal; do not allocate large objects in hot paths.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -170,7 +173,7 @@ Optional context keys include `correlation_id`, `run_id`, `scope_id`, `trace_id`
 - **Strengths**: Stable, reviewable contracts; safe plugin interoperability.
 - **Constraints**: Requires discipline to keep hook additions additive-only.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -199,9 +202,9 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Stable contracts -> single hook list + schema in this ADR.
-2. Safety invariant -> emission wrapper suppresses exceptions.
+1. Safety invariant -> emission wrapper suppresses exceptions.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -227,7 +230,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core emits structured events only; plugins handle sinks and side effects.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -247,10 +250,10 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Hook specs in `di_effect_core.hooks.core` expose `on_event` and `encode`, and event taxonomy matches this ADR.
-2. Hook emission is wrapped and never raises.
-3. Payload schemas are covered by unit tests.
+1. Hook emission is wrapped and never raises.
+1. Payload schemas are covered by unit tests.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -259,7 +262,7 @@ flowchart LR
 | Hard-coded logging in core   | Violates neutrality and testability | Not adopted |
 | Ad-hoc hook names per module | High drift risk                     | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -269,7 +272,7 @@ flowchart LR
 - **ADR-028**: Error channel policy
 - pluggy: https://pypi.org/project/pluggy/
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -306,14 +309,14 @@ def emit_event(pm, event) -> None:
         return
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------- |
-| 1.4 | 2026-02-18 | Align hook module paths to `hooks.core` and optional hooks adapter |
-| 1.3 | 2026-02-10 | Add schema_version + context identifiers + error_code in event payloads |
-| 1.2 | 2026-01-31 | Switch to event envelope (`on_event`) and encoder hook (`encode`) |
-| 1.1 | 2026-01-29 | Reinforce data-only hooks and dependency policy |
-| 1.0 | 2026-01-26 | Initial version |
+| Version | Date       | Change                                                                  |
+| ------- | ---------- | ----------------------------------------------------------------------- |
+| 1.4     | 2026-02-18 | Align hook module paths to `hooks.core` and optional hooks adapter      |
+| 1.3     | 2026-02-10 | Add schema_version + context identifiers + error_code in event payloads |
+| 1.2     | 2026-01-31 | Switch to event envelope (`on_event`) and encoder hook (`encode`)       |
+| 1.1     | 2026-01-29 | Reinforce data-only hooks and dependency policy                         |
+| 1.0     | 2026-01-26 | Initial version                                                         |

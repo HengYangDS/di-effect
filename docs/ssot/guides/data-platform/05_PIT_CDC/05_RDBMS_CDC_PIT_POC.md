@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -29,7 +29,7 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS
 (`source.type = rdbms`) merged into a PIT zipper table written to DolphinDB
 (`sink.type = dolphindb`). A checkpoint file is written alongside the PIT sink.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -39,7 +39,7 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS
 - Checkpoint output is emitted as a file sink for audit and replay.
 - CDC + PIT are Stage 1 deliverables (see [00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md#execution-roadmap---quant-platform-batch-first-pit-required)).
 
----
+______________________________________________________________________
 
 ## PoC DSL (RDBMS CDC to PIT)
 
@@ -73,7 +73,7 @@ spec = (
 )
 ```
 
----
+______________________________________________________________________
 
 ## PoC ETL Run (Minimal)
 
@@ -83,7 +83,7 @@ Run:
 RUN-80 examples.cdc_and_pit.cdc_to_pit
 ```
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -91,7 +91,7 @@ RUN-80 examples.cdc_and_pit.cdc_to_pit
 - CDC event ordering is `(pk, source_ts, source_seq)` to keep merges deterministic.
 - PIT zipper rows track `valid_from_ts`/`valid_to_ts` with `is_current` for as-of queries.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

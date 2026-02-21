@@ -56,7 +56,7 @@ ______________________________________________________________________
 - `scripts/checks/check_adr_metadata.py` (SSOT-22): validate ADR metadata against Version History.
 - `scripts/checks/check_superseded_adr_refs.py` (SSOT-05): flag superseded ADR references without annotation.
 - `scripts/checks/check_mermaid_label_len.py` (SSOT-04): lint Mermaid labels for length.
-- `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, unseparated thematic breaks (`---`, `***`, `___`), and non-bulleted metadata blocks.
+- `scripts/checks/check_markdown_line_breaks.py` (SSOT-18): flag `<br>`/`</br>`, trailing `\`, non-canonical thematic breaks (mdformat underscore line), and non-bulleted metadata blocks.
 - `scripts/checks/check_markdown_format.py` (SSOT-19): catch unclosed fences and malformed headings.
 - `scripts/checks/check_markdown_structure.py` (SSOT-25): enforce heading hierarchy and table column consistency.
 - `scripts/checks/check_ssot_metadata.py` (SSOT-26): require metadata blocks with Status, Last Updated/Date, and Reference map in SSOT docs.

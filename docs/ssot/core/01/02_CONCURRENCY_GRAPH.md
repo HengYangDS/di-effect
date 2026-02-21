@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## This Document Covers
 
@@ -16,20 +16,20 @@
 - Section 7. Extension points
 - Section 8. Design constraints
 
----
+______________________________________________________________________
 
 ## Target Audience
 
 Developers who need to understand the internal module layout and extension mechanisms.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
 - Read [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)
 - Understand the five-layer architecture and concurrency model
 
----
+______________________________________________________________________
 
 ## 6. Module Dependencies
 
@@ -38,6 +38,7 @@ Developers who need to understand the internal module layout and extension mecha
 ### 6.1 Internal module structure
 
 **`di_effect_core/`** modules:
+
 - **`__init__.py`** - public API exports
 - Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`, `Scope`, `Error`, `Lazy`
 - TypeVars are **not** re-exported; import from `di_effect_core.types` (ADR-009)
@@ -47,6 +48,7 @@ Developers who need to understand the internal module layout and extension mecha
 - Dependencies: `di_effect_compat` (compat modules), `pyrsistent`
 
 **Continued**:
+
 - **`effect.py`** - Layer 1: Effect[R, E, T]
 - Class: `Effect`
 - Dependencies: `di_effect_compat` (compat modules)
@@ -56,6 +58,7 @@ Developers who need to understand the internal module layout and extension mecha
 - **`registry.py`** + **`scope.py`** - Layer 3: Registry/Scope
 
 **Continued**:
+
 - Dependency management, lifecycle strategy, version tracking
 - **`injector.py`** - Layer 4: Injector
 - Class: `Injector`
@@ -65,15 +68,17 @@ Developers who need to understand the internal module layout and extension mecha
 - **`injector/asyncio.py`** - Async injector
 
 **Continued**:
+
 - Class: `AsyncInjector` (run is awaitable)
 - **`graph.py`** - DependencyGraph
 - Class: `DependencyGraph`
 - Dependencies: `pyrsistent` (pmap, pset)
 - **`exceptions.py`** - Exception system (ADR-007)
 - Definitions: `Error`, `DependencyNotFoundError`, `DependencyCycleError`, `InvalidScopeError`
--- **`compiler.py`** - ExecutionPlan (ADR-013)
+  -- **`compiler.py`** - ExecutionPlan (ADR-013)
 
 **Continued**:
+
 - Class: `ExecutionPlan`
 - Dependencies: `computation.py`, `keys.py`, `lazy.py`, `registry.py`, `result/core.py`
 - **`hooks.py`** - Hook system
@@ -146,16 +151,16 @@ Note: Lazy dependencies are recorded as edges but are excluded from topological 
 
 **Core dependencies** (design baseline):
 
-| Package               | Purpose                                           | ADR             |
-| --------------------- | ------------------------------------------------- | --------------- |
-| **attrs** (import via di_effect_compat.attrs) | frozen value object; faster than dataclasses | ADR-001 |
-| **pyrsistent**        | immutable data structures (pmap, pset)            | ADR-001         |
-| **graphlib** (networkx optional) | graph algorithms (topological_sort, cycles) | ADR-018 |
-| **lazy-object-proxy** | lazy proxy (Lazy[T])                              | auto-accepted   |
-| **wrapt**             | decorator signature preservation                  | auto-accepted   |
-| **makefun**           | dynamic function creation (constructor injection) | ADR-006         |
-| **cachetools**        | global cache (TTLCache)                           | ADR-016         |
-| **pluggy**            | hook system (event extension points)              | ADR-011/ADR-015 |
+| Package                                       | Purpose                                           | ADR             |
+| --------------------------------------------- | ------------------------------------------------- | --------------- |
+| **attrs** (import via di_effect_compat.attrs) | frozen value object; faster than dataclasses      | ADR-001         |
+| **pyrsistent**                                | immutable data structures (pmap, pset)            | ADR-001         |
+| **graphlib** (networkx optional)              | graph algorithms (topological_sort, cycles)       | ADR-018         |
+| **lazy-object-proxy**                         | lazy proxy (Lazy[T])                              | auto-accepted   |
+| **wrapt**                                     | decorator signature preservation                  | auto-accepted   |
+| **makefun**                                   | dynamic function creation (constructor injection) | ADR-006         |
+| **cachetools**                                | global cache (TTLCache)                           | ADR-016         |
+| **pluggy**                                    | hook system (event extension points)              | ADR-011/ADR-015 |
 
 > **Note**: graphlib is the default for topological sort and deterministic cycle detection; networkx is optional for advanced diagnostics (full cycle enumeration). graphlib uses the stdlib import path (older versions depend on graphlib_backport) and is not wrapped by compat modules.
 
@@ -174,7 +179,7 @@ def normalize_name(name: str) -> str:
     return name.strip()
 ```
 
----
+______________________________________________________________________
 
 ## 7. Extension Points
 
@@ -247,16 +252,16 @@ def my_decorator(func: Any) -> Any:
     return wrapper
 ```
 
----
+______________________________________________________________________
 
 ## 8. Design Constraints
 
 ### 8.1 Must-follow constraints
 
 1. **One-way dependencies**: Layer N can only depend on Layer N-1
-2. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
-3. **Type safety**: 100% RUN-90
-4. **No exception leakage**: framework errors inherit from Error
+1. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
+1. **Type safety**: 100% RUN-90
+1. **No exception leakage**: framework errors inherit from Error
 
 ### 8.2 Performance constraints - ADR targets
 
@@ -277,10 +282,10 @@ def my_decorator(func: Any) -> Any:
 - `contextvars` uses same module name (3.6 uses backport)
 
 2. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)
-3. **typing**: use typing_extensions for generic support
-4. **Backward compatibility**: existing exceptions API preserved (ADR-007)
+1. **typing**: use typing_extensions for generic support
+1. **Backward compatibility**: existing exceptions API preserved (ADR-007)
 
----
+______________________________________________________________________
 
 ## Summary
 
@@ -310,7 +315,7 @@ This architecture fully implements the ADR decisions:
 - cachetools (TTL cache)
 - compat.cache.cache (signature cache)
 
----
+______________________________________________________________________
 
 ## Next Steps
 

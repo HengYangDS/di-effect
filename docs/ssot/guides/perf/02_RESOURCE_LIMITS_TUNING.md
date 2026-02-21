@@ -8,18 +8,20 @@
 
 The di-effect framework enforces resource limits to prevent production failures from unbounded growth, stack overflow, and indefinite blocking. This guide explains how to tune these limits for your production environment.
 
----
+______________________________________________________________________
+
 ## Default Limits
 
-| Limit | Default | Purpose |
-|-------|---------|---------|
-| `max_resolution_depth` | 100 | Prevent stack overflow from deep dependency chains |
-| `max_graph_size` | 10,000 | Prevent memory exhaustion from unbounded graphs |
-| `max_singletons` | 10,000 | Prevent memory exhaustion from singleton cache growth |
-| `resolution_timeout_ms` | 30,000 | Guidance for wrappers (core does not enforce) |
-| `factory_timeout_ms` | 5,000 | Guidance for wrappers (core does not enforce) |
+| Limit                   | Default | Purpose                                               |
+| ----------------------- | ------- | ----------------------------------------------------- |
+| `max_resolution_depth`  | 100     | Prevent stack overflow from deep dependency chains    |
+| `max_graph_size`        | 10,000  | Prevent memory exhaustion from unbounded graphs       |
+| `max_singletons`        | 10,000  | Prevent memory exhaustion from singleton cache growth |
+| `resolution_timeout_ms` | 30,000  | Guidance for wrappers (core does not enforce)         |
+| `factory_timeout_ms`    | 5,000   | Guidance for wrappers (core does not enforce)         |
 
----
+______________________________________________________________________
+
 ## Configuration Methods
 
 ### Method 1: DIConfig (Recommended)
@@ -94,7 +96,8 @@ config = DIConfig(
 injector = Injector(config=config)
 ```
 
----
+______________________________________________________________________
+
 ## Tuning Guidelines
 
 ### Resolution Depth Limit
@@ -102,11 +105,13 @@ injector = Injector(config=config)
 **Symptom**: `ResolutionDepthExceededError` during dependency resolution.
 
 **Analysis**:
+
 1. Review the `resolution_path` in the error to identify the dependency chain
-2. Check for circular dependencies with lazy indirection
-3. Consider if your architecture genuinely requires deep nesting (>100 levels is a design smell)
+1. Check for circular dependencies with lazy indirection
+1. Consider if your architecture genuinely requires deep nesting (>100 levels is a design smell)
 
 **Tuning**:
+
 - **Increase limit**: If you have legitimately deep graphs (rare)
 - **Refactor**: Flatten dependency hierarchies using composition
 - **Use lazy**: Break deep chains with `Lazy[T]` dependencies
@@ -125,11 +130,13 @@ injector = Injector(config=config)
 **Symptom**: `GraphSizeExceededError` during registration.
 
 **Analysis**:
+
 1. Review total number of registered dependencies
-2. Identify if you have unbounded registration loops
-3. Consider if monolithic graph should be partitioned
+1. Identify if you have unbounded registration loops
+1. Consider if monolithic graph should be partitioned
 
 **Tuning**:
+
 - **Increase limit**: For large microservices or modular monoliths
 - **Partition**: Split into multiple injectors by bounded context
 - **Lazy registration**: Register dependencies on-demand
@@ -145,11 +152,13 @@ injector = Injector(config=config)
 **Symptom**: `CacheSizeExceededError` during singleton creation.
 
 **Analysis**:
+
 1. Count singleton-scoped dependencies in your registry
-2. Identify if singletons are being created dynamically (anti-pattern)
-3. Review if REQUEST-scoped would be more appropriate
+1. Identify if singletons are being created dynamically (anti-pattern)
+1. Review if REQUEST-scoped would be more appropriate
 
 **Tuning**:
+
 - **Increase limit**: For frameworks with many singletons
 - **Use REQUEST scope**: For per-request dependencies
 - **External cache**: Use Redis/Memcached for large datasets
@@ -168,11 +177,13 @@ injector = Injector(config=config)
 timeout wrappers in di-effect-perf or custom application guards.
 
 **Analysis**:
+
 1. Profile factory functions to identify slow operations
-2. Check for blocking I/O (database, network, file system)
-3. Review if factory should be async or lazy
+1. Check for blocking I/O (database, network, file system)
+1. Review if factory should be async or lazy
 
 **Tuning**:
+
 - **Increase limit**: For P99 latency requirements (add safety margin)
 - **Use async**: Move to `async def` factories for I/O-bound work
 - **Lazy initialization**: Defer expensive setup to first use
@@ -183,7 +194,8 @@ config = DIConfig(limits=ResourceLimits(factory_timeout_ms=3000))  # 50% safety 
 injector = Injector(config=config)
 ```
 
----
+______________________________________________________________________
+
 ## Observability
 
 ### Monitoring Metrics
@@ -237,7 +249,8 @@ def check_resource_pressure(metrics: ResolutionMetrics, config: DIConfig) -> Non
         log.warning("Singleton cache at 80% of limit")
 ```
 
----
+______________________________________________________________________
+
 ## Production Recommendations
 
 ### Conservative (Default)
@@ -296,7 +309,8 @@ config = DIConfig(
 injector = Injector(config=config)
 ```
 
----
+______________________________________________________________________
+
 ## Troubleshooting
 
 ### Error: Resolution depth exceeded
@@ -304,48 +318,54 @@ injector = Injector(config=config)
 **Root cause**: Dependency chain too deep or circular with lazy indirection.
 
 **Solution**:
+
 1. Review `resolution_path` from error
-2. Flatten hierarchy or use composition
-3. If legitimate, increase limit with 50% headroom
+1. Flatten hierarchy or use composition
+1. If legitimate, increase limit with 50% headroom
 
 ### Error: Graph size exceeded
 
 **Root cause**: Too many dependencies or unbounded registration.
 
 **Solution**:
+
 1. Audit total registrations: `len(injector.registry.all_keys())`
-2. Partition into multiple injectors by domain
-3. If monolithic is required, increase limit
+1. Partition into multiple injectors by domain
+1. If monolithic is required, increase limit
 
 ### Error: Cache size exceeded
 
 **Root cause**: Too many singleton instances.
 
 **Solution**:
+
 1. Count singletons: `sum(1 for reg in registry if reg.scope == Scope.SINGLETON)`
-2. Convert appropriate singletons to REQUEST scope
-3. Use external caching for large datasets
+1. Convert appropriate singletons to REQUEST scope
+1. Use external caching for large datasets
 
 ### Error: Factory timeout
 
 **Root cause**: Blocking I/O in factory function (when a timeout wrapper is applied).
 
 **Solution**:
-1. Profile factory with `time.perf_counter()`
-2. Move blocking ops to lazy initialization
-3. Use async factories for I/O-bound work
 
----
+1. Profile factory with `time.perf_counter()`
+1. Move blocking ops to lazy initialization
+1. Use async factories for I/O-bound work
+
+______________________________________________________________________
+
 ## Best Practices
 
 1. **Monitor in production**: Track metrics before tuning
-2. **Add headroom**: Set limits 50-100% above observed peak usage
-3. **Tune incrementally**: Increase limits gradually based on data
-4. **Review architecture**: High limits may indicate design issues
-5. **Test limits**: Validate tuning with load tests before production
-6. **Document changes**: Record why limits were adjusted
+1. **Add headroom**: Set limits 50-100% above observed peak usage
+1. **Tune incrementally**: Increase limits gradually based on data
+1. **Review architecture**: High limits may indicate design issues
+1. **Test limits**: Validate tuning with load tests before production
+1. **Document changes**: Record why limits were adjusted
 
----
+______________________________________________________________________
+
 ## Reference
 
 ### Environment Variables
@@ -378,7 +398,8 @@ injector = Injector(config=config)
 config_dict = config.to_dict()
 ```
 
----
+______________________________________________________________________
+
 ## See Also
 
 - [Architecture Decision Record: Resource Limits](../../adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md)

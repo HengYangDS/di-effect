@@ -29,6 +29,7 @@ BOLD_LABEL_RE = re.compile(r'^\*\*[^*]+\*\*:\s+\S')
 PLAIN_LABEL_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9 /._-]{0,60}:\s+\S')
 MIN_BREAK_LEN = 3
 SSOT_PARTS_MIN = 2
+CANONICAL_THEMATIC_BREAK = '_' * 70
 
 # ============================================================================
 # Helpers
@@ -105,7 +106,9 @@ def _metadata_block_terminator(stripped: str) -> bool:
     """Return metadata block terminator."""
     if not stripped:
         return True
-    return bool(stripped.startswith(('##', '---', '>')))
+    if stripped.startswith(('##', '>')):
+        return True
+    return thematic_break_marker(stripped) is not None
 
 
 def check_metadata_block(lines: list, rel_path: str) -> list:
@@ -184,14 +187,16 @@ def _check_inline_breaks(stripped_line: str, rel_path: str, line_no: int) -> lis
 
 
 def _check_thematic_break(
-    marker: str,
+    line: str,
     line_no: int,
     lines: list,
     rel_path: str,
 ) -> list:
     offenders = []
-    if marker != '-':
-        offenders.append(f'{rel_path}:{line_no} thematic break must use ---')
+    if line.strip() != CANONICAL_THEMATIC_BREAK:
+        offenders.append(
+            f'{rel_path}:{line_no} thematic break must use mdformat canonical underscores'
+        )
     if line_no > 1:
         prev_line = lines[line_no - 2]
         if prev_line.strip():
@@ -220,7 +225,7 @@ def _scan_line_rules(lines: list, rel_path: str) -> list:
         offenders.extend(_check_inline_breaks(stripped_line, rel_path, line_no))
         marker = thematic_break_marker(line)
         if marker:
-            offenders.extend(_check_thematic_break(marker, line_no, lines, rel_path))
+            offenders.extend(_check_thematic_break(line, line_no, lines, rel_path))
 
     return offenders
 

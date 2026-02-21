@@ -8,7 +8,8 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
+
 ## Contents
 
 - [Platform KPIs and SLOs](#platform-kpis-and-slos)
@@ -22,12 +23,13 @@
 - [Script Registry and Promotion](#script-registry-and-promotion)
 
 **Continued**:
+
 - [Script Hash Pinning and Rollback](#script-hash-pinning-and-rollback)
 - [Script Registry Contract - Minimal](#script-registry-contract---minimal)
 - [Integration Rollout Runbook (Minimal)](#integration-rollout-runbook-minimal)
 - [RACI - Registry, Orchestration, Runtime](#raci---registry-orchestration-runtime)
 
----
+______________________________________________________________________
 
 ## Platform KPIs and SLOs
 
@@ -39,24 +41,24 @@ Key takeaways:
 - Targets vary by environment, but names stay stable.
 - Exceptions are time-bound and auditable.
 
-| Metric             | Signal/Source                                                        | Dev/Test/Prod Target                            | Notes                                       |
-| ------------------ | -------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
-| Freshness SLA      | `data.freshness.s` (scheduler lag; threshold: `obs.freshness_sla_s`) | Dev: best-effort; Test: <= 2x SLA; Prod: <= SLA | Derived from hooks and audit events         |
-| Success rate       | `pipeline.run.count` + `step.completed` (orchestrator)               | Dev >= 95%; Test >= 98%; Prod >= 99%            | Avoid high-cardinality tags beyond `run_id` |
-| Data volume        | `data.volume.rows` (bounds: `obs.volume.min` / `obs.volume.max`)     | in bounds                                       | Bounds defined in metadata                  |
-| Quality pass       | `quality.pass` (quality adapter)                                     | Dev >= 90%; Test >= 95%; Prod >= 99%            | Fail or warn by policy                      |
-| Audit completeness | `audit.degraded` (audit sink)                                        | Dev warn; Test warn; Prod 0                     | Prod is fail-fast                           |
-| Catalog refresh lag | `catalog.refresh.lag_s` (catalog adapter)                           | Dev best-effort; Test <= 2x SLA; Prod <= SLA    | Data map staleness signal                   |
-| Lineage refresh lag | `lineage.refresh.lag_s` (lineage adapter)                           | Dev best-effort; Test <= 2x SLA; Prod <= SLA    | Data map staleness signal                   |
-| Data map UI p95    | `data.map.ui.p95_ms` (UI)                                            | Dev <= 1500; Test <= 1200; Prod <= 800          | UI SLO for map usability                    |
-| Data map rebuild cost | `data.map.rebuild.cost` (index job)                               | Dev warn; Test <= budget; Prod <= budget        | cost cap per rebuild                        |
+| Metric                | Signal/Source                                                        | Dev/Test/Prod Target                              | Notes                                       |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------- |
+| Freshness SLA         | `data.freshness.s` (scheduler lag; threshold: `obs.freshness_sla_s`) | Dev: best-effort; Test: \<= 2x SLA; Prod: \<= SLA | Derived from hooks and audit events         |
+| Success rate          | `pipeline.run.count` + `step.completed` (orchestrator)               | Dev >= 95%; Test >= 98%; Prod >= 99%              | Avoid high-cardinality tags beyond `run_id` |
+| Data volume           | `data.volume.rows` (bounds: `obs.volume.min` / `obs.volume.max`)     | in bounds                                         | Bounds defined in metadata                  |
+| Quality pass          | `quality.pass` (quality adapter)                                     | Dev >= 90%; Test >= 95%; Prod >= 99%              | Fail or warn by policy                      |
+| Audit completeness    | `audit.degraded` (audit sink)                                        | Dev warn; Test warn; Prod 0                       | Prod is fail-fast                           |
+| Catalog refresh lag   | `catalog.refresh.lag_s` (catalog adapter)                            | Dev best-effort; Test \<= 2x SLA; Prod \<= SLA    | Data map staleness signal                   |
+| Lineage refresh lag   | `lineage.refresh.lag_s` (lineage adapter)                            | Dev best-effort; Test \<= 2x SLA; Prod \<= SLA    | Data map staleness signal                   |
+| Data map UI p95       | `data.map.ui.p95_ms` (UI)                                            | Dev \<= 1500; Test \<= 1200; Prod \<= 800         | UI SLO for map usability                    |
+| Data map rebuild cost | `data.map.rebuild.cost` (index job)                                  | Dev warn; Test \<= budget; Prod \<= budget        | cost cap per rebuild                        |
 
 Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
 - Tier-based expectations are defined in Appendix Q.3 (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
----
+______________________________________________________________________
 
 ## SLI/SLA Dashboard Template (Minimal)
 
@@ -64,31 +66,31 @@ Notes:
 
 Panels (minimum):
 
-| Panel | Signals | Notes |
-| --- | --- | --- |
-| Freshness SLA | `data.freshness.s` vs `obs.freshness_sla_s` | tier overlay |
-| Quality gate | `quality.pass` | block on false |
-| Latency | `hot.e2e_latency_ms` p95/p99 | hot path only |
-| Lineage | `lineage.coverage_pct`, `lineage.refresh.lag_s` | gold gated |
-| Data map | `data.map.index.lag_s`, `data.map.ui.p95_ms` | ops visibility |
-| Audit health | `audit.degraded` | must be 0 in prod |
+| Panel         | Signals                                         | Notes             |
+| ------------- | ----------------------------------------------- | ----------------- |
+| Freshness SLA | `data.freshness.s` vs `obs.freshness_sla_s`     | tier overlay      |
+| Quality gate  | `quality.pass`                                  | block on false    |
+| Latency       | `hot.e2e_latency_ms` p95/p99                    | hot path only     |
+| Lineage       | `lineage.coverage_pct`, `lineage.refresh.lag_s` | gold gated        |
+| Data map      | `data.map.index.lag_s`, `data.map.ui.p95_ms`    | ops visibility    |
+| Audit health  | `audit.degraded`                                | must be 0 in prod |
 
 Notes:
 
 - Use [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md) for L1 latency thresholds.
 - Keep panels tagged by `catalog.tier` and `ownership.team`.
 
----
+______________________________________________________________________
 
 ## Tier-Based Overrides (Minimal)
 
 > **Goal**: Provide tier-specific defaults without expanding policy surface.
 
-| Tier   | Freshness SLA (`obs.freshness_sla_s`) | Quality profile    | Volume bounds (`obs.volume.*`) | Notes                  |
-| ------ | ------------------------------------ | ------------------ | ------------------------------ | ---------------------- |
-| Gold   | `3600` (1 hour)                      | `strict`           | tighter bounds                 | customer-facing KPIs   |
-| Silver | `14400` (4 hours)                    | `standard`         | normal bounds                  | internal analytics     |
-| Bronze | `86400` (24 hours)                   | `basic`            | loose bounds                   | exploratory/low risk   |
+| Tier   | Freshness SLA (`obs.freshness_sla_s`) | Quality profile | Volume bounds (`obs.volume.*`) | Notes                |
+| ------ | ------------------------------------- | --------------- | ------------------------------ | -------------------- |
+| Gold   | `3600` (1 hour)                       | `strict`        | tighter bounds                 | customer-facing KPIs |
+| Silver | `14400` (4 hours)                     | `standard`      | normal bounds                  | internal analytics   |
+| Bronze | `86400` (24 hours)                    | `basic`         | loose bounds                   | exploratory/low risk |
 
 Notes:
 
@@ -149,25 +151,25 @@ Cadence by tier:
 
 | Tier   | Catalog refresh target | Lineage refresh target | Search index target | Notes             |
 | ------ | ---------------------- | ---------------------- | ------------------- | ----------------- |
-| Bronze | <= 24h                 | <= 24h                 | daily               | best-effort       |
-| Silver | <= 6h                  | <= 6h                  | <= 6h               | alerts on breach  |
-| Gold  | <= 2h                  | <= 2h                  | <= 2h               | SLO-gated in prod |
+| Bronze | \<= 24h                | \<= 24h                | daily               | best-effort       |
+| Silver | \<= 6h                 | \<= 6h                 | \<= 6h              | alerts on breach  |
+| Gold   | \<= 2h                 | \<= 2h                 | \<= 2h              | SLO-gated in prod |
 
 Signals (metrics, not metadata):
 
 | Signal                  | Source           | Target (prod) | Notes                   |
 | ----------------------- | ---------------- | ------------- | ----------------------- |
-| `catalog.refresh.lag_s` | catalog adapter  | <= tier SLA   | staleness from registry |
-| `lineage.refresh.lag_s` | lineage adapter  | <= tier SLA   | staleness from events   |
-| `data.map.index.lag_s`  | search/index job | <= tier SLA   | UI index freshness      |
+| `catalog.refresh.lag_s` | catalog adapter  | \<= tier SLA  | staleness from registry |
+| `lineage.refresh.lag_s` | lineage adapter  | \<= tier SLA  | staleness from events   |
+| `data.map.index.lag_s`  | search/index job | \<= tier SLA  | UI index freshness      |
 
 UI SLOs (prod):
 
-| Metric                   | Target   | Notes                   |
-| ------------------------ | -------- | ----------------------- |
-| `data.map.ui.p95_ms`     | <= 800   | catalog + lineage view  |
-| `data.map.ui.error_rate` | <= 1%    | exclude 4xx             |
-| `data.map.availability`  | >= 99.9% | monthly                 |
+| Metric                   | Target   | Notes                  |
+| ------------------------ | -------- | ---------------------- |
+| `data.map.ui.p95_ms`     | \<= 800  | catalog + lineage view |
+| `data.map.ui.error_rate` | \<= 1%   | exclude 4xx            |
+| `data.map.availability`  | >= 99.9% | monthly                |
 
 Notes:
 
@@ -184,12 +186,12 @@ Key takeaways:
 - Gold tier exceptions require platform + governance approval.
 - Expired exceptions block prod promotion.
 
-| Exception type          | Approval              | TTL     | Requirements                 | Notes                    |
-| ----------------------- | --------------------- | ------- | ---------------------------- | ------------------------ |
+| Exception type          | Approval              | TTL     | Requirements                 | Notes                     |
+| ----------------------- | --------------------- | ------- | ---------------------------- | ------------------------- |
 | New data product        | platform              | 30 days | rollout plan + owners set    | gold tier requires review |
-| External catalog outage | platform              | 7 days  | incident ticket + workaround | resync after recovery    |
-| Large backfill campaign | platform + governance | 14 days | scoped window + replay plan  | log `backfill.window`    |
-| Ownership transition    | platform + data owner | 14 days | ownership sync plan          | update data map snapshot |
+| External catalog outage | platform              | 7 days  | incident ticket + workaround | resync after recovery     |
+| Large backfill campaign | platform + governance | 14 days | scoped window + replay plan  | log `backfill.window`     |
+| Ownership transition    | platform + data owner | 14 days | ownership sync plan          | update data map snapshot  |
 
 Notes:
 
@@ -235,7 +237,8 @@ Onboarding checklist:
 
 Completion requires a clean policy lint and visible audit logs.
 
----
+______________________________________________________________________
+
 ## Unified Resource Policy - Compute + IO
 
 > **Goal**: Use one resource model across orchestrators, distributed compute, and IO.
@@ -260,7 +263,7 @@ Notes:
 - Pool configuration stays in providers.
 - IO clients enforce `max_inflight`.
 
----
+______________________________________________________________________
 
 ## Workload Classification and Scheduling (Minimal)
 
@@ -272,18 +275,18 @@ Key takeaways:
 - Hot path stays isolated from backfills and ad-hoc queries.
 - Queue policy maps to `resource.queue` and concurrency caps.
 
-| Workload | Tag | Queue | Default policy |
-| --- | --- | --- | --- |
-| Hot path | `workload.class=hot` | `queue.l1` | preempt + strict SLA |
-| Interactive | `workload.class=interactive` | `queue.l2` | burstable + capped |
-| Batch/backfill | `workload.class=batch` | `queue.l3` | best-effort + throttle |
+| Workload       | Tag                          | Queue      | Default policy         |
+| -------------- | ---------------------------- | ---------- | ---------------------- |
+| Hot path       | `workload.class=hot`         | `queue.l1` | preempt + strict SLA   |
+| Interactive    | `workload.class=interactive` | `queue.l2` | burstable + capped     |
+| Batch/backfill | `workload.class=batch`       | `queue.l3` | best-effort + throttle |
 
 Notes:
 
 - Set `resource.queue` and `resource.concurrency` via policy, not inline overrides.
 - Backfill runs must not consume hot path pools.
 
----
+______________________________________________________________________
 
 ## Tenant Migration and Merge
 
@@ -306,7 +309,7 @@ Notes:
 - Keep old namespace read-only during migration.
 - Re-run backfill with pinned `release.version`.
 
----
+______________________________________________________________________
 
 ## Script Registry and Promotion
 
@@ -326,12 +329,12 @@ Model:
 
 ### Script Registry Fields - Out-of-Band
 
-| Field           | Type      | Purpose          | Notes                |
-| --------------- | --------- | ---------------- | -------------------- |
-| `script.id`     | str       | Stable reference | Used by pipelines    |
-| `script.path`   | str       | Location         | Repo or object store |
-| `script.hash`   | str       | Integrity        | Validate at run time |
-| `script.owner`  | str       | Ownership        | Audit and review     |
+| Field           | Type              | Purpose          | Notes                |
+| --------------- | ----------------- | ---------------- | -------------------- |
+| `script.id`     | str               | Stable reference | Used by pipelines    |
+| `script.path`   | str               | Location         | Repo or object store |
+| `script.hash`   | str               | Integrity        | Validate at run time |
+| `script.owner`  | str               | Ownership        | Audit and review     |
 | `script.params` | Dict[str, object] | Inputs schema    | Validate bindings    |
 | `script.reads`  | List[str]         | Lineage inputs   | Catalog link         |
 | `script.writes` | List[str]         | Lineage outputs  | Catalog link         |
@@ -440,7 +443,7 @@ Notes:
 - CI in `pipeline-repo` validates script hashes and required params.
 - Prod deploy requires matching script tag and pipeline `release.version`.
 
----
+______________________________________________________________________
 
 ## Script Hash Pinning and Rollback
 
@@ -483,7 +486,7 @@ Rules:
 - Rollback re-deploys prior `release.version` with pinned hashes.
 - Adapters validate hashes before execution; audit logs record script hash and runtime context.
 
----
+______________________________________________________________________
 
 ## Script Registry Contract - Minimal
 
@@ -512,21 +515,21 @@ Notes:
 - Pipelines store only script id/path and hash.
 - Content access is gated by ACL.
 
----
+______________________________________________________________________
 
 ## Integration Rollout Runbook (Minimal)
 
 > **Goal**: Provide a short, repeatable rollout path for new integrations.
 
-| Step | Action                                      | Evidence                    | Owner              |
-| ---- | ------------------------------------------- | --------------------------- | ------------------ |
-| 1    | register dataset + schema                   | catalog entry visible       | platform           |
-| 2    | enable lineage emit                         | lineage graph renders       | platform           |
-| 3    | enable quality checks + thresholds          | quality report pass         | data owner         |
-| 4    | validate audit sink + access controls       | audit events received       | governance         |
-| 5    | set SLOs (`obs.*`, `sla.*`)                 | dashboard green             | platform           |
-| 6    | run PIT/backfill replay (if applicable)     | replay diff within threshold| ops                |
-| 7    | promote to prod (release + rollback plan)   | release record in registry  | platform + owner   |
+| Step | Action                                    | Evidence                     | Owner            |
+| ---- | ----------------------------------------- | ---------------------------- | ---------------- |
+| 1    | register dataset + schema                 | catalog entry visible        | platform         |
+| 2    | enable lineage emit                       | lineage graph renders        | platform         |
+| 3    | enable quality checks + thresholds        | quality report pass          | data owner       |
+| 4    | validate audit sink + access controls     | audit events received        | governance       |
+| 5    | set SLOs (`obs.*`, `sla.*`)               | dashboard green              | platform         |
+| 6    | run PIT/backfill replay (if applicable)   | replay diff within threshold | ops              |
+| 7    | promote to prod (release + rollback plan) | release record in registry   | platform + owner |
 
 Notes:
 
@@ -534,7 +537,7 @@ Notes:
 - Reference [../12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md) for landing templates.
 - Use Appendix R for canary/rollback template (see [../90_APPENDIX.md](../90_APPENDIX.md#appendix-r-canary-and-rollback-template-minimal)).
 
----
+______________________________________________________________________
 
 ## RACI - Registry, Orchestration, Runtime
 

@@ -8,13 +8,13 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
 - [Other Focus Areas - Governance and Compliance](#other-focus-areas---governance-and-compliance)
 
----
+______________________________________________________________________
 
 ## Other Focus Areas - Governance and Compliance
 
@@ -27,19 +27,19 @@ Key takeaways:
 - Contract changes are versioned and audited.
 - Compatibility rules are enforced in CI and at run time.
 
-| Aspect     | Policy                  | Metadata keys                            | Notes                  |
-| ---------- | ----------------------- | ---------------------------------------- | ---------------------- |
-| Schema     | version + compatibility | `schema.version`, `schema.compatibility` | backward/forward rules |
-| Validation | gate on release         | `quality.checks`, `quality.profile`      | fail fast in prod      |
-| Ownership  | accountable owner       | `catalog.owner`, `ownership.team`        | routed alerts          |
+| Aspect     | Policy                  | Metadata keys                            | Notes                                             |
+| ---------- | ----------------------- | ---------------------------------------- | ------------------------------------------------- |
+| Schema     | version + compatibility | `schema.version`, `schema.compatibility` | backward/forward rules                            |
+| Validation | gate on release         | `quality.checks`, `quality.profile`      | fail fast in prod                                 |
+| Ownership  | accountable owner       | `catalog.owner`, `ownership.team`        | routed alerts                                     |
 | Release    | immutable tags          | `release.version`                        | deterministic rollback; script hash from registry |
 
 Change workflow:
 
-1) Propose new `schema.version` and compatibility.
-2) Run shadow validation in test.
-3) Promote with `release.version` pinned.
-4) Deprecate old version after TTL.
+1. Propose new `schema.version` and compatibility.
+1. Run shadow validation in test.
+1. Promote with `release.version` pinned.
+1. Deprecate old version after TTL.
 
 Compatibility rules (minimal):
 
@@ -59,11 +59,11 @@ Key takeaways:
 
 Rules (minimal):
 
-| Case            | Rule                                  | Evidence                         | Notes                       |
-| --------------- | ------------------------------------- | -------------------------------- | --------------------------- |
-| Rename          | keep stable dataset id; add alias     | impact report + lineage update   | dual publish for TTL window |
-| Merge/split     | create new dataset ids                | impact report + migration plan   | old ids deprecated          |
-| Namespace clash | resolve by namespace, no global rename | catalog owner approval           | avoids hidden collisions    |
+| Case            | Rule                                   | Evidence                       | Notes                       |
+| --------------- | -------------------------------------- | ------------------------------ | --------------------------- |
+| Rename          | keep stable dataset id; add alias      | impact report + lineage update | dual publish for TTL window |
+| Merge/split     | create new dataset ids                 | impact report + migration plan | old ids deprecated          |
+| Namespace clash | resolve by namespace, no global rename | catalog owner approval         | avoids hidden collisions    |
 
 Notes:
 
@@ -125,12 +125,12 @@ Key takeaways:
 - Gold datasets fail fast on quality or SLA breaches.
 - Evidence is stored alongside the data map snapshot.
 
-| Test | Scope | Output | Gate |
-| --- | --- | --- | --- |
-| Schema | compatibility + diff | `schema_diff.json` | block breaking changes |
-| Quality | row/null/unique checks | `quality_report.json` | block on failure |
-| SLA | freshness + latency | `sla_metrics.csv` | block on hot-path breach |
-| Contract | API + field contract | `contract_check.md` | warn or block by tier |
+| Test     | Scope                  | Output                | Gate                     |
+| -------- | ---------------------- | --------------------- | ------------------------ |
+| Schema   | compatibility + diff   | `schema_diff.json`    | block breaking changes   |
+| Quality  | row/null/unique checks | `quality_report.json` | block on failure         |
+| SLA      | freshness + latency    | `sla_metrics.csv`     | block on hot-path breach |
+| Contract | API + field contract   | `contract_check.md`   | warn or block by tier    |
 
 Notes:
 
@@ -172,14 +172,14 @@ Tolerance policy:
 
 > **Goal**: Standardize quality checks before promotion.
 
-| Check | Purpose | Failure action |
-| --- | --- | --- |
-| schema/version | enforce schema match | block release |
-| row_count | detect volume drift | quarantine window |
-| null_ratio | guard critical fields | warn or block |
-| key_uniqueness | enforce PK integrity | block release |
-| time_order | enforce time monotonicity | replay window |
-| pit_gap | detect PIT gaps | freeze + backfill |
+| Check          | Purpose                   | Failure action    |
+| -------------- | ------------------------- | ----------------- |
+| schema/version | enforce schema match      | block release     |
+| row_count      | detect volume drift       | quarantine window |
+| null_ratio     | guard critical fields     | warn or block     |
+| key_uniqueness | enforce PK integrity      | block release     |
+| time_order     | enforce time monotonicity | replay window     |
+| pit_gap        | detect PIT gaps           | freeze + backfill |
 
 Notes:
 
@@ -198,11 +198,11 @@ Scope (minimum):
 
 Checks (example):
 
-| Check | Granularity | Pass threshold |
-| --- | --- | --- |
-| `row_count_diff` | date+sym | <= 0.1% |
-| `checksum_diff` | date | 0 |
-| `quantile_diff` | date+sym | <= 0.5% |
+| Check            | Granularity | Pass threshold |
+| ---------------- | ----------- | -------------- |
+| `row_count_diff` | date+sym    | \<= 0.1%       |
+| `checksum_diff`  | date        | 0              |
+| `quantile_diff`  | date+sym    | \<= 0.5%       |
 
 Notes:
 
@@ -288,20 +288,20 @@ Notes:
 
 Lifecycle states (minimal):
 
-| State | Trigger | Allowed actions | Evidence |
-| --- | --- | --- | --- |
-| active | normal production | read/write | catalog record |
-| archived | retention reached | read-only | archive log |
-| legal_hold | compliance request | read-only | legal hold ticket |
-| purge_pending | approvals complete | read-only | delete approval |
-| purged | purge executed | no access | `purge_report.json` |
+| State         | Trigger            | Allowed actions | Evidence            |
+| ------------- | ------------------ | --------------- | ------------------- |
+| active        | normal production  | read/write      | catalog record      |
+| archived      | retention reached  | read-only       | archive log         |
+| legal_hold    | compliance request | read-only       | legal hold ticket   |
+| purge_pending | approvals complete | read-only       | delete approval     |
+| purged        | purge executed     | no access       | `purge_report.json` |
 
 Deletion flow:
 
-1) Submit delete request + approvals.
-2) Check `governance.legal_hold` + downstream dependencies.
-3) Execute purge and generate `purge_report.json`.
-4) Update data map + emit audit event.
+1. Submit delete request + approvals.
+1. Check `governance.legal_hold` + downstream dependencies.
+1. Execute purge and generate `purge_report.json`.
+1. Update data map + emit audit event.
 
 Notes:
 
@@ -312,12 +312,12 @@ Notes:
 
 > **Goal**: Contain data leaks and preserve audit evidence.
 
-| Stage | Action | Evidence |
-| --- | --- | --- |
-| Detect | DLP/audit alert | incident ticket |
-| Contain | revoke tokens + quarantine exports | `access.revoke` event |
-| Notify | compliance + stakeholders | comms log |
-| Remediate | rotate secrets + patch | change record |
+| Stage     | Action                             | Evidence              |
+| --------- | ---------------------------------- | --------------------- |
+| Detect    | DLP/audit alert                    | incident ticket       |
+| Contain   | revoke tokens + quarantine exports | `access.revoke` event |
+| Notify    | compliance + stakeholders          | comms log             |
+| Remediate | rotate secrets + patch             | change record         |
 
 Notes:
 
@@ -334,13 +334,13 @@ Key takeaways:
 - Rotate every 90 days or on incident response.
 - Record all changes in audit logs.
 
-| Field | Description |
-| --- | --- |
-| `credential_id` | unique id |
-| `subject` | user/service identity |
-| `issued_at` | issue time (UTC) |
-| `expires_at` | planned rotation |
-| `revoked_at` | revoke time |
+| Field           | Description           |
+| --------------- | --------------------- |
+| `credential_id` | unique id             |
+| `subject`       | user/service identity |
+| `issued_at`     | issue time (UTC)      |
+| `expires_at`    | planned rotation      |
+| `revoked_at`    | revoke time           |
 
 Notes:
 
@@ -351,12 +351,12 @@ Notes:
 
 > **Goal**: Allow emergency access without losing auditability.
 
-| Step | Action | Evidence |
-| --- | --- | --- |
-| Request | open incident + justification | `incident_id` |
-| Grant | time-boxed minimal role | `access.granted` event |
-| Revoke | auto-revoke at expiry | `access.revoked` event |
-| Review | postmortem + follow-up | review record |
+| Step    | Action                        | Evidence               |
+| ------- | ----------------------------- | ---------------------- |
+| Request | open incident + justification | `incident_id`          |
+| Grant   | time-boxed minimal role       | `access.granted` event |
+| Revoke  | auto-revoke at expiry         | `access.revoked` event |
+| Review  | postmortem + follow-up        | review record          |
 
 Notes:
 
@@ -458,11 +458,11 @@ Approval automation (minimal):
 
 Field-level redaction (minimal):
 
-| Classification | Policy | Example             | Notes                    |
-| -------------- | ------ | ------------------- | ------------------------ |
-| `pii`          | mask   | email -> e***@x.com | reversible only in vault |
-| `confidential` | hash   | id -> sha256        | keep joinable            |
-| `public`       | none   | n/a                 | no redaction             |
+| Classification | Policy | Example                | Notes                    |
+| -------------- | ------ | ---------------------- | ------------------------ |
+| `pii`          | mask   | email -> e\*\*\*@x.com | reversible only in vault |
+| `confidential` | hash   | id -> sha256           | keep joinable            |
+| `public`       | none   | n/a                    | no redaction             |
 
 Audit event payload (minimal):
 
@@ -560,13 +560,13 @@ class D decision
 
 Agreement fields (minimal):
 
-| Field | Description |
-| --- | --- |
-| `scope` | shared datasets and use cases |
-| `sla` | targets + exceptions |
-| `cost` | allocation and chargeback |
-| `support` | support window + on-call |
-| `exit` | deprecation and offboarding |
+| Field     | Description                   |
+| --------- | ----------------------------- |
+| `scope`   | shared datasets and use cases |
+| `sla`     | targets + exceptions          |
+| `cost`    | allocation and chargeback     |
+| `support` | support window + on-call      |
+| `exit`    | deprecation and offboarding   |
 
 Notes:
 

@@ -13,13 +13,14 @@
 - Code samples live in 01_CODE_EXAMPLES.md or a domain-specific examples/ folder.
 
 Guide domains:
+
 - `reference/`: quick reference, cheat sheet, glossary.
 - `design/`: design style and organization rules.
 - `usage/`: code examples, migration, enterprise positioning.
 - `fp/`: monad selection and FP boundaries.
 - `data-platform/`: data platform guide series.
 
----
+______________________________________________________________________
 
 ## Size and Split Rules
 
@@ -27,16 +28,16 @@ Guide domains:
 - Split by domain boundaries first (e.g., DSL, adapters, governance, runbooks).
 - Keep appendices in a single 90_APPENDIX.md per domain.
 
----
+______________________________________________________________________
 
 ## Naming and Placement
 
-- Use numeric prefixes to enforce order within each series container: 01_, 02_, ..., 90_ for appendices.
+- Use numeric prefixes to enforce order within each series container: 01\_, 02\_, ..., 90\_ for appendices.
 - Avoid double numeric prefixes in file names (avoid `01_01_...`, `04_CONNECTORS/04_01_...`).
 - Use clear, stable names: LAYERS_DSL, METADATA_POLICY, GOVERNANCE_OBSERVABILITY.
 - Avoid renaming files unless necessary. For registry-driven reorgs, stubs are optional if REGISTRY and link gates are updated and green.
 
----
+______________________________________________________________________
 
 ## Registration and Navigation
 
@@ -47,7 +48,7 @@ Guide domains:
 - Include a Reference map line in the metadata block; link to the data-platform overview (or self for the map).
 - For new aspects/domains, add a path prefix row in REGISTRY (Domain Map) before registering docs.
 
----
+______________________________________________________________________
 
 ## Cross-Reference Rules
 
@@ -55,7 +56,7 @@ Guide domains:
 - Link to the glossary for terms introduced in a guide.
 - Keep links relative and stable; avoid deep nesting in URLs.
 
----
+______________________________________________________________________
 
 ## Update Checklist
 

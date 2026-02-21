@@ -16,7 +16,7 @@
 >
 > **Usage**: Scope governs object lifetime and isolation without constraining user data structures.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,13 +29,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -43,11 +44,12 @@ Different dependencies require different lifetimes: singletons for shared servic
 
 A unified Scope abstraction ensures consistency, thread safety, and predictable cleanup across the framework.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How should the framework manage dependency lifecycles to support both global sharing and request isolation?
+
 ### First-Principles Requirements - Invariants
 
 - **Lifecycle consistency**: Each dependency follows a declared scope.
@@ -64,6 +66,7 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 - Session scope supports explicit enter/exit and clear_session for tenant or user lifecycle resets.
 
 **Continued**:
+
 - Lifecycle cleanup must support explicit scope exit hooks and resource disposal.
 
 ### Assumptions
@@ -83,7 +86,7 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -96,10 +99,11 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
+
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml` (no custom context stacks).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -121,7 +125,7 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 - `tenant_scope` is an alias for Session semantics to keep terminology consistent across enterprise deployments.
 - Scope exit calls cleanup hooks and disposes resources that implement `close()` or context manager protocols.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -135,21 +139,21 @@ A unified Scope abstraction ensures consistency, thread safety, and predictable 
 - **Strengths**: Single entry point and consistent lifecycle rules.
 - **Constraints**: Requires clear documentation for scope semantics.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
 1. Shared, long-lived dependencies -> Singleton.
-2. Stateless services -> Transient.
-3. Request or task scoped resources -> Request.
-4. Tenant or user session data -> Session.
+1. Stateless services -> Transient.
+1. Request or task scoped resources -> Request.
+1. Tenant or user session data -> Session.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Lifecycle consistency -> define Singleton/Transient/Request.
-2. Isolation invariant -> Request uses contextvars or backport.
+1. Isolation invariant -> Request uses contextvars or backport.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -177,7 +181,7 @@ flowchart LR
 
 **Isolation Mechanism**: ScopeManager is the only access point to scoped instances; user code never manipulates scope storage directly.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -194,7 +198,7 @@ flowchart LR
 | Misused scope            | Resource leaks                      | Medium | Documentation and cleanup hooks           |
 | Version mixing           | Inconsistent instances              | Medium | Scope version binding + reset rules       |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -203,7 +207,7 @@ flowchart LR
 | Separate scope classes | More moving parts          | Not adopted |
 | Decorator-based scope  | Hard to switch dynamically | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -213,7 +217,7 @@ flowchart LR
 - **ADR-012**: Thread safety strategy
 - **ADR-032**: Compatibility base boundary
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -319,12 +323,12 @@ Notes:
 - Use this helper inside async task boundaries to keep request scope isolated.
 - Session scope uses explicit session tokens so threads can opt in to sharing.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------- |
-| 2.3 | 2026-02-19 | Document session tokens for explicit propagation |
-| 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Initial scope model |
+| Version | Date       | Change                                           |
+| ------- | ---------- | ------------------------------------------------ |
+| 2.3     | 2026-02-19 | Document session tokens for explicit propagation |
+| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC  |
+| 1.0     | 2026-01-21 | Initial scope model                              |

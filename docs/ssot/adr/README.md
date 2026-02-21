@@ -7,7 +7,7 @@
 
 This directory contains ADRs for the di-effect-core framework.
 
----
+______________________________________________________________________
 
 ## Index
 
@@ -61,7 +61,7 @@ This directory contains ADRs for the di-effect-core framework.
 | [ADR-026](./ADR-026-SERIALIZATION_STRATEGY.md)         | Serde Serialization Strategy                          | Serialization          | Accepted   |
 | [ADR-035](./ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md) | Orchestration Adapter Contract                        | Orchestration adapters | Accepted   |
 
----
+______________________________________________________________________
 
 ## How to Read
 
@@ -80,12 +80,13 @@ P0 -> P1 -> P2 to build the overall understanding.
 - **Concurrency and performance**: ADR-010 -> ADR-012 -> ADR-013 -> ADR-014
 
 **Continued**:
+
 - **Observability**: ADR-027 -> ADR-011 -> ADR-015
 - **Compatibility boundary**: ADR-032 -> ADR-008 -> ADR-029
 - **Serialization**: ADR-026 -> ADR-025 -> ADR-023
 - **Pipeline and orchestration**: ADR-034 -> ADR-035 -> ADR-020
 
----
+______________________________________________________________________
 
 ## ADR Format
 
@@ -103,7 +104,7 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./ADR_TEMPLATE.md)
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
 
----
+______________________________________________________________________
 
 ## Background
 ## Problem Statement
@@ -115,7 +116,7 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./ADR_TEMPLATE.md)
 ## Version History
 ```
 
----
+______________________________________________________________________
 
 ## Supporting ADR Artifacts
 
@@ -123,7 +124,7 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./ADR_TEMPLATE.md)
 - [ADR_DEPENDENCY_MAP.md](./ADR_DEPENDENCY_MAP.md) - ADR dependency map
 - [ADR_AUDIT_REPORT.md](./ADR_AUDIT_REPORT.md) - ADR audit report and SSOT alignment review
 
----
+______________________________________________________________________
 
 ## Related Documents
 
@@ -135,13 +136,13 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./ADR_TEMPLATE.md)
 - [Core Types](../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
 - [Injector System](../core/03/02_DI_SYSTEM.md)
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
-| 3.2 | 2026-01-27 | Promote ADR-034/035 to Accepted (implementation gates defined) |
-| 3.1 | 2026-01-26 | Add ADR-034/035 for pipeline and orchestration contracts |
-| 3.0 | 2026-01-26 | Add ADR-027/028/029, promote ADR-020/024, mark ADR-019 Superseded |
-| 1.0 | 2026-01-22 | Initial version |
+| 3.2     | 2026-01-27 | Promote ADR-034/035 to Accepted (implementation gates defined)    |
+| 3.1     | 2026-01-26 | Add ADR-034/035 for pipeline and orchestration contracts          |
+| 3.0     | 2026-01-26 | Add ADR-027/028/029, promote ADR-020/024, mark ADR-019 Superseded |
+| 1.0     | 2026-01-22 | Initial version                                                   |

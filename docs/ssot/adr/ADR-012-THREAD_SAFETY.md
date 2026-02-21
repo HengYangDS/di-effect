@@ -16,7 +16,7 @@
 >
 > **Usage**: Lock-free reads, locked writes in Scope, and explicit thread-safe injector variants.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,23 +29,25 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Injectors often run in multi-threaded environments. Full thread safety can add overhead, so the framework needs an explicit strategy that keeps the fast path lean.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How should the framework provide thread safety without imposing unnecessary overhead on single-threaded use?
+
 ### First-Principles Requirements - Invariants
 
 - **Safety**: Concurrent reads must be safe.
@@ -74,7 +76,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -87,12 +89,13 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 
 **Continued**:
+
 - **Backend consistency**: MapBackend selection is process-wide and must not vary across threads (ADR-029).
 - **Scope binding**: Scope remains version-bound (ADR-001, ADR-005).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -109,7 +112,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 | Safe concurrency | Lock-free reads + locked Scope writes |
 | Predictability   | Explicit thread-safe variant          |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -123,7 +126,7 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 - **Strengths**: Users opt in to safety when needed.
 - **Constraints**: Requires user awareness and documentation.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -133,9 +136,9 @@ Injectors often run in multi-threaded environments. Full thread safety can add o
 ### Derivation Steps - From Invariants to Design
 
 1. Safety invariant -> lock-free reads, locked Scope writes.
-2. Performance -> explicit ThreadSafeInjector option.
+1. Performance -> explicit ThreadSafeInjector option.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -163,7 +166,7 @@ flowchart LR
 
 **Isolation Mechanism**: Only Scope writes are locked; immutable structures remain lock-free across threads.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -178,7 +181,7 @@ flowchart LR
 | --------------------- | ---------------- | ------ | ----------------------- |
 | Wrong injector choice | Concurrency bugs | Medium | Clear docs and defaults |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -187,7 +190,7 @@ flowchart LR
 | Always thread-safe | Overhead for all users   | Not adopted |
 | Runtime switch     | Complexity and ambiguity | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -195,7 +198,7 @@ flowchart LR
 - **ADR-005**: Scope abstraction
 - **ADR-029**: MapBackend strategy and diagnostics
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -246,11 +249,11 @@ Notes:
 - Lock is only held on writes; reads remain lock-free.
 - This pattern relies on MapBackend semantics (ADR-029).
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
-| 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Initial thread safety strategy |
+| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-21 | Initial thread safety strategy                  |

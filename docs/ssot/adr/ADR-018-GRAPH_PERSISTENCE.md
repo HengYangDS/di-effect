@@ -18,7 +18,7 @@
 >
 > **Usage**: Export graphs for diagnostics only; serialization stays in-memory and storage/transport is handled externally.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,6 +31,7 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
@@ -38,17 +39,18 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Dependency graphs are essential for debugging, reviews, and CI rules. We need a format that is human-readable and machine-readable without forcing heavy rendering dependencies.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How should the dependency graph be exported and summarized for human review, automated tooling, and diagnostics?
+
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: Export order must be stable for diffing.
@@ -79,7 +81,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -92,12 +94,13 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 - **Dependency reuse**: Use stdlib `json` with optional `orjson` (performance extra, Python 3.7+ only); reuse networkx for graph analysis when needed.
 
 **Continued**:
+
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -129,7 +132,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 - **avg_dependencies**: average number of dependencies per node.
 - **max_dependencies**: tuple of (node_id, node_name, dep_count) for the most dependent node, or None.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -143,7 +146,7 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 - **Strengths**: Tool-friendly and stable.
 - **Constraints**: Not human-friendly without visualization.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -155,9 +158,9 @@ Dependency graphs are essential for debugging, reviews, and CI rules. We need a 
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism -> stable ordering in exports.
-2. Dual use -> Mermaid and JSON outputs.
+1. Dual use -> Mermaid and JSON outputs.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -189,7 +192,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core exports data only; I/O is handled by callers.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -210,11 +213,11 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Exports are pure functions with no I/O.
-2. Ordering is deterministic across runs.
-3. Schema versioning is applied to incompatible JSON changes.
-4. Statistics output is immutable and deterministic.
+1. Ordering is deterministic across runs.
+1. Schema versioning is applied to incompatible JSON changes.
+1. Statistics output is immutable and deterministic.
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -223,7 +226,7 @@ flowchart LR
 - **Scope naming**: Normalize legacy scope values during export.
 - **Encoding**: Prefer `orjson` if available (Python 3.7+); fall back to stdlib `json` with sorted keys.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -233,7 +236,7 @@ flowchart LR
 | JSON only       | No human-readable output         | Not adopted |
 | Mermaid only    | No structured tooling input      | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -245,7 +248,7 @@ flowchart LR
 - networkx: https://networkx.org/
 - orjson: https://pypi.org/project/orjson/
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -293,12 +296,12 @@ class GraphStatistics:
     max_dependencies: Optional[Tuple[str, str, int]]
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                                                     |
 | ------- | ---------- | -------------------------------------------------------------------------- |
-| 2.3 | 2026-01-26 | Add DepKey metadata to exports |
-| 2.2 | 2026-01-26 | Rename to export format; add statistics SSOT and merge visualization scope |
-| 1.0 | 2026-01-21 | Initial export format |
+| 2.3     | 2026-01-26 | Add DepKey metadata to exports                                             |
+| 2.2     | 2026-01-26 | Rename to export format; add statistics SSOT and merge visualization scope |
+| 1.0     | 2026-01-21 | Initial export format                                                      |

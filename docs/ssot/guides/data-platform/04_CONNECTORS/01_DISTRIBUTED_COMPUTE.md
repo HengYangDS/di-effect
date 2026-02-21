@@ -8,7 +8,8 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
+
 ## Contents
 
 - [Compute and DataFrame Integrations](#compute-and-dataframe-integrations)
@@ -18,7 +19,7 @@
 - [Distributed Retry and Idempotency](#distributed-retry-and-idempotency)
 - [Distributed Execution Cheatsheet](#distributed-execution-cheatsheet)
 
----
+______________________________________________________________________
 
 ## Compute and DataFrame Integrations
 
@@ -154,7 +155,8 @@ Notes:
 - Polars/Arrow live in `di-effect-dataframe`.
 - Use `schema.*` to validate Arrow table schemas.
 
----
+______________________________________________________________________
+
 ## Distributed Result Boundaries
 
 > **Goal**: Preserve Result semantics under distributed execution.
@@ -176,7 +178,7 @@ Notes:
 - Dask futures and Ray object refs should carry references, not full payloads.
 - Use `inputs/outputs` to materialize large data.
 
----
+______________________________________________________________________
 
 ## Data Flow Mapping - Dask/Ray/Polars/Arrow
 
@@ -201,7 +203,7 @@ Notes:
 - IO managers handle serialization and storage.
 - Adapters enforce resource and retry policies.
 
----
+______________________________________________________________________
 
 ## Data Carrier Patterns - Quick
 
@@ -321,7 +323,7 @@ class A,C,D,E,F,G step
 class B decision
 ```
 
----
+______________________________________________________________________
 
 ## Distributed Retry and Idempotency
 
@@ -488,7 +490,7 @@ graph LR
  class B,D,J decision
 ```
 
----
+______________________________________________________________________
 
 ## Distributed Execution Cheatsheet
 

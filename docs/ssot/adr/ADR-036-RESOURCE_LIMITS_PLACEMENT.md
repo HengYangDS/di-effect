@@ -16,7 +16,7 @@
 >
 > **Usage**: Use this ADR to determine whether a safety feature belongs in core, perf, or observability packages.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,6 +29,7 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
@@ -36,26 +37,28 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 The di-effect ecosystem follows a five-tier architecture (ADR-020):
+
 1. **Compat**: Runtime backports and backends
-2. **Core**: Pure dependency injection kernel
-3. **Stdlib**: Optional utilities (config/serde/logging)
-4. **Extensions**: Specialized packages (perf, observability, data, orchestration)
-5. **Ecosystem**: Third-party plugins
+1. **Core**: Pure dependency injection kernel
+1. **Stdlib**: Optional utilities (config/serde/logging)
+1. **Extensions**: Specialized packages (perf, observability, data, orchestration)
+1. **Ecosystem**: Third-party plugins
 
 Recent enterprise enhancement work raised a critical question: **Should resource limits and safety boundaries live in core or extension packages?**
 
 Two legitimate perspectives exist:
+
 - **Core safety view**: Basic resource limits (MAX_RESOLUTION_DEPTH, timeouts) prevent denial-of-service and should be in core
 - **Extension pattern view**: Resilience patterns (circuit breakers, retry, bulkhead) are operational concerns and belong in extensions
 
 This ADR resolves the placement question definitively.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -71,19 +74,22 @@ This ADR resolves the placement question definitively.
 ### Functional Requirements
 
 1. **Core package** must include:
-  - Denial-of-service prevention (depth limits, graph size limits)
-  - Contract validation (version checks, type safety)
-  - Resource exceptions for limit violations
+
+- Denial-of-service prevention (depth limits, graph size limits)
+- Contract validation (version checks, type safety)
+- Resource exceptions for limit violations
 
 2. **Perf package** must include:
-  - Operational resilience patterns (circuit breaker, retry, timeout, bulkhead)
-  - Performance optimization (caching, batching, parallel execution)
-  - Integration with external resilience libraries (tenacity)
+
+- Operational resilience patterns (circuit breaker, retry, timeout, bulkhead)
+- Performance optimization (caching, batching, parallel execution)
+- Integration with external resilience libraries (tenacity)
 
 3. **Observability package** must include:
-  - Metrics collection (Prometheus, OpenTelemetry)
-  - Structured logging integration (structlog)
-  - Resource monitoring (psutil)
+
+- Metrics collection (Prometheus, OpenTelemetry)
+- Structured logging integration (structlog)
+- Resource monitoring (psutil)
 
 ### Assumptions
 
@@ -101,7 +107,7 @@ This ADR resolves the placement question definitively.
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply to each package tier.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -111,7 +117,7 @@ This ADR resolves the placement question definitively.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist`
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -119,15 +125,15 @@ This ADR resolves the placement question definitively.
 
 ### Package Responsibility Matrix - SSOT
 
-| Category | Core (`di-effect-core`) | Perf (`di-effect-perf`) | Observability (`di-effect-observability`) |
-|----------|-------------------------|-------------------------|-------------------------------------------|
-| **DoS Prevention** | Yes: MAX_RESOLUTION_DEPTH; MAX_DEPENDENCY_GRAPH_SIZE; stack overflow guards | No | Monitoring only |
-| **Contract Validation** | Yes: version checks; type validation; cycle detection | No | No |
-| **Resource Limits** | Yes: graph size caps; resolution depth limits; singleton cache bounds | Yes: timeout policies; concurrency limits (bulkhead) | Yes: resource monitoring (psutil) |
-| **Resilience Patterns** | No | Yes: circuit breaker; retry with backoff; timeout wrapper; bulkhead isolation | No |
-| **Performance** | Yes: basic caching (cachetools); lazy evaluation | Yes: advanced caching (Redis); batching; parallel execution; query fusion | No |
-| **Metrics/Tracing** | Yes: basic hooks (ADR-027); audit metadata on Result | No | Yes: Prometheus metrics; OpenTelemetry spans; structured logging |
-| **Exceptions** | Yes: DependencyError; ResolutionError; InvalidScopeError; ContractError; ResourceLimitError | Yes: CircuitBreakerOpenError; TimeoutError (wrapper); BulkheadFullError | No |
+| Category                | Core (`di-effect-core`)                                                                     | Perf (`di-effect-perf`)                                                       | Observability (`di-effect-observability`)                        |
+| ----------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **DoS Prevention**      | Yes: MAX_RESOLUTION_DEPTH; MAX_DEPENDENCY_GRAPH_SIZE; stack overflow guards                 | No                                                                            | Monitoring only                                                  |
+| **Contract Validation** | Yes: version checks; type validation; cycle detection                                       | No                                                                            | No                                                               |
+| **Resource Limits**     | Yes: graph size caps; resolution depth limits; singleton cache bounds                       | Yes: timeout policies; concurrency limits (bulkhead)                          | Yes: resource monitoring (psutil)                                |
+| **Resilience Patterns** | No                                                                                          | Yes: circuit breaker; retry with backoff; timeout wrapper; bulkhead isolation | No                                                               |
+| **Performance**         | Yes: basic caching (cachetools); lazy evaluation                                            | Yes: advanced caching (Redis); batching; parallel execution; query fusion     | No                                                               |
+| **Metrics/Tracing**     | Yes: basic hooks (ADR-027); audit metadata on Result                                        | No                                                                            | Yes: Prometheus metrics; OpenTelemetry spans; structured logging |
+| **Exceptions**          | Yes: DependencyError; ResolutionError; InvalidScopeError; ContractError; ResourceLimitError | Yes: CircuitBreakerOpenError; TimeoutError (wrapper); BulkheadFullError       | No                                                               |
 
 ### Core Resource Limits (Existing in constants.py)
 
@@ -141,6 +147,7 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000       # Enforced in ScopeManager
 ```
 
 **Rationale for each limit**:
+
 - `MAX_RESOLUTION_DEPTH`: Prevents unbounded recursion in dependency resolution (enforced in injector/resolve_ops/resolve.py)
 - `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in graph/core.py)
 - `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in `di-effect-perf/resilience/timeout.py`
@@ -192,43 +199,45 @@ logging.py           # Structured logging (structlog)
 resources.py         # psutil resource monitoring
 ```
 
----
+______________________________________________________________________
 
 ## Rationale
 
 ### Why Resource Limits Stay in Core
 
 1. **Defense in depth**: Core must protect itself from denial-of-service without requiring extensions
-2. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector via `DIConfig.limits` (set a limit to `None`)
-3. **Zero coordination**: These limits prevent pathological behavior even when perf package is not installed
-4. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
+1. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector via `DIConfig.limits` (set a limit to `None`)
+1. **Zero coordination**: These limits prevent pathological behavior even when perf package is not installed
+1. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
 
 ### Why Resilience Patterns Stay in Perf
 
 1. **Operational concerns**: Circuit breakers and retry policies are deployment-specific, not framework-level
-2. **External dependencies**: Resilience often integrates with external systems (Redis, monitoring)
-3. **Versioning independence**: Perf package evolves independently from core DI semantics
-4. **User choice**: Not all deployments need circuit breakers; they're optional by design
+1. **External dependencies**: Resilience often integrates with external systems (Redis, monitoring)
+1. **Versioning independence**: Perf package evolves independently from core DI semantics
+1. **User choice**: Not all deployments need circuit breakers; they're optional by design
 
 ### Why Observability Stays Separate
 
 1. **Different stakeholders**: Metrics and tracing serve operations teams, not framework internals
-2. **Heavy dependencies**: Prometheus, OpenTelemetry, structlog are large dependencies
-3. **Hook-based integration**: Observability consumes core hooks without modifying core behavior
+1. **Heavy dependencies**: Prometheus, OpenTelemetry, structlog are large dependencies
+1. **Hook-based integration**: Observability consumes core hooks without modifying core behavior
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
 ### When to Add Features to Core
 
 Add to `di-effect-core` when the feature:
+
 - Prevents denial-of-service or pathological inputs
 - Validates framework contracts (types, versions, cycles)
 - Has zero operational dependencies (no external services)
 - Must work in all deployments by default
 
 Examples:
+
 - MAX_RESOLUTION_DEPTH (prevents stack overflow)
 - Cycle detection (validates graph invariants)
 - Type validation (enforces contracts)
@@ -236,12 +245,14 @@ Examples:
 ### When to Add Features to Perf
 
 Add to `di-effect-perf` when the feature:
+
 - Handles operational failures (network timeouts, service degradation)
 - Requires external dependencies (Redis, tenacity)
 - Is deployment-specific (not all users need it)
 - Focuses on performance optimization
 
 Examples:
+
 - Circuit breaker (handles remote service failures)
 - Retry with backoff (operational resilience)
 - Redis caching (performance optimization)
@@ -249,11 +260,13 @@ Examples:
 ### When to Add Features to Observability
 
 Add to `di-effect-observability` when the feature:
+
 - Collects metrics or traces for monitoring
 - Integrates with external observability stacks
 - Consumes core hooks without modifying behavior
 
 Examples:
+
 - Prometheus metrics (monitoring)
 - OpenTelemetry spans (distributed tracing)
 - Resource monitoring (psutil)
@@ -261,10 +274,10 @@ Examples:
 ### Derivation Steps - From Invariants to Design
 
 1. Core independence + DoS prevention -> Resource limits in core
-2. Extension autonomy + operational concerns -> Resilience in perf
-3. Hook-based extensibility + monitoring -> Observability separate
+1. Extension autonomy + operational concerns -> Resilience in perf
+1. Hook-based extensibility + monitoring -> Observability separate
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -299,7 +312,7 @@ flowchart TB
 
 **Isolation Mechanism**: Core enforces basic safety without depending on extensions; extensions add operational resilience and monitoring via hooks.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -312,18 +325,19 @@ flowchart TB
 
 ### Risks and Mitigations
 
-| Risk | Impact | Level | Mitigation |
-|------|--------|-------|------------|
-| Core limits too conservative | Performance impact | Low | Document tuning guidance in ADR |
-| Users expect resilience in core | Confusion | Medium | Clear documentation of package boundaries |
-| Duplicate implementations | Maintenance burden | High | This ADR prevents future duplication |
+| Risk                            | Impact             | Level  | Mitigation                                |
+| ------------------------------- | ------------------ | ------ | ----------------------------------------- |
+| Core limits too conservative    | Performance impact | Low    | Document tuning guidance in ADR           |
+| Users expect resilience in core | Confusion          | Medium | Clear documentation of package boundaries |
+| Duplicate implementations       | Maintenance burden | High   | This ADR prevents future duplication      |
 
 **Acceptance**: Documentation stage.
-1. Update `docs/ARCHITECTURE.md` to reference this ADR
-2. Add package responsibility matrix to `docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md`
-3. Verify no duplicate resilience implementations exist in core
 
----
+1. Update `docs/ARCHITECTURE.md` to reference this ADR
+1. Add package responsibility matrix to `docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md`
+1. Verify no duplicate resilience implementations exist in core
+
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -334,18 +348,18 @@ flowchart TB
 - Existing `di-effect-observability` monitoring remains (unchanged)
 - Breaking change: remove global resource limit helpers in favor of per-injector `DIConfig.limits`
 
----
+______________________________________________________________________
 
 ## Alternatives
 
-| Option | Assessment | Conclusion |
-|--------|------------|------------|
-| Move all safety to core | Heavy dependencies, violates core independence | Not adopted |
-| Move all safety to perf | Core vulnerable to DoS attacks | Not adopted |
-| Create unified safety package | Unnecessary abstraction, complicates versioning | Not adopted |
+| Option                            | Assessment                                         | Conclusion  |
+| --------------------------------- | -------------------------------------------------- | ----------- |
+| Move all safety to core           | Heavy dependencies, violates core independence     | Not adopted |
+| Move all safety to perf           | Core vulnerable to DoS attacks                     | Not adopted |
+| Create unified safety package     | Unnecessary abstraction, complicates versioning    | Not adopted |
 | **Status quo with clarification** | Preserves existing boundaries, documents rationale | **Adopted** |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -355,7 +369,7 @@ flowchart TB
 - **ADR-027**: Hook Contracts and Event Taxonomy
 - **ADR-028**: Error Channel Policy
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -417,14 +431,14 @@ class MetricsPlugin:
         self.resolution_duration.labels(key=str(dep_key)).observe(duration_ms / 1000.0)
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-|---------|------|--------|
-| 1.4 | 2026-02-20 | Shorten diagram labels; refresh metadata |
-| 1.3 | 2026-02-19 | Clarify opt-out behavior and config-based enforcement example |
-| 1.2 | 2026-02-19 | Note breaking change for global resource limit helpers |
-| 1.1 | 2026-02-19 | Document configurable limits and align exception names |
-| 1.0 | 2026-02-19 | Initial version defining resource limits placement |
+| Version | Date       | Change                                                        |
+| ------- | ---------- | ------------------------------------------------------------- |
+| 1.4     | 2026-02-20 | Shorten diagram labels; refresh metadata                      |
+| 1.3     | 2026-02-19 | Clarify opt-out behavior and config-based enforcement example |
+| 1.2     | 2026-02-19 | Note breaking change for global resource limit helpers        |
+| 1.1     | 2026-02-19 | Document configurable limits and align exception names        |
+| 1.0     | 2026-02-19 | Initial version defining resource limits placement            |

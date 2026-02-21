@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-11
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -24,7 +24,7 @@
 - [Troubleshooting - Airflow DAG Serialization](#troubleshooting---airflow-dag-serialization)
 - [Troubleshooting - Airflow Logical Date](#troubleshooting---airflow-logical-date)
 
----
+______________________________________________________________________
 
 ## Operational Checklist
 
@@ -53,19 +53,19 @@ Detail checklist:
 - **Dependency map**: maintain critical dependency list + owners; drill annually; store evidence in the audit sink.
 - **Adapter compatibility**: preserve order + edges; map retries/timeouts; preserve Result boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
 
----
+______________________________________________________________________
 
 ## Data Product Acceptance Checklist (Minimal)
 
 > **Goal**: Gate production data products with consistent evidence.
 
-| Gate | Threshold | Evidence |
-| --- | --- | --- |
-| L1 SLA coverage | P99 <= 5s for >= 95% trading windows | hot path dashboard |
-| Quality gates | `quality.pass=true`, key checks pass | quality report |
-| PIT reconcile | `pit.gap.count=0`, diff <= 0.5% | PIT report |
-| Lineage + audit | lineage emitted + audit sink healthy | lineage snapshot + audit logs |
-| Rollback + degrade | drills recorded and approved | drill record + runbook |
+| Gate               | Threshold                             | Evidence                      |
+| ------------------ | ------------------------------------- | ----------------------------- |
+| L1 SLA coverage    | P99 \<= 5s for >= 95% trading windows | hot path dashboard            |
+| Quality gates      | `quality.pass=true`, key checks pass  | quality report                |
+| PIT reconcile      | `pit.gap.count=0`, diff \<= 0.5%      | PIT report                    |
+| Lineage + audit    | lineage emitted + audit sink healthy  | lineage snapshot + audit logs |
+| Rollback + degrade | drills recorded and approved          | drill record + runbook        |
 
 Evidence bundle (minimum):
 
@@ -77,7 +77,7 @@ Notes:
 - For non-L1 datasets, apply tier thresholds via Appendix Q.3.
 - Any active P1 incident defaults to no-go.
 
----
+______________________________________________________________________
 
 ## Data Product Tier Change Checklist (Minimal)
 
@@ -85,63 +85,63 @@ Notes:
 
 Upgrade criteria (minimal):
 
-| Requirement | Threshold | Evidence |
-| --- | --- | --- |
-| SLA | >= 99% for 30 days | SLA dashboard |
-| Quality | pass rate >= 99% | quality report |
-| Lineage | coverage >= 95% | lineage snapshot |
-| Support | on-call coverage | runbook |
+| Requirement | Threshold          | Evidence         |
+| ----------- | ------------------ | ---------------- |
+| SLA         | >= 99% for 30 days | SLA dashboard    |
+| Quality     | pass rate >= 99%   | quality report   |
+| Lineage     | coverage >= 95%    | lineage snapshot |
+| Support     | on-call coverage   | runbook          |
 
 Downgrade triggers (minimal):
 
-| Trigger | Window | Action |
-| --- | --- | --- |
-| SLA breach | 7 days | demote tier |
-| Quality fail | 3 consecutive runs | demote tier |
-| Cost over budget | 2 cycles | review + demote |
+| Trigger          | Window             | Action          |
+| ---------------- | ------------------ | --------------- |
+| SLA breach       | 7 days             | demote tier     |
+| Quality fail     | 3 consecutive runs | demote tier     |
+| Cost over budget | 2 cycles           | review + demote |
 
 Notes:
 
 - Record tier changes in the data map with reasons and timestamps.
 - Notify subscribers before tier changes.
 
----
+______________________________________________________________________
 
 ## Data Product Retirement Checklist (Minimal)
 
 > **Goal**: Retire datasets without breaking downstream consumers.
 
-| Step | Requirement | Evidence |
-| --- | --- | --- |
-| Deprecate | set `deprecated=true` + replacement | change notice |
-| Transition | dual-run window | diff report |
-| Migrate | downstream acknowledgements | `subscriber_ack` |
-| Freeze | read-only + archive | data map update |
-| Purge | follow retention/legal hold | `purge_report.json` |
+| Step       | Requirement                         | Evidence            |
+| ---------- | ----------------------------------- | ------------------- |
+| Deprecate  | set `deprecated=true` + replacement | change notice       |
+| Transition | dual-run window                     | diff report         |
+| Migrate    | downstream acknowledgements         | `subscriber_ack`    |
+| Freeze     | read-only + archive                 | data map update     |
+| Purge      | follow retention/legal hold         | `purge_report.json` |
 
 Notes:
 
 - Apply legal hold rules before purge.
 - Tie retirement to `dataset_id` and `release.version`.
 
----
+______________________________________________________________________
 
 ## Retirement Notice Windows (Minimal)
 
 > **Goal**: Provide default notice windows by tier for deprecation and retirement.
 
-| Tier | Default notice window | Notes |
-| --- | --- | --- |
-| Gold | >= 90 days | external notice required |
-| Silver | >= 60 days | negotiable |
-| Bronze | >= 30 days | minimal impact |
+| Tier   | Default notice window | Notes                    |
+| ------ | --------------------- | ------------------------ |
+| Gold   | >= 90 days            | external notice required |
+| Silver | >= 60 days            | negotiable               |
+| Bronze | >= 30 days            | minimal impact           |
 
 Notes:
 
 - Override by contract or regulatory obligations.
 - Record approved overrides in change notices and the data map.
 
----
+______________________________________________________________________
 
 ## Data Map Operations Checklist
 
@@ -153,9 +153,9 @@ Key takeaways:
 | Area                | Requirements                                                                                         |
 | ------------------- | ---------------------------------------------------------------------------------------------------- |
 | Refresh cadence     | catalog + lineage + index jobs scheduled; verify `catalog.refresh.lag_s` and `lineage.refresh.lag_s` |
-| Coverage            | `lineage.coverage_pct` >= 0.99 for gold; gap count = 0                                                |
+| Coverage            | `lineage.coverage_pct` >= 0.99 for gold; gap count = 0                                               |
 | Ownership integrity | `catalog.owner` and `ownership.team` present; drift resolved before prod                             |
-| UI reliability      | `data.map.ui.p95_ms` <= 800 and error rate <= 1%                                                     |
+| UI reliability      | `data.map.ui.p95_ms` \<= 800 and error rate \<= 1%                                                   |
 | Audit trail         | snapshots stored in audit sink; data map updates are auditable                                       |
 
 Notes:
@@ -163,7 +163,7 @@ Notes:
 - Fail prod promotion when gold-tier lineage coverage < 0.99.
 - Ownership sync runs daily; rerun after registry changes.
 
----
+______________________________________________________________________
 
 ## Operational Reporting - Minimal
 
@@ -182,7 +182,7 @@ Required report (weekly):
 
 Template: see Appendix P (Ops Report Template) in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-p-ops-report-template-minimal).
 
----
+______________________________________________________________________
 
 ## Troubleshooting - Airflow MySQL Auth
 
@@ -197,7 +197,7 @@ Checklist:
 - Verify `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` against `.env.integration.local`.
 - Switch to `DI_EFFECT_IT_MYSQL_USER=admin` when using the default integration stack.
 
----
+______________________________________________________________________
 
 ## Troubleshooting - Airflow Metadata DB
 
@@ -211,7 +211,7 @@ Checklist:
 - Stop Airflow (RUN-28 `down`), remove `var/tools/integration/postgres`, then restart RUN-33 and RUN-28.
 - Recreate Airflow users if needed (`airflow users create` runs in the compose entrypoint).
 
----
+______________________________________________________________________
 
 ## Troubleshooting - Airflow DAG Serialization
 
@@ -225,7 +225,7 @@ Checklist:
 - Use `RUN-29` with `airflow dags list --local` when inspecting DAGs.
 - Clear or replace old runs with `RUN-26 --replace` if the logical date is already used.
 
----
+______________________________________________________________________
 
 ## Troubleshooting - Airflow Logical Date
 

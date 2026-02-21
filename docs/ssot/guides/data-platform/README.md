@@ -17,6 +17,7 @@ This directory contains the split Data Platform guide.
 - [05_PIT_CDC/README.md](05_PIT_CDC/README.md) - PIT/CDC (index)
 
 **Continued**:
+
 - [06_GOVERNANCE_OBSERVABILITY.md](06_GOVERNANCE_OBSERVABILITY.md) - governance, audit, lineage, quality
 - [07_OPERATIONS/README.md](07_OPERATIONS/README.md) - operations runbook (index)
 - [08_BI_CONSUMPTION.md](08_BI_CONSUMPTION.md) - BI/semantic layer and consumption
@@ -30,9 +31,10 @@ This directory contains the split Data Platform guide.
 - [16_QUANT_PLATFORM_BLUEPRINT.md](16_QUANT_PLATFORM_BLUEPRINT.md) - quant platform blueprint (centralized, non-colo)
 
 **Continued**:
+
 - [90_APPENDIX.md](90_APPENDIX.md) - appendices and extended matrices
 
----
+______________________________________________________________________
 
 ## Reference Scenario
 
@@ -44,7 +46,7 @@ Dao -> Fa -> Shu -> Yong narrative in a concrete, auditable workflow. See
 The overview also captures cross-scenario convergence and the evolution path
 from data platform baseline to ML/BI/AI surfaces.
 
----
+______________________________________________________________________
 
 ## Organization Rules (Minimal)
 
@@ -55,7 +57,7 @@ from data platform baseline to ML/BI/AI surfaces.
 - Update this index and reader paths whenever a new document is added.
 - Keep cross-links relative and stable.
 
----
+______________________________________________________________________
 
 ## Reader Paths
 

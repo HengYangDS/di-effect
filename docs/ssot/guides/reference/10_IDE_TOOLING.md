@@ -1,7 +1,9 @@
 # IDE Tooling Alignment (PyCharm + Ruff + Mypy)
 
 - **Status**: Active
+
 - **Last Updated**: 2026-02-16
+
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 - **Back**: [README.md](README.md)
@@ -12,7 +14,7 @@
 - Ensure IDE lint/type warnings match CLI gates (Ruff + Mypy).
 - Keep Python 3.6+ compatibility while defaulting dev to Python 3.12.
 
----
+______________________________________________________________________
 
 ## SSOT Sources
 
@@ -21,7 +23,7 @@
 - `.config/ide/pycharm` stores the tracked PyCharm template (generated from SSOT).
 - Runbooks: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (RUN-90..92).
 
----
+______________________________________________________________________
 
 ## PyCharm Baseline (Project Level)
 
@@ -31,7 +33,7 @@
 - Enable per-project code style and select the Project scheme for Python.
 - Keep file encoding as UTF-8 and line separators as LF (EditorConfig will enforce).
 
----
+______________________________________________________________________
 
 ## Ruff Integration (Reformat + Lint)
 
@@ -51,7 +53,7 @@ This guarantees IDE Reformat == `python -m ruff format`.
 Note: Ruff only supports Python 3.7+ syntax; runtime compatibility remains 3.6.
 Use the Python 3.6 syntax gate (RUN-06) for enforcement.
 
----
+______________________________________________________________________
 
 ## Mypy Integration (Type Check)
 
@@ -60,7 +62,7 @@ Use the Python 3.6 syntax gate (RUN-06) for enforcement.
 - Run type checks from the IDE using the same interpreter as the CLI.
 - CLI equivalent: `python -m scripts.run.run_mypy` (RUN-90).
 
----
+______________________________________________________________________
 
 ## Inspection Parity Profiles
 
@@ -68,11 +70,12 @@ PyCharm has many inspections that can add extra warnings beyond Ruff/Mypy.
 To avoid mismatches, create a dedicated inspection profile:
 
 **Repo standard (strict parity required)**
+
 - Disable all inspections except Ruff and Mypy.
 - This removes IDE-only warnings so the IDE matches CLI gates exactly.
 - `sync_ide_settings.py` enforces this for the Project Default profile.
 
----
+______________________________________________________________________
 
 ## Automation (Recommended)
 
@@ -101,7 +104,7 @@ To apply the template locally after opening the project in PyCharm:
 - `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
 - `python -m scripts.run.run_ide_apply`
 
----
+______________________________________________________________________
 
 ## Quick Checklist
 

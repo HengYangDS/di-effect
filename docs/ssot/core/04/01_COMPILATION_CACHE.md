@@ -8,45 +8,48 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## This Document Covers
 
 - Section 1. Progressive compilation
 - Section 2. Global cache
 
----
+______________________________________________________________________
 
 ## Target Audience
 
 Developers focused on performance optimization who want to understand compilation and caching strategies.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
 - Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
+
 - Understand DI injector basics
 
 - **Version**: 6.7 Final (based on 35 ADRs, including extension contracts)
 
----
+______________________________________________________________________
 
 ## Document Notes
 
 This document covers **performance optimization features** in the DI + Effect framework. All features are ADR-driven.
 
 **ADRs covered**:
+
 - ADR-013: Progressive Execution Plan Compilation
 - ADR-016: Cross-Injector Global Cache Strategy
 
----
+______________________________________________________________________
 
 ## 1. Progressive compilation
 
 > **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and meet targets in `guides/perf/01_BENCHMARKS.md`.
 
 **ADR-013**: versioning + ExecutionPlan
+
 ### 1.1 Motivation
 
 ```python
@@ -66,10 +69,12 @@ for i in range(1000):
 ```
 
 **Performance bottlenecks**:
+
 - `inspect.signature` and `get_type_hints` dominate reflective overhead.
 - High call counts amplify the cost; validate with `guides/perf/01_BENCHMARKS.md`.
 
 **Solution (ADR-013)**:
+
 - Calls 1-2: normal execution (collect profiling data)
 - Call 3+: use compiled ExecutionPlan (speedup targets in `guides/perf/01_BENCHMARKS.md`)
 
@@ -249,13 +254,13 @@ class Injector:
 
 ### 1.4 Performance comparison
 
-| Phase                    | Time per call              | Target                        |
-| ------------------------ | -------------------------- | ----------------------------- |
-| Not compiled (1-2 calls) | Baseline                   | Baseline                      |
+| Phase                    | Time per call              | Target                            |
+| ------------------------ | -------------------------- | --------------------------------- |
+| Not compiled (1-2 calls) | Baseline                   | Baseline                          |
 | Compiled (3+ calls)      | Faster                     | See`guides/perf/01_BENCHMARKS.md` |
-| Overhead saved           | Depends on dependency size | -                             |
+| Overhead saved           | Depends on dependency size | -                                 |
 
----
+______________________________________________________________________
 
 ## 2. Global cache
 
@@ -384,13 +389,14 @@ class CachingInjector(Injector):
 | Cache miss | Baseline  | 0%                  |
 | Cache hit  | Near O(1) | Depends on I/O cost |
 
----
+______________________________________________________________________
 
 ## Performance optimization summary
 
 > **Section Goal**: Summarize compilation and caching optimizations.
 
 **Note**: Performance targets and validation live in `guides/perf/01_BENCHMARKS.md`. This section is descriptive only.
+
 ### Optimization checklist
 
 | Optimization            | ADR | Target                | Overhead |
@@ -411,25 +417,30 @@ class CachingInjector(Injector):
 
 ### Recommended configuration
 
-| Environment  | Config                        | Reason                   |
-| ------------ | ----------------------------- | ------------------------ |
-| Development  | `Injector()`                  | Simple and fast          |
-| Testing      | `Injector()`                  | Deterministic            |
-| Production   | `Injector(auto_compile=True)` | Best performance         |
+| Environment    | Config                        | Reason                   |
+| -------------- | ----------------------------- | ------------------------ |
+| Development    | `Injector()`                  | Simple and fast          |
+| Testing        | `Injector()`                  | Deterministic            |
+| Production     | `Injector(auto_compile=True)` | Best performance         |
 | Multi-threaded | `ThreadSafeInjector()`        | Thread safety            |
-| Async        | `AsyncInjector()`             | Concurrency optimization |
+| Async          | `AsyncInjector()`             | Concurrency optimization |
 
----
+______________________________________________________________________
 
 ## Next Steps
 
 Read [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) for:
 
 - Constructor injection
+
 - Lazy[T] cycle handling
+
 - Lifecycle protocols
+
 - Error diagnostics enhancements
 
 - **Copyright**: (c) 2026 di-effect-core Project
+
 - **License**: Apache 2.0
+
 - **Maintenance**: Active Development

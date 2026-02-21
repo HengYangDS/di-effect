@@ -7,7 +7,7 @@
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -15,7 +15,7 @@
 - **Next**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## 1. Basic Usage Examples
 
@@ -64,6 +64,7 @@ result = injector.run(notify_user, user_id=123)
 ```
 
 **Key concepts**:
+
 - `@injector.register` (or `@di.register` after `di = di.use(injector)`): Register injectable class components
 - `@di.injectable`: Mark injectable functions (Computation policy wrapper)
 - `injector.run()`: Entry point; auto-resolves and injects dependencies
@@ -175,10 +176,10 @@ result = injector.run(use_services)
 **Lazy mechanics**:
 
 1. `Lazy[T]`: deferred proxy
-2. `.get()`: resolves dependency on first access
-3. Cycles are still detected during graph build
+1. `.get()`: resolves dependency on first access
+1. Cycles are still detected during graph build
 
----
+______________________________________________________________________
 
 ## 2. Effect Monad Examples
 
@@ -262,13 +263,14 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 - `.with_tracing()` / `.with_audit()`: observability and compliance context
 
 **Continued**:
+
 - `.unwrap()` / `.expect()`: explicit boundary (raise on failure)
 
 **Result extensions (optional import)**:
 
 - `di_effect_core.result.extensions`: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_success/inspect_failure
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -276,7 +278,7 @@ value = result.fold(lambda e: 0, lambda value: value) # 21
 - **Next**: [05 Advanced Features](05_ADVANCED_FEATURES.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Example ID Index
 
@@ -288,16 +290,16 @@ This module contains the following Example IDs:
 - `EFFECT-001`: Effect Basics
 - `RESULT-001`: Result Monad Operations
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Changes |
-| ------- | ---------- | ---------------------------------------------------------------------- |
-| 2.0 | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
-| 1.5 | 2026-02-01 | Original content from unified CODE_EXAMPLES.md |
+| Version | Date       | Changes                                                              |
+| ------- | ---------- | -------------------------------------------------------------------- |
+| 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
+| 1.5     | 2026-02-01 | Original content from unified CODE_EXAMPLES.md                       |
 
----
+______________________________________________________________________
 
 ## Maintenance
 

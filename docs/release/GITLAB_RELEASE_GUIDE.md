@@ -46,7 +46,7 @@ Copy content from `docs/release/RELEASE_NOTES_v0.3.0.md` (full content, all sect
 - **Git Tag**: v0.3.0
 - **Merge Commit**: caa78c5
 
----
+______________________________________________________________________
 
 ## 🎉 Overview
 
@@ -57,7 +57,7 @@ system with 30 packages across 5 tiers.
 This is a **breaking release** requiring migration from previous versions.
 See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 
----
+______________________________________________________________________
 
 ## 📦 Highlights
 
@@ -80,7 +80,7 @@ See [Migration Guide](../ssot/guides/usage/02_MIGRATION_GUIDE.md) for details.
 - Complete migration guide
 - Comprehensive installation guide
 
----
+______________________________________________________________________
 
 ## 📥 Installation
 
@@ -145,7 +145,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 ````
 
----
+______________________________________________________________________
 
 ## Step 3: Upload Release Assets (Wheel Files)
 

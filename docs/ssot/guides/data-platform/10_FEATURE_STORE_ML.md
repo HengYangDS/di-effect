@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Operational Guardrails](#operational-guardrails)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
----
+______________________________________________________________________
 
 ## Scope and Principles
 
@@ -32,20 +32,20 @@ Key takeaways:
 - Feature stores are external systems integrated through adapters.
 - Feature workflows reuse the same Spec -> Plan -> Run substrate.
 
----
+______________________________________________________________________
 
 ## Minimal Contract
 
 > **Goal**: Represent features with existing metadata keys.
 
-| Metadata key       | Purpose                        | Example            |
-| ------------------ | ------------------------------ | ------------------ |
-| `catalog.name`     | feature group identity         | `features_orders`  |
-| `schema.name`      | feature schema name            | `features_v1`      |
-| `schema.version`   | schema version                 | `1.0.0`            |
-| `quality.profile`  | quality profile for features   | `ml_standard`      |
-| `lineage.emit`     | emit feature lineage           | `true`             |
-| `ownership.team`   | operational owner              | `ml-platform`      |
+| Metadata key      | Purpose                      | Example           |
+| ----------------- | ---------------------------- | ----------------- |
+| `catalog.name`    | feature group identity       | `features_orders` |
+| `schema.name`     | feature schema name          | `features_v1`     |
+| `schema.version`  | schema version               | `1.0.0`           |
+| `quality.profile` | quality profile for features | `ml_standard`     |
+| `lineage.emit`    | emit feature lineage         | `true`            |
+| `ownership.team`  | operational owner            | `ml-platform`     |
 
 Notes:
 
@@ -53,16 +53,16 @@ Notes:
 - Model training references the dataset id, not raw sources.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 
----
+______________________________________________________________________
 
 ## Integration Patterns
 
-| Pattern               | Description                                  | When to use                   |
-| --------------------- | -------------------------------------------- | ----------------------------- |
-| Offline store         | warehouse/lakehouse feature tables           | batch training + analytics    |
-| Online store          | low-latency key/value or vector store        | real-time inference           |
-| Hybrid sync           | offline generates online deltas              | consistency + low latency     |
-| PIT training snapshot | point-in-time joins for training correctness | strict leakage prevention     |
+| Pattern               | Description                                  | When to use                |
+| --------------------- | -------------------------------------------- | -------------------------- |
+| Offline store         | warehouse/lakehouse feature tables           | batch training + analytics |
+| Online store          | low-latency key/value or vector store        | real-time inference        |
+| Hybrid sync           | offline generates online deltas              | consistency + low latency  |
+| PIT training snapshot | point-in-time joins for training correctness | strict leakage prevention  |
 
 Minimal example (feature publish):
 
@@ -82,7 +82,7 @@ steps:
       sink.format: parquet
 ```
 
----
+______________________________________________________________________
 
 ## Stage 5 PoC Evidence
 
@@ -95,21 +95,21 @@ The Stage 5 feature store PoC demonstrates:
 
 Example script: `examples/advanced_production/feature_store.py`.
 
----
+______________________________________________________________________
 
 ## Adapter Deliverables (Minimum)
 
 > **Goal**: Make feature store integrations operational with minimal artifacts.
 
-| Deliverable        | Description                              | Verification signal     |
-| ------------------ | ---------------------------------------- | ----------------------- |
-| Feature registry   | feature group metadata + versioning      | registry entry visible  |
-| Offline store      | curated feature dataset in storage       | dataset queryable       |
-| Online sync        | delta sync or publish path               | serving freshness OK    |
-| PIT training view  | point-in-time training datasets          | leakage tests pass      |
-| Observability      | training/serving skew metrics            | skew alert thresholds   |
+| Deliverable       | Description                         | Verification signal    |
+| ----------------- | ----------------------------------- | ---------------------- |
+| Feature registry  | feature group metadata + versioning | registry entry visible |
+| Offline store     | curated feature dataset in storage  | dataset queryable      |
+| Online sync       | delta sync or publish path          | serving freshness OK   |
+| PIT training view | point-in-time training datasets     | leakage tests pass     |
+| Observability     | training/serving skew metrics       | skew alert thresholds  |
 
----
+______________________________________________________________________
 
 ## Operational Guardrails
 
@@ -117,7 +117,7 @@ Example script: `examples/advanced_production/feature_store.py`.
 - Track training/serving skew via observability metrics.
 - Define release gates for feature schema changes.
 
----
+______________________________________________________________________
 
 ## What This Guide Does Not Redesign
 

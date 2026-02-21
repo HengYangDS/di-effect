@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -22,11 +22,12 @@
 - [Landing Templates (Minimal)](#landing-templates-minimal)
 
 **Continued**:
+
 - [Template Checklist (Minimal)](#template-checklist-minimal)
 - [Anti-Patterns (Avoid)](#anti-patterns-avoid)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
----
+______________________________________________________________________
 
 ## Selection Principles
 
@@ -39,21 +40,21 @@ Key takeaways:
 - Start with one tool per layer and integrate via adapters.
 - Keep recommendations aligned with the data platform reference substrate.
 
----
+______________________________________________________________________
 
 ## Adapter Contract Quick Map
 
 > **Goal**: Keep integrations consistent with minimal metadata contracts.
 
-| Capability          | Minimal contract keys (examples)                          | Output surface                     |
-| ------------------- | --------------------------------------------------------- | ---------------------------------- |
-| Lineage             | `lineage.emit`, `inputs/outputs`, `catalog.*`             | lineage events                     |
-| Data map/catalog    | `catalog.*`, `schema.*`, `ownership.*`                    | catalog ingest + data map snapshot |
-| Data quality        | `quality.*`, `obs.*`                                      | quality reports + signals          |
-| BI/semantic layer   | `bi.*`, `catalog.*`, `schema.*`, `quality.profile`        | semantic model + dashboards        |
-| Streaming           | `trigger.*`, `checkpoint.*`, `obs.freshness_sla_s`        | stream checkpoints + metrics       |
-| Feature store / ML  | `catalog.*`, `schema.*`, `quality.profile`, `lineage.emit`| feature registry + lineage         |
-| Data APIs / sharing | `catalog.*`, `governance.*`, `sla.max_duration_s`         | API contract + audit events        |
+| Capability          | Minimal contract keys (examples)                           | Output surface                     |
+| ------------------- | ---------------------------------------------------------- | ---------------------------------- |
+| Lineage             | `lineage.emit`, `inputs/outputs`, `catalog.*`              | lineage events                     |
+| Data map/catalog    | `catalog.*`, `schema.*`, `ownership.*`                     | catalog ingest + data map snapshot |
+| Data quality        | `quality.*`, `obs.*`                                       | quality reports + signals          |
+| BI/semantic layer   | `bi.*`, `catalog.*`, `schema.*`, `quality.profile`         | semantic model + dashboards        |
+| Streaming           | `trigger.*`, `checkpoint.*`, `obs.freshness_sla_s`         | stream checkpoints + metrics       |
+| Feature store / ML  | `catalog.*`, `schema.*`, `quality.profile`, `lineage.emit` | feature registry + lineage         |
+| Data APIs / sharing | `catalog.*`, `governance.*`, `sla.max_duration_s`          | API contract + audit events        |
 
 Notes:
 
@@ -62,24 +63,24 @@ Notes:
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 - Signals (for example, `quality.pass`, `data.freshness.s`) are emitted metrics, not metadata keys.
 
----
+______________________________________________________________________
 
 ## Recommended Stacks by Capability
 
-| Capability            | Suggested options (examples)                | Use when                         |
-| --------------------- | ------------------------------------------- | -------------------------------- |
-| Lineage events        | OpenLineage + Marquez                        | need portable lineage emission   |
-| Metadata/catalog      | DataHub or OpenMetadata or Apache Atlas      | need data map + governance       |
-| Data quality          | Great Expectations or Soda Core              | need batch quality validation    |
-| BI/analytics           | Tableau / Power BI / Looker; Superset / Metabase | enterprise vs open-source BI |
-| Semantic layer        | dbt Semantic Layer or Cube                   | shared metrics + consistent KPIs |
+| Capability       | Suggested options (examples)                     | Use when                         |
+| ---------------- | ------------------------------------------------ | -------------------------------- |
+| Lineage events   | OpenLineage + Marquez                            | need portable lineage emission   |
+| Metadata/catalog | DataHub or OpenMetadata or Apache Atlas          | need data map + governance       |
+| Data quality     | Great Expectations or Soda Core                  | need batch quality validation    |
+| BI/analytics     | Tableau / Power BI / Looker; Superset / Metabase | enterprise vs open-source BI     |
+| Semantic layer   | dbt Semantic Layer or Cube                       | shared metrics + consistent KPIs |
 
 Notes:
 
 - Options are examples, not endorsements.
 - Choose based on your governance and deployment model.
 
----
+______________________________________________________________________
 
 ## Reference Service Bundles (Local)
 
@@ -91,22 +92,22 @@ Key takeaways:
 - Most compose files share the external network `tools_default` for easy interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
-| Capability | Service | Compose | URL | Default |
-| --- | --- | --- | --- | --- |
-| Orchestration | Airflow 3 | `tools/airflow/docker-compose.airflow.yml` (RUN-28) | `http://localhost:8080` | `admin/DI_Effect_666!` |
-| Orchestration | Dagster | `tools/dagster/docker-compose.dagster.yml` (RUN-33) | `http://localhost:3000` | no auth (local) |
-| Orchestration | Prefect | `tools/prefect/docker-compose.prefect.yml` (RUN-33) | `http://localhost:4200` | basic auth `admin/DI_Effect_666!` |
-| Orchestration | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` (RUN-33) | `http://localhost:12345` | bootstrap to `admin/DI_Effect_666!` |
-| Transformation | dbt docs | `tools/dbt/docker-compose.dbt.yml` (RUN-33) | `http://localhost:8085` | no auth (local) |
-| Lineage | Marquez API | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:5000` | no auth (local) |
-| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:3001` | no auth (local) |
-| Catalog | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:8086` | no auth (local) |
-| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:9002` | `admin/DI_Effect_666!` |
-| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33) | `http://localhost:8000` | no auth (local) |
-| BI | Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://localhost:3002` | first-run setup (use `admin/DI_Effect_666!`) |
-| BI | Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://localhost:8088` | `admin/DI_Effect_666!` |
-| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:9090` | no auth (local) |
-| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:3003` | `admin/DI_Effect_666!` |
+| Capability     | Service          | Compose                                                               | URL                      | Default                                      |
+| -------------- | ---------------- | --------------------------------------------------------------------- | ------------------------ | -------------------------------------------- |
+| Orchestration  | Airflow 3        | `tools/airflow/docker-compose.airflow.yml` (RUN-28)                   | `http://localhost:8080`  | `admin/DI_Effect_666!`                       |
+| Orchestration  | Dagster          | `tools/dagster/docker-compose.dagster.yml` (RUN-33)                   | `http://localhost:3000`  | no auth (local)                              |
+| Orchestration  | Prefect          | `tools/prefect/docker-compose.prefect.yml` (RUN-33)                   | `http://localhost:4200`  | basic auth `admin/DI_Effect_666!`            |
+| Orchestration  | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` (RUN-33) | `http://localhost:12345` | bootstrap to `admin/DI_Effect_666!`          |
+| Transformation | dbt docs         | `tools/dbt/docker-compose.dbt.yml` (RUN-33)                           | `http://localhost:8085`  | no auth (local)                              |
+| Lineage        | Marquez API      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)                   | `http://localhost:5000`  | no auth (local)                              |
+| Lineage UI     | Marquez Web      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)                   | `http://localhost:3001`  | no auth (local)                              |
+| Catalog        | DataHub GMS      | `tools/datahub/docker-compose.datahub.yml` (RUN-33)                   | `http://localhost:8086`  | no auth (local)                              |
+| Catalog UI     | DataHub UI       | `tools/datahub/docker-compose.datahub.yml` (RUN-33)                   | `http://localhost:9002`  | `admin/DI_Effect_666!`                       |
+| Data map       | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33)                 | `http://localhost:8000`  | no auth (local)                              |
+| BI             | Metabase         | `tools/bi/docker-compose.metabase.yml` (RUN-33)                       | `http://localhost:3002`  | first-run setup (use `admin/DI_Effect_666!`) |
+| BI             | Superset         | `tools/bi/docker-compose.superset.yml` (RUN-33)                       | `http://localhost:8088`  | `admin/DI_Effect_666!`                       |
+| Monitoring     | Prometheus       | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33)             | `http://localhost:9090`  | no auth (local)                              |
+| Monitoring     | Grafana          | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33)             | `http://localhost:3003`  | `admin/DI_Effect_666!`                       |
 
 Notes:
 
@@ -121,21 +122,21 @@ Notes:
 - Superset uses `dockerproxy.com/apache/superset:latest` because the Huawei mirror does not carry Superset tags; swap the image if your registry has direct Docker Hub access.
 - Dagster base image uses `dockerproxy.com/library/python:3.10-slim` to avoid Docker Hub timeouts in restricted networks.
 
----
+______________________________________________________________________
 
 ## Selection Matrix (Quick)
 
 > **Goal**: Provide a pragmatic selection path without deep design.
 
-| Decision point                 | Default choice                   | When to deviate                   |
-| ------------------------------ | -------------------------------- | --------------------------------- |
-| Need open lineage standard?    | OpenLineage + Marquez            | strict governance -> Atlas        |
-| Need enterprise catalog?       | DataHub or OpenMetadata          | complex policy model -> Atlas     |
-| Need open-source BI?           | Superset or Metabase             | enterprise SLAs -> Tableau/Power BI |
-| Need shared metric layer?      | dbt Semantic Layer or Cube       | if metrics are app-owned          |
-| Need quality checks in CI/CD?  | Great Expectations or Soda Core  | if runtime-only checks suffice    |
+| Decision point                | Default choice                  | When to deviate                     |
+| ----------------------------- | ------------------------------- | ----------------------------------- |
+| Need open lineage standard?   | OpenLineage + Marquez           | strict governance -> Atlas          |
+| Need enterprise catalog?      | DataHub or OpenMetadata         | complex policy model -> Atlas       |
+| Need open-source BI?          | Superset or Metabase            | enterprise SLAs -> Tableau/Power BI |
+| Need shared metric layer?     | dbt Semantic Layer or Cube      | if metrics are app-owned            |
+| Need quality checks in CI/CD? | Great Expectations or Soda Core | if runtime-only checks suffice      |
 
----
+______________________________________________________________________
 
 ## Redis vs Dragonfly (Cache and Checkpoint Stores)
 
@@ -145,16 +146,17 @@ Both Redis and Dragonfly speak the Redis protocol and can be used with the same
 `di-effect-db` Redis connector. Treat Dragonfly as a drop-in option only when
 your usage stays within core Redis commands (strings, hashes, sets, streams).
 
-| Dimension | Redis | Dragonfly | Implication for di-effect |
-| --- | --- | --- | --- |
-| Protocol compatibility | Canonical Redis | Redis protocol compatible | Use standard commands to keep drop-in portability. |
-| Performance scaling | Single-threaded core; scale via sharding/cluster | Multi-threaded; higher per-node throughput | Dragonfly suits hot-path caches/checkpoints on fewer nodes. |
-| Ecosystem/modules | Wide module ecosystem (Search/JSON/TimeSeries) | Limited module coverage | Use Redis if you need modules or advanced features. |
-| Ops maturity | Very mature tooling and managed services | Younger but stable | Redis is safer for conservative ops + managed cloud services. |
-| Memory efficiency | Solid, but capacity scales via cluster | High memory efficiency per node | Dragonfly is attractive for large in-memory datasets. |
-| HA/replication | Sentinel/cluster + widespread support | Replication available, fewer managed offerings | Redis for multi-region or managed HA needs. |
+| Dimension              | Redis                                            | Dragonfly                                      | Implication for di-effect                                     |
+| ---------------------- | ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------- |
+| Protocol compatibility | Canonical Redis                                  | Redis protocol compatible                      | Use standard commands to keep drop-in portability.            |
+| Performance scaling    | Single-threaded core; scale via sharding/cluster | Multi-threaded; higher per-node throughput     | Dragonfly suits hot-path caches/checkpoints on fewer nodes.   |
+| Ecosystem/modules      | Wide module ecosystem (Search/JSON/TimeSeries)   | Limited module coverage                        | Use Redis if you need modules or advanced features.           |
+| Ops maturity           | Very mature tooling and managed services         | Younger but stable                             | Redis is safer for conservative ops + managed cloud services. |
+| Memory efficiency      | Solid, but capacity scales via cluster           | High memory efficiency per node                | Dragonfly is attractive for large in-memory datasets.         |
+| HA/replication         | Sentinel/cluster + widespread support            | Replication available, fewer managed offerings | Redis for multi-region or managed HA needs.                   |
 
 Decision lens (Dao -> Fa -> Shu -> Yong):
+
 - Dao (invariants): keep the protocol surface portable, failures isolated, and semantics deterministic.
 - Fa (contracts): checkpoints must be idempotent; TTL/eviction cannot violate plan determinism or replay safety.
 - Shu (tooling): stick to core commands (`get/set`, hash, stream, sorted set); avoid modules for drop-in parity.
@@ -162,15 +164,16 @@ Decision lens (Dao -> Fa -> Shu -> Yong):
 
 Scenario defaults (reference guidance):
 
-| Scenario | Default backend | Use Dragonfly when | Use Redis when |
-| --- | --- | --- | --- |
-| Data platform (shared) | Redis | single-node hot checkpoints or large in-memory caches | managed HA, multi-region, or module needs |
-| ML platform | Redis | training-time feature cache on a single node | online feature store or shared infra |
-| Strategy research | Dragonfly (local) | local iteration with large ephemeral state | shared multi-user research services |
-| BI/analytics | Redis | rare; only for local, isolated cache | governance + predictable ops are primary |
-| AI integration | Redis | high-QPS local tool cache | cross-team portability and ops maturity |
+| Scenario               | Default backend   | Use Dragonfly when                                    | Use Redis when                            |
+| ---------------------- | ----------------- | ----------------------------------------------------- | ----------------------------------------- |
+| Data platform (shared) | Redis             | single-node hot checkpoints or large in-memory caches | managed HA, multi-region, or module needs |
+| ML platform            | Redis             | training-time feature cache on a single node          | online feature store or shared infra      |
+| Strategy research      | Dragonfly (local) | local iteration with large ephemeral state            | shared multi-user research services       |
+| BI/analytics           | Redis             | rare; only for local, isolated cache                  | governance + predictable ops are primary  |
+| AI integration         | Redis             | high-QPS local tool cache                             | cross-team portability and ops maturity   |
 
 Recommendation for the di-effect data platform:
+
 - Default to Redis as the canonical store (metadata uses `redis` everywhere).
 - Use Dragonfly for high-throughput, single-node heavy cache/checkpoint needs
   when you do not rely on Redis modules or vendor-specific commands.
@@ -178,35 +181,36 @@ Recommendation for the di-effect data platform:
   preserve portability across Redis and Dragonfly.
 
 Decision checklist:
+
 - Need Redis modules or managed cloud Redis -> choose Redis.
 - Need maximum single-node throughput with simple key/value semantics -> choose Dragonfly.
 - Want strict portability across teams/environments -> choose Redis as the default.
 
----
+______________________________________________________________________
 
 ## Landing Paths (Minimum Viable)
 
-| Path                     | Steps (minimal)                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| Lineage + data map        | Emit OpenLineage -> ingest into DataHub/OpenMetadata -> render lineage graph    |
-| BI + semantic layer       | Curated datasets -> semantic model -> BI dashboards                             |
-| Quality + observability   | Quality checks -> metrics + audit events -> alerting + dashboards               |
-| API exposure              | Catalog dataset -> apply governance -> publish via API gateway                  |
+| Path                    | Steps (minimal)                                                              |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| Lineage + data map      | Emit OpenLineage -> ingest into DataHub/OpenMetadata -> render lineage graph |
+| BI + semantic layer     | Curated datasets -> semantic model -> BI dashboards                          |
+| Quality + observability | Quality checks -> metrics + audit events -> alerting + dashboards            |
+| API exposure            | Catalog dataset -> apply governance -> publish via API gateway               |
 
----
+______________________________________________________________________
 
 ## Landing Checklist (Minimum)
 
 > **Goal**: Provide a short, practical landing list per capability.
 
-| Capability        | Minimum deliverables                                | Verification signal       |
-| ----------------- | --------------------------------------------------- | ------------------------- |
-| Lineage           | dataset ids + lineage emit + adapter export         | lineage graph renders     |
-| Catalog/data map  | catalog ingest + ownership + schema version         | dataset searchable        |
-| BI/semantic layer | curated datasets + `bi.*` metadata + access policy  | dashboard connects        |
-| Data quality      | checks + thresholds + gating policy                 | quality pass/fail signal  |
-| API/sharing       | access control + audit events + SLA metadata        | audit log entries         |
-| Source resilience | ordered candidates + staleness bound                | audit event + freshness ok |
+| Capability        | Minimum deliverables                               | Verification signal        |
+| ----------------- | -------------------------------------------------- | -------------------------- |
+| Lineage           | dataset ids + lineage emit + adapter export        | lineage graph renders      |
+| Catalog/data map  | catalog ingest + ownership + schema version        | dataset searchable         |
+| BI/semantic layer | curated datasets + `bi.*` metadata + access policy | dashboard connects         |
+| Data quality      | checks + thresholds + gating policy                | quality pass/fail signal   |
+| API/sharing       | access control + audit events + SLA metadata       | audit log entries          |
+| Source resilience | ordered candidates + staleness bound               | audit event + freshness ok |
 
 Notes:
 
@@ -219,28 +223,29 @@ Notes:
 - Use Appendix Q.3 for tier-to-threshold mapping (see [90_APPENDIX.md](90_APPENDIX.md#appendix-q3-tier-to-threshold-matrix-minimal)).
 
 **Continued**:
+
 - Align tier-specific acceptance with Appendix Q.3 when landing Gold/Silver/Bronze datasets.
 
----
+______________________________________________________________________
 
 ## Evaluation Matrix (Minimum)
 
 > **Goal**: Confirm an external platform is safe to land in production.
 
-| Dimension    | Evidence (minimum)                                   | Pass criteria (minimum)                          |
-| ------------ | ---------------------------------------------------- | ------------------------------------------------ |
-| Data quality | schema checks, null/continuity rules, key integrity  | contracts pass with no critical violations       |
-| Performance  | ingest throughput, query p95/p99, stream lag         | meets tier SLOs or approved baselines            |
-| Consistency  | batch/stream parity, replay diff                     | parity within tolerance; idempotent replay       |
-| Reliability  | failover drills, backlog recovery                    | RTO/RPO met; backlog clears within SLA           |
-| Operations   | monitoring/alerting, backup/restore, rollback plan   | dashboards green; restore validated; rollback ok |
+| Dimension    | Evidence (minimum)                                  | Pass criteria (minimum)                          |
+| ------------ | --------------------------------------------------- | ------------------------------------------------ |
+| Data quality | schema checks, null/continuity rules, key integrity | contracts pass with no critical violations       |
+| Performance  | ingest throughput, query p95/p99, stream lag        | meets tier SLOs or approved baselines            |
+| Consistency  | batch/stream parity, replay diff                    | parity within tolerance; idempotent replay       |
+| Reliability  | failover drills, backlog recovery                   | RTO/RPO met; backlog clears within SLA           |
+| Operations   | monitoring/alerting, backup/restore, rollback plan  | dashboards green; restore validated; rollback ok |
 
 Notes:
 
 - Use Appendix R for canary and rollback templates.
 - Store validation evidence alongside PoC runs (see RUN-21).
 
----
+______________________________________________________________________
 
 ## Landing Templates (Minimal)
 
@@ -329,20 +334,20 @@ Notes:
 
 - Gold tier APIs require audit + SLA compliance.
 
----
+______________________________________________________________________
 
 ## Template Checklist (Minimal)
 
 > **Goal**: Provide a single checklist that applies to all templates.
 
-| Item                       | Required for        | Evidence                        |
-| -------------------------- | ------------------- | ------------------------------- |
-| `catalog.name` + `tier`    | all templates       | catalog entry visible           |
-| `schema.name/version`      | datasets/features   | schema registry record          |
-| `lineage.emit`             | gold/silver         | lineage export snapshot         |
-| `quality.profile`          | gold/silver         | quality report pass             |
-| `obs.freshness_sla_s`       | gold/silver         | freshness SLO green             |
-| `audit.sink`                | gold + APIs         | audit events received           |
+| Item                                                              | Required for      | Evidence                             |
+| ----------------------------------------------------------------- | ----------------- | ------------------------------------ |
+| `catalog.name` + `tier`                                           | all templates     | catalog entry visible                |
+| `schema.name/version`                                             | datasets/features | schema registry record               |
+| `lineage.emit`                                                    | gold/silver       | lineage export snapshot              |
+| `quality.profile`                                                 | gold/silver       | quality report pass                  |
+| `obs.freshness_sla_s`                                             | gold/silver       | freshness SLO green                  |
+| `audit.sink`                                                      | gold + APIs       | audit events received                |
 | `source.candidates` + `source.failover.mode` + `source.degrade.*` | multi-source only | audit event + freshness within bound |
 
 Notes:
@@ -352,7 +357,7 @@ Notes:
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 
----
+______________________________________________________________________
 
 ## Anti-Patterns (Avoid)
 
@@ -361,7 +366,7 @@ Notes:
 - Omitting idempotency keys for replayable pipelines.
 - Skipping HA for critical stream tables or checkpoint stores.
 
----
+______________________________________________________________________
 
 ## What This Guide Does Not Redesign
 

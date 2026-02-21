@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
 - [PIT Query and Serving](#pit-query-and-serving)
 - [CDC Failure Handling and Controls](#cdc-failure-handling-and-controls)
 
----
+______________________________________________________________________
 
 ## PIT Query and Serving
 
@@ -56,7 +56,8 @@ where pk = pkVal
 
 Use one of the following patterns to keep PIT joins consistent:
 
-1) **As-of join** (simplest)
+1. **As-of join** (simplest)
+
 ```text
 asOfTs = 2025.01.01T00:00:00.000
 fact = loadTable("dfs://ods", "ods_fact")
@@ -70,7 +71,8 @@ where f.dim_id = d.pk
  and d.op != `d
 ```
 
-2) **PIT keyset table** (stable, scalable)
+2. **PIT keyset table** (stable, scalable)
+
 ```text
 pit_schema = table(1:0, `as_of_ts`dim_id`dim_version, [TIMESTAMP, STRING, INT])
 db.createPartitionedTable(pit_schema, `pit_keys, `dim_id)
@@ -85,19 +87,19 @@ Notes:
 - Treat PIT keysets as derived artifacts with lineage.
 - If you use a composite database, partition `pit_keys` by `dim_id` + `as_of_ts`.
 
----
+______________________________________________________________________
 
 ## CDC Failure Handling and Controls
 
 ### Recovery Runbook - CDC Down
 
-| Step     | Trigger          | Action                               | Output          |
-| -------- | ---------------- | ------------------------------------ | --------------- |
-| Detect   | `data.cdc.lag_s` > SLA | raise alert, freeze compaction   | gap window      |
-| Decide   | binlog retained? | yes -> resume; no -> snapshot repair | recovery plan   |
-| Repair   | binlog truncated | take consistent snapshot + diff      | repaired zipper |
-| Validate | drift check      | checksum snapshot vs zipper          | pass/fail       |
-| Resume   | CDC healthy      | restart from latest checkpoint       | steady state    |
+| Step     | Trigger                | Action                               | Output          |
+| -------- | ---------------------- | ------------------------------------ | --------------- |
+| Detect   | `data.cdc.lag_s` > SLA | raise alert, freeze compaction       | gap window      |
+| Decide   | binlog retained?       | yes -> resume; no -> snapshot repair | recovery plan   |
+| Repair   | binlog truncated       | take consistent snapshot + diff      | repaired zipper |
+| Validate | drift check            | checksum snapshot vs zipper          | pass/fail       |
+| Resume   | CDC healthy            | restart from latest checkpoint       | steady state    |
 
 Notes:
 
@@ -128,18 +130,19 @@ Case B: **binlog truncated**
   - missing rows -> close current + insert tombstone with `op` = `d`
 
 **Continued**:
+
 - Reset CDC checkpoint to the snapshot position and resume from the next offset.
 - Mark a **gap interval** in audit/observability for transparency.
 
 Recovery checklist (compact):
 
-1) Detect: confirm `data.cdc.lag_s` breach and missing binlog window.
-2) Freeze: pause compaction, hold promotion gates, open incident.
-3) Snapshot: take consistent snapshot and record `snapshot_store.binlog_pos`.
-4) Repair: apply snapshot repair (diff -> close + insert -> tombstone).
-5) Validate: run zipper checks + checksum vs snapshot.
-6) Resume: reset checkpoint, restart CDC from next offset.
-7) Monitor: confirm `pit.gap.count=0` and `quality.pass=true`.
+1. Detect: confirm `data.cdc.lag_s` breach and missing binlog window.
+1. Freeze: pause compaction, hold promotion gates, open incident.
+1. Snapshot: take consistent snapshot and record `snapshot_store.binlog_pos`.
+1. Repair: apply snapshot repair (diff -> close + insert -> tombstone).
+1. Validate: run zipper checks + checksum vs snapshot.
+1. Resume: reset checkpoint, restart CDC from next offset.
+1. Monitor: confirm `pit.gap.count=0` and `quality.pass=true`.
 
 Notes:
 
@@ -150,28 +153,30 @@ Notes:
 
 ### Operational Controls
 
-| State    | Signal       | Action            | Recovery       |
-| -------- | ------------ | ----------------- | -------------- |
-| Healthy  | `data.cdc.lag_s` <= SLA | normal            | n/a            |
-| Lagging  | `data.cdc.lag_s` > SLA  | alert + throttle  | restart CDC    |
-| Degraded | `pit.gap.count` > 0     | snapshot repair   | mark gap       |
-| Down     | no events               | failover snapshot | rebuild zipper |
+| State    | Signal                   | Action            | Recovery       |
+| -------- | ------------------------ | ----------------- | -------------- |
+| Healthy  | `data.cdc.lag_s` \<= SLA | normal            | n/a            |
+| Lagging  | `data.cdc.lag_s` > SLA   | alert + throttle  | restart CDC    |
+| Degraded | `pit.gap.count` > 0      | snapshot repair   | mark gap       |
+| Down     | no events                | failover snapshot | rebuild zipper |
 
 Notes:
+
 - Treat "no events" as no offset advancement for > 2x expected interval.
 - If `data.cdc.lag_s` is rising and offsets are static, escalate to Down.
 
 Operational ownership matrix (minimal):
 
-| Signal | Severity | Owner | Immediate action | Gate |
-|---|---|---|---|---|
-| `data.cdc.lag_s` > SLA | P2 | Platform/SRE | restart CDC, widen replay | warn |
-| `pit.gap.count` > 0 | P1 | SRE + Data Eng | freeze compaction, snapshot repair | block |
-| `pit.overlap.count` > 0 | P1 | Data Eng | repair zipper window | block |
-| `pit.coverage_pct` < 0.95 | P1 | Platform | backfill + quarantine window | block |
-| `audit.degraded=true` | P1 | Platform | block promotion, fix audit sink | block |
+| Signal                    | Severity | Owner          | Immediate action                   | Gate  |
+| ------------------------- | -------- | -------------- | ---------------------------------- | ----- |
+| `data.cdc.lag_s` > SLA    | P2       | Platform/SRE   | restart CDC, widen replay          | warn  |
+| `pit.gap.count` > 0       | P1       | SRE + Data Eng | freeze compaction, snapshot repair | block |
+| `pit.overlap.count` > 0   | P1       | Data Eng       | repair zipper window               | block |
+| `pit.coverage_pct` < 0.95 | P1       | Platform       | backfill + quarantine window       | block |
+| `audit.degraded=true`     | P1       | Platform       | block promotion, fix audit sink    | block |
 
 Notes:
+
 - Route alerts by `ownership.team` and `catalog.owner`.
 - Use `release.version` to correlate incidents and recovery runs.
 
@@ -185,38 +190,40 @@ Key takeaways:
 #### CDC/Watermark/Gap Glossary (PIT)
 
 Key takeaways:
+
 - CDC, watermark, and gaps are separate concepts; do not conflate.
 - Watermark advances only after merge + validation succeed.
 - Gap registry is the system of record for missing history.
 
-| Term | Meaning | Source | Used for |
-|---|---|---|---|
-| CDC | change stream from source | binlog/LSN/connector | zipper updates |
-| Watermark | safe event-time boundary | merge pipeline | late-event handling |
-| Late event | event earlier than watermark | CDC payload | replay buffer |
-| Gap | missing event interval | CDC health | repair workflow |
-| Snapshot | consistent source image | snapshot job | bootstrap/repair |
-| Checkpoint | last processed offset | meta store | resume CDC |
-| Snapshot position | CDC offset at snapshot | source metadata | deterministic repair |
-| PIT view | as-of query result | zipper table | reporting |
+| Term              | Meaning                      | Source               | Used for             |
+| ----------------- | ---------------------------- | -------------------- | -------------------- |
+| CDC               | change stream from source    | binlog/LSN/connector | zipper updates       |
+| Watermark         | safe event-time boundary     | merge pipeline       | late-event handling  |
+| Late event        | event earlier than watermark | CDC payload          | replay buffer        |
+| Gap               | missing event interval       | CDC health           | repair workflow      |
+| Snapshot          | consistent source image      | snapshot job         | bootstrap/repair     |
+| Checkpoint        | last processed offset        | meta store           | resume CDC           |
+| Snapshot position | CDC offset at snapshot       | source metadata      | deterministic repair |
+| PIT view          | as-of query result           | zipper table         | reporting            |
 
 #### Checkpoint/Watermark/Backfill/Gaps - Field Map
 
 Key takeaways:
+
 - Checkpoint and watermark advance only after successful merge + validation.
 - Backfill windows must align with gap windows and late buffers.
 - Gap registry is the authoritative source of missing intervals.
 
-| Concept | Key/Field | Store | Purpose | Notes |
-|---|---|---|---|---|
-| Checkpoint | `checkpoint.key` | metadata | identifies checkpoint scope | pipeline or step |
-| Checkpoint | `last_source_ts`/`last_source_seq` | `cdc_checkpoint` | resume CDC | align to snapshot |
-| Watermark | `event_time` | `cdc_watermark` | safe event-time boundary | advance after validate |
-| Backfill | `backfill.event_window` | metadata | replay window | bounded reprocess |
-| Gap | `gap_start_ts`/`gap_end_ts` | `cdc_gap_registry` | missing interval | audit + repair |
-| Gap status | `resolved_at` | `cdc_gap_registry` | open/closed | null => open |
-| Late buffer | `late.max_age` | metrics | late-event pressure | triggers replay |
-| Audit | `audit.degraded` | metrics | platform risk | blocks promotion |
+| Concept     | Key/Field                          | Store              | Purpose                     | Notes                  |
+| ----------- | ---------------------------------- | ------------------ | --------------------------- | ---------------------- |
+| Checkpoint  | `checkpoint.key`                   | metadata           | identifies checkpoint scope | pipeline or step       |
+| Checkpoint  | `last_source_ts`/`last_source_seq` | `cdc_checkpoint`   | resume CDC                  | align to snapshot      |
+| Watermark   | `event_time`                       | `cdc_watermark`    | safe event-time boundary    | advance after validate |
+| Backfill    | `backfill.event_window`            | metadata           | replay window               | bounded reprocess      |
+| Gap         | `gap_start_ts`/`gap_end_ts`        | `cdc_gap_registry` | missing interval            | audit + repair         |
+| Gap status  | `resolved_at`                      | `cdc_gap_registry` | open/closed                 | null => open           |
+| Late buffer | `late.max_age`                     | metrics            | late-event pressure         | triggers replay        |
+| Audit       | `audit.degraded`                   | metrics            | platform risk               | blocks promotion       |
 
 Gap registry (minimal):
 

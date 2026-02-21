@@ -20,7 +20,7 @@
 >
 > **Usage**: [Start from invariants and assumptions, then constraints and design; state explicit in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references]
 
----
+______________________________________________________________________
 
 ## ADR Seed - Minimal
 
@@ -48,7 +48,7 @@ Trigger checklist (create an ADR if any apply):
 - Performance budget or observability contract change
 - New extension DSL or adapter contract
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -61,6 +61,7 @@ Trigger checklist (create an ADR if any apply):
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Overall Score](#overall-score)
@@ -69,17 +70,18 @@ Trigger checklist (create an ADR if any apply):
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 [2-3 short paragraphs for business/technical background and long-term evolution goals; avoid repetition]
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: [One sentence that precisely states the problem]
+
 ### First-Principles Requirements - Invariants
 
 > Only the design's intrinsic properties belong here. Environment, dependencies, and version limits go to "Constraints".
@@ -107,18 +109,18 @@ Trigger checklist (create an ADR if any apply):
 
 **Budget note**: Targets are centralized in the SSOT performance targets. This ADR defines which budgets apply; do not duplicate target values here.
 
----
+______________________________________________________________________
 
 ## Constraints
 
-- **Compatibility**: [Python version range; CI matrix is the SSOT in `tox.ini` `envlist`]
-- **Backports**: [Allowed/not allowed, e.g., `typing_extensions`]
-- **Project Standard**: [e.g., di_effect_compat.attrs.frozen, no dataclasses; see [guidelines.md](../../rules/guidelines.md)]
-- **Dependency Versions**: [Minimums + key dependencies; pins/ranges are SSOT in `pyproject.toml` and lock files]
+- **Compatibility**: \[Python version range; CI matrix is the SSOT in `tox.ini` `envlist`\]
+- **Backports**: \[Allowed/not allowed, e.g., `typing_extensions`\]
+- **Project Standard**: \[e.g., di_effect_compat.attrs.frozen, no dataclasses; see [guidelines.md](../../rules/guidelines.md)\]
+- **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in `pyproject.toml` and lock files\]
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
 - **SSOT**: [Dependencies/compatibility/versions/CI only referenced here, not duplicated]
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -142,7 +144,7 @@ Trigger checklist (create an ADR if any apply):
 
 **Notes**: [Scope mutability, hybrid strategy, or single-point clarifications]
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -158,7 +160,7 @@ Trigger checklist (create an ADR if any apply):
 - **Strengths**: [...]
 - **Constraints**: [...]
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -185,10 +187,10 @@ flowchart LR
 ### Derivation Steps
 
 1. [Invariant/constraint] -> [Design/structure]
-2. [Invariant/constraint] -> [Design/structure]
-3. [Invariant/constraint] -> [Design/structure]
+1. [Invariant/constraint] -> [Design/structure]
+1. [Invariant/constraint] -> [Design/structure]
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -227,7 +229,7 @@ flowchart LR
 
 **Isolation Mechanism**: [One sentence describing boundary rules]
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -253,10 +255,10 @@ If you use estimates, label them explicitly and describe the method; prefer meas
 **Acceptance**: Implementation stage only.
 
 1. [CI install covers all supported versions]
-2. [Fast path / optional dependency install + wheels coverage]
-3. [Fallback path auto-degrade + core tests pass]
-4. [Performance regression thresholds enforced in CI]
-5. [Parity/property tests for dual-path or multi-backend behavior]
+1. [Fast path / optional dependency install + wheels coverage]
+1. [Fallback path auto-degrade + core tests pass]
+1. [Performance regression thresholds enforced in CI]
+1. [Parity/property tests for dual-path or multi-backend behavior]
 
 ### Cost and Scope
 
@@ -264,7 +266,7 @@ If you use estimates, label them explicitly and describe the method; prefer meas
 - **Maintenance cost**: [...]
 - **Impact scope**: [Modules/ADRs]
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -278,7 +280,7 @@ Remove this section if not applicable.
 - **Dependency policy**: [Default uses fallback; extras enable fast path; versions per Constraints]
 - **Selection rule**: [Feature detection, caching, or explicit configuration for backend choice]
 
----
+______________________________________________________________________
 
 ## Overall Score
 
@@ -288,19 +290,19 @@ Remove this section if scoring is not needed.
 
 | Dimension     | Weight |
 | ------------- | -----: |
-| [Dimension A] | 0.30   |
-| [Dimension B] | 0.30   |
-| [Dimension C] | 0.20   |
-| [Dimension D] | 0.20   |
+| [Dimension A] |   0.30 |
+| [Dimension B] |   0.30 |
+| [Dimension C] |   0.20 |
+| [Dimension D] |   0.20 |
 
 **Constraint**: Weights must sum to 1.0.
 
 | Dimension     | Score | Notes   |
 | ------------- | ----: | ------- |
-| [Dimension A] | 9.0   | [Notes] |
-| [Dimension B] | 9.0   | [Notes] |
-| [Dimension C] | 9.0   | [Notes] |
-| [Dimension D] | 9.0   | [Notes] |
+| [Dimension A] |   9.0 | [Notes] |
+| [Dimension B] |   9.0 | [Notes] |
+| [Dimension C] |   9.0 | [Notes] |
+| [Dimension D] |   9.0 | [Notes] |
 
 **Overall Score**: **[X.X / 10]**
 
@@ -316,10 +318,11 @@ Remove this section if scoring is not needed.
 - [If acceptance is not met, the score is reduced or re-evaluated]
 
 **Primary deductions**:
+
 - [Supply chain/ops risk]
 - [Acceptance not met in implementation]
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -328,14 +331,14 @@ Remove this section if scoring is not needed.
 | [Option A] | [One sentence] | [Why not adopted] |
 | [Option B] | [One sentence] | [Why not adopted] |
 
----
+______________________________________________________________________
 
 ## References
 
 - **ADR-XXX**: [Relation/Dependency note]
 - **Official documentation**: TBD
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -350,15 +353,18 @@ Remove this section if scoring is not needed.
 ### B. Performance and Test Results
 
 **Test Environment**:
+
 - [System/OS/arch]
 - [CPU/Memory/Storage (if applicable)]
 - [Python version/virtual environment]
 
 **Reproduction Steps**:
+
 - [Install dependencies]
 - [Run performance check script/command]
 
 **Statistics**:
+
 - [Sample size/repeats/metrics (e.g., median/p95)]
 
 **Measured Results**:
@@ -371,14 +377,15 @@ Remove this section if scoring is not needed.
 
 | Operation     | Time (us/op) | Notes   |
 | ------------- | -----------: | ------- |
-| [Operation A] | [Value]      | [Notes] |
+| [Operation A] |      [Value] | [Notes] |
 
 **Notes**: [Numbers vary by hardware and environment; re-run locally]
+
 ### C. Other Notes
 
 [Migration details/proofs/extensions]
 
----
+______________________________________________________________________
 
 ## Version History
 

@@ -6,7 +6,7 @@
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 
@@ -18,13 +18,13 @@
   - [ADR-009](../../adr/ADR-009-TYPE_VARIABLE_MANAGEMENT.md) - Type variable management
   - [../../guides/reference/05_RUNBOOK_REGISTRY.md](../../guides/reference/05_RUNBOOK_REGISTRY.md) - Runbook commands
 
----
+______________________________________________________________________
 
 ## Document Purpose
 
 This document details the **Phase 4 Production Ready implementation**, covering monitoring integration, complete documentation, performance tuning, and milestone checkpoints. This phase takes 5 days and prepares the framework for production deployment.
 
----
+______________________________________________________________________
 
 ## Section Goal
 
@@ -42,13 +42,13 @@ flowchart LR
 ### Diagram Key Points
 
 1. **Production triad**: Monitoring integration -> Complete documentation -> Performance tuning
-2. **Monitoring first**: OpenTelemetry integration provides observability for production (extension-only)
-3. **Documentation completeness**: API reference, examples, guides ensure usability
-4. **Performance wrap-up**: Profiling analysis + final optimization for production-grade performance
+1. **Monitoring first**: OpenTelemetry integration provides observability for production (extension-only)
+1. **Documentation completeness**: API reference, examples, guides ensure usability
+1. **Performance wrap-up**: Profiling analysis + final optimization for production-grade performance
 
 **Key insight**: Monitoring, documentation, and performance are three pillars
 
----
+______________________________________________________________________
 
 ## 1. Tasks
 
@@ -58,7 +58,7 @@ flowchart LR
 | Complete documentation         | 2 days | API + examples + guides  |
 | Performance tuning             | 1 day  | Profiling + optimization |
 
----
+______________________________________________________________________
 
 ## 2. Implementation Details
 
@@ -121,17 +121,18 @@ class OpenTelemetryPlugin:
 
 #### Documentation Structure
 
-| Document Type     | Content                                 | Audience   |
-| ----------------- | --------------------------------------- | ---------- |
-| API Reference     | All public APIs with examples           | Developers |
-| User Guide        | Getting started + common patterns       | Users      |
-| Architecture      | Five-layer design + ADR decisions       | Advanced   |
+| Document Type     | Content                                | Audience   |
+| ----------------- | -------------------------------------- | ---------- |
+| API Reference     | All public APIs with examples          | Developers |
+| User Guide        | Getting started + common patterns      | Users      |
+| Architecture      | Five-layer design + ADR decisions      | Advanced   |
 | Performance Guide | Performance checks + optimization tips | Advanced   |
-| Troubleshooting   | Common issues + solutions               | Support    |
+| Troubleshooting   | Common issues + solutions              | Support    |
 
 #### Example Documentation
 
 **API Reference** (auto-generated from docstrings):
+
 ```python
 def resolve(self, dep_type: type[T]) -> T:
     """
@@ -155,6 +156,7 @@ def resolve(self, dep_type: type[T]) -> T:
 ```
 
 **User Guide** (examples/core/):
+
 ```python
 # examples/core/01_basic_usage.py
 """Basic dependency injection usage."""
@@ -217,6 +219,7 @@ python -m pstats profile.stats
 #### Common Optimizations
 
 **1. Cache compiled plans aggressively**:
+
 ```python
 # Before: Compile on every N calls
 if self._call_counts[comp_key] >= 10:
@@ -228,6 +231,7 @@ if self._registry.is_stable and comp_key not in self._plan_cache:
 ```
 
 **2. Reduce allocation in hot paths**:
+
 ```python
 # Before: Create new dict every resolution
 def resolve(self, dep_type):
@@ -242,6 +246,7 @@ def resolve(self, dep_type):
 ```
 
 **3. Optimize dependency graph traversal**:
+
 ```python
 # Use cached topological sort instead of recomputing
 @cached_property
@@ -256,7 +261,7 @@ def sorted_nodes(self):
 - [OK] Memory usage stable under load
 - [OK] No performance regressions vs Phase 3
 
----
+______________________________________________________________________
 
 ## 3. Milestone Checkpoints
 
@@ -297,6 +302,7 @@ Status note (2026-01-28): [OK] items verified in monorepo; remaining items are v
 Each phase completion must satisfy:
 
 **1. Code quality**:
+
 ```bash
 RUN-90  # Type checking with mypy
 RUN-91  # Linting with ruff
@@ -304,15 +310,18 @@ RUN-92  # Format checking with ruff
 ```
 
 **2. Test coverage**:
+
 ```bash
 RUN-94  # Coverage report
 # Required: Line >=95%, Branch >=90%
 ```
 
 **3. Performance checks**:
+
 - Required: No performance regression
 
 **4. Documentation check**:
+
 - RUN-01 for SSOT doc gates (or targeted SSOT-01..SSOT-19)
 
 ### Risks and Mitigations
@@ -324,7 +333,7 @@ RUN-94  # Coverage report
 | ADR decision changes                | Low         | Version management, quick rollback      |
 | Dependency package breaking upgrade | Medium      | Lock versions, periodic testing         |
 
----
+______________________________________________________________________
 
 ## 4. Implementation Summary
 
@@ -349,10 +358,10 @@ flowchart LR
 ### Diagram Key Points
 
 1. **Code track 38 days**: MVP(10) + Core(15) + Advanced(8) + Production(5)
-2. **Progressive delivery**: Each phase produces working, demonstrable functionality
-3. **Quality gates**: Each phase requires passing all quality checks before proceeding
-4. **Risk controlled**: Phased approach allows early problem detection and course correction
-5. **Documentation track**: 27-33 days in parallel to preserve doc alignment and auditability
+1. **Progressive delivery**: Each phase produces working, demonstrable functionality
+1. **Quality gates**: Each phase requires passing all quality checks before proceeding
+1. **Risk controlled**: Phased approach allows early problem detection and course correction
+1. **Documentation track**: 27-33 days in parallel to preserve doc alignment and auditability
 
 **Key insight**: Phased delivery ensures quality and reduces risk
 
@@ -371,12 +380,12 @@ flowchart LR
 ### Success Criteria
 
 1. **Functional**: All ADR decisions implemented
-2. **Quality**: Coverage >=95%, all tests pass
-3. **Performance**: Compilation targets and thread-safe overhead within performance targets
-4. **Documentation**: API reference, examples, guides complete
-5. **Production**: Monitoring integrated, release ready
+1. **Quality**: Coverage >=95%, all tests pass
+1. **Performance**: Compilation targets and thread-safe overhead within performance targets
+1. **Documentation**: API reference, examples, guides complete
+1. **Production**: Monitoring integrated, release ready
 
----
+______________________________________________________________________
 
 ## Appendix A: Observability Implementation Guide - ADR-011
 
@@ -543,7 +552,7 @@ def test_no_stdout_pollution() -> Any:
     assert stats.node_count >= 0
 ```
 
----
+______________________________________________________________________
 
 ## Appendix B: Type System Implementation Guide
 
@@ -650,7 +659,7 @@ A: Only centralize framework-defined TypeVars. Third-party types (e.g., from typ
 **Q: Can I add new TypeVars?**
 A: Yes, add them to `types.py` with documentation. Follow the naming convention and update `__all__`.
 
----
+______________________________________________________________________
 
 ## Summary
 

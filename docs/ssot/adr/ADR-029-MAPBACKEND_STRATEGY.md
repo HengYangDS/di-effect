@@ -18,7 +18,7 @@
 >
 > **Usage**: Use this ADR as the SSOT for MapBackend selection, semantics, and diagnostic payloads.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,6 +31,7 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
@@ -38,7 +39,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -46,11 +47,12 @@ Core data structures use a map abstraction for high-frequency lookup and updates
 
 A single MapBackend policy avoids drift, ensures consistent semantics, and enables diagnostics that detect backend differences across nodes.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How should di-effect-core select and govern MapBackend implementations while ensuring stable semantics and diagnostics across environments?
+
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Map operations are consistent across backends.
@@ -78,7 +80,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -91,9 +93,10 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 - **Dependency Versions**: Version ranges and extras SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -120,7 +123,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 | Fallback       | `pyrsistent.pmap`            | Pure-Python deterministic fallback       |
 | Diagnostics    | MapBackend payload           | Detect backend drift across nodes        |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -134,7 +137,7 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 - **Strengths**: Performance where available, safe fallback where not.
 - **Constraints**: Requires parity tests and explicit selection wiring.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -146,9 +149,9 @@ A single MapBackend policy avoids drift, ensures consistent semantics, and enabl
 ### Derivation Steps - From Invariants to Design
 
 1. Deterministic choice -> explicit selection per injector or call.
-2. Semantics parity -> shared contract + property tests.
+1. Semantics parity -> shared contract + property tests.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -174,7 +177,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core code depends on the compat MapBackend selector; backend choice is hidden behind the compat boundary.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -195,10 +198,10 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Auto selection is cached and deterministic.
-2. Parity tests cover MapBackend semantics.
-3. Diagnostics payload is exposed in observability hooks.
+1. Parity tests cover MapBackend semantics.
+1. Diagnostics payload is exposed in observability hooks.
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -211,7 +214,7 @@ flowchart LR
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global state.
 - **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports compat directly.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -221,7 +224,7 @@ flowchart LR
 | Always immutables  | C-extension availability risk | Not adopted |
 | Custom map backend | Higher maintenance cost       | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -233,7 +236,7 @@ flowchart LR
 - immutables: https://github.com/MagicStack/immutables
 - pyrsistent: https://pyrsistent.readthedocs.io/
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -411,10 +414,12 @@ def reset_map_backend_selection() -> None:
 - `update(values)`: returns a new backend instance with provided values.
 
 **Continued**:
+
 - `items()`: returns `(key, value)` iterator; order is not guaranteed.
 - `to_dict()`: returns a shallow dict copy of the backend data.
 
 **Parity assertions**:
+
 - Immutability: `m2 = m1.set(k, v)` does not change `m1.items()`.
 - Update immutability: `m2 = m1.update({...})` does not change `m1.items()`.
 - Functional equivalence: `dict(m.items())` matches by key across backends.
@@ -436,12 +441,14 @@ payload = {
 ### B. Performance and Test Results
 
 **Test Environment**:
+
 - System baseline (historical): Python 3.6.13, conda env, immutables C extension available.
 - Micro performance check (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent available.
 - Hardware and OS (this update): Windows 11 Pro Education 10.0.26100 64-bit.
 - CPU and memory (this update): Intel Core i5-14600KF; RAM 31.79 GB.
 
 **Reproduction Steps**:
+
 - Python 3.6 dependency install (fallback path): ENV-12
 - Fast path dependency: ENV-13
 - Micro performance check (Python 3.6): run the MapBackend performance harness with size=1000, loops=50000, repeats=15.
@@ -452,23 +459,24 @@ payload = {
 
 | Operation               | Time (us/op, median) | Notes              |
 | ----------------------- | -------------------: | ------------------ |
-| `dict.copy() + update`  | 8.512                | baseline           |
-| `immutables.Map.set()`  | 0.216                | HAMT + C extension |
-| `pyrsistent.pmap.set()` | 1.628                | pure Python        |
+| `dict.copy() + update`  |                8.512 | baseline           |
+| `immutables.Map.set()`  |                0.216 | HAMT + C extension |
+| `pyrsistent.pmap.set()` |                1.628 | pure Python        |
 
 **Notes**:
+
 - Numbers vary by hardware and environment; re-run in local Python 3.6.
 - System-level targets are validated during implementation.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------- |
-| 1.5 | 2026-02-20 | Add explicit backend selection and reset helpers |
-| 1.4 | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast |
-| 1.3 | 2026-01-28 | Rename compat module to map_backend; remove backends naming |
-| 1.2 | 2026-01-26 | Remove core re-export requirement |
-| 1.1 | 2026-01-26 | Add compat boundary ownership and re-export |
-| 1.0 | 2026-01-26 | Initial version |
+| Version | Date       | Change                                                      |
+| ------- | ---------- | ----------------------------------------------------------- |
+| 1.5     | 2026-02-20 | Add explicit backend selection and reset helpers            |
+| 1.4     | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast   |
+| 1.3     | 2026-01-28 | Rename compat module to map_backend; remove backends naming |
+| 1.2     | 2026-01-26 | Remove core re-export requirement                           |
+| 1.1     | 2026-01-26 | Add compat boundary ownership and re-export                 |
+| 1.0     | 2026-01-26 | Initial version                                             |

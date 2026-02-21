@@ -18,7 +18,7 @@
 >
 > **Usage**: Start from invariants, then apply constraints and layering rules.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ di-effect-core must balance formal FP semantics with enterprise extension needs.
 
 A stable layered architecture is required to ensure long-term evolution, clear ownership, and testable boundaries over a 10-year horizon.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How should the framework structure its core layers to preserve FP semantics while enabling enterprise-grade extension and runtime orchestration?
+
 ### First-Principles Requirements - Invariants
 
 - **Semantic separation**: Pure composition must not depend on runtime execution or DI state.
@@ -67,6 +69,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 - **Minimal app workflow**: Register -> resolve/run -> handle Result or framework exceptions without extensions.
 
 **Continued**:
+
 - **Surface discipline**: The default path uses Registry/Injector only; optional features remain outside core flows.
 - **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via `di_effect_compat.attrs`, pyrsistent) rather than custom frameworks.
 - **No duplication**: Layer 3/4 reuse registry/graph/Scope components instead of parallel runtime stacks.
@@ -84,7 +87,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -97,10 +100,11 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
 
 **Continued**:
+
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke core frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -132,7 +136,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 - Runtime orchestration remains isolated from pure composition.
 - Runtime layers enforce Scope version binding and avoid mixed-version instances.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -152,7 +156,7 @@ A stable layered architecture is required to ensure long-term evolution, clear o
 - The DI registry resolves nominal classes at runtime; it cannot resolve arbitrary structural types.
 - `Computation.dep` enumerates concrete classes to bridge this gap, keeping runtime resolution deterministic while preserving type-level expressiveness.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -181,10 +185,10 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic separation -> Layer 0-2 exclude runtime concerns.
-2. Extension safety -> Layer 2 isolates metadata and policies.
-3. Runtime orchestration -> Layer 3-4 manage dependencies and execution.
+1. Extension safety -> Layer 2 isolates metadata and policies.
+1. Runtime orchestration -> Layer 3-4 manage dependencies and execution.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -217,7 +221,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core layers define semantics only; runtime layers execute them; user code remains unconstrained.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -238,10 +242,10 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Public type signatures match ADR-009 and ADR-023.
-2. Computation extensions do not alter Effect semantics.
-3. Core examples cover Layer 0-4 minimal paths.
+1. Computation extensions do not alter Effect semantics.
+1. Core examples cover Layer 0-4 minimal paths.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -251,7 +255,7 @@ flowchart LR
 | Three-layer model             | Lower learning cost but weaker boundaries | Not adopted |
 | Business-layered architecture | Out of scope for core framework           | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -264,10 +268,11 @@ flowchart LR
 - **ADR-013**: Progressive compilation
 
 **Continued**:
+
 - **ADR-022**: Operator overloading and laws
 - **ADR-023**: Result type definition
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -310,11 +315,11 @@ Notes:
 - Layers remain explicit: Effect defines semantics, Computation adds metadata, Injector executes.
 - Runtime components are reused (no parallel stacks).
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
-| 3.4 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Initial three-layer concept |
+| 3.4     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-21 | Initial three-layer concept                     |

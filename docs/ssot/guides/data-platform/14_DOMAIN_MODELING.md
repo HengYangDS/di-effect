@@ -18,6 +18,7 @@ run context metadata.
 > **Section Goal**: Make the modeling boundary explicit and MECE.
 
 **In scope**:
+
 - Reference data (assets, instruments, listings, symbology).
 - Market data (bars, snapshots, trades, sessions).
 - Fundamentals (financial statements, corporate actions).
@@ -28,44 +29,47 @@ run context metadata.
 - FX and crypto instruments.
 
 **Out of scope**:
+
 - Vendor-specific schema quirks (handled in adapters).
 - UI and BI tooling details (see `08_BI_CONSUMPTION.md`).
 - Real-time streaming internals (see `09_STREAMING_REALTIME.md`).
 
----
+______________________________________________________________________
 
 ## 2. Design Principles
 
 > **Section Goal**: State the unified paradigm and extensibility rules.
 
 Principles:
+
 - **Instrument-first**: all tradable items are `Instrument` with `instrument_type`.
 - **Asset vs Instrument**: Asset is the economic entity; Instrument is tradable contract.
 - **Market-aware**: calendar, venue, currency, and session are explicit.
 - **PIT by default**: `effective_time` + `as_of` always available.
 - **Extension-safe**: new asset classes add type fields, not new base entities.
 
----
+______________________________________________________________________
 
 ## 3. Time Semantics and PIT
 
 > **Section Goal**: Standardize time dimensions and their usage.
 
-| Time Dimension | Meaning | Source | Used For |
-| --- | --- | --- | --- |
-| `effective_time` | When the data is valid in business terms | Source system | PIT query |
-| `system_time` | When the data entered the platform | Ingestion | Audit and replay |
-| `as_of` | The query evaluation time | RunContext | PIT query |
-| `event_time` | Event timestamp (ticks, trades) | Source system | Streaming |
+| Time Dimension   | Meaning                                  | Source        | Used For         |
+| ---------------- | ---------------------------------------- | ------------- | ---------------- |
+| `effective_time` | When the data is valid in business terms | Source system | PIT query        |
+| `system_time`    | When the data entered the platform       | Ingestion     | Audit and replay |
+| `as_of`          | The query evaluation time                | RunContext    | PIT query        |
+| `event_time`     | Event timestamp (ticks, trades)          | Source system | Streaming        |
 
 Rules:
+
 - PIT queries require `as_of` and select data where `effective_time <= as_of`.
 - `system_time` never replaces `effective_time`; it only drives backfill and audit.
 - Env vars are **not** a valid carrier for PIT or `as_of`; use `RunContext`.
 
 Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOINT.md`.
 
----
+______________________________________________________________________
 
 ## 4. Run Context (SSOT)
 
@@ -75,23 +79,23 @@ RunContext is required for PIT-sensitive and multi-market pipeline runs. It is r
 a RunManifest and propagated to all steps. Use `run.context.required=true` (or `pipeline(..., require_run_context=True)`) in pipeline metadata
 to enforce the requirement.
 
-| Field | Type | Required | Purpose | Example |
-| --- | --- | --- | --- | --- |
-| `run_id` | str | Yes | Traceability | `run_20260205_001` |
-| `mode` | str | Yes | `backfill`, `replay`, `incremental` | `backfill` |
-| `as_of` | datetime | Yes | PIT evaluation time | `2024-12-31` |
-| `market` | str | Yes | Market identifier | `CN-A` |
-| `asset_class` | str | Yes | Asset class | `equity` |
-| `frequency` | str | Yes | Data frequency | `1d` |
-| `universe_id` | str | Yes | Universe reference | `CSI300` |
-| `calendar_id` | str | Yes | Trading calendar | `SSE` |
-| `symbology_id` | str | Yes | Symbology map | `INTERNAL_V1` |
-| `dataset_version` | str | No | Dataset pin | `v3` |
-| `session_id` | str | No | Session profile | `CN_DAY` |
+| Field             | Type     | Required | Purpose                             | Example            |
+| ----------------- | -------- | -------- | ----------------------------------- | ------------------ |
+| `run_id`          | str      | Yes      | Traceability                        | `run_20260205_001` |
+| `mode`            | str      | Yes      | `backfill`, `replay`, `incremental` | `backfill`         |
+| `as_of`           | datetime | Yes      | PIT evaluation time                 | `2024-12-31`       |
+| `market`          | str      | Yes      | Market identifier                   | `CN-A`             |
+| `asset_class`     | str      | Yes      | Asset class                         | `equity`           |
+| `frequency`       | str      | Yes      | Data frequency                      | `1d`               |
+| `universe_id`     | str      | Yes      | Universe reference                  | `CSI300`           |
+| `calendar_id`     | str      | Yes      | Trading calendar                    | `SSE`              |
+| `symbology_id`    | str      | Yes      | Symbology map                       | `INTERNAL_V1`      |
+| `dataset_version` | str      | No       | Dataset pin                         | `v3`               |
+| `session_id`      | str      | No       | Session profile                     | `CN_DAY`           |
 
 `RunManifest` includes the RunContext plus execution metadata (inputs, outputs, checkpoints).
 
----
+______________________________________________________________________
 
 ## 5. Domain Architecture Overview
 
@@ -147,28 +151,29 @@ flowchart LR
  class Feature,Factor,Signal,Port,Back layer3
 ```
 
----
+______________________________________________________________________
 
 ## 6. Data Domain Model (SSOT)
 
 > **Section Goal**: Define core data entities and invariants.
 
-| Entity | Keys | PIT Fields | Notes |
-| --- | --- | --- | --- |
-| `Market` | `market_id` | N/A | Jurisdiction + regime |
-| `Venue` | `venue_id` | N/A | Exchange or venue |
-| `Currency` | `currency_code` | N/A | ISO code |
-| `Asset` | `asset_id` | `effective_time` | Economic entity |
-| `Instrument` | `instrument_id` | `effective_time` | Tradable contract |
-| `Listing` | `listing_id` | `effective_time` | Market-specific listing |
-| `SymbologyMap` | `symbology_id` + `symbol` | `effective_time` | Vendor to internal |
-| `Calendar` | `calendar_id` | N/A | Trading days/sessions |
-| `Session` | `calendar_id` + `session_id` | N/A | Day/night sessions |
-| `Universe` | `universe_id` + `asset_id` | `effective_time` | Membership stream |
-| `Bar` | `instrument_id` + `ts` + `frequency` | `effective_time` | OHLCV |
-| `Fundamental` | `issuer_id` + `period_end` | `effective_time` | Financial statements |
+| Entity         | Keys                                 | PIT Fields       | Notes                   |
+| -------------- | ------------------------------------ | ---------------- | ----------------------- |
+| `Market`       | `market_id`                          | N/A              | Jurisdiction + regime   |
+| `Venue`        | `venue_id`                           | N/A              | Exchange or venue       |
+| `Currency`     | `currency_code`                      | N/A              | ISO code                |
+| `Asset`        | `asset_id`                           | `effective_time` | Economic entity         |
+| `Instrument`   | `instrument_id`                      | `effective_time` | Tradable contract       |
+| `Listing`      | `listing_id`                         | `effective_time` | Market-specific listing |
+| `SymbologyMap` | `symbology_id` + `symbol`            | `effective_time` | Vendor to internal      |
+| `Calendar`     | `calendar_id`                        | N/A              | Trading days/sessions   |
+| `Session`      | `calendar_id` + `session_id`         | N/A              | Day/night sessions      |
+| `Universe`     | `universe_id` + `asset_id`           | `effective_time` | Membership stream       |
+| `Bar`          | `instrument_id` + `ts` + `frequency` | `effective_time` | OHLCV                   |
+| `Fundamental`  | `issuer_id` + `period_end`           | `effective_time` | Financial statements    |
 
 Invariants:
+
 - `Asset` is the stable identifier; `Instrument` can change over time.
 - `Listing` attaches venue, currency, and session semantics.
 - `Universe` membership is **event-based** (add/remove with validity).
@@ -184,19 +189,19 @@ Key takeaways:
 - Dataset identity is explicit and versioned; lineage binds to dataset ids, not ad-hoc filenames.
 - Scenario overlays add metadata keys but do not change the core entity model.
 
-| Contract layer | Canonical identifiers | Shared rule |
-| --- | --- | --- |
-| Asset identity | `asset_id`, `instrument_id`, `listing_id`, `market_id` | Stable ids are SSOT and PIT-aware. |
-| Dataset identity | `dataset.*` + `release.version` | Versioned datasets are the unit of lineage and audit. |
-| Ownership | `ownership.*` | Responsible team is explicit and queryable. |
-| Scenario overlay | `feature.*`, `signal.*`, `bi.*`, `rag.*` | Additive metadata only; no schema drift. |
+| Contract layer   | Canonical identifiers                                  | Shared rule                                           |
+| ---------------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| Asset identity   | `asset_id`, `instrument_id`, `listing_id`, `market_id` | Stable ids are SSOT and PIT-aware.                    |
+| Dataset identity | `dataset.*` + `release.version`                        | Versioned datasets are the unit of lineage and audit. |
+| Ownership        | `ownership.*`                                          | Responsible team is explicit and queryable.           |
+| Scenario overlay | `feature.*`, `signal.*`, `bi.*`, `rag.*`               | Additive metadata only; no schema drift.              |
 
 Notes:
 
 - Backtests, training runs, and BI exports reference the same dataset ids for reproducibility.
 - PIT correctness is enforced by `effective_time` + `as_of` in all scenarios.
 
----
+______________________________________________________________________
 
 ## 7. Unified Instrument Schema and Derivatives
 
@@ -204,31 +209,32 @@ Notes:
 
 Core instrument fields (applies to all types):
 
-| Field | Required | Notes |
-| --- | --- | --- |
-| `instrument_id` | Yes | Stable internal id |
-| `asset_id` | Yes | Economic entity |
-| `instrument_type` | Yes | `equity`, `etf`, `future`, `option`, `fx`, `crypto` |
-| `market_id` | Yes | Market / jurisdiction |
-| `venue_id` | Yes | Exchange / venue |
-| `base_currency` | Yes | Base currency |
-| `quote_currency` | Yes | Quote currency |
-| `tick_size` | Yes | Price granularity |
-| `lot_size` | Yes | Trade unit |
-| `effective_time` | Yes | PIT |
+| Field             | Required | Notes                                               |
+| ----------------- | -------- | --------------------------------------------------- |
+| `instrument_id`   | Yes      | Stable internal id                                  |
+| `asset_id`        | Yes      | Economic entity                                     |
+| `instrument_type` | Yes      | `equity`, `etf`, `future`, `option`, `fx`, `crypto` |
+| `market_id`       | Yes      | Market / jurisdiction                               |
+| `venue_id`        | Yes      | Exchange / venue                                    |
+| `base_currency`   | Yes      | Base currency                                       |
+| `quote_currency`  | Yes      | Quote currency                                      |
+| `tick_size`       | Yes      | Price granularity                                   |
+| `lot_size`        | Yes      | Trade unit                                          |
+| `effective_time`  | Yes      | PIT                                                 |
 
 Type-specific fields:
 
-| Instrument Type | Required Fields | Notes |
-| --- | --- | --- |
-| `equity` | `listing_id`, `share_class` | Primary listing |
-| `future` | `underlying_id`, `expiry`, `contract_size`, `multiplier`, `exchange` | Supports roll rules |
-| `option` | `underlying_id`, `expiry`, `strike`, `option_type`, `multiplier`, `style` | Chain is series of strikes |
-| `etf` | `underlying_id`, `primary_listing`, `creation_unit`, `basket_version` | Basket changes are PIT-aware |
-| `fx` | `base_currency`, `quote_currency`, `settlement`, `lot_size` | 24x5 sessions |
-| `crypto` | `base_asset`, `quote_asset`, `venue_id`, `lot_size` | 24x7 sessions |
+| Instrument Type | Required Fields                                                           | Notes                        |
+| --------------- | ------------------------------------------------------------------------- | ---------------------------- |
+| `equity`        | `listing_id`, `share_class`                                               | Primary listing              |
+| `future`        | `underlying_id`, `expiry`, `contract_size`, `multiplier`, `exchange`      | Supports roll rules          |
+| `option`        | `underlying_id`, `expiry`, `strike`, `option_type`, `multiplier`, `style` | Chain is series of strikes   |
+| `etf`           | `underlying_id`, `primary_listing`, `creation_unit`, `basket_version`     | Basket changes are PIT-aware |
+| `fx`            | `base_currency`, `quote_currency`, `settlement`, `lot_size`               | 24x5 sessions                |
+| `crypto`        | `base_asset`, `quote_asset`, `venue_id`, `lot_size`                       | 24x7 sessions                |
 
 Rules:
+
 - All asset classes share the same `Instrument` base.
 - Futures and options are modeled as `Instrument` with `instrument_type`.
 - Options require explicit `option_type` and `style` for correct payoffs.
@@ -238,75 +244,80 @@ Rules:
 
 > **Section Goal**: Keep partitioning and PIT requirements consistent across assets.
 
-| Asset class | Field extensions | Partition hint | PIT/consistency note |
-| --- | --- | --- | --- |
-| Equity | `sym`, `adj_factor`, `suspend_flag` | `date+sym` | adjust factors + suspensions must be replayable |
-| Futures | `inst_id`, `expiry`, `roll_tag` | `date+inst_id` | continuous/roll rules must be pinned |
-| Options | `opt_id`, `strike`, `call_put`, `expiry` | `date+opt_id` | strike/expiry views remain consistent |
-| FX | `ccy_pair`, `venue`, `quote_type` | `date+ccy_pair` | 24x5 sessions via calendar mapping |
-| Index | `index_id`, `member_set`, `weight` | `date+index_id` | membership changes are PIT-traceable |
+| Asset class | Field extensions                         | Partition hint  | PIT/consistency note                            |
+| ----------- | ---------------------------------------- | --------------- | ----------------------------------------------- |
+| Equity      | `sym`, `adj_factor`, `suspend_flag`      | `date+sym`      | adjust factors + suspensions must be replayable |
+| Futures     | `inst_id`, `expiry`, `roll_tag`          | `date+inst_id`  | continuous/roll rules must be pinned            |
+| Options     | `opt_id`, `strike`, `call_put`, `expiry` | `date+opt_id`   | strike/expiry views remain consistent           |
+| FX          | `ccy_pair`, `venue`, `quote_type`        | `date+ccy_pair` | 24x5 sessions via calendar mapping              |
+| Index       | `index_id`, `member_set`, `weight`       | `date+index_id` | membership changes are PIT-traceable            |
 
 Notes:
 
 - Trading calendar and timezone mapping are owned by `Calendar` and `Session`.
 - Keep asset identifiers consistent across vendors and internal symbology.
 
----
+______________________________________________________________________
 
 ## 8. Session and Intraday Semantics
 
 > **Section Goal**: Define how intraday and multi-session data align to time.
 
-| Concept | Definition | Notes |
-| --- | --- | --- |
-| Session | Trading window for a market | Supports night sessions |
-| Bar alignment | Bar boundaries tied to session clock | Time zone normalized |
-| Minute bars | `1m`, `5m`, `15m`, `30m`, `60m` | Must respect breaks |
-| Snapshot | Event-time state | Used for depth/quote |
+| Concept       | Definition                           | Notes                   |
+| ------------- | ------------------------------------ | ----------------------- |
+| Session       | Trading window for a market          | Supports night sessions |
+| Bar alignment | Bar boundaries tied to session clock | Time zone normalized    |
+| Minute bars   | `1m`, `5m`, `15m`, `30m`, `60m`      | Must respect breaks     |
+| Snapshot      | Event-time state                     | Used for depth/quote    |
 
 Rules:
+
 - Intraday bars must be derived with calendar and session rules.
 - A market can have multiple sessions per trading day.
 - `event_time` is preserved for tick/snapshot; `as_of` governs PIT queries.
 
----
+______________________________________________________________________
 
 ## 9. Symbology, Calendar, Universe
 
 > **Section Goal**: Make cross-market semantics explicit.
 
 **Symbology**:
+
 - `symbology_id` points to a mapping set with versioning.
 - Mappings are time-bounded (`effective_time`) to preserve PIT correctness.
 
 **Calendar**:
+
 - Calendars are **market-level**, not global.
 - `calendar_id` ties to timezone, sessions, and ad-hoc closures.
 
 **Universe**:
+
 - Membership changes are stored as events with validity intervals.
 - `Universe` must be PIT-queryable for any `as_of`.
 
 Service contracts and interfaces are defined in [15_REFERENCE_SERVICES.md](15_REFERENCE_SERVICES.md).
 
----
+______________________________________________________________________
 
 ## 10. Business Domain Model
 
 > **Section Goal**: Define the core business objects for quant workflows.
 
-| Entity | Keys | Inputs | Output |
-| --- | --- | --- | --- |
-| `FactorSpec` | `factor_id` | `Feature` | `Factor` |
-| `SignalSpec` | `signal_id` | `Factor` | `Signal` |
-| `PortfolioSpec` | `portfolio_id` | `Signal` | `Portfolio` |
-| `BacktestRun` | `run_id` | `Portfolio` + `RunContext` | `Performance` |
+| Entity          | Keys           | Inputs                     | Output        |
+| --------------- | -------------- | -------------------------- | ------------- |
+| `FactorSpec`    | `factor_id`    | `Feature`                  | `Factor`      |
+| `SignalSpec`    | `signal_id`    | `Factor`                   | `Signal`      |
+| `PortfolioSpec` | `portfolio_id` | `Signal`                   | `Portfolio`   |
+| `BacktestRun`   | `run_id`       | `Portfolio` + `RunContext` | `Performance` |
 
 Rules:
+
 - Factors are **cross-sectional** by default; time-series factors are explicit.
 - Business artifacts must embed `run_id` and `as_of`.
 
----
+______________________________________________________________________
 
 ## 11. Universe Construction and Composition
 
@@ -314,67 +325,71 @@ Rules:
 
 Universe construction modes (MECE):
 
-| Mode | Inputs | Output | Notes |
-| --- | --- | --- | --- |
-| Index-based | `index_id`, `as_of` | membership | PIT by constituent history |
-| Rules-based | filters + constraints | membership | Liquidity, size, sector |
-| Curated | explicit list | membership | Manual overrides |
-| Composite | union/intersect | membership | Cross-market universes |
+| Mode        | Inputs                | Output     | Notes                      |
+| ----------- | --------------------- | ---------- | -------------------------- |
+| Index-based | `index_id`, `as_of`   | membership | PIT by constituent history |
+| Rules-based | filters + constraints | membership | Liquidity, size, sector    |
+| Curated     | explicit list         | membership | Manual overrides           |
+| Composite   | union/intersect       | membership | Cross-market universes     |
 
 Rules:
+
 - Universe is built from **events**, not static lists.
 - Composite universes must retain provenance (source universe + rule).
 - Overrides are tracked as events with reasons and validity windows.
 
----
+______________________________________________________________________
 
 ## 12. Multi-Market and Multi-Frequency Dimensions
 
 > **Section Goal**: Define canonical dimension keys.
 
-| Dimension | Canonical Key | Notes |
-| --- | --- | --- |
-| Market | `market` | `CN-A`, `US`, `HK` |
+| Dimension   | Canonical Key | Notes                                               |
+| ----------- | ------------- | --------------------------------------------------- |
+| Market      | `market`      | `CN-A`, `US`, `HK`                                  |
 | Asset class | `asset_class` | `equity`, `etf`, `future`, `option`, `fx`, `crypto` |
-| Venue | `venue` | `SSE`, `SZSE`, `NYSE` |
-| Currency | `currency` | `CNY`, `USD`, `HKD` |
-| Frequency | `frequency` | `1d`, `1h`, `1m`, `tick`, `snapshot` |
+| Venue       | `venue`       | `SSE`, `SZSE`, `NYSE`                               |
+| Currency    | `currency`    | `CNY`, `USD`, `HKD`                                 |
+| Frequency   | `frequency`   | `1d`, `1h`, `1m`, `tick`, `snapshot`                |
 
 Dimension keys are **always** part of RunContext or dataset metadata.
 
----
+______________________________________________________________________
 
 ## 13. Frequency Coverage and Data Types
 
 > **Section Goal**: Clarify primary vs secondary scenarios.
 
-| Priority | Frequency | Data Types | Notes |
-| --- | --- | --- | --- |
-| Primary | `1m` to `1d` | bars, fundamentals | Main platform target |
-| Secondary | `tick`, `snapshot` | trades, order book | Optional extensions |
+| Priority  | Frequency          | Data Types         | Notes                |
+| --------- | ------------------ | ------------------ | -------------------- |
+| Primary   | `1m` to `1d`       | bars, fundamentals | Main platform target |
+| Secondary | `tick`, `snapshot` | trades, order book | Optional extensions  |
 
 Rules:
+
 - Minute and daily bars are first-class.
 - Tick/snapshot are supported but not required for all workflows.
 
----
+______________________________________________________________________
 
 ## 14. Constraints and Automation
 
 > **Section Goal**: Enforce strong constraints with high automation.
 
 Hard constraints:
+
 - No overlapping `effective_time` windows for a given `(instrument_id, field)`.
 - Symbol mappings must be unique per `as_of` for a `(symbology_id, symbol)`.
 - Universe membership events must be **orderable** and **idempotent**.
 - Session rules must cover all intraday bars to prevent silent gaps.
 
 Automation targets:
+
 - Precompute **calendar windows** and **universe snapshots** for fast PIT queries.
 - Auto-detect roll points for futures based on rule registry.
 - Auto-generate `as_of` validation checks in the pipeline compiler.
 
----
+______________________________________________________________________
 
 ## 15. CSV Format Control (Design Baseline)
 
@@ -382,19 +397,20 @@ Automation targets:
 
 CSV is treated as a dialect-driven format with a single SSOT structure.
 
-| Field | Default | Purpose | Notes |
-| --- | --- | --- | --- |
-| `delimiter` | `,` | Column separator | Single char |
-| `quotechar` | `"` | String quoting | Single char |
-| `escapechar` | `\\` | Escape for `QUOTE_NONE` | Single char |
-| `quoting` | `none` | Quoting mode | none/minimal/all/nonnumeric |
-| `lineterminator` | `\n` | Line break | Normalize LF |
+| Field            | Default | Purpose                 | Notes                       |
+| ---------------- | ------- | ----------------------- | --------------------------- |
+| `delimiter`      | `,`     | Column separator        | Single char                 |
+| `quotechar`      | `"`     | String quoting          | Single char                 |
+| `escapechar`     | `\\`    | Escape for `QUOTE_NONE` | Single char                 |
+| `quoting`        | `none`  | Quoting mode            | none/minimal/all/nonnumeric |
+| `lineterminator` | `\n`    | Line break              | Normalize LF                |
 
 Rules:
+
 - CSV options are normalized once and mapped into pandas/polars/stdlib.
 - `CSVOptions` is SSOT; adapters only translate.
 
----
+______________________________________________________________________
 
 ## 16. Integration with DSL and Spec
 
@@ -406,16 +422,16 @@ Rules:
 
 Reference: `01_DSL.md` and `13_SPEC_PLAN_RUNNER.md`.
 
----
+______________________________________________________________________
 
 ## 17. Version History
 
-| Version | Date | Notes |
-| --- | --- | --- |
-| 0.7 | 2026-02-08 | Add cross-scenario asset identity and dataset contract guidance |
-| 0.6 | 2026-02-05 | Add run.context.required enforcement note |
-| 0.5 | 2026-02-05 | Add universe construction, hard constraints, and automation targets |
-| 0.4 | 2026-02-05 | Add unified instrument schema and primary/secondary frequency coverage |
-| 0.3 | 2026-02-05 | Add RunContext asset_class/session_id and Session entity |
-| 0.2 | 2026-02-05 | Add derivatives, ETF, and intraday session modeling |
-| 0.1 | 2026-02-05 | Initial data and business domain modeling baseline |
+| Version | Date       | Notes                                                                  |
+| ------- | ---------- | ---------------------------------------------------------------------- |
+| 0.7     | 2026-02-08 | Add cross-scenario asset identity and dataset contract guidance        |
+| 0.6     | 2026-02-05 | Add run.context.required enforcement note                              |
+| 0.5     | 2026-02-05 | Add universe construction, hard constraints, and automation targets    |
+| 0.4     | 2026-02-05 | Add unified instrument schema and primary/secondary frequency coverage |
+| 0.3     | 2026-02-05 | Add RunContext asset_class/session_id and Session entity               |
+| 0.2     | 2026-02-05 | Add derivatives, ETF, and intraday session modeling                    |
+| 0.1     | 2026-02-05 | Initial data and business domain modeling baseline                     |

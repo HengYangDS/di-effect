@@ -12,7 +12,7 @@ This section is split into smaller documents.
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 
----
+______________________________________________________________________
 
 ## Sections
 
@@ -22,7 +22,7 @@ This section is split into smaller documents.
 - [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_SOURCE_RESILIENCE_CHEATSHEET.md) - one-page source failover guide
 - [05_FUSION_ACCEPTANCE_CASES.md](05_FUSION_ACCEPTANCE_CASES.md) - minimal acceptance cases for multi-source fusion
 - [06_MULTI_SINK_POC.md](06_MULTI_SINK_POC.md) - multi-sink fan-out PoC and evidence
-- [07_DB_OBJECT_STORE_POC.md](07_DB_OBJECT_STORE_POC.md) - DB <-> object store ETL PoC and evidence
+- [07_DB_OBJECT_STORE_POC.md](07_DB_OBJECT_STORE_POC.md) - DB \<-> object store ETL PoC and evidence
 - [08_REDIS_SNAPSHOT_POC.md](08_REDIS_SNAPSHOT_POC.md) - Redis snapshot -> file PoC and evidence
 - [09_RDBMS_DOLPHINDB_POC.md](09_RDBMS_DOLPHINDB_POC.md) - RDBMS -> DolphinDB + CSV PoC (MySQL-style) and evidence
 - [10_MULTI_SOURCE_FUSION_POC.md](10_MULTI_SOURCE_FUSION_POC.md) - Multi-source fusion (RDBMS + CSV) PoC and evidence
@@ -31,7 +31,7 @@ This section is split into smaller documents.
 - [13_A_SHARE_MIDLOW_FREQ_POC.md](13_A_SHARE_MIDLOW_FREQ_POC.md) - A-share mid/low frequency quant scenario
 - [14_CSV_OPTIONS.md](14_CSV_OPTIONS.md) - CSVOptions SSOT and engine mapping
 
----
+______________________________________________________________________
 
 ## Selection Notes
 

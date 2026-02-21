@@ -8,7 +8,7 @@
 
 Back: [README.md](README.md)
 
----
+______________________________________________________________________
 
 ## Goals
 
@@ -17,14 +17,14 @@ Back: [README.md](README.md)
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
 - Make failures observable (Allure + artifacts), not just red/green.
 
----
+______________________________________________________________________
 
 ## Runbook Registry (SSOT)
 
 Canonical command forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
 Use the registry for exact CLI invocations; this guide focuses on intent.
 
----
+______________________________________________________________________
 
 ## Policy Gates (SSOT)
 
@@ -32,23 +32,23 @@ Use the registry for exact CLI invocations; this guide focuses on intent.
 - RUN-08 checks package build targets (Hatch wheel include/sources).
 - SSOT-26 enforces metadata blocks after the H1 in SSOT docs.
 
----
+______________________________________________________________________
 
 ## Test Layers (MECE)
 
 1. **Unit tests (default):** pure functions, adapters, validation, policy. Always on.
-2. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
-3. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set `DI_EFFECT_IT_REAL=1` + env vars for real connectors).
-4. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for full A-share flows.
-Default folder mapping:
+1. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
+1. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set `DI_EFFECT_IT_REAL=1` + env vars for real connectors).
+1. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for full A-share flows.
+   Default folder mapping:
 
 - `tests/unit/<component>/` -> `unit`
 - `tests/integration/<component>/` -> `integration`
 - `tests/e2e/<domain>/` -> `e2e`
 - `tests/property/<component>/` -> `property` (keeps component labels aligned to packages)
-Policy gate `check_test_layout` enforces that layer roots contain only component folders.
+  Policy gate `check_test_layout` enforces that layer roots contain only component folders.
 
----
+______________________________________________________________________
 
 ## Property-Based Tests (Hypothesis)
 
@@ -57,7 +57,7 @@ Policy gate `check_test_layout` enforces that layer roots contain only component
 - Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
 - Do not import Hypothesis at module import time (avoid import errors when deselected).
 
----
+______________________________________________________________________
 
 ## A-Share Scenario Coverage
 
@@ -69,7 +69,7 @@ Focus on quant mid/low frequency workflows:
 
 The goal is not a synthetic demo, but realistic research -> backtest -> live handoff.
 
----
+______________________________________________________________________
 
 ## Observability
 
@@ -90,7 +90,7 @@ Test summaries:
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with `--junit-xml` or `--coverage-xml`.
 - Summaries include a module table and a classification audit (missing layer/component/module samples).
 
----
+______________________________________________________________________
 
 ## Artifact Layout (var/)
 
@@ -103,7 +103,7 @@ Test summaries:
 - Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move legacy outputs into the canonical tree.
 - Use RUN-51 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to remove legacy root artifacts.
 
----
+______________________________________________________________________
 
 ## Test Utilities
 
@@ -111,7 +111,7 @@ Test summaries:
 - Snapshots live in `tests/snapshots/` and are managed by `tests/_snapshots.py`.
 - Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with `DI_EFFECT_SNAPSHOT_DIR`).
 
----
+______________________________________________________________________
 
 ## Agile Execution
 
@@ -122,20 +122,20 @@ Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Gu
 - Diff-based selection uses RUN-12; use `--print-only` to preview.
 - Makefile shortcuts wrap the same runbook commands.
 
----
+______________________________________________________________________
 
 ## Diff Coverage
 
 Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07.
 See [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 
----
+______________________________________________________________________
 
 ## Mutation Testing
 
 - RUN-14 runs optional mutation tests (requires `mutmut`).
 
----
+______________________________________________________________________
 
 ## Allure Report Structure
 
@@ -152,7 +152,7 @@ Recommended attachments:
 - Data quality reports (row count / schema / drift).
 - Governance payloads (data map, OpenLineage, audit events).
 
----
+______________________________________________________________________
 
 ## Zero-Skip Rule
 
@@ -160,7 +160,7 @@ The default matrix run must be green with **zero skips**.
 Opt-in suites are deselected (not skipped) unless explicitly enabled.
 Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to deselect gated tests.
 
----
+______________________________________________________________________
 
 ## Matrix Execution
 
@@ -171,7 +171,7 @@ Use `@pytest.mark.requires_env(...)` / `@pytest.mark.requires_optional(...)` to 
 - Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated `matrix-summary.*` in `<reports-dir>`.
 - Matrix summary tables include Allure report paths when `--allure` is enabled.
 
----
+______________________________________________________________________
 
 ## Tests vs Examples (Boundary)
 

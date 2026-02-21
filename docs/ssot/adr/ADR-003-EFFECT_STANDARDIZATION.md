@@ -18,7 +18,7 @@
 >
 > **Usage**: Keep the core type set minimal and stable; advanced types belong to extensions.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ Python ecosystems offer many effect variants (IO, State, Reader). In a DI-driven
 
 A standardized, minimal core type set keeps the 1.x surface area stable while preserving room for extension in 2.x or user space.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: Which Effect types should be included in the 1.x core, and which should be deferred or externalized?
+
 ### First-Principles Requirements - Invariants
 
 - **Minimality**: The core type set must be small enough to be learnable and testable.
@@ -77,7 +79,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -90,10 +92,11 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
 
 **Continued**:
+
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid bespoke core abstractions.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -112,7 +115,7 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 - Result and Effect are the only FP abstractions in core; Computation carries metadata and policies.
 - IO/State/Reader variants are not part of the core type set and should be implemented in extensions or user code.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -126,21 +129,21 @@ A standardized, minimal core type set keeps the 1.x surface area stable while pr
 - **Strengths**: Clear semantics, lower cognitive cost, stable API.
 - **Constraints**: Specialized effects require user-level extensions.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
 1. Need error/value modeling -> use Result.
-2. Need pure composition -> use Effect.
-3. Need metadata, hooks, or policy -> use Computation.
-4. Need IO/State style abstractions -> implement externally in extensions or defer to 2.x; use existing libraries when possible.
+1. Need pure composition -> use Effect.
+1. Need metadata, hooks, or policy -> use Computation.
+1. Need IO/State style abstractions -> implement externally in extensions or defer to 2.x; use existing libraries when possible.
 
 ### Derivation Steps - From Invariants to Design
 
 1. Minimality invariant -> limit core to Result/Effect/Computation.
-2. Evolution requirement -> move specialized effects to extensions.
+1. Evolution requirement -> move specialized effects to extensions.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -166,7 +169,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core types are fixed; specialized effects live outside the core; Computation remains a core policy wrapper rather than an FP abstraction.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -183,7 +186,7 @@ flowchart LR
 | Advanced abstractions missing | Reduced expressiveness | Medium | Provide extension guidance and patterns |
 | Duplicate combinators         | Some reuse loss        | Low    | Protocol-based combinators on demand    |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -192,7 +195,7 @@ flowchart LR
 | Full effect type catalog | High complexity and maintenance | Not adopted |
 | User-only types          | No standard semantics for core  | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -202,7 +205,7 @@ flowchart LR
 - **ADR-023**: Result type definition
 - **ADR-027**: Hook contracts and event taxonomy
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -257,11 +260,11 @@ Notes:
 
 - Extensions reuse mature FP helpers (toolz/funcy) instead of creating new core types.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
-| 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Initial core type set |
+| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-21 | Initial core type set                           |

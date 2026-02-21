@@ -6,7 +6,7 @@
 
 Complete file tree and structure of SSOT design documentation.
 
----
+______________________________________________________________________
 
 ## Directory Tree
 
@@ -24,7 +24,7 @@ docs/ssot/
 └── planning/           # Roadmap and execution (4 docs)
 ```
 
----
+______________________________________________________________________
 
 ## Core Design (18 docs)
 
@@ -36,26 +36,29 @@ docs/ssot/
 - **05/** Guide (1): IMPLEMENTATION_GUIDE (comprehensive, 1875 lines)
 - **06/** Policy (3): OPTIMIZATION_STRATEGY, POLICY_ENGINE, EXECUTION_SEMANTICS
 
----
+______________________________________________________________________
 
 ## ADRs (36 docs)
 
 ### Foundation (001-010)
+
 - ADR-001: Immutability
 - ADR-002: Five-Layer Architecture
 - ADR-005: Scope System
 - ADR-013: Compilation & Caching
 
 ### Extensions (021-030)
+
 - ADR-023: Result Monads
 - ADR-029: MapBackend
 
 ### Latest (031-036)
+
 - ADR-031: Field Capability
 - ADR-034: Pipeline Orchestration
 - ADR-036: Resource Limits
 
----
+______________________________________________________________________
 
 ## Guides (74 docs)
 
@@ -66,7 +69,7 @@ docs/ssot/
 - **perf/** (6): Benchmarks, tuning, monitoring
 - **data-platform/** (50+): DSL, adapters, connectors, PIT/CDC, operations
 
----
+______________________________________________________________________
 
 ## Statistics
 

@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## This Document Covers
 
@@ -18,28 +18,30 @@
 - Section 6. Enhanced diagnostics (errors, marker validation, plan cache)
 - Sections 7-9. Completeness checks and health monitoring
 
----
+______________________________________________________________________
 
 ## Target Audience
 
 Developers who need advanced DI features and production-readiness capabilities.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
 - Read [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
+
 - Understand DI fundamentals
 
 - **Version**: 6.2 Final (based on 35 ADRs, including extension contracts)
 
----
+______________________________________________________________________
 
 ## 3. Constructor injection
 
 > **Section Goal**: Automatically resolve constructor dependencies via decorators and avoid manual registration.
 
 **ADR-006**: @di.register class decorator
+
 ### 3.1 Motivation
 
 ```python
@@ -105,9 +107,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Three-phase flow**: decorate analysis -> register factory -> resolve dependencies
-2. **Automated injection**: analyze **__init__** signature and generate factory automatically
-3. **Type extraction**: filter type hints for injectable dependencies
-4. **Transparent return**: decorator returns the original class unchanged
+1. **Automated injection**: analyze **__init__** signature and generate factory automatically
+1. **Type extraction**: filter type hints for injectable dependencies
+1. **Transparent return**: decorator returns the original class unchanged
 
 **Constraints**:
 
@@ -196,7 +198,7 @@ class UserService:
 user_service = injector.resolve(UserService) # db and cache injected automatically
 ```
 
----
+______________________________________________________________________
 
 ## 4. Lazy[T] cycle handling
 
@@ -267,9 +269,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Deferred resolution**: create Lazy proxy during init, resolve on first access.
-2. **Cycle breaking**: UserService init does not trigger OrderService resolution.
-3. **On-demand loading**: .get() or attribute access triggers resolver.
-4. **Transparent proxy**: Lazy behaves like the real object.
+1. **Cycle breaking**: UserService init does not trigger OrderService resolution.
+1. **On-demand loading**: .get() or attribute access triggers resolver.
+1. **Transparent proxy**: Lazy behaves like the real object.
 
 **Key takeaway**: Lazy breaks cycles through deferred resolution.
 
@@ -332,7 +334,7 @@ cycles = injector.dependency_graph.detect_cycles()
 # Example: cycles == []
 ```
 
----
+______________________________________________________________________
 
 ## 5. Lifecycle protocol
 
@@ -378,9 +380,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Three phases**: create -> use -> destroy.
-2. **Hook timing**: **__post_init__** after injection; **__pre_destroy__** before teardown.
-3. **Resource management**: connect on create, release on destroy.
-4. **Business isolation**: usage phase focuses on logic, lifecycle handled automatically.
+1. **Hook timing**: **__post_init__** after injection; **__pre_destroy__** before teardown.
+1. **Resource management**: connect on create, release on destroy.
+1. **Business isolation**: usage phase focuses on logic, lifecycle handled automatically.
 
 **Key takeaway**: Lifecycle hooks manage resources reliably.
 
@@ -486,7 +488,7 @@ db = injector.resolve(Database) # triggers __post_init__
 injector.shutdown() # triggers __pre_destroy__
 ```
 
----
+______________________________________________________________________
 
 ## 6. Enhanced error diagnostics
 
@@ -538,9 +540,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Three-phase diagnostics**: detect -> analyze -> report.
-2. **Path tracing**: record full dependency path for quick root cause.
-3. **Smart suggestions**: spell + similarity recommendations reduce debug time.
-4. **Registry snapshot**: show all registered types for troubleshooting.
+1. **Path tracing**: record full dependency path for quick root cause.
+1. **Smart suggestions**: spell + similarity recommendations reduce debug time.
+1. **Registry snapshot**: show all registered types for troubleshooting.
 
 **Key takeaway**: Intelligent diagnostics speed up root cause analysis.
 
@@ -589,14 +591,14 @@ Fix suggestions:
 
 ### 6.3 Diagnostic features
 
-| Feature         | Description          | Example                  |
-| --------------- | -------------------- | ------------------------ |
-| Spell check     | similarity matching  | `Databas` -> `Database`  |
-| Dependency path | full call chain      | `A -> B -> C`            |
-| Fix suggestions | registration snippet | `injector.register(Database, lambda: Database("postgres://"))` |
-| Cycle detection | Mermaid diagram      | visualize cycles         |
-| DiagnosticsReport | structured payload attached to errors | `error.diagnostics.to_dict()` |
-| Plan cache snapshot | plan compatibility + cache stats | `injector.plan_cache_snapshot()` |
+| Feature             | Description                           | Example                                                        |
+| ------------------- | ------------------------------------- | -------------------------------------------------------------- |
+| Spell check         | similarity matching                   | `Databas` -> `Database`                                        |
+| Dependency path     | full call chain                       | `A -> B -> C`                                                  |
+| Fix suggestions     | registration snippet                  | `injector.register(Database, lambda: Database("postgres://"))` |
+| Cycle detection     | Mermaid diagram                       | visualize cycles                                               |
+| DiagnosticsReport   | structured payload attached to errors | `error.diagnostics.to_dict()`                                  |
+| Plan cache snapshot | plan compatibility + cache stats      | `injector.plan_cache_snapshot()`                               |
 
 ### 6.4 DiagnosticsReport payloads
 
@@ -625,7 +627,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 - `plan_cache_snapshot()` includes plan compatibility and auto-prune results.
 - `di-effect doctor plan --check` fails on incompatible plans; `--prune` applies the policy.
 
----
+______________________________________________________________________
 
 ## 7. Completeness checks
 
@@ -651,7 +653,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 | `test_lazy.py`         | cycles, transparent proxy                     |
 | `test_lifecycle.py`    | hook calls, exception handling                |
 
----
+______________________________________________________________________
 
 ## 8. Health checks - P2-13
 
@@ -694,11 +696,12 @@ flowchart LR
 #### Diagram highlights
 
 1. **Three-state model**: HEALTHY -> DEGRADED -> UNHEALTHY.
-2. **Progressive degradation**: optional failure -> degraded, critical failure -> unhealthy.
-3. **Recoverability**: both degraded and unhealthy can return to healthy.
-4. **Color semantics**: green healthy, yellow warning, red failure.
+1. **Progressive degradation**: optional failure -> degraded, critical failure -> unhealthy.
+1. **Recoverability**: both degraded and unhealthy can return to healthy.
+1. **Color semantics**: green healthy, yellow warning, red failure.
 
 **Key takeaway**: staged health states support graceful degradation.
+
 ### 8.2 Core implementation
 
 ```python
@@ -735,7 +738,7 @@ class HealthCheck:
 | Liveness  | `/health/live`  | process liveness      | restart pod               |
 | Readiness | `/health/ready` | readiness for traffic | remove from load balancer |
 
----
+______________________________________________________________________
 
 ## Next Steps
 

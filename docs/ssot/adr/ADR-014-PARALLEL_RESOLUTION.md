@@ -16,7 +16,7 @@
 >
 > **Usage**: The synchronous injector remains single-threaded; async resolution is covered in ADR-010.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,23 +29,25 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Parallelizing synchronous resolution could improve I/O performance, but the GIL limits CPU gains and adds complexity to the core path.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: Should the synchronous injector implement parallel dependency resolution?
+
 ### First-Principles Requirements - Invariants
 
 - **Determinism**: Dependency resolution order must remain predictable.
@@ -72,7 +74,7 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -85,15 +87,16 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
 **Selected Approach**: Do not implement parallel resolution in the synchronous injector (rejected proposal).
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -107,7 +110,7 @@ Parallelizing synchronous resolution could improve I/O performance, but the GIL 
 - **Strengths**: Simpler and deterministic.
 - **Constraints**: I/O-bound workloads require async path.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -136,10 +139,10 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Determinism invariant -> keep the sync path single-threaded.
-2. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
-3. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
+1. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
+1. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -165,7 +168,7 @@ flowchart LR
 
 **Isolation Mechanism**: Sync resolution remains deterministic and single-threaded; async parallelism is handled by AsyncInjector.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -180,7 +183,7 @@ flowchart LR
 | -------------------- | ---------------- | ------ | ----------------------------------- |
 | Sync I/O performance | Lower throughput | Medium | Use AsyncInjector for I/O workloads |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -189,14 +192,14 @@ flowchart LR
 | Thread pool in sync path | Complexity and limited gains | Not adopted |
 | Process pool             | High IPC overhead            | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
 - **ADR-010**: Async processing
 - **ADR-012**: Thread safety strategy
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -257,11 +260,11 @@ Notes:
 - Dependency graph shows stable, parallel-safe subtrees.
 - Measured I/O blocking in sync path exceeds SLOs.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ------------------------------------------------------------------- |
-| 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Rejected sync parallelism |
+| Version | Date       | Change                                          |
+| ------- | ---------- | ----------------------------------------------- |
+| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-21 | Rejected sync parallelism                       |

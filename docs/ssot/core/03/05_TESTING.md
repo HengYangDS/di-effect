@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Document Notes
 
@@ -17,15 +17,15 @@ This document is the final part of the 03 series and focuses on **testing and qu
 - **Failure scenario testing**: P1-5 priority, covering factory exceptions, concurrent failures, and async cancellations
 - **Completeness checks**: ADR coverage, code statistics, type checking
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
 1. [Test suite overview](#1-test-suite-overview)
-2. [P1-5: failure scenario tests](#2-p1-5-failure-scenario-tests)
-3. [Completeness checks](#3-completeness-checks)
+1. [P1-5: failure scenario tests](#2-p1-5-failure-scenario-tests)
+1. [Completeness checks](#3-completeness-checks)
 
----
+______________________________________________________________________
 
 ## 1. Test suite overview
 
@@ -44,13 +44,14 @@ Failure path coverage: >80% (P1-5 requirement)
 
 **Global injector note**: If you rely on the default `di` injector, call `di.reset()` between tests to avoid cross-test leakage.
 
----
+______________________________________________________________________
 
 ## 2. P1-5: failure scenario tests
 
 - **Problem**: The original design only covered success paths, not failures.
 - **Priority**: P1 - important (production stability)
 - **Effort**: 3 days
+
 ### 2.1 test_factory_failures.py
 
 **Goal**: Validate behavior when factories raise exceptions.
@@ -309,7 +310,7 @@ async def test_async_partial_failure_rollback() -> Any:
 - All negative tests pass
 - Documentation updated
 
----
+______________________________________________________________________
 
 ## 3. Completeness checks
 
@@ -322,12 +323,12 @@ async def test_async_partial_failure_rollback() -> Any:
 | 004 | Injector.run() returns Result | injector.py                                                           |
 | 005 | Scope abstraction             | scope.py (ScopeManager + contextvars)                                 |
 | 007 | Exception system              | exceptions.py (Error + subclasses)                                    |
-| 008 | Backports integration         | computation.py, injector/asyncio.py                                     |
-| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                    |
-| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                         |
+| 008 | Backports integration         | computation.py, injector/asyncio.py                                   |
+| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                  |
+| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                           |
 | 013 | Progressive compilation       | compiler.py, injector.py                                              |
 | 015 | OpenTelemetry plugin          | hooks.py + di-effect-observability (extension-only)                   |
-| 018 | Graph export + visualization  | graph.py (Mermaid/JSON/stats; ADR-019 superseded)                      |
+| 018 | Graph export + visualization  | graph.py (Mermaid/JSON/stats; ADR-019 superseded)                     |
 | 023 | Result type definition        | result/core.py                                                        |
 | B-3 | Lazy[T] cycle breaking        | lazy.py (lazy-object-proxy)                                           |
 
@@ -335,7 +336,7 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ```text
 Module Lines Purpose
---------------------------------------------------------
+______________________________________________________________________
 exceptions.py ~120 Exception system (spellcheck + cycle detection)
 result/core.py ~90 Result[E, T] monad
 effect.py ~50 Effect[R, E, T] monad (Layer 1)
@@ -349,7 +350,7 @@ scope.py ~100 Scope management (contextvars)
 lazy.py ~70 Lazy[T] resolution
 hooks.py ~130 Hook system (Pluggy)
 di-effect-observability/plugins/opentelemetry.py ~220 OpenTelemetry integration (extension-only)
---------------------------------------------------------
+______________________________________________________________________
 Total ~1380 Core implementation (13 modules)
 ```
 
@@ -360,7 +361,7 @@ RUN-90
 # Expected: 0 errors
 ```
 
----
+______________________________________________________________________
 
 ## Next Steps
 

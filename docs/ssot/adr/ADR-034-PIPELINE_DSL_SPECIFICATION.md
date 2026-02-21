@@ -16,7 +16,7 @@
 >
 > **Usage**: Treat the DSL as code-as-config; start from invariants, then constraints, then design.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,11 +29,12 @@
 - [Alternatives](#alternatives)
 
 **Continued**:
+
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -41,11 +42,12 @@ Enterprise data workflows require a minimal, deterministic pipeline DSL that can
 
 The DSL must remain an extension: core runtime contracts (Result, Effect, Computation, Injector) stay unchanged. The pipeline spec must compile to core constructs and preserve strict boundaries around error handling and observability.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: What is the minimal, deterministic PipelineSpec contract that supports local execution and orchestrator export without changing core runtime semantics?
+
 ### First-Principles Requirements - Invariants
 
 - **Graph separation**: Pipeline edges are not DI dependencies; the two graphs remain distinct.
@@ -76,7 +78,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -89,10 +91,11 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 - **Dependency identity**: Named dependencies use NameKey and Path (ADR-030).
 
 **Continued**:
+
 - **Metadata SSOT**: The policy registry (`di_effect_data/policy/registry.toml`) is the SSOT for approved metadata keys; Appendix A in `guides/data-platform/90_APPENDIX.md` is the documentation mirror; ADR-034/ADR-035 define validation profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived from the policy registry.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -113,7 +116,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 | StepSpec     | di_effect_compat.attrs.frozen | Immutable step definition                |
 | PipelineSpec | di_effect_compat.attrs.frozen | Immutable pipeline definition            |
 | Metadata     | PMap[str, object]             | Policy and integration hooks (immutable) |
-| Edges        | Tuple[Tuple[str, str], ...]   | Pipeline graph, not DI graph             |
+| Edges        | Tuple\[Tuple[str, str], ...\] | Pipeline graph, not DI graph             |
 
 **Notes**:
 
@@ -148,7 +151,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 - **JSON (optional export)**: Deterministic but unfriendly for human authoring (no comments, verbose); keep as derived export only.
 - **YAML (config-only)**: YAML remains acceptable for environment overrides via ADR-021; it is not used for policy registry SSOT.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -162,7 +165,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 - **Strengths**: Spec determinism, portable tests, minimal application code.
 - **Constraints**: Requires disciplined adapters and validation gates.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -187,10 +190,10 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checklist) for the canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
-2. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by ADR-035).
-3. Policy registry lint passes in CI (strict); runtime warns and preserves unknown keys.
+1. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by ADR-035).
+1. Policy registry lint passes in CI (strict); runtime warns and preserves unknown keys.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -199,7 +202,7 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 | Orchestrator-native DSLs | Fragmented and non-portable | Not adopted |
 | Config-only pipelines    | Less type safety            | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -210,7 +213,7 @@ See `guides/data-platform/03_ADAPTERS.md` (Acceptance Gates - Executable Checkli
 - **ADR-030**: Dependency key policy
 - **ADR-020**: Enterprise architecture and ecosystem layout
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -241,12 +244,12 @@ class PipelineSpec:
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | -------------------------------------------------------------------------------------- |
-| 1.2 | 2026-02-11 | Allow StepSpec fn to accept Computation/Effect wrappers |
-| 1.1 | 2026-02-03 | Allow edge inference from inputs/outputs and step references in builder edges |
-| 1.0 | 2026-01-26 | Initial version |
+| Version | Date       | Change                                                                        |
+| ------- | ---------- | ----------------------------------------------------------------------------- |
+| 1.2     | 2026-02-11 | Allow StepSpec fn to accept Computation/Effect wrappers                       |
+| 1.1     | 2026-02-03 | Allow edge inference from inputs/outputs and step references in builder edges |
+| 1.0     | 2026-01-26 | Initial version                                                               |

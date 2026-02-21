@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -16,7 +16,7 @@
 - [Minimal DSL and Execution](#minimal-dsl-and-execution)
 - [Result Handling Policy](#result-handling-policy)
 
----
+______________________________________________________________________
 
 ## Contract Clarifications - DSL + Adapter
 
@@ -27,7 +27,7 @@
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or `.require_run_context()`; see [14_DOMAIN_MODELING.md](14_DOMAIN_MODELING.md).
 
----
+______________________________________________________________________
 
 ## Canonical Pipeline Model
 
@@ -42,10 +42,10 @@ Key takeaways:
 
 Why both `steps` and `edges` (MECE boundary):
 
-| Element | SSOT for | Carries | Missing if removed |
-| --- | --- | --- | --- |
-| `steps` | Node definitions | `fn`, `name`, metadata, inputs/outputs | Cannot configure nodes or validate policies |
-| `edges` | Graph topology | execution order + fanout | Cannot express dependencies or scheduling order |
+| Element | SSOT for         | Carries                                | Missing if removed                              |
+| ------- | ---------------- | -------------------------------------- | ----------------------------------------------- |
+| `steps` | Node definitions | `fn`, `name`, metadata, inputs/outputs | Cannot configure nodes or validate policies     |
+| `edges` | Graph topology   | execution order + fanout               | Cannot express dependencies or scheduling order |
 
 ```python
 from typing import Dict, List
@@ -115,7 +115,7 @@ Notes:
 - Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation mirror; optional exports are derived from the policy registry (`di_effect_data/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
----
+______________________________________________________________________
 
 ## Minimal DSL and Execution
 
@@ -258,13 +258,13 @@ Key takeaways:
 - IO, credentials, retries, and policy live in metadata or adapters.
 - External config drives environment differences.
 
-| Pattern        | App code                     | Metadata focus            | Best fit                |
-| -------------- | ---------------------------- | ------------------------- | ----------------------- |
-| SQL extract    | `sql_step`                   | `sql.*`, `outputs`        | RDBMS to file/warehouse |
-| ELT in-db      | `dolphindb_step`             | `ddb.*`, `inputs/outputs` | in-db transforms        |
-| Extract + load | `extract_step` + `load_step` | `source.*`, `sink.*`      | file/API ingestion      |
+| Pattern        | App code                     | Metadata focus                                      | Best fit                |
+| -------------- | ---------------------------- | --------------------------------------------------- | ----------------------- |
+| SQL extract    | `sql_step`                   | `sql.*`, `outputs`                                  | RDBMS to file/warehouse |
+| ELT in-db      | `dolphindb_step`             | `ddb.*`, `inputs/outputs`                           | in-db transforms        |
+| Extract + load | `extract_step` + `load_step` | `source.*`, `sink.*`                                | file/API ingestion      |
 | Multi-source   | `extract_step` + `sql_step`  | `source.*`, `source.candidates`, `source.degrade.*` | primary + backup fusion |
-| Multi-sink     | `load_step` + shared outputs | `sink.*` per step         | dual persistence        |
+| Multi-sink     | `load_step` + shared outputs | `sink.*` per step                                   | dual persistence        |
 
 Minimal in-db ELT (DolphinDB):
 
@@ -353,7 +353,7 @@ Notes:
 
 - This shape is referenced by event triggers and adapter mappings.
 
----
+______________________________________________________________________
 
 ## Result Handling Policy
 

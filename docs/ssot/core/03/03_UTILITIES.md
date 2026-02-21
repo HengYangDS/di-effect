@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-19
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Document Notes
 
@@ -22,27 +22,29 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 - **PMap utils**: shared pyrsistent conversion helper (SSOT for optional mapping -> pmap)
 
 **Key ADRs applied**:
+
 - ADR-005: Scope Lifecycle Abstraction
 - ADR-013: Progressive Execution Plan Compilation
 - B-3 decision: Lazy[T] as cycle-breaking solution
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
 1. [scope.py](#1-scopepy) - Scope management (ADR-005)
-2. [lazy.py](#2-lazypy) - Lazy[T] (B-3)
-3. [registry.py](#3-registrypy) - registry (ADR-013)
-4. [normalize.py](#4-normalizepy) - canonicalization helpers (SSOT)
-5. [pmap_utils.py](#5-pmap_utilspy) - pmap conversion helper (SSOT)
+1. [lazy.py](#2-lazypy) - Lazy[T] (B-3)
+1. [registry.py](#3-registrypy) - registry (ADR-013)
+1. [normalize.py](#4-normalizepy) - canonicalization helpers (SSOT)
+1. [pmap_utils.py](#5-pmap_utilspy) - pmap conversion helper (SSOT)
 
----
+______________________________________________________________________
 
 ## 1. scope.py
 
 > **Section Goal**: Implement the Scope manager using contextvars to support nested scopes, lookup chains, and automatic cleanup for Request/Session isolation.
 
 **ADR-005**: Scope manager
+
 ```python
 """Scope - scope management (ADR-005)."""
 from typing import Type, Any, Optional
@@ -198,7 +200,7 @@ from di_effect_core.scope.builder import context_builder
 builder = context_builder('web.request', bindings={'tenant': tenant_id})
 ```
 
----
+______________________________________________________________________
 
 ## 2. lazy.py
 
@@ -279,7 +281,7 @@ def make_lazy(dep_type: Type[T], injector) -> Lazy[T]:
     return Lazy(dep_type, lambda: injector.resolve(dep_type))
 ```
 
----
+______________________________________________________________________
 
 ## 3. registry.py
 
@@ -406,7 +408,7 @@ builder.alias(NameKey('service'), TypeKey(Service))
 registry = builder.freeze()  # returns frozen Registry
 ```
 
----
+______________________________________________________________________
 
 ## 4. normalize.py
 
@@ -427,7 +429,7 @@ mode = normalize_choice('BATCH', field='mode', allowed=('batch', 'stream'))
 path = normalize_path(['data', 'raw'], field='Path')
 ```
 
----
+______________________________________________________________________
 
 ## 5. pmap_utils.py
 
@@ -441,23 +443,23 @@ metadata = to_pmap({'owner': 'data-platform'})
 empty = to_pmap(None)
 ```
 
----
+______________________________________________________________________
 
 ## Code Statistics
 
 ```text
 Module Lines Purpose
---------------------------------------------------------
+______________________________________________________________________
 scope.py ~100 Scope management (contextvars)
 lazy.py ~70 Lazy[T] resolution
 registry.py ~130 Registry + versioning (ADR-013)
 normalize.py ~40 Canonicalization helpers
 pmap_utils.py ~20 PMap conversion helper
---------------------------------------------------------
+______________________________________________________________________
 Total ~360 Utility implementations (5 modules)
 ```
 
----
+______________________________________________________________________
 
 ## Test Coverage Requirements
 
@@ -473,7 +475,7 @@ tests/di_effect_core/advanced/
 Coverage target: Line >=95%, Branch >=90%
 ```
 
----
+______________________________________________________________________
 
 ## Next Steps
 

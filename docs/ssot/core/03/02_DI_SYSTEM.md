@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-20
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Document Notes
 
@@ -21,9 +21,11 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 - **Dependency markers**: Inject/Value/ConfigKey are required for dependency discovery; unmarked params are runtime-only
 
 **Related document**:
+
 - [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions (Effect, Result, Computation)
 
 **Key ADRs applied**:
+
 - ADR-004: Injector.run Return Semantics - returns Result[E, T]
 - ADR-012: Thread Safety Strategy - ThreadSafeInjector lock-free reads + Scope writes locked
 - ADR-010: Async Injector Architecture - AsyncInjector uses asyncio.gather
@@ -32,17 +34,17 @@ This document is Part 2 of the 03 series and focuses on **dependency injection s
 - ADR-011: Observability Strategy - return data objects instead of printing
 - ADR-003: Core Effect Type Standardization - Computation is a policy wrapper over Effect (not an FP abstraction)
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
 1. [Module structure](#1-module-structure)
-2. [graph.py](#2-graphpy) - dependency graph (ADR-018)
-3. [injector.py](#3-injectorpy) - base injector
-4. [injector/threading.py](#4-injectorthreadingpy) - thread safety (ADR-012)
-5. [injector/asyncio.py](#5-injectorasynciopy) - async injection (ADR-010)
+1. [graph.py](#2-graphpy) - dependency graph (ADR-018)
+1. [injector.py](#3-injectorpy) - base injector
+1. [injector/threading.py](#4-injectorthreadingpy) - thread safety (ADR-012)
+1. [injector/asyncio.py](#5-injectorasynciopy) - async injection (ADR-010)
 
----
+______________________________________________________________________
 
 ## 1. Module structure
 
@@ -68,6 +70,7 @@ DI system: ~370 lines of production code
 ```
 
 **Dependency chain**:
+
 ```text
 computation (03.01) -> injector -> thread_safe_injector
  | |
@@ -80,7 +83,7 @@ graph.py (standalone tool module used by injector)
 registry.py (see 03.03, used by injector)
 ```
 
----
+______________________________________________________________________
 
 ## 2. graph.py
 
@@ -500,6 +503,7 @@ class DependencyGraph:
             max_dependencies=max_complexity,
         )
 ```
+
 **Schema 1.1 notes (lazy edges)**:
 
 - `edges[].lazy` is `true` for lazy dependencies (`Lazy[T]`); Mermaid renders these as dashed connectors (`-.->`).
@@ -515,6 +519,7 @@ Minimal example:
   ]
 }
 ```
+
 **Usage examples (ADR-011)**:
 
 ```python
@@ -590,7 +595,7 @@ def test_dependency_graph() -> None:
         )
 ```
 
----
+______________________________________________________________________
 
 ## 3. injector.py
 
@@ -839,7 +844,7 @@ if DEBUG:
 
 **Note**: This API is a Phase 2 optional feature. See [../05/05_PHASE4_PRODUCTION.md Appendix A](../05/05_PHASE4_PRODUCTION.md#appendix-a-observability-implementation-guide---adr-011).
 
----
+______________________________________________________________________
 
 ## 4. injector/threading.py
 
@@ -862,7 +867,7 @@ class ThreadSafeInjector(Injector):
         self._scope = ScopeManager(self._registry.get_global_version(), lock=threading.Lock())
 ```
 
----
+______________________________________________________________________
 
 ## 5. injector/asyncio.py
 
@@ -980,22 +985,22 @@ class AsyncInjector(Injector):
                 )
 ```
 
----
+______________________________________________________________________
 
 ## Code Statistics
 
 ```text
 Module Lines Purpose
---------------------------------------------------------
+______________________________________________________________________
 graph.py ~150 Dependency graph + Mermaid/JSON + stats
 injector.py ~80 Base injector
 injector/threading.py ~40 Thread-safe injector (Scope writes locked)
 injector/asyncio.py ~100 Async injector (asyncio.gather)
---------------------------------------------------------
+______________________________________________________________________
 Total ~370 DI system implementation (4 modules)
 ```
 
----
+______________________________________________________________________
 
 ## Test Coverage Requirements
 
@@ -1010,7 +1015,7 @@ Critical paths: 100%
 Failure path coverage: >80%
 ```
 
----
+______________________________________________________________________
 
 ## Next Steps
 

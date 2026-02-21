@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -21,7 +21,7 @@
 - [Versioning and Deprecation (Minimal)](#versioning-and-deprecation-minimal)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
----
+______________________________________________________________________
 
 ## Scope and Principles
 
@@ -34,21 +34,21 @@ Key takeaways:
 - Sharing is a contract, not a storage rewrite.
 - APIs and sharing reuse the same Spec -> Plan -> Run substrate.
 
----
+______________________________________________________________________
 
 ## Minimal Contract
 
 > **Goal**: Use existing metadata to govern data exposure.
 
-| Metadata key        | Purpose                          | Example                |
-| ------------------- | -------------------------------- | ---------------------- |
-| `catalog.name`      | data product identity            | `orders_api`           |
-| `schema.name`       | API schema (output step metadata) | `orders_api_v1`        |
-| `governance.classification` | data classification        | `pii`                  |
-| `governance.region` | data residency region            | `cn-hk`                |
-| `ownership.team`    | operational owner                | `data-platform`        |
-| `sla.max_duration_s`| request SLA                      | `2`                    |
-| `obs.freshness_sla_s`| freshness SLA                   | `300`                  |
+| Metadata key                | Purpose                           | Example         |
+| --------------------------- | --------------------------------- | --------------- |
+| `catalog.name`              | data product identity             | `orders_api`    |
+| `schema.name`               | API schema (output step metadata) | `orders_api_v1` |
+| `governance.classification` | data classification               | `pii`           |
+| `governance.region`         | data residency region             | `cn-hk`         |
+| `ownership.team`            | operational owner                 | `data-platform` |
+| `sla.max_duration_s`        | request SLA                       | `2`             |
+| `obs.freshness_sla_s`       | freshness SLA                     | `300`           |
 
 Notes:
 
@@ -57,7 +57,7 @@ Notes:
 - Audit events are mandatory for regulated datasets.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Appendix A.
 
----
+______________________________________________________________________
 
 ## Interface Contract Examples (Minimal)
 
@@ -91,35 +91,35 @@ Key takeaways:
 - Schema: `ts`, `sym`, `payload` (plus `offset`/`event_id` for replay).
 - Incremental delivery only; full snapshots must be batch paths.
 
----
+______________________________________________________________________
 
 ## Query Governance and Limits (Minimal)
 
 > **Goal**: Keep APIs predictable and safe under mixed workloads.
 
-| Limit | Default | Enforcement | Evidence |
-| --- | --- | --- | --- |
-| Timeout | 2-5s | gateway | request logs |
-| Max rows | 100k | gateway | response headers |
-| Rate limit | per tenant | API gateway | rate limit logs |
-| Concurrency | per tenant | query engine | pool usage |
-| Export size | per request | export gate | audit event |
+| Limit       | Default     | Enforcement  | Evidence         |
+| ----------- | ----------- | ------------ | ---------------- |
+| Timeout     | 2-5s        | gateway      | request logs     |
+| Max rows    | 100k        | gateway      | response headers |
+| Rate limit  | per tenant  | API gateway  | rate limit logs  |
+| Concurrency | per tenant  | query engine | pool usage       |
+| Export size | per request | export gate  | audit event      |
 
 Notes:
 
 - Align timeouts with `sla.max_duration_s` and `obs.freshness_sla_s`.
 - Treat limits as service config; log decisions in the audit sink.
 
----
+______________________________________________________________________
 
 ## Integration Patterns
 
-| Pattern          | Description                               | When to use             |
-| ---------------- | ----------------------------------------- | ----------------------- |
-| SQL views        | expose curated views via query engines    | BI and analytics        |
-| REST/GraphQL API | wrap datasets in application APIs         | product-facing use      |
-| Data sharing     | publish datasets to object storage or hub | cross-team sharing      |
-| Caching layer    | accelerate hot datasets                   | low-latency consumers   |
+| Pattern          | Description                               | When to use           |
+| ---------------- | ----------------------------------------- | --------------------- |
+| SQL views        | expose curated views via query engines    | BI and analytics      |
+| REST/GraphQL API | wrap datasets in application APIs         | product-facing use    |
+| Data sharing     | publish datasets to object storage or hub | cross-team sharing    |
+| Caching layer    | accelerate hot datasets                   | low-latency consumers |
 
 Minimal example (API contract):
 
@@ -142,21 +142,21 @@ pipeline:
         schema.version: 1.0.0
 ```
 
----
+______________________________________________________________________
 
 ## Adapter Deliverables (Minimum)
 
 > **Goal**: Make data APIs and sharing operational with minimal artifacts.
 
-| Deliverable       | Description                               | Verification signal |
-| ----------------- | ----------------------------------------- | ------------------- |
-| Access controls   | authN/authZ integration                   | access audit logs   |
-| API contract      | schema + version + SLA metadata           | contract published  |
-| Audit events      | access + data export events               | audit sink receives |
-| Caching policy    | cache TTL + invalidation policy           | hit ratio healthy   |
-| Lineage hooks     | dataset -> API lineage emission           | lineage graph OK    |
+| Deliverable     | Description                     | Verification signal |
+| --------------- | ------------------------------- | ------------------- |
+| Access controls | authN/authZ integration         | access audit logs   |
+| API contract    | schema + version + SLA metadata | contract published  |
+| Audit events    | access + data export events     | audit sink receives |
+| Caching policy  | cache TTL + invalidation policy | hit ratio healthy   |
+| Lineage hooks   | dataset -> API lineage emission | lineage graph OK    |
 
----
+______________________________________________________________________
 
 ## Stage 2 PoC Reference
 
@@ -171,7 +171,7 @@ Example:
 
 - `examples/advanced_production/governance.py`
 
----
+______________________________________________________________________
 
 ## Operational Guardrails
 
@@ -179,7 +179,7 @@ Example:
 - Track access events for audit and anomaly detection.
 - Version APIs with explicit deprecation windows.
 
----
+______________________________________________________________________
 
 ## Versioning and Deprecation (Minimal)
 
@@ -203,7 +203,7 @@ Notes:
 - Versioning is a service contract; do not add new metadata keys outside the registry.
 - Use `release.version` and the script registry hash for audit trails.
 
----
+______________________________________________________________________
 
 ## What This Guide Does Not Redesign
 

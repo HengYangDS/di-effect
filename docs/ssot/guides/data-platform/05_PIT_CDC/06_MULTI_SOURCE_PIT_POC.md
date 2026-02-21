@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -30,7 +30,7 @@ CDC event stream, merged into a PIT zipper table written to DolphinDB
 (`sink.type = dolphindb`). Checkpoint and reconciliation metrics are emitted
 as file sinks alongside the zipper output.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -40,7 +40,7 @@ as file sinks alongside the zipper output.
 - Checkpoint output is emitted as a file sink for audit and replay.
 - Reconciliation metrics capture overlap keys and latest-source dominance.
 
----
+______________________________________________________________________
 
 ## PoC DSL (Multi-source to PIT)
 
@@ -75,7 +75,7 @@ spec = (
 )
 ```
 
----
+______________________________________________________________________
 
 ## PoC ETL Run (Minimal)
 
@@ -85,7 +85,7 @@ Run:
 RUN-80 examples.data_fusion.multi_source_pit
 ```
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -94,7 +94,7 @@ RUN-80 examples.data_fusion.multi_source_pit
 - PIT merge + checkpointing uses `di_effect_data.cdc.merge_cdc_events` and `di_effect_data.cdc.build_checkpoint`.
 - Metrics are stored in `cdc_metrics.json` to prove multi-source overlap handling.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

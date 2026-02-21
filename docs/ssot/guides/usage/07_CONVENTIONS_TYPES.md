@@ -7,7 +7,7 @@
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -15,7 +15,7 @@
 - **Next**: [08 Application Patterns](08_APPLICATION_PATTERNS.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## 9. Naming Conventions Examples
 
@@ -42,7 +42,7 @@ effect.flat_map(lambda x: Effect.pure(x * 2))
 effect.flatMap(lambda x: Effect.pure(x * 2)) # Non-standard alias
 ```
 
----
+______________________________________________________________________
 
 ## 10. Advanced Type System Examples
 
@@ -83,9 +83,9 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 **Why centralized**:
 
 1. **Consistency**: all modules share the same TypeVar definitions
-2. **Variance alignment**: consistent variance decisions across modules
-3. **Maintainability**: naming and variance strategies are centralized
-4. **Automated checks**: pre-commit hooks can detect violations
+1. **Variance alignment**: consistent variance decisions across modules
+1. **Maintainability**: naming and variance strategies are centralized
+1. **Automated checks**: pre-commit hooks can detect violations
 
 ### 10.2 Variance Decision Rules
 
@@ -116,7 +116,7 @@ ErrorHandler = Callable[[E_contra], None]
 - **Contravariant**: only for callback inputs (E_contra/T_contra)
 - **Covariant**: only in local read-only protocol views (avoid public API pollution)
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -124,7 +124,7 @@ ErrorHandler = Callable[[E_contra], None]
 - **Next**: [08 Application Patterns](08_APPLICATION_PATTERNS.md)
 - **Parent**: [CODE_EXAMPLES Index](01_CODE_EXAMPLES.md)
 
----
+______________________________________________________________________
 
 ## Example ID Index
 
@@ -134,16 +134,16 @@ This module contains the following Example IDs:
 - `TYPEVAR-001`: Centralized TypeVar Management
 - `VARIANCE-001`: Variance Decision Rules
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Changes |
-| ------- | ---------- | ---------------------------------------------------------------------- |
-| 2.0 | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
-| 1.5 | 2026-02-01 | Original content from unified CODE_EXAMPLES.md |
+| Version | Date       | Changes                                                              |
+| ------- | ---------- | -------------------------------------------------------------------- |
+| 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
+| 1.5     | 2026-02-01 | Original content from unified CODE_EXAMPLES.md                       |
 
----
+______________________________________________________________________
 
 ## Maintenance
 

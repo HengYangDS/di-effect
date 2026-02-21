@@ -9,7 +9,7 @@
 This map lists ADR-to-ADR references for impact analysis.
 It is a navigation aid, not a replacement for SSOT decisions inside each ADR.
 
----
+______________________________________________________________________
 
 ## Notes
 
@@ -17,14 +17,14 @@ It is a navigation aid, not a replacement for SSOT decisions inside each ADR.
 - A reference is not always a hard dependency; confirm in each ADR's Constraints and Ops Notes.
 - This map is updated when ADRs are added, merged, or superseded.
 
----
+______________________________________________________________________
 
 ## Implementation Gates (post-acceptance)
 
 - ADR-034: determinism tests (spec build/compile) + policy registry (`di_effect_data/policy/registry.toml`) lint passes.
 - ADR-035: parity tests (at least one orchestrator) + deterministic export ordering tests + policy registry (`di_effect_data/policy/registry.toml`) lint passes.
 
----
+______________________________________________________________________
 
 ## Reference Map - by ADR
 

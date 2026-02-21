@@ -18,7 +18,7 @@
 >
 > **Usage**: Start from first-principles invariants; do not treat existing code as authority.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ di-effect-core is a framework kernel that must keep failure semantics explicit, 
 
 A Result algebra turns failures into values, enabling deterministic composition, type-driven reasoning, and structured observability. To preserve correctness, exception capture must be explicit and separated from core composition.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How do we define a Result type that is mathematically sound, logically composable, and operationally safe while keeping exception boundaries explicit and performance stable?
+
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: Result is a disjoint, tagged sum type with exactly one active branch (success or failure).
@@ -67,6 +69,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 - **No implicit truthiness**: Result does not define **__bool__** to avoid implicit control flow.
 
 **Continued**:
+
 - **Total elimination**: fold provides explicit deconstruction without implicit branching.
 - **Observability**: tracing and audit metadata must persist immutably and merge predictably.
 - **Safe logging**: structured logging must never throw, with redaction support.
@@ -76,6 +79,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 - **Boundary exception type**: unwrap/expect raise UnwrapError that carries the halted Result for audit and diagnostics.
 
 **Continued**:
+
 - **Batch behavior**: sequence and traverse are fail-fast; accumulation is an extension.
 - **Value semantics**: metadata participates in equality and hashing when components are hashable.
 
@@ -99,7 +103,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -112,11 +116,12 @@ A Result algebra turns failures into values, enabling deterministic composition,
 - **Result Representation**: Result is a closed hierarchy; typing.Union may be used locally for narrowing but is not the definition.
 
 **Continued**:
+
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files.
 - **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -153,6 +158,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 - Core naming avoids short aliases (ok/err); explicit constructors are required for auditability.
 
 **Continued**:
+
 - Error channel policy is defined in ADR-028; framework errors only enter Result via explicit boundary APIs.
 
 ### Core API Surface - SSOT
@@ -178,7 +184,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 - `sequence` / `traverse`: merge metadata in iteration order (right-biased).
 - `with_tracing` / `with_audit`: merge provided keys into existing metadata (right-biased).
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -213,7 +219,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 - **Constraints**: Requires explicit opt-in when capturing exceptions; schema validation stays at the boundary.
 - **Serde module**: Safe encoder contract lives in ADR-026 and is used by Result logging.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -239,12 +245,12 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Sum type invariant -> explicit Success and Failure branches only.
-2. Explicit boundary invariant -> no implicit capture in core combinators.
-3. Observability requirement -> immutable metadata and safe log encoding.
-4. Closure invariant -> closed hierarchy with explicit constructors.
-5. Enterprise safety -> metadata-aware equality and audit-safe logging defaults.
+1. Explicit boundary invariant -> no implicit capture in core combinators.
+1. Observability requirement -> immutable metadata and safe log encoding.
+1. Closure invariant -> closed hierarchy with explicit constructors.
+1. Enterprise safety -> metadata-aware equality and audit-safe logging defaults.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -280,7 +286,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core composition remains exception-transparent; Safe API is the only capture boundary.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -305,11 +311,11 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 **Acceptance**: Implementation stage only.
 
 1. Benchmarks for map/flat_map/fold/sequence and safe.attempt meet targets on CI baselines.
-2. Safe log encoding never raises and preserves redaction behavior.
-3. Metadata merge rules are verified with property tests across Success/Failure mixes.
-4. Functor/Monad law checks pass for core combinators.
+1. Safe log encoding never raises and preserves redaction behavior.
+1. Metadata merge rules are verified with property tests across Success/Failure mixes.
+1. Functor/Monad law checks pass for core combinators.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -319,7 +325,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 | Implicit capture  | Breaks algebraic transparency | Not adopted |
 | Heavy schema libs | Excessive dependency cost     | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -331,7 +337,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 - Rust Result and Haskell Either (conceptual references)
 - PEP 484: Type Hints
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -655,11 +661,11 @@ Notes:
 - Limit keys and size at the boundary to avoid log bloat.
 - Limits are configurable at the application boundary, not in core.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
-| 4.8 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Initial Result concept |
+| 4.8     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-21 | Initial Result concept                          |

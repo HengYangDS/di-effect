@@ -18,7 +18,7 @@
 >
 > **Usage**: Use explicit key wrappers for identity; public APIs may accept bare Python types as shorthand for `TypeKey`. No implicit conversion between type and name keys.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ Enterprise DI systems commonly mix type-based dependencies with named configurat
 
 di-effect-core needs a single, explicit identity model that remains deterministic across codebases, supports both type and name use cases, and produces consistent diagnostics in logs and graph exports.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How should di-effect-core define dependency identity so that type-based DI and name-based keys are explicit, deterministic, and collision-safe across the entire runtime?
+
 ### First-Principles Requirements - Invariants
 
 - **Deterministic identity**: The same dependency must resolve to the same key on every run.
@@ -80,7 +82,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -92,7 +94,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; avoid bespoke identity frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -123,7 +125,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 - Aliasing is explicit and stored in registry metadata; no auto-conversion between key kinds.
 - Public APIs may accept bare Python types as shorthand for `TypeKey`; internal storage is always `DepKey`.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -142,7 +144,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 - **Strengths**: Deterministic identity, explicit boundaries, safe bridging between type and name namespaces.
 - **Constraints**: Slightly more verbose in user code.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -155,9 +157,9 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 ### Derivation Steps - From Invariants to Design
 
 1. Deterministic identity -> explicit key wrappers.
-2. Explicitness -> deterministic normalization (type -> TypeKey) only; alias map for key bridging.
+1. Explicitness -> deterministic normalization (type -> TypeKey) only; alias map for key bridging.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -187,7 +189,7 @@ flowchart LR
 
 **Isolation Mechanism**: Keys are immutable wrappers; runtime modules depend only on DepKey.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -204,17 +206,17 @@ flowchart LR
 | Key confusion | Wrong key kind used            | Medium | Explicit constructors and naming guidance |
 | Alias drift   | Hidden mapping inconsistencies | Medium | Centralized alias map with diagnostics    |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
-| Option                          | Assessment                 | Conclusion  |
-| ------------------------------- | -------------------------- | ----------- |
-| Raw type keys only              | No named dependencies      | Not adopted |
-| Raw string keys only            | Weak typing and collisions | Not adopted |
-| Implicit type<->name conversion | Hidden behavior and drift  | Not adopted |
+| Option                           | Assessment                 | Conclusion  |
+| -------------------------------- | -------------------------- | ----------- |
+| Raw type keys only               | No named dependencies      | Not adopted |
+| Raw string keys only             | Weak typing and collisions | Not adopted |
+| Implicit type\<->name conversion | Hidden behavior and drift  | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -226,7 +228,7 @@ flowchart LR
 - **ADR-001**: Immutability for core data structures
 - **ADR-009**: Type variable management
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -272,11 +274,11 @@ def name_key_from_path(path: Path) -> NameKey:
     return NameKey(canonical=canonical)
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                                                                         |
 | ------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| 1.1 | 2026-01-26 | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties |
-| 1.0 | 2026-01-26 | Initial version |
+| 1.1     | 2026-01-26 | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties |
+| 1.0     | 2026-01-26 | Initial version                                                                                |

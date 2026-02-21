@@ -1,5 +1,11 @@
 """Sphinx configuration for di-effect documentation."""
 
+import warnings
+
+from sphinx.deprecation import RemovedInSphinx80Warning
+
+warnings.filterwarnings('ignore', category=RemovedInSphinx80Warning)
+
 project = 'di-effect'
 author = 'di-effect'
 release = 'dev'
@@ -29,7 +35,7 @@ html_static_path = ['_static']
 html_permalinks_icon = '#'
 
 suppress_warnings = ['toc.not_included']
-linkcheck_report_timeouts_as_broken = False
+linkcheck_report_timeouts_as_broken = True
 
 
 def setup(app):

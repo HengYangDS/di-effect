@@ -6,7 +6,7 @@
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 
@@ -17,13 +17,13 @@
   - [ADR-007](../../adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md) - Error handling decisions
   - [ADR-029](../../adr/ADR-029-MAPBACKEND_STRATEGY.md) - Immutable data structures
 
----
+______________________________________________________________________
 
 ## Document Purpose
 
 This document details the **Phase 1 MVP implementation**, covering the foundational 5 core modules that establish the basic dependency injection framework. This phase takes 10 days and produces a demonstrable minimum viable product.
 
----
+______________________________________________________________________
 
 ## Section Goal
 
@@ -47,13 +47,13 @@ flowchart LR
 ### Diagram Key Points
 
 1. **Dependency chain**: exceptions -> result/core -> registry -> injector -> graph, implemented in order
-2. **Core modules**: 5 foundation modules form the framework base, each taking 1-2.5 days
-3. **Testing throughout**: Test immediately after each module implementation
-4. **MVP goal**: Produce a demonstrable basic DI system in 10 days
+1. **Core modules**: 5 foundation modules form the framework base, each taking 1-2.5 days
+1. **Testing throughout**: Test immediately after each module implementation
+1. **MVP goal**: Produce a demonstrable basic DI system in 10 days
 
 **Key insight**: MVP establishes the framework foundation
 
----
+______________________________________________________________________
 
 ## 1. Scope
 
@@ -68,13 +68,14 @@ flowchart LR
 
 **Total**: 10 days
 
----
+______________________________________________________________________
 
 ## 2. Implementation Tasks
 
 ### Day 1: exceptions.py - ADR-007
 
 **Tasks**:
+
 ```python
 # 1. Define Error base class and extend framework exceptions
 import hashlib
@@ -133,6 +134,7 @@ def test_error_inheritance() -> Any:
 ### Day 2-2.5: result/core.py
 
 **Tasks**:
+
 ```python
 # 1. Implement Success/Failure (Phase 1 simplified example, full implementation in ../03/01_CORE_TYPES_IMPLEMENTATION.md)
 from typing import Generic, TypeVar, Any
@@ -176,6 +178,7 @@ def test_right_identity() -> Any:
 ### Day 3-4: registry.py + injector.py
 
 **Tasks**:
+
 ```python
 from typing import Any
 from di_effect_compat.map_backend import map_backend
@@ -218,6 +221,7 @@ class Injector:
 ```
 
 **Test**:
+
 ```python
 from typing import Any
 from di_effect_core.injector.core import Injector
@@ -249,6 +253,7 @@ def test_transient_scope() -> Any:
 ### Day 5-7: graph.py
 
 **Tasks**:
+
 ```python
 # Day 5-6: Basic graph structure + topological sort
 from typing import Any, Dict, List, Set
@@ -288,6 +293,7 @@ class DependencyGraph:
 > **Tip**: graphlib is the default for topological sort and deterministic cycle detection; networkx is optional for full cycle enumeration.
 
 **Test**:
+
 ```python
 from typing import Any
 from di_effect_core.graph.core import DependencyGraph
@@ -334,6 +340,7 @@ def test_cycle_detection() -> Any:
 ### Day 8-10: Integration Tests
 
 **Tasks**:
+
 ```python
 # End-to-end tests
 from typing import Any
@@ -398,7 +405,7 @@ def test_circular_dependency_detection() -> Any:
 - [OK] Coverage >=95%
 - [OK] MVP demonstrable
 
----
+______________________________________________________________________
 
 ## 3. Phase 1 Deliverables
 
@@ -410,6 +417,7 @@ def test_circular_dependency_detection() -> Any:
 | Documentation | README.md + API docs        |
 
 **Demo script**:
+
 ```python
 # examples/core/basic_di.py
 from typing import Any
@@ -437,7 +445,7 @@ user_row = service.get_user(123)
 _ = user_row
 ```
 
----
+______________________________________________________________________
 
 ## Summary
 

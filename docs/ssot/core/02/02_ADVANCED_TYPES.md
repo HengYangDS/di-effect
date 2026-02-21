@@ -8,20 +8,20 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## This Document Covers
 
 - Section 5. Type constraints and generic rules
 - Summary
 
----
+______________________________________________________________________
 
 ## Target Audience
 
 Advanced developers who need a deep understanding of type constraints and generic rules.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 - Understand the Python type system
 - Familiar with covariance and contravariance
 
----
+______________________________________________________________________
 
 ## 5. Type Constraints and Generic Rules
 
@@ -38,6 +38,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 ### 5.1 Generic constraints - auto-accepted ADR items
 
 **Type variable definitions**:
+
 | Type var | Constraint  | Usage                              |
 | -------- | ----------- | ---------------------------------- |
 | `R`      | invariant   | Effect/Computation dependency type |
@@ -61,6 +62,7 @@ TypeVars = (R, E, T)
 
 **Requirement**: All modules must import type variables from the single source; do not redefine locally.
 **Allowed usage**:
+
 ```python
 # All framework modules import from a single source
 from typing import Callable, Generic, TypeVar
@@ -75,6 +77,7 @@ class Effect(Generic[R, E, T]):
 ```
 
 **Forbidden patterns**:
+
 ```python
 # Local redefinition (causes type mismatches)
 from typing import TypeVar
@@ -88,10 +91,10 @@ R = TypeVar('R', covariant=True) # incorrect variance
 
 **Core type variables** (implemented in `src/di_effect_core/types.py`):
 
-| Name       | Variance      | Constraint  | Usage                              | Doc reference   |
-| ---------- | ------------- | ----------- | ---------------------------------- | --------------- |
+| Name       | Variance      | Constraint  | Usage                              | Doc reference     |
+| ---------- | ------------- | ----------- | ---------------------------------- | ----------------- |
 | `R`        | invariant     | none        | Effect/Computation dependency type | 02.01 Section 1.2 |
-| `E`        | invariant     | `Exception` | Result error type                  | ADR-023         |
+| `E`        | invariant     | `Exception` | Result error type                  | ADR-023           |
 | `T`        | invariant     | none        | Result/Effect success type         | 02.01 Section 1.2 |
 | `E_contra` | contravariant | `Exception` | error callback input               | 02.02 Section 5.2 |
 | `T_contra` | contravariant | none        | value callback input               | 02.02 Section 5.2 |
@@ -103,6 +106,7 @@ R = TypeVar('R', covariant=True) # incorrect variance
 **File location**: `src/di_effect_core/types.py`
 
 **Full implementation** (about 30 lines of core code):
+
 ```python
 """Global type variable definitions for the framework.
 
@@ -221,6 +225,7 @@ flowchart LR
 - Most frameworks adopt conservative variance to avoid complexity.
 
 **Contravariant usage examples**:
+
 ```python
 from typing import Callable
 from di_effect_core.types import E_contra, T_contra
@@ -258,6 +263,7 @@ RUN-90
 ### 5.2 Variance rules - ADR-017 no HKT
 
 **Variance rules**:
+
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
@@ -272,19 +278,21 @@ flowchart LR
 ```
 
 **Rule summary**:
+
 | Type                   | Variance  | Rule                                               |
 | ---------------------- | --------- | -------------------------------------------------- |
 | `Effect[R, E, T]`      | invariant | Effect[Cat] != Effect[Animal]                      |
 | `Computation[R, E, T]` | invariant | Computation[Cat] != Computation[Animal]            |
 | `Injector`             | invariant | Type[T] invariant, resolve(Cat) != resolve(Animal) |
 
----
+______________________________________________________________________
 
 ## Summary
 
 > **Section Goal**: Summarize the type system and ADR application.
 
 **Five-layer architecture**:
+
 ```mermaid
 %%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
@@ -305,21 +313,23 @@ flowchart LR
 ```
 
 **Core features**:
+
 | Feature                 | Implementation                                    | ADR                       |
 | ----------------------- | ------------------------------------------------- | ------------------------- |
 | Five-layer architecture | Result/Effect/Computation/Registry/Scope/Injector | ADR-002                   |
 | Immutability            | di_effect_compat.attrs.frozen + pyrsistent        | ADR-001                   |
 | Error handling          | run() returns Result, Error-based exceptions      | ADR-004, ADR-007          |
-| Concurrency support     | single-threaded/multi-threaded/async                  | ADR-012, ADR-010          |
+| Concurrency support     | single-threaded/multi-threaded/async              | ADR-012, ADR-010          |
 | Performance             | compilation + cache + backports                   | ADR-013, ADR-016, ADR-008 |
 
 **Type system**:
+
 - **Core types**: Effect[R, E, T], Computation[R, E, T], Injector
 - **Supporting types**: Scope, Registration, DependencyGraph, DIConfig
 - **Generic constraints**: R (invariant), E (Exception)
 - **Variance rules**: Effect/Computation invariant, Injector invariant
 
----
+______________________________________________________________________
 
 ## Next Steps
 

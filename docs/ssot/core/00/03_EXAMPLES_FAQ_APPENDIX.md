@@ -6,7 +6,7 @@
 - **Last Updated**: 2026-02-21
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## 6. End-to-End Examples
 
@@ -282,7 +282,7 @@ For minimal application code with strong testability and deterministic behavior:
 - Patterns SSOT: guides/usage/03_ENTERPRISE_POSITIONING.md Section 9
 - Canonical examples: guides/usage/01_CODE_EXAMPLES.md Section 11
 
----
+______________________________________________________________________
 
 ## 8. FAQ
 
@@ -331,11 +331,11 @@ class ANoCycle:
 
 ### Q3: Which injector should I choose?
 
-| Scenario                         | Choose             |
-| -------------------------------- | ------------------ |
+| Scenario                           | Choose             |
+| ---------------------------------- | ------------------ |
 | CLI tools, single-threaded scripts | Injector           |
-| Flask/Django (WSGI)              | ThreadSafeInjector |
-| FastAPI/aiohttp                  | AsyncInjector      |
+| Flask/Django (WSGI)                | ThreadSafeInjector |
+| FastAPI/aiohttp                    | AsyncInjector      |
 
 ### Q4: How large is the overhead?
 
@@ -380,6 +380,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 - `importlib.resources` -> `di_effect_compat.resources`
 
 **Continued**:
+
 - `zoneinfo` -> `di_effect_compat.zoneinfo`
 - `tomllib` -> `di_effect_compat.toml`
 - **Notes**:
@@ -433,28 +434,32 @@ def my_function(db: Inject[Database]) -> Result[Exception, str]: # Add explicit 
 | Cycle detection         | Yes (registration time) | Runtime  | Runtime             |
 | Type safety             | Yes (100%)              | Partial  | Partial             |
 
----
+______________________________________________________________________
 
 ## Appendix A: ADR Quick Index
 
 **Core architecture**:
+
 - [ADR-001](../../adr/ADR-001-IMMUTABILITY.md) - Core Data Structure Immutability
 - [ADR-002](../../adr/ADR-002-EFFECT_FIVE_LAYER.md) - Five-Layer Effect Architecture
 - [ADR-003](../../adr/ADR-003-EFFECT_STANDARDIZATION.md) - Core Effect Type Standardization
 
 **Concurrency model**:
+
 - [ADR-010](../../adr/ADR-010-ASYNC_PROCESSING.md) - Async Injector Architecture
 - [ADR-012](../../adr/ADR-012-THREAD_SAFETY.md) - Thread Safety Strategy
 
 **Performance optimization**:
+
 - [ADR-013](../../adr/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive Execution Plan Compilation
 - [ADR-016](../../adr/ADR-016-GLOBAL_CACHE.md) - Cross-Injector Global Cache Strategy
 
 **Dependency integration**:
+
 - [ADR-007](../../adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md) - Framework Exceptions Taxonomy
 - [ADR-008](../../adr/ADR-008-BACKPORTS_INTEGRATION.md) - Backports Integration
 
----
+______________________________________________________________________
 
 ## Appendix B: Glossary
 

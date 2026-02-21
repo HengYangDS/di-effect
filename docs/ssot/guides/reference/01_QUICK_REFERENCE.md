@@ -6,7 +6,7 @@
 
 **5-minute overview** | [Full document](../../core/00/00_STATUS.md)
 
----
+______________________________________________________________________
 
 ## CLI Config
 
@@ -16,7 +16,7 @@
 - Scaffold: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
 - Export: `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
 
----
+______________________________________________________________________
 
 ## CLI Completions
 
@@ -25,7 +25,7 @@
 - Scaffold: `di-effect init --completions --shell powershell`.
 - Preview: add `--dry-run` to `di-effect init` before writing.
 
----
+______________________________________________________________________
 
 ## Core Concepts
 
@@ -107,7 +107,8 @@ result = Result.success('bad').flat_map(parse_int)
 ```
 
 - **Result core combinators**: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).
-- **Result extensions**: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*).
+- **Result extensions**: `di_effect_core.result.extensions` (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect\_\*).
+
 ### Result vs Exception Boundaries
 
 | Boundary                 | Use Result                                                 | Use Exceptions                                                    | Notes                                 |
@@ -174,7 +175,7 @@ order_message = result.fold(
 **Note**: Bare Python types are shorthand for `TypeKey`. Use `NameKey` for named/config dependencies; no implicit type/name conversion.
 **Note**: `@di.register` uses a bound facade; bind first with `di = di.use(Injector())`.
 
----
+______________________________________________________________________
 
 ## Example Scripts
 
@@ -182,14 +183,14 @@ order_message = result.fold(
 - `examples/core/async_di.py` (run: RUN-80 `examples.core.async_di`)
 - Full list: `examples/README.md`
 
----
+______________________________________________________________________
 
 ## ADR At-a-Glance
 
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see [adr/README.md](../../adr/README.md)
 - Key decisions: ADR-001 immutability; ADR-002 five-layer architecture; ADR-004 Injector.run returns Result; ADR-009 TypeVar registry; ADR-020 enterprise architecture; ADR-023 Result definition; ADR-028 error channel strategy; ADR-029 MapBackend; ADR-030 DepKey policy; ADR-031 Field capability absorption (no facade); ADR-032 compat boundary; ADR-033 cycle policy
 
----
+______________________________________________________________________
 
 ## Code Quick Lookup
 
@@ -375,7 +376,7 @@ get_global_hooks().register(plugin)
 # -> automatic dependency resolution tracing
 ```
 
----
+______________________________________________________________________
 
 ## Concurrency Model
 
@@ -429,7 +430,7 @@ async def run_async() -> Any:
     _ = async_message
 ```
 
----
+______________________________________________________________________
 
 ## Performance Notes
 
@@ -440,7 +441,7 @@ async def run_async() -> Any:
 | GlobalCache (optional)  | Cross-injector reuse (ADR-016)                |
 | Async concurrency       | I/O-bound overlap via AsyncInjector (ADR-010) |
 
----
+______________________________________________________________________
 
 ## Policy Gates (SSOT)
 
@@ -450,7 +451,7 @@ async def run_async() -> Any:
 - Metadata sync: RUN-66 (package metadata) and RUN-67 (build targets).
 - Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
 
----
+______________________________________________________________________
 
 ## Implementation Timeline
 
@@ -463,25 +464,25 @@ Week 8: Phase 4 (Production) 5 days ########
 Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 ```
 
----
+______________________________________________________________________
 
 ## Quick Navigation
 
-| Need                | Document                                                                     |
-| ------------------- | ---------------------------------------------------------------------------- |
+| Need                | Document                                                                         |
+| ------------------- | -------------------------------------------------------------------------------- |
 | Quick start         | [01_QUICK_START.md](../../core/00/01_QUICK_START.md)                             |
 | Architecture        | [01_LAYERS_DSL.md](../../core/01/01_LAYERS_DSL.md)                               |
 | Type system         | [01_CORE_TYPES_SPEC.md](../../core/02/01_CORE_TYPES_SPEC.md)                     |
 | Implementation      | [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md) |
 | Advanced features   | [01_COMPILATION_CACHE.md](../../core/04/01_COMPILATION_CACHE.md)                 |
-| Implementation plan | [01_IMPLEMENTATION_GUIDE.md](../../core/05/01_IMPLEMENTATION_GUIDE.md)             |
+| Implementation plan | [01_IMPLEMENTATION_GUIDE.md](../../core/05/01_IMPLEMENTATION_GUIDE.md)           |
 | Package metadata    | [07_PACKAGE_METADATA_POLICY.md](07_PACKAGE_METADATA_POLICY.md)                   |
-| ADR decisions       | [adr/README.md](../../adr/README.md)                                            |
-| Project status      | [00_STATUS.md](../../core/00/00_STATUS.md)                         |
+| ADR decisions       | [adr/README.md](../../adr/README.md)                                             |
+| Project status      | [00_STATUS.md](../../core/00/00_STATUS.md)                                       |
 
 - **App-layer minimization**: see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
 - **Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).
-**SPEC_ERR_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).
+  **SPEC_ERR\_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).
 - **SpecIssue**: recommended diagnostics shape, not required by core runtime.
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
 - **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md Section 11).

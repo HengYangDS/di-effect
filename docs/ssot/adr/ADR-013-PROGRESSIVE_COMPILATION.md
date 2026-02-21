@@ -16,7 +16,7 @@
 >
 > **Usage**: Versioned structures allow fast invalidation without full recompilation.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,23 +29,25 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Rebuilding execution plans for every request is costly. A progressive approach can reuse stable structures and only rebuild when registry or graph versions change.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How can execution plans be incrementally updated while guaranteeing consistency?
+
 ### First-Principles Requirements - Invariants
 
 - **Consistency**: Plans reflect the exact registry/graph version they were compiled from.
@@ -77,7 +79,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -90,9 +92,10 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 
 **Continued**:
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -116,7 +119,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 | Consistency    | Plan stores the source version identifiers |
 | Recoverability | Immutable versions allow safe rollback     |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -130,7 +133,7 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 - **Strengths**: Low overhead and simple invalidation logic.
 - **Constraints**: Requires disciplined version increments.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -141,9 +144,9 @@ Rebuilding execution plans for every request is costly. A progressive approach c
 ### Derivation Steps - From Invariants to Design
 
 1. Consistency -> plans tied to registry and graph versions.
-2. Performance -> reuse cached plans when versions match.
+1. Performance -> reuse cached plans when versions match.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -171,7 +174,7 @@ flowchart LR
 
 **Isolation Mechanism**: Only the compiler constructs plans; user code consumes plans through Injector APIs.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -194,10 +197,10 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 **Acceptance**: Implementation stage only.
 
 1. Plan lookup, incremental compile, and full compile meet the defined targets on CI baselines.
-2. Deterministic token generation is verified with property tests.
-3. graphlib_backport path is exercised on Python < 3.9.
+1. Deterministic token generation is verified with property tests.
+1. graphlib_backport path is exercised on Python < 3.9.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -206,7 +209,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 | Content hashing        | Accurate but costly | Not adopted |
 | Timestamp-based checks | Non-deterministic   | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -215,7 +218,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 - **ADR-008**: Backports integration
 - **ADR-032**: Compatibility base boundary
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -272,13 +275,13 @@ Notes:
 - Use stdlib graphlib when available; fall back to graphlib_backport with the same import path semantics.
 - Topological order feeds canonicalization and cache keys.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | -------------------------------------------------------- |
-| 2.4 | 2026-01-31 | Clarify plan cache key is process-local and not persisted |
-| 2.3 | 2026-01-31 | Pre-split ExecutionPlan dependencies for hot-path resolution |
-| 2.2 | 2026-01-27 | Allow precomputed dependency keys/registrations in plans |
-| 1.0 | 2026-01-21 | Initial versioned plan strategy |
+| Version | Date       | Change                                                       |
+| ------- | ---------- | ------------------------------------------------------------ |
+| 2.4     | 2026-01-31 | Clarify plan cache key is process-local and not persisted    |
+| 2.3     | 2026-01-31 | Pre-split ExecutionPlan dependencies for hot-path resolution |
+| 2.2     | 2026-01-27 | Allow precomputed dependency keys/registrations in plans     |
+| 1.0     | 2026-01-21 | Initial versioned plan strategy                              |

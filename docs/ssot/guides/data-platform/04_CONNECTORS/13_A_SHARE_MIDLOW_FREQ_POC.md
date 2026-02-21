@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -17,7 +17,7 @@
 - [Pipeline Outline (Daily + Fundamentals PIT)](#pipeline-outline-daily--fundamentals-pit)
 - [Evidence](#evidence)
 
----
+______________________________________________________________________
 
 ## Why this scenario
 
@@ -28,7 +28,7 @@ We prioritize:
 - Fundamental three-statement data with publish dates (PIT).
 - Research -> backtest -> live order handoff in one pipeline.
 
----
+______________________________________________________________________
 
 ## Example Coverage
 
@@ -41,22 +41,22 @@ We prioritize:
 
 These are not abstract demos; they emulate a realistic A-share workflow.
 
----
+______________________________________________________________________
 
 ## Pipeline Outline (Daily + Fundamentals PIT)
 
 1. Extract daily bars from RDBMS (MySQL-style).
-2. Extract income/balance/cashflow tables.
-3. Merge statements into a unified fundamentals view.
-4. Build PIT validity windows by announcement date.
-5. Compute daily factors using PIT lookup.
-6. Run quality checks (row count + schema + drift).
-7. Backtest (simple top-1 signal).
-8. Emit orders for execution handoff.
-9. Persist factors and orders (CSV + DolphinDB sink).
-10. Emit governance artifacts (data map + catalog + audit).
+1. Extract income/balance/cashflow tables.
+1. Merge statements into a unified fundamentals view.
+1. Build PIT validity windows by announcement date.
+1. Compute daily factors using PIT lookup.
+1. Run quality checks (row count + schema + drift).
+1. Backtest (simple top-1 signal).
+1. Emit orders for execution handoff.
+1. Persist factors and orders (CSV + DolphinDB sink).
+1. Emit governance artifacts (data map + catalog + audit).
 
----
+______________________________________________________________________
 
 ## Evidence
 

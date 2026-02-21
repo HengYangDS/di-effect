@@ -18,7 +18,7 @@
 >
 > **Usage**: Use this ADR as the single policy for error channel selection and boundary conversion.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ di-effect-core uses both exceptions and Result. Without a single policy, differe
 
 Enterprise systems require explicit error channels for consistent handling, auditability, and observability. This policy centralizes those rules and prevents drift across modules.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: When should di-effect-core raise exceptions, and when should it return Result failures?
+
 ### First-Principles Requirements - Invariants
 
 - **Boundary clarity**: Framework failures never enter the Result channel.
@@ -77,7 +79,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -90,11 +92,12 @@ Enterprise systems require explicit error channels for consistent handling, audi
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
+
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -126,7 +129,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 - Result failures are values; exceptions are control flow only for framework errors.
 - Framework error payloads must include key identity and resolution path when available.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -145,7 +148,7 @@ Enterprise systems require explicit error channels for consistent handling, audi
 - **Strengths**: Clear separation, composability for business errors, fast failure for framework issues.
 - **Constraints**: Requires strict discipline and documentation.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -170,9 +173,9 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Boundary clarity -> framework failures are exceptions.
-2. Explicit conversion -> Safe APIs only.
+1. Explicit conversion -> Safe APIs only.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -196,7 +199,7 @@ flowchart LR
 
 **Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise exceptions by default.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -214,11 +217,12 @@ flowchart LR
 | Nested Results    | Confusing error handling | Medium | Explicit ban in ADR-004     |
 
 **Acceptance**: Implementation stage only.
-1. `Injector.run` never returns nested Results.
-2. Framework exceptions inherit from `Error`.
-3. Safe APIs are the only exception capture boundary.
 
----
+1. `Injector.run` never returns nested Results.
+1. Framework exceptions inherit from `Error`.
+1. Safe APIs are the only exception capture boundary.
+
+______________________________________________________________________
 
 ## Alternatives
 
@@ -227,7 +231,7 @@ flowchart LR
 | Exceptions for everything | Not composable          | Not adopted |
 | Result for everything     | Hides framework failure | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -239,7 +243,7 @@ flowchart LR
 - **ADR-026**: Serde safe encoding contract
 - **ADR-027**: Hook contracts and event taxonomy
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -266,10 +270,10 @@ def price_handler() -> Result[Exception, int]:
     return Result.failure(ValueError('invalid price'))
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------- |
-| 1.0 | 2026-01-26 | Initial version |
+| Version | Date       | Change          |
+| ------- | ---------- | --------------- |
+| 1.0     | 2026-01-26 | Initial version |

@@ -6,47 +6,48 @@
 - **Last Updated**: 2026-02-21
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Top-Level Layout
 
-| Path | Purpose | Notes |
-| --- | --- | --- |
-| `.config/` | Tooling configs | Pre-commit, CI templates (`.config/ci/`), requirements manifests (`.config/requirements/`), IDE templates. |
-| `.github/` | GitHub workflows | Actions/workflows; keep templates under `.config/ci/`. |
-| `.githooks/` | Git hooks | Enable with `git config core.hooksPath .githooks`. |
-| `docs/` | Documentation | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative). |
-| `examples/` | Examples | Runtime artifacts go to `var/`. |
-| `packages/` | Monorepo packages | src layout per package. |
-| `rules/` | Policy rules | Guideline and checklists. |
-| `scripts/` | Automation | See RUN/ENV registry. |
-| `tests/` | Test suites | Outputs go to `var/reports/tests/`. |
-| `tools/` | Tool configs | Compose files, templates; no state. |
-| `var/` | Runtime artifacts | Canonical location below. |
-| `sitecustomize.py` | Runtime hook | Routes pycache/Hypothesis to `var/cache/`. |
+| Path               | Purpose           | Notes                                                                                                      |
+| ------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `.config/`         | Tooling configs   | Pre-commit, CI templates (`.config/ci/`), requirements manifests (`.config/requirements/`), IDE templates. |
+| `.github/`         | GitHub workflows  | Actions/workflows; keep templates under `.config/ci/`.                                                     |
+| `.githooks/`       | Git hooks         | Enable with `git config core.hooksPath .githooks`.                                                         |
+| `docs/`            | Documentation     | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative).                       |
+| `examples/`        | Examples          | Runtime artifacts go to `var/`.                                                                            |
+| `packages/`        | Monorepo packages | src layout per package.                                                                                    |
+| `rules/`           | Policy rules      | Guideline and checklists.                                                                                  |
+| `scripts/`         | Automation        | See RUN/ENV registry.                                                                                      |
+| `tests/`           | Test suites       | Outputs go to `var/reports/tests/`.                                                                        |
+| `tools/`           | Tool configs      | Compose files, templates; no state.                                                                        |
+| `var/`             | Runtime artifacts | Canonical location below.                                                                                  |
+| `sitecustomize.py` | Runtime hook      | Routes pycache/Hypothesis to `var/cache/`.                                                                 |
 
----
+______________________________________________________________________
 
 ## `var/` Canonical Layout
 
-| Path | Purpose |
-| --- | --- |
-| `var/artifacts/` | Generated assets (docs, e2e artifacts). |
-| `var/benchmarks/` | Benchmark data and baselines. |
-| `var/cache/` | Caches (pytest, ruff, mypy, hypothesis, pycache). |
-| `var/data/` | Local data files (DuckDB, snapshots). |
-| `var/evidence/` | Evidence logs and run outputs. |
-| `var/reports/` | Test and coverage reports. |
-| `var/tools/` | Runtime state for external tools. |
-| `var/tmp/` | Scratch space and legacy moves. |
-| `var/venvs/` | Local virtualenvs (uv/pip/dev/poetry). |
+| Path              | Purpose                                           |
+| ----------------- | ------------------------------------------------- |
+| `var/artifacts/`  | Generated assets (docs, e2e artifacts).           |
+| `var/benchmarks/` | Benchmark data and baselines.                     |
+| `var/cache/`      | Caches (pytest, ruff, mypy, hypothesis, pycache). |
+| `var/data/`       | Local data files (DuckDB, snapshots).             |
+| `var/evidence/`   | Evidence logs and run outputs.                    |
+| `var/reports/`    | Test and coverage reports.                        |
+| `var/tools/`      | Runtime state for external tools.                 |
+| `var/tmp/`        | Scratch space and legacy moves.                   |
+| `var/venvs/`      | Local virtualenvs (uv/pip/dev/poetry).            |
 
 **Test outputs** live under `var/reports/tests/`:
+
 - JUnit: `var/reports/tests/junit.xml`
 - Coverage: `var/reports/tests/coverage.xml`
 - Allure: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`
 
----
+______________________________________________________________________
 
 ## Artifact Taxonomy (SSOT)
 
@@ -68,7 +69,7 @@ this; use RUN-50 to normalize and move strays into the canonical tree.
 Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are
 not committed; regenerate with RUN-16 or `make docs`.
 
----
+______________________________________________________________________
 
 ## Tools Layout (Config vs State)
 
@@ -80,7 +81,7 @@ not committed; regenerate with RUN-16 or `make docs`.
 - dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
 - Use RUN-52 to normalize tool state when it lands under `tools/`.
 
----
+______________________________________________________________________
 
 ## Rules
 
@@ -92,7 +93,7 @@ not committed; regenerate with RUN-16 or `make docs`.
 - Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/`.
 - Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of `tools/`.
 
----
+______________________________________________________________________
 
 ## Maintenance
 

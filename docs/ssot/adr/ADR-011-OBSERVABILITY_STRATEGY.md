@@ -16,7 +16,7 @@
 >
 > **Usage**: Core emits events; plugins decide output and sinks.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,23 +29,25 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Direct printing or hard-wired logging reduces testability and limits integration with enterprise observability stacks. A pluggable mechanism is required.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How can the framework provide structured observability without binding to a specific logging library?
+
 ### First-Principles Requirements - Invariants
 
 - **Output neutrality**: Core does not decide log sinks.
@@ -75,7 +77,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -88,12 +90,13 @@ Direct printing or hard-wired logging reduces testability and limits integration
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
+
 - **Dependency reuse**: Use pluggy hooks; sinks reuse structlog/prometheus/opentelemetry in extensions or caller code; core remains sink-agnostic.
 - **Exporter boundary**: SDK configuration and exporters are extension-only; core never instantiates sinks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -112,7 +115,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 | Event emission | Hook interface        | Decouples core from sinks |
 | Log payload    | Safe encoder contract | Prevents logging failures |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -126,7 +129,7 @@ Direct printing or hard-wired logging reduces testability and limits integration
 - **Strengths**: Pluggable and testable with zero mandatory usage/configuration.
 - **Constraints**: Requires plugin setup for production telemetry.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -136,9 +139,9 @@ Direct printing or hard-wired logging reduces testability and limits integration
 ### Derivation Steps - From Invariants to Design
 
 1. Output neutrality -> hooks instead of direct logging.
-2. Safety invariant -> safe encoder contract.
+1. Safety invariant -> safe encoder contract.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -164,7 +167,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core emits hook events only; plugins own all sink integrations.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -179,7 +182,7 @@ flowchart LR
 | ----------------- | ---------------------- | ------ | ---------------------------------- |
 | No default output | Troubleshooting harder | Medium | Provide example plugins and guides |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -188,7 +191,7 @@ flowchart LR
 | Print in core             | Not testable in production | Not adopted |
 | Mandatory logging library | Heavy dependency           | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -198,7 +201,7 @@ flowchart LR
 - structlog: https://www.structlog.org/
 - prometheus-client: https://pypi.org/project/prometheus-client/
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -253,11 +256,11 @@ Notes:
 - Plugins must not raise exceptions on logging failure.
 - Use structured payloads to preserve audit and tracing metadata.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------------------------- |
-| 2.2 | 2026-01-26 | Clarify sink-agnostic logging boundary |
-| 1.0 | 2026-01-22 | Initial hook strategy |
+| Version | Date       | Change                                 |
+| ------- | ---------- | -------------------------------------- |
+| 2.2     | 2026-01-26 | Clarify sink-agnostic logging boundary |
+| 1.0     | 2026-01-22 | Initial hook strategy                  |

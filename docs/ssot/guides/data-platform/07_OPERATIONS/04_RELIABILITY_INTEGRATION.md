@@ -8,15 +8,17 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
+
 ## Contents
 
 - [Other Focus Areas - Reliability and Integration](#other-focus-areas---reliability-and-integration)
 - [Data Map Operations - Refresh, Gap Detection, Ownership Sync](#data-map-operations---refresh-gap-detection-ownership-sync)
 
----
+______________________________________________________________________
 
 ## Other Focus Areas - Reliability and Integration
+
 ### 1. Automated Regression and Replay Testing
 
 > **Goal**: Catch regressions before production runs.
@@ -60,7 +62,7 @@ Notes:
 
 | Severity | Signal                 | Action          | TTL       |
 | -------- | ---------------------- | --------------- | --------- |
-| P1       | `pit.gap.count` > 0     | page + freeze   | immediate |
+| P1       | `pit.gap.count` > 0    | page + freeze   | immediate |
 | P2       | `data.cdc.lag_s` > SLA | ticket + replay | 1 hour    |
 | P3       | `quality.pass` warn    | notify owner    | 1 day     |
 
@@ -96,14 +98,14 @@ Data map alert thresholds:
 
 > **Goal**: Provide a minimal, repeatable go-live path for integrations.
 
-| Step | Action                                      | Evidence                      |
-| ---- | ------------------------------------------- | ----------------------------- |
-| 1    | register catalog + schema                   | catalog entry visible         |
-| 2    | enable lineage emit                          | lineage graph renders         |
-| 3    | enable quality checks + thresholds           | quality report pass           |
-| 4    | validate audit sink + access controls        | audit events received         |
-| 5    | set SLOs (`obs.*`, `sla.*`)                  | dashboard green               |
-| 6    | run PIT/backfill replay (if applicable)      | replay diff within threshold  |
+| Step | Action                                  | Evidence                     |
+| ---- | --------------------------------------- | ---------------------------- |
+| 1    | register catalog + schema               | catalog entry visible        |
+| 2    | enable lineage emit                     | lineage graph renders        |
+| 3    | enable quality checks + thresholds      | quality report pass          |
+| 4    | validate audit sink + access controls   | audit events received        |
+| 5    | set SLOs (`obs.*`, `sla.*`)             | dashboard green              |
+| 6    | run PIT/backfill replay (if applicable) | replay diff within threshold |
 
 Notes:
 
@@ -116,12 +118,12 @@ Notes:
 
 > **Goal**: Provide a safe release pattern without heavyweight machinery.
 
-| Phase     | Action                                | Success signal                     | Rollback trigger              |
-| --------- | ------------------------------------- | ---------------------------------- | ----------------------------- |
-| Canary    | route 5-10% of runs to new release    | `quality.pass` + stable freshness  | `quality.pass=false` or lag   |
-| Observe  | watch 1-3 cycles (per SLA)            | no drift in volume/latency         | `data.cdc.lag_s` > SLA         |
-| Promote  | increase to 100%                      | SLO dashboards green               | any P1/P2 alert               |
-| Rollback | restore prior `release.version`       | diff within threshold              | repeated failures             |
+| Phase    | Action                             | Success signal                    | Rollback trigger            |
+| -------- | ---------------------------------- | --------------------------------- | --------------------------- |
+| Canary   | route 5-10% of runs to new release | `quality.pass` + stable freshness | `quality.pass=false` or lag |
+| Observe  | watch 1-3 cycles (per SLA)         | no drift in volume/latency        | `data.cdc.lag_s` > SLA      |
+| Promote  | increase to 100%                   | SLO dashboards green              | any P1/P2 alert             |
+| Rollback | restore prior `release.version`    | diff within threshold             | repeated failures           |
 
 Notes:
 
@@ -139,12 +141,12 @@ Key takeaways:
 - Store gate evidence in the audit sink.
 - Keep gate thresholds aligned with the hot path SLA runbook.
 
-| Gate | Minimum requirement | Audit fields |
-| --- | --- | --- |
-| Change request | impact assessment + replay window | `release.version`, `ownership.team` |
-| Canary | 5-10% traffic or 1-2 trading days | `canary.percent`, `canary.window` |
-| Gate pass | `quality.pass=true` + SLA met | `obs.freshness_sla_s`, `quality.profile` |
-| Rollback | trigger condition + target version | `rollback.trigger`, `rollback.target` |
+| Gate           | Minimum requirement                | Audit fields                             |
+| -------------- | ---------------------------------- | ---------------------------------------- |
+| Change request | impact assessment + replay window  | `release.version`, `ownership.team`      |
+| Canary         | 5-10% traffic or 1-2 trading days  | `canary.percent`, `canary.window`        |
+| Gate pass      | `quality.pass=true` + SLA met      | `obs.freshness_sla_s`, `quality.profile` |
+| Rollback       | trigger condition + target version | `rollback.trigger`, `rollback.target`    |
 
 Notes:
 
@@ -157,14 +159,14 @@ Notes:
 
 Minimum fields:
 
-| Field | Description |
-| --- | --- |
-| `dataset_id` | primary change target |
+| Field           | Description                     |
+| --------------- | ------------------------------- |
+| `dataset_id`    | primary change target           |
 | `impact_radius` | downstream datasets + consumers |
-| `lineage.diff` | before/after lineage snapshot |
-| `sla_impact` | expected SLA change |
-| `rollback_plan` | fallback version or recovery |
-| `owner` | accountable team |
+| `lineage.diff`  | before/after lineage snapshot   |
+| `sla_impact`    | expected SLA change             |
+| `rollback_plan` | fallback version or recovery    |
+| `owner`         | accountable team                |
 
 Notes:
 
@@ -175,11 +177,11 @@ Notes:
 
 > **Goal**: Prevent high-risk releases during sensitive windows.
 
-| Window | Rule | Evidence |
-| --- | --- | --- |
-| Standard | release only inside approved window | `change_window_id` |
-| Freeze | market open/close + major events | `freeze.calendar` |
-| Emergency | P1-only + exec approval | `freeze.override_id` |
+| Window    | Rule                                | Evidence             |
+| --------- | ----------------------------------- | -------------------- |
+| Standard  | release only inside approved window | `change_window_id`   |
+| Freeze    | market open/close + major events    | `freeze.calendar`    |
+| Emergency | P1-only + exec approval             | `freeze.override_id` |
 
 Notes:
 
@@ -214,12 +216,12 @@ Notes:
 
 > **Goal**: Clarify ownership for L1/L2/L3 operations.
 
-| Role | L1 | L2 | L3 | Notes |
-| --- | --- | --- | --- | --- |
-| Platform | SLA/compute | orchestration stability | archive/replay | unified runbook ownership |
-| Data engineering | ingest/processing | enrich/clean | PIT/CDC | data correctness |
-| Research/analysis | validation/feedback | quality acceptance | factor validation | business sign-off |
-| Ops | monitoring/alerts | monitoring/alerts | monitoring/alerts | on-call coverage |
+| Role              | L1                  | L2                      | L3                | Notes                     |
+| ----------------- | ------------------- | ----------------------- | ----------------- | ------------------------- |
+| Platform          | SLA/compute         | orchestration stability | archive/replay    | unified runbook ownership |
+| Data engineering  | ingest/processing   | enrich/clean            | PIT/CDC           | data correctness          |
+| Research/analysis | validation/feedback | quality acceptance      | factor validation | business sign-off         |
+| Ops               | monitoring/alerts   | monitoring/alerts       | monitoring/alerts | on-call coverage          |
 
 Notes:
 
@@ -236,11 +238,11 @@ Key takeaways:
 - Keep the window time-boxed and evidence-driven.
 - Compare outputs before full promotion.
 
-| Mode | Use case | Exit condition | Evidence |
-| --- | --- | --- | --- |
-| Shadow | read-only comparison | diff <= threshold | `diff_report.md` |
-| Dual-write | old + new outputs | stable window | `dual_write_report.md` |
-| Cutover | switch primary | SLA stable | `release.promoted` |
+| Mode       | Use case             | Exit condition     | Evidence               |
+| ---------- | -------------------- | ------------------ | ---------------------- |
+| Shadow     | read-only comparison | diff \<= threshold | `diff_report.md`       |
+| Dual-write | old + new outputs    | stable window      | `dual_write_report.md` |
+| Cutover    | switch primary       | SLA stable         | `release.promoted`     |
 
 Notes:
 
@@ -251,12 +253,12 @@ Notes:
 
 > **Goal**: Ensure downstream consumers acknowledge high-impact changes.
 
-| Stage | Action | Evidence |
-| --- | --- | --- |
-| Announce | publish change notice | `change_notice_id` |
-| Confirm | collect acknowledgements | `subscriber_ack` |
-| Release | promote after window | `release.version` |
-| Follow-up | post-release summary | release report |
+| Stage     | Action                   | Evidence           |
+| --------- | ------------------------ | ------------------ |
+| Announce  | publish change notice    | `change_notice_id` |
+| Confirm   | collect acknowledgements | `subscriber_ack`   |
+| Release   | promote after window     | `release.version`  |
+| Follow-up | post-release summary     | release report     |
 
 Notes:
 
@@ -271,7 +273,7 @@ Notes:
 | ------------------------- | --------------- | -------- | -------------------------- | ----- |
 | `pit.gap.count` > 0       | freeze + replay | platform | `quality.pass`             | P1    |
 | `quality.pass=false`      | block publish   | owner    | `quality.pass=true`        | P3    |
-| `data.cdc.lag_s` > SLA    | replay window   | ops      | `data.cdc.lag_s` <= SLA    | P2    |
+| `data.cdc.lag_s` > SLA    | replay window   | ops      | `data.cdc.lag_s` \<= SLA   | P2    |
 | `merge.conflict_pct` > 5% | quarantine      | owner    | conflict < 1%              | P2    |
 | canary fail               | rollback        | platform | `release.version` restored | P1    |
 
@@ -336,11 +338,11 @@ Minimum rules:
 
 > **Goal**: Detect unexpected cost spikes before they impact budgets.
 
-| Signal | Trigger | Action | Evidence |
-| --- | --- | --- | --- |
-| `cost.daily` | > 1.2x baseline | alert owner | cost report |
-| `cost.variance_pct` | > 30% week-over-week | investigate | incident note |
-| `budget.remaining_pct` | < 20% | freeze non-critical runs | change log |
+| Signal                 | Trigger              | Action                   | Evidence      |
+| ---------------------- | -------------------- | ------------------------ | ------------- |
+| `cost.daily`           | > 1.2x baseline      | alert owner              | cost report   |
+| `cost.variance_pct`    | > 30% week-over-week | investigate              | incident note |
+| `budget.remaining_pct` | < 20%                | freeze non-critical runs | change log    |
 
 Notes:
 
@@ -351,13 +353,13 @@ Notes:
 
 > **Goal**: Define minimal performance gates for production.
 
-| Metric      | Baseline window | Target   | Action                      |
-| ----------- | --------------- | -------- | --------------------------- |
-| Throughput  | 7 days          | stable   | scale workers               |
-| P95 latency | 7 days          | <= SLA   | optimize                    |
-| CPU usage   | 24 hours        | <= 80%   | adjust `resource.cpu`       |
-| Memory      | 24 hours        | <= 80%   | adjust `resource.memory_mb` |
-| Queue wait  | 24 hours        | <= 5 min | rebalance `resource.queue`  |
+| Metric      | Baseline window | Target    | Action                      |
+| ----------- | --------------- | --------- | --------------------------- |
+| Throughput  | 7 days          | stable    | scale workers               |
+| P95 latency | 7 days          | \<= SLA   | optimize                    |
+| CPU usage   | 24 hours        | \<= 80%   | adjust `resource.cpu`       |
+| Memory      | 24 hours        | \<= 80%   | adjust `resource.memory_mb` |
+| Queue wait  | 24 hours        | \<= 5 min | rebalance `resource.queue`  |
 
 Notes:
 
@@ -397,7 +399,7 @@ Metric families (minimal):
 
 | Metric          | Definition            | SLO target     | Action         |
 | --------------- | --------------------- | -------------- | -------------- |
-| Freshness       | event-to-availability | <= SLA         | alert + replay |
+| Freshness       | event-to-availability | \<= SLA        | alert + replay |
 | Completeness    | volume bounds         | within min/max | block publish  |
 | Accuracy        | rule-based checks     | `quality.pass` | fail or warn   |
 | Reliability     | success rate          | >= 99%         | retry/fix      |
@@ -417,7 +419,7 @@ Data product dashboard (minimal):
 
 | Panel     | Metric             | Target        | Action        |
 | --------- | ------------------ | ------------- | ------------- |
-| Freshness | `data.freshness.s` | <= SLA        | replay        |
+| Freshness | `data.freshness.s` | \<= SLA       | replay        |
 | Quality   | `quality.pass`     | true          | block publish |
 | Usage     | query count        | growth        | outreach      |
 | Cost      | cost per row       | within budget | optimize      |
@@ -426,7 +428,7 @@ Data product SLO template (minimal):
 
 | SLO          | Signal             | Target        | Notes       |
 | ------------ | ------------------ | ------------- | ----------- |
-| Freshness    | `data.freshness.s` | <= SLA        | per tier    |
+| Freshness    | `data.freshness.s` | \<= SLA       | per tier    |
 | Quality      | `quality.pass`     | true          | fail blocks |
 | Availability | success rate       | >= 99%        | per week    |
 | Cost         | cost per row       | within budget | per tier    |
@@ -435,7 +437,7 @@ PIT/CDC metrics (product view):
 
 | Metric       | Signal             | Target  | Alert        |
 | ------------ | ------------------ | ------- | ------------ |
-| CDC lag      | `data.cdc.lag_s`   | <= SLA  | P2 if > SLA  |
+| CDC lag      | `data.cdc.lag_s`   | \<= SLA | P2 if > SLA  |
 | PIT coverage | `pit.coverage_pct` | >= 0.99 | P1 if < 0.95 |
 | Gap count    | `pit.gap.count`    | 0       | P1 if > 0    |
 
@@ -470,13 +472,13 @@ Alert threshold map:
 
 PIT/CDC recovery runbook (compact):
 
-| Step      | Action             | Signal             | Exit     |
-| --------- | ------------------ | ------------------ | -------- |
+| Step      | Action              | Signal             | Exit     |
+| --------- | ------------------- | ------------------ | -------- |
 | Detect    | `pit.gap.count` > 0 | P1 alert           | freeze   |
-| Stabilize | pause compaction   | `audit.degraded=0` | healthy  |
-| Backfill  | replay window      | `backfill.window`  | complete |
-| Validate  | checksum + quality | `quality.pass`     | pass     |
-| Restore   | lift freeze        | `pit.coverage_pct` | >= 0.99  |
+| Stabilize | pause compaction    | `audit.degraded=0` | healthy  |
+| Backfill  | replay window       | `backfill.window`  | complete |
+| Validate  | checksum + quality  | `quality.pass`     | pass     |
+| Restore   | lift freeze         | `pit.coverage_pct` | >= 0.99  |
 
 PIT/CDC recovery flow:
 
@@ -605,11 +607,11 @@ Minimal policy keys (see Appendix A):
 
 Operational rules (minimal):
 
-| Trigger                         | Action                           | Evidence                     |
-| ------------------------------ | -------------------------------- | ---------------------------- |
-| primary unhealthy              | failover to next candidate       | audit event + source used    |
-| no healthy candidates          | degrade if allowed, else fail    | audit event + degraded=true  |
-| degraded output age too large  | fail fast + page                 | freshness breach             |
+| Trigger                       | Action                        | Evidence                    |
+| ----------------------------- | ----------------------------- | --------------------------- |
+| primary unhealthy             | failover to next candidate    | audit event + source used   |
+| no healthy candidates         | degrade if allowed, else fail | audit event + degraded=true |
+| degraded output age too large | fail fast + page              | freshness breach            |
 
 Notes:
 
@@ -629,14 +631,14 @@ Triggers:
 
 Runbook (minimal):
 
-| Step | Action                                   | Evidence                                   | Exit criteria                  |
-| ---- | ---------------------------------------- | ------------------------------------------ | ------------------------------ |
-| 1    | confirm primary outage                   | source health check logs                   | issue confirmed                |
-| 2    | fail over to next candidate              | audit event with chosen source             | data available                 |
-| 3    | if no candidates, enable degradation     | audit event + staleness window             | output within max staleness    |
-| 4    | run quality + volume checks              | `quality.pass`, `data.volume.rows`         | within bounds                  |
-| 5    | notify owners + open incident            | ticket + `ownership.team`                  | tracking created               |
-| 6    | restore primary and disable degradation  | audit event + freshness back to SLA        | `source.degraded=false`        |
+| Step | Action                                  | Evidence                            | Exit criteria               |
+| ---- | --------------------------------------- | ----------------------------------- | --------------------------- |
+| 1    | confirm primary outage                  | source health check logs            | issue confirmed             |
+| 2    | fail over to next candidate             | audit event with chosen source      | data available              |
+| 3    | if no candidates, enable degradation    | audit event + staleness window      | output within max staleness |
+| 4    | run quality + volume checks             | `quality.pass`, `data.volume.rows`  | within bounds               |
+| 5    | notify owners + open incident           | ticket + `ownership.team`           | tracking created            |
+| 6    | restore primary and disable degradation | audit event + freshness back to SLA | `source.degraded=false`     |
 
 Notes:
 
@@ -649,13 +651,13 @@ Notes:
 
 Plan (minimal):
 
-| Step | Action                               | Evidence                              |
-| ---- | ------------------------------------ | ------------------------------------- |
-| 1    | choose a representative pipeline     | drill ticket                          |
-| 2    | simulate primary outage              | source health check log               |
-| 3    | verify auto/manual failover          | audit event + `source.failover.count` |
-| 4    | validate freshness + quality bounds  | `data.freshness.s`, `quality.pass`    |
-| 5    | restore primary and clear degrade    | `source.degraded=false`               |
+| Step | Action                              | Evidence                              |
+| ---- | ----------------------------------- | ------------------------------------- |
+| 1    | choose a representative pipeline    | drill ticket                          |
+| 2    | simulate primary outage             | source health check log               |
+| 3    | verify auto/manual failover         | audit event + `source.failover.count` |
+| 4    | validate freshness + quality bounds | `data.freshness.s`, `quality.pass`    |
+| 5    | restore primary and clear degrade   | `source.degraded=false`               |
 
 Notes:
 
@@ -666,12 +668,12 @@ Notes:
 
 > **Goal**: Keep failover noise low while preserving safety.
 
-| Signal/Condition                          | Dev                | Test               | Prod (Gold/Silver/Bronze)              |
-| ----------------------------------------- | ------------------ | ------------------ | -------------------------------------- |
-| `source.failover.count` > 0               | warn               | ticket             | page / ticket / warn                   |
-| `source.degraded=true`                    | warn               | ticket             | page / ticket / warn                   |
-| `data.freshness.s` > `obs.freshness_sla_s`| warn               | ticket             | page / ticket / warn                   |
-| `staleness_s` > `source.degrade.max_*`    | fail fast + page   | fail fast + page   | fail fast + page (all tiers)           |
+| Signal/Condition                           | Dev              | Test             | Prod (Gold/Silver/Bronze)    |
+| ------------------------------------------ | ---------------- | ---------------- | ---------------------------- |
+| `source.failover.count` > 0                | warn             | ticket           | page / ticket / warn         |
+| `source.degraded=true`                     | warn             | ticket           | page / ticket / warn         |
+| `data.freshness.s` > `obs.freshness_sla_s` | warn             | ticket           | page / ticket / warn         |
+| `staleness_s` > `source.degrade.max_*`     | fail fast + page | fail fast + page | fail fast + page (all tiers) |
 
 Notes:
 
@@ -684,13 +686,13 @@ Notes:
 
 Panels (minimal):
 
-| Panel                  | Signal(s)                          | Target                         | Notes                          |
-| ---------------------- | ---------------------------------- | ------------------------------ | ------------------------------ |
-| Failover count         | `source.failover.count`            | 0 in prod (gold)               | group by dataset + tier        |
-| Active degradation     | `source.degraded`                  | false                          | show active degraded datasets  |
-| Freshness vs max stale | `data.freshness.s` vs `source.degrade.max_staleness_s` | <= 100% | for degraded outputs only      |
-| Freshness lag          | `data.freshness.s` vs `obs.freshness_sla_s` | <= SLA              | overlay SLA band               |
-| Quality signal         | `quality.pass`                     | true                           | correlate with failover events |
+| Panel                  | Signal(s)                                              | Target           | Notes                          |
+| ---------------------- | ------------------------------------------------------ | ---------------- | ------------------------------ |
+| Failover count         | `source.failover.count`                                | 0 in prod (gold) | group by dataset + tier        |
+| Active degradation     | `source.degraded`                                      | false            | show active degraded datasets  |
+| Freshness vs max stale | `data.freshness.s` vs `source.degrade.max_staleness_s` | \<= 100%         | for degraded outputs only      |
+| Freshness lag          | `data.freshness.s` vs `obs.freshness_sla_s`            | \<= SLA          | overlay SLA band               |
+| Quality signal         | `quality.pass`                                         | true             | correlate with failover events |
 
 Notes:
 
@@ -736,11 +738,11 @@ Notes:
 
 Tier matrix (minimum):
 
-| Tier | RPO | RTO | Snapshot cadence | Restore drill |
-| --- | --- | --- | --- | --- |
-| Gold | <= 5 min | <= 60s | every 15 min | monthly |
-| Silver | <= 1 h | <= 30 min | daily | quarterly |
-| Bronze | <= 24 h | <= 4 h | weekly | semiannual |
+| Tier   | RPO       | RTO        | Snapshot cadence | Restore drill |
+| ------ | --------- | ---------- | ---------------- | ------------- |
+| Gold   | \<= 5 min | \<= 60s    | every 15 min     | monthly       |
+| Silver | \<= 1 h   | \<= 30 min | daily            | quarterly     |
+| Bronze | \<= 24 h  | \<= 4 h    | weekly           | semiannual    |
 
 Notes:
 
@@ -753,10 +755,10 @@ Notes:
 
 Minimum flow:
 
-1) Detect subscription timeout or disconnect.
-2) Resolve new leader and rebuild subscription.
-3) Replay from `last_offset` to close gaps.
-4) Validate `row_count` and `quality.pass`.
+1. Detect subscription timeout or disconnect.
+1. Resolve new leader and rebuild subscription.
+1. Replay from `last_offset` to close gaps.
+1. Validate `row_count` and `quality.pass`.
 
 Notes:
 
@@ -767,11 +769,11 @@ Notes:
 
 > **Goal**: Make external vendor SLAs explicit and auditable.
 
-| Vendor | Datasets | Ingest mode | SLA | Backup | Notes |
-| --- | --- | --- | --- | --- | --- |
-| vendor_a | tick/snapshot | private feed | P99 <= 2s | vendor_b | dual-source |
-| vendor_c | fundamentals | FTP | T+1 | local cache | batch |
-| vendor_d | news | API | <= 30m | local cache | dedupe |
+| Vendor   | Datasets      | Ingest mode  | SLA        | Backup      | Notes       |
+| -------- | ------------- | ------------ | ---------- | ----------- | ----------- |
+| vendor_a | tick/snapshot | private feed | P99 \<= 2s | vendor_b    | dual-source |
+| vendor_c | fundamentals  | FTP          | T+1        | local cache | batch       |
+| vendor_d | news          | API          | \<= 30m    | local cache | dedupe      |
 
 Notes:
 
@@ -782,11 +784,11 @@ Notes:
 
 > **Goal**: Meet data sovereignty and HA needs without violating compliance.
 
-| Scenario | Pattern | Evidence |
-| --- | --- | --- |
-| Low-latency | cross-region subscribe (read-only) | `replication.log` |
-| Historical sync | batch export/import | `export_event` |
-| Restricted data | masked views only | `governance.classification`, `governance.region` |
+| Scenario        | Pattern                            | Evidence                                         |
+| --------------- | ---------------------------------- | ------------------------------------------------ |
+| Low-latency     | cross-region subscribe (read-only) | `replication.log`                                |
+| Historical sync | batch export/import                | `export_event`                                   |
+| Restricted data | masked views only                  | `governance.classification`, `governance.region` |
 
 Notes:
 
@@ -797,11 +799,11 @@ Notes:
 
 > **Goal**: Validate RTO/RPO and alerting under controlled failures.
 
-| Drill | Fault | Expected | Evidence |
-| --- | --- | --- | --- |
-| Source outage | stop primary feed | failover within SLA | drill report |
-| Storage loss | snapshot restore | restore <= RTO | restore log |
-| Orchestrator stall | pause scheduler | backlog alert | incident log |
+| Drill              | Fault             | Expected            | Evidence     |
+| ------------------ | ----------------- | ------------------- | ------------ |
+| Source outage      | stop primary feed | failover within SLA | drill report |
+| Storage loss       | snapshot restore  | restore \<= RTO     | restore log  |
+| Orchestrator stall | pause scheduler   | backlog alert       | incident log |
 
 Notes:
 
@@ -917,8 +919,8 @@ Acceptance checklist (end-to-end):
 | --------- | --------------------- | --------- | ------------- |
 | Row count | `obs.volume.min/max`  | partition | within bounds |
 | Checksum  | hash diff             | window    | match         |
-| Latency   | `data.freshness.s`    | pipeline  | <= SLA        |
-| Drift     | `obs.drift.threshold` | window    | <= threshold  |
+| Latency   | `data.freshness.s`    | pipeline  | \<= SLA       |
+| Drift     | `obs.drift.threshold` | window    | \<= threshold |
 | Replay    | `backfill.window`     | window    | consistent    |
 
 Connector test checklist:
@@ -946,12 +948,12 @@ Notes:
 
 Config layering (recommended):
 
-| Layer  | Owner    | Scope           | Example      |
-| ------ | -------- | --------------- | ------------ |
-| Base   | platform | shared defaults | `resource.*` |
-| Env    | ops      | dev/test/prod   | `trigger.*`  |
+| Layer  | Owner    | Scope           | Example             |
+| ------ | -------- | --------------- | ------------------- |
+| Base   | platform | shared defaults | `resource.*`        |
+| Env    | ops      | dev/test/prod   | `trigger.*`         |
 | Region | infra    | residency       | `governance.region` |
-| Secret | security | credentials     | vault ref    |
+| Secret | security | credentials     | vault ref           |
 
 Migration modes:
 
@@ -1022,9 +1024,9 @@ Data residency rules:
 
 > **Goal**: Provide a clear release path with rollback guards.
 
-| Stage | Entry criteria    | Required checks    | Blockers          |
-| ----- | ----------------- | ------------------ | ----------------- |
-| Dev   | policy lint       | unit tests         | schema errors     |
+| Stage | Entry criteria    | Required checks                    | Blockers          |
+| ----- | ----------------- | ---------------------------------- | ----------------- |
+| Dev   | policy lint       | unit tests                         | schema errors     |
 | Test  | replay window     | checksum + quality + impact report | drift > threshold |
 | Prod  | approval + canary | SLA + lineage + impact report      | audit missing     |
 
@@ -1044,14 +1046,14 @@ Key takeaways:
 - Release events are signals, not metadata keys.
 - Events are emitted by adapters or CI gates.
 
-| Event                   | When             | Required fields                          |
-| ----------------------- | ---------------- | ---------------------------------------- |
-| `release.proposed`      | pre-gate         | `release.version`, `script.hash` (registry), `env`  |
-| `release.canary.started` | canary start    | `release.version`, `run_id`, `env`       |
-| `release.promoted`      | prod promote     | `release.version`, `env`, `actor`        |
-| `release.blocked`       | gate fail        | `release.version`, `reason`, `env`       |
-| `release.rolled_back`   | rollback         | `release.version`, `prior.version`, `env` |
-| `release.finalized`     | stable window    | `release.version`, `env`, `time`         |
+| Event                    | When          | Required fields                                    |
+| ------------------------ | ------------- | -------------------------------------------------- |
+| `release.proposed`       | pre-gate      | `release.version`, `script.hash` (registry), `env` |
+| `release.canary.started` | canary start  | `release.version`, `run_id`, `env`                 |
+| `release.promoted`       | prod promote  | `release.version`, `env`, `actor`                  |
+| `release.blocked`        | gate fail     | `release.version`, `reason`, `env`                 |
+| `release.rolled_back`    | rollback      | `release.version`, `prior.version`, `env`          |
+| `release.finalized`      | stable window | `release.version`, `env`, `time`                   |
 
 Rules:
 
@@ -1070,24 +1072,24 @@ Release and rollback runbook (compact):
 
 Release acceptance checklist (compact):
 
-| Check     | Signal             | Pass          | Action           |
-| --------- | ------------------ | ------------- | ---------------- |
-| Quality   | `quality.pass`     | true          | promote          |
-| Lineage   | `lineage.emitted`  | true          | promote          |
-| Freshness | `data.freshness.s` | <= SLA        | promote          |
-| Data map  | `data.map.index.lag_s` | <= SLA     | promote          |
-| Cost      | cost per row       | within budget | optimize         |
-| Audit     | `audit.sink`       | present       | block if missing |
+| Check     | Signal                 | Pass          | Action           |
+| --------- | ---------------------- | ------------- | ---------------- |
+| Quality   | `quality.pass`         | true          | promote          |
+| Lineage   | `lineage.emitted`      | true          | promote          |
+| Freshness | `data.freshness.s`     | \<= SLA       | promote          |
+| Data map  | `data.map.index.lag_s` | \<= SLA       | promote          |
+| Cost      | cost per row           | within budget | optimize         |
+| Audit     | `audit.sink`           | present       | block if missing |
 
 Acceptance signal map:
 
-| Domain    | Signal             | Source          | Gate     |
-| --------- | ------------------ | --------------- | -------- |
-| Quality   | `quality.pass`     | quality adapter | block    |
-| Lineage   | `lineage.emitted`  | lineage adapter | block    |
-| Freshness | `data.freshness.s` | obs             | warn     |
-| Data map  | `data.map.index.lag_s` | index job   | warn     |
-| Cost      | cost per row       | finops          | optimize |
+| Domain    | Signal                 | Source          | Gate     |
+| --------- | ---------------------- | --------------- | -------- |
+| Quality   | `quality.pass`         | quality adapter | block    |
+| Lineage   | `lineage.emitted`      | lineage adapter | block    |
+| Freshness | `data.freshness.s`     | obs             | warn     |
+| Data map  | `data.map.index.lag_s` | index job       | warn     |
+| Cost      | cost per row           | finops          | optimize |
 
 Governance exception flow (minimal):
 
@@ -1174,23 +1176,23 @@ Ownership sync rules:
 
 Runbook (compact):
 
-| Step     | Signal                  | Action                   | Exit criteria    |
-| -------- | ----------------------- | ------------------------ | ---------------- |
-| Detect   | `lineage.gap.count`     | alert + freeze           | gap closed       |
-| Resync   | `catalog.refresh.lag_s` | run catalog sync job     | lag <= SLA       |
-| Repair   | `ownership.drift.count` | reconcile ownership      | drift == 0       |
-| Validate | `lineage.coverage_pct`  | replay window + checksum | coverage >= 0.99 |
-| Restore  | `data.map.index.lag_s`  | rebuild index + verify   | index lag <= SLA |
+| Step     | Signal                  | Action                   | Exit criteria     |
+| -------- | ----------------------- | ------------------------ | ----------------- |
+| Detect   | `lineage.gap.count`     | alert + freeze           | gap closed        |
+| Resync   | `catalog.refresh.lag_s` | run catalog sync job     | lag \<= SLA       |
+| Repair   | `ownership.drift.count` | reconcile ownership      | drift == 0        |
+| Validate | `lineage.coverage_pct`  | replay window + checksum | coverage >= 0.99  |
+| Restore  | `data.map.index.lag_s`  | rebuild index + verify   | index lag \<= SLA |
 
 Index rebuild strategy:
 
-| Mode         | Trigger                         | Latency | Cost |
-| ------------ | ------------------------------- | ------- | ---- |
-| Incremental  | hourly sync, small diffs        | low     | low  |
-| Full rebuild | schema change, large drift      | high    | high |
+| Mode         | Trigger                    | Latency | Cost |
+| ------------ | -------------------------- | ------- | ---- |
+| Incremental  | hourly sync, small diffs   | low     | low  |
+| Full rebuild | schema change, large drift | high    | high |
 
-| Mode         | Risk                | Use case                  |
-| ------------ | ------------------- | ------------------------- |
+| Mode         | Risk                 | Use case                  |
+| ------------ | -------------------- | ------------------------- |
 | Incremental  | missed edges         | default path              |
 | Full rebuild | lowest inconsistency | major change or incidents |
 
@@ -1213,12 +1215,12 @@ Key takeaways:
 - Backfill uses audit + lineage events; no script access required.
 - Rebuild is a controlled, time-bounded operation.
 
-| Step     | Input                         | Action                          | Exit criteria        |
-| -------- | ----------------------------- | ------------------------------- | -------------------- |
-| Freeze   | `lineage.gap.count` > 0        | pause index refresh             | gap confirmed        |
-| Backfill | lineage + audit logs           | replay events for window        | coverage >= 0.99     |
-| Rebuild  | catalog snapshot + lineage     | rebuild search index            | index lag <= SLA     |
-| Verify   | coverage + freshness checks    | compare to SLO thresholds       | alerts cleared       |
+| Step     | Input                       | Action                    | Exit criteria     |
+| -------- | --------------------------- | ------------------------- | ----------------- |
+| Freeze   | `lineage.gap.count` > 0     | pause index refresh       | gap confirmed     |
+| Backfill | lineage + audit logs        | replay events for window  | coverage >= 0.99  |
+| Rebuild  | catalog snapshot + lineage  | rebuild search index      | index lag \<= SLA |
+| Verify   | coverage + freshness checks | compare to SLO thresholds | alerts cleared    |
 
 Notes:
 

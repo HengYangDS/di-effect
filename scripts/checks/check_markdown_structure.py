@@ -27,6 +27,8 @@ FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?[-]+:?\s*(\|\s*:?[-]+:?\s*)+\|?\s*$')
 SETEXT_RE = re.compile(r'^\s*=+\s*$')
 MAX_HEADING_LEVEL = 6
+THEMATIC_BREAK_MARKERS = {'*', '-', '_'}
+MIN_BREAK_LEN = 3
 
 # ============================================================================
 # Helpers
@@ -126,6 +128,19 @@ def _heading_level(stripped: str) -> Optional[int]:
     return None
 
 
+def is_thematic_break(line: str) -> bool:
+    stripped = line.strip()
+    if not stripped:
+        return False
+    condensed = ''.join(ch for ch in stripped if not ch.isspace())
+    if len(condensed) < MIN_BREAK_LEN:
+        return False
+    marker = condensed[0]
+    if marker not in THEMATIC_BREAK_MARKERS:
+        return False
+    return all(ch == marker for ch in condensed)
+
+
 def _check_thematic_breaks(lines: list, flags: List[bool], rel_path: str) -> list:
     """Return check thematic breaks."""
     errors = []
@@ -140,7 +155,7 @@ def _check_thematic_breaks(lines: list, flags: List[bool], rel_path: str) -> lis
         line = lines[idx]
         line_no = idx + 1
 
-        if line.strip() == '---':
+        if is_thematic_break(line):
             next_idx = _next_non_empty(lines, flags, idx + 1)
             if next_idx is None or not lines[next_idx].startswith('## '):
                 errors.append(f'{rel_path}:{line_no} thematic break must precede an H2 heading')
@@ -151,7 +166,7 @@ def _check_thematic_breaks(lines: list, flags: List[bool], rel_path: str) -> lis
         if stripped.startswith('## '):
             if seen_first_h2:
                 prev_idx = _prev_non_empty(lines, flags, idx - 1)
-                if prev_idx is None or lines[prev_idx].strip() != '---':
+                if prev_idx is None or not is_thematic_break(lines[prev_idx]):
                     errors.append(f'{rel_path}:{line_no} missing thematic break before H2 heading')
             seen_first_h2 = True
 

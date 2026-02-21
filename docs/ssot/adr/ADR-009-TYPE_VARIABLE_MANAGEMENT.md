@@ -18,7 +18,7 @@
 >
 > **Usage**: Start from first-principles invariants; do not treat existing code as authority.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,13 +31,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -45,11 +46,12 @@ di-effect-core relies on algebraic types and effect composition to keep error ha
 
 Historical, distributed TypeVar definitions introduced semantic drift, variance mismatches, and inference failures. In an enterprise setting, that translates to slower review cycles, fragile integrations, and ambiguous type intent. A single, principled governance model is required.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct, composable, and stable across modules under Python 3.6-3.13?
+
 ### First-Principles Requirements - Invariants
 
 - **Semantic invariant**: The same conceptual parameter must map to the same TypeVar binding across all core modules (parametricity and representation independence).
@@ -61,11 +63,12 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 - **Single import path**: Core and user code import TypeVars from `di_effect_core.types`; the package root does not re-export them.
 - **Naming discipline**: Public APIs use T/U/V (values) and E/F (errors); A/B are reserved for theory only.
 - **Variance discipline**: TypeVars that appear in both positive and negative positions remain invariant.
-- **Contravariant inputs**: Use *_contra only for callback inputs, never for public data structures.
+- **Contravariant inputs**: Use \*\_contra only for callback inputs, never for public data structures.
 - **Promotion rule**: Local TypeVars used across 3+ core modules are promoted to the registry (Rule of Three).
 - **Local-only allowance**: Module-local TypeVars are permitted if they do not shadow registry names.
 
 **Continued**:
+
 - **Decorator signatures**: Use ParamSpec/Concatenate from typing_extensions; ParamSpec is local-only and not part of the core registry.
 
 ### Assumptions
@@ -83,7 +86,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -95,7 +98,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and lock files; older versions may be pinned while newer versions use compatible ranges.
 - **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this ADR only references them.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -119,7 +122,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 
 **Notes**: A/B are reserved for theoretical laws and must not appear in public API signatures. Read-only covariant Protocols are allowed only as local views and must not shadow registry names. The registry module is the only SSOT for core TypeVars.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -143,7 +146,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 - **Strengths**: Single binding, predictable inference, stable review semantics.
 - **Constraints**: Requires discipline and periodic governance.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -169,10 +172,10 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Parametricity across modules -> single TypeVar Registry.
-2. Mixed variance positions -> invariant core TypeVars.
-3. Composability requirement -> ban A/B in API; adopt T/U/V and E/F naming.
+1. Mixed variance positions -> invariant core TypeVars.
+1. Composability requirement -> ban A/B in API; adopt T/U/V and E/F naming.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -208,7 +211,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core registry and rules are authoritative; extensions may define local TypeVars but cannot shadow core names.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -226,7 +229,7 @@ flowchart LR
 | Over-centralization  | Slower local iteration      | Low    | Rule of Three for promotion                  |
 | Misuse of covariance | Unsound signatures          | Medium | Covariance only in local read-only Protocols |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -236,7 +239,7 @@ flowchart LR
 | Default covariance   | Unsound for mixed positions           | Not adopted |
 | PEP 695 syntax       | Not supported in compatibility window | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -246,7 +249,7 @@ flowchart LR
 - PEP 484: Type Hints
 - typing_extensions documentation
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -323,11 +326,11 @@ Python typing does not allow `bound=Exception` with `covariant=True` on the same
 | Read-only views         | T_co, E_co         | Local Protocols only; do not re-export              |
 | Theory-only symbols     | A, B               | Laws/proofs only; never in public API               |
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                                  |
 | ------- | ---------- | ------------------------------------------------------- |
-| 3.5 | 2026-01-26 | Clarify R as dependency/context (remove Reader wording) |
-| 1.0 | 2026-01-21 | Initial policy draft |
+| 3.5     | 2026-01-26 | Clarify R as dependency/context (remove Reader wording) |
+| 1.0     | 2026-01-21 | Initial policy draft                                    |

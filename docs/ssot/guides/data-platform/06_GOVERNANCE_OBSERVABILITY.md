@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -22,6 +22,7 @@
 - [Audit and Compliance - Events, Schema, Retention](#audit-and-compliance---events-schema-retention)
 
 **Continued**:
+
 - [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
 - [Field-Level Masking Template (Minimal)](#field-level-masking-template-minimal)
 - [Access Request and Policy Lifecycle (Minimal)](#access-request-and-policy-lifecycle-minimal)
@@ -33,7 +34,7 @@
 - [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
 - [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
 
----
+______________________________________________________________________
 
 ## Observability Metric Names - Minimal
 
@@ -64,7 +65,7 @@ Notes:
 - Avoid high-cardinality tags beyond `run_id` and `step.name`.
 - Metric names are emitted signals (not metadata keys) and do not require registry entries.
 
----
+______________________________________________________________________
 
 ## Signals Registry and Naming - Minimal
 
@@ -78,13 +79,13 @@ Key takeaways:
 
 Signal families (minimal):
 
-| Type    | Prefix          | Examples                             | Owner        |
-| ------- | --------------- | ------------------------------------ | ------------ |
-| Metrics | `pipeline.*`    | `pipeline.run.count`, `step.duration_ms` | platform   |
-| Metrics | `data.*`        | `data.volume.rows`, `data.freshness.s`   | owners     |
-| Metrics | `quality.*`     | `quality.pass`, `quality.fail.count`     | quality    |
-| Events  | `lineage.*`     | `lineage.emitted`, `lineage.diffed`      | governance |
-| Events  | `release.*`     | `release.promoted`, `release.rolled_back` | platform  |
+| Type    | Prefix       | Examples                                  | Owner      |
+| ------- | ------------ | ----------------------------------------- | ---------- |
+| Metrics | `pipeline.*` | `pipeline.run.count`, `step.duration_ms`  | platform   |
+| Metrics | `data.*`     | `data.volume.rows`, `data.freshness.s`    | owners     |
+| Metrics | `quality.*`  | `quality.pass`, `quality.fail.count`      | quality    |
+| Events  | `lineage.*`  | `lineage.emitted`, `lineage.diffed`       | governance |
+| Events  | `release.*`  | `release.promoted`, `release.rolled_back` | platform   |
 
 Rules:
 
@@ -92,7 +93,7 @@ Rules:
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.
 
----
+______________________________________________________________________
 
 ## Hot Path Signal Names - Minimal
 
@@ -103,21 +104,21 @@ Key takeaways:
 - Use the same signal names across dashboards and audits.
 - Thresholds are driven by the hot path runbook.
 
-| Signal | Meaning | Notes |
-| --- | --- | --- |
-| `hot.e2e_latency_ms` | end-to-end latency (p95/p99) | event_time -> publish |
-| `hot.minute_publish_delay_ms` | minute publish delay | minute_end -> publish |
-| `patch.backlog_rows` | patch backlog size | align to tier thresholds |
-| `stream.watermark_lag_ms` | stream watermark lag | short-term buffer |
-| `quality.pass` | quality gate result | false blocks publish |
-| `pit.gap.count` | PIT gap count | must be 0 |
+| Signal                        | Meaning                      | Notes                    |
+| ----------------------------- | ---------------------------- | ------------------------ |
+| `hot.e2e_latency_ms`          | end-to-end latency (p95/p99) | event_time -> publish    |
+| `hot.minute_publish_delay_ms` | minute publish delay         | minute_end -> publish    |
+| `patch.backlog_rows`          | patch backlog size           | align to tier thresholds |
+| `stream.watermark_lag_ms`     | stream watermark lag         | short-term buffer        |
+| `quality.pass`                | quality gate result          | false blocks publish     |
+| `pit.gap.count`               | PIT gap count                | must be 0                |
 
 Notes:
 
 - Signals are emitted, not metadata keys.
 - Keep thresholds consistent with [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 
----
+______________________________________________________________________
 
 ## Data Quality Profiling and Drift Monitoring - Minimal
 
@@ -137,10 +138,10 @@ Profile signals (minimum):
 
 Drift triggers (example):
 
-| Metric | Threshold | Action |
-| --- | --- | --- |
-| PSI | > 0.2 | alert + observe |
-| KS | > 0.1 | replay comparison |
+| Metric             | Threshold     | Action            |
+| ------------------ | ------------- | ----------------- |
+| PSI                | > 0.2         | alert + observe   |
+| KS                 | > 0.1         | replay comparison |
 | key quantile shift | > 2x baseline | quarantine window |
 
 Notes:
@@ -148,7 +149,7 @@ Notes:
 - Compute drift by trading day or session.
 - Gold datasets route drift breaches into the hot path runbook.
 
----
+______________________________________________________________________
 
 ## Multi-Tenant Isolation - Minimal
 
@@ -172,7 +173,7 @@ Notes:
 - Use `resource.queue` and `catalog.tier` as primary fences.
 - Deny cross-namespace access by default.
 
----
+______________________________________________________________________
 
 ## Cross-Tenant Audit and Reporting
 
@@ -184,18 +185,18 @@ Key takeaways:
 - Sensitive logic remains hidden by design.
 - Reports are role-scoped.
 
-| Report        | Scope    | Fields                                       |
-| ------------- | -------- | -------------------------------------------- |
-| Access report | tenant   | `principal`, `resource`, `decision`, `time`  |
+| Report        | Scope    | Fields                                                  |
+| ------------- | -------- | ------------------------------------------------------- |
+| Access report | tenant   | `principal`, `resource`, `decision`, `time`             |
 | Change report | pipeline | `release.version`, `script.hash` (registry), `approver` |
-| SLA report    | tenant   | `sla.max_duration_s`, `breach_count`         |
+| SLA report    | tenant   | `sla.max_duration_s`, `breach_count`                    |
 
 Notes:
 
 - Reports use audit logs only.
 - No script content access required.
 
----
+______________________________________________________________________
 
 ## Access Control and Visibility - RBAC
 
@@ -233,7 +234,7 @@ Notes:
 - `script.hash` is emitted from the script registry/audit payloads, not the policy registry (`di_effect_data/policy/registry.toml`).
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
 
----
+______________________________________________________________________
 
 ## Data Map Access Control Matrix
 
@@ -245,18 +246,18 @@ Key takeaways:
 - Script content is never exposed through the data map.
 - PII is redacted consistently by governance policy.
 
-| Role    | Visible fields                                   | Actions                     | Redaction policy                 |
-| ------- | ------------------------------------------------ | --------------------------- | -------------------------------- |
-| Viewer  | `catalog.*`, `schema.*`, lineage edges           | search, view                | PII redacted, no script hashes   |
+| Role    | Visible fields                                      | Actions                   | Redaction policy                  |
+| ------- | --------------------------------------------------- | ------------------------- | --------------------------------- |
+| Viewer  | `catalog.*`, `schema.*`, lineage edges              | search, view              | PII redacted, no script hashes    |
 | Owner   | viewer + `quality.pass`, `obs.*`, `release.version` | annotate, request refresh | PII redacted, script hash visible |
-| Auditor | viewer + `ownership.*`, approvals, impact reports | export report               | PII redacted, no script content  |
+| Auditor | viewer + `ownership.*`, approvals, impact reports   | export report             | PII redacted, no script content   |
 
 Notes:
 
 - Access is gated by `catalog.tier` and `governance.classification`.
 - All data map access is logged and auditable.
 
----
+______________________________________________________________________
 
 ## Access Control Model - RBAC + ABAC
 
@@ -296,7 +297,7 @@ Notes:
 - ABAC conditions should include `env`, `catalog.owner`, `catalog.tier`, `governance.classification`, and `governance.region`.
 - Break-glass access is logged with approval metadata.
 
----
+______________________________________________________________________
 
 ## Audit and Compliance - Events, Schema, Retention
 
@@ -347,7 +348,7 @@ Notes:
 - Payloads use safe encoding (ADR-026).
 - Redact PII and keep audit exports separate from business data storage.
 
----
+______________________________________________________________________
 
 ## Data Access Control - Dataset-Level
 
@@ -359,20 +360,20 @@ Key takeaways:
 - Dev access is scoped and read-only by default.
 - Unknown `governance.classification` denies by default.
 
-| Rule           | Condition                              | Decision                             | Notes                   |
-| -------------- | -------------------------------------- | ------------------------------------ | ----------------------- |
-| Tier gate      | `catalog.tier=gold` and `env=prod`      | only `role:platform`                 | Protect critical assets |
-| PII gate       | `governance.classification=pii`         | `role:platform` or `role:governance` | Require approval        |
+| Rule           | Condition                                | Decision                             | Notes                   |
+| -------------- | ---------------------------------------- | ------------------------------------ | ----------------------- |
+| Tier gate      | `catalog.tier=gold` and `env=prod`       | only `role:platform`                 | Protect critical assets |
+| PII gate       | `governance.classification=pii`          | `role:platform` or `role:governance` | Require approval        |
 | Residency gate | `governance.region=cn-hk` and `env=prod` | only `role:platform`                 | Keep data in-region     |
-| Dev access     | `env=dev`                               | allow `role:developer`               | Read-only by default    |
-| Analyst access | `catalog.owner=self`                    | allow `role:analyst`                 | Own datasets only       |
+| Dev access     | `env=dev`                                | allow `role:developer`               | Read-only by default    |
+| Analyst access | `catalog.owner=self`                     | allow `role:analyst`                 | Own datasets only       |
 
 Notes:
 
 - Use `governance.classification`, `governance.region`, and `catalog.tier`.
 - Enforce at IO manager and registry; deny by default when unknown.
 
----
+______________________________________________________________________
 
 ## Field-Level Masking Template (Minimal)
 
@@ -383,11 +384,11 @@ Key takeaways:
 - Apply masking at view/API layers.
 - Audit field-level access and policy versions.
 
-| Role | allow_fields | mask_fields | Notes |
-| --- | --- | --- | --- |
-| `role:research` | `*` | - | internal research |
-| `role:trading` | `ts,sym,price,volume` | - | read-only |
-| `role:external` | `ts,sym,close` | `close:round_2` | external access |
+| Role            | allow_fields          | mask_fields     | Notes             |
+| --------------- | --------------------- | --------------- | ----------------- |
+| `role:research` | `*`                   | -               | internal research |
+| `role:trading`  | `ts,sym,price,volume` | -               | read-only         |
+| `role:external` | `ts,sym,close`        | `close:round_2` | external access   |
 
 Example policy (minimal):
 
@@ -406,7 +407,7 @@ Notes:
 - Masking policies are stored in governance services, not in pipeline metadata.
 - Audit must record `principal`, `dataset_id`, `fields`, and policy version.
 
----
+______________________________________________________________________
 
 ## Access Request and Policy Lifecycle (Minimal)
 
@@ -414,25 +415,25 @@ Notes:
 
 Lifecycle (minimum):
 
-1) Request access with `tenant_id`, `role`, and `dataset_id`.
-2) Approve and emit a policy version.
-3) Enforce in view/API layer with allow/mask rules.
-4) Review periodically and revoke when expired.
+1. Request access with `tenant_id`, `role`, and `dataset_id`.
+1. Approve and emit a policy version.
+1. Enforce in view/API layer with allow/mask rules.
+1. Review periodically and revoke when expired.
 
 Audit events (minimum):
 
-| Event | Required fields |
-| --- | --- |
-| `access.requested` | `tenant_id`, `role`, `dataset_id`, `principal` |
-| `access.granted` | `tenant_id`, `role`, `dataset_id`, `policy_version` |
-| `access.revoked` | `tenant_id`, `role`, `dataset_id`, `policy_version` |
+| Event              | Required fields                                     |
+| ------------------ | --------------------------------------------------- |
+| `access.requested` | `tenant_id`, `role`, `dataset_id`, `principal`      |
+| `access.granted`   | `tenant_id`, `role`, `dataset_id`, `policy_version` |
+| `access.revoked`   | `tenant_id`, `role`, `dataset_id`, `policy_version` |
 
 Notes:
 
 - Avoid writing field-level policies into raw tables.
 - Use the same audit sink as other governance events.
 
----
+______________________________________________________________________
 
 ## Audit Failure Handling
 
@@ -455,7 +456,7 @@ Notes:
 - Buffer size and retry policy are adapter settings.
 - Emit `audit.degraded` signal (metric + event) on fallback.
 
----
+______________________________________________________________________
 
 ## Audit Query Keys - Minimal Indexes
 
@@ -467,22 +468,22 @@ Key takeaways:
 - Indexing focuses on provenance and traceability.
 - Storage-specific indexes can extend these.
 
-| Key               | Purpose                      |
-| ----------------- | ---------------------------- |
-| `run_id`          | trace a full execution       |
+| Key               | Purpose                                      |
+| ----------------- | -------------------------------------------- |
+| `run_id`          | trace a full execution                       |
 | `script.hash`     | script registry integrity and rollback audit |
-| `release.version` | deployment provenance        |
-| `principal`       | access and approval          |
-| `resource`        | dataset or script            |
-| `event`           | lifecycle stage              |
-| `time`            | time window queries          |
+| `release.version` | deployment provenance                        |
+| `principal`       | access and approval                          |
+| `resource`        | dataset or script                            |
+| `event`           | lifecycle stage                              |
+| `time`            | time window queries                          |
 
 Notes:
 
 - Index keys are storage-specific.
 - Keep canonical names in logs for portability.
 
----
+______________________________________________________________________
 
 ## Data Quality, Observability, Catalog, Lineage
 
@@ -496,12 +497,12 @@ Key takeaways:
 
 Recommended integrations:
 
-| Area       | Options                           | Notes             |
-| ---------- | --------------------------------- | ----------------- |
-| Validation | Great Expectations, Soda Core | adapter-owned |
-| Contracts  | Pydantic v1, marshmallow          | schema validation |
-| Catalog    | DataHub, OpenMetadata, Amundsen   | metadata registry |
-| Lineage    | OpenLineage                       | dataset lineage   |
+| Area       | Options                         | Notes             |
+| ---------- | ------------------------------- | ----------------- |
+| Validation | Great Expectations, Soda Core   | adapter-owned     |
+| Contracts  | Pydantic v1, marshmallow        | schema validation |
+| Catalog    | DataHub, OpenMetadata, Amundsen | metadata registry |
+| Lineage    | OpenLineage                     | dataset lineage   |
 
 PoC (data map + lineage + quality engines):
 
@@ -541,14 +542,14 @@ Rules:
 
 Catalog + lineage surface:
 
-| Surface         | Contract                                                                              | Notes                                               |
-| --------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Catalog adapter | `register_dataset(name, meta)`; `register_pipeline(spec)`                             | use `PipelineSpec.metadata` and `StepSpec.metadata` |
-| Lineage export  | dataset lineage via `inputs/outputs`                                                  | separate from task edges                            |
+| Surface         | Contract                                                                          | Notes                                               |
+| --------------- | --------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Catalog adapter | `register_dataset(name, meta)`; `register_pipeline(spec)`                         | use `PipelineSpec.metadata` and `StepSpec.metadata` |
+| Lineage export  | dataset lineage via `inputs/outputs`                                              | separate from task edges                            |
 | Graph view      | `export_mermaid(spec)` => `graph LR` + nodes from steps + edges from `spec.edges` | human view                                          |
-| OpenLineage     | emit events                                                                           | cross-platform lineage                              |
+| OpenLineage     | emit events                                                                       | cross-platform lineage                              |
 
----
+______________________________________________________________________
 
 ## Data Map and Lineage Visualization
 
@@ -560,12 +561,12 @@ Key takeaways:
 - Visualization uses exported lineage graphs; no step code access required.
 - Ownership and policy tags drive search, filters, and access.
 
-| Surface          | Source                         | Adapter                        | Notes                               |
-| --------------- | ------------------------------ | ------------------------------ | ----------------------------------- |
-| Data map UI      | catalog + lineage events       | DataHub/OpenMetadata/Amundsen  | dataset-centric, no script access   |
-| Lineage graph    | `inputs/outputs` + `spec.edges` | OpenLineage + graph export     | render dataset + step DAG           |
-| Search/ownership | `catalog.*` + `ownership.*`     | catalog adapter                | team ownership + discoverability    |
-| Policy filtering | `catalog.tier`, `governance.*`, `env` | governance adapter         | gated visibility by role and policy |
+| Surface          | Source                                | Adapter                       | Notes                               |
+| ---------------- | ------------------------------------- | ----------------------------- | ----------------------------------- |
+| Data map UI      | catalog + lineage events              | DataHub/OpenMetadata/Amundsen | dataset-centric, no script access   |
+| Lineage graph    | `inputs/outputs` + `spec.edges`       | OpenLineage + graph export    | render dataset + step DAG           |
+| Search/ownership | `catalog.*` + `ownership.*`           | catalog adapter               | team ownership + discoverability    |
+| Policy filtering | `catalog.tier`, `governance.*`, `env` | governance adapter            | gated visibility by role and policy |
 
 Notes:
 
@@ -581,7 +582,7 @@ from di_effect_data.data_map import build_data_map_snapshot
 snapshot = build_data_map_snapshot([pipeline_spec], release_version='v1')
 ```
 
----
+______________________________________________________________________
 
 ## Reference Services (Local)
 
@@ -592,15 +593,15 @@ Key takeaways:
 - Lineage + data map services are optional and decoupled.
 - Monitoring is adapter-driven; these stacks are demo defaults.
 
-| Capability | Service | Compose | URL | Default |
-| --- | --- | --- | --- | --- |
-| Lineage API | Marquez | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:5000` | no auth (local) |
-| Lineage UI | Marquez Web | `tools/lineage/docker-compose.marquez.yml` (RUN-33) | `http://localhost:3001` | no auth (local) |
-| Catalog API | DataHub GMS | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:8086` | no auth (local) |
-| Catalog UI | DataHub UI | `tools/datahub/docker-compose.datahub.yml` (RUN-33) | `http://localhost:9002` | `admin/DI_Effect_666!` |
-| Data map | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33) | `http://localhost:8000` | no auth (local) |
-| Monitoring | Prometheus | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:9090` | no auth (local) |
-| Monitoring | Grafana | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:3003` | `admin/DI_Effect_666!` |
+| Capability  | Service          | Compose                                                   | URL                     | Default                |
+| ----------- | ---------------- | --------------------------------------------------------- | ----------------------- | ---------------------- |
+| Lineage API | Marquez          | `tools/lineage/docker-compose.marquez.yml` (RUN-33)       | `http://localhost:5000` | no auth (local)        |
+| Lineage UI  | Marquez Web      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)       | `http://localhost:3001` | no auth (local)        |
+| Catalog API | DataHub GMS      | `tools/datahub/docker-compose.datahub.yml` (RUN-33)       | `http://localhost:8086` | no auth (local)        |
+| Catalog UI  | DataHub UI       | `tools/datahub/docker-compose.datahub.yml` (RUN-33)       | `http://localhost:9002` | `admin/DI_Effect_666!` |
+| Data map    | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33)     | `http://localhost:8000` | no auth (local)        |
+| Monitoring  | Prometheus       | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:9090` | no auth (local)        |
+| Monitoring  | Grafana          | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:3003` | `admin/DI_Effect_666!` |
 
 Notes:
 
@@ -610,7 +611,7 @@ Notes:
 - DataHub images default to the Huawei mirror; override `DATAHUB_*_IMAGE` vars to use upstream registries.
 - UI credentials are sourced from `tools/datahub/user.props`.
 
----
+______________________________________________________________________
 
 ## Data Map Quality Checks - Minimal
 
@@ -621,21 +622,21 @@ Key takeaways:
 - Checks are dataset-centric and do not require script access.
 - Gold tier gates are strict; lower tiers can warn.
 
-| Check           | Signal                   | Threshold         | Action          |
-| --------------- | ------------------------ | ----------------- | --------------- |
-| Coverage        | `lineage.coverage_pct`   | >= 0.99 (gold)    | block prod      |
-| Gap count       | `lineage.gap.count`      | == 0              | replay/resync   |
-| Lineage freshness | `lineage.refresh.lag_s` | <= SLA            | resync job      |
-| Catalog freshness | `catalog.refresh.lag_s` | <= SLA            | resync job      |
-| Index freshness | `data.map.index.lag_s`   | <= SLA            | rebuild index   |
-| Ownership       | `catalog.owner.missing`  | == 0              | block prod      |
+| Check             | Signal                  | Threshold      | Action        |
+| ----------------- | ----------------------- | -------------- | ------------- |
+| Coverage          | `lineage.coverage_pct`  | >= 0.99 (gold) | block prod    |
+| Gap count         | `lineage.gap.count`     | == 0           | replay/resync |
+| Lineage freshness | `lineage.refresh.lag_s` | \<= SLA        | resync job    |
+| Catalog freshness | `catalog.refresh.lag_s` | \<= SLA        | resync job    |
+| Index freshness   | `data.map.index.lag_s`  | \<= SLA        | rebuild index |
+| Ownership         | `catalog.owner.missing` | == 0           | block prod    |
 
 Notes:
 
 - Signal names are metrics/events, not metadata keys.
 - Use the same thresholds as the data map SLOs in the runbook.
 
----
+______________________________________________________________________
 
 ## Data Map Health Extensions - Hot Path
 
@@ -649,18 +650,18 @@ Key takeaways:
 
 Suggested extension fields:
 
-| Field | Meaning | Source |
-| --- | --- | --- |
-| `health_score` | 0-100 composite score | runbook calculation |
-| `health_status` | green/yellow/red | tier thresholds |
-| `health_components` | component scores (latency/freshness/quality/backlog/coverage) | runbook calculation |
-| `hot_e2e_latency_p99_ms` | p99 end-to-end latency | monitoring |
-| `minute_publish_delay_p99_ms` | p99 minute publish delay | monitoring |
-| `patch_backlog_rows` | patch backlog size | monitoring |
-| `backlog_limit_rows` | dataset backlog cap | catalog config |
-| `freshness_sla_s` | dataset SLA | metadata (`obs.freshness_sla_s`) |
-| `last_degradation_step` | last applied degrade step | audit events |
-| `last_backfill_window` | most recent backfill window | audit events |
+| Field                         | Meaning                                                       | Source                           |
+| ----------------------------- | ------------------------------------------------------------- | -------------------------------- |
+| `health_score`                | 0-100 composite score                                         | runbook calculation              |
+| `health_status`               | green/yellow/red                                              | tier thresholds                  |
+| `health_components`           | component scores (latency/freshness/quality/backlog/coverage) | runbook calculation              |
+| `hot_e2e_latency_p99_ms`      | p99 end-to-end latency                                        | monitoring                       |
+| `minute_publish_delay_p99_ms` | p99 minute publish delay                                      | monitoring                       |
+| `patch_backlog_rows`          | patch backlog size                                            | monitoring                       |
+| `backlog_limit_rows`          | dataset backlog cap                                           | catalog config                   |
+| `freshness_sla_s`             | dataset SLA                                                   | metadata (`obs.freshness_sla_s`) |
+| `last_degradation_step`       | last applied degrade step                                     | audit events                     |
+| `last_backfill_window`        | most recent backfill window                                   | audit events                     |
 
 Example (data map snapshot extension):
 
@@ -730,7 +731,7 @@ Notes:
 Operational anchor: [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
 Schema reference: [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
 
----
+______________________________________________________________________
 
 ## Impact Analysis and Change Blast Radius
 
@@ -742,16 +743,16 @@ Key takeaways:
 - Changes are classified as low/medium/high with explicit gates.
 - Blast radius is based on downstream count, tier, and SLA scope.
 
-| Change type                 | Detection                            | Impact | Gate                      | Notes                       |
-| -------------------------- | ------------------------------------ | ------ | ------------------------- | --------------------------- |
-| Schema compatibility change | `schema.compatibility` != `backward` | High   | approval + migration plan | requires replay/backfill    |
-| Schema version major bump   | `schema.version` major increment     | High   | approval + replay window  | update consumers            |
-| Lineage edge change         | `inputs/outputs` diff                | High   | lineage diff + validation | update data map             |
-| Quality profile downgrade   | `quality.profile` relax              | Medium | governance approval       | document risk               |
-| Retention reduction         | `lifecycle.retention_days` decrease  | High   | governance + legal approval | data loss risk            |
-| Resource reduction          | `resource.*` decrease > 20%          | Medium | capacity test             | performance risk            |
-| Owner/team change           | `catalog.owner`/`ownership.team` diff | Medium | owner approval           | audit accountability        |
-| New sink type               | `sink.type` change                   | High   | integration test + replay | new system boundary         |
+| Change type                 | Detection                             | Impact | Gate                        | Notes                    |
+| --------------------------- | ------------------------------------- | ------ | --------------------------- | ------------------------ |
+| Schema compatibility change | `schema.compatibility` != `backward`  | High   | approval + migration plan   | requires replay/backfill |
+| Schema version major bump   | `schema.version` major increment      | High   | approval + replay window    | update consumers         |
+| Lineage edge change         | `inputs/outputs` diff                 | High   | lineage diff + validation   | update data map          |
+| Quality profile downgrade   | `quality.profile` relax               | Medium | governance approval         | document risk            |
+| Retention reduction         | `lifecycle.retention_days` decrease   | High   | governance + legal approval | data loss risk           |
+| Resource reduction          | `resource.*` decrease > 20%           | Medium | capacity test               | performance risk         |
+| Owner/team change           | `catalog.owner`/`ownership.team` diff | Medium | owner approval              | audit accountability     |
+| New sink type               | `sink.type` change                    | High   | integration test + replay   | new system boundary      |
 
 Blast radius scoring (example):
 
@@ -779,7 +780,7 @@ Notes:
 - Impact analysis does not require script content access.
 - Store impact reports in the audit sink for traceability.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

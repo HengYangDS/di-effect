@@ -8,13 +8,13 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
 - [CDC Merge and Checkpointing](#cdc-merge-and-checkpointing)
 
----
+______________________________________________________________________
 
 ## CDC Merge and Checkpointing
 
@@ -63,11 +63,14 @@ Ordering:
 - If multiple events share the same `source_ts`, the largest `source_seq` wins for that timestamp.
 - If CDC lacks `source_seq`, derive a deterministic tie-breaker (e.g., `(ingest_ts, event_id)`), not arrival order.
 
-1) If no current row exists, insert with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`.
-2) If current row exists and payload changes:
+1. If no current row exists, insert with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`.
+1. If current row exists and payload changes:
+
 - close current row: `valid_to_ts = source_ts`, `is_current = false`
 - insert new version with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
-3) For deletes:
+
+3. For deletes:
+
 - close current row: `valid_to_ts = source_ts`, `is_current = false`
 - insert tombstone with `op` = `d`, `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`, `is_current = true`
 
@@ -210,6 +213,7 @@ Notes:
 ### Advanced CDC Scenarios (Appendix)
 
 Moved to [09_CDC_MERGE_CHECKPOINT_APPENDIX.md](09_CDC_MERGE_CHECKPOINT_APPENDIX.md) for:
+
 - Stream/table checkpoint consistency and idempotency patterns.
 - Retry/replay, watermark, rollback, and repair runbooks.
 - Production merge templates and validation checklists.

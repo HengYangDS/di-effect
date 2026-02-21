@@ -16,7 +16,7 @@
 >
 > **Usage**: Core APIs use first-order generics and type-specific Protocols only.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,13 +29,14 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -43,11 +44,12 @@ HKT can unify Functor/Monad abstractions across core types, reducing combinator 
 
 For long-lived enterprise usage, toolchain compatibility and readability outweigh theoretical completeness.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: Should the core introduce HKT simulation to unify type abstractions while preserving toolchain compatibility?
+
 ### First-Principles Requirements - Invariants
 
 - **Toolchain compatibility**: Works with standard type checkers without plugins.
@@ -78,7 +80,7 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -91,11 +93,12 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 - **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external typing plugins in core.
 
 **Continued**:
+
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -109,7 +112,7 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 | Readability             | Simple generics and Protocols |
 | Zero overhead           | No runtime abstraction layers |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -123,7 +126,7 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 - **Strengths**: Standard tooling support and maintainable signatures.
 - **Constraints**: Some combinator duplication.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -134,9 +137,9 @@ For long-lived enterprise usage, toolchain compatibility and readability outweig
 ### Derivation Steps - From Invariants to Design
 
 1. Toolchain compatibility -> no HKT simulation in core.
-2. Rule of Three -> Protocols for reuse.
+1. Rule of Three -> Protocols for reuse.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -168,7 +171,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core does not depend on user-defined HKT abstractions and keeps FP adapters in extensions.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -183,7 +186,7 @@ flowchart LR
 | ------------------------- | --------------------------- | ------ | -------------------------------------- |
 | Reduced abstraction reuse | More combinator duplication | Medium | Rule of Three and Protocol-based reuse |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -193,7 +196,7 @@ flowchart LR
 | Mypy plugins          | Tooling lock-in              | Not adopted |
 | Documentation only    | Insufficient for reuse       | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -202,7 +205,7 @@ flowchart LR
 - **ADR-009**: TypeVar management
 - **ADR-023**: Result type definition
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -233,11 +236,11 @@ Notes:
 - At least two cross-type use cases cannot be expressed via Protocols.
 - The change does not add runtime overhead or reduce readability.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
-| 1.3 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Rejected HKT simulation |
+| 1.3     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-21 | Rejected HKT simulation                         |

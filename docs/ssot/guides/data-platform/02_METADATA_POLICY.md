@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-11
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -25,7 +25,7 @@ Notes:
 - `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB database paths (for example `ddb.database`).
 - `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or `sink.path`.
 
----
+______________________________________________________________________
 
 ## Signals vs Metadata Keys (Canonical)
 
@@ -39,7 +39,7 @@ Key takeaways:
 - Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`, `data.freshness.s`).
 - The signal dictionary lives in Appendix Q.1; keep names stable and adapter-emitted.
 
----
+______________________________________________________________________
 
 ## Script Parameter Contract and Binding
 
@@ -64,7 +64,7 @@ Rules:
 - Validation belongs to adapters.
 - Runtime context includes `schedule_time`, `run_id`, and `partition.key`.
 
----
+______________________________________________________________________
 
 ## Config Overrides and Validation Order
 
@@ -87,7 +87,7 @@ Notes:
 - Unknown keys are warnings in prod and errors in CI.
 - Runtime overrides must not change graph structure.
 
----
+______________________________________________________________________
 
 ## Runtime Policy Evaluation Order
 
@@ -101,18 +101,18 @@ Key takeaways:
 
 Order:
 
-1) Authentication (principal resolution).
-2) RBAC check (role -> action -> resource).
-3) ABAC check (env, catalog.owner, catalog.tier, governance.classification, governance.region).
-4) Governance checks (redaction, allowlist).
-5) Resource limits (pool, concurrency, SLA).
+1. Authentication (principal resolution).
+1. RBAC check (role -> action -> resource).
+1. ABAC check (env, catalog.owner, catalog.tier, governance.classification, governance.region).
+1. Governance checks (redaction, allowlist).
+1. Resource limits (pool, concurrency, SLA).
 
 Notes:
 
 - Fail closed on missing policies.
 - Emit `decision=deny` with reason code.
 
----
+______________________________________________________________________
 
 ## Caching, Resources, SLA, Schema, Retention, Governance
 
@@ -126,17 +126,17 @@ Key takeaways:
 
 Policy mapping:
 
-| Policy     | Keys                                     | Notes                                                                                                                                                                 |
-| ---------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cache      | `cache.*`                                | Keys include partition + schema version. Stores are injected via DI and live outside core.                                                                            |
-| Resources  | `resource.*`                             | In `StepSpec.metadata`. Map to Airflow pools/priority; Dagster resources/run tags; Prefect work pools/concurrency; DolphinScheduler queues/worker groups. |
-| Workload   | `workload.class`                         | Scheduling class; map to queue policies and throttles.                                                                                                               |
-| SLA        | `sla.max_duration_s` (+ notify/severity) | In pipeline/step metadata. Map to Airflow SLA callbacks and Dagster/Prefect alerts.                                                                                   |
-| Schema     | `schema.*`                               | Use Pandera or PyArrow objects externally; compatibility is stored for audit.                                                                                         |
-| BI         | `bi.*`                                   | Semantic model/metrics metadata for BI consumption; adapters publish to catalog/semantic layers.                                                                      |
-| Retention  | `lifecycle.*`                            | Applies to `outputs`. Archive before delete when `archive_uri` is set; enforce via storage/catalog adapters.                                                          |
-| Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.*` | Ordered fallback + bounded degradation; adapter-owned and auditable.                                                                                                  |
-| Governance | `governance.*`                           | Classification and redaction. Never log raw PII; use safe encoding + redaction on outputs/logs.                                                                       |
+| Policy            | Keys                                                            | Notes                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cache             | `cache.*`                                                       | Keys include partition + schema version. Stores are injected via DI and live outside core.                                                                |
+| Resources         | `resource.*`                                                    | In `StepSpec.metadata`. Map to Airflow pools/priority; Dagster resources/run tags; Prefect work pools/concurrency; DolphinScheduler queues/worker groups. |
+| Workload          | `workload.class`                                                | Scheduling class; map to queue policies and throttles.                                                                                                    |
+| SLA               | `sla.max_duration_s` (+ notify/severity)                        | In pipeline/step metadata. Map to Airflow SLA callbacks and Dagster/Prefect alerts.                                                                       |
+| Schema            | `schema.*`                                                      | Use Pandera or PyArrow objects externally; compatibility is stored for audit.                                                                             |
+| BI                | `bi.*`                                                          | Semantic model/metrics metadata for BI consumption; adapters publish to catalog/semantic layers.                                                          |
+| Retention         | `lifecycle.*`                                                   | Applies to `outputs`. Archive before delete when `archive_uri` is set; enforce via storage/catalog adapters.                                              |
+| Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.*` | Ordered fallback + bounded degradation; adapter-owned and auditable.                                                                                      |
+| Governance        | `governance.*`                                                  | Classification and redaction. Never log raw PII; use safe encoding + redaction on outputs/logs.                                                           |
 
 Notes:
 
@@ -145,22 +145,22 @@ Notes:
 
 Minimal governance and workload keys (minimal):
 
-| Key | Purpose | Notes |
-| --- | --- | --- |
-| `workload.class` | scheduling class | `hot`, `interactive`, `batch` |
-| `governance.classification` | data classification | drives redaction + export rules |
-| `governance.redact_keys` | field-level redaction | applied by adapters |
-| `governance.legal_hold` | legal hold flag | blocks purge and deletion |
-| `governance.region` | data residency | used for cross-region sync |
-| `lifecycle.retention_days` | retention policy | archive before delete |
-| `lifecycle.archive_uri` | archive destination | required for long-term retention |
+| Key                         | Purpose               | Notes                            |
+| --------------------------- | --------------------- | -------------------------------- |
+| `workload.class`            | scheduling class      | `hot`, `interactive`, `batch`    |
+| `governance.classification` | data classification   | drives redaction + export rules  |
+| `governance.redact_keys`    | field-level redaction | applied by adapters              |
+| `governance.legal_hold`     | legal hold flag       | blocks purge and deletion        |
+| `governance.region`         | data residency        | used for cross-region sync       |
+| `lifecycle.retention_days`  | retention policy      | archive before delete            |
+| `lifecycle.archive_uri`     | archive destination   | required for long-term retention |
 
 Notes:
 
 - Use `workload.class` with `resource.queue` and `resource.concurrency`.
 - Keep legal hold decisions in audit logs.
 
----
+______________________________________________________________________
 
 ## Config, YAML Overrides, Secrets
 

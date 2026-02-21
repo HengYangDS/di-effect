@@ -22,6 +22,7 @@ layer and no separate package. Extensions are tiered to keep dependencies clear
 and optional.
 
 Key outcomes:
+
 - Core remains the runtime and semantic foundation (five layers + DSL).
   - Field capabilities are absorbed into core contracts (no facade, no separate package).
 - Stdlib is split from core to avoid dependency inflation and cycles.
@@ -38,7 +39,7 @@ Key outcomes:
 - Result and Effect are the only FP abstractions in core today; IO/State/Reader/Writer live in di-effect-fp with a promotion path after evidence and review.
 - DolphinDB is a first-class data-platform connector via `dolphindb_step` (di-effect-data) and adapter support (di-effect-db).
 
----
+______________________________________________________________________
 
 ## 2. Goals
 
@@ -48,7 +49,7 @@ Key outcomes:
 - Provide a migration path from legacy systems.
 - Define package boundaries that keep dependencies predictable.
 
----
+______________________________________________________________________
 
 ## 3. Non-goals
 
@@ -56,11 +57,12 @@ Key outcomes:
 - Forcing a single dependency profile for all users.
 - Embedding heavy integration dependencies into core.
 
----
+______________________________________________________________________
 
 ## 4. Alignment with Final Design SSOT
 
 Core stays aligned with the SSOT design set:
+
 - [core/00/00_STATUS.md](../../core/00/00_STATUS.md)
 - [core/01/01_LAYERS_DSL.md](../../core/01/01_LAYERS_DSL.md)
 - [core/02/01_CORE_TYPES_SPEC.md](../../core/02/01_CORE_TYPES_SPEC.md)
@@ -72,12 +74,13 @@ Core stays aligned with the SSOT design set:
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across docs is required.
 
----
+______________________________________________________________________
 
 ## 5. Core Architecture Overview
 
 Runtime layers:
-- DSL layer (di.*)
+
+- DSL layer (di.\*)
 - Layer 0: Result[E, T]
 - Layer 1: Effect[R, E, T]
 - Layer 2: Computation[R, E, T]
@@ -85,17 +88,19 @@ Runtime layers:
 - Layer 4: Injector (sync, thread-safe, async)
 
 Core invariants:
+
 - Immutability for core data structures (ADR-001).
 - Return data objects, do not print (ADR-011).
 - No circular dependencies inside core.
 - TypeVar registry is centralized (ADR-009).
 - Optional integrations are implemented as plugins, not hard deps (ADR-015).
 
----
+______________________________________________________________________
 
 ## 6. Core Scope (di-effect-core)
 
 Baseline module set (from final design):
+
 - __init__.py
 - di.py (DSL entrypoint)
 - types.py (TypeVar registry)
@@ -120,26 +125,33 @@ Baseline module set (from final design):
 Goal: fully subsume Field capabilities in core without a separate package.
 
 Required additions to core:
+
 - DepKey and Path
+
   - DepKey is a union of TypeKey and NameKey (explicit wrappers).
   - Path monoid resolves to NameKey with canonical "a.b.c".
   - Registry and Graph accept DepKey with no implicit cross-conversion.
 
 - Extended scope model
+
   - Add SESSION scope; tenant_scope is an alias.
   - ScopeManager tracks request and session contexts via contextvars.
   - ScopeManager exposes clear_session(...) to avoid leaks.
 
 - Scoped cache
+
   - Default ScopedCache supports SINGLETON, REQUEST, SESSION.
+
   - HybridCache is optional via di-effect-perf (enable after profiling).
 
   - Capability absorption (no facade)
+
     - Named keying uses NameKey and Path; no implicit conversion from TypeKey.
     - DependencyGraph exposes explicit edge operations; no entangle wrapper in core.
     - Injector provides resolve/run; convenience helpers are thin functions only.
 
   - Safe and DSL
+
     - Safe APIs use core Result; no Field-named wrappers exist in core.
     - DSL is syntax-only and compiles to core constructs; no new runtime monad types.
 
@@ -148,24 +160,26 @@ runtime or dependency system is introduced.
 
 ### 6.2 Legacy Field-to-Core Mapping (migration only)
 
-| Legacy Name | Core Equivalent | Notes |
-| --- | --- | --- |
-| Field | Registry + DependencyGraph + Injector | Facade removed; use core APIs directly. |
-| Particle | Registry.register | Registration with DepKey and metadata. |
-| entangle | DependencyGraph edge API | Explicit graph operation. |
-| observe | Injector.resolve/run | Direct resolution. |
-| SafeField | Result boundary APIs | Core Result and Error types. |
-| Path | DepKey str | Path resolves to canonical str keys. |
-| ScopedCache | ScopeManager cache | Scope-aware cache with contextvars. |
+| Legacy Name | Core Equivalent                       | Notes                                   |
+| ----------- | ------------------------------------- | --------------------------------------- |
+| Field       | Registry + DependencyGraph + Injector | Facade removed; use core APIs directly. |
+| Particle    | Registry.register                     | Registration with DepKey and metadata.  |
+| entangle    | DependencyGraph edge API              | Explicit graph operation.               |
+| observe     | Injector.resolve/run                  | Direct resolution.                      |
+| SafeField   | Result boundary APIs                  | Core Result and Error types.            |
+| Path        | DepKey str                            | Path resolves to canonical str keys.    |
+| ScopedCache | ScopeManager cache                    | Scope-aware cache with contextvars.     |
 
 ### 6.3 DepKey Policy
 
 DepKey allows Type and str in the same registry:
+
 - TypeKey wraps Type for static typing and injection.
 - NameKey wraps canonical str for hierarchical naming and named DI.
 - Mixing is allowed only via explicit alias mapping.
 
 Path normalization:
+
 - Path("a", "b", "c") resolves to "a.b.c".
 - No implicit conversion from Type to str or vice versa.
 
@@ -178,11 +192,12 @@ Path normalization:
 - No HKT or typeclass machinery in core (ADR-017); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.
 
----
+______________________________________________________________________
 
 ## 7. Core Dependency Policy
 
 Core dependencies are minimal and stable:
+
 - attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions
 - graphlib backport or networkx for graph operations
 
@@ -192,12 +207,13 @@ degrade to no-op when missing.
 ### 7.1 Compatibility Base (di-effect-compat)
 
 Compatibility is extracted into a minimal, stable package:
+
 - backports, map_backend, and shared constants live in di-effect-compat.
 - core and stdlib import from `di_effect_compat.*` directly; no re-export layers.
 - compat is the only public import path for these symbols.
 - import from `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}` (no root-level re-exports).
 
----
+______________________________________________________________________
 
 ## 8. Stdlib Scope (di-effect-stdlib)
 
@@ -205,6 +221,7 @@ Stdlib provides utilities not required by the runtime semantics. Core must not
 depend on stdlib to avoid circular dependency and inflation.
 
 Recommended stdlib modules:
+
 - casting (type conversion)
 - typeguards (runtime type checks)
 - config (env + file based config + layered merge helpers)
@@ -220,10 +237,10 @@ serde and Result utilities where needed.
 
 Optional dependency loader lives in core (`di_effect_core.optional.core`); stdlib
 stays focused on higher-level utilities. Optional extras include
-python-dateutil, structlog, python-dotenv, dynaconf, and pydantic<2.
-Validation adapters (pydantic<2, marshmallow) are in di-effect-validators.
+python-dateutil, structlog, python-dotenv, dynaconf, and pydantic\<2.
+Validation adapters (pydantic\<2, marshmallow) are in di-effect-validators.
 
----
+______________________________________________________________________
 
 ## 9. Extension Panorama (Full Ecosystem)
 
@@ -237,73 +254,73 @@ Status legend: **Implemented** (code + tests), **Partial** (tier has at least on
 
 **Foundation Coverage**
 
-| Package | Role | Status | Notes |
-| --- | --- | --- | --- |
-| di-effect-compat | Compatibility base | Implemented | Backports + map_backend |
-| di-effect-stdlib | Utilities | Implemented | Config, logging, casting |
+| Package          | Role               | Status      | Notes                    |
+| ---------------- | ------------------ | ----------- | ------------------------ |
+| di-effect-compat | Compatibility base | Implemented | Backports + map_backend  |
+| di-effect-stdlib | Utilities          | Implemented | Config, logging, casting |
 
 **Tier Summary**
 
-| Tier | Scope | Status | Evidence |
-| --- | --- | --- | --- |
-| Tier 1 | Core runtime | Implemented | di-effect-core |
-| Tier 2 | Domain extensions | Implemented | di-effect-fp, di-effect-data, di-effect-perf, di-effect-async, di-effect-test, di-effect-validators |
-| Tier 3 | Integrations | Implemented | web/db/cloud/stream adapters |
-| Tier 4 | Advanced extensions | Implemented | observability + distributed/dataframe/reactive/events/saga |
-| Tier 5 | Enterprise scenarios | Implemented | di-effect-orchestration + dataeng/governance/ai/api |
+| Tier   | Scope                | Status      | Evidence                                                                                            |
+| ------ | -------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| Tier 1 | Core runtime         | Implemented | di-effect-core                                                                                      |
+| Tier 2 | Domain extensions    | Implemented | di-effect-fp, di-effect-data, di-effect-perf, di-effect-async, di-effect-test, di-effect-validators |
+| Tier 3 | Integrations         | Implemented | web/db/cloud/stream adapters                                                                        |
+| Tier 4 | Advanced extensions  | Implemented | observability + distributed/dataframe/reactive/events/saga                                          |
+| Tier 5 | Enterprise scenarios | Implemented | di-effect-orchestration + dataeng/governance/ai/api                                                 |
 
 ### 9.1 Tier 1: Core
 
-| Package | Dependencies | Responsibility | Status |
-| --- | --- | --- | --- |
+| Package        | Dependencies                                                    | Responsibility             | Status      |
+| -------------- | --------------------------------------------------------------- | -------------------------- | ----------- |
 | di-effect-core | attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions | Core runtime + Effect + DI | Implemented |
 
 ### 9.2 Tier 2: Domain Extensions
 
-| Package | Dependencies | Responsibility | Core Value | Status |
-| --- | --- | --- | --- | --- |
-| di-effect-fp | core, compat | FP adapters | IO/State/Reader/Writer wrappers + laws | Implemented |
-| di-effect-data | core, compat | Data pipeline DSL | Pipeline DSL + Reader adapters | Implemented |
-| di-effect-validators | core | Validation adapters | Minimal validation reports + adapters | Implemented |
-| di-effect-perf | core, compat | Performance analysis | Graph stats + caching | Implemented |
-| di-effect-async | core, compat | Async enhancements | Async scope + concurrency | Implemented |
-| di-effect-test | core | Testing utilities | Mock injection + fixtures | Implemented |
-| di-effect-cli | core, compat | CLI helpers | Rich/typer/tqdm adapters | Implemented |
-| di-effect-text | core | Text helpers | inflection/humanize adapters | Implemented |
-| di-effect-security | core, compat | Security helpers | bcrypt/pyjwt/crypto adapters | Implemented |
-| di-effect-serialization | core, compat | Serialization helpers | orjson/msgpack adapters | Implemented |
-| di-effect-system | core | System helpers | filelock adapter | Implemented |
-| di-effect-collections | core | Collection helpers | bidict adapter | Implemented |
+| Package                 | Dependencies | Responsibility        | Core Value                             | Status      |
+| ----------------------- | ------------ | --------------------- | -------------------------------------- | ----------- |
+| di-effect-fp            | core, compat | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
+| di-effect-data          | core, compat | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
+| di-effect-validators    | core         | Validation adapters   | Minimal validation reports + adapters  | Implemented |
+| di-effect-perf          | core, compat | Performance analysis  | Graph stats + caching                  | Implemented |
+| di-effect-async         | core, compat | Async enhancements    | Async scope + concurrency              | Implemented |
+| di-effect-test          | core         | Testing utilities     | Mock injection + fixtures              | Implemented |
+| di-effect-cli           | core, compat | CLI helpers           | Rich/typer/tqdm adapters               | Implemented |
+| di-effect-text          | core         | Text helpers          | inflection/humanize adapters           | Implemented |
+| di-effect-security      | core, compat | Security helpers      | bcrypt/pyjwt/crypto adapters           | Implemented |
+| di-effect-serialization | core, compat | Serialization helpers | orjson/msgpack adapters                | Implemented |
+| di-effect-system        | core         | System helpers        | filelock adapter                       | Implemented |
+| di-effect-collections   | core         | Collection helpers    | bidict adapter                         | Implemented |
 
 ### 9.3 Tier 3: Integrations
 
-| Package | Dependencies | Responsibility | Core Value | Status |
-| --- | --- | --- | --- | --- |
-| di-effect-web | core, compat, stdlib | Web integration | Request scope + context builders + framework adapters | Implemented |
-| di-effect-db | core, compat | DB integration | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
-| di-effect-cloud | core, compat | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers | Implemented |
-| di-effect-stream | core, compat, stdlib | Messaging | Message scope + context builders + Kafka/RabbitMQ adapters | Implemented |
+| Package          | Dependencies         | Responsibility        | Core Value                                                                           | Status      |
+| ---------------- | -------------------- | --------------------- | ------------------------------------------------------------------------------------ | ----------- |
+| di-effect-web    | core, compat, stdlib | Web integration       | Request scope + context builders + framework adapters                                | Implemented |
+| di-effect-db     | core, compat         | DB integration        | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
+| di-effect-cloud  | core, compat         | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers                              | Implemented |
+| di-effect-stream | core, compat, stdlib | Messaging             | Message scope + context builders + Kafka/RabbitMQ adapters                           | Implemented |
 
 ### 9.4 Tier 4: Advanced Extensions
 
-| Package | Dependencies | Responsibility | Core Value | Status |
-| --- | --- | --- | --- | --- |
-| di-effect-distributed | core | Distributed compute | Dask/Ray client + runtime helpers | Implemented |
-| di-effect-dataframe | core | Modern data stack | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO | Implemented |
-| di-effect-reactive | core | Reactive streams | Observable adapters + backpressure | Implemented |
-| di-effect-observability | core, stdlib, compat | Observability | OTel + Prometheus + structlog | Implemented |
-| di-effect-events | core, compat | Event driven | Event envelopes + in-memory store + Kafka/Postgres adapters | Implemented |
-| di-effect-saga | core, compat | Saga orchestration | Saga execution + compensation | Implemented |
+| Package                 | Dependencies         | Responsibility      | Core Value                                                  | Status      |
+| ----------------------- | -------------------- | ------------------- | ----------------------------------------------------------- | ----------- |
+| di-effect-distributed   | core                 | Distributed compute | Dask/Ray client + runtime helpers                           | Implemented |
+| di-effect-dataframe     | core                 | Modern data stack   | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO        | Implemented |
+| di-effect-reactive      | core                 | Reactive streams    | Observable adapters + backpressure                          | Implemented |
+| di-effect-observability | core, stdlib, compat | Observability       | OTel + Prometheus + structlog                               | Implemented |
+| di-effect-events        | core, compat         | Event driven        | Event envelopes + in-memory store + Kafka/Postgres adapters | Implemented |
+| di-effect-saga          | core, compat         | Saga orchestration  | Saga execution + compensation                               | Implemented |
 
 ### 9.5 Tier 5: Enterprise Scenarios
 
-| Package | Dependencies | Responsibility | Core Value | Status |
-| --- | --- | --- | --- | --- |
-| di-effect-orchestration | core, compat, data | Workflow engines | Airflow/Dagster/Prefect | Implemented |
-| di-effect-dataeng | core, compat, data, db, cloud, dataframe | Data engineering | ETL/Quality/BI + platform IO connectors | Implemented |
-| di-effect-governance | core, compat | Data governance | Lineage/catalog/metrics + DataHub/OpenLineage adapters | Implemented |
-| di-effect-ai | core, compat | AI agent integration | LangChain/LlamaIndex/MCP | Implemented |
-| di-effect-api | core, compat | API service | gRPC/MCP integration | Implemented |
+| Package                 | Dependencies                             | Responsibility       | Core Value                                             | Status      |
+| ----------------------- | ---------------------------------------- | -------------------- | ------------------------------------------------------ | ----------- |
+| di-effect-orchestration | core, compat, data                       | Workflow engines     | Airflow/Dagster/Prefect                                | Implemented |
+| di-effect-dataeng       | core, compat, data, db, cloud, dataframe | Data engineering     | ETL/Quality/BI + platform IO connectors                | Implemented |
+| di-effect-governance    | core, compat                             | Data governance      | Lineage/catalog/metrics + DataHub/OpenLineage adapters | Implemented |
+| di-effect-ai            | core, compat                             | AI agent integration | LangChain/LlamaIndex/MCP                               | Implemented |
+| di-effect-api           | core, compat                             | API service          | gRPC/MCP integration                                   | Implemented |
 
 #### 9.5.1 Platform Verticals (Future Optional)
 
@@ -318,11 +335,12 @@ only when the adapter surface justifies separate packages.
 - Tiered packages allow staged adoption in regulated environments.
 - The extension topology supports growth into governance, AI, and orchestration.
 
----
+______________________________________________________________________
 
 ## 10. Observability Package Detail
 
 Package: di-effect-observability
+
 - Hook adapters for core events (dependency resolve, scope enter/exit).
 - OpenTelemetry integration (traces, metrics).
 - Prometheus exporters.
@@ -331,41 +349,47 @@ Package: di-effect-observability
 Core provides hook contracts and data payloads only; the extension owns all
 exporters and sinks.
 
----
+______________________________________________________________________
 
 ## 11. Testing Package Detail
 
 Package: di-effect-test
+
 - Mock registry and injector fixtures.
 - Result and Effect law checks.
 - Concurrency regression tests for thread-safe and async injectors.
 - Failure scenario matrix for DI graph cycles, missing deps, and timeouts.
 
----
+______________________________________________________________________
 
 ## 12. Functional and Data Package Detail
 
 Package: di-effect-fp
+
 - IO/State/Reader/Writer wrappers compiled to core Effect.
 - Law checks for adapter correctness (associativity, identity).
 
 Package: di-effect-data
+
 - Pipeline DSL for data workflows; Reader adapters come from di-effect-fp.
 - DSL sugar for `extract_step`, `load_step`, `sql_step`, `dolphindb_step` with metadata policy registry.
 - Serialization hooks; validation integrates via di-effect-validators.
 
 Package: di-effect-dataframe
+
 - Pandas/Polars/Arrow integration, zero-copy processing, CSV/Parquet/Feather IO.
 
 Package: di-effect-dataeng
+
 - ETL workflows, data quality checks, BI integration, time-series systems.
 - Platform IO connectors (RDBMS/Redis/object store) for data-platform pipelines.
 
----
+______________________________________________________________________
 
 ## 13. Monorepo Layout
 
 Suggested layout:
+
 ```
 packages/
   di-effect-core/
@@ -384,53 +408,57 @@ scripts/ (see guides/reference/05_RUNBOOK_REGISTRY.md)
 
 Core documentation embeds final design documents under docs/ for SSOT.
 
----
+______________________________________________________________________
 
 ## 14. Versioning and Release
 
 Recommended approach:
+
 - Unified version across packages in early phases.
 - Allow independent versions after stability.
 
 Release flow:
-1. Lint and type check per package.
-2. Unit tests per package.
-3. Integration tests for tier 3+ packages.
-4. Publish core first, then extensions.
 
----
+1. Lint and type check per package.
+1. Unit tests per package.
+1. Integration tests for tier 3+ packages.
+1. Publish core first, then extensions.
+
+______________________________________________________________________
 
 ## 15. Migration guidance
 
 Mapping guideline:
+
 - Runtime + semantics -> di-effect-core
 - Utilities -> di-effect-stdlib
 - Field functionality -> di-effect-core contracts (no facade)
 - Legacy effect variants -> deprecated or moved to experimental/legacy package
 
 Compatibility policy:
+
 - No re-export shims. Migrations update import paths directly to the owning
   package (for example `di_effect_compat.*`).
 
----
+______________________________________________________________________
 
 ## 16. Risk Register
 
-| Risk | Impact | Mitigation |
-| --- | --- | --- |
-| Core bloat | Slower startup, larger footprint | Enforce stdlib split and extensions |
-| DepKey confusion | Mis-registered deps | Explicit alias mapping rules |
-| Scope semantics drift | Runtime bugs | ADR update + tests for session scope |
-| Observability coupling | Hidden deps | Keep exporters in extension packages |
-| Compat sprawl | Extra package overhead | Keep compat minimal and stable |
+| Risk                   | Impact                           | Mitigation                           |
+| ---------------------- | -------------------------------- | ------------------------------------ |
+| Core bloat             | Slower startup, larger footprint | Enforce stdlib split and extensions  |
+| DepKey confusion       | Mis-registered deps              | Explicit alias mapping rules         |
+| Scope semantics drift  | Runtime bugs                     | ADR update + tests for session scope |
+| Observability coupling | Hidden deps                      | Keep exporters in extension packages |
+| Compat sprawl          | Extra package overhead           | Keep compat minimal and stable       |
 
----
+______________________________________________________________________
 
 ## 17. Expert Committee Review (Summary)
 
 - **Review date**: 2026-01-25
 - **Format**: Architecture committee paper review
-Committee:
+  Committee:
 - Core architect (DI/Effect)
 - Runtime engineer (concurrency)
 - Platform engineer (observability)
@@ -438,6 +466,7 @@ Committee:
 - QA lead (testing strategy)
 
 Findings:
+
 - Approved five-layer core boundary as sole runtime engine.
 - Approved Field capability absorption into core contracts (no facade).
 - Rejected core dependency on stdlib (avoid cycles).
@@ -447,6 +476,7 @@ Findings:
 - Required compat package to avoid core-stdlib coupling.
 
 Optimizations applied:
+
 - Added DepKey policy section.
 - Added legacy Field-to-core mapping table (migration only).
 - Clarified stdlib boundary and compat option.
@@ -454,31 +484,32 @@ Optimizations applied:
 - Added risk register and testing detail.
 
 Open review items:
+
 - None (HybridCache activation policy implemented in di-effect-perf).
 
----
+______________________________________________________________________
 
 ## 18. Open Decisions
 
 1. None (HybridCache activation thresholds implemented; see di_effect_perf.caching.policy).
 
----
+______________________________________________________________________
 
 ## 19. Next Actions
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
-  - Track progress in [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md) and keep it aligned with 00_02/00_03.
-  - Publish packages (v0.3.0 artifacts pending).
-  - Publish extension compatibility matrix and support policy.
-  - Enforce tier dependency boundaries (automated gate against this plan).
-  - Deepen compile/cache profiling for hot paths and lock-free read paths.
-  - Normalize observability semantics across tiers (labels, metrics, trace fields).
-  - Consolidate dev tooling into cross-platform scripts with single-command flows.
-  - Expand migration/enterprise guidance with concrete roll-out templates.
-  - Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and Allure metadata.
+- Track progress in [04_FULL_PICTURE_PROGRESS.md](04_FULL_PICTURE_PROGRESS.md) and keep it aligned with 00_02/00_03.
+- Publish packages (v0.3.0 artifacts pending).
+- Publish extension compatibility matrix and support policy.
+- Enforce tier dependency boundaries (automated gate against this plan).
+- Deepen compile/cache profiling for hot paths and lock-free read paths.
+- Normalize observability semantics across tiers (labels, metrics, trace fields).
+- Consolidate dev tooling into cross-platform scripts with single-command flows.
+- Expand migration/enterprise guidance with concrete roll-out templates.
+- Maintain data-platform Stage 1 evidence (multi-source fusion + CDC/PIT PoCs) with smoke tests and Allure metadata.
 
----
+______________________________________________________________________
 
 ## 20. Execution Roadmap (Stages 0-5)
 

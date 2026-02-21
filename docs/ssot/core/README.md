@@ -5,7 +5,7 @@
 - **Status**: Complete
 - **Reference map**: [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Onboarding
 
@@ -13,21 +13,21 @@
 - [00/01_QUICK_START.md](00/01_QUICK_START.md) - quick start walkthrough
 - [00/02_EXAMPLES_FAQ.md](00/02_EXAMPLES_FAQ.md) - examples and FAQ
 
----
+______________________________________________________________________
 
 ## Architecture
 
 - [01/01_LAYERS_DSL.md](01/01_LAYERS_DSL.md) - layers and DSL overview
 - [01/02_CONCURRENCY_GRAPH.md](01/02_CONCURRENCY_GRAPH.md) - concurrency model and graph
 
----
+______________________________________________________________________
 
 ## Type System
 
 - [02/01_CORE_TYPES_SPEC.md](02/01_CORE_TYPES_SPEC.md) - core types
 - [02/02_ADVANCED_TYPES.md](02/02_ADVANCED_TYPES.md) - advanced type system details
 
----
+______________________________________________________________________
 
 ## Core Implementation
 
@@ -37,14 +37,14 @@
 - [03/04_HOOKS_PLUGINS.md](03/04_HOOKS_PLUGINS.md) - hooks and plugins
 - [03/05_TESTING.md](03/05_TESTING.md) - testing strategy
 
----
+______________________________________________________________________
 
 ## Advanced Topics
 
 - [04/01_COMPILATION_CACHE.md](04/01_COMPILATION_CACHE.md) - compilation and cache
 - [04/02_LIFECYCLE_DIAGNOSTICS.md](04/02_LIFECYCLE_DIAGNOSTICS.md) - lifecycle and diagnostics
 
----
+______________________________________________________________________
 
 ## Implementation Guide
 
@@ -54,7 +54,7 @@
 - [05/04_PHASE3_ADVANCED.md](05/04_PHASE3_ADVANCED.md) - phase 3 advanced features
 - [05/05_PHASE4_PRODUCTION.md](05/05_PHASE4_PRODUCTION.md) - phase 4 production readiness
 
----
+______________________________________________________________________
 
 ## Optimization and Policy
 

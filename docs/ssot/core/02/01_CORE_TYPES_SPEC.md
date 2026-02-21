@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-20
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## This Document Covers
 
@@ -18,30 +18,34 @@
 - Section 3. Layer 4: Injector - orchestration layer
 - Section 4. Supporting types
 
----
+______________________________________________________________________
 
 ## Target Audience
 
 Developers who need to understand the framework type system and monad implementation.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
 - Read [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md)
+
 - Understand basic monad concepts
+
 - Familiar with Python type annotations
 
 - **Version**: 6.1 Final (ADR-driven)
+
 - **Status**: Implementation Ready
 
----
+______________________________________________________________________
 
 ## Document Notes
 
 This document defines the complete DI + Effect type system based on all ADR decisions.
 
 **Key ADRs applied**:
+
 - ADR-001: Core Data Structure Immutability
 - ADR-002: Five-Layer Effect Architecture
 - ADR-004: Injector.run Return Semantics
@@ -52,18 +56,19 @@ This document defines the complete DI + Effect type system based on all ADR deci
 
 **Implementation note**: Use `di_effect_compat.attrs.frozen` in code to keep slots safe across Python 3.6-3.13; examples may show `@frozen` for brevity.
 
----
+______________________________________________________________________
 
 ## 0. Layer 0: Result - explicit error boundary
 
 > **Section Goal**: Define Result as the explicit error boundary so business failures are composable and exception boundaries are auditable.
 
 **Core constraints**:
+
 - Success/Failure are the only constructors.
 - Combinators do not capture exceptions (Safe API is the explicit boundary).
 - Metadata is immutable (consistent observability).
 
----
+______________________________________________________________________
 
 ## 1. Layer 1: Effect - pure composition
 
@@ -114,9 +119,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Four monad operations**: pure lifts values, map transforms, flat_map chains, run executes.
-2. **Law validation**: left identity, right identity, associativity guarantee correctness.
-3. **Independent design**: Effect does not depend on the DI injector, preserving pure semantics.
-4. **Strong composition**: flat_map enables chainable computation.
+1. **Law validation**: left identity, right identity, associativity guarantee correctness.
+1. **Independent design**: Effect does not depend on the DI injector, preserving pure semantics.
+1. **Strong composition**: flat_map enables chainable computation.
 
 **Key takeaway**: Pure compositional abstraction (ctx + Result).
 
@@ -140,7 +145,7 @@ flowchart LR
 | `flat_map` | `(T -> Effect[R, E, U]) -> Effect[R, E, U]` | Monad flat_map      |
 | `run`      | `R -> Result[E, T]`                         | Execute computation |
 
-**Effect implementation** (<= 30 lines of core code):
+**Effect implementation** (\<= 30 lines of core code):
 
 ```python
 """Effect[R, E, T] - pure composition (ctx + Result)
@@ -198,7 +203,7 @@ class Effect(Generic[R, E, T]):
 | Right identity | `m.flat_map(pure) == m`                                               | pure is the right identity           |
 | Associativity  | `m.flat_map(f).flat_map(g) == m.flat_map(lambda x: f(x).flat_map(g))` | Order of composition does not matter |
 
-**Test code** (<= 25 lines):
+**Test code** (\<= 25 lines):
 
 ```python
 # Left identity
@@ -237,7 +242,7 @@ def test_associativity() -> Any:
     assert left.run(ctx) == right.run(ctx)
 ```
 
----
+______________________________________________________________________
 
 ## 2. Layer 2: Computation - policy wrapper over Effect + dependencies
 
@@ -307,9 +312,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Composition pattern**: Computation wraps Effect and adds dependency metadata and extension hooks.
-2. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
-3. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
-4. **Independence**: no Injector references, single responsibility.
+1. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
+1. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
+1. **Independence**: no Injector references, single responsibility.
 
 **Key takeaway**: Effect is enhanced, not replaced.
 
@@ -327,18 +332,18 @@ flowchart LR
 
 **Core components**:
 
-| Component       | Type                                         | Responsibility                 |
-| --------------- | -------------------------------------------- | ------------------------------ |
-| `effect`        | `Effect[R, E, T]`                            | Underlying computation         |
-| `dep`           | `MapBackend`                                 | Dependency map (immutable)     |
-| `metadata`      | `MapBackend`                                 | Extension metadata (immutable) |
-| `map_backend_selection` | `MapBackendSelection`                | Explicit backend selection     |
-| `policies`      | `Tuple[Policy, ...]`                         | Policy hooks                   |
-| `hooks`         | `Tuple[Hook, ...]`                           | Hook hooks                     |
-| `from_function` | `Callable[..., Result[E, T]] -> Computation` | Factory                        |
-| `from_pure`     | `Callable[..., T] -> Computation`            | Wrap pure function into Result |
+| Component               | Type                                         | Responsibility                 |
+| ----------------------- | -------------------------------------------- | ------------------------------ |
+| `effect`                | `Effect[R, E, T]`                            | Underlying computation         |
+| `dep`                   | `MapBackend`                                 | Dependency map (immutable)     |
+| `metadata`              | `MapBackend`                                 | Extension metadata (immutable) |
+| `map_backend_selection` | `MapBackendSelection`                        | Explicit backend selection     |
+| `policies`              | `Tuple[Policy, ...]`                         | Policy hooks                   |
+| `hooks`                 | `Tuple[Hook, ...]`                           | Hook hooks                     |
+| `from_function`         | `Callable[..., Result[E, T]] -> Computation` | Factory                        |
+| `from_pure`             | `Callable[..., T] -> Computation`            | Wrap pure function into Result |
 
-**Computation implementation** (<= 30 lines of core code):
+**Computation implementation** (\<= 30 lines of core code):
 
 ```python
 """Computation[R, E, T] - policy wrapper over Effect + dep + extensions
@@ -401,7 +406,7 @@ class Computation(Generic[R, E, T]):
 
 > **Tip**: The full implementation includes map, flat_map, hooks, and policies. See the source.
 
----
+______________________________________________________________________
 
 ## 3. Layer 4: Injector - orchestration layer
 
@@ -469,9 +474,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Clear execution flow**: User computation -> resolve dependencies -> run -> return Result[E, T].
-2. **Component separation**: Layer 3 manages registration and lifecycle, Layer 4 orchestrates and executes.
-3. **Variant inheritance**: ThreadSafeInjector and AsyncInjector inherit the base class and add features.
-4. **Return Result**: Follows ADR-004, business errors are returned explicitly.
+1. **Component separation**: Layer 3 manages registration and lifecycle, Layer 4 orchestrates and executes.
+1. **Variant inheritance**: ThreadSafeInjector and AsyncInjector inherit the base class and add features.
+1. **Return Result**: Follows ADR-004, business errors are returned explicitly.
 
 **Key takeaway**: The DI injector centrally manages dependencies.
 
@@ -596,7 +601,7 @@ class DependencyCycleError(Error):
     pass
 ```
 
-**Injector implementation** (<= 30 lines of core code):
+**Injector implementation** (\<= 30 lines of core code):
 
 ```python
 """Injector - DI injector (ADR-003, ADR-005)."""
@@ -659,7 +664,7 @@ class Injector:
 | Metric        | Value               | Notes              |
 | ------------- | ------------------- | ------------------ |
 | Overhead      | ~5%                 | Write lock cost    |
-| Concurrency   | <100 threads        | Medium concurrency |
+| Concurrency   | \<100 threads       | Medium concurrency |
 | Lock strategy | Scope writes locked | Reads lock-free    |
 
 ```python
@@ -732,7 +737,7 @@ class AsyncInjector:
         return {**overrides, **resolved}
 ```
 
----
+______________________________________________________________________
 
 ## 4. Supporting Types
 
@@ -742,21 +747,21 @@ class AsyncInjector:
 
 **Configuration categories**:
 
-| Category    | Option               | Default | ADR     |
-| ----------- | -------------------- | ------- | ------- |
-| Compilation | `auto_compile`       | `True`  | ADR-013 |
-| Compilation | `compile_threshold`  | `2`     | ADR-013 |
-| Compilation | `compile_cache_size` | `1000`  | ADR-013 |
-| Compilation | `plan_cache_policy`  | `'valid'` | ADR-013 |
-| Compilation | `plan_cache_auto_prune` | `False` | ADR-013 |
-| Compilation | `share_plan_cache`   | `False` | ADR-013 |
-| Cache       | `use_global_cache`   | `False` | ADR-016 |
-| Cache       | `cache_maxsize`      | `128`   | ADR-016 |
-| Cache       | `cache_ttl`          | `3600`  | ADR-016 |
-| Validation  | `strict_markers`     | `True` / `'warn'` / `False` | ADR-006 |
-| Diagnostics | `diagnostics_level`  | `'summary'` | ADR-007 |
-| Compat      | `map_backend_mode`   | `None`  | ADR-029 |
-| Resource limits | `limits` | `ResourceLimits()` | ADR-036 |
+| Category        | Option                  | Default                     | ADR     |
+| --------------- | ----------------------- | --------------------------- | ------- |
+| Compilation     | `auto_compile`          | `True`                      | ADR-013 |
+| Compilation     | `compile_threshold`     | `2`                         | ADR-013 |
+| Compilation     | `compile_cache_size`    | `1000`                      | ADR-013 |
+| Compilation     | `plan_cache_policy`     | `'valid'`                   | ADR-013 |
+| Compilation     | `plan_cache_auto_prune` | `False`                     | ADR-013 |
+| Compilation     | `share_plan_cache`      | `False`                     | ADR-013 |
+| Cache           | `use_global_cache`      | `False`                     | ADR-016 |
+| Cache           | `cache_maxsize`         | `128`                       | ADR-016 |
+| Cache           | `cache_ttl`             | `3600`                      | ADR-016 |
+| Validation      | `strict_markers`        | `True` / `'warn'` / `False` | ADR-006 |
+| Diagnostics     | `diagnostics_level`     | `'summary'`                 | ADR-007 |
+| Compat          | `map_backend_mode`      | `None`                      | ADR-029 |
+| Resource limits | `limits`                | `ResourceLimits()`          | ADR-036 |
 
 ```python
 """DIConfig - injector configuration (ADR-013, ADR-016, ADR-036)."""
@@ -824,8 +829,8 @@ flowchart LR
 #### Diagram highlights
 
 1. **Break cycles**: ClassA directly depends on B, B lazily depends on A.
-2. **Dependency distinction**: solid edge is direct, dashed edge is Lazy.
-3. **Bidirectional reference**: Lazy enables two-way references without cycles.
+1. **Dependency distinction**: solid edge is direct, dashed edge is Lazy.
+1. **Bidirectional reference**: Lazy enables two-way references without cycles.
 
 **Key takeaway**: Lazy is the standard way to break dependency cycles.
 
@@ -870,6 +875,7 @@ class Lazy(Generic[T]):
 
 **Performance target**: see `guides/perf/01_BENCHMARKS.md` (precompiled dependency resolution order).
 **ExecutionPlan structure**:
+
 - Stores the Computation and a stable tuple of dependency descriptors.
 - Pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists for hot-path execution.
 - Validity is based on registry and graph versions.
@@ -943,16 +949,20 @@ class PlanDependency:
 
 > **Tip**: The execute method is described in the compiler section of ../04/01_COMPILATION_CACHE.md.
 
----
+______________________________________________________________________
 
 ## Next Steps
 
 Read [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) for:
 
 - Type constraints and generic rules
+
 - Variance rules
+
 - Type system summary
 
 - **Copyright**: (c) 2026 di-effect-core Project
+
 - **License**: Apache 2.0
+
 - **Maintenance**: Active Development

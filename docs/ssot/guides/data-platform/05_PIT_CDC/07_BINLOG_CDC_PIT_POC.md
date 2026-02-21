@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -31,7 +31,7 @@ per table, fans out into per-table PIT zipper outputs (daily bars + fundamentals
 writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 (binlog cursor), and emits CDC lag/ops metrics for validation.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -45,7 +45,7 @@ writes per-table checkpoint files for resume/replay, emits a stream checkpoint
 - CDC metrics (`cdc_metrics.json`) capture op counts, lag seconds, table counts, and binlog file counts.
 - Built-in IO registration: `register_binlog_io(io_manager)` in `di_effect_dataeng.io_connectors.registry`.
 
----
+______________________________________________________________________
 
 ## PoC DSL (Binlog CDC to PIT)
 
@@ -87,7 +87,7 @@ Optional binlog params (via `source.params`):
 - `binlog.ingest_lag_s`: integer lag applied when `ingest_ts` is missing (default: `1`).
 - `binlog.seq_multiplier`: override binlog sequence multiplier (default: `1_000_000`).
 
----
+______________________________________________________________________
 
 ## PoC ETL Run (Minimal)
 
@@ -97,7 +97,7 @@ Run:
 RUN-80 examples.cdc_and_pit.binlog_realtime
 ```
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -110,7 +110,7 @@ RUN-80 examples.cdc_and_pit.binlog_realtime
 - Stream checkpoint (`cdc_checkpoint_stream.json`) captures the resume cursor for the binlog stream.
 - Checkpoint consistency is validated: stream cursor >= each table cursor and equals the max table cursor for this batch.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

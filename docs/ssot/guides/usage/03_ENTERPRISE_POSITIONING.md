@@ -6,7 +6,7 @@
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## 1. Positioning Anchor
 
@@ -18,7 +18,7 @@ di-effect-core is positioned as an **enterprise-grade framework kernel** with a 
 - **Observability and compliance readiness**: tracing, audit, and safety are first-class.
 - **Infinite extensibility**: core abstractions must be stable while extension surfaces remain open-ended.
 
----
+______________________________________________________________________
 
 ## 2. Architecture View Model - Two Views, One System
 
@@ -44,7 +44,7 @@ This view is for application developers and onboarding materials.
 
 **Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate public layers.
 
----
+______________________________________________________________________
 
 ## 3. Infinite Extensibility Anchor: Computation
 
@@ -54,7 +54,7 @@ Computation is the **enterprise extension anchor**. It keeps Effect pure while e
 
 | Extension Domain   | Attachment Point | Enterprise Purpose      | Examples                        |
 | ------------------ | ---------------- | ----------------------- | ------------------------------- |
-| Metadata           | Computation      | Ownership, SLA, cost    | tags, ownership.team, sla.*     |
+| Metadata           | Computation      | Ownership, SLA, cost    | tags, ownership.team, sla.\*    |
 | Hooks              | Computation      | Observability and audit | compile/execute hooks           |
 | Policies           | Computation      | Resilience control      | retry, timeout, fallback        |
 | Constraints        | Computation      | Security and compliance | quotas, permissions             |
@@ -68,7 +68,7 @@ Computation is the **enterprise extension anchor**. It keeps Effect pure while e
 - All enterprise concerns attach to Computation, which is **non-executing** and **descriptive**.
 - This separation allows **extension without contamination** of core algebraic laws.
 
----
+______________________________________________________________________
 
 ## 4. Boundary and Terminology Discipline
 
@@ -89,18 +89,18 @@ These terms are distinct and must not be collapsed.
 
 This two-level model is intentional and should remain explicit (ADR-028).
 
----
+______________________________________________________________________
 
 ## 5. Enterprise Evolution Rules
 
 To preserve infinite extensibility, the core must remain stable while extension points evolve.
 
 1. **SSOT for semantics**: Result, Effect, and Computation contracts are single-source.
-2. **Backward compatibility**: extension points are additive; breaking changes require major version policy.
-3. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
-4. **Observability as default**: tracing and metrics attach at Computation, not Effect.
+1. **Backward compatibility**: extension points are additive; breaking changes require major version policy.
+1. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
+1. **Observability as default**: tracing and metrics attach at Computation, not Effect.
 
----
+______________________________________________________________________
 
 ## 6. Adoption Pattern - Functional Core, Policy Wrapper, Imperative Shell
 
@@ -112,7 +112,7 @@ The recommended enterprise integration pattern is:
 
 This preserves FP correctness while meeting enterprise operational needs.
 
----
+______________________________________________________________________
 
 ## 7. Scenario-Driven Extension Backlog - Out of Core 1.x
 
@@ -125,7 +125,7 @@ Scenario analysis surfaced several high-value capabilities that do not belong in
 
 These items guide ecosystem planning without changing core semantics.
 
----
+______________________________________________________________________
 
 ## 8. Matured Decisions Summary
 
@@ -135,7 +135,7 @@ These items guide ecosystem planning without changing core semantics.
 - **Naming and boundaries** (dep/ctx/resolved_dependencies, Result[E, T]) are required for clarity.
 - **Infinite extensibility** is achieved by stable core + open-ended extension surfaces.
 
----
+______________________________________________________________________
 
 ## 9. Application-Layer Minimization Patterns - SSOT
 
@@ -165,7 +165,7 @@ Non-negotiables:
 - ADR links: ADR-021, ADR-025.
 - Example: CODE_EXAMPLES `APP-CONFIG-001`.
 
-### 9.3 DepKey Alias Map - TypeKey <-> NameKey
+### 9.3 DepKey Alias Map - TypeKey \<-> NameKey
 
 - Mechanism: explicit alias map; no implicit conversion.
 - Reuse: stable identity and naming; less glue code.
@@ -296,6 +296,7 @@ Non-negotiables:
 - Profiles: base (all checks), CI (required keys + fail fast), runtime (diagnostics only).
 
 **Continued**:
+
 - Codes: `spec.*` stable for CI; SpecIssue {code, message} recommended; extra fields allowed but must not change code semantics.
 - Diagnostics: CODE_EXAMPLES `APP-SPEC-ISSUE-001` (filter/format).
 

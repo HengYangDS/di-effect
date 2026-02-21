@@ -18,7 +18,7 @@
 >
 > **Usage**: Prefer safe, deterministic encoding for logs and diagnostics; schema validation remains outside core.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,6 +31,7 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
@@ -38,7 +39,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -50,11 +51,12 @@ di-effect-core favors dependency-robust choices; serde still keeps a safe stdlib
 
 This ADR evaluates marshmallow and other serialization options and sets the strategy for core and optional integrations.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: What serialization strategy should serde adopt, and how should third-party serializers (marshmallow, pydantic, cattrs, msgspec, orjson, ujson/rapidjson, jsonpickle) be integrated without violating core guarantees?
+
 ### First-Principles Requirements - Invariants
 
 - **Safe encoding**: Encoding must not raise in logging or diagnostics paths.
@@ -84,7 +86,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -97,11 +99,12 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 - **Safe encoder contract**: Exception-free, deterministic, dependency-robust behavior (SSOT in this ADR).
 
 **Continued**:
+
 - **Optional dependency handling**: Lazy and explicit via `optional.py` (see ADR-025).
 - **Hook safety**: Hook failures must not raise (see ADR-011).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -117,20 +120,20 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 
 ### Key Object Mapping - SSOT
 
-| Component               | Data Structure | Rationale                           |
-| ----------------------- | -------------- | ----------------------------------- |
-| `serde.safe_encode`     | Function       | Safe best-effort encoder for logs   |
-| `serde.SafeJSONEncoder` | Class          | JSON integration via stdlib         |
-| `serde.hooks.safe_encode_with_hooks` | Function | Hook-aware encoder wrapper        |
-| `plugins.hook.encode`   | Hook           | Extension point for custom encoders (opt-in) |
-| `optional`              | Proxy          | Optional adapters with lazy import  |
+| Component                            | Data Structure | Rationale                                    |
+| ------------------------------------ | -------------- | -------------------------------------------- |
+| `serde.safe_encode`                  | Function       | Safe best-effort encoder for logs            |
+| `serde.SafeJSONEncoder`              | Class          | JSON integration via stdlib                  |
+| `serde.hooks.safe_encode_with_hooks` | Function       | Hook-aware encoder wrapper                   |
+| `plugins.hook.encode`                | Hook           | Extension point for custom encoders (opt-in) |
+| `optional`                           | Proxy          | Optional adapters with lazy import           |
 
 **Notes**:
 
 - Schema frameworks are evaluated as optional adapters, not core.
 - Performance-oriented JSON backends may be used only as optional fast paths.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -164,7 +167,7 @@ This ADR evaluates marshmallow and other serialization options and sets the stra
 - **Strengths**: Serializes arbitrary object graphs with minimal configuration.
 - **Constraints**: Includes type metadata, security concerns, and non-deterministic output; unsuitable for logs and telemetry.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -194,10 +197,10 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Safe encoding invariant -> `serde.safe_encode` never raises; failures return safe strings.
-2. Deterministic output -> cycle detection, truncation rules, and stable ordering in core encoders.
-3. Dependency-robust core -> stdlib `json` by default; schema libs remain optional adapters.
+1. Deterministic output -> cycle detection, truncation rules, and stable ordering in core encoders.
+1. Dependency-robust core -> stdlib `json` by default; schema libs remain optional adapters.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -218,7 +221,7 @@ flowchart LR
  class adapters,py,SafeJSONEncoder terminal
 ```
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -230,13 +233,13 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                           | Impact                      | Level  | Mitigation                           |
-| ------------------------------ | --------------------------- | ------ | ------------------------------------ |
-| Users expect schema validation | Misuse of safe_encode       | Medium | Documentation and selection guidance |
-| Optional adapters drift        | Inconsistent behavior       | Low    | Keep adapters thin; test hooks       |
-| Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with performance checks   |
+| Risk                           | Impact                      | Level  | Mitigation                                 |
+| ------------------------------ | --------------------------- | ------ | ------------------------------------------ |
+| Users expect schema validation | Misuse of safe_encode       | Medium | Documentation and selection guidance       |
+| Optional adapters drift        | Inconsistent behavior       | Low    | Keep adapters thin; test hooks             |
+| Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with performance checks |
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -247,7 +250,7 @@ flowchart LR
 - **Adapter rules**: adapters must be lazy via `optional()` and must return `None` to defer when unsupported.
 - **Version gating**: adapters must honor the project Python support policy; no core hard-dep on libs that drop 3.6.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -260,7 +263,7 @@ flowchart LR
 | msgspec/orjson/ujson/rapidjson as core | Performance only; still need encoders and wheels        | Not adopted |
 | jsonpickle as core                     | Non-deterministic and security-sensitive                | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -272,7 +275,7 @@ flowchart LR
 - `tox.ini`
 - `SECURITY.md`
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -358,14 +361,14 @@ Notes:
 | ujson/rapidjson | High | Med               | Low          | Opt          |
 | jsonpickle      | Low  | Med               | Med/Varies   | Not for core |
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------- |
-| 1.5 | 2026-02-19 | Shorten Mermaid labels to meet SSOT lint limits |
-| 1.4 | 2026-02-18 | Align hook and optional import paths with core layout |
-| 1.3 | 2026-01-29 | Align optional availability checks with `optional_available()` |
-| 1.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-24 | Initial draft and library evaluation |
+| Version | Date       | Change                                                         |
+| ------- | ---------- | -------------------------------------------------------------- |
+| 1.5     | 2026-02-19 | Shorten Mermaid labels to meet SSOT lint limits                |
+| 1.4     | 2026-02-18 | Align hook and optional import paths with core layout          |
+| 1.3     | 2026-01-29 | Align optional availability checks with `optional_available()` |
+| 1.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC                |
+| 1.0     | 2026-01-24 | Initial draft and library evaluation                           |

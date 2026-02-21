@@ -8,7 +8,7 @@
 
 **Back**: [README.md](README.md)
 
----
+______________________________________________________________________
 
 ## 1. Purpose
 
@@ -19,7 +19,7 @@ Autonomous execution is the default operating mode for agents in this repo. It
 means continuing without repeated confirmations while recording assumptions and
 keeping SSOT, evidence, and safety gates consistent.
 
----
+______________________________________________________________________
 
 ## 2. Scope and Non-Goals
 
@@ -37,7 +37,7 @@ Out of scope:
 - Changes to public APIs without ADR updates.
 - Security or destructive operations without explicit approval.
 
----
+______________________________________________________________________
 
 ## 3. Definitions
 
@@ -49,7 +49,7 @@ Out of scope:
 - Evidence: artifacts and logs stored under `var/evidence/<tag>`.
 - Revisit flag: `revisit=true` marks items that require explicit follow-up.
 
----
+______________________________________________________________________
 
 ## 4. Execution Protocol
 
@@ -69,7 +69,7 @@ Stop and request confirmation when any condition is true:
 - The change alters a public API or architecture contract without ADR alignment.
 - Target scope is ambiguous across multiple packages or domains.
 
----
+______________________________________________________________________
 
 ## 5. Assumptions and Defaults
 
@@ -92,7 +92,7 @@ Schema:
 }
 ```
 
----
+______________________________________________________________________
 
 ## 6. Evidence and Artifacts
 
@@ -102,7 +102,7 @@ Schema:
 - Summaries belong under `var/artifacts/assumptions/`.
 - Do not store raw command logs inside SSOT docs.
 
----
+______________________________________________________________________
 
 ## 7. Runbook Mapping
 
@@ -116,7 +116,7 @@ Default flags:
 - RUN-53: `--profile daily --evidence-tag auto_daily --fail-on-revisit`
 - RUN-54: `--path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
 
----
+______________________________________________________________________
 
 ## 8. Review Checklist
 

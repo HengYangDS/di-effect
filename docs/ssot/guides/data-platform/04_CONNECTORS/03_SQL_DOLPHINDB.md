@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
 - [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 - [DolphinDB In-Database Transform](#dolphindb-in-database-transform)
 
----
+______________________________________________________________________
 
 ## SQL-First Extraction and Loading
 
@@ -216,19 +216,19 @@ Notes:
 
 ### Connector Type Matrix
 
-| Type        | Role   | Required Keys                | Optional Keys                | Notes               |
-| ----------- | ------ | ---------------------------- | ---------------------------- | ------------------- |
-| `rdbms`     | source | `sql.path` or `source.table` | `sql.params`                 | Uses `sql.dialect`  |
-| `duckdb`    | source | `sql.path` or `source.table` | `source.params`              | DuckDB local DB     |
-| `file`      | source | `source.path`                | `source.format`              | csv/parquet/feather |
-| `ftp`       | source | `source.uri`                 | `source.format`              | ftp(s)              |
-| `s3`        | source | `source.uri`                 | `source.format`              | s3, s3a, or oss     |
-| `api`       | source | `source.url`                 | `source.params`              | GET or POST         |
+| Type        | Role   | Required Keys                         | Optional Keys                | Notes               |
+| ----------- | ------ | ------------------------------------- | ---------------------------- | ------------------- |
+| `rdbms`     | source | `sql.path` or `source.table`          | `sql.params`                 | Uses `sql.dialect`  |
+| `duckdb`    | source | `sql.path` or `source.table`          | `source.params`              | DuckDB local DB     |
+| `file`      | source | `source.path`                         | `source.format`              | csv/parquet/feather |
+| `ftp`       | source | `source.uri`                          | `source.format`              | ftp(s)              |
+| `s3`        | source | `source.uri`                          | `source.format`              | s3, s3a, or oss     |
+| `api`       | source | `source.url`                          | `source.params`              | GET or POST         |
 | `dolphindb` | source | `ddb.script.path`, `ddb.target.table` | `ddb.database`, `ddb.params` | script-driven       |
-| `file`      | sink   | `sink.path`, `sink.format`   | -                            | csv/parquet/feather |
-| `s3`        | sink   | `sink.uri`, `sink.format`    | -                            | object storage      |
-| `duckdb`    | sink   | `sink.table`                 | `sink.database`, `sink.mode` | append/overwrite    |
-| `dolphindb` | sink   | `sink.table`                 | `sink.database`, `sink.mode` | table load          |
+| `file`      | sink   | `sink.path`, `sink.format`            | -                            | csv/parquet/feather |
+| `s3`        | sink   | `sink.uri`, `sink.format`             | -                            | object storage      |
+| `duckdb`    | sink   | `sink.table`                          | `sink.database`, `sink.mode` | append/overwrite    |
+| `dolphindb` | sink   | `sink.table`                          | `sink.database`, `sink.mode` | table load          |
 
 Notes:
 
@@ -286,13 +286,13 @@ Notes:
 
 ### ETL Recipes - Minimal DSL
 
-| Recipe                | Source                           | Sink                      | Required Keys                                                |
-| --------------------- | -------------------------------- | ------------------------- | ------------------------------------------------------------ |
-| RDBMS -> File         | `source.type=rdbms`              | `sink.type=file`          | `sql.path`, `sql.dialect`, `sink.path`, `sink.format`        |
-| RDBMS -> DuckDB       | `source.type=rdbms`              | `sink.type=duckdb`        | `sql.path`, `sql.dialect`, `sink.table`                      |
-| File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table` |
-| API -> S3/File        | `source.type=api`                | `sink.type` in {s3, file} | `source.url`, `sink.uri` or `sink.path`, `sink.format`       |
-| S3/File -> DolphinDB  | `source.type` in {s3, file}      | `sink.type=dolphindb`     | `source.uri` or `source.path`, `source.format`, `sink.table` |
+| Recipe                | Source                           | Sink                      | Required Keys                                                     |
+| --------------------- | -------------------------------- | ------------------------- | ----------------------------------------------------------------- |
+| RDBMS -> File         | `source.type=rdbms`              | `sink.type=file`          | `sql.path`, `sql.dialect`, `sink.path`, `sink.format`             |
+| RDBMS -> DuckDB       | `source.type=rdbms`              | `sink.type=duckdb`        | `sql.path`, `sql.dialect`, `sink.table`                           |
+| File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table`      |
+| API -> S3/File        | `source.type=api`                | `sink.type` in {s3, file} | `source.url`, `sink.uri` or `sink.path`, `sink.format`            |
+| S3/File -> DolphinDB  | `source.type` in {s3, file}      | `sink.type=dolphindb`     | `source.uri` or `source.path`, `source.format`, `sink.table`      |
 | DolphinDB -> File     | `source.type=dolphindb`          | `sink.type=file`          | `ddb.script.path`, `ddb.target.table`, `sink.path`, `sink.format` |
 
 Notes:
@@ -644,7 +644,7 @@ Merge observability (minimal):
 | Coverage      | `merge.coverage_pct` | >= 0.99 | P1 if < 0.95 |
 | Late updates  | `merge.late_count`   | 0       | P2 if > 0    |
 
----
+______________________________________________________________________
 
 ## DolphinDB In-Database Transform
 

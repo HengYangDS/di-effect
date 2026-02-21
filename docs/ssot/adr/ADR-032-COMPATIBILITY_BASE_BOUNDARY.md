@@ -18,7 +18,7 @@
 >
 > **Usage**: Import runtime backports and backend selection from the compatibility package; core depends on compat directly.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -31,6 +31,7 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
@@ -38,7 +39,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -46,11 +47,12 @@ di-effect-core must support Python 3.6+ while minimizing conditional logic scatt
 
 The ecosystem also includes stdlib-like modules and extensions that should rely on a stable compat package instead of duplicating fallback logic.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How should the ecosystem centralize runtime backports and backend selection while keeping stable import paths and zero-overhead behavior on modern Python?
+
 ### First-Principles Requirements - Invariants
 
 - **Centralization**: Compatibility logic lives in one package boundary.
@@ -79,7 +81,7 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -90,7 +92,7 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 - **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -105,21 +107,21 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 
 ### Key Object Mapping - SSOT
 
-| Component             | Location                     | Rationale                        |
-| --------------------- | ---------------------------- | -------------------------------- |
-| Runtime backports     | `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` | Consolidated stdlib/backport shims |
-| Metadata helpers      | `di_effect_compat.metadata` | importlib.metadata/entry_points boundary |
-| MapBackend selection  | `di_effect_compat.map_backend`  | Single backend selector          |
-| Attrs wrapper         | `di_effect_compat.attrs`     | Slots default to attrs; Generic guard |
-| Public import paths   | `di_effect_compat.<capability>` + `di_effect_compat.metadata` | Single stable import paths        |
-| Stdlib-name backports | Direct stdlib import path    | Avoid wrapper overhead           |
+| Component             | Location                                                                     | Rationale                                |
+| --------------------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
+| Runtime backports     | `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` | Consolidated stdlib/backport shims       |
+| Metadata helpers      | `di_effect_compat.metadata`                                                  | importlib.metadata/entry_points boundary |
+| MapBackend selection  | `di_effect_compat.map_backend`                                               | Single backend selector                  |
+| Attrs wrapper         | `di_effect_compat.attrs`                                                     | Slots default to attrs; Generic guard    |
+| Public import paths   | `di_effect_compat.<capability>` + `di_effect_compat.metadata`                | Single stable import paths               |
+| Stdlib-name backports | Direct stdlib import path                                                    | Avoid wrapper overhead                   |
 
 **Notes**:
 
 - `contextvars` and `graphlib` use the stdlib import path; backport packages provide the same module name on older Python.
 - Core modules import compat symbols directly from `di_effect_compat` to avoid indirection.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -133,7 +135,7 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 - **Strengths**: Clear responsibility boundary and reduced duplication.
 - **Constraints**: Requires packaging discipline and compat stability.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -146,9 +148,9 @@ The ecosystem also includes stdlib-like modules and extensions that should rely 
 ### Derivation Steps - From Invariants to Design
 
 1. Centralization -> dedicated compat package.
-2. Zero overhead -> stdlib-first imports with no wrappers.
+1. Zero overhead -> stdlib-first imports with no wrappers.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -172,7 +174,7 @@ flowchart LR
 
 **Isolation Mechanism**: Compat owns runtime backports/backends; core depends on compat directly.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -188,7 +190,7 @@ flowchart LR
 | Split package drift | Inconsistent behavior | Medium | Shared CI matrix and contract tests          |
 | Import confusion    | Incorrect module path | Low    | Documentation and migration shim (if needed) |
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -199,7 +201,7 @@ flowchart LR
 - **Public import paths**: `di_effect_compat.<capability>` + `di_effect_compat.metadata`; core does not re-export.
 - **Asyncio shims**: For missing `asyncio.run`/`create_task` (3.6), use local shims as documented in ADR-008.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -208,7 +210,7 @@ flowchart LR
 | Keep compat in core   | Blurs boundary and spreads logic | Not adopted |
 | Ad-hoc version checks | Drift and inconsistency          | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -216,7 +218,7 @@ flowchart LR
 - **ADR-009**: Type variable management
 - **ADR-029**: MapBackend strategy and diagnostics
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -239,16 +241,16 @@ from di_effect_compat.metadata import metadata
 current = metadata.version('di-effect-core')
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------- |
-| 1.6 | 2026-02-13 | Add fail-fast rule for required compat dependencies |
-| 1.5 | 2026-01-28 | Split compat backports into per-capability di_effect_compat modules |
-| 1.4 | 2026-01-28 | Rename compat backend selector module to map_backend |
-| 1.3 | 2026-01-28 | Remove backports re-export shim; compat surface defined |
-| 1.2 | 2026-01-28 | Introduce capability-driven di_effect_compat.attrs slots guard |
-| 1.1 | 2026-01-26 | Remove core re-export requirement |
-| 1.0 | 2026-01-26 | Initial version |
+| Version | Date       | Change                                                              |
+| ------- | ---------- | ------------------------------------------------------------------- |
+| 1.6     | 2026-02-13 | Add fail-fast rule for required compat dependencies                 |
+| 1.5     | 2026-01-28 | Split compat backports into per-capability di_effect_compat modules |
+| 1.4     | 2026-01-28 | Rename compat backend selector module to map_backend                |
+| 1.3     | 2026-01-28 | Remove backports re-export shim; compat surface defined             |
+| 1.2     | 2026-01-28 | Introduce capability-driven di_effect_compat.attrs slots guard      |
+| 1.1     | 2026-01-26 | Remove core re-export requirement                                   |
+| 1.0     | 2026-01-26 | Initial version                                                     |

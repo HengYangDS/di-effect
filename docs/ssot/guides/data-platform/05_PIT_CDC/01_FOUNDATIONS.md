@@ -8,14 +8,14 @@
 - **Last Updated**: 2026-02-08
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
 - [Point-in-Time (PIT) in ODS](#point-in-time-pit-in-ods)
 - [PIT/CDC Meta Tables - SSOT (Minimal)](#pitcdc-meta-tables---ssot-minimal)
 
----
+______________________________________________________________________
 
 ## Point-in-Time (PIT) in ODS
 
@@ -156,13 +156,13 @@ Key takeaways:
 - Store `table_name` as STRING; cast from SYMBOL when writing from raw CDC.
 - Schema details are defined in the PIT/CDC chapters (linked below).
 
-| Table              | Purpose                 | Partition key | Notes |
-| ------------------ | ----------------------- | ------------- | ----- |
-| `cdc_checkpoint`   | resume CDC              | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint---minimal) |
-| `cdc_event_log`    | idempotency             | `event_id`    | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_watermark`    | event-time boundary     | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_late_buffer`  | late-event buffer       | `table_name`  | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_gap_registry` | missing intervals       | `table_name`  | see [04_PIT_QUERY_FAILURES.md](04_PIT_QUERY_FAILURES.md#gap-registry-table-dolphindb) |
+| Table              | Purpose             | Partition key | Notes                                                                                    |
+| ------------------ | ------------------- | ------------- | ---------------------------------------------------------------------------------------- |
+| `cdc_checkpoint`   | resume CDC          | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint---minimal)    |
+| `cdc_event_log`    | idempotency         | `event_id`    | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
+| `cdc_watermark`    | event-time boundary | `job`         | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
+| `cdc_late_buffer`  | late-event buffer   | `table_name`  | see [03_CDC_MERGE_CHECKPOINT.md](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
+| `cdc_gap_registry` | missing intervals   | `table_name`  | see [04_PIT_QUERY_FAILURES.md](04_PIT_QUERY_FAILURES.md#gap-registry-table-dolphindb)    |
 
 Notes:
 
@@ -179,9 +179,9 @@ Key takeaways:
 
 Minimal bootstrap steps:
 
-1) Take a consistent snapshot; store rows in `snapshot_store` with `snapshot_ts` and `binlog_pos`.
-2) Insert snapshot rows into `ods_zipper` with `op` set to `c` (create), `valid_from_ts = snapshot_ts`, and `valid_to_ts = FAR_FUTURE_TS`.
-3) Set `cdc_checkpoint` to the snapshot position and start CDC from the next offset.
+1. Take a consistent snapshot; store rows in `snapshot_store` with `snapshot_ts` and `binlog_pos`.
+1. Insert snapshot rows into `ods_zipper` with `op` set to `c` (create), `valid_from_ts = snapshot_ts`, and `valid_to_ts = FAR_FUTURE_TS`.
+1. Set `cdc_checkpoint` to the snapshot position and start CDC from the next offset.
 
 Notes:
 
@@ -315,12 +315,12 @@ Key takeaways:
 
 Workflow (staged):
 
-1) Freeze: pause compaction if `pit.gap.count` > 0 or `audit.degraded`.
-2) Validate: run PIT invariants and checksum vs last snapshot.
-3) Compact: merge small partitions, rewrite with same keys.
-4) Verify: re-run invariants on compacted partitions.
-5) Archive: move cold partitions to object storage.
-6) Delete: remove archived partitions after TTL.
+1. Freeze: pause compaction if `pit.gap.count` > 0 or `audit.degraded`.
+1. Validate: run PIT invariants and checksum vs last snapshot.
+1. Compact: merge small partitions, rewrite with same keys.
+1. Verify: re-run invariants on compacted partitions.
+1. Archive: move cold partitions to object storage.
+1. Delete: remove archived partitions after TTL.
 
 Policy keys:
 

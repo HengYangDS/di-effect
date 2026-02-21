@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -20,7 +20,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -29,7 +29,7 @@
 This PoC proves low-code ETL from a memmap-backed dataset, using the same
 DSL and IO runtime as other connectors.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -40,7 +40,7 @@ DSL and IO runtime as other connectors.
 - `memmap.layout=dir` enables directory layouts with multiple shard files and a manifest.
 - DolphinDB tables can map to memmap directories by emitting array-like payloads and writing to a `dir` layout.
 
----
+______________________________________________________________________
 
 ## PoC DSL (Memmap IO)
 
@@ -80,7 +80,7 @@ flowchart TD
   scale_array --> load_memmap
 ```
 
----
+______________________________________________________________________
 
 ## PoC DSL (DolphinDB -> Memmap Dir)
 
@@ -143,7 +143,7 @@ Manifest (example):
 }
 ```
 
----
+______________________________________________________________________
 
 ## PoC Run (Minimal)
 
@@ -160,7 +160,7 @@ The PoC uses:
 - A low-code runner (`run_pipeline_with_io`) to execute the pipeline.
 - Optional DolphinDB source registration with a stub reader (no live cluster required).
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -171,7 +171,7 @@ The PoC uses:
 - `memmap.shard.rows` controls row-based chunking; `memmap.shape[0]` must match shard rows.
 - A DolphinDB table can map to a memmap directory by providing a fixed row/column shape and shard size.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

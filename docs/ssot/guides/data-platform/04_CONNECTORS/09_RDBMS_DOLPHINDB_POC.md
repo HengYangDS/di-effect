@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -29,7 +29,7 @@ This PoC is batch-first and demonstrates a SQL-driven extract with
 `source.type = rdbms`, then writes to DolphinDB (`sink.type = dolphindb`)
 and a CSV export sink.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -38,7 +38,7 @@ and a CSV export sink.
 - `sink.type = dolphindb` + `sink.database` + `sink.table` describe DolphinDB outputs.
 - Multi-sink fan-out is inferred via shared `inputs/outputs`; explicit edges stay optional.
 
----
+______________________________________________________________________
 
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
@@ -81,7 +81,7 @@ spec = pipeline('orders_rdbms_to_ddb_csv').steps(
 ).build()
 ```
 
----
+______________________________________________________________________
 
 ## PoC ETL Run (Minimal)
 
@@ -107,7 +107,7 @@ register_file_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -116,7 +116,7 @@ run_pipeline_with_io(spec, io_manager)
 - The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring injects a real `DolphinDbClient`.
 - CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

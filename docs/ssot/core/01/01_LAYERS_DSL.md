@@ -8,7 +8,7 @@
 - **Status**: Complete
 - **Reference map**: [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## This Document Covers
 
@@ -18,29 +18,32 @@
 - Section 4. Core components
 - Section 5. Data flow
 
----
+______________________________________________________________________
 
 ## Target Audience
 
 Developers who have finished the quick start and want a deeper understanding of the layered architecture and design principles.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
 - Read [../00/01_QUICK_START.md](../00/01_QUICK_START.md) and [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
+
 - Understand basic Monad and DI concepts
 
 - **Version**: 6.1 Final (ADR-aligned)
+
 - **Status**: Implementation Ready
 
----
+______________________________________________________________________
 
 ## Document Notes
 
 This document defines the complete DI + Effect framework architecture based on all ADR decisions.
 
 **Key ADRs applied**:
+
 - ADR-002: Five-Layer Effect Architecture
 - ADR-010 + ADR-012: Concurrency model (Injector -> ThreadSafeInjector -> AsyncInjector)
 - ADR-013: Progressive Execution Plan Compilation
@@ -48,7 +51,7 @@ This document defines the complete DI + Effect framework architecture based on a
 - ADR-007: Framework Exceptions Taxonomy
 - ADR-008: Backports Integration
 
----
+______________________________________________________________________
 
 ## 1. Architecture Overview
 
@@ -112,9 +115,9 @@ flowchart LR
 #### Diagram highlights
 
 1. **Clear layering**: five-layer architecture from user code to dependencies with explicit boundaries
-2. **Five-layer path**: Layer 0 error boundary -> Layer 1 pure composition -> Layer 2 extension carrier -> Layer 3 dependency management -> Layer 4 orchestration
-3. **Optional concurrency modes**: single-threaded -> thread-safe -> async, choose per scenario
-4. **Isolation**: each layer depends only on lower layers, avoiding cycles and tight coupling
+1. **Five-layer path**: Layer 0 error boundary -> Layer 1 pure composition -> Layer 2 extension carrier -> Layer 3 dependency management -> Layer 4 orchestration
+1. **Optional concurrency modes**: single-threaded -> thread-safe -> async, choose per scenario
+1. **Isolation**: each layer depends only on lower layers, avoiding cycles and tight coupling
 
 **Key takeaway**: Layered responsibilities ensure maintainability.
 
@@ -131,14 +134,14 @@ flowchart LR
 | Layer         | Component                              | Responsibility                                                        | ADR     |
 | ------------- | -------------------------------------- | --------------------------------------------------------------------- | ------- |
 | **User Code** | Application code                       | Business logic, dependency definitions                                | -       |
-| **DSL Layer** | di.* API                               | User-facing API                                                       | -       |
+| **DSL Layer** | di.\* API                              | User-facing API                                                       | -       |
 | **Layer 0**   | Result[E, T]                           | Explicit error boundary                                               | ADR-023 |
 | **Layer 1**   | Effect[R, E, T]                        | Pure composition (ctx + Result)                                       | ADR-002 |
 | **Layer 2**   | Computation[R, E, T]                   | Extension metadata and policy attachment (policy wrapper over Effect) | ADR-002 |
 | **Layer 3**   | Dependency management (Registry/Scope) | Dependency management and lifecycle                                   | ADR-005 |
 | **Layer 4**   | Injector                               | Runtime orchestration and execution                                   | ADR-004 |
 
----
+______________________________________________________________________
 
 ## 2. Five-Layer Architecture - User View, Three Segments
 
@@ -348,7 +351,7 @@ result.fold(handle_error, handle_success)
 -> Result[Exception, User]
 ```
 
----
+______________________________________________________________________
 
 ## 3. Concurrency Model
 
@@ -500,14 +503,14 @@ class AsyncInjector:
 
 ### 3.6 Concurrency model comparison
 
-| Model                | Resolution cost | Concurrency   | Use cases        |
-| -------------------- | --------------- | ------------- | ---------------- |
+| Model                | Resolution cost | Concurrency     | Use cases        |
+| -------------------- | --------------- | --------------- | ---------------- |
 | Injector             | Baseline        | Single-threaded | CLI, scripts     |
-| ThreadSafeInjector   | Slight          | Medium (<100) | Flask, Django    |
-| AsyncInjector        | Slight          | High (>1000)  | FastAPI, aiohttp |
-| AsyncInjector.gather | I/O benefit     | Very high     | I/O-heavy        |
+| ThreadSafeInjector   | Slight          | Medium (\<100)  | Flask, Django    |
+| AsyncInjector        | Slight          | High (>1000)    | FastAPI, aiohttp |
+| AsyncInjector.gather | I/O benefit     | Very high       | I/O-heavy        |
 
----
+______________________________________________________________________
 
 ## 4. Core Components
 
@@ -833,8 +836,8 @@ class Injector:
 **Compilation optimizations**:
 
 1. Pre-split dependencies into `precompiled`, `lazy`, `dynamic` lists
-2. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
-3. Plan normalization (stable ordering, avoid dict order effects)
+1. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
+1. Plan normalization (stable ordering, avoid dict order effects)
 
 **Performance target**: reduce reflection overhead (see `guides/perf/01_BENCHMARKS.md`)
 
@@ -903,7 +906,7 @@ logger.error(error.to_log_dict())
 #  'path': ['UserService', 'Database']}
 ```
 
----
+______________________________________________________________________
 
 ## 5. Data Flow
 
@@ -926,13 +929,15 @@ flowchart LR
 #### Diagram highlights
 
 1. **Simple registration flow**: register -> Registry -> Graph -> version, 4 steps
-2. **Version management**: increment on each registration for plan invalidation
-3. **Graph sync**: registration updates the dependency graph immediately
+1. **Version management**: increment on each registration for plan invalidation
+1. **Graph sync**: registration updates the dependency graph immediately
 
 **Key takeaway**: Registration takes effect immediately.
+
 ### 5.2 Execution flow - not compiled
 
 **User call**: `result = injector.run(handler, user_id=1)`
+
 1. **Computation.dep** (lazy)
 
 - `inspect.signature(handler)`
@@ -945,7 +950,7 @@ flowchart LR
 - `resolve(Cache)`: `factory()` -> `<RedisCache>`
 
 3. **Execute**: `handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
-4. **Return**: `Result[Exception, User]` (ADR-004)
+1. **Return**: `Result[Exception, User]` (ADR-004)
 
 Note: `RedisCache` is illustrative; any Redis-protocol engine (for example, Dragonfly)
 works when you stay within core Redis commands.
@@ -953,6 +958,7 @@ works when you stay within core Redis commands.
 ### 5.3 Execution flow - compiled, ADR-013
 
 **User call**: `result = injector.run(handler, user_id=1)` (3rd+ call)
+
 1. **Check compiled cache**
 
 - `comp_key = _comp_key(handler)`
@@ -971,6 +977,7 @@ works when you stay within core Redis commands.
 ### 5.4 Async execution flow - ADR-010
 
 **User call**: `result = await async_injector.run(async_handler, user_id=1)`
+
 1. **AsyncInjector.resolve_all** (concurrent)
 
 - `asyncio.gather` runs in parallel:
@@ -979,18 +986,22 @@ works when you stay within core Redis commands.
 - Benefit: targeted speedup via I/O overlap (see `guides/perf/01_BENCHMARKS.md`)
 
 2. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
-3. **Return**: `Result[Exception, User]`
+1. **Return**: `Result[Exception, User]`
 
----
+______________________________________________________________________
 
 ## Next Steps
 
 Read [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md) to learn:
 
 - Module dependency structure
+
 - Extension points
+
 - Design constraints and performance targets
 
 - **Copyright**: (c) 2026 di-effect-core Project
+
 - **License**: Apache 2.0
+
 - **Maintenance**: Active Development

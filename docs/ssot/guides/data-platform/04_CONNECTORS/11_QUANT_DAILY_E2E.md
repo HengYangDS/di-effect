@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-12
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -23,7 +23,7 @@
 - [Orchestration and Researcher Flow](#orchestration-and-researcher-flow)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -34,7 +34,7 @@ This E2E scenario uses A-share daily snapshots landing in MySQL,
 derives CDC events, merges into a PIT zipper table, calculates a
 cross-sectional factor in DolphinDB, and exports the factor to CSV.
 
----
+______________________________________________________________________
 
 ## Scenario Snapshot
 
@@ -46,7 +46,7 @@ cross-sectional factor in DolphinDB, and exports the factor to CSV.
 - Sink: factor results dumped to CSV, plus checkpoint + watermark artifacts.
 - Fallback: when DolphinDB is disabled, factor is computed in Python and exported.
 
----
+______________________________________________________________________
 
 ## End-to-End Flow
 
@@ -69,28 +69,28 @@ flowchart LR
  class Start terminal
 ```
 
----
+______________________________________________________________________
 
 ## Data Model (PIT + Factor)
 
 > **Section Goal**: Keep PIT zipper and factor schema aligned with the pipeline outputs.
 
-| Table | Responsibility | Notes |
-| --- | --- | --- |
-| `dfs://ods/a_share_daily_zipper` | PIT zipper history | `pk`, `payload`, `valid_from_ts`, `valid_to_ts`, `is_current` (as-of via `valid_from_ts <= as_of < valid_to_ts`) |
-| `dfs://factor/a_share_factor_daily` | Cross-sectional factor | `trade_date`, `symbol`, `ret`, `zscore` |
+| Table                               | Responsibility         | Notes                                                                                                            |
+| ----------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `dfs://ods/a_share_daily_zipper`    | PIT zipper history     | `pk`, `payload`, `valid_from_ts`, `valid_to_ts`, `is_current` (as-of via `valid_from_ts <= as_of < valid_to_ts`) |
+| `dfs://factor/a_share_factor_daily` | Cross-sectional factor | `trade_date`, `symbol`, `ret`, `zscore`                                                                          |
 
 Checkpoint + watermark artifacts are persisted alongside the run:
 
-| Artifact | Responsibility | Notes |
-| --- | --- | --- |
-| `cdc_checkpoint.json` | Resume point for CDC | last source + ingest position |
-| `cdc_watermark.json` | Job watermark | event time + updated_at |
-| `factor_stats.json` | Factor stats | mean/sigma/count |
-| `quality_snapshot.json` | Snapshot quality report | row_count + schema checks |
-| `quality_factor.json` | Factor quality report | row_count + schema checks |
+| Artifact                | Responsibility          | Notes                         |
+| ----------------------- | ----------------------- | ----------------------------- |
+| `cdc_checkpoint.json`   | Resume point for CDC    | last source + ingest position |
+| `cdc_watermark.json`    | Job watermark           | event time + updated_at       |
+| `factor_stats.json`     | Factor stats            | mean/sigma/count              |
+| `quality_snapshot.json` | Snapshot quality report | row_count + schema checks     |
+| `quality_factor.json`   | Factor quality report   | row_count + schema checks     |
 
----
+______________________________________________________________________
 
 ## Pipeline DSL (Python)
 
@@ -124,7 +124,7 @@ spec = (
 )
 ```
 
----
+______________________________________________________________________
 
 ## DolphinDB Script
 
@@ -170,7 +170,7 @@ You can also register the as-of variant if you need explicit overrides:
 createFunctionView('calc_daily_factor_asof')
 ```
 
----
+______________________________________________________________________
 
 ## Execution (Docker + Env + Run)
 
@@ -237,7 +237,7 @@ Run the demo:
 RUN-80 examples.quant_scenarios.daily_factor_pipeline
 ```
 
----
+______________________________________________________________________
 
 ## Execution Record (Local)
 
@@ -246,7 +246,7 @@ RUN-80 examples.quant_scenarios.daily_factor_pipeline
 - **Date**: 2026-02-03 (local)
 - **Trade date**: 2026-01-02
 - **Artifacts dir**: `var/artifacts/e2e/<trade_date>/`
-Command (with env):
+  Command (with env):
 
 ```text
 DI_EFFECT_IT_MYSQL_HOST=localhost
@@ -293,6 +293,7 @@ zipper_state.json
 ```
 
 Notes:
+
 - DolphinDB runtime was not enabled in the Python 3.13 run because the `dolphindb` package is unavailable for that interpreter; the demo fell back to the Python factor path.
 
 ### Execution Record (Py312 + DolphinDB)
@@ -301,7 +302,7 @@ Notes:
 - **Python**: 3.12
 - **Trade date**: 2026-01-02
 - **Artifacts dir**: `var/artifacts/e2e/py312/<trade_date>/`
-Command (conda env `py312`; RUN-21 with `--include-e2e`):
+  Command (conda env `py312`; RUN-21 with `--include-e2e`):
 
 ```text
 DI_EFFECT_IT_MYSQL_HOST=localhost
@@ -331,7 +332,7 @@ sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'waterma
 dolphindb: {'enabled': True, 'error': None}
 ```
 
----
+______________________________________________________________________
 
 ## Validation Checklist
 
@@ -344,7 +345,7 @@ dolphindb: {'enabled': True, 'error': None}
 - Quality reports (`quality_snapshot`, `quality_factor`) are `ok=true`.
 - If DolphinDB is enabled, `dolphindb.enabled` is true and `dolphindb.error` is empty.
 
----
+______________________________________________________________________
 
 ## Orchestration and Researcher Flow
 
@@ -428,7 +429,7 @@ from examples.quant_scenarios.daily_factor_pipeline import _register_scripts
 _register_scripts(base_dir)
 ```
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 
@@ -439,7 +440,7 @@ _register_scripts(base_dir)
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
 
----
+______________________________________________________________________
 
 ## Run Evidence (Local Airflow 3, 2026-02-09)
 

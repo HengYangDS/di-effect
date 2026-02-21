@@ -8,7 +8,7 @@
 - **Last Updated**: 2026-02-10
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -28,7 +28,7 @@
 This PoC shows a single transformed dataset being written to multiple sinks
 by modeling each output as a dedicated `load_step`.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -40,7 +40,7 @@ by modeling each output as a dedicated `load_step`.
   separate sinks or adapter-specific behavior if needed.
 - Low-code execution uses `IOManager` + `run_pipeline_with_io`.
 
----
+______________________________________________________________________
 
 ## PoC DSL (Fan-Out)
 
@@ -83,7 +83,7 @@ flowchart TD
   transform_orders --> load_json
 ```
 
----
+______________________________________________________________________
 
 ## PoC ETL Run (Minimal)
 
@@ -120,7 +120,7 @@ spec = pipeline('orders_multi_sink').steps(
 run_pipeline_with_io(spec, io_manager)
 ```
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -128,7 +128,7 @@ run_pipeline_with_io(spec, io_manager)
 - The PoC runner uses file sinks (csv/json) to keep the example dependency-free.
 - In production, adapters resolve the same metadata to real sinks.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

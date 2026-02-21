@@ -6,7 +6,7 @@
 
 **Quick reference** | Print this page for day-to-day development
 
----
+______________________________________________________________________
 
 ## Core Concepts - 30-Second Version
 
@@ -38,7 +38,7 @@ injector.register(Database, lambda: Database())
 db = injector.resolve(Database)
 ```
 
----
+______________________________________________________________________
 
 ## Module Imports
 
@@ -84,7 +84,7 @@ _imports = (
 )
 ```
 
----
+______________________________________________________________________
 
 ## Common Patterns
 
@@ -182,7 +182,7 @@ class B:
         self.a = a
 ```
 
----
+______________________________________________________________________
 
 ## CLI Troubleshooting
 
@@ -199,7 +199,7 @@ class B:
 - Bootstrap: `di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy`.
 - Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 
----
+______________________________________________________________________
 
 ## App-Layer Minimization - Quick Picks
 
@@ -207,13 +207,14 @@ class B:
 
 - **Module packs**: use `register_<domain>(registry)` functions for reusable registration bundles.
 - **Typed config adapter**: inject a single `Config` object; avoid raw env dicts in app code.
-- **DepKey alias map**: explicit TypeKey <-> NameKey bridge to cut glue code.
+- **DepKey alias map**: explicit TypeKey \<-> NameKey bridge to cut glue code.
 - **Provider templates**: reuse lifecycle-aware providers (`__post_init__` / `__pre_destroy__`).
 - **Result pipelines**: compose business flow with Result combinators, not try/except ladders.
 - **Hooks diagnostics**: core emits data-only hooks; extensions format/export.
 - **Registry overlays**: base + environment override packs with `override=True`.
 
 **Continued**:
+
 - **Optional adapters**: integrations live in extensions, lazy-loaded per ADR-025.
 - **Test harness packs**: shared `build_test_injector()` helpers with overrides.
 - **Package reuse**: prefer cachetools/tenacity/structlog/toolz over bespoke utilities.
@@ -223,12 +224,13 @@ class B:
 - **SystemSpec**: merge spec data, then compile to Injector (diffable composition root).
 
 **Continued**:
+
 - **Spec validation**: deterministic checks before compile to avoid runtime surprises.
 - **Spec packs**: reusable SystemSpec builders for pure data composition.
 - **Spec order**: merge base -> env -> test explicitly; use override=True for conflicts.
 - **Spec fingerprint cache**: compute deterministic hash and reuse compiled injectors.
 
----
+______________________________________________________________________
 
 ## Testing Patterns
 
@@ -297,31 +299,32 @@ def test_not_found() -> Any:
     assert 'suggestions' in exc.value.context
 ```
 
----
+______________________________________________________________________
 
 ## Integration Test Environment
 
 Integration tests and smoke scripts always run. By default they use deterministic stubs; set `DI_EFFECT_IT_REAL=1` and provide env vars to enable real connectors.
 
-| Env var | Purpose | Example |
-| --- | --- | --- |
-| DI_EFFECT_IT_REAL | Enable real integration connectors (default uses stubs) | 1 |
-| DI_EFFECT_IT_POSTGRES_DSN | PostgreSQL DSN | postgres://admin:DI_Effect_666!@host:5432/db |
-| DI_EFFECT_IT_MYSQL_HOST | MySQL host | localhost |
-| DI_EFFECT_IT_MYSQL_USER | MySQL user | admin |
-| DI_EFFECT_IT_MYSQL_PASSWORD | MySQL password | DI_Effect_666! |
-| DI_EFFECT_IT_MYSQL_DATABASE | MySQL database | app_db |
-| DI_EFFECT_IT_MYSQL_PORT | MySQL port | 3306 |
-| DI_EFFECT_IT_MSSQL_DSN | MSSQL DSN | Driver=ODBC Driver 17 for SQL Server;Server=host;Database=db;UID=sa;PWD=DI_Effect_666! |
-| DI_EFFECT_IT_DUCKDB_PATH | DuckDB file path | ./var/data/duckdb/warehouse.duckdb |
-| DI_EFFECT_IT_REDIS_URL | Redis URL | redis://host:6379/0 |
-| DI_EFFECT_IT_KAFKA_BOOTSTRAP | Kafka bootstrap | host:9092 |
-| DI_EFFECT_IT_RABBITMQ_URL | RabbitMQ URL | amqp://admin:DI_Effect_666!@host:5672 |
-| DI_EFFECT_IT_DOLPHINDB_URL | DolphinDB URL | host:8848 |
-| DI_EFFECT_IT_DOLPHINDB_USER | DolphinDB user | admin |
-| DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password | DI_Effect_666! |
+| Env var                         | Purpose                                                 | Example                                                                                |
+| ------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| DI_EFFECT_IT_REAL               | Enable real integration connectors (default uses stubs) | 1                                                                                      |
+| DI_EFFECT_IT_POSTGRES_DSN       | PostgreSQL DSN                                          | postgres://admin:DI_Effect_666!@host:5432/db                                           |
+| DI_EFFECT_IT_MYSQL_HOST         | MySQL host                                              | localhost                                                                              |
+| DI_EFFECT_IT_MYSQL_USER         | MySQL user                                              | admin                                                                                  |
+| DI_EFFECT_IT_MYSQL_PASSWORD     | MySQL password                                          | DI_Effect_666!                                                                         |
+| DI_EFFECT_IT_MYSQL_DATABASE     | MySQL database                                          | app_db                                                                                 |
+| DI_EFFECT_IT_MYSQL_PORT         | MySQL port                                              | 3306                                                                                   |
+| DI_EFFECT_IT_MSSQL_DSN          | MSSQL DSN                                               | Driver=ODBC Driver 17 for SQL Server;Server=host;Database=db;UID=sa;PWD=DI_Effect_666! |
+| DI_EFFECT_IT_DUCKDB_PATH        | DuckDB file path                                        | ./var/data/duckdb/warehouse.duckdb                                                     |
+| DI_EFFECT_IT_REDIS_URL          | Redis URL                                               | redis://host:6379/0                                                                    |
+| DI_EFFECT_IT_KAFKA_BOOTSTRAP    | Kafka bootstrap                                         | host:9092                                                                              |
+| DI_EFFECT_IT_RABBITMQ_URL       | RabbitMQ URL                                            | amqp://admin:DI_Effect_666!@host:5672                                                  |
+| DI_EFFECT_IT_DOLPHINDB_URL      | DolphinDB URL                                           | host:8848                                                                              |
+| DI_EFFECT_IT_DOLPHINDB_USER     | DolphinDB user                                          | admin                                                                                  |
+| DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password                                      | DI_Effect_666!                                                                         |
 
 Notes:
+
 - Integration tests do not skip; stubs are used unless `DI_EFFECT_IT_REAL=1` is set.
 - E2E tests are deselected unless `DI_EFFECT_IT_REAL=1` and required service env vars are set.
 - Optional dependencies must be installed for the corresponding connector.
@@ -329,7 +332,7 @@ Notes:
 - See `.env.integration.example` for a template; RUN-41 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) reads `.env.integration.local` when present.
 - Use RUN-40 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to start MSSQL/DolphinDB (optional but recommended for full coverage).
 
----
+______________________________________________________________________
 
 ## Debugging Tips
 
@@ -387,7 +390,7 @@ except DependencyNotFoundError as e:
     # Output: Did you mean: ['Database']
 ```
 
----
+______________________________________________________________________
 
 ## Performance Tuning
 
@@ -462,7 +465,7 @@ async def run_request() -> Any:
     result.fold(lambda error: None, lambda value: None)
 ```
 
----
+______________________________________________________________________
 
 ## Concurrency Safety
 
@@ -509,7 +512,7 @@ async_injector = AsyncInjector()
 result = await async_injector.run(handler)
 ```
 
----
+______________________________________________________________________
 
 ## ADR Quick Index
 
@@ -525,7 +528,7 @@ result = await async_injector.run(handler)
 | 013 | Progressive compilation     | `registry._version`                  |
 | 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`          |
 
----
+______________________________________________________________________
 
 ## Documentation Consistency Checks - when updating ADR/core docs
 
@@ -534,7 +537,7 @@ result = await async_injector.run(handler)
 - Dependency naming follows `dep` / `ctx` / `resolved_dependencies`
 - SSOT metadata block is required after H1 (SSOT-26 in `05_RUNBOOK_REGISTRY.md`)
 
----
+______________________________________________________________________
 
 ## Package Metadata Checks - when updating pyproject.toml
 
@@ -542,7 +545,7 @@ result = await async_injector.run(handler)
 - Extras are MECE; `all` is the full union
 - Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see `05_RUNBOOK_REGISTRY.md`)
 
----
+______________________________________________________________________
 
 ## Common Pitfalls
 
@@ -617,7 +620,7 @@ async def run_request_flow() -> Any:
         await service.do_something()
 ```
 
----
+______________________________________________________________________
 
 ## Coding Conventions
 
@@ -667,7 +670,7 @@ def resolve(self, dep_type: Type[T]) -> T:
     """
 ```
 
----
+______________________________________________________________________
 
 ## Quick Links
 

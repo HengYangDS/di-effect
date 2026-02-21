@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-19
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## SSOT Rules
 
@@ -15,7 +15,7 @@
 - Version, `requires-python`, license, authors, and readme are consistent across packages.
 - Package names are the distribution names; module names live under `src/`.
 
----
+______________________________________________________________________
 
 ## pyproject Layout and Ordering (Required)
 
@@ -24,19 +24,22 @@
 Use the same structure in every `packages/*/pyproject.toml`:
 
 1. Build System Configuration (`[build-system]`)
-2. Project Metadata (`[project]`)
-3. Runtime Dependencies (`dependencies` inside `[project]`)
-4. Entry Points (`[project.scripts]` / `[project.entry-points.*]`, when present)
-5. Optional Dependencies (`[project.optional-dependencies]`, when present)
-6. Build Tool Configuration (`[tool.hatch.build.targets.wheel]`)
+1. Project Metadata (`[project]`)
+1. Runtime Dependencies (`dependencies` inside `[project]`)
+1. Entry Points (`[project.scripts]` / `[project.entry-points.*]`, when present)
+1. Optional Dependencies (`[project.optional-dependencies]`, when present)
+1. Build Tool Configuration (`[tool.hatch.build.targets.wheel]`)
 
 Use the standard divider style (same as `quant-utils-base`):
+
 ```
 # ==============================================================================
 # Section Title
 # ==============================================================================
 ```
+
 and intra-section dividers:
+
 ```
 # ---------------------------------------------------------------------------
 # Subsection Title
@@ -82,21 +85,21 @@ Keep the metadata keys in this order:
 - Policy gate (layout):
   `python -m scripts.checks.check_pyproject_layout`
 
----
+______________________________________________________________________
 
 ## Required Fields (PEP 621)
 
-| Field | Policy | Notes |
-| --- | --- | --- |
-| `[build-system]` | `hatchling` | Single build backend across packages. |
-| `project.name` | `di-effect-*` | Distribution name, kebab-case. |
-| `project.version` | Monorepo release version | Keep versions aligned for a single release train. |
-| `project.requires-python` | `>=3.6,<3.14` | SSOT for supported Python range. |
-| `project.license` | MIT | Use the root LICENSE. |
-| `project.readme` | `README.md` (Markdown) | Use the file + content-type form. |
-| `project.authors` | `di-effect contributors` | Shared authorship line. |
+| Field                     | Policy                   | Notes                                             |
+| ------------------------- | ------------------------ | ------------------------------------------------- |
+| `[build-system]`          | `hatchling`              | Single build backend across packages.             |
+| `project.name`            | `di-effect-*`            | Distribution name, kebab-case.                    |
+| `project.version`         | Monorepo release version | Keep versions aligned for a single release train. |
+| `project.requires-python` | `>=3.6,<3.14`            | SSOT for supported Python range.                  |
+| `project.license`         | MIT                      | Use the root LICENSE.                             |
+| `project.readme`          | `README.md` (Markdown)   | Use the file + content-type form.                 |
+| `project.authors`         | `di-effect contributors` | Shared authorship line.                           |
 
----
+______________________________________________________________________
 
 ## Optional Metadata (Uniform Only)
 
@@ -104,7 +107,7 @@ Keep the metadata keys in this order:
 - If added, they must be identical for every package and synced via `scripts/sync/sync_package_metadata.py`.
 - Keep package-specific positioning in the package README instead of per-package keywords.
 
----
+______________________________________________________________________
 
 ## Build Targets (Hatch)
 
@@ -113,7 +116,7 @@ Keep the metadata keys in this order:
 - `sources = ["src"]`.
 - Keep this in sync with RUN-67.
 
----
+______________________________________________________________________
 
 ## Dependency Policy
 
@@ -143,7 +146,7 @@ Before adding a new third-party dependency, all criteria below must hold:
 
 If a dependency fails any criterion, do not add it; refactor or consolidate existing code instead.
 
----
+______________________________________________________________________
 
 ## Optional Extras Policy
 
@@ -151,7 +154,7 @@ If a dependency fails any criterion, do not add it; refactor or consolidate exis
 - `all` is the union of all extras in the package and must be complete.
 - Keep extra names consistent across packages (for example, `redis`, `kafka`, `pandas`).
 
----
+______________________________________________________________________
 
 ## Shared Extras Registry (Multi-Package)
 
@@ -175,7 +178,7 @@ Auto-generated table. Run RUN-65 to refresh.
 When a new extra becomes multi-package, add its note in
 `scripts/sync/sync_package_metadata_policy.py` and rerun RUN-65.
 
----
+______________________________________________________________________
 
 ## Per-Package Extras Summary (Excluding `all`)
 
@@ -219,11 +222,12 @@ Auto-generated table. Run RUN-65 to refresh.
 | di-effect-web | none | none |
 <!-- extras-per-package:end -->
 
----
+______________________________________________________________________
 
 ## Audit Snapshot (2026-02-09)
 
 Uniform metadata across all packages:
+
 - Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, Markdown readme (`file` + `content-type`).
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.
@@ -231,13 +235,14 @@ Uniform metadata across all packages:
 - Optional dependency markers align with py36 compatibility (boto3==1.23.10, marshmallow==3.14.1) and patch-level Python minima (python_full_version >= 3.7.1 for openai; python_full_version >= 3.6.1 for pandas/pydantic).
 
 Checks passing:
+
 - RUN-02 (dependency consistency)
 - RUN-03 (package metadata consistency)
 - RUN-04 (optional dependency usage)
 - RUN-05 (optional extras MECE/SSOT)
 - RUN-08 (package build target consistency)
 
----
+______________________________________________________________________
 
 ## Automation
 

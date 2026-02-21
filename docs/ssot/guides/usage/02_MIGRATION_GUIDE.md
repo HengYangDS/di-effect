@@ -7,15 +7,15 @@
 - **Last Updated**: 2026-02-20
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
----
+______________________________________________________________________
 
 ## Overview
 
 This guide helps you migrate from other Python DI frameworks to di-effect-core. We compare three popular frameworks:
 
 1. **dependency-injector** - the most popular Python DI framework
-2. **injector** - Google-style DI
-3. **pinject** - Pinterest's lightweight DI framework
+1. **injector** - Google-style DI
+1. **pinject** - Pinterest's lightweight DI framework
 
 **Why di-effect-core?**
 
@@ -28,7 +28,7 @@ This guide helps you migrate from other Python DI frameworks to di-effect-core. 
 **Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping registration explicit.
 See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE_EXAMPLES.md Section 11.
 
----
+______________________________________________________________________
 
 ## Core migration deltas (0.3+)
 
@@ -39,13 +39,14 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and guides/usage/01_CODE
 - **Config sources are explicit**: stdlib config source registries were removed; pass sources directly or use `build_config_sources()`.
 - **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass them to `load_config_file()`/`load_config()`.
 
----
+______________________________________________________________________
 
 ## Migrating from dependency-injector
 
 ### Basic registration
 
 **dependency-injector**:
+
 ```python
 from dependency_injector import containers, providers
 
@@ -74,6 +75,7 @@ class Container(containers.DeclarativeContainer):
 ```
 
 **di_effect_core**:
+
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
@@ -142,6 +144,7 @@ register_data_access(di, config)
 ### Dependency injection
 
 **dependency-injector**:
+
 ```python
 from typing import Any
 from dependency_injector.wiring import inject, Provide
@@ -163,6 +166,7 @@ def get_user(user_id: int, service: UserService = Provide[Container.user_service
 ```
 
 **di_effect_core**:
+
 ```python
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
@@ -201,6 +205,7 @@ def get_user_manual(user_id: int) -> User:
 ### Configuration management
 
 **dependency-injector**:
+
 ```python
 import yaml
 
@@ -221,6 +226,7 @@ container.config.from_yaml('config.yml')
 ```
 
 **di_effect_core**:
+
 ```python
 # di-effect-core does not provide config management; use standard libraries
 import yaml
@@ -252,17 +258,18 @@ with open('config.yml') as f:
 - Plugins should expose a manifest compatible with the core schema:
   - Prefer `di_effect_core.hooks.plugins.Manifest` (or `manifest().to_dict()`).
   - Validate via `python -m scripts.checks.check_plugin_manifest_schema` or `doctor plugins --check`.
-- [ ] Group registrations into module packs (register_<domain>)
+- [ ] Group registrations into module packs (register\_<domain>)
 - [ ] Move configuration management to a separate module
 - [ ] Update tests
 
----
+______________________________________________________________________
 
 ## Migrating from injector
 
 ### Basic registration
 
 **injector**:
+
 ```python
 from injector import Injector, singleton, provider, Module
 
@@ -288,6 +295,7 @@ injector = Injector([AppModule()])
 ```
 
 **di_effect_core**:
+
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
@@ -319,6 +327,7 @@ di.register(
 ### Dependency injection
 
 **injector**:
+
 ```python
 from injector import inject, Injector
 
@@ -336,6 +345,7 @@ controller = injector.get(UserController)
 ```
 
 **di_effect_core**:
+
 ```python
 from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
@@ -374,6 +384,7 @@ controller_registered = injector.resolve(UserControllerRegistered)
 ### Provider methods
 
 **injector**:
+
 ```python
 from injector import Module, provider, singleton
 
@@ -398,6 +409,7 @@ class DatabaseModule(Module):
 ```
 
 **di_effect_core**:
+
 ```python
 # di-effect-core uses lambda or plain functions
 from di_effect_core.runtime.di import di
@@ -434,13 +446,14 @@ di.register(Database, lambda: create_database(di.resolve(Config)), scope=Scope.S
 - [ ] Update get() calls to resolve()
 - [ ] Test DI behavior
 
----
+______________________________________________________________________
 
 ## Migrating from pinject
 
 ### Basic binding
 
 **pinject**:
+
 ```python
 from typing import Any
 import pinject
@@ -456,6 +469,7 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 ```
 
 **di_effect_core**:
+
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
@@ -470,6 +484,7 @@ di.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 ### Implicit binding
 
 **pinject**:
+
 ```python
 # pinject auto-discovers dependencies
 from typing import Any
@@ -485,6 +500,7 @@ service = obj_graph.provide(UserService)
 ```
 
 **di_effect_core**:
+
 ```python
 # di-effect-core requires explicit registration (safer)
 from di_effect_core.injector.core import Injector
@@ -512,7 +528,7 @@ service = di.resolve(UserService)
 - [ ] Replace provide() with resolve()
 - [ ] Add type annotations (required by di-effect-core)
 
----
+______________________________________________________________________
 
 ## Feature Comparison
 
@@ -527,7 +543,7 @@ service = di.resolve(UserService)
 | Learning curve           | Medium              | Low         | Low     | Medium-high (FP concepts)                     |
 | Community support        | Large               | Medium      | Small   | New framework                                 |
 
----
+______________________________________________________________________
 
 ## Advanced Migration
 
@@ -536,6 +552,7 @@ service = di.resolve(UserService)
 **Existing frameworks**: typically no async DI support
 
 **di_effect_core**:
+
 ```python
 import asyncio
 from typing import Any
@@ -569,6 +586,7 @@ async def run_async_flow() -> Any:
 **Existing frameworks**: no Effect support
 
 **di_effect_core**:
+
 ```python
 from typing import List, Tuple
 from di_effect_core.runtime.effect import Effect
@@ -630,6 +648,7 @@ result = di.run(get_user_with_orders, user_id=123)
 **Existing frameworks**: you manage thread safety manually
 
 **di_effect_core**:
+
 ```python
 from typing import Any
 from di_effect_core.injector.threading import ThreadSafeInjector
@@ -655,7 +674,7 @@ for t in threads:
     t.join()
 ```
 
----
+______________________________________________________________________
 
 ## FAQ
 
@@ -737,17 +756,17 @@ def test_user_service() -> Any:
 
 **A**: It depends on project size:
 
-- **Small** (<1000 LOC): 1-2 days
+- **Small** (\<1000 LOC): 1-2 days
 - **Medium** (1000-10000 LOC): 1-2 weeks
 - **Large** (>10000 LOC): 2-4 weeks
 
 Recommended staged migration:
 
 1. New features use di-effect-core
-2. Migrate legacy modules gradually
-3. Run both frameworks in parallel for a while
+1. Migrate legacy modules gradually
+1. Run both frameworks in parallel for a while
 
----
+______________________________________________________________________
 
 ## Migration Strategy
 
@@ -779,11 +798,11 @@ new_di = Injector()
 
 Only for:
 
-- Very small projects (<500 LOC)
+- Very small projects (\<500 LOC)
 - Full test coverage (>80%)
 - Can tolerate short interruptions
 
----
+______________________________________________________________________
 
 ## Best Practices
 
@@ -938,7 +957,7 @@ def test_user_service() -> Any:
     # Then migrate production code
 ```
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
@@ -1002,31 +1021,35 @@ def get_user_typed(user_id: int, service: UserService) -> User:
     return service.get_user(user_id)
 ```
 
----
+______________________________________________________________________
 
 ## Next Steps
 
 After migration, explore advanced features:
 
 1. **Progressive compilation** (ADR-013): performance targets in BENCHMARK_SPEC
-2. **Async DI** (ADR-010): AsyncInjector support
-3. **Observability** (ADR-015): OpenTelemetry integration (extension-only)
-4. **Effect composition**: functional programming patterns
-5. **Lazy dependencies**: circular dependency resolution
+1. **Async DI** (ADR-010): AsyncInjector support
+1. **Observability** (ADR-015): OpenTelemetry integration (extension-only)
+1. **Effect composition**: functional programming patterns
+1. **Lazy dependencies**: circular dependency resolution
 
 See:
 
 - [01_COMPILATION_CACHE.md](../../core/04/01_COMPILATION_CACHE.md)
 - [01_IMPLEMENTATION_GUIDE.md](../../core/05/01_IMPLEMENTATION_GUIDE.md)
 
----
+______________________________________________________________________
 
 ## Get Help
 
 - **Docs**: [01_QUICK_START.md](../../core/00/01_QUICK_START.md)
+
 - **API reference**: [01_CORE_TYPES_SPEC.md](../../core/02/01_CORE_TYPES_SPEC.md)
+
 - **Implementation details**: [01_CORE_TYPES_IMPLEMENTATION.md](../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+
 - **Issue tracking**: GitHub Issues (to be created)
 
 - **Last Updated**: 2026-02-20
+
 - **Contributors**: Submit your migration notes and best practices.

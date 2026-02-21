@@ -15,9 +15,8 @@
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
 > **Usage**: Opt into the global cache only for explicitly shareable resources; default per-Injector isolation remains unchanged.
->
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -30,23 +29,25 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Some resources are expensive to create and can be shared across Injectors within a process. A global cache may reduce overhead while keeping default isolation intact.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: Should the framework provide an optional GlobalCache to reuse resources across Injectors?
+
 ### First-Principles Requirements - Invariants
 
 - **Isolation by default**: No implicit global sharing.
@@ -78,7 +79,7 @@ Some resources are expensive to create and can be shared across Injectors within
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -91,9 +92,10 @@ Some resources are expensive to create and can be shared across Injectors within
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -107,7 +109,7 @@ Some resources are expensive to create and can be shared across Injectors within
 - ScopedCache is always used by ScopeManager; GlobalCache is an optional overlay, not a replacement.
 - HybridCache (global + scoped) is optional and belongs in a performance extension (for example `di-effect-perf`), not core.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -121,7 +123,7 @@ Some resources are expensive to create and can be shared across Injectors within
 - **Strengths**: Reuse expensive resources when desired.
 - **Constraints**: Requires explicit cleanup to avoid leaks.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -131,9 +133,9 @@ Some resources are expensive to create and can be shared across Injectors within
 ### Derivation Steps - From Invariants to Design
 
 1. Isolation by default -> GlobalCache is opt-in.
-2. Lifecycle safety -> explicit cleanup APIs.
+1. Lifecycle safety -> explicit cleanup APIs.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -159,7 +161,7 @@ flowchart LR
 
 **Isolation Mechanism**: GlobalCache is opt-in and process-local; default Injector isolation remains unchanged.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -174,7 +176,7 @@ flowchart LR
 | --------------- | ------------------ | ------ | --------------------------------------- |
 | Lifecycle leaks | Resource retention | Medium | Provide explicit close and cleanup APIs |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -183,7 +185,7 @@ flowchart LR
 | Always global      | Breaks isolation              | Not adopted |
 | User-managed cache | Boilerplate and inconsistency | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -191,7 +193,7 @@ flowchart LR
 - **ADR-013**: Progressive compilation
 - cachetools: https://pypi.org/project/cachetools/
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -244,11 +246,11 @@ Notes:
 - Keep keys low-cardinality to avoid cache blowups.
 - Include scope name only when scope affects instance identity.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
+| Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
-| 2.2 | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0 | 2026-01-21 | Global cache proposal |
+| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
+| 1.0     | 2026-01-21 | Global cache proposal                           |

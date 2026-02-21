@@ -5,7 +5,7 @@
 - **Reference map**: [../data-platform/00_INTRO/02_OVERVIEW.md](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Purpose**: Guide for writing, running, and analyzing performance benchmarks
 
----
+______________________________________________________________________
 
 ## Overview
 
@@ -14,11 +14,11 @@ Performance benchmarks validate that di-effect meets performance targets and det
 ### Key Principles
 
 1. **Reproducibility**: Same environment = same results
-2. **Standard Tooling**: Use pytest-benchmark (no custom runners)
-3. **Clear Separation**: Tests in `tests/benchmarks/`, tools in `scripts/benchmarks/`, data in `var/benchmarks/`
-4. **Regression Detection**: Compare against versioned baselines
+1. **Standard Tooling**: Use pytest-benchmark (no custom runners)
+1. **Clear Separation**: Tests in `tests/benchmarks/`, tools in `scripts/benchmarks/`, data in `var/benchmarks/`
+1. **Regression Detection**: Compare against versioned baselines
 
----
+______________________________________________________________________
 
 ## Directory Structure
 
@@ -42,7 +42,7 @@ di-effect/
     `-- latest.json            # Latest benchmark run
 ```
 
----
+______________________________________________________________________
 
 ## Writing Benchmarks
 
@@ -99,7 +99,7 @@ def simple_services():
     return ServiceA, ServiceB, ServiceC
 ```
 
----
+______________________________________________________________________
 
 ## Running Benchmarks
 
@@ -142,7 +142,7 @@ pytest tests/benchmarks/ --benchmark-compare
 pytest tests/benchmarks/ --benchmark-histogram=var/benchmarks/histogram
 ```
 
----
+______________________________________________________________________
 
 ## Managing Baselines
 
@@ -167,6 +167,7 @@ python -m scripts.benchmarks.baseline list
 ```
 
 Output:
+
 ```
 Available baselines:
 
@@ -181,7 +182,7 @@ Available baselines:
 python -m scripts.benchmarks.baseline set 1
 ```
 
----
+______________________________________________________________________
 
 ## Regression Detection
 
@@ -193,6 +194,7 @@ python -m scripts.benchmarks.compare
 ```
 
 Output:
+
 ```
 ================================================================================
 BENCHMARK COMPARISON
@@ -229,7 +231,7 @@ python -m scripts.benchmarks.compare --fail
 python -m scripts.benchmarks.compare --threshold 0.15 --fail
 ```
 
----
+______________________________________________________________________
 
 ## Performance Targets
 
@@ -257,7 +259,7 @@ python -m scripts.benchmarks.compare --threshold 0.15 --fail
 - Deep (10-level): < 10ms
 - Wide (10 deps): < 8ms
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
@@ -266,6 +268,7 @@ python -m scripts.benchmarks.compare --threshold 0.15 --fail
 **Cause**: System noise, background processes
 
 **Solution**:
+
 ```bash
 # Increase rounds for more stable median
 pytest tests/benchmarks/ --benchmark-min-rounds=500
@@ -279,6 +282,7 @@ pytest tests/benchmarks/ --benchmark-min-rounds=500
 **Cause**: Haven't created baseline yet
 
 **Solution**:
+
 ```bash
 # Run benchmarks
 pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
@@ -292,13 +296,14 @@ python -m scripts.benchmarks.baseline save initial
 **Cause**: Running on slower machine or Python version
 
 **Solution**:
+
 ```bash
 # Create new baseline for this environment
 pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
 python -m scripts.benchmarks.baseline save ci_py311
 ```
 
----
+______________________________________________________________________
 
 ## Best Practices
 
@@ -361,7 +366,7 @@ def test_registry_cache(benchmark):
     ...
 ```
 
----
+______________________________________________________________________
 
 ## See Also
 

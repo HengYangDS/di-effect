@@ -16,7 +16,7 @@
 >
 > **Usage**: Async execution is opt-in; the sync path remains the default.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -29,6 +29,7 @@
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
+
 - [Impact Assessment](#impact-assessment)
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
@@ -36,17 +37,18 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 I/O-bound workloads benefit from async resolution and execution. The framework must provide an async path while preserving the synchronous API and semantics.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
 **Core Question**: How can the framework support async dependency resolution and execution without breaking synchronous semantics?
+
 ### First-Principles Requirements - Invariants
 
 - **Semantic parity**: Async and sync paths produce equivalent results.
@@ -77,7 +79,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 
 **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets). This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -90,11 +92,12 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses (see [guidelines.md](../../rules/guidelines.md)).
 
 **Continued**:
+
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and backports; avoid custom event loop wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -107,7 +110,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 | Semantic parity | Async path mirrors sync resolution semantics |
 | Explicit opt-in | Separate AsyncInjector API                   |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -121,7 +124,7 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 - **Strengths**: I/O parallelism without altering sync semantics.
 - **Constraints**: Requires async-aware integration by users.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -131,9 +134,9 @@ I/O-bound workloads benefit from async resolution and execution. The framework m
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
-2. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
+1. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -159,7 +162,7 @@ flowchart LR
 
 **Isolation Mechanism**: AsyncInjector is the only async entrypoint; sync Injector is unchanged.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -176,7 +179,7 @@ flowchart LR
 | Version gaps               | to_thread missing on older versions | Medium | Backport and fallback strategy                 |
 | Ordering ambiguity         | Non-deterministic resolution        | Medium | Preserve gather order and stable plan ordering |
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -184,7 +187,7 @@ flowchart LR
 - **Async path**: AsyncInjector is optional and explicit.
 - **Fallback**: Provide an executor-backed `to_thread` shim on Python 3.6-3.8; any shared backport must follow ADR-008.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -193,7 +196,7 @@ flowchart LR
 | Sync-only              | Insufficient for I/O-heavy workloads | Not adopted |
 | Third-party event loop | Added dependency and complexity      | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -201,7 +204,7 @@ flowchart LR
 - **ADR-012**: Thread safety strategy
 - **ADR-013**: Progressive compilation
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -265,11 +268,11 @@ Notes:
   match signature order, ensure the dependency map preserves insertion order.
 - The to_thread shim is local (see `di_effect_core.concurrency.asyncio`) and avoids extra dependencies.
 
----
+______________________________________________________________________
 
 ## Version History
 
-| Version | Date | Change |
-| ------- | ---------- | ----------------------------------------------- |
-| 2.2 | 2026-01-26 | Rename deps node ids to providers in diagram |
-| 1.0 | 2026-01-21 | Initial async direction |
+| Version | Date       | Change                                       |
+| ------- | ---------- | -------------------------------------------- |
+| 2.2     | 2026-01-26 | Rename deps node ids to providers in diagram |
+| 1.0     | 2026-01-21 | Initial async direction                      |
