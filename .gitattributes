@@ -99,6 +99,7 @@ Makefile export-ignore
 *.md export-ignore
 README.md -export-ignore
 CHANGELOG.md -export-ignore
+docs/release/CHANGELOG.md -export-ignore
 LICENSE -export-ignore
 
 # Diff settings for specific files

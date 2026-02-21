@@ -41,7 +41,7 @@ tools/dagster/dagster_home/logs/
 tools/dagster/dagster_home/storage/
 tools/datahub/.datahub/
 
-.env.integration.local
+.config/env/.env.integration.local
 .build/
 build/
 dist/
