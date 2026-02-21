@@ -1,9 +1,10 @@
 # Code Quality Report
 
-**Document ID**: DOC-GUIDE-008
-**Last Updated**: 2026-02-20
-**Status**: Active
-**Owner**: Engineering Team
+- **Document ID**: DOC-GUIDE-035
+- **Owner**: Engineering Team
+- **Status**: Active
+- **Last Updated**: 2026-02-20
+- **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ## Executive Summary
 

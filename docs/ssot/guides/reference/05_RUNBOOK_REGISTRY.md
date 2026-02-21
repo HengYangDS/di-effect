@@ -33,6 +33,7 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 <!-- CLI-INVENTORY:START -->
 | Command | Purpose | Source |
 | --- | --- | --- |
+| `python -m scripts.benchmarks.compare` | Compare benchmark results against baseline. | `scripts/benchmarks/compare.py` |
 | `python -m scripts.checks.check_cli_completions` | Check that CLI completion scripts are up to date. | `scripts/checks/check_cli_completions.py` |
 | `python -m scripts.checks.check_cli_config` | Check CLI scripts for config option wiring. | `scripts/checks/check_cli_config.py` |
 | `python -m scripts.checks.check_cli_framework` | Ensure repo CLI scripts do not use argparse. | `scripts/checks/check_cli_framework.py` |
@@ -64,7 +65,6 @@ See `09_AUTONOMOUS_EXECUTION.md` for the protocol and assumption schema.
 | `python -m scripts.maintenance.normalize_tools_state` | Normalize tool state from tools/ into var/tools. | `scripts/maintenance/normalize_tools_state.py` |
 | `python -m scripts.maintenance.normalize_var_layout` | Normalize var/ layout into canonical subdirectories. | `scripts/maintenance/normalize_var_layout.py` |
 | `python -m scripts.maintenance.summarize_assumptions` | Summarize assumption logs from evidence directories. | `scripts/maintenance/summarize_assumptions.py` |
-| `python -m scripts.migrate_research` | Migrate research directory to new structure. | `scripts/migrate_research.py` |
 | `python -m scripts.ops.airflow_ops` | Airflow docker-compose helper for pause/trigger/clean operations. | `scripts/ops/airflow_ops.py` |
 | `python -m scripts.run.run_changed_tests` | Run tests based on git changes. | `scripts/run/run_changed_tests.py` |
 | `python -m scripts.run.run_daily_snapshots` | Run daily evidence snapshots for policy and data platform golden path. | `scripts/run/run_daily_snapshots.py` |
