@@ -106,6 +106,7 @@ def run(
             raise SystemExit(1)
         python_exe = selected
     env = apply_pythonpath()
+    _add_warning_filter(env, 'ignore::DeprecationWarning:mypy_extensions')
     return _run_mypy(root, env, python_exe)
 
 
@@ -200,6 +201,18 @@ def _probe_mypy(python_exe: Path) -> None:
             file=sys.stderr,
         )
         raise SystemExit(1)
+
+
+def _add_warning_filter(env: dict, filter_spec: str) -> None:
+    """Add a PYTHONWARNINGS filter without dropping existing values."""
+    current = env.get('PYTHONWARNINGS', '')
+    if not current:
+        env['PYTHONWARNINGS'] = filter_spec
+        return
+    parts = [item.strip() for item in current.split(',') if item.strip()]
+    if filter_spec in parts:
+        return
+    env['PYTHONWARNINGS'] = ','.join([filter_spec, *parts])
 
 
 def _run_mypy(root: Path, env: dict, python_exe: Path) -> int:

@@ -141,6 +141,8 @@ asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
   "ignore:.*get_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
   "ignore:.*set_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
+  "ignore::DeprecationWarning:mypy_extensions",
+  "ignore::pluggy.PluggyTeardownRaisedWarning",
 ]
 
 [tool.pytest_env]
