@@ -50,7 +50,7 @@ Start with: **`quickstart/01_hello_di.ipynb`**
 
 ### Quickstart Series (⭐ START HERE)
 
-Complete these 3 notebooks in order for a solid foundation:
+Complete these 4 notebooks in order for a solid foundation:
 
 #### 📓 01_hello_di.ipynb
 **Time**: 20 minutes | **Level**: Beginner | **Status**: ✅ Complete
@@ -101,9 +101,28 @@ Build your first data transformation pipeline. Learn to:
 
 ---
 
+#### 📓 04_production_patterns.ipynb
+**Time**: 45 minutes | **Level**: Advanced | **Status**: ✅ Complete
+
+Production-ready patterns for robust pipelines. Learn to:
+- Implement retry with exponential backoff
+- Add structured JSON logging
+- Use checkpoints for crash recovery
+- Handle errors with Result[E, T]
+- Monitor performance with timing
+
+**Interactive features**:
+- ✅ 5 production patterns with working code
+- ✅ Retry simulation with flaky API
+- ✅ Checkpoint save/resume demonstration
+- ✅ Result-based error pipeline
+- ✅ Performance monitoring decorator
+
+---
+
 ### Coming Soon
 
-#### 📓 04_effect_patterns.ipynb
+#### 📓 05_effect_patterns.ipynb
 **Time**: 25 minutes | **Level**: Intermediate
 Combine Result with dependency injection using Effect[R, E, T].
 
@@ -242,6 +261,95 @@ Launch interactive environment:
 
 ---
 
+## 🔧 Troubleshooting
+
+### Common Issues and Solutions
+
+#### Issue 1: ModuleNotFoundError
+
+```
+ModuleNotFoundError: No module named 'di_effect_core'
+```
+
+**Solution**: Install packages from repository root
+```bash
+pip install -e packages/di-effect-core
+pip install -e packages/di-effect-data
+```
+
+---
+
+#### Issue 2: Kernel Dies When Running Cells
+
+**Symptoms**: Kernel crashes, notebook becomes unresponsive
+
+**Solutions**:
+1. **Restart kernel**: Kernel → Restart Kernel
+2. **Clear outputs**: Cell → All Output → Clear
+3. **Check memory**: Large datasets may exhaust RAM
+4. **Update packages**: `pip install --upgrade jupyter ipykernel`
+
+---
+
+#### Issue 3: Cells Execute Out of Order
+
+**Problem**: Running cells out of sequence causes errors
+
+**Solution**: Always run cells top-to-bottom
+- Use: Cell → Run All Above
+- Or: Kernel → Restart & Run All
+
+---
+
+#### Issue 4: Mermaid Diagrams Don't Render
+
+**Problem**: Mermaid code shows as text, not diagram
+
+**Solutions**:
+1. **Jupyter Classic**: Install extension
+   ```bash
+   pip install jupyter-mermaid
+   jupyter nbextension enable --py jupyter_mermaid
+   ```
+
+2. **JupyterLab**: Install extension
+   ```bash
+   jupyter labextension install jupyterlab-mermaid
+   ```
+
+3. **VS Code**: Built-in support (should work automatically)
+
+4. **Alternative**: Copy Mermaid code to https://mermaid.live for rendering
+
+---
+
+#### Issue 5: Import Errors in Notebook Cells
+
+```python
+ImportError: cannot import name 'Injector' from 'di_effect_core.injector'
+```
+
+**Solution**: Check import paths match installed packages
+```python
+# Correct import
+from di_effect_core.injector.core import Injector
+
+# Wrong import
+from di_effect_core.injector import Injector  # Missing .core
+```
+
+---
+
+### Getting Help
+
+1. **Check error messages**: Read the full traceback
+2. **Restart kernel**: Often fixes transient issues
+3. **Run from fresh**: Kernel → Restart & Run All
+4. **Check examples**: Compare with working Python examples in `examples/`
+5. **Open issue**: If problem persists, report with notebook + error
+
+---
+
 ## FAQ
 
 **Q: Do I need Jupyter to use di-effect?**
@@ -259,6 +367,15 @@ A: Open an issue with the `notebook` label.
 **Q: Can I use VS Code instead of Jupyter?**
 A: Yes! VS Code has excellent notebook support.
 
+**Q: Which Python version is required?**
+A: Python 3.11+ recommended for notebooks. Core library supports 3.6-3.13.
+
+**Q: Can I run notebooks in Google Colab?**
+A: Yes, but you'll need to install packages first:
+```python
+!pip install git+https://github.com/your-org/di-effect.git#subdirectory=packages/di-effect-core
+```
+
 ---
 
 ## Resources
@@ -269,5 +386,5 @@ A: Yes! VS Code has excellent notebook support.
 
 ---
 
-**Total Learning Time**: ~75 minutes for quickstart series
+**Total Learning Time**: ~2 hours for complete quickstart series (4 notebooks)
 **Status**: Active development - [Give Feedback](https://github.com/your-org/di-effect/issues/new?labels=notebook,feedback)

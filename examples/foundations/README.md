@@ -129,6 +129,42 @@ After completing foundations:
 - Check [../data_ingestion/](../data_ingestion/) for data connectors
 - Explore [../quant_scenarios/](../quant_scenarios/) for real-world quantitative finance examples
 
+## Cross-References: Related Examples
+
+Each example connects to other concepts. Here's how they relate:
+
+### From injector_basics.py
+- **Next**: `injector_dependencies.py` - Learn dependency graph construction
+- **Advanced**: `injector_scopes.py` - Understand lifecycle management
+- **See also**: `notebooks/quickstart/01_hello_di.ipynb` - Interactive learning
+
+### From result_basics.py
+- **Next**: `result_patterns.py` - Composition patterns
+- **Combine with**: `effect_basics.py` - Result + Reader monad
+- **See also**: `notebooks/quickstart/02_result_patterns.ipynb` - Interactive learning
+
+### From effect_basics.py
+- **Prerequisites**: `result_patterns.py` - Understand Result first
+- **Next**: `effect_patterns.py` - Advanced composition
+- **Apply**: `computation_basics.py` - Wrap for DI
+
+### From injector_async.py
+- **Prerequisites**: `injector_scopes.py` - Understand scopes
+- **Compare**: `effect_patterns.py` - Different concurrency model
+- **Production**: `../quant_scenarios/daily_factor_pipeline.py` - Real async I/O
+
+### From lazy_dependencies.py
+- **Prerequisites**: `injector_dependencies.py` - Know dependency graphs
+- **See also**: `notebooks/quickstart/01_hello_di.ipynb` - Error handling section
+- **Pattern**: Breaks cycles without coupling
+
+### From markers_advanced.py
+- **Prerequisites**: `injector_basics.py` - Basic Inject[T] usage
+- **See also**: `../data_ingestion/rdbms_connector.py` - ConfigKey in action
+- **Advanced**: Param/Value/ConfigKey semantics
+
+---
+
 ## Tips
 
 1. **Follow the order** - Each example builds on previous concepts
@@ -136,3 +172,4 @@ After completing foundations:
 3. **Read docstrings** - Each file explains what/why/how
 4. **Modify and break** - Best way to learn is by experimenting
 5. **Take breaks** - Absorb one phase before moving to next
+6. **Use cross-references** - Jump to related examples when concepts connect

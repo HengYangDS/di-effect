@@ -116,3 +116,17 @@ def main() -> None:
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Related Examples
+# ============================================================================
+
+
+def _related_examples() -> None:
+    """Related examples for learning progression.
+
+    Next: result_patterns.py - Composition patterns (map, flat_map, railway programming)
+    Combine with: effect_basics.py - Result + Reader monad = Effect[R,E,T]
+    See also: notebooks/quickstart/02_result_patterns.ipynb - Interactive learning
+    Pattern: Railway-oriented programming - explicit error channels without exceptions
+    """

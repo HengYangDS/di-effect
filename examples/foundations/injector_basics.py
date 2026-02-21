@@ -97,3 +97,17 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+# ============================================================================
+# Related Examples
+# ============================================================================
+
+
+def _related_examples() -> None:
+    """Related examples for learning progression.
+
+    Next: injector_dependencies.py - Learn dependency graph construction
+    Advanced: injector_scopes.py - Understand lifecycle management (SINGLETON/TRANSIENT)
+    See also: notebooks/quickstart/01_hello_di.ipynb - Interactive learning with exercises
+    Pattern: Dependency Injection basics - foundation for all other examples
+    """
