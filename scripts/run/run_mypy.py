@@ -14,6 +14,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -57,6 +59,11 @@ PATHS_ARGUMENT = typer.Argument(
     None,
     help='Files or directories to type-check (defaults to full config).',
 )
+DAEMON_OPTION = typer.Option(
+    None,
+    '--daemon/--no-daemon',
+    help='Use dmypy daemon for incremental speedups.',
+)
 
 # Helpers
 
@@ -68,8 +75,9 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
     paths: Optional[List[Path]] = PATHS_ARGUMENT,
+    daemon: Optional[bool] = DAEMON_OPTION,
 ) -> int:
-    args = SimpleNamespace(paths=paths)
+    args = SimpleNamespace(paths=paths, daemon=daemon)
     apply_cli_options(
         ctx,
         args,
@@ -116,7 +124,8 @@ def run(
     env = apply_pythonpath()
     _add_warning_filter(env, 'ignore::DeprecationWarning')
     targets = _resolve_targets(root, args.paths or [])
-    return _run_mypy(root, env, python_exe, targets)
+    use_daemon = _resolve_daemon(args.daemon, targets)
+    return _run_mypy(root, env, python_exe, targets, use_daemon=use_daemon)
 
 
 # ============================================================================
@@ -224,8 +233,22 @@ def _add_warning_filter(env: dict, filter_spec: str) -> None:
     env['PYTHONWARNINGS'] = ','.join([filter_spec, *parts])
 
 
-def _run_mypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> int:
+def _run_mypy(
+    root: Path,
+    env: dict,
+    python_exe: Path,
+    targets: List[str],
+    *,
+    use_daemon: bool,
+) -> int:
     """Run mypy."""
+    if use_daemon:
+        if not targets:
+            print('dmypy requested without targets; falling back to full mypy.', file=sys.stderr)
+        elif _probe_dmypy(python_exe):
+            return _run_dmypy(root, env, python_exe, targets)
+        else:
+            print('dmypy not available; falling back to mypy.', file=sys.stderr)
     result = subprocess.run(
         [str(python_exe), '-m', 'mypy', *targets],
         cwd=str(root),
@@ -260,6 +283,46 @@ def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
         except ValueError:
             targets.append(str(candidate))
     return targets
+
+
+def _resolve_daemon(daemon: Optional[bool], targets: List[str]) -> bool:
+    if daemon is not None:
+        return daemon
+    raw = get_env('DI_EFFECT_MYPY_DAEMON', default=None)
+    if raw is not None:
+        return get_env_bool('DI_EFFECT_MYPY_DAEMON', default=False)
+    return bool(targets)
+
+
+def _probe_dmypy(python_exe: Path) -> bool:
+    result = subprocess.run(
+        [str(python_exe), '-m', 'mypy.dmypy', '--version'],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.returncode == 0
+
+
+def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> int:
+    cache_root = root / 'var' / 'cache' / 'mypy'
+    cache_root.mkdir(parents=True, exist_ok=True)
+    status_file = cache_root / 'dmypy.json'
+    log_file = cache_root / 'dmypy.log'
+    command = [
+        str(python_exe),
+        '-m',
+        'mypy.dmypy',
+        'run',
+        '--status-file',
+        str(status_file),
+        '--log-file',
+        str(log_file),
+        '--',
+        *targets,
+    ]
+    result = subprocess.run(command, cwd=str(root), env=env, check=False)
+    return result.returncode
 
 
 # ============================================================================

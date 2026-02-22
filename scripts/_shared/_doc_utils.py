@@ -1,0 +1,83 @@
+"""Documentation path and worker helpers for scripts."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+from pathlib import Path
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Sequence
+
+from scripts._shared._script_utils import normalize_path
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'resolve_doc_paths',
+    'resolve_worker_count',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def resolve_doc_paths(
+    docs_root: Path,
+    *,
+    paths: Optional[Sequence[Path]] = None,
+    repo_root: Optional[Path] = None,
+    extensions: Sequence[str] = ('.md',),
+) -> List[Path]:
+    """Resolve documentation paths under a root with optional filtering."""
+    base = repo_root or docs_root
+    normalized_exts = {ext.lower() for ext in extensions}
+    if not paths:
+        return _rglob_by_extensions(docs_root, normalized_exts)
+    expanded: List[Path] = []
+    seen = set()
+    for raw in paths:
+        resolved = normalize_path(raw, base)
+        if resolved.is_dir():
+            candidates = _rglob_by_extensions(resolved, normalized_exts)
+        elif resolved.suffix.lower() in normalized_exts:
+            candidates = [resolved]
+        else:
+            continue
+        for candidate in candidates:
+            try:
+                candidate.relative_to(docs_root)
+            except ValueError:
+                continue
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            expanded.append(candidate)
+    return sorted(expanded)
+
+
+def resolve_worker_count(jobs: int, total: int, *, default_max: int) -> int:
+    """Resolve worker count for a batch of tasks."""
+    if total <= 1:
+        return total
+    if jobs > 0:
+        return min(jobs, total)
+    cpu_count = os.cpu_count() or 1
+    return max(1, min(default_max, cpu_count, total))
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _rglob_by_extensions(root: Path, extensions: Iterable[str]) -> List[Path]:
+    paths: List[Path] = []
+    for ext in extensions:
+        paths.extend(root.rglob(f'*{ext}'))
+    return sorted(paths)

@@ -12,7 +12,6 @@ Validates:
 # Imports
 # ============================================================================
 
-import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
@@ -28,7 +27,8 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import normalize_path
+from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._doc_utils import resolve_worker_count
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
@@ -286,10 +286,15 @@ def _print_header() -> None:
 
 def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) -> List[str]:
     all_issues: List[str] = []
-    md_files = _resolve_md_files(root, docs_dir, paths)
+    md_files = resolve_doc_paths(
+        docs_dir,
+        paths=paths,
+        repo_root=root,
+        extensions=('.md',),
+    )
     if not md_files:
         return all_issues
-    worker_count = _resolve_jobs(jobs, len(md_files))
+    worker_count = resolve_worker_count(jobs, len(md_files), default_max=DEFAULT_MAX_JOBS)
     if worker_count <= 1:
         for md_file in md_files:
             all_issues.extend(_collect_file_issues(md_file, docs_dir))
@@ -308,30 +313,6 @@ def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) ->
     return all_issues
 
 
-def _resolve_md_files(root: Path, docs_dir: Path, paths: List[Path]) -> List[Path]:
-    if not paths:
-        return sorted(docs_dir.rglob('*.md'))
-    expanded: List[Path] = []
-    seen = set()
-    for path in paths:
-        resolved = normalize_path(path, root)
-        if resolved.is_dir():
-            candidates = resolved.rglob('*.md')
-        elif resolved.suffix.lower() == '.md':
-            candidates = [resolved]
-        else:
-            continue
-        for candidate in candidates:
-            try:
-                candidate.relative_to(docs_dir)
-            except ValueError:
-                continue
-            if candidate not in seen:
-                seen.add(candidate)
-                expanded.append(candidate)
-    return sorted(expanded)
-
-
 def _collect_file_issues(md_file: Path, docs_dir: Path) -> List[str]:
     content = read_text(md_file, encoding='utf-8')
     filepath = md_file.relative_to(docs_dir).as_posix()
@@ -345,15 +326,6 @@ def _collect_file_issues(md_file: Path, docs_dir: Path) -> List[str]:
     issues.extend(_check_whitespace(lines, flags, filepath))
     issues.extend(_check_chinese_english_spacing(lines, flags, filepath))
     return issues
-
-
-def _resolve_jobs(jobs: int, total: int) -> int:
-    if total <= 1:
-        return total
-    if jobs > 0:
-        return min(jobs, total)
-    cpu_count = os.cpu_count() or 1
-    return max(1, min(DEFAULT_MAX_JOBS, cpu_count, total))
 
 
 def _update_baseline(baseline_path: Optional[Path], issues: List[str]) -> int:

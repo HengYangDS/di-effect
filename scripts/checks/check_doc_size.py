@@ -30,8 +30,9 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._doc_utils import resolve_worker_count
 from scripts._shared._script_utils import repo_root
-from scripts._shared._script_utils import normalize_path
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -104,13 +105,18 @@ class _DocSizeChecker:
             print(f'ERROR: SSOT directory not found at {self.ssot_root}')
             return False
 
-        md_files = _resolve_md_files(self.docs_root, self.ssot_root, self.paths)
+        md_files = resolve_doc_paths(
+            self.ssot_root,
+            paths=self.paths,
+            repo_root=self.docs_root.parent,
+            extensions=('.md',),
+        )
         self.checked_files = len(md_files)
 
         if not md_files:
             return True
 
-        worker_count = _resolve_jobs(jobs, len(md_files))
+        worker_count = resolve_worker_count(jobs, len(md_files), default_max=DEFAULT_MAX_JOBS)
         if worker_count <= 1:
             for md_file in md_files:
                 self._apply_result(_classify_file(md_file, self.ssot_root, self.path_exemptions))
@@ -177,32 +183,6 @@ class _DocSizeChecker:
             print(f'\n[ERROR] {len(self.errors)} documents exceed hard threshold')
 
 
-def _resolve_md_files(docs_root: Path, ssot_root: Path, paths: List[Path]) -> List[Path]:
-    if not paths:
-        return list(ssot_root.rglob('*.md'))
-    expanded: List[Path] = []
-    seen = set()
-    for path in paths:
-        if str(path).startswith('--'):
-            continue
-        resolved = normalize_path(path, docs_root.parent)
-        if resolved.is_dir():
-            candidates = resolved.rglob('*.md')
-        elif resolved.suffix.lower() == '.md':
-            candidates = [resolved]
-        else:
-            continue
-        for candidate in candidates:
-            try:
-                candidate.relative_to(ssot_root)
-            except ValueError:
-                continue
-            if candidate not in seen:
-                seen.add(candidate)
-                expanded.append(candidate)
-    return expanded
-
-
 def _classify_file(
     file_path: Path,
     ssot_root: Path,
@@ -222,15 +202,6 @@ def _classify_file(
     if line_count >= SOFT_THRESHOLD:
         return 'warning', file_path, line_count
     return None
-
-
-def _resolve_jobs(jobs: int, total: int) -> int:
-    if total <= 1:
-        return total
-    if jobs > 0:
-        return min(jobs, total)
-    cpu_count = os.cpu_count() or 1
-    return max(1, min(DEFAULT_MAX_JOBS, cpu_count, total))
 
 
 def _parse_jobs(argv: List[str]) -> int:

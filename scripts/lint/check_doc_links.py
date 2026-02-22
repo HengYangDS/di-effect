@@ -16,18 +16,20 @@ Usage:
 # Imports
 # ============================================================================
 
-import os
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
+from functools import lru_cache
 from pathlib import Path
 from typing import List
 from typing import Optional
+from typing import Set
 from urllib.parse import unquote
 
+from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._doc_utils import resolve_worker_count
 from scripts._shared._script_utils import repo_root
-from scripts._shared._script_utils import normalize_path
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -56,14 +58,15 @@ class _LinkChecker:
 
     def check_all(self, *, jobs: int = 0) -> bool:
         """Check all markdown files in docs/."""
-        return self.check_files(list(self.docs_root.rglob('*.md')), jobs=jobs)
+        md_files = resolve_doc_paths(self.docs_root, extensions=('.md',))
+        return self.check_files(md_files, jobs=jobs)
 
     def check_files(self, md_files: List[Path], *, jobs: int = 0) -> bool:
         """Check a list of markdown files."""
         self.checked_files = len(md_files)
         if not md_files:
             return True
-        worker_count = _resolve_jobs(jobs, len(md_files))
+        worker_count = resolve_worker_count(jobs, len(md_files), default_max=DEFAULT_MAX_JOBS)
         if worker_count <= 1:
             for md_file in md_files:
                 self._accumulate(self._check_file(md_file))
@@ -175,18 +178,7 @@ class _LinkChecker:
         link_url: str,
     ) -> Optional[str]:
         """Check if anchor exists in target markdown file."""
-        try:
-            target_content = read_text(target_file, encoding='utf-8')
-        except UnicodeDecodeError:
-            target_content = read_text(target_file, encoding='utf-8-sig')
-
-        # Find all headings in target file
-        heading_pattern = r'^#{1,6}\s+(.+)$'
-        headings = re.findall(heading_pattern, target_content, re.MULTILINE)
-
-        # Convert headings to anchor format
-        valid_anchors = {self._heading_to_anchor(h) for h in headings}
-
+        valid_anchors = _load_anchors(target_file)
         if anchor not in valid_anchors:
             return (
                 f'BROKEN ANCHOR: {source_file.relative_to(self.docs_root)}\n'
@@ -243,39 +235,6 @@ class _LinkChecker:
             )
 
 
-def _resolve_md_files(root: Path, docs_root: Path, paths: List[Path]) -> List[Path]:
-    expanded: List[Path] = []
-    seen = set()
-    for path in paths:
-        if str(path).startswith('--'):
-            continue
-        resolved = normalize_path(path, root)
-        if resolved.is_dir():
-            candidates = resolved.rglob('*.md')
-        elif resolved.suffix.lower() == '.md':
-            candidates = [resolved]
-        else:
-            continue
-        for candidate in candidates:
-            try:
-                candidate.relative_to(docs_root)
-            except ValueError:
-                continue
-            if candidate not in seen:
-                seen.add(candidate)
-                expanded.append(candidate)
-    return expanded
-
-
-def _resolve_jobs(jobs: int, total: int) -> int:
-    if total <= 1:
-        return total
-    if jobs > 0:
-        return min(jobs, total)
-    cpu_count = os.cpu_count() or 1
-    return max(1, min(DEFAULT_MAX_JOBS, cpu_count, total))
-
-
 def _parse_jobs(argv: List[str]) -> int:
     for idx, arg in enumerate(argv):
         if arg in ('--jobs', '-j') and idx + 1 < len(argv):
@@ -284,6 +243,18 @@ def _parse_jobs(argv: List[str]) -> int:
             except ValueError:
                 return 0
     return 0
+
+
+@lru_cache(maxsize=1024)
+def _load_anchors(path: Path) -> Set[str]:
+    try:
+        target_content = read_text(path, encoding='utf-8')
+    except UnicodeDecodeError:
+        target_content = read_text(path, encoding='utf-8-sig')
+
+    heading_pattern = r'^#{1,6}\s+(.+)$'
+    headings = re.findall(heading_pattern, target_content, re.MULTILINE)
+    return {_LinkChecker._heading_to_anchor(h) for h in headings}
 
 
 # ============================================================================
@@ -304,7 +275,12 @@ def main() -> int:
     jobs = _parse_jobs(sys.argv)
     checker = _LinkChecker(docs_root)
     if paths:
-        md_files = _resolve_md_files(project_root, docs_root, paths)
+        md_files = resolve_doc_paths(
+            docs_root,
+            paths=paths,
+            repo_root=project_root,
+            extensions=('.md',),
+        )
         success = checker.check_files(md_files, jobs=jobs)
     else:
         success = checker.check_all(jobs=jobs)

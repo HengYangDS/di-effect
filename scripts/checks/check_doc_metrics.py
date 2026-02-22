@@ -28,8 +28,8 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._script_utils import repo_root
-from scripts._shared._script_utils import normalize_path
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -54,10 +54,18 @@ class _DocMetricsCollector:
         self.ssot_root = docs_root / 'ssot'
         self.research_root = docs_root / 'research'
         self.metrics: Dict[str, Any] = {}
-        self._md_files, self._rst_files = _resolve_doc_files(
+        root = repo_root()
+        self._md_files = resolve_doc_paths(
             docs_root,
-            paths,
-            repo_root(),
+            paths=paths,
+            repo_root=root,
+            extensions=('.md',),
+        )
+        self._rst_files = resolve_doc_paths(
+            docs_root,
+            paths=paths,
+            repo_root=root,
+            extensions=('.rst',),
         )
         self._ssot_files = [path for path in self._md_files if _is_under(path, self.ssot_root)]
         self._research_files = [
@@ -350,44 +358,6 @@ class _DocMetricsCollector:
             print('\n[TOP 10 LARGEST DOCUMENTS]')
             for i, doc in enumerate(self.metrics['largest_documents'][:10], 1):
                 print(f'  {i:2d}. {doc["lines"]:4d} lines - {doc["path"]}')
-
-
-def _resolve_doc_files(
-    docs_root: Path,
-    paths: Optional[List[Path]],
-    repo: Path,
-) -> tuple[List[Path], List[Path]]:
-    if not paths:
-        return (
-            list(docs_root.rglob('*.md')),
-            list(docs_root.rglob('*.rst')),
-        )
-    md_files: List[Path] = []
-    rst_files: List[Path] = []
-    seen = set()
-    for path in paths:
-        if str(path).startswith('--'):
-            continue
-        resolved = normalize_path(path, repo)
-        if resolved.is_dir():
-            candidates = list(resolved.rglob('*.md')) + list(resolved.rglob('*.rst'))
-        elif resolved.suffix.lower() in {'.md', '.rst'}:
-            candidates = [resolved]
-        else:
-            continue
-        for candidate in candidates:
-            try:
-                candidate.relative_to(docs_root)
-            except ValueError:
-                continue
-            if candidate in seen:
-                continue
-            seen.add(candidate)
-            if candidate.suffix.lower() == '.rst':
-                rst_files.append(candidate)
-            else:
-                md_files.append(candidate)
-    return md_files, rst_files
 
 
 def _is_under(path: Path, root: Path) -> bool:
