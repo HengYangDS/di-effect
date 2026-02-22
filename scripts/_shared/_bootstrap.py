@@ -43,29 +43,22 @@ def configure_warning_filters() -> None:
     )
 
 
-def bootstrap_script(script_path: Path) -> Path:
-    """Return script root after configuring sys.path and pycache."""
+def bootstrap_script(script_path: Path, *, include_packages: bool = True) -> Path:
+    """Return script root after configuring sys.path, pycache, and packages."""
     script_root = _resolve_repo_root(script_path)
     root_value = str(script_root)
     if root_value not in sys.path:
         sys.path.insert(0, root_value)
     configure_warning_filters()
     configure_pycache_prefix(script_root)
+    if include_packages:
+        _add_package_paths(script_root)
     return script_root
 
 
 def bootstrap_repo_paths(script_path: Path, *, include_packages: bool = True) -> Path:
     """Bootstrap repo root and optional packages paths."""
-    repo_root = bootstrap_script(script_path)
-    if not include_packages:
-        return repo_root
-    packages_dir = repo_root / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
-    return repo_root
+    return bootstrap_script(script_path, include_packages=include_packages)
 
 
 # ============================================================================
@@ -84,3 +77,17 @@ def _resolve_repo_root(script_path: Path) -> Path:
         if (parent / '.git').exists():
             return parent
     return candidate
+
+
+def _add_package_paths(repo_root: Path) -> None:
+    """Add package src paths to sys.path when available."""
+    packages_dir = repo_root / 'packages'
+    if not packages_dir.is_dir():
+        return
+    for entry in sorted(packages_dir.iterdir()):
+        src = entry / 'src'
+        if not src.is_dir():
+            continue
+        src_value = str(src)
+        if src_value not in sys.path:
+            sys.path.insert(0, src_value)

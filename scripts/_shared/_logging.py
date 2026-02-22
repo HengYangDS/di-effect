@@ -82,4 +82,3 @@ def emit(
 def _utc_now() -> str:
     """Return utc now."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-

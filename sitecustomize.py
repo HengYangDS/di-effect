@@ -73,6 +73,23 @@ def _configure_pycache_prefix() -> None:
     sys.pycache_prefix = str(target)
 
 
+def _configure_repo_paths() -> None:
+    """Ensure repo root and package src paths are on sys.path."""
+    root_value = str(_REPO_ROOT)
+    if root_value not in sys.path:
+        sys.path.insert(0, root_value)
+    packages_dir = _REPO_ROOT / 'packages'
+    if not packages_dir.is_dir():
+        return
+    for entry in sorted(packages_dir.iterdir()):
+        src = entry / 'src'
+        if not src.is_dir():
+            continue
+        src_value = str(src)
+        if src_value not in sys.path:
+            sys.path.insert(0, src_value)
+
+
 def _needs_hypothesis_override(value: str) -> bool:
     """Return whether hypothesis override."""
     normalized = value.replace('\\', '/')
@@ -185,6 +202,7 @@ def _start_coverage() -> None:
 
 _configure_bytecode_policy()
 _configure_pycache_prefix()
+_configure_repo_paths()
 _configure_hypothesis_storage()
 _suppress_third_party_warnings()
 _cleanup_self_pycache()

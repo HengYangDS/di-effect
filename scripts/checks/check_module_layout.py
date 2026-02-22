@@ -6,7 +6,6 @@
 
 import ast
 import json
-import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable

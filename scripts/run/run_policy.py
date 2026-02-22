@@ -544,6 +544,9 @@ def _policy_steps(
         _make_step(
             'Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']
         ),
+        _make_step(
+            'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
+        ),
         _make_step('Check var layout', [sys.executable, 'scripts/checks/check_var_layout.py']),
         _make_step('Check tools state', [sys.executable, 'scripts/checks/check_tools_state.py']),
         _make_step('Check test layout', [sys.executable, 'scripts/checks/check_test_layout.py']),

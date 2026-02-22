@@ -78,4 +78,3 @@ def report_cli_error(
     if evidence:
         emit('Evidence: ' + evidence, level='error', stream=sys.stderr)
     return exit_code
-
