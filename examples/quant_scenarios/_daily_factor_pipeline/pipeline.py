@@ -52,7 +52,7 @@ from examples.quant_scenarios._daily_factor_pipeline.core import _quality_factor
 from examples.quant_scenarios._daily_factor_pipeline.core import _quality_snapshot_report
 from examples.quant_scenarios._daily_factor_pipeline.core import _save_zipper_state
 from examples.quant_scenarios._daily_factor_pipeline.core import _ts_for
-from examples.quant_scenarios._daily_factor_pipeline.core import _write_dolphindb
+from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _write_dolphindb
 
 # ============================================================================
 # Helpers

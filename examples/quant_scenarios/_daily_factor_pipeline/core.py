@@ -31,8 +31,6 @@ from di_effect_data.checkpoints import FileCheckpointStore
 from di_effect_dataeng.checks import resolve_quality_checks
 from di_effect_dataeng.csv_utils import write_csv_rows
 from di_effect_dataeng.quality.core import run_quality_checks
-from di_effect_db.dolphindb.client import create_dolphindb_session
-from di_effect_db.dolphindb.client import run_dolphindb_script
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.sql import read_sql_file
 from di_effect_orchestration.xcom import safe_path_component
@@ -45,8 +43,6 @@ from di_effect_stdlib.config.loaders.files import load_env_file_fallback
 # ============================================================================
 
 FAKER = optional('faker')
-PANDAS = optional('pandas')
-DOLPHINDB = optional('dolphindb')
 
 Row = Dict[str, object]
 Event = Dict[str, object]
@@ -676,181 +672,5 @@ class _MySQLExecutor:
     def execute_path(self, path: str, params: Mapping[str, object]) -> int:
         return self.execute_sql(read_sql_file(path), params)
 
-
-# DolphinDB Helpers
-
-
-def _ddb_env_config() -> Dict[str, object]:
-    """Return DolphinDB env config."""
-    return {
-        'enabled': get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False),
-        'reset': get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True),
-        'url': get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-        'user': get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-        'password': get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-    }
-
-
-def _connect_dolphindb_from_env(*, enabled: Optional[bool] = None) -> Tuple[Optional[object], bool]:
-    """Connect DolphinDB from env config."""
-    config = _ddb_env_config()
-    if enabled is None:
-        enabled = bool(config['enabled'])
-    if not enabled or not optional_available(DOLPHINDB):
-        return None, False
-    session = create_dolphindb_session(
-        str(config['url']),
-        user=config['user'],
-        password=config['password'],
-    )
-    return session, True
-
-
-def _ddb_schema_spec(schema: str) -> Dict[str, object]:
-    """Build DDB schema spec."""
-    key = str(schema or 'zipper').lower()
-    if key == 'factor':
-        return {
-            'columns': ['trade_date', 'symbol', 'ret', 'zscore'],
-            'types': ['STRING', 'STRING', 'DOUBLE', 'DOUBLE'],
-            'partition_col': 'symbol',
-            'data_var': 'factor_df',
-        }
-    return {
-        'columns': [
-            'trade_date',
-            'symbol',
-            'open',
-            'close',
-            'volume',
-            'pk',
-            'payload',
-            'valid_from_ts',
-            'valid_to_ts',
-            'is_current',
-            'version',
-            'op',
-            'source_ts',
-            'source_seq',
-            'ingest_ts',
-            'hash',
-        ],
-        'types': [
-            'STRING',
-            'STRING',
-            'DOUBLE',
-            'DOUBLE',
-            'LONG',
-            'STRING',
-            'STRING',
-            'STRING',
-            'STRING',
-            'BOOL',
-            'INT',
-            'SYMBOL',
-            'STRING',
-            'LONG',
-            'STRING',
-            'STRING',
-        ],
-        'partition_col': 'symbol',
-        'data_var': 'zipper_df',
-    }
-
-
-def _ensure_ddb_table(session, database: str, table_name: str, schema: str) -> Dict[str, object]:
-    """Ensure ddb table."""
-    spec = _ddb_schema_spec(schema)
-    columns = '`' + '`'.join(spec['columns'])
-    types = '[' + ', '.join(spec['types']) + ']'
-    schema_expr = f'table(1:0, {columns}, {types})'
-    session.run(
-        f'if (!existsDatabase("{database}")) {{ database("{database}", HASH, [STRING, 16]) }}'
-    )
-    session.run(
-        f'''
-schema = {schema_expr}
-if (!existsTable("{database}", "{table_name}")) {{
-    db = database("{database}")
-    db.createPartitionedTable(schema, `{table_name}, `{spec['partition_col']})
-}}
-'''
-    )
-    return spec
-
-
-def _reset_ddb_table(session, database: str, table_name: str) -> None:
-    """Reset DDB table."""
-    session.run(
-        f'''
-if (existsDatabase("{database}")) {{
-    db = database("{database}")
-    if (existsTable("{database}", "{table_name}")) {{
-        dropTable(db, "{table_name}")
-    }}
-}}
-'''
-    )
-
-
-def _reset_dolphindb_tables(session) -> None:
-    """Reset dolphindb tables."""
-    _reset_ddb_table(session, 'dfs://ods', 'a_share_daily_zipper')
-    _reset_ddb_table(session, 'dfs://factor', 'a_share_factor_daily')
-
-
-def _write_dolphindb(
-    meta: Mapping[str, object],
-    rows: List[Row],
-    *,
-    session,
-    table_name: str,
-    database: str,
-) -> int:
-    """Write dolphindb."""
-    mode = str(meta.get('sink.mode') or '').lower()
-    schema_key = str(meta.get('sink.schema') or 'zipper').lower()
-    if not rows:
-        return 0
-    if not optional_available(PANDAS):
-        raise RuntimeError('pandas is required for DolphinDB upload')
-    pandas_module = PANDAS.require('pandas')
-    spec = _ddb_schema_spec(schema_key)
-    df = pandas_module.DataFrame(rows, columns=spec['columns'])
-    uploader = getattr(session, 'upload', None)
-    if not callable(uploader):
-        raise TypeError('dolphindb session upload not available')
-    if mode == 'defer':
-        return len(rows)
-    uploader({spec['data_var']: df})
-    _ensure_ddb_table(session, database, table_name, schema_key)
-    session.run(f'tableInsert(loadTable("{database}", "{table_name}"), {spec["data_var"]})')
-    return len(rows)
-
-
-def _run_dolphindb_factor_script(
-    session,
-    *,
-    script_path: Path,
-    trade_date: str,
-    as_of_ts: str,
-    source_table: str,
-    target_table: str,
-) -> Optional[List[FactorRow]]:
-    """Run dolphindb factor script."""
-    _ensure_ddb_table(session, 'dfs://factor', target_table, 'factor')
-    run_dolphindb_script(session, str(script_path), params={})
-    result = session.run(
-        f'calc_daily_factor_asof("{trade_date}", "{source_table}", "{target_table}", "{as_of_ts}")'
-    )
-    if result is None:
-        return None
-    if isinstance(result, list):
-        return result
-    to_dict = getattr(result, 'to_dict', None)
-    if callable(to_dict):
-        payload = result.to_dict(orient='records')
-        return list(payload)
-    return None
 
 
