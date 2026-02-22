@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import os
-
 import pytest
 
 from di_effect_core.optional.core import optional_available
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 
 # ============================================================================
 # Helpers
@@ -17,21 +17,18 @@ from di_effect_core.optional.core import optional_available
 
 def _env_or_default(name: str, default: str) -> str:
     """Read env or default."""
-    value = os.getenv(name)
+    value = get_env(name, default=None)
     return value if value else default
 
 
 def _use_real() -> bool:
     """Return use real."""
-    return os.getenv('DI_EFFECT_IT_REAL') == '1'
+    return get_env('DI_EFFECT_IT_REAL', default=None) == '1'
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
     """Read env bool."""
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+    return get_env_bool(name, default=default)
 
 
 def _skip_if(name: str, reason: str) -> None:

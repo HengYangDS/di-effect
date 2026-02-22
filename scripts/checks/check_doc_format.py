@@ -12,7 +12,10 @@ Validates:
 # Imports
 # ============================================================================
 
+import os
 import re
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -39,6 +42,7 @@ from scripts._shared._typer import typer
 MAX_ISSUES_PER_FILE = 10
 MAX_FILES = 30
 DEFAULT_BASELINE = Path('docs/ssot/.format_baseline.txt')
+DEFAULT_MAX_JOBS = 8
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
@@ -77,6 +81,12 @@ WARN_ONLY_OPTION = typer.Option(
     '--warn-only',
     help='Exit with 0 even if issues are found.',
 )
+JOBS_OPTION = typer.Option(
+    0,
+    '--jobs',
+    '-j',
+    help='Number of parallel workers (0 = auto).',
+)
 
 
 @app.command()
@@ -86,6 +96,7 @@ def run(
     update_baseline: bool = UPDATE_BASELINE_OPTION,
     no_baseline: bool = NO_BASELINE_OPTION,
     warn_only: bool = WARN_ONLY_OPTION,
+    jobs: int = JOBS_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -96,6 +107,7 @@ def run(
         update_baseline=update_baseline,
         no_baseline=no_baseline,
         warn_only=warn_only,
+        jobs=jobs,
         paths=paths,
     )
     apply_cli_options(
@@ -272,25 +284,27 @@ def _print_header() -> None:
     print()
 
 
-def _collect_issues(root: Path, docs_dir: Path, paths: List[Path]) -> List[str]:
+def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) -> List[str]:
     all_issues: List[str] = []
-    for md_file in _resolve_md_files(root, docs_dir, paths):
-        try:
-            content = read_text(md_file, encoding='utf-8')
-            filepath = md_file.relative_to(docs_dir).as_posix()
-            lines = content.split('\n')
-            flags = _content_flags(lines)
-
-            issues = []
-            issues.extend(_check_tables(lines, flags, filepath))
-            issues.extend(_check_headings(lines, flags, filepath))
-            issues.extend(_check_lists(lines, flags, filepath))
-            issues.extend(_check_whitespace(lines, flags, filepath))
-            issues.extend(_check_chinese_english_spacing(lines, flags, filepath))
-
-            all_issues.extend(issues)
-        except Exception as exc:
-            print(f'Error processing {md_file}: {exc}')
+    md_files = _resolve_md_files(root, docs_dir, paths)
+    if not md_files:
+        return all_issues
+    worker_count = _resolve_jobs(jobs, len(md_files))
+    if worker_count <= 1:
+        for md_file in md_files:
+            all_issues.extend(_collect_file_issues(md_file, docs_dir))
+        return all_issues
+    with ThreadPoolExecutor(max_workers=worker_count) as executor:
+        future_map = {
+            executor.submit(_collect_file_issues, md_file, docs_dir): md_file
+            for md_file in md_files
+        }
+        for future in as_completed(future_map):
+            md_file = future_map[future]
+            try:
+                all_issues.extend(future.result())
+            except Exception as exc:
+                print(f'Error processing {md_file}: {exc}')
     return all_issues
 
 
@@ -316,6 +330,30 @@ def _resolve_md_files(root: Path, docs_dir: Path, paths: List[Path]) -> List[Pat
                 seen.add(candidate)
                 expanded.append(candidate)
     return sorted(expanded)
+
+
+def _collect_file_issues(md_file: Path, docs_dir: Path) -> List[str]:
+    content = read_text(md_file, encoding='utf-8')
+    filepath = md_file.relative_to(docs_dir).as_posix()
+    lines = content.split('\n')
+    flags = _content_flags(lines)
+
+    issues: List[str] = []
+    issues.extend(_check_tables(lines, flags, filepath))
+    issues.extend(_check_headings(lines, flags, filepath))
+    issues.extend(_check_lists(lines, flags, filepath))
+    issues.extend(_check_whitespace(lines, flags, filepath))
+    issues.extend(_check_chinese_english_spacing(lines, flags, filepath))
+    return issues
+
+
+def _resolve_jobs(jobs: int, total: int) -> int:
+    if total <= 1:
+        return total
+    if jobs > 0:
+        return min(jobs, total)
+    cpu_count = os.cpu_count() or 1
+    return max(1, min(DEFAULT_MAX_JOBS, cpu_count, total))
 
 
 def _update_baseline(baseline_path: Optional[Path], issues: List[str]) -> int:
@@ -366,7 +404,7 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     docs_dir = root / 'docs' / 'ssot'
     _print_header()
-    all_issues = _collect_issues(root, docs_dir, args.paths)
+    all_issues = _collect_issues(root, docs_dir, args.paths, args.jobs)
     baseline_path = None if args.no_baseline else Path(args.baseline)
     baseline = _load_baseline(baseline_path)
 

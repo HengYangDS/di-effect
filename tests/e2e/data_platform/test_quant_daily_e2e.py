@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import os
-
 import pytest
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 from tests._allure import attach_csv_rows
 from tests._allure import attach_json
 from tests._allure import attach_markdown
@@ -28,8 +28,7 @@ EXAMPLES_REASON = 'data platform examples are not available'
 
 def _truthy_env(name: str) -> bool:
     """Return truthy env."""
-    raw = os.getenv(name, '')
-    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+    return get_env_bool(name, default=False)
 
 
 def _load_quant_daily_payload_builder():
@@ -60,7 +59,7 @@ def _load_quant_daily_payload_builder():
 def test_quant_daily_e2e_example():
     build_quant_daily_e2e_payload = _load_quant_daily_payload_builder()
     if _truthy_env('DI_EFFECT_E2E_USE_DOLPHINDB'):
-        if not os.getenv('DI_EFFECT_IT_DOLPHINDB_URL'):
+        if not get_env('DI_EFFECT_IT_DOLPHINDB_URL', default=None):
             raise RuntimeError(
                 'DI_EFFECT_IT_DOLPHINDB_URL is required when DI_EFFECT_E2E_USE_DOLPHINDB=1'
             )

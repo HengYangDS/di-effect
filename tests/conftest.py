@@ -22,6 +22,8 @@ from typing import Optional
 
 import pytest
 
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 from tests._allure import attach_json
 from tests._allure import attach_text
 from tests._allure import dynamic_epic
@@ -141,7 +143,7 @@ _HYPOTHESIS_PROFILE = 'di-effect'
 
 def _configure_hypothesis_database() -> None:
     """Configure hypothesis database."""
-    base = os.getenv(_HYPOTHESIS_DIR_ENV)
+    base = get_env(_HYPOTHESIS_DIR_ENV, default=None)
     if not base:
         base = str(ROOT / 'var' / 'cache' / 'hypothesis')
     try:
@@ -163,7 +165,7 @@ def _configure_hypothesis_database() -> None:
             parent=settings.default,
             database=database_cls(str(path)),
         )
-    if not os.getenv('HYPOTHESIS_PROFILE'):
+    if not get_env('HYPOTHESIS_PROFILE', default=None):
         try:
             settings.load_profile(_HYPOTHESIS_PROFILE)
         except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
@@ -198,15 +200,14 @@ def pytest_addoption(parser):
 
 def _truthy_env(name: str) -> bool:
     """Return truthy env."""
-    raw = os.getenv(name, '')
-    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+    return get_env_bool(name, default=False)
 
 
 def _missing_env_vars(names):
     """Return missing env vars."""
     missing = []
     for name in names:
-        raw = os.getenv(name)
+        raw = get_env(name, default=None)
         if not raw:
             missing.append(name)
             continue
@@ -229,7 +230,7 @@ def _report_enabled() -> bool:
     """Return report enabled."""
     if _truthy_env(_REPORT_ENV):
         return True
-    return bool(os.getenv(_REPORT_DIR_ENV) or os.getenv(_REPORT_NAME_ENV))
+    return bool(get_env(_REPORT_DIR_ENV, default=None) or get_env(_REPORT_NAME_ENV, default=None))
 
 
 def _format_timestamp(ts: float) -> str:
@@ -252,7 +253,7 @@ def _normalize_report_name(raw: Optional[str]) -> str:
 
 def _resolve_report_dir() -> Path:
     """Resolve report dir."""
-    raw = os.getenv(_REPORT_DIR_ENV)
+    raw = get_env(_REPORT_DIR_ENV, default=None)
     if raw:
         report_dir = Path(raw)
         if not report_dir.is_absolute():
@@ -326,7 +327,7 @@ def _resolve_report_state(config) -> Optional[Dict[str, object]]:
     state = getattr(config, '_di_effect_report', None)
     if state is None:
         report_dir = _resolve_report_dir()
-        report_name = _normalize_report_name(os.getenv(_REPORT_NAME_ENV))
+        report_name = _normalize_report_name(get_env(_REPORT_NAME_ENV, default=None))
         state = {
             'schema_version': 1,
             'status': None,
@@ -892,7 +893,7 @@ def pytest_sessionstart(session):
         'host': platform.node(),
         'cwd': str(ROOT),
         'pid': os.getpid(),
-        'ci': 'true' if os.getenv('CI') else 'false',
+        'ci': 'true' if get_env_bool('CI', default=False) else 'false',
     }
     git_info = _collect_git_info()
     if git_info:
@@ -900,19 +901,19 @@ def pytest_sessionstart(session):
     state['run'] = run
 
     artifacts = {}
-    allure_results = os.getenv(_ALLURE_RESULTS_ENV)
+    allure_results = get_env(_ALLURE_RESULTS_ENV, default=None)
     if allure_results:
         artifacts['allure_results_dir'] = allure_results
-    allure_report = os.getenv(_ALLURE_REPORT_ENV)
+    allure_report = get_env(_ALLURE_REPORT_ENV, default=None)
     if allure_report:
         artifacts['allure_report_dir'] = allure_report
-    junit_xml = os.getenv(_JUNIT_XML_ENV)
+    junit_xml = get_env(_JUNIT_XML_ENV, default=None)
     if junit_xml:
         artifacts['junit_xml'] = junit_xml
-    coverage_xml = os.getenv(_COVERAGE_XML_ENV)
+    coverage_xml = get_env(_COVERAGE_XML_ENV, default=None)
     if coverage_xml:
         artifacts['coverage_xml'] = coverage_xml
-    coverage_json = os.getenv(_COVERAGE_JSON_ENV)
+    coverage_json = get_env(_COVERAGE_JSON_ENV, default=None)
     if coverage_json:
         artifacts['coverage_json'] = coverage_json
     state['artifacts'] = artifacts

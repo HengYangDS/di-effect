@@ -352,39 +352,6 @@ class _DocMetricsCollector:
                 print(f'  {i:2d}. {doc["lines"]:4d} lines - {doc["path"]}')
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> int:
-    """Main entry point."""
-    project_root = repo_root()
-    docs_root = project_root / 'docs'
-
-    if not docs_root.exists():
-        print(f'ERROR: docs/ directory not found at {docs_root}')
-        return 1
-
-    paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
-    collector = _DocMetricsCollector(docs_root, paths=paths)
-    metrics = collector.collect_all()
-
-    if '--json' in sys.argv:
-        print(json.dumps(metrics, indent=2))
-    else:
-        collector.print_report()
-
-    # Optionally save metrics
-    output_dir = project_root / 'var' / 'artifacts' / 'docs'
-    output_dir.mkdir(parents=True, exist_ok=True)
-    with open(output_dir / 'metrics.json', 'w', encoding='utf-8') as f:
-        json.dump(metrics, f, indent=2)
-    print(f'\n[OK] Metrics saved to: {output_dir / "metrics.json"}')
-
-    return 0
-
-
 def _resolve_doc_files(
     docs_root: Path,
     paths: Optional[List[Path]],
@@ -429,6 +396,39 @@ def _is_under(path: Path, root: Path) -> bool:
     except ValueError:
         return False
     return True
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Main entry point."""
+    project_root = repo_root()
+    docs_root = project_root / 'docs'
+
+    if not docs_root.exists():
+        print(f'ERROR: docs/ directory not found at {docs_root}')
+        return 1
+
+    paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
+    collector = _DocMetricsCollector(docs_root, paths=paths)
+    metrics = collector.collect_all()
+
+    if '--json' in sys.argv:
+        print(json.dumps(metrics, indent=2))
+    else:
+        collector.print_report()
+
+    # Optionally save metrics
+    output_dir = project_root / 'var' / 'artifacts' / 'docs'
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with open(output_dir / 'metrics.json', 'w', encoding='utf-8') as f:
+        json.dump(metrics, f, indent=2)
+    print(f'\n[OK] Metrics saved to: {output_dir / "metrics.json"}')
+
+    return 0
 
 
 if __name__ == '__main__':

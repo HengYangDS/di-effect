@@ -16,8 +16,11 @@ Usage:
 # Imports
 # ============================================================================
 
+import os
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed
 from pathlib import Path
 from typing import List
 from typing import Optional
@@ -32,6 +35,7 @@ from scripts._shared._text_io import read_text
 # ============================================================================
 
 MAX_WARNINGS = 10
+DEFAULT_MAX_JOBS = 8
 
 # ============================================================================
 # Helpers
@@ -50,19 +54,41 @@ class _LinkChecker:
         self.checked_links = 0
         self.broken_links = 0
 
-    def check_all(self) -> bool:
+    def check_all(self, *, jobs: int = 0) -> bool:
         """Check all markdown files in docs/."""
-        return self.check_files(list(self.docs_root.rglob('*.md')))
+        return self.check_files(list(self.docs_root.rglob('*.md')), jobs=jobs)
 
-    def check_files(self, md_files: List[Path]) -> bool:
+    def check_files(self, md_files: List[Path], *, jobs: int = 0) -> bool:
         """Check a list of markdown files."""
         self.checked_files = len(md_files)
-        for md_file in md_files:
-            self._check_file(md_file)
+        if not md_files:
+            return True
+        worker_count = _resolve_jobs(jobs, len(md_files))
+        if worker_count <= 1:
+            for md_file in md_files:
+                self._accumulate(self._check_file(md_file))
+        else:
+            with ThreadPoolExecutor(max_workers=worker_count) as executor:
+                futures = {
+                    executor.submit(self._check_file, md_file): md_file for md_file in md_files
+                }
+                for future in as_completed(futures):
+                    self._accumulate(future.result())
         return len(self.errors) == 0
 
-    def _check_file(self, file_path: Path) -> None:
+    def _accumulate(self, result: tuple) -> None:
+        errors, warnings, checked_links, broken_links = result
+        self.errors.extend(errors)
+        self.warnings.extend(warnings)
+        self.checked_links += checked_links
+        self.broken_links += broken_links
+
+    def _check_file(self, file_path: Path) -> tuple:
         """Check all links in a single markdown file."""
+        errors: List[str] = []
+        warnings: List[str] = []
+        checked_links = 0
+        broken_links = 0
         try:
             content = read_text(file_path, encoding='utf-8')
         except UnicodeDecodeError:
@@ -76,7 +102,7 @@ class _LinkChecker:
         for match in matches:
             link_text = match.group(1)
             link_url = match.group(2)
-            self.checked_links += 1
+            checked_links += 1
 
             # Skip external links
             if link_url.startswith(('http://', 'https://', 'mailto:', '#')):
@@ -99,15 +125,24 @@ class _LinkChecker:
             if file_part:
                 target_path = self._resolve_path(file_path, file_part)
                 if not target_path or not target_path.exists():
-                    self.broken_links += 1
-                    self.errors.append(
+                    broken_links += 1
+                    errors.append(
                         f'BROKEN LINK: {file_path.relative_to(self.docs_root)}\n'
                         f'  Link: [{link_text}]({link_url})\n'
                         f'  Target: {target_path.relative_to(self.docs_root) if target_path else file_part} (NOT FOUND)'
                     )
                 elif anchor_part and target_path.suffix == '.md':
                     # Check anchor exists in target file
-                    self._check_anchor(file_path, target_path, anchor_part, link_text, link_url)
+                    warning = self._check_anchor(
+                        file_path,
+                        target_path,
+                        anchor_part,
+                        link_text,
+                        link_url,
+                    )
+                    if warning:
+                        warnings.append(warning)
+        return errors, warnings, checked_links, broken_links
 
     def _resolve_path(self, source_file: Path, relative_url: str) -> Optional[Path]:
         """Resolve relative link to absolute path."""
@@ -138,7 +173,7 @@ class _LinkChecker:
         anchor: str,
         link_text: str,
         link_url: str,
-    ) -> None:
+    ) -> Optional[str]:
         """Check if anchor exists in target markdown file."""
         try:
             target_content = read_text(target_file, encoding='utf-8')
@@ -153,12 +188,13 @@ class _LinkChecker:
         valid_anchors = {self._heading_to_anchor(h) for h in headings}
 
         if anchor not in valid_anchors:
-            self.warnings.append(
+            return (
                 f'BROKEN ANCHOR: {source_file.relative_to(self.docs_root)}\n'
                 f'  Link: [{link_text}]({link_url})\n'
                 f'  Target: {target_file.relative_to(self.docs_root)}#{anchor}\n'
                 f'  Available anchors: {", ".join(sorted(valid_anchors)[:5])}'
             )
+        return None
 
     @staticmethod
     def _heading_to_anchor(heading: str) -> str:
@@ -207,32 +243,6 @@ class _LinkChecker:
             )
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> int:
-    """Main entry point."""
-    project_root = repo_root()
-    docs_root = project_root / 'docs'
-
-    if not docs_root.exists():
-        print(f'ERROR: docs/ directory not found at {docs_root}')
-        return 1
-
-    paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
-    checker = _LinkChecker(docs_root)
-    if paths:
-        md_files = _resolve_md_files(project_root, docs_root, paths)
-        success = checker.check_files(md_files)
-    else:
-        success = checker.check_all()
-    checker.print_report()
-
-    return 0 if success else 1
-
-
 def _resolve_md_files(root: Path, docs_root: Path, paths: List[Path]) -> List[Path]:
     expanded: List[Path] = []
     seen = set()
@@ -255,6 +265,52 @@ def _resolve_md_files(root: Path, docs_root: Path, paths: List[Path]) -> List[Pa
                 seen.add(candidate)
                 expanded.append(candidate)
     return expanded
+
+
+def _resolve_jobs(jobs: int, total: int) -> int:
+    if total <= 1:
+        return total
+    if jobs > 0:
+        return min(jobs, total)
+    cpu_count = os.cpu_count() or 1
+    return max(1, min(DEFAULT_MAX_JOBS, cpu_count, total))
+
+
+def _parse_jobs(argv: List[str]) -> int:
+    for idx, arg in enumerate(argv):
+        if arg in ('--jobs', '-j') and idx + 1 < len(argv):
+            try:
+                return max(0, int(argv[idx + 1]))
+            except ValueError:
+                return 0
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Main entry point."""
+    project_root = repo_root()
+    docs_root = project_root / 'docs'
+
+    if not docs_root.exists():
+        print(f'ERROR: docs/ directory not found at {docs_root}')
+        return 1
+
+    paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
+    jobs = _parse_jobs(sys.argv)
+    checker = _LinkChecker(docs_root)
+    if paths:
+        md_files = _resolve_md_files(project_root, docs_root, paths)
+        success = checker.check_files(md_files, jobs=jobs)
+    else:
+        success = checker.check_all(jobs=jobs)
+    checker.print_report()
+
+    return 0 if success else 1
 
 
 if __name__ == '__main__':

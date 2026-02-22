@@ -5,13 +5,15 @@
 # ============================================================================
 
 import json
-import os
 from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 from typing import Callable
 from typing import Optional
+
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 
 # ============================================================================
 # Helpers
@@ -26,13 +28,12 @@ _SNAPSHOT_DIR_ENV = 'DI_EFFECT_SNAPSHOT_DIR'
 
 def _truthy_env(name: str) -> bool:
     """Return truthy env."""
-    raw = os.getenv(name, '')
-    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+    return get_env_bool(name, default=False)
 
 
 def _snapshot_root() -> Path:
     """Return snapshot root."""
-    override = os.getenv(_SNAPSHOT_DIR_ENV)
+    override = get_env(_SNAPSHOT_DIR_ENV, default=None)
     if override:
         root = Path(override)
         if not root.is_absolute():
