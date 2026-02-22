@@ -1,0 +1,197 @@
+{
+  "alerts": [
+    {
+      "check": "di-effect.Weasel",
+      "line": 81,
+      "message": "Avoid vague qualifier 'Easy'.",
+      "path": "docs/DECISIONS.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 305,
+      "message": "Avoid vague qualifier 'Easy'.",
+      "path": "docs/DECISIONS.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 380,
+      "message": "Avoid vague qualifier 'Easy'.",
+      "path": "docs/DECISIONS.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 41,
+      "message": "Avoid vague qualifier 'Easy'.",
+      "path": "docs/INSTALL.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 85,
+      "message": "Avoid vague qualifier 'Easy'.",
+      "path": "docs/INSTALL.md"
+    },
+    {
+      "check": "di-effect.Terms",
+      "line": 11,
+      "message": "Use 'di-effect' instead of 'Di Effect'.",
+      "path": "docs/research/vendors/dolphindb/11_integration/README.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 31,
+      "message": "Avoid vague qualifier 'Easy'.",
+      "path": "docs/ssot/01_NEXT_STEPS_ROADMAP_APPENDIX.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 80,
+      "message": "Avoid vague qualifier 'Easy'.",
+      "path": "docs/ssot/01_NEXT_STEPS_ROADMAP_APPENDIX.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 70,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/adr/ADR-018-GRAPH_PERSISTENCE.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 156,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/adr/ADR-018-GRAPH_PERSISTENCE.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 187,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/adr/ADR-027-HOOK_CONTRACTS.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 209,
+      "message": "Avoid vague qualifier 'clearly'.",
+      "path": "docs/ssot/adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 269,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/adr/ADR_AUDIT_REPORT.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 271,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/adr/ADR_AUDIT_REPORT.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 610,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/adr/ADR_AUDIT_REPORT.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 283,
+      "message": "Avoid vague qualifier 'Easy'.",
+      "path": "docs/ssot/core/00/01_QUICK_START.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 231,
+      "message": "Avoid vague qualifier 'just'.",
+      "path": "docs/ssot/guides/data-platform/05_PIT_CDC/01_FOUNDATIONS.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 92,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/guides/data-platform/12_INTEGRATION_RECOMMENDATIONS.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 718,
+      "message": "Avoid vague qualifier 'just'.",
+      "path": "docs/ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 828,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/guides/data-platform/90_APPENDIX.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 34,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/guides/reference/03_GLOSSARY.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 273,
+      "message": "Avoid vague qualifier 'clearly'.",
+      "path": "docs/ssot/guides/reference/03_GLOSSARY.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 19,
+      "message": "Avoid vague qualifier 'just'.",
+      "path": "docs/ssot/guides/reference/04_TESTING_STRATEGY.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 15,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 16,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 696,
+      "message": "Avoid vague qualifier 'just'.",
+      "path": "docs/ssot/guides/usage/02_MIGRATION_GUIDE.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 276,
+      "message": "Avoid vague qualifier 'easy'.",
+      "path": "docs/ssot/guides/usage/03_ENTERPRISE_POSITIONING.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 471,
+      "message": "Avoid vague qualifier 'trivial'.",
+      "path": "rules/guidelines.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 475,
+      "message": "Avoid vague qualifier 'just'.",
+      "path": "rules/guidelines.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 596,
+      "message": "Avoid vague qualifier 'trivial'.",
+      "path": "rules/guidelines.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 707,
+      "message": "Avoid vague qualifier 'trivial'.",
+      "path": "rules/guidelines.md"
+    },
+    {
+      "check": "di-effect.Weasel",
+      "line": 1630,
+      "message": "Avoid vague qualifier 'Trivial'.",
+      "path": "rules/guidelines.md"
+    }
+  ],
+  "version": 1
+}

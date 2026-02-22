@@ -114,6 +114,11 @@ repos:
         entry: python -m codespell_lib --config .config/lint/codespell.ini
         language: system
         files: \.(md|rst|txt|py|toml|yml|yaml|json|ini|cfg)$
+      - id: vale
+        name: Prose lint (vale)
+        entry: python -m scripts.run.run_vale --include-ssot
+        language: system
+        files: ^(docs/|rules/).*\.md$
       - id: mdformat
         name: Markdown format (check-only)
         entry: python -m scripts.run.run_markdown_format --check --include-ssot
