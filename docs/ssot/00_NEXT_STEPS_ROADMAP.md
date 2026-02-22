@@ -1,12 +1,13 @@
 # Documentation System Next Steps Roadmap
 
-- **Last Updated**: 2026-02-21
 - **Status**: Planning
+- **Last Updated**: 2026-02-21
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
 - **Current State**: Phase 1-9 complete, production ready
 - **Version**: 1.1
+- **Back**: [README.md](README.md)
 
 ---
 
@@ -201,27 +202,27 @@ Team velocity:
 
 High priority:
 
-1. Uncommitted changes conflict
-   - Risk: merge conflicts when committing
-   - Mitigation: commit in logical groups, test each group
-2. Documentation drift
-   - Risk: docs become outdated as code changes
-   - Mitigation: CI checks, automation, ownership
-3. Contributor friction
-   - Risk: contributors avoid updating docs
-   - Mitigation: clear guidelines and tooling
+- Uncommitted changes conflict
+  - Risk: merge conflicts when committing
+  - Mitigation: commit in logical groups, test each group
+- Documentation drift
+  - Risk: docs become outdated as code changes
+  - Mitigation: CI checks, automation, ownership
+- Contributor friction
+  - Risk: contributors avoid updating docs
+  - Mitigation: clear guidelines and tooling
 
 Medium priority:
 
-1. Tool maintenance
-   - Risk: custom scripts need updates
-   - Mitigation: tests and documentation
-2. Search quality
-   - Risk: poor search results
-   - Mitigation: analytics review and tuning
-3. Performance
-   - Risk: large doc site becomes slow
-   - Mitigation: optimize assets and use CDN
+- Tool maintenance
+  - Risk: custom scripts need updates
+  - Mitigation: tests and documentation
+- Search quality
+  - Risk: poor search results
+  - Mitigation: analytics review and tuning
+- Performance
+  - Risk: large doc site becomes slow
+  - Mitigation: optimize assets and use CDN
 
 ---
 

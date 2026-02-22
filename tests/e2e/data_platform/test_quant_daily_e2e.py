@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
-import importlib.util
 import os
 
 import pytest
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_e2e_payload
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -21,8 +19,7 @@ from tests._allure import severity
 from tests._allure import step
 from tests._allure import story
 
-if importlib.util.find_spec('examples.data_platform') is None:
-    pytest.skip('data platform examples are not available', allow_module_level=True)
+EXAMPLES_REASON = 'data platform examples are not available'
 
 # ============================================================================
 # Helpers
@@ -33,6 +30,14 @@ def _truthy_env(name: str) -> bool:
     """Return truthy env."""
     raw = os.getenv(name, '')
     return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _load_quant_daily_payload_builder():
+    module = pytest.importorskip(
+        'examples.data_platform.e2e.quant_daily_e2e',
+        reason=EXAMPLES_REASON,
+    )
+    return module.build_quant_daily_e2e_payload
 
 
 # ============================================================================
@@ -53,6 +58,7 @@ def _truthy_env(name: str) -> bool:
 @pytest.mark.requires_optional('pymysql')
 @pytest.mark.e2e
 def test_quant_daily_e2e_example():
+    build_quant_daily_e2e_payload = _load_quant_daily_payload_builder()
     if _truthy_env('DI_EFFECT_E2E_USE_DOLPHINDB'):
         if not os.getenv('DI_EFFECT_IT_DOLPHINDB_URL'):
             raise RuntimeError(

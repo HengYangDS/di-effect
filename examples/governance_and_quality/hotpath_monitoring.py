@@ -4,53 +4,21 @@
 # Imports
 # ============================================================================
 
-import os
 from datetime import datetime
 from datetime import timezone
-from pathlib import Path
 from typing import Dict
-from typing import Tuple
 
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
+from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
+from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
 from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
 from examples.solutions.data_platform._shared._io_utils import write_json
 
 # ============================================================================
-# Config
-# ============================================================================
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
-
-# ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _env(name: str, default: str = '') -> str:
-    """Read env."""
-    value = os.getenv(name)
-    if value:
-        return value
-    return default
-
-
-def _resolve_artifacts_dir() -> Tuple[Path, bool]:
-    """Resolve artifacts dir."""
-    base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
-    if not base:
-        base = str(DEFAULT_E2E_ARTIFACTS_DIR)
-    path = Path(base) / 'data_map_hot_path_health'
-    path.mkdir(parents=True, exist_ok=True)
-    keep = _env('DI_EFFECT_E2E_KEEP_ARTIFACTS', 'true').strip().lower() in (
-        '1',
-        'true',
-        'yes',
-        'on',
-    )
-    return path, keep
 
 
 @step(
@@ -128,15 +96,12 @@ def _build_hot_path_health_payload() -> Dict[str, object]:
 
 
 def _run_hot_path_health_poc() -> Dict[str, object]:
-    artifacts_dir, keep = _resolve_artifacts_dir()
+    artifacts_dir, keep = resolve_e2e_artifacts_dir('data_map_hot_path_health', keep_default=True)
     payload = _build_hot_path_health_payload()
     write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])
     payload['artifacts_dir'] = str(artifacts_dir)
     if not keep:
-        for path in artifacts_dir.iterdir():
-            if path.is_file():
-                path.unlink()
-        artifacts_dir.rmdir()
+        cleanup_artifacts_dir(artifacts_dir)
     return payload
 
 

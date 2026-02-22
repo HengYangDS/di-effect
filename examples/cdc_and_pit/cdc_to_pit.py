@@ -244,6 +244,10 @@ def _build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
+def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
+    return _build_cdc_pit_poc(base_dir)
+
+
 def _run_cdc_pit_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)

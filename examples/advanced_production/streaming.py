@@ -146,6 +146,10 @@ def _build_stage3_streaming_spec() -> PipelineSpec:
     )
 
 
+def build_stage3_streaming_spec() -> PipelineSpec:
+    return _build_stage3_streaming_spec()
+
+
 def _build_stage3_streaming_payload() -> Dict[str, object]:
     spec = _build_stage3_streaming_spec()
     events, streaming_used = _load_stream_events()

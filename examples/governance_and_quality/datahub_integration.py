@@ -4,11 +4,8 @@
 # Imports
 # ============================================================================
 
-import os
-from pathlib import Path
 from typing import Dict
 from typing import List
-from typing import Tuple
 
 from di_effect_core.optional.core import optional_available
 from di_effect_governance.assets import DataAssetRef
@@ -16,45 +13,15 @@ from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.datahub import _DATAHUB
 from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.datahub import emit_datahub_catalog
+from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
+from examples.solutions.data_platform._shared._env_utils import env
+from examples.solutions.data_platform._shared._env_utils import env_bool
+from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
 from examples.solutions.data_platform._shared._io_utils import write_json
-
-# ============================================================================
-# Config
-# ============================================================================
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _env(name: str, default: str = '') -> str:
-    """Read env."""
-    value = os.getenv(name)
-    if value:
-        return value
-    return default
-
-
-def _env_bool(name: str, default: bool = False) -> bool:
-    """Read env bool."""
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
-
-
-def _resolve_artifacts_dir() -> Tuple[Path, bool]:
-    """Resolve artifacts dir."""
-    base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
-    if not base:
-        base = str(DEFAULT_E2E_ARTIFACTS_DIR)
-    path = Path(base) / 'datahub_emit'
-    path.mkdir(parents=True, exist_ok=True)
-    keep = _env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=True)
-    return path, keep
 
 
 def _build_catalog_entries() -> List[CatalogEntry]:
@@ -92,15 +59,16 @@ def _build_catalog_entries() -> List[CatalogEntry]:
 
 
 def _run_datahub_emit_poc() -> Dict[str, object]:
-    artifacts_dir, keep = _resolve_artifacts_dir()
+    artifacts_dir, keep = resolve_e2e_artifacts_dir('datahub_emit', keep_default=True)
     entries = _build_catalog_entries()
-    platform = _env('DI_EFFECT_DATAHUB_PLATFORM', 'dolphindb')
-    env = _env('DI_EFFECT_DATAHUB_ENV', 'PROD')
-    emit = _env_bool('DI_EFFECT_DATAHUB_EMIT', default=False)
-    url = _env('DI_EFFECT_DATAHUB_URL', 'http://localhost:8086')
+    platform = env('DI_EFFECT_DATAHUB_PLATFORM', 'dolphindb')
+    datahub_env = env('DI_EFFECT_DATAHUB_ENV', 'PROD')
+    emit = env_bool('DI_EFFECT_DATAHUB_EMIT', default=False)
+    url = env('DI_EFFECT_DATAHUB_URL', 'http://localhost:8086')
 
     payloads = [
-        build_datahub_catalog_payload(entry, platform=platform, env=env) for entry in entries
+        build_datahub_catalog_payload(entry, platform=platform, env=datahub_env)
+        for entry in entries
     ]
 
     emitted = []
@@ -115,7 +83,7 @@ def _run_datahub_emit_poc() -> Dict[str, object]:
                     emit_datahub_catalog(
                         entry,
                         platform=platform,
-                        env=env,
+                        env=datahub_env,
                         server=url,
                     )
                 )
@@ -135,10 +103,7 @@ def _run_datahub_emit_poc() -> Dict[str, object]:
     )
 
     if not keep:
-        for path in artifacts_dir.iterdir():
-            if path.is_file():
-                path.unlink()
-        artifacts_dir.rmdir()
+        cleanup_artifacts_dir(artifacts_dir)
 
     return {
         'entries': len(entries),

@@ -4,12 +4,10 @@
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Mapping
-from typing import Tuple
 
 from examples.solutions.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
 
@@ -22,6 +20,8 @@ from di_effect_dataeng.quality.engines import _SODA_CORE
 from di_effect_dataeng.quality.engines import run_great_expectations_checks
 from di_effect_dataeng.quality.engines import run_soda_checks
 from di_effect_governance.lineage import LineageGraph
+from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
+from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
 from examples.solutions.data_platform._shared._io_utils import write_json
 
 # ============================================================================
@@ -30,39 +30,9 @@ from examples.solutions.data_platform._shared._io_utils import write_json
 
 Row = Dict[str, object]
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
-
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _env(name: str, default: str = '') -> str:
-    """Read env."""
-    value = os.getenv(name)
-    if value:
-        return value
-    return default
-
-
-def _env_bool(name: str, default: bool = False) -> bool:
-    """Read env bool."""
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
-
-
-def _resolve_artifacts_dir() -> Tuple[Path, bool]:
-    """Resolve artifacts dir."""
-    base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
-    if not base:
-        base = str(DEFAULT_E2E_ARTIFACTS_DIR)
-    path = Path(base) / 'data_map_quality_lineage'
-    path.mkdir(parents=True, exist_ok=True)
-    keep = _env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=True)
-    return path, keep
 
 
 def _sample_rows() -> List[Row]:
@@ -187,17 +157,14 @@ def _build_quality_lineage_payload() -> Dict[str, object]:
 
 
 def _run_quality_lineage_poc() -> Dict[str, object]:
-    artifacts_dir, keep = _resolve_artifacts_dir()
+    artifacts_dir, keep = resolve_e2e_artifacts_dir('data_map_quality_lineage', keep_default=True)
     payload = _build_quality_lineage_payload()
     write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])
     write_json(artifacts_dir / 'lineage_graph.json', payload['lineage'])
     write_json(artifacts_dir / 'quality_reports.json', payload['quality'])
     payload['artifacts_dir'] = str(artifacts_dir)
     if not keep:
-        for path in artifacts_dir.iterdir():
-            if path.is_file():
-                path.unlink()
-        artifacts_dir.rmdir()
+        cleanup_artifacts_dir(artifacts_dir)
     return payload
 
 

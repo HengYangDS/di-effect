@@ -207,6 +207,10 @@ def _build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> Pi
     return builder.build()
 
 
+def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
+    return _build_multi_source_poc(base_dir, db_path, csv_path)
+
+
 def _run_multi_source_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)

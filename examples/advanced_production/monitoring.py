@@ -98,6 +98,10 @@ def _build_stage1_monitoring_spec() -> PipelineSpec:
     )
 
 
+def build_stage1_monitoring_spec() -> PipelineSpec:
+    return _build_stage1_monitoring_spec()
+
+
 def _build_stage1_monitoring_payload() -> Dict[str, object]:
     spec = _build_stage1_monitoring_spec()
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-02T00:00:00')

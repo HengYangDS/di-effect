@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -325,7 +326,9 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     failures = 0
     total_blocks = 0
     skipped = 0
-    render_jobs: List[Tuple[Path, int, str, Path, Path, Path]] = []
+    deduped = 0
+    render_groups: Dict[str, List[Tuple[Path, int, Path, Path, Path]]] = {}
+    ready_outputs: Dict[str, Path] = {}
 
     try:
         config_hash = hashlib.sha1(config_path.read_bytes()).hexdigest()
@@ -349,24 +352,54 @@ def _run(  # noqa: C901, PLR0912, PLR0915
                     cached_hash = ''
                 if cached_hash == content_hash:
                     skipped += 1
+                    ready_outputs.setdefault(content_hash, output_path)
                     continue
             write_text(input_path, block + '\n', encoding='utf-8', newline='\n')
-            render_jobs.append((rel, idx, content_hash, input_path, output_path, hash_path))
+            render_groups.setdefault(content_hash, []).append(
+                (rel, idx, input_path, output_path, hash_path),
+            )
 
     if total_blocks == 0:
         print('No Mermaid blocks found.')
         return 0
 
-    if render_jobs:
-        jobs_count = _resolve_jobs(args.jobs, len(render_jobs))
+    render_tasks: List[
+        Tuple[str, Tuple[Path, int, Path, Path, Path], List[Tuple[Path, int, Path, Path, Path]]]
+    ] = []
+    for content_hash, jobs in render_groups.items():
+        cached_output = ready_outputs.get(content_hash)
+        if cached_output:
+            for rel, idx, _input_path, output_path, hash_path in jobs:
+                if output_path != cached_output:
+                    try:
+                        shutil.copyfile(cached_output, output_path)
+                    except OSError as exc:
+                        failures += 1
+                        print(f'{rel}:{idx} Mermaid render failed ({exc}).')
+                        continue
+                try:
+                    write_text(hash_path, content_hash + '\n', encoding='utf-8', newline='\n')
+                except OSError as exc:
+                    print(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
+                deduped += 1
+            continue
+        primary = jobs[0]
+        render_tasks.append((content_hash, primary, jobs[1:]))
+
+    if render_tasks:
+        jobs_count = _resolve_jobs(args.jobs, len(render_tasks))
         with ThreadPoolExecutor(max_workers=jobs_count) as executor:
             future_map = {
-                executor.submit(_render_block, cmd, config_path, job[3], job[4], repo): job
-                for job in render_jobs
+                executor.submit(_render_block, cmd, config_path, primary[2], primary[3], repo): (
+                    content_hash,
+                    primary,
+                    copies,
+                )
+                for content_hash, primary, copies in render_tasks
             }
             for future in as_completed(future_map):
-                job = future_map[future]
-                rel, idx, content_hash, _input_path, _output_path, hash_path = job
+                content_hash, primary, copies = future_map[future]
+                rel, idx, _input_path, output_path, hash_path = primary
                 try:
                     exit_code = future.result()
                 except Exception as exc:
@@ -381,18 +414,39 @@ def _run(  # noqa: C901, PLR0912, PLR0915
                     write_text(hash_path, content_hash + '\n', encoding='utf-8', newline='\n')
                 except OSError as exc:
                     print(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
+                ready_outputs[content_hash] = output_path
+                for copy_rel, copy_idx, _copy_input, copy_output, copy_hash in copies:
+                    if copy_output != output_path:
+                        try:
+                            shutil.copyfile(output_path, copy_output)
+                        except OSError as exc:
+                            failures += 1
+                            print(f'{copy_rel}:{copy_idx} Mermaid render failed ({exc}).')
+                            continue
+                    try:
+                        write_text(copy_hash, content_hash + '\n', encoding='utf-8', newline='\n')
+                    except OSError as exc:
+                        print(f'Failed to write cache file {copy_hash}: {exc}', file=sys.stderr)
+                    deduped += 1
 
     if failures:
         print(f'Failed to render {failures} Mermaid block(s).')
         return 1
 
-    rendered = len(render_jobs)
-    if skipped:
+    rendered_blocks = total_blocks - skipped
+    rendered_invocations = len(render_tasks)
+    if skipped or deduped:
         print(
-            f'Rendered {rendered} Mermaid block(s); skipped {skipped} unchanged block(s).',
+            'Rendered {0} Mermaid block(s) using {1} render(s); skipped {2} unchanged block(s), '
+            'reused {3} duplicate block(s).'.format(
+                rendered_blocks,
+                rendered_invocations,
+                skipped,
+                deduped,
+            ),
         )
     else:
-        print(f'Rendered {rendered} Mermaid block(s) successfully.')
+        print(f'Rendered {rendered_blocks} Mermaid block(s) successfully.')
     return 0
 
 

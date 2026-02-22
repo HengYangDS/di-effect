@@ -199,6 +199,10 @@ def _build_stage5_feature_store_spec() -> PipelineSpec:
     )
 
 
+def build_stage5_feature_store_spec() -> PipelineSpec:
+    return _build_stage5_feature_store_spec()
+
+
 def _build_stage5_feature_store_payload() -> Dict[str, object]:
     spec = _build_stage5_feature_store_spec()
     training_rows = _sample_training_rows()

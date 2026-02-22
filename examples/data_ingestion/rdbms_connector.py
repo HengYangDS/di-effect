@@ -119,6 +119,10 @@ def _build_rdbms_poc(base_dir: Path) -> PipelineSpec:
     return builder.build()
 
 
+def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
+    return _build_rdbms_poc(base_dir)
+
+
 def _run_rdbms_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)

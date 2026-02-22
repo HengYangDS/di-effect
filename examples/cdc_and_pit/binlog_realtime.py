@@ -427,6 +427,10 @@ def _build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
+def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
+    return _build_binlog_cdc_poc(base_dir)
+
+
 def _run_binlog_cdc_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -516,7 +520,7 @@ def _build_binlog_cdc_payload() -> Dict[str, object]:
 # ============================================================================
 
 
-def main() -> None:
+def main() -> Dict[str, object]:
     payload = _build_binlog_cdc_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
@@ -526,9 +530,10 @@ def main() -> None:
     print('metrics:', payload['metrics'])
     print('checkpoints:', payload['checkpoints'])
     print('rows_out:', payload['rows_out'])
+    return payload
 
 
 if __name__ == '__main__':
-    main()
+    payload = main()
     print('sinks_written:', payload['sinks_written'])
     print(payload['mermaid'])

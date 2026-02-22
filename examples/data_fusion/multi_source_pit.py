@@ -287,6 +287,10 @@ def _build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
+def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
+    return _build_multi_source_pit_poc(base_dir)
+
+
 def _run_multi_source_pit_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -345,6 +349,7 @@ def _build_multi_source_pit_payload() -> Dict[str, object]:
 # ============================================================================
 # Main
 # ============================================================================
+
 
 def main() -> None:
     payload = _build_multi_source_pit_payload()

@@ -84,6 +84,10 @@ def _build_stage2_governance_spec() -> PipelineSpec:
     )
 
 
+def build_stage2_governance_spec() -> PipelineSpec:
+    return _build_stage2_governance_spec()
+
+
 def _build_stage2_governance_payload() -> Dict[str, object]:
     spec = _build_stage2_governance_spec()
     bi_contract = build_bi_contract(spec.metadata).to_dict()

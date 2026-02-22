@@ -142,6 +142,10 @@ def _build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
+def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
+    return _build_object_store_to_db_poc(base_dir)
+
+
 def _build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(trade_date='2024-01-02')
     source = rdbms_source(
@@ -162,6 +166,10 @@ def _build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
         .steps(extract, _prepare_export, load_object)
         .build()
     )
+
+
+def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
+    return _build_db_to_object_store_poc(base_dir)
 
 
 def _run_db_object_store_etl() -> Dict[str, object]:

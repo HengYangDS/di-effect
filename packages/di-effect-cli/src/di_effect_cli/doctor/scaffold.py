@@ -177,7 +177,10 @@ def find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
     Returns:
         The repo root path if found, otherwise None.
     """
-    current = (start or Path.cwd()).resolve()
+    current = start or Path.cwd()
+    if start is not None and not current.exists():
+        return None
+    current = current.resolve()
     for candidate in [current, *list(current.parents)]:
         if (candidate / 'scripts' / 'generate' / 'generate_completions.py').exists():
             return candidate

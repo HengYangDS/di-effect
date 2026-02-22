@@ -88,6 +88,10 @@ def _build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
     return builder.build()
 
 
+def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
+    return _build_multi_sink_poc(base_dir)
+
+
 def _run_multi_sink_etl() -> Dict[str, object]:
     with tempfile.TemporaryDirectory() as tmpdir:
         base_dir = Path(tmpdir)
