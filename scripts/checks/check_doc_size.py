@@ -23,10 +23,12 @@ Usage:
 import sys
 from pathlib import Path
 from typing import List
+from typing import Optional
 from typing import Set
 from typing import Tuple
 
 from scripts._shared._script_utils import repo_root
+from scripts._shared._script_utils import normalize_path
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -83,9 +85,10 @@ def _load_path_exemptions(ssot_root: Path) -> Set[str]:
 class _DocSizeChecker:
     """Check documentation file sizes."""
 
-    def __init__(self, docs_root: Path):
+    def __init__(self, docs_root: Path, *, paths: Optional[List[Path]] = None):
         self.docs_root = docs_root
         self.ssot_root = docs_root / 'ssot'
+        self.paths = paths or []
         self.path_exemptions = _load_path_exemptions(self.ssot_root)
         self.warnings: List[Tuple[Path, int]] = []
         self.errors: List[Tuple[Path, int]] = []
@@ -97,7 +100,7 @@ class _DocSizeChecker:
             print(f'ERROR: SSOT directory not found at {self.ssot_root}')
             return False
 
-        md_files = list(self.ssot_root.rglob('*.md'))
+        md_files = _resolve_md_files(self.docs_root, self.ssot_root, self.paths)
         self.checked_files = len(md_files)
 
         for md_file in md_files:
@@ -175,10 +178,11 @@ def main() -> int:
         print(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
+    paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
     fail_on_warnings = '--fail-on-warnings' in sys.argv
     warn_only = '--warn-only' in sys.argv
 
-    checker = _DocSizeChecker(docs_root)
+    checker = _DocSizeChecker(docs_root, paths=paths)
     success = checker.check_all()
     checker.print_report()
 
@@ -189,6 +193,32 @@ def main() -> int:
         return 0
 
     return 0 if success else 1
+
+
+def _resolve_md_files(docs_root: Path, ssot_root: Path, paths: List[Path]) -> List[Path]:
+    if not paths:
+        return list(ssot_root.rglob('*.md'))
+    expanded: List[Path] = []
+    seen = set()
+    for path in paths:
+        if str(path).startswith('--'):
+            continue
+        resolved = normalize_path(path, docs_root.parent)
+        if resolved.is_dir():
+            candidates = resolved.rglob('*.md')
+        elif resolved.suffix.lower() == '.md':
+            candidates = [resolved]
+        else:
+            continue
+        for candidate in candidates:
+            try:
+                candidate.relative_to(ssot_root)
+            except ValueError:
+                continue
+            if candidate not in seen:
+                seen.add(candidate)
+                expanded.append(candidate)
+    return expanded
 
 
 if __name__ == '__main__':

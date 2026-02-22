@@ -26,8 +26,10 @@ from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import List
+from typing import Optional
 
 from scripts._shared._script_utils import repo_root
+from scripts._shared._script_utils import normalize_path
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -47,11 +49,21 @@ HEALTH_GOOD_THRESHOLD = 80
 class _DocMetricsCollector:
     """Collect comprehensive documentation metrics."""
 
-    def __init__(self, docs_root: Path):
+    def __init__(self, docs_root: Path, *, paths: Optional[List[Path]] = None):
         self.docs_root = docs_root
         self.ssot_root = docs_root / 'ssot'
         self.research_root = docs_root / 'research'
         self.metrics: Dict[str, Any] = {}
+        self._md_files, self._rst_files = _resolve_doc_files(
+            docs_root,
+            paths,
+            repo_root(),
+        )
+        self._ssot_files = [path for path in self._md_files if _is_under(path, self.ssot_root)]
+        self._research_files = [
+            path for path in self._md_files if _is_under(path, self.research_root)
+        ]
+        self._readme_files = [path for path in self._md_files if path.name == 'README.md']
 
     def collect_all(self) -> Dict[str, Any]:
         """Collect all documentation metrics."""
@@ -69,24 +81,22 @@ class _DocMetricsCollector:
     def _collect_file_counts(self) -> Dict[str, int]:
         """Count files by category."""
         counts = {
-            'total_md': len(list(self.docs_root.rglob('*.md'))),
-            'total_rst': len(list(self.docs_root.rglob('*.rst'))),
-            'ssot_docs': len(list(self.ssot_root.rglob('*.md'))) if self.ssot_root.exists() else 0,
-            'research_docs': len(list(self.research_root.rglob('*.md')))
-            if self.research_root.exists()
-            else 0,
-            'readme_files': len(list(self.docs_root.rglob('README.md'))),
+            'total_md': len(self._md_files),
+            'total_rst': len(self._rst_files),
+            'ssot_docs': len(self._ssot_files),
+            'research_docs': len(self._research_files),
+            'readme_files': len(self._readme_files),
         }
         counts['total_docs'] = counts['total_md'] + counts['total_rst']
         return counts
 
     def _collect_size_distribution(self) -> Dict[str, Any]:
         """Collect document size statistics."""
-        if not self.ssot_root.exists():
+        if not self._ssot_files:
             return {}
 
         sizes: List[int] = []
-        for md_file in self.ssot_root.rglob('*.md'):
+        for md_file in self._ssot_files:
             try:
                 with open(md_file, 'r', encoding='utf-8') as f:
                     line_count = sum(1 for _ in f)
@@ -114,7 +124,7 @@ class _DocMetricsCollector:
 
     def _collect_metadata_coverage(self) -> Dict[str, Any]:
         """Check metadata coverage in SSOT docs."""
-        if not self.ssot_root.exists():
+        if not self._ssot_files:
             return {}
 
         total_docs = 0
@@ -123,7 +133,7 @@ class _DocMetricsCollector:
         has_version = 0
         has_reference_map = 0
 
-        for md_file in self.ssot_root.rglob('*.md'):
+        for md_file in self._ssot_files:
             try:
                 content = read_text(md_file, encoding='utf-8')
             except (UnicodeDecodeError, IOError):
@@ -159,7 +169,7 @@ class _DocMetricsCollector:
 
     def _collect_link_density(self) -> Dict[str, Any]:
         """Analyze link density and patterns."""
-        if not self.ssot_root.exists():
+        if not self._ssot_files:
             return {}
 
         total_docs = 0
@@ -170,7 +180,7 @@ class _DocMetricsCollector:
 
         link_pattern = r'\[([^\]]+)\]\(([^\)]+)\)'
 
-        for md_file in self.ssot_root.rglob('*.md'):
+        for md_file in self._ssot_files:
             try:
                 content = read_text(md_file, encoding='utf-8')
             except (UnicodeDecodeError, IOError):
@@ -199,7 +209,7 @@ class _DocMetricsCollector:
 
     def _collect_heading_distribution(self) -> Dict[str, Any]:
         """Analyze heading distribution."""
-        if not self.ssot_root.exists():
+        if not self._ssot_files:
             return {}
 
         heading_counts = defaultdict(int)
@@ -207,7 +217,7 @@ class _DocMetricsCollector:
 
         heading_pattern = r'^(#{1,6})\s+'
 
-        for md_file in self.ssot_root.rglob('*.md'):
+        for md_file in self._ssot_files:
             try:
                 content = read_text(md_file, encoding='utf-8')
             except (UnicodeDecodeError, IOError):
@@ -228,11 +238,11 @@ class _DocMetricsCollector:
 
     def _collect_largest_documents(self) -> List[Dict[str, Any]]:
         """Find largest documents."""
-        if not self.ssot_root.exists():
+        if not self._ssot_files:
             return []
 
         docs: List[tuple] = []
-        for md_file in self.ssot_root.rglob('*.md'):
+        for md_file in self._ssot_files:
             try:
                 with open(md_file, 'r', encoding='utf-8') as f:
                     line_count = sum(1 for _ in f)
@@ -356,7 +366,8 @@ def main() -> int:
         print(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
-    collector = _DocMetricsCollector(docs_root)
+    paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
+    collector = _DocMetricsCollector(docs_root, paths=paths)
     metrics = collector.collect_all()
 
     if '--json' in sys.argv:
@@ -372,6 +383,52 @@ def main() -> int:
     print(f'\n[OK] Metrics saved to: {output_dir / "metrics.json"}')
 
     return 0
+
+
+def _resolve_doc_files(
+    docs_root: Path,
+    paths: Optional[List[Path]],
+    repo: Path,
+) -> tuple[List[Path], List[Path]]:
+    if not paths:
+        return (
+            list(docs_root.rglob('*.md')),
+            list(docs_root.rglob('*.rst')),
+        )
+    md_files: List[Path] = []
+    rst_files: List[Path] = []
+    seen = set()
+    for path in paths:
+        if str(path).startswith('--'):
+            continue
+        resolved = normalize_path(path, repo)
+        if resolved.is_dir():
+            candidates = list(resolved.rglob('*.md')) + list(resolved.rglob('*.rst'))
+        elif resolved.suffix.lower() in {'.md', '.rst'}:
+            candidates = [resolved]
+        else:
+            continue
+        for candidate in candidates:
+            try:
+                candidate.relative_to(docs_root)
+            except ValueError:
+                continue
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            if candidate.suffix.lower() == '.rst':
+                rst_files.append(candidate)
+            else:
+                md_files.append(candidate)
+    return md_files, rst_files
+
+
+def _is_under(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
 
 
 if __name__ == '__main__':

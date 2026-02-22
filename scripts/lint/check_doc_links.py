@@ -24,6 +24,7 @@ from typing import Optional
 from urllib.parse import unquote
 
 from scripts._shared._script_utils import repo_root
+from scripts._shared._script_utils import normalize_path
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -51,12 +52,13 @@ class _LinkChecker:
 
     def check_all(self) -> bool:
         """Check all markdown files in docs/."""
-        md_files = list(self.docs_root.rglob('*.md'))
-        self.checked_files = len(md_files)
+        return self.check_files(list(self.docs_root.rglob('*.md')))
 
+    def check_files(self, md_files: List[Path]) -> bool:
+        """Check a list of markdown files."""
+        self.checked_files = len(md_files)
         for md_file in md_files:
             self._check_file(md_file)
-
         return len(self.errors) == 0
 
     def _check_file(self, file_path: Path) -> None:
@@ -212,17 +214,47 @@ class _LinkChecker:
 
 def main() -> int:
     """Main entry point."""
-    docs_root = repo_root() / 'docs'
+    project_root = repo_root()
+    docs_root = project_root / 'docs'
 
     if not docs_root.exists():
         print(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
+    paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
     checker = _LinkChecker(docs_root)
-    success = checker.check_all()
+    if paths:
+        md_files = _resolve_md_files(project_root, docs_root, paths)
+        success = checker.check_files(md_files)
+    else:
+        success = checker.check_all()
     checker.print_report()
 
     return 0 if success else 1
+
+
+def _resolve_md_files(root: Path, docs_root: Path, paths: List[Path]) -> List[Path]:
+    expanded: List[Path] = []
+    seen = set()
+    for path in paths:
+        if str(path).startswith('--'):
+            continue
+        resolved = normalize_path(path, root)
+        if resolved.is_dir():
+            candidates = resolved.rglob('*.md')
+        elif resolved.suffix.lower() == '.md':
+            candidates = [resolved]
+        else:
+            continue
+        for candidate in candidates:
+            try:
+                candidate.relative_to(docs_root)
+            except ValueError:
+                continue
+            if candidate not in seen:
+                seen.add(candidate)
+                expanded.append(candidate)
+    return expanded
 
 
 if __name__ == '__main__':

@@ -25,6 +25,8 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import normalize_path
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
@@ -46,6 +48,11 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # ============================================================================
 
 app = typer.Typer(help='Check SSOT documentation formatting.', add_completion=False)
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to check (defaults to docs/ssot).',
+)
 
 BASELINE_OPTION = typer.Option(
     str(DEFAULT_BASELINE),
@@ -82,12 +89,14 @@ def run(
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
+    paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     args = SimpleNamespace(
         baseline=baseline,
         update_baseline=update_baseline,
         no_baseline=no_baseline,
         warn_only=warn_only,
+        paths=paths,
     )
     apply_cli_options(
         ctx,
@@ -263,9 +272,9 @@ def _print_header() -> None:
     print()
 
 
-def _collect_issues(docs_dir: Path) -> List[str]:
+def _collect_issues(root: Path, docs_dir: Path, paths: List[Path]) -> List[str]:
     all_issues: List[str] = []
-    for md_file in sorted(docs_dir.rglob('*.md')):
+    for md_file in _resolve_md_files(root, docs_dir, paths):
         try:
             content = read_text(md_file, encoding='utf-8')
             filepath = md_file.relative_to(docs_dir).as_posix()
@@ -283,6 +292,30 @@ def _collect_issues(docs_dir: Path) -> List[str]:
         except Exception as exc:
             print(f'Error processing {md_file}: {exc}')
     return all_issues
+
+
+def _resolve_md_files(root: Path, docs_dir: Path, paths: List[Path]) -> List[Path]:
+    if not paths:
+        return sorted(docs_dir.rglob('*.md'))
+    expanded: List[Path] = []
+    seen = set()
+    for path in paths:
+        resolved = normalize_path(path, root)
+        if resolved.is_dir():
+            candidates = resolved.rglob('*.md')
+        elif resolved.suffix.lower() == '.md':
+            candidates = [resolved]
+        else:
+            continue
+        for candidate in candidates:
+            try:
+                candidate.relative_to(docs_dir)
+            except ValueError:
+                continue
+            if candidate not in seen:
+                seen.add(candidate)
+                expanded.append(candidate)
+    return sorted(expanded)
 
 
 def _update_baseline(baseline_path: Optional[Path], issues: List[str]) -> int:
@@ -330,9 +363,10 @@ def _report_issues(filtered_issues: List[str], ignored: int) -> int:
 
 def _run(args: SimpleNamespace) -> int:
     """Run all format checks."""
-    docs_dir = Path('docs/ssot')
+    root = repo_root()
+    docs_dir = root / 'docs' / 'ssot'
     _print_header()
-    all_issues = _collect_issues(docs_dir)
+    all_issues = _collect_issues(root, docs_dir, args.paths)
     baseline_path = None if args.no_baseline else Path(args.baseline)
     baseline = _load_baseline(baseline_path)
 

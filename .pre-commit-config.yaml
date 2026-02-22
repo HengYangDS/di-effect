@@ -100,19 +100,16 @@ repos:
         name: Check documentation format (warnings only)
         entry: python -m scripts.checks.check_doc_format --warn-only
         language: system
-        pass_filenames: false
         files: ^docs/ssot/.*\.md$
       - id: check-doc-size
         name: Check documentation size limits (warnings only)
         entry: python -m scripts.checks.check_doc_size --warn-only
         language: system
-        pass_filenames: false
         files: ^docs/ssot/.*\.md$
       - id: check-doc-links
         name: Check documentation links
         entry: python -m scripts.lint.check_doc_links
         language: system
-        pass_filenames: false
         files: ^docs/.*\.md$
       - id: mermaid-render
         name: Mermaid render check
@@ -127,5 +124,4 @@ repos:
         name: Generate documentation metrics
         entry: python -m scripts.checks.check_doc_metrics
         language: system
-        pass_filenames: false
         files: ^docs/.*\.md$
