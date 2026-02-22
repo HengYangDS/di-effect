@@ -39,9 +39,7 @@ def configure_warning_filters() -> None:
         return
     warnings.filterwarnings(
         'ignore',
-        message="'return' in a 'finally' block",
         category=SyntaxWarning,
-        module=r'pluggy\._callers',
     )
 
 

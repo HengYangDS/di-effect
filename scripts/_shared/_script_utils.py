@@ -225,7 +225,7 @@ def ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
 def _add_warning_filter(target_env: Dict[str, str]) -> None:
     if sys.version_info < (3, 14):
         return
-    entry = "ignore:'return' in a 'finally' block':SyntaxWarning:pluggy\\._callers"
+    entry = 'ignore::SyntaxWarning'
     current = target_env.get('PYTHONWARNINGS')
     if not current:
         target_env['PYTHONWARNINGS'] = entry
@@ -233,6 +233,7 @@ def _add_warning_filter(target_env: Dict[str, str]) -> None:
     if entry in current:
         return
     target_env['PYTHONWARNINGS'] = '{0},{1}'.format(current, entry)
+
 
 def _configure_pycache_prefix() -> None:
     """Configure pycache prefix."""

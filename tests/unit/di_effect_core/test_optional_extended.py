@@ -111,6 +111,17 @@ def test_require_optional_wraps_unknown_error():
     assert 'Failed to import fake' in excinfo.value.message
 
 
+def test_require_callable_returns_callable():
+    func = optional_module.require_callable(lambda value: value, message='missing callable')
+    assert func('ok') == 'ok'
+
+
+def test_require_callable_raises_attribute_error():
+    with pytest.raises(AttributeError) as excinfo:
+        optional_module.require_callable(None, message='missing callable')
+    assert 'missing callable' in str(excinfo.value)
+
+
 def test_missing_object_behavior():
     err = DependencyError('nope')
     missing = optional_module._Missing(err)

@@ -116,7 +116,10 @@ def require_optional(
 
 
 def require_callable(value: Any, *, message: str) -> Callable[..., Any]:
-    """Return a callable value or raise AttributeError."""
+    """Return a callable value or raise AttributeError.
+
+    AttributeError is intentional to align with optional interface probing.
+    """
     if not callable(value):
         raise AttributeError(message)  # noqa: TRY004
     return cast(Callable[..., Any], value)
