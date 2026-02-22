@@ -9,7 +9,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -26,8 +25,8 @@ from scripts._shared._script_utils import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_CONFIG = Path('.config/lint/vale.ini')
-DEFAULT_BASELINE = Path('.config/lint/vale-baseline.json')
+DEFAULT_CONFIG = Path('.config/lint/prose/vale/vale.ini')
+DEFAULT_BASELINE = Path('.config/lint/prose/vale/vale-baseline.json')
 DOC_EXTENSIONS = ('.md',)
 EXCLUDE_PREFIXES = (
     '.git/',
@@ -88,17 +87,26 @@ def _collect_targets(paths: Iterable[Path], root: Path, include_ssot: bool) -> L
                 if not _should_include(file_path, root, include_ssot):
                     continue
                 targets.append(file_path)
-        elif resolved.is_file():
-            if resolved.suffix.lower() in DOC_EXTENSIONS and _should_include(
-                resolved, root, include_ssot
-            ):
-                targets.append(resolved)
+        elif (
+            resolved.is_file()
+            and resolved.suffix.lower() in DOC_EXTENSIONS
+            and _should_include(resolved, root, include_ssot)
+        ):
+            targets.append(resolved)
     return sorted({path.resolve() for path in targets})
 
 
 def _chunk_targets(targets: List[Path], batch_size: int) -> Iterable[List[Path]]:
     for idx in range(0, len(targets), batch_size):
         yield targets[idx : idx + batch_size]
+
+
+def _maybe_print_stderr(result: subprocess.CompletedProcess[str]) -> None:
+    if result.returncode == 0:
+        return
+    stderr = result.stderr.strip()
+    if stderr:
+        print(stderr)
 
 
 def _run_vale(
@@ -129,10 +137,7 @@ def _run_vale(
         exit_code = max(exit_code, result.returncode)
         stdout = result.stdout.strip()
         if not stdout:
-            if result.returncode != 0:
-                stderr = result.stderr.strip()
-                if stderr:
-                    print(stderr)
+            _maybe_print_stderr(result)
             continue
         try:
             payload = json.loads(stdout)

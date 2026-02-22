@@ -1,0 +1,100 @@
+"""Require spec deltas when code changes."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import Iterable
+from typing import List
+from typing import Optional
+
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._git_utils import git_changed_files
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+SPEC_PREFIXES = (
+    'specs/',
+    'changes/',
+    'decisions/',
+)
+CODE_PREFIXES = (
+    'packages/',
+    'examples/',
+    'scripts/',
+    'tools/',
+    'tests/',
+)
+IGNORED_PREFIXES = (
+    '.config/',
+    '.github/',
+    '.idea/',
+    '.codex/',
+    '.githooks/',
+    '.git/',
+    'docs/',
+    'rules/',
+    'var/',
+)
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _normalize_paths(paths: Iterable[str]) -> List[str]:
+    return [path.replace('\\', '/').lstrip('./') for path in paths]
+
+
+def _has_prefix(
+    paths: Iterable[str],
+    prefixes: Iterable[str],
+    *,
+    ignore: Optional[Iterable[str]] = None,
+) -> bool:
+    ignore_prefixes = tuple(ignore or ())
+    for path in paths:
+        if ignore_prefixes and path.startswith(ignore_prefixes):
+            continue
+        if path.startswith(tuple(prefixes)):
+            return True
+    return False
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    root = repo_root()
+    changed = git_changed_files(root, base=None, head=None)
+    if not changed:
+        print('No changed files detected.')
+        return 0
+
+    normalized = _normalize_paths(changed)
+    spec_touched = _has_prefix(normalized, SPEC_PREFIXES)
+    code_touched = _has_prefix(normalized, CODE_PREFIXES, ignore=IGNORED_PREFIXES)
+
+    if not code_touched:
+        print('No code changes detected.')
+        return 0
+
+    if spec_touched:
+        print('Spec delta detected.')
+        return 0
+
+    print('Spec delta required for code changes.')
+    print('Add a file under specs/, changes/, or decisions/.')
+    return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

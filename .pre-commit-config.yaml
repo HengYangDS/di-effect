@@ -68,6 +68,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^(\.pre-commit-config\.yaml|\.config/)
+      - id: check-spec-deltas
+        name: Require spec delta for code changes
+        entry: python -m scripts.checks.check_spec_deltas
+        language: system
+        pass_filenames: false
+        files: ^(packages/|examples/|scripts/|tools/|tests/)
 
       # ------------------------------------------------------------------------
       # Repository Policy and Metadata
@@ -111,7 +117,7 @@ repos:
       # ------------------------------------------------------------------------
       - id: codespell
         name: Spelling check (codespell)
-        entry: python -m codespell_lib --config .config/lint/codespell.ini
+        entry: python -m codespell_lib --config .config/lint/prose/codespell.ini
         language: system
         files: \.(md|rst|txt|py|toml|yml|yaml|json|ini|cfg)$
       - id: vale

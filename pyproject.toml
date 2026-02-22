@@ -538,5 +538,5 @@ require-return-section-when-returning-nothing = true
 skip-checking-short-docstrings = false
 skip-checking-raises = false
 exclude = "\\.git|\\.venv|\\.tox|build|dist|var|docs|examples|scripts|tools|tests"
-baseline = ".config/lint/pydoclint-baseline.json"
+baseline = ".config/lint/docstrings/pydoclint-baseline.json"
 auto-regenerate-baseline = false
