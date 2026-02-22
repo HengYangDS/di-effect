@@ -8,7 +8,6 @@ import json
 import os
 import random
 import shutil
-from dataclasses import dataclass
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -21,6 +20,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_compat.attrs import frozen
+from di_effect_compat.attrs import mutable
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_data.cdc.checkpoint import build_checkpoint
@@ -1358,7 +1359,7 @@ def _resolve_sink_meta(meta: Mapping[str, object], *, base_dir: Path) -> Dict[st
     return resolved
 
 
-@dataclass(frozen=True)
+@frozen
 class _AirflowStepContext:
     trade_date: str
     base_dir: Path
@@ -1899,7 +1900,7 @@ def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str
             shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-@dataclass
+@mutable
 class _E2ERunState:
     trade_date: str
     base_dir: Path
@@ -1913,7 +1914,7 @@ class _E2ERunState:
     ddb_error: Optional[str]
 
 
-@dataclass(frozen=True)
+@frozen
 class _E2EPayloadParts:
     spec: PipelineSpec
     result: object

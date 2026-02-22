@@ -298,7 +298,10 @@ def normalize_binlog_event(event, row) -> CDCEvent:
 **Checkpoint Management**:
 
 ```python
-@dataclass
+from di_effect_compat.attrs import frozen
+
+
+@frozen
 class BinlogPosition:
     log_file: str  # e.g., 'mysql-bin.000042'
     log_pos: int   # e.g., 1847362

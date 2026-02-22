@@ -304,7 +304,14 @@ def aggregate_ticks_to_bars(
 **Market Data Structure**:
 
 ```python
-@dataclass
+from datetime import datetime
+from typing import List
+from typing import Tuple
+
+from di_effect_compat.attrs import frozen
+
+
+@frozen
 class L2Snapshot:
     """Level-2 market data snapshot (5-level bid/ask)"""
     symbol: str

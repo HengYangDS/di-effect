@@ -19,12 +19,12 @@ Run: python -m examples.orchestration.factor_scheduler
 # ============================================================================
 
 import time
-from dataclasses import dataclass
 from datetime import date
 from typing import Any
 from typing import Dict
 from typing import List
 
+from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
@@ -37,7 +37,7 @@ from di_effect_core.result.outcomes import Success
 # ============================================================================
 
 
-@dataclass
+@frozen
 class FactorConfig:
     """Configuration for factor calculation.
 
@@ -54,7 +54,7 @@ class FactorConfig:
     target_date: date
 
 
-@dataclass
+@frozen
 class FactorResult:
     """Result of factor calculation.
 
