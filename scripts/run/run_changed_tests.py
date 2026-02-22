@@ -15,7 +15,6 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -24,6 +23,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._run_tests_args import append_run_tests_args
 from scripts._shared._script_utils import EXAMPLES_DIRNAME
 from scripts._shared._script_utils import PACKAGES_DIRNAME
@@ -246,29 +246,9 @@ def run(  # noqa: PLR0913 - CLI options surface
 # ============================================================================
 
 
-def _git_ref_exists(root: Path, ref: str) -> bool:
-    """Return git ref exists."""
-    result = subprocess.run(
-        ['git', 'rev-parse', '--verify', ref],
-        cwd=str(root),
-        check=False,
-        capture_output=True,
-        universal_newlines=True,
-    )
-    return result.returncode == 0
-
-
 def _resolve_base(root: Path, base: Optional[str]) -> str:
     """Resolve base."""
-    if base:
-        return base
-    env_base = get_env('DI_EFFECT_DIFF_BASE', default=None)
-    if env_base:
-        return env_base
-    for candidate in ('origin/master', 'origin/main', 'master', 'main', 'HEAD~1'):
-        if _git_ref_exists(root, candidate):
-            return candidate
-    return 'HEAD'
+    return resolve_diff_base(root, base, use_upstream=True)
 
 
 def _git_changed_files(root: Path, base: str, head: str) -> List[str]:

@@ -14,12 +14,12 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -101,53 +101,9 @@ def run(
 # ============================================================================
 
 
-def _git_ref_exists(root: Path, ref: str) -> bool:
-    """Return git ref exists."""
-    result = subprocess.run(
-        ['git', 'rev-parse', '--verify', ref],
-        cwd=str(root),
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        encoding='utf-8',
-        errors='replace',
-    )
-    return result.returncode == 0
-
-
-def _resolve_upstream(root: Path) -> Optional[str]:
-    """Resolve upstream."""
-    result = subprocess.run(
-        ['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'],
-        cwd=str(root),
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        encoding='utf-8',
-        errors='replace',
-    )
-    if result.returncode != 0:
-        return None
-    upstream = result.stdout.strip()
-    return upstream or None
-
-
 def _resolve_base(root: Path, base: Optional[str]) -> str:
     """Resolve base."""
-    if base:
-        return base
-    env_base = get_env('DI_EFFECT_DIFF_BASE', default=None)
-    if env_base:
-        return env_base
-    upstream = _resolve_upstream(root)
-    if upstream:
-        return upstream
-    for candidate in ('origin/master', 'origin/main', 'master', 'main', 'HEAD~1'):
-        if _git_ref_exists(root, candidate):
-            return candidate
-    return 'HEAD'
+    return resolve_diff_base(root, base, use_upstream=True)
 
 
 def _git_diff(root: Path, base: str, head: str) -> str:

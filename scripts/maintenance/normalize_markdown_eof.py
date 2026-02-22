@@ -44,6 +44,11 @@ EXCLUDE_DIRS = {
 
 app = typer.Typer(help='Normalize trailing blank lines in markdown files.', add_completion=False)
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to normalize (defaults to repo scan).',
+)
+
 
 @app.command()
 def run(
@@ -52,8 +57,9 @@ def run(
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
+    paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
-    args = SimpleNamespace(check=check)
+    args = SimpleNamespace(check=check, paths=paths)
     apply_cli_options(
         ctx,
         args,
@@ -70,7 +76,9 @@ def run(
 # ============================================================================
 
 
-def _iter_markdown_files() -> List[Path]:
+def _iter_markdown_files(paths: List[Path]) -> List[Path]:
+    if paths:
+        return _expand_paths(paths)
     paths: List[Path] = []
     for path in ROOT.rglob('*.md'):
         rel = path.relative_to(ROOT)
@@ -78,6 +86,37 @@ def _iter_markdown_files() -> List[Path]:
             continue
         paths.append(path)
     return paths
+
+
+def _expand_paths(paths: List[Path]) -> List[Path]:
+    expanded: List[Path] = []
+    seen = set()
+    for path in paths:
+        resolved = path if path.is_absolute() else (ROOT / path).resolve()
+        if resolved.is_dir():
+            for md_path in resolved.rglob('*.md'):
+                if _is_excluded(md_path):
+                    continue
+                if md_path not in seen:
+                    seen.add(md_path)
+                    expanded.append(md_path)
+            continue
+        if resolved.suffix.lower() != '.md':
+            continue
+        if _is_excluded(resolved):
+            continue
+        if resolved not in seen:
+            seen.add(resolved)
+            expanded.append(resolved)
+    return expanded
+
+
+def _is_excluded(path: Path) -> bool:
+    try:
+        rel = path.relative_to(ROOT)
+    except ValueError:
+        return False
+    return any(part in EXCLUDE_DIRS for part in rel.parts)
 
 
 def _normalize(text: str) -> str:
@@ -91,7 +130,7 @@ def _normalize(text: str) -> str:
 
 def _run(args: SimpleNamespace) -> int:
     changed: List[Path] = []
-    for path in _iter_markdown_files():
+    for path in _iter_markdown_files(args.paths):
         text = read_text(path, encoding='utf-8')
         normalized = _normalize(text)
         if normalized != text:
