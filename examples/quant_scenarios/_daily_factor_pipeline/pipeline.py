@@ -58,8 +58,6 @@ from examples.quant_scenarios._daily_factor_pipeline.core import _write_dolphind
 # Helpers
 # ============================================================================
 
-# IO Manager
-
 
 def _build_io_manager(
     *,

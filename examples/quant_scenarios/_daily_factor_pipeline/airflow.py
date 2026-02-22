@@ -78,8 +78,6 @@ from examples.quant_scenarios._daily_factor_pipeline.pipeline import _make_selec
 # Helpers
 # ============================================================================
 
-# Orchestration Helpers
-
 
 def _export_airflow_payload(spec: PipelineSpec) -> Dict[str, object]:
     """Build export airflow payload."""

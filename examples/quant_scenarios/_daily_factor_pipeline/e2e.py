@@ -59,8 +59,6 @@ from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quan
 # Helpers
 # ============================================================================
 
-# E2E Runners
-
 
 def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, object]:
     if not optional_available(optional('pymysql')):
@@ -426,6 +424,3 @@ def _build_quant_daily_e2e_payload() -> Dict[str, object]:
         'load_quality_factor',
     )
     return payload
-
-
-# ============================================================================
