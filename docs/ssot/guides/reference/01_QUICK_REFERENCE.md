@@ -59,7 +59,7 @@ from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 
-class Database:
+class Databasee:
     def get_user(self, user_id: int) -> 'User':
         return User(user_id)
 
@@ -80,13 +80,13 @@ effect_message = effect_result.fold(
 
 # Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
 @di.injectable
-def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
+def handler(db: Inject[Databasee], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.get_user(user_id))
 
 # Layer 3: Dependency management (Registry/Scope) - inside Injector
 registry = Registry()
-db_key = TypeKey(Database)
-registry.register(db_key, lambda: Database(), scope=Scope.SINGLETON)
+db_key = TypeKey(Databasee)
+registry.register(db_key, lambda: Databasee(), scope=Scope.SINGLETON)
 reg = registry.get(db_key)
 if reg is None:
     raise RuntimeError('Registration missing')
@@ -146,7 +146,7 @@ from di_effect_core.result.core import Result
 from di_effect_core.registry.scope import Scope
 from di_effect_core.runtime.di import di
 
-class Database:
+class Databasee:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
 
@@ -166,16 +166,16 @@ class Order:
 injector = Injector()
 
 # Register
-injector.register(Database, lambda: Database('conn'), Scope.SINGLETON)
+injector.register(Databasee, lambda: Databasee('conn'), Scope.SINGLETON)
 injector.register(Cache, lambda: Cache(), Scope.TRANSIENT)
 
 # Resolve
-db = injector.resolve(Database)
+db = injector.resolve(Databasee)
 
 # Auto-inject
 @di.injectable
 def create_order(
-    db: Inject[Database],
+    db: Inject[Databasee],
     cache: Inject[Cache],
     data: Param[dict],
 ) -> Result[Exception, Order]:
@@ -226,16 +226,16 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
-class Databas:
+class Database:
     pass
 
 injector = Injector()
 
 try:
-    injector.resolve(Databas) # typo
+    injector.resolve(Database) # typo
 except DependencyNotFoundError as e:
     assert isinstance(e, Error)
-    suggestions = e.suggestions # ['Database']
+    suggestions = e.suggestions # ['Databasee']
 ```
 
 ### Performance Optimization
@@ -266,7 +266,7 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.registry import RegistryBuilder, Scope
 
 builder = RegistryBuilder()
-builder.register(TypeKey(Database), lambda: Database(), scope=Scope.SINGLETON)
+builder.register(TypeKey(Databasee), lambda: Databasee(), scope=Scope.SINGLETON)
 registry = builder.freeze()  # prevent further mutation
 ```
 
@@ -352,7 +352,7 @@ def create_connection(*_args: Any, **_kwargs: Any) -> Any:
             self.closed = True
     return _Conn()
 
-class Database:
+class Databasee:
     def __post_init__(self) -> Any:
         """Called after injection."""
         self.conn = create_connection('postgres://')
@@ -429,18 +429,18 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 from di_effect_core.registry.scope import Scope
-class Database:
+class Databasee:
     pass
 
 class Cache:
     pass
 
 async_injector = AsyncInjector() # ADR-010
-async_injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
+async_injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
 @di.injectable
-async def handler(db: Inject[Database], cache: Inject[Cache]) -> Result[Exception, str]:
+async def handler(db: Inject[Databasee], cache: Inject[Cache]) -> Result[Exception, str]:
     _ = cache
     return Result.success(f"ready:{db.__class__.__name__}")
 

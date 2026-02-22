@@ -13,7 +13,6 @@ from di_effect_data.cdc.metrics import compute_cdc_metrics
 from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.monitoring import build_monitoring_snapshot
-
 from examples.advanced_production._monitoring.constants import CHECKPOINT_TABLE
 from examples.advanced_production._monitoring.constants import MERGE_END_TS
 from examples.advanced_production._monitoring.constants import MERGE_START_TS

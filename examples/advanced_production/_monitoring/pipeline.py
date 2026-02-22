@@ -6,8 +6,6 @@
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.advanced_production._monitoring.constants import CATALOG_OWNER
 from examples.advanced_production._monitoring.constants import CATALOG_TIER
 from examples.advanced_production._monitoring.constants import DATASET_ID
@@ -15,6 +13,7 @@ from examples.advanced_production._monitoring.constants import DEFAULT_TRADE_DAT
 from examples.advanced_production._monitoring.constants import PIPELINE_NAME
 from examples.advanced_production._monitoring.constants import RELEASE_VERSION
 from examples.advanced_production._monitoring.steps import normalize_daily_bars
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

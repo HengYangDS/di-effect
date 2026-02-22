@@ -6,6 +6,7 @@ This folder centralizes linting and formatting configs used by repo tooling and 
 
 ## Layout
 
+- `codespell.ini`: codespell config (pre-commit codespell hook).
 - `markdown/.markdownlint-cli2.yaml`: markdownlint config (scripts.checks.check_markdown_lint).
 - `markdown/mermaid.json`: Mermaid CLI config (scripts.checks.check_mermaid_render).
 

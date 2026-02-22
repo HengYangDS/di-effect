@@ -195,7 +195,7 @@ Notes:
 Key takeaways:
 
 - Parameter names are stable across schedulers.
-- Defaults are explicit and overrideable per env.
+- Defaults are explicit and overridable per env.
 
 | Key                     | Type | Required | Notes                                            |
 | ----------------------- | ---- | -------- | ------------------------------------------------ |

@@ -28,6 +28,12 @@ repos:
         entry: python -m scripts.run.run_docformatter
         language: system
         types: [python]
+      - id: pydoclint
+        name: Docstring signature lint (pydoclint)
+        entry: python -m pydoclint.main --config pyproject.toml packages
+        language: system
+        pass_filenames: false
+        files: ^packages/
       - id: ruff-check
         name: Ruff lint (changed files)
         entry: python -m ruff check
@@ -103,6 +109,11 @@ repos:
       # ------------------------------------------------------------------------
       # Documentation Formatting and Linting
       # ------------------------------------------------------------------------
+      - id: codespell
+        name: Spelling check (codespell)
+        entry: python -m codespell_lib --config .config/lint/codespell.ini
+        language: system
+        files: \.(md|rst|txt|py|toml|yml|yaml|json|ini|cfg)$
       - id: mdformat
         name: Markdown format (check-only)
         entry: python -m scripts.run.run_markdown_format --check --include-ssot

@@ -51,7 +51,7 @@ Developers who need advanced DI features and production-readiness capabilities.
 # Manual registration example
 from di_effect_core.injector.core import Injector
 
-class Database:
+class Databasee:
     pass
 
 class Cache:
@@ -61,13 +61,13 @@ injector = Injector()
 
 # Problem: manual registration is verbose
 class UserService:
-    def __init__(self, db: Database, cache: Cache) -> None:
+    def __init__(self, db: Databasee, cache: Cache) -> None:
         self.db = db
         self.cache = cache
 
 # Manual wiring
 injector.register(UserService, lambda: UserService(
-    db=injector.resolve(Database),
+    db=injector.resolve(Databasee),
     cache=injector.resolve(Cache),
 ))
 ```
@@ -182,7 +182,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
-class Database:
+class Databasee:
     pass
 
 class Cache:
@@ -193,7 +193,7 @@ di = di.use(injector)
 
 @di.register
 class UserService:
-    def __init__(self, db: Inject[Database], cache: Inject[Cache]) -> None:
+    def __init__(self, db: Inject[Databasee], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
 
@@ -361,7 +361,7 @@ flowchart LR
  subgraph L2["Usage"]
  direction TB
  U1["Business logic"]
- U2["Database queries"]
+ U2["Databasee queries"]
  U3["API calls"]
  U1 --- U2 --- U3
  end
@@ -470,8 +470,8 @@ class Connection:
 def create_connection(connection_string: str) -> Connection:
     return Connection(connection_string)
 
-class Database:
-    """Database connection with lifecycle hooks."""
+class Databasee:
+    """Databasee connection with lifecycle hooks."""
 
     def __init__(self, connection_string: str) -> None:
         self.connection_string = connection_string
@@ -488,7 +488,7 @@ class Database:
 
 # Lifecycle hooks are called automatically
 
-db = injector.resolve(Database) # triggers __post_init__
+db = injector.resolve(Databasee) # triggers __post_init__
 injector.shutdown() # triggers __pre_destroy__
 ```
 
@@ -558,13 +558,13 @@ flowchart LR
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 
-class Databas:
+class Database:
     pass
 
 injector = Injector()
 
 try:
-    injector.resolve(Databas) # typo
+    injector.resolve(Database) # typo
 except DependencyNotFoundError as e:
     error = e # caller decides how to format/emit
 ```
@@ -572,38 +572,38 @@ except DependencyNotFoundError as e:
 **Output**:
 
 ```text
-Cannot resolve dependency: Databas
+Cannot resolve dependency: Database
 
-Dependency path: UserService -> OrderService -> Databas
+Dependency path: UserService -> OrderService -> Database
 
 Did you mean one of these?
- Database
+ Databasee
  DataCache
 
 Registered types (5):
-- Database
+- Databasee
 - Cache
 - DataCache
 - UserService
 - OrderService
 
 Fix suggestions:
- 1. Register Database (if the type name is intentional):
- injector.register(Database, lambda: Database("postgres://"))
+ 1. Register Databasee (if the type name is intentional):
+ injector.register(Databasee, lambda: Databasee("postgres://"))
 
- 2. Or fix typo -> Database
+ 2. Or fix typo -> Databasee
 ```
 
 ### 6.3 Diagnostic features
 
-| Feature             | Description                           | Example                                                        |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------- |
-| Spell check         | similarity matching                   | `Databas` -> `Database`                                        |
-| Dependency path     | full call chain                       | `A -> B -> C`                                                  |
-| Fix suggestions     | registration snippet                  | `injector.register(Database, lambda: Database("postgres://"))` |
-| Cycle detection     | Mermaid diagram                       | visualize cycles                                               |
-| DiagnosticsReport   | structured payload attached to errors | `error.diagnostics.to_dict()`                                  |
-| Plan cache snapshot | plan compatibility + cache stats      | `injector.plan_cache_snapshot()`                               |
+| Feature             | Description                           | Example                                                          |
+| ------------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| Spell check         | similarity matching                   | `Database` -> `Databasee`                                        |
+| Dependency path     | full call chain                       | `A -> B -> C`                                                    |
+| Fix suggestions     | registration snippet                  | `injector.register(Databasee, lambda: Databasee("postgres://"))` |
+| Cycle detection     | Mermaid diagram                       | visualize cycles                                                 |
+| DiagnosticsReport   | structured payload attached to errors | `error.diagnostics.to_dict()`                                    |
+| Plan cache snapshot | plan compatibility + cache stats      | `injector.plan_cache_snapshot()`                                 |
 
 ### 6.4 DiagnosticsReport payloads
 
