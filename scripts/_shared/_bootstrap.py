@@ -33,11 +33,38 @@ def configure_pycache_prefix(script_root: Path) -> None:
         sys.dont_write_bytecode = False
 
 
+def _resolve_repo_root(script_path: Path) -> Path:
+    """Resolve repo root based on pyproject or VCS markers."""
+    candidate = script_path.resolve()
+    if candidate.is_file():
+        candidate = candidate.parent
+    for parent in (candidate, *candidate.parents):
+        if (parent / 'pyproject.toml').is_file():
+            return parent
+        if (parent / '.git').exists():
+            return parent
+    return candidate
+
+
 def bootstrap_script(script_path: Path) -> Path:
     """Return script root after configuring sys.path and pycache."""
-    script_root = script_path.resolve().parents[2]
+    script_root = _resolve_repo_root(script_path)
     root_value = str(script_root)
     if root_value not in sys.path:
         sys.path.insert(0, root_value)
     configure_pycache_prefix(script_root)
     return script_root
+
+
+def bootstrap_repo_paths(script_path: Path, *, include_packages: bool = True) -> Path:
+    """Bootstrap repo root and optional packages paths."""
+    repo_root = bootstrap_script(script_path)
+    if not include_packages:
+        return repo_root
+    packages_dir = repo_root / 'packages'
+    if packages_dir.is_dir():
+        for entry in sorted(packages_dir.iterdir()):
+            src = entry / 'src'
+            if src.is_dir():
+                sys.path.insert(0, str(src))
+    return repo_root

@@ -10,16 +10,19 @@ Env vars:
 # Imports
 # ============================================================================
 
-import copy
+import copy  # noqa: I001 - keep section spacing aligned with module layout rules
 import json
 import os
-import sys
 from pathlib import Path
 from typing import Dict
 from typing import Mapping
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._health_snapshot_utils import DEFAULT_HOT_PATH_HEALTH
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Config
@@ -30,18 +33,6 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap_pythonpath() -> None:
-    """Bootstrap pythonpath."""
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-    packages_dir = REPO_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
 
 
 def _env(name: str, default: str = '') -> str:
@@ -94,9 +85,11 @@ def _resolve_output_path() -> Path:
     return REPO_ROOT / 'var' / 'tools' / 'data_map' / 'health_overrides.json'
 
 
-def _build_health_overrides() -> Dict[str, Mapping[str, object]]:
+def _build_health_overrides(
+    template_defaults: Mapping[str, object],
+) -> Dict[str, Mapping[str, object]]:
     dataset_ids = _parse_dataset_ids(_env('DI_EFFECT_DATA_MAP_HEALTH_DATASETS'))
-    template = copy.deepcopy(DEFAULT_HOT_PATH_HEALTH)
+    template = copy.deepcopy(template_defaults)
     overrides: Dict[str, Mapping[str, object]] = {}
     template_path_raw = _env('DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE')
     if template_path_raw:
@@ -116,7 +109,12 @@ def _build_health_overrides() -> Dict[str, Mapping[str, object]]:
 
 
 def main() -> int:
-    payload = _build_health_overrides()
+    bootstrap_repo_paths(Path(__file__))
+    from examples.solutions.data_platform._shared._health_snapshot_utils import (
+        DEFAULT_HOT_PATH_HEALTH,
+    )
+
+    payload = _build_health_overrides(DEFAULT_HOT_PATH_HEALTH)
     output_path = _resolve_output_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
@@ -129,9 +127,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_BOOTSTRAP = _bootstrap_pythonpath()

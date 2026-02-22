@@ -8,17 +8,18 @@ Optional:
 # Imports
 # ============================================================================
 
-import json
+import json  # noqa: I001 - keep section spacing aligned with module layout rules
 import os
-import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Mapping
 
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_data.pipeline.steps import pipeline
-from di_effect_data.pipeline.steps import step
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Config
@@ -29,18 +30,6 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap_pythonpath() -> None:
-    """Bootstrap pythonpath."""
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-    packages_dir = REPO_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
 
 
 def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
@@ -82,18 +71,19 @@ def _apply_health_overrides(
             dataset.update(health)
 
 
-@step(outputs=('raw_bars',))
-def _extract_raw() -> int:
-    return 1
+def _build_spec():
+    from di_effect_data.pipeline.steps import pipeline
+    from di_effect_data.pipeline.steps import step
 
+    @step(outputs=('raw_bars',))
+    def _extract_raw() -> int:
+        return 1
 
-@step(inputs=('raw_bars',), outputs=('factor_daily',))
-def _compute_factor(value: int) -> int:
-    return value + 1
+    @step(inputs=('raw_bars',), outputs=('factor_daily',))
+    def _compute_factor(value: int) -> int:
+        return value + 1
 
-
-def main() -> int:
-    spec = (
+    return (
         pipeline(
             'a_share_data_map',
             metadata={
@@ -106,6 +96,13 @@ def main() -> int:
         .steps(_extract_raw, _compute_factor)
         .build()
     )
+
+
+def main() -> int:
+    bootstrap_repo_paths(Path(__file__))
+    from di_effect_data.data_map import build_data_map_snapshot
+
+    spec = _build_spec()
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
     health_overrides = _load_health_overrides()
@@ -130,9 +127,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_BOOTSTRAP = _bootstrap_pythonpath()

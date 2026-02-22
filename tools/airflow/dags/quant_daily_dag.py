@@ -45,13 +45,15 @@ def _task_factory(_spec, step, _payload):
     }
 
 
+def _build_dag():
+    """Build DAG definition."""
+    _bootstrap_repo_paths()
+    spec = _build_quant_daily_airflow_pipeline()
+    return AirflowAdapter(export_format='dag', task_factory=_task_factory).export(spec)
+
+
 # ============================================================================
-# Module State
+# Definitions
 # ============================================================================
 
-_BOOTSTRAP = _bootstrap_repo_paths()
-
-_SPEC = _build_quant_daily_airflow_pipeline()
-
-
-dag = AirflowAdapter(export_format='dag', task_factory=_task_factory).export(_SPEC)
+dag = _build_dag()

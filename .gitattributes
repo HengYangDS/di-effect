@@ -26,6 +26,7 @@
 *.rst text eol=lf
 *.markdown text eol=lf
 *.mdx text eol=lf
+*.svg text eol=lf
 CHANGELOG* text eol=lf
 CONTRIBUTING* text eol=lf
 LICENSE* text eol=lf
@@ -35,6 +36,11 @@ SECURITY* text eol=lf
 # ==============================================================================
 # Data and Config
 # ==============================================================================
+*.csv text eol=lf
+*.tsv text eol=lf
+*.sql text eol=lf
+*.lock text eol=lf
+*.env text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
 *.json text eol=lf

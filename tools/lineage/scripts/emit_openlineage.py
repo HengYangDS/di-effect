@@ -4,38 +4,26 @@
 # Imports
 # ============================================================================
 
-import json
-import sys
+import json  # noqa: I001 - keep section spacing aligned with module layout rules
 from pathlib import Path
 from urllib.request import Request
 from urllib.request import urlopen
 
-from di_effect_governance.openlineage import openlineage_run_event
-
 # ============================================================================
-# Config
+# Local Imports
 # ============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _bootstrap_pythonpath() -> None:
-    """Bootstrap pythonpath."""
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-    packages_dir = REPO_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
-
-
 def main() -> int:
+    bootstrap_repo_paths(Path(__file__))
+    from di_effect_governance.openlineage import openlineage_run_event
+
     event = openlineage_run_event(
         'COMPLETE',
         run_id='run-2026-02-05',
@@ -61,9 +49,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_BOOTSTRAP = _bootstrap_pythonpath()

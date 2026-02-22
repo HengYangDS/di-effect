@@ -357,11 +357,15 @@ handling.
   Module State; keep it limited to assembling exported definitions.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public
   APIs.
-- Import-time side effects (I/O, network, filesystem, env mutation) are banned; keep them in
-  functions.
+- Import-time side effects (I/O, network, filesystem, env mutation) are banned in library modules;
+  keep them in functions. **Exception:** orchestration definition modules (for example,
+  `tools/**/flows` and `tools/airflow/dags`) may construct DAGs/Definitions at import time but must
+  remain deterministic and side-effect-light (no I/O/network; `sys.path` bootstrap only if
+  required).
 - Scripts include a bootstrap block only when they must set `sys.path` or call
-  `configure_pycache_prefix`; otherwise omit it. The block is \<= 10 lines and contains no other
-  logic or imports.
+  `configure_pycache_prefix`; otherwise omit it. Prefer shared bootstrap helpers; invoke from
+  `main()`/CLI or definition builders, and keep the block \<= 10 lines with no other logic or
+  imports.
 - Omit any section that has no content; never create empty divider sections.
 - Section ordering is schema-driven; update `.codex/module_layout.schema.json` when introducing new
   section headers.

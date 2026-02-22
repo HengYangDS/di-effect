@@ -8,6 +8,7 @@ import os  # noqa: I001 - keep section spacing aligned with module layout rules
 import sys
 from datetime import datetime
 from datetime import timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict
 
@@ -93,11 +94,13 @@ def _pit_finalize() -> None:
 )
 def _data_map_snapshot() -> None:
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    snapshot = build_data_map_snapshot(_SPEC, snapshot_time=snapshot_time)
+    spec = _build_hot_path_reconcile_pipeline()
+    snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
     apply_health_template(snapshot, 'ds://market/minute_rt')
     write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
 
 
+@lru_cache(maxsize=1)
 def _build_hot_path_reconcile_pipeline():
     return (
         pipeline(
@@ -132,14 +135,15 @@ def _task_factory(_spec, step, _payload):
     }
 
 
+def _build_dag():
+    """Build DAG definition."""
+    _bootstrap_repo_paths()
+    spec = _build_hot_path_reconcile_pipeline()
+    return AirflowAdapter(export_format='dag', task_factory=_task_factory).export(spec)
+
+
 # ============================================================================
-# Module State
+# Definitions
 # ============================================================================
 
-_BOOTSTRAP = _bootstrap_repo_paths()
-
-
-_SPEC = _build_hot_path_reconcile_pipeline()
-
-
-dag = AirflowAdapter(export_format='dag', task_factory=_task_factory).export(_SPEC)
+dag = _build_dag()

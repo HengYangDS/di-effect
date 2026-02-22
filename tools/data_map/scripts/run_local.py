@@ -4,14 +4,18 @@
 # Imports
 # ============================================================================
 
-import importlib.util
+import importlib.util  # noqa: I001 - keep section spacing aligned with module layout rules
 import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+# ============================================================================
+# Local Imports
+# ============================================================================
+
+from scripts._shared._bootstrap import bootstrap_repo_paths
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -25,15 +29,6 @@ from scripts._shared._typer import typer
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT_DIR = REPO_ROOT / 'var' / 'tools' / 'data_map'
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-configure_pycache_prefix(REPO_ROOT)
-packages_dir = REPO_ROOT / 'packages'
-if packages_dir.is_dir():
-    for entry in sorted(packages_dir.iterdir()):
-        src = entry / 'src'
-        if src.is_dir():
-            sys.path.insert(0, str(src))
 
 # ============================================================================
 # CLI
@@ -68,6 +63,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
+    _bootstrap_runtime()
     args = SimpleNamespace(
         datasets=datasets,
         health_template=health_template,
@@ -95,6 +91,11 @@ def run(  # noqa: PLR0913 - CLI options surface
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _bootstrap_runtime() -> None:
+    """Bootstrap runtime paths and cache policy."""
+    bootstrap_repo_paths(Path(__file__))
 
 
 def _resolve_path(raw: Optional[str], default: Path) -> Path:
