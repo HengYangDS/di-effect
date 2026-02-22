@@ -7,9 +7,9 @@ day-to-day work but required for policy gates and CI templates.
 
 - Lint configs: `.config/lint/` (docstrings, prose, Markdown; overview in `.config/lint/README.md`)
 - CI templates: `.config/ci/`
-- Env templates: `.config/env/` (integration runtime)
+- Env templates: `.config/env/` (integration runtime; see `.config/env/README.md`)
 - IDE template: `.config/ide/pycharm`
-- Requirements manifests: `.config/requirements/`
+- Requirements manifests: `.config/requirements/` (see `.config/requirements/README.md`)
 - Tooling envs: `.config/tooling/` (conda, others)
 
 ---

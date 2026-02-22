@@ -7,7 +7,6 @@
 from typing import List
 
 from di_effect_data.pipeline.steps import step
-
 from examples.advanced_production._governance.constants import CURATED_DATASET
 from examples.advanced_production._governance.constants import MART_DATASET
 from examples.advanced_production._governance.constants import RAW_DATASET

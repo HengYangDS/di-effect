@@ -16,6 +16,14 @@ This folder centralizes linting and formatting configs used by repo tooling and 
 
 ---
 
+## Sub-Readmes
+
+- `docstrings/README.md`
+- `prose/README.md`
+- `markdown/README.md`
+
+---
+
 ## Notes
 
 - Pre-commit config lives at repo root: `.pre-commit-config.yaml`.
