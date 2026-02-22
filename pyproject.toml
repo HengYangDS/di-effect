@@ -371,6 +371,7 @@ exclude = [
 select = [
   "F",
   "E", "W",
+  "D",
   "I",
   "N",
   "B",
@@ -396,6 +397,7 @@ select = [
 ignore = [
   "E203",
   "E501",
+  "D200",
   "UP006",
   "UP007",
   "UP035",
@@ -409,6 +411,17 @@ ignore = [
   "RUF022",
   "PLC0415",
 ]
+extend-select = [
+  "DOC102",
+  "DOC201",
+  "DOC202",
+  "DOC402",
+  "DOC403",
+  "DOC501",
+  "DOC502",
+]
+preview = true
+explicit-preview-rules = true
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
@@ -421,10 +434,20 @@ max-complexity = 10
   "DTZ011", "RUF043", "RUF012", "PT012", "N806",
   "F841", "B904", "PLR0124", "N813", "ARG005",
   "N801", "E741", "E731", "N818", "B018", "B023",
+  "D", "DOC",
 ]
+"scripts/**/*.py" = ["D", "DOC"]
 "scripts/benchmarks/*.py" = ["DTZ005", "PLR2004"]
 "__init__.py" = ["F401", "F403", "F405"]
-"examples/**/*.py" = ["T201", "INP001", "N999", "PLR2004", "F841", "ARG005"]
+"examples/**/*.py" = ["T201", "INP001", "N999", "PLR2004", "F841", "ARG005", "D", "DOC"]
+"tools/**/*.py" = ["D", "DOC"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+ignore-decorators = ["typing.overload", "typing_extensions.overload"]
+
+[tool.ruff.lint.pydoclint]
+ignore-one-line-docstrings = true
 
 [tool.ruff.lint.isort]
 force-single-line = true
@@ -474,3 +497,7 @@ line-ending = "lf"
 skip-magic-trailing-comma = false
 docstring-code-format = true
 docstring-code-line-length = "dynamic"
+
+[tool.docformatter]
+wrap-summaries = 100
+wrap-descriptions = 100

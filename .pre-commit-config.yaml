@@ -16,6 +16,18 @@ repos:
       - id: trailing-whitespace
 
   # ============================================================================
+  # Docstring Formatting
+  # ============================================================================
+  - repo: https://github.com/PyCQA/docformatter
+    rev: v1.7.5
+    hooks:
+      - id: docformatter
+        name: Docstring format (docformatter)
+        args: [--in-place, --config, pyproject.toml]
+        types: [python]
+        additional_dependencies: [tomli]
+
+  # ============================================================================
   # Local Repo Gates
   # ============================================================================
   - repo: local

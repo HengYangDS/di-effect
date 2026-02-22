@@ -11,6 +11,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.config.env import get_env
 from scripts._shared._script_utils import normalize_path
 
 # ============================================================================
@@ -87,7 +88,7 @@ def _rglob_by_extensions(root: Path, extensions: Iterable[str]) -> List[Path]:
 
 
 def _read_env_jobs() -> Optional[int]:
-    raw = os.getenv('DI_EFFECT_DOC_JOBS')
+    raw = get_env('DI_EFFECT_DOC_JOBS', default=None)
     if not raw:
         return None
     try:
