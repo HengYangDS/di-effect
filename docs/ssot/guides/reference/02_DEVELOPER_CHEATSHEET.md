@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-22
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -84,6 +84,19 @@ _imports = (
     Lazy,
 )
 ```
+
+---
+
+## Module Layout Quick Rules
+
+- Scripts/examples: `Main` section contains only `main()` and the `if __name__ == '__main__':`
+  guard.
+- `main()` returns `int` and is invoked with `raise SystemExit(main())`.
+- Helpers, factories, and definitions live outside `Main` (prefer `_` prefix for non-CLI helpers).
+- Bootstrap sys.path only via `bootstrap_repo_paths(Path(__file__))`; avoid ad-hoc `sys.path` edits.
+- Divider spacing: two blank lines before a divider when adjacent to a top-level def/class, one
+  blank line otherwise.
+- Run RUN-95 after layout work; use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans.
 
 ---
 
