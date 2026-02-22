@@ -78,7 +78,7 @@ def _pre_commit_command() -> Optional[List[str]]:
 
 
 def _run_pre_commit(repo_root: Path) -> int:
-    config_path = repo_root / '.config' / '.pre-commit-config.yaml'
+    config_path = repo_root / '.config' / 'lint' / 'pre-commit-config.yaml'
     if not config_path.exists():
         return 0
 

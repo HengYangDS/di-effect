@@ -85,8 +85,8 @@ DOS_PATH = BASE_DIR / 'scripts' / 'quant_factor_daily.dos'
 REPO_ROOT = BASE_DIR.parents[1]
 DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 ENV_FALLBACK_FILES = (
-    REPO_ROOT / '.config' / 'env' / '.env.integration.local',
-    REPO_ROOT / '.config' / 'env' / '.env.integration.example',
+    REPO_ROOT / '.config' / 'env' / 'integration' / '.env.integration.local',
+    REPO_ROOT / '.config' / 'env' / 'integration' / '.env.integration.example',
     REPO_ROOT / '.env.integration.local',
     REPO_ROOT / '.env.integration.example',
 )

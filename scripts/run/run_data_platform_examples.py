@@ -249,7 +249,7 @@ def _emit_verbose_output(args: SimpleNamespace, env: dict, evidence: EvidenceSes
     evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
     if args.include_e2e:
         evidence.emit(
-            'E2E env loaded from .config/env/.env.integration.local/.example '
+            'E2E env loaded from .config/env/integration/.env.integration.local/.example '
             '(override via --env-file).'
         )
     if evidence.evidence_dir:

@@ -99,7 +99,7 @@ Generate optional lockfiles: RUN-73.
 Example:
 
 ```bash
-conda env create -f .config/env/environment.yml
+conda env create -f .config/env/conda/environment.yml
 conda activate di-effect
 ```
 

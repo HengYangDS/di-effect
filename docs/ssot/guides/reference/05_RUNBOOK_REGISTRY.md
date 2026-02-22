@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-22
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -112,7 +112,7 @@ and assumption schema.
 | ID     | Command                                                                   | Purpose                            | Outputs               | Notes                                                                                                               |
 | ------ | ------------------------------------------------------------------------- | ---------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | ENV-00 | `python -m scripts.env.bootstrap_env --tool uv`                           | Print setup commands               | stdout                | Use `--tool conda\|poetry\|pip\|all`; add `--apply` to execute. Optional: `--python`, `--venv-dir`, `--poetry-dir`. |
-| ENV-01 | `conda env create -f environment.yml`                                     | Create base dev env                | conda env `di-effect` | Activate with `conda activate di-effect`.                                                                           |
+| ENV-01 | `conda env create -f .config/env/conda/environment.yml`                   | Create base dev env                | conda env `di-effect` | Activate with `conda activate di-effect`.                                                                           |
 | ENV-02 | `uv venv var/venvs/dev`                                                   | Create uv-managed venv             | `var/venvs/dev/`      | Follow with `uv pip sync .config/requirements/requirements-dev.lock`.                                               |
 | ENV-03 | `uv pip sync .config/requirements/requirements-dev.lock`                  | Sync dev deps via uv               | venv site-packages    | Run inside `var/venvs/dev` or pass `--python`.                                                                      |
 | ENV-04 | `pip install -r .config/requirements/requirements-dev.txt`                | Baseline dev deps                  | venv site-packages    | Use when uv/conda are unavailable. Generated from pyproject SSOT (`tool.di_effect.dev_requirements`).               |
@@ -283,7 +283,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | ID     | Command                                                                                                                                                                         | Purpose                    | Outputs              | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RUN-40 | `python -m scripts.run.run_integration_stack up`                                                                                                                                | Bring up integration stack | stdout               | Actions: `up\|down\|ps\|logs`; add `--auto-down` to teardown after action; use `--profile heavy` for MSSQL/DolphinDB; set `MSSQL_IMAGE` to override the default SQL Server image (use a local mirror if MCR is blocked), `MSSQL_MEMORY_LIMIT_MB` to tune memory, and `MSSQL_DATA_DIR` to override the default named volume (host mounts on WSL/NTFS can crash SQL Server); add `--evidence-tag <tag>` for `var/evidence/<tag>/integration-stack.log`. |
-| RUN-41 | `python -m scripts.run.run_integration_suite`                                                                                                                                   | Stack + integration suite  | `var/reports/tests/` | Runs tests against the stack; reads `.env.integration.local` when present (see `.env.integration.example`); set `DI_EFFECT_IT_REAL=1` for real connectors and `DI_EFFECT_IT_SKIP_MSSQL=1` if MSSQL is unavailable; add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence.                                                                                                                                                     |
+| RUN-41 | `python -m scripts.run.run_integration_suite`                                                                                                                                   | Stack + integration suite  | `var/reports/tests/` | Runs tests against the stack; reads `.config/env/integration/.env.integration.local` when present (see `.config/env/integration/.env.integration.example`, fallback to repo root `.env.integration.*`); set `DI_EFFECT_IT_REAL=1` for real connectors and `DI_EFFECT_IT_SKIP_MSSQL=1` if MSSQL is unavailable; add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence.                                                         |
 | RUN-42 | `docker compose -f tools/integration/docker-compose.integration.yml up -d mysql && docker compose -f tools/integration/docker-compose.integration.yml run --rm mysql-bootstrap` | Recreate MySQL users       | stdout               | Use when Airflow/E2E reports `Access denied for user 'app'`; ensures `admin` + legacy users exist. Override `MYSQL_*` and `MYSQL_LEGACY_USERS` if you use custom credentials.                                                                                                                                                                                                                                                                         |
 
 ---
@@ -353,12 +353,12 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 ## Packaging + CI
 
-| ID     | Command                                                                         | Purpose                          | Outputs          | Notes                                  |
-| ------ | ------------------------------------------------------------------------------- | -------------------------------- | ---------------- | -------------------------------------- |
-| RUN-93 | `python -m pre_commit install --config .config/.pre-commit-config.yaml`         | Install pre-commit hooks         | `.git/hooks/`    | Requires ENV-19.                       |
-| RUN-96 | `python -m pre_commit run --config .config/.pre-commit-config.yaml --all-files` | Run pre-commit hooks             | stdout           | Use after updating tooling or configs. |
-| RUN-97 | `hatch build`                                                                   | Build a package artifact         | `dist/`          | Run inside a package directory.        |
-| RUN-98 | `tox`                                                                           | Run tox matrix and quality gates | `var/cache/tox/` | Uses `tox.ini`; can be slow.           |
+| ID     | Command                                                                             | Purpose                          | Outputs          | Notes                                  |
+| ------ | ----------------------------------------------------------------------------------- | -------------------------------- | ---------------- | -------------------------------------- |
+| RUN-93 | `python -m pre_commit install --config .config/lint/pre-commit-config.yaml`         | Install pre-commit hooks         | `.git/hooks/`    | Requires ENV-19.                       |
+| RUN-96 | `python -m pre_commit run --config .config/lint/pre-commit-config.yaml --all-files` | Run pre-commit hooks             | stdout           | Use after updating tooling or configs. |
+| RUN-97 | `hatch build`                                                                       | Build a package artifact         | `dist/`          | Run inside a package directory.        |
+| RUN-98 | `tox`                                                                               | Run tox matrix and quality gates | `var/cache/tox/` | Uses `tox.ini`; can be slow.           |
 
 ---
 

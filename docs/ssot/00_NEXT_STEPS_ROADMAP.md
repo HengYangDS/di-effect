@@ -1,7 +1,7 @@
 # Documentation System Next Steps Roadmap
 
 - **Status**: Planning
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-22
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
@@ -77,7 +77,7 @@ Goal: integrate documentation checks into pre-commit and CI.
 
 Tasks:
 
-1. Add doc checks to `.pre-commit-config.yaml` (doc links and size).
+1. Add doc checks to `.config/lint/pre-commit-config.yaml` (doc links and size).
 2. Ensure GitHub Actions workflow validates links, size, and metrics.
 
 ### Priority 3: Documentation Style Guide

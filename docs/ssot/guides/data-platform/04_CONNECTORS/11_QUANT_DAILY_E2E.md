@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-22
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -190,8 +190,9 @@ DI_EFFECT_IT_MYSQL_DATABASE=app_db
 DI_EFFECT_IT_MYSQL_PORT=3306
 ```
 
-Note: If required MySQL env vars are missing, the demo attempts to load `.env.integration.local`
-(fallback `.env.integration.example`) from repo root.
+Note: If required MySQL env vars are missing, the demo attempts to load
+`.config/env/integration/.env.integration.local` (fallback
+`.config/env/integration/.env.integration.example`, then repo root `.env.integration.*`).
 
 Optional DolphinDB:
 
@@ -426,7 +427,8 @@ Run (local):
 
 - Symptom: `Access denied for user 'app'@...` in Airflow task logs.
 - Fix: run RUN-42 to recreate MySQL users, then confirm
-  `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` match `.env.integration.local`.
+  `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` match
+  `.config/env/integration/.env.integration.local`.
 - Local workaround: use `DI_EFFECT_IT_MYSQL_USER=admin` for the integration stack defaults.
 - If you changed env or compose settings, restart the Airflow container so the updated
   `DI_EFFECT_IT_MYSQL_*` values are loaded.

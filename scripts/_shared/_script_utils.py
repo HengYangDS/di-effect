@@ -192,7 +192,7 @@ def load_env_file(path: Path) -> Dict[str, str]:
 def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
     if env_file:
         return Path(env_file).expanduser().resolve()
-    config_env = root / '.config' / 'env'
+    config_env = root / '.config' / 'env' / 'integration'
     candidate = config_env / '.env.integration.local'
     if candidate.exists():
         return candidate

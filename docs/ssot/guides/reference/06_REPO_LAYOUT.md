@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-22
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -11,20 +11,20 @@
 
 ## Top-Level Layout
 
-| Path               | Purpose           | Notes                                                                                                      |
-| ------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `.config/`         | Tooling configs   | Pre-commit, CI templates (`.config/ci/`), requirements manifests (`.config/requirements/`), IDE templates. |
-| `.github/`         | GitHub workflows  | Actions/workflows; keep templates under `.config/ci/`.                                                     |
-| `.githooks/`       | Git hooks         | Enable with `git config core.hooksPath .githooks`.                                                         |
-| `docs/`            | Documentation     | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative).                       |
-| `examples/`        | Examples          | Runtime artifacts go to `var/`.                                                                            |
-| `packages/`        | Monorepo packages | src layout per package.                                                                                    |
-| `rules/`           | Policy rules      | Guideline and checklists.                                                                                  |
-| `scripts/`         | Automation        | See RUN/ENV registry.                                                                                      |
-| `tests/`           | Test suites       | Outputs go to `var/reports/tests/`.                                                                        |
-| `tools/`           | Tool configs      | Compose files, templates; no state.                                                                        |
-| `var/`             | Runtime artifacts | Canonical location below.                                                                                  |
-| `sitecustomize.py` | Runtime hook      | Routes pycache/Hypothesis to `var/cache/`.                                                                 |
+| Path               | Purpose           | Notes                                                                                                                                                          |
+| ------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.config/`         | Tooling configs   | Lint configs (`.config/lint/`), CI templates (`.config/ci/`), env templates (`.config/env/`), requirements manifests (`.config/requirements/`), IDE templates. |
+| `.github/`         | GitHub workflows  | Actions/workflows; keep templates under `.config/ci/`.                                                                                                         |
+| `.githooks/`       | Git hooks         | Enable with `git config core.hooksPath .githooks`.                                                                                                             |
+| `docs/`            | Documentation     | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative).                                                                           |
+| `examples/`        | Examples          | Runtime artifacts go to `var/`.                                                                                                                                |
+| `packages/`        | Monorepo packages | src layout per package.                                                                                                                                        |
+| `rules/`           | Policy rules      | Guideline and checklists.                                                                                                                                      |
+| `scripts/`         | Automation        | See RUN/ENV registry.                                                                                                                                          |
+| `tests/`           | Test suites       | Outputs go to `var/reports/tests/`.                                                                                                                            |
+| `tools/`           | Tool configs      | Compose files, templates; no state.                                                                                                                            |
+| `var/`             | Runtime artifacts | Canonical location below.                                                                                                                                      |
+| `sitecustomize.py` | Runtime hook      | Routes pycache/Hypothesis to `var/cache/`.                                                                                                                     |
 
 ---
 

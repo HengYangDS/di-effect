@@ -40,7 +40,7 @@ from scripts._shared._typer import typer
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_ROOT = Path('docs')
-DEFAULT_CONFIG = Path('.config/markdown/mermaid.json')
+DEFAULT_CONFIG = Path('.config/lint/markdown/mermaid.json')
 DEFAULT_OUTPUT = Path('var/artifacts/docs/mermaid')
 DEFAULT_MIN_JOBS = 4
 DEFAULT_MAX_JOBS = 16

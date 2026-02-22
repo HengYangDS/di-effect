@@ -163,7 +163,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ### Environment and Dependencies
 
-- Conda environment: `.config/env/environment.yml`.
+- Conda environment: `.config/env/conda/environment.yml`.
 - Env bootstrap helper: `ENV-00` (see runbook for options).
 - Dev deps bundle: `ENV-04` (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
 - Optional deps: `.config/requirements/requirements-optional-pydantic1.txt` (pydantic\<2) or
@@ -174,8 +174,8 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Install editable: `ENV-12`.
 - Optional: install `immutables` for the fastest map backend (`ENV-13`; Windows may require Visual
   C++ Build Tools if no wheel exists).
-- Integration env template: `.config/env/.env.integration.example` (copy to
-  `.config/env/.env.integration.local` or export vars; keep the local file untracked).
+- Integration env template: `.config/env/integration/.env.integration.example` (copy to
+  `.config/env/integration/.env.integration.local` or export vars; keep the local file untracked).
 
 ### Quality and Commands
 

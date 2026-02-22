@@ -5,10 +5,9 @@ day-to-day work but required for policy gates and CI templates.
 
 ## Index
 
-- pre-commit: `.config/.pre-commit-config.yaml`
-- Markdown: `.config/markdown/`
+- Lint configs: `.config/lint/` (pre-commit, Markdown, Mermaid)
 - CI templates: `.config/ci/`
-- Env templates: `.config/env/`
+- Env templates: `.config/env/` (conda, integration)
 - IDE template: `.config/ide/pycharm`
 - Requirements manifests: `.config/requirements/`
 
@@ -16,7 +15,7 @@ day-to-day work but required for policy gates and CI templates.
 
 ## pre-commit
 
-Install and run:
+Install and run (config: `.config/lint/pre-commit-config.yaml`):
 
 - Install: ENV-19.
 - Install hooks: RUN-93.
@@ -40,8 +39,8 @@ Local hooks:
 
 ## Markdown lint configs
 
-- `markdownlint-cli2`: `.config/markdown/.markdownlint-cli2.yaml`
-- `mermaid-cli`: `.config/markdown/mermaid.json`
+- `markdownlint-cli2`: `.config/lint/markdown/.markdownlint-cli2.yaml`
+- `mermaid-cli`: `.config/lint/markdown/mermaid.json`
 - `mdformat`: `.mdformat.toml` (root config for scripts/run_markdown_format.py)
 
 ---
@@ -59,9 +58,9 @@ Tracked CI templates live under `.config/ci/` for reuse across platforms.
 
 ## Env templates
 
-- Conda env file: `.config/env/environment.yml` (see ENV-01 in the runbook).
-- Integration env template: `.config/env/.env.integration.example` (copy to
-  `.config/env/.env.integration.local` for local overrides).
+- Conda env file: `.config/env/conda/environment.yml` (see ENV-01 in the runbook).
+- Integration env template: `.config/env/integration/.env.integration.example` (copy to
+  `.config/env/integration/.env.integration.local` for local overrides).
 
 ---
 

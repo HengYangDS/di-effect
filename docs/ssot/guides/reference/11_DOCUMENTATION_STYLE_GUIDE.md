@@ -1,7 +1,7 @@
 # Documentation Style Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-22
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 - **Back**: [README.md](README.md)
@@ -86,9 +86,9 @@ These are already wired into the repo and are the default path:
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint (non-SSOT): `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/markdown/.markdownlint-cli2.yaml`).
+  config `.config/lint/markdown/.markdownlint-cli2.yaml`).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
-  `.config/markdown/mermaid.json`).
+  `.config/lint/markdown/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
 - Size check: `python -m scripts.checks.check_doc_size`.
 - EOF cleanup: `python -m scripts.maintenance.normalize_markdown_eof`.
@@ -99,7 +99,7 @@ These are already wired into the repo and are the default path:
 Notes:
 
 - mdformat excludes `docs/ssot` by default; use `--include-ssot` only with intent.
-- Pre-commit hooks are configured in `.config/.pre-commit-config.yaml`.
+- Pre-commit hooks are configured in `.config/lint/pre-commit-config.yaml`.
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune

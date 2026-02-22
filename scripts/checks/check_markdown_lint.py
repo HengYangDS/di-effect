@@ -30,7 +30,7 @@ from scripts._shared._typer import typer
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_CONFIG = Path('.config/markdown/.markdownlint-cli2.yaml')
+DEFAULT_CONFIG = Path('.config/lint/markdown/.markdownlint-cli2.yaml')
 
 # ============================================================================
 # CLI
