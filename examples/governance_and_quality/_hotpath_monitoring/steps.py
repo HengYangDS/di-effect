@@ -5,7 +5,6 @@
 # ============================================================================
 
 from di_effect_data.pipeline.steps import step
-
 from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_BASE
 from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_PATCH
 from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_RT
@@ -25,7 +24,7 @@ from examples.governance_and_quality._hotpath_monitoring.constants import SCHEMA
 )
 def ingest_tick_events() -> None:
     """Ingest tick events into the ODS dataset."""
-    return None
+    return
 
 
 @step(
@@ -39,7 +38,7 @@ def ingest_tick_events() -> None:
 )
 def minute_base_v0() -> None:
     """Build the base minute bars dataset."""
-    return None
+    return
 
 
 @step(
@@ -49,7 +48,7 @@ def minute_base_v0() -> None:
 )
 def minute_patch() -> None:
     """Apply late patches to minute bars."""
-    return None
+    return
 
 
 @step(
@@ -63,4 +62,4 @@ def minute_patch() -> None:
 )
 def publish_minute_rt() -> None:
     """Publish the real-time minute dataset."""
-    return None
+    return

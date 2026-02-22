@@ -27,4 +27,4 @@ This folder centralizes linting and formatting configs used by repo tooling and 
 ## Notes
 
 - Pre-commit config lives at repo root: `.pre-commit-config.yaml`.
-- mdformat config lives at repo root: `.mdformat.toml`.
+- mdformat config lives at `.config/lint/markdown/.mdformat.toml`.

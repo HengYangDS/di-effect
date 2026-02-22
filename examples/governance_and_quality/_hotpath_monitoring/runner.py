@@ -9,13 +9,12 @@ from datetime import timezone
 from typing import Dict
 
 from di_effect_data.data_map import build_data_map_snapshot
+from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_RT
+from examples.governance_and_quality._hotpath_monitoring.pipeline import build_hot_path_health_spec
 from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
 from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
 from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
 from examples.solutions.data_platform._shared._io_utils import write_json
-
-from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_RT
-from examples.governance_and_quality._hotpath_monitoring.pipeline import build_hot_path_health_spec
 
 # ============================================================================
 # Public API

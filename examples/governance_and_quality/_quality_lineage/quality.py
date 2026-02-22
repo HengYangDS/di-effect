@@ -11,7 +11,6 @@ from di_effect_dataeng.checks import resolve_quality_checks
 from di_effect_dataeng.quality.core import run_quality_checks
 from di_effect_dataeng.quality.engines import run_great_expectations_checks
 from di_effect_dataeng.quality.engines import run_soda_checks
-
 from examples.governance_and_quality._quality_lineage.constants import GE_EXPECTATIONS
 from examples.governance_and_quality._quality_lineage.constants import QUALITY_CHECKS
 from examples.governance_and_quality._quality_lineage.constants import QUALITY_PARAMS

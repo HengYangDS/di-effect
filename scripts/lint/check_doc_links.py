@@ -9,13 +9,15 @@ This script validates all markdown links in docs/ to ensure:
 
 Usage:
     python scripts/lint/check_doc_links.py
-    python scripts/lint/check_doc_links.py --fix  # Auto-fix relative paths
+    python scripts/lint/check_doc_links.py --jobs 8
+    python scripts/lint/check_doc_links.py --changed-only --base origin/main --head HEAD
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import argparse
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -29,6 +31,7 @@ from urllib.parse import unquote
 
 from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._doc_utils import resolve_worker_count
+from scripts._shared._git_utils import git_changed_files
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -238,14 +241,71 @@ class _LinkChecker:
             )
 
 
-def _parse_jobs(argv: List[str]) -> int:
-    for idx, arg in enumerate(argv):
-        if arg in ('--jobs', '-j') and idx + 1 < len(argv):
-            try:
-                return max(0, int(argv[idx + 1]))
-            except ValueError:
-                return 0
-    return 0
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description='Check documentation internal links for broken references.',
+    )
+    parser.add_argument(
+        'paths',
+        nargs='*',
+        help='Files or directories to scan (defaults to docs/).',
+    )
+    parser.add_argument(
+        '--root',
+        help='Root path to scan (added to explicit paths).',
+    )
+    parser.add_argument(
+        '--jobs',
+        '-j',
+        type=int,
+        default=0,
+        help='Number of parallel workers (0 = auto).',
+    )
+    parser.add_argument(
+        '--changed-only',
+        action='store_true',
+        help='Check only changed markdown files under docs/.',
+    )
+    parser.add_argument(
+        '--base',
+        default=None,
+        help='Git base ref for changed-only diff.',
+    )
+    parser.add_argument(
+        '--head',
+        default=None,
+        help='Git head ref for changed-only diff.',
+    )
+    return parser
+
+
+def _resolve_changed_docs(
+    root: Path,
+    docs_root: Path,
+    *,
+    base: Optional[str],
+    head: Optional[str],
+) -> Optional[List[Path]]:
+    changed = git_changed_files(root, base, head)
+    if changed is None:
+        return None
+    files: List[Path] = []
+    seen = set()
+    for rel in changed:
+        if not rel.lower().endswith('.md'):
+            continue
+        path = (root / rel).resolve()
+        try:
+            path.relative_to(docs_root)
+        except ValueError:
+            continue
+        if not path.is_file():
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        files.append(path)
+    return sorted(files)
 
 
 @lru_cache(maxsize=1024)
@@ -274,19 +334,54 @@ def main() -> int:
         print(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
-    paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
-    jobs = _parse_jobs(sys.argv)
+    args = _build_parser().parse_args()
+    paths = [Path(item) for item in args.paths]
+    if args.root:
+        paths.append(Path(args.root))
+    jobs = max(0, int(args.jobs or 0))
     checker = _LinkChecker(docs_root)
-    if paths:
-        md_files = resolve_doc_paths(
+    md_files = None
+    if args.changed_only:
+        changed_docs = _resolve_changed_docs(
+            project_root,
             docs_root,
-            paths=paths,
-            repo_root=project_root,
-            extensions=('.md',),
+            base=args.base,
+            head=args.head,
         )
-        success = checker.check_files(md_files, jobs=jobs)
+        if changed_docs is None:
+            print('Unable to resolve git diff; falling back to full scan.')
+        elif not changed_docs:
+            print('No changed markdown files under docs/.')
+            return 0
+        else:
+            changed_set = {path.resolve() for path in changed_docs}
+            if paths:
+                scoped = resolve_doc_paths(
+                    docs_root,
+                    paths=paths,
+                    repo_root=project_root,
+                    extensions=('.md',),
+                )
+                md_files = [path for path in scoped if path.resolve() in changed_set]
+            else:
+                md_files = changed_docs
+            if not md_files:
+                print('No changed markdown files under docs/.')
+                return 0
+
+    if md_files is None:
+        if paths:
+            md_files = resolve_doc_paths(
+                docs_root,
+                paths=paths,
+                repo_root=project_root,
+                extensions=('.md',),
+            )
+            success = checker.check_files(md_files, jobs=jobs)
+        else:
+            success = checker.check_all(jobs=jobs)
     else:
-        success = checker.check_all(jobs=jobs)
+        success = checker.check_files(md_files, jobs=jobs)
     checker.print_report()
 
     return 0 if success else 1

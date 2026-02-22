@@ -5,7 +5,9 @@
 # ============================================================================
 
 from examples.governance_and_quality._hotpath_monitoring.pipeline import build_hot_path_health_spec
-from examples.governance_and_quality._hotpath_monitoring.runner import _build_hot_path_health_payload
+from examples.governance_and_quality._hotpath_monitoring.runner import (
+    _build_hot_path_health_payload,
+)
 from examples.governance_and_quality._hotpath_monitoring.runner import _run_hot_path_health_poc
 
 # ============================================================================

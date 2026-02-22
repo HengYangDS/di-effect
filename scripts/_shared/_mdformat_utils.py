@@ -40,10 +40,13 @@ def resolve_mdformat_config_dir(root: Path) -> Optional[Path]:
     root_config = root / '.mdformat.toml'
     if root_config.exists():
         return root
-    config_dir = root / '.config' / 'markdown'
-    config_path = config_dir / '.mdformat.toml'
-    if config_path.exists():
-        return config_dir
+    for config_dir in (
+        root / '.config' / 'lint' / 'markdown',
+        root / '.config' / 'markdown',
+    ):
+        config_path = config_dir / '.mdformat.toml'
+        if config_path.exists():
+            return config_dir
     return None
 
 

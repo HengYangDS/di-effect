@@ -10,12 +10,6 @@ from di_effect_core.optional.core import optional_available
 from di_effect_governance.datahub import _DATAHUB
 from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.datahub import emit_datahub_catalog
-from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
-from examples.solutions.data_platform._shared._env_utils import env
-from examples.solutions.data_platform._shared._env_utils import env_bool
-from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
-from examples.solutions.data_platform._shared._io_utils import write_json
-
 from examples.governance_and_quality._datahub_integration.constants import ARTIFACTS_DIRNAME
 from examples.governance_and_quality._datahub_integration.constants import DEFAULT_ENV
 from examples.governance_and_quality._datahub_integration.constants import DEFAULT_PLATFORM
@@ -25,6 +19,11 @@ from examples.governance_and_quality._datahub_integration.constants import ENV_E
 from examples.governance_and_quality._datahub_integration.constants import ENV_PLATFORM
 from examples.governance_and_quality._datahub_integration.constants import ENV_URL
 from examples.governance_and_quality._datahub_integration.entries import build_catalog_entries
+from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
+from examples.solutions.data_platform._shared._env_utils import env
+from examples.solutions.data_platform._shared._env_utils import env_bool
+from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
+from examples.solutions.data_platform._shared._io_utils import write_json
 
 # ============================================================================
 # Public API

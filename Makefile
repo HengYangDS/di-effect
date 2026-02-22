@@ -20,7 +20,7 @@ help:
 	@echo "IDE: ide-check ide-sync ide-apply"
 	@echo "Tests: test test-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix"
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
-	@echo "Docs: docs"
+	@echo "Docs: docs doc-checks-fast"
 	@echo "Examples: examples data-platform"
 	@echo "Env: dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry"
 	@echo "Lockfiles: lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2"
@@ -110,9 +110,12 @@ benchmark-compare:
 # ------------------------------------------------------------------------------
 # Docs and Examples
 # ------------------------------------------------------------------------------
-.PHONY: docs examples data-platform
+.PHONY: docs doc-checks-fast examples data-platform
 docs:
 	python -m scripts.run.run_docs
+
+doc-checks-fast:
+	python -m scripts.run.run_doc_checks_fast
 
 examples:
 	python -m scripts.run.run_examples
