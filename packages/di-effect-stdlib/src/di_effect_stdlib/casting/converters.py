@@ -137,8 +137,11 @@ def _parse_iso_manual(value: str) -> Any:
         parsed = _parse_iso_with_format(base, tz_suffix, fmt)
         if parsed is None:
             continue
-        if not has_tz and isinstance(parsed, datetime.datetime):
-            return parsed.replace(tzinfo=None)
+        if not has_tz and getattr(parsed, 'tzinfo', None) is not None:
+            try:
+                return parsed.replace(tzinfo=None)
+            except TypeError:
+                return parsed
         return parsed
     raise ValueError(f'Invalid isoformat: {value!r}')
 
