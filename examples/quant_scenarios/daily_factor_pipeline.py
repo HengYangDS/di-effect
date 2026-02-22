@@ -109,11 +109,6 @@ ENV_REQUIRED_MYSQL = (
 # Environment Helpers
 
 
-def _env(name: str, default: Optional[str] = None) -> Optional[str]:
-    """Read env."""
-    return get_env(name, default=default)
-
-
 def _load_env_file(path: Path) -> bool:
     """Load env file."""
     if not path.is_file():
@@ -134,41 +129,36 @@ def _load_env_file(path: Path) -> bool:
 
 def _ensure_integration_env(keys: Sequence[str]) -> None:
     """Ensure integration env."""
-    if all(_env(key) for key in keys):
+    if all(get_env(key, default=None) for key in keys):
         return
     for candidate in ENV_FALLBACK_FILES:
         if candidate.is_file():
             _load_env_file(candidate)
-            if all(_env(key) for key in keys):
+            if all(get_env(key, default=None) for key in keys):
                 return
-    missing = [key for key in keys if not _env(key)]
+    missing = [key for key in keys if not get_env(key, default=None)]
     if missing:
         raise RuntimeError(f'Missing required env: {", ".join(missing)}')
 
 
-def _env_bool(name: str, default: bool = False) -> bool:
-    """Read env bool."""
-    return get_env_bool(name, default=default)
-
-
 def _resolve_artifacts_dir(trade_date: str) -> Tuple[Path, bool]:
     """Resolve artifacts dir."""
-    base = _env('DI_EFFECT_E2E_ARTIFACTS_DIR')
+    base = get_env('DI_EFFECT_E2E_ARTIFACTS_DIR')
     if not base:
         base = str(DEFAULT_E2E_ARTIFACTS_DIR)
     path = Path(base) / trade_date
     path.mkdir(parents=True, exist_ok=True)
-    keep = _env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=False)
+    keep = get_env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=False)
     return path, keep
 
 
 def _resolve_airflow_trade_date(default: Optional[str] = None) -> str:
     """Resolve airflow trade date."""
-    override = _env('DI_EFFECT_E2E_TRADE_DATE')
+    override = get_env('DI_EFFECT_E2E_TRADE_DATE')
     if override:
         return override.strip()[:10]
     for key in ('AIRFLOW_CTX_LOGICAL_DATE', 'AIRFLOW_CTX_EXECUTION_DATE', 'AIRFLOW_CTX_DS'):
-        raw = _env(key)
+        raw = get_env(key)
         if raw:
             return raw.strip()[:10]
     if default:
@@ -179,7 +169,7 @@ def _resolve_airflow_trade_date(default: Optional[str] = None) -> str:
 def _resolve_airflow_run_id(context: Mapping[str, object]) -> str:
     """Resolve airflow run ID."""
     for key in ('AIRFLOW_CTX_DAG_RUN_ID',):
-        raw = _env(key)
+        raw = get_env(key)
         if raw:
             return safe_path_component(raw)
     run_id = context.get('run_id')
@@ -195,7 +185,7 @@ def _resolve_airflow_run_id(context: Mapping[str, object]) -> str:
 
 def _resolve_airflow_try_number(context: Mapping[str, object]) -> int:
     """Resolve airflow try number."""
-    raw = _env('AIRFLOW_CTX_TRY_NUMBER')
+    raw = get_env('AIRFLOW_CTX_TRY_NUMBER')
     if raw:
         try:
             value = int(raw)
@@ -394,13 +384,13 @@ def _shift_ts(value: str, seconds: int) -> str:
 def _connect_mysql_from_env():
     """Connect MySQL from env."""
     _ensure_integration_env(ENV_REQUIRED_MYSQL)
-    host = _env('DI_EFFECT_IT_MYSQL_HOST')
+    host = get_env('DI_EFFECT_IT_MYSQL_HOST')
     if not host:
         raise RuntimeError('DI_EFFECT_IT_MYSQL_HOST is required')
-    user = _env('DI_EFFECT_IT_MYSQL_USER')
-    password = _env('DI_EFFECT_IT_MYSQL_PASSWORD')
-    database = _env('DI_EFFECT_IT_MYSQL_DATABASE')
-    port_raw = _env('DI_EFFECT_IT_MYSQL_PORT')
+    user = get_env('DI_EFFECT_IT_MYSQL_USER')
+    password = get_env('DI_EFFECT_IT_MYSQL_PASSWORD')
+    database = get_env('DI_EFFECT_IT_MYSQL_DATABASE')
+    port_raw = get_env('DI_EFFECT_IT_MYSQL_PORT')
     port = int(port_raw) if port_raw else 3306
     try:
         return create_mysql_connection(
@@ -1384,15 +1374,15 @@ def _run_airflow_io_step(
     resolved_meta = _resolve_sink_meta(meta, base_dir=step_ctx.base_dir)
     mysql_conn = None
     ddb_session = None
-    ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+    ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
     try:
         if 'source.type' in resolved_meta:
             mysql_conn = _connect_mysql_from_env()
         if ddb_enabled and optional_available(DOLPHINDB):
             ddb_session = create_dolphindb_session(
-                _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
             )
         io_manager = _build_io_manager(
             mysql_conn=mysql_conn,
@@ -1539,13 +1529,13 @@ def _make_airflow_seed_step(trade_date_default: str):
             if callable(closer):
                 closer()
 
-        ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
-        reset_ddb = _env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
+        ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+        reset_ddb = get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
         if ddb_enabled and optional_available(DOLPHINDB) and reset_ddb:
             ddb_session = create_dolphindb_session(
-                _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
             )
             try:
                 _reset_dolphindb_tables(ddb_session)
@@ -1603,12 +1593,12 @@ def _make_airflow_compute_factor_step(trade_date_default: str):
         as_of_ts = as_of_ts_from_context(step_context)
         factor_rows: List[FactorRow] = []
         ddb_error = None
-        ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+        ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
         if ddb_enabled and optional_available(DOLPHINDB):
             ddb_session = create_dolphindb_session(
-                _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
             )
             try:
                 ddb_result = _run_dolphindb_factor_script(
@@ -1778,8 +1768,8 @@ def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, o
     checkpoint_path = base_dir / 'snapshot_checkpoint.json'
     mysql_conn = None
     ddb_session = None
-    ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
-    reset_ddb = _env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
+    ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+    reset_ddb = get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
     ddb_error = None
     try:
         mysql_conn = _connect_mysql_from_env()
@@ -1790,9 +1780,9 @@ def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, o
 
         if ddb_enabled and optional_available(DOLPHINDB):
             ddb_session = create_dolphindb_session(
-                _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
             )
             if reset_ddb:
                 _reset_dolphindb_tables(ddb_session)
@@ -1840,7 +1830,7 @@ def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str
     trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     ddb_session = None
-    ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+    ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
     ddb_error = None
     try:
         run_context = build_run_context(
@@ -1854,9 +1844,9 @@ def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str
         as_of_ts = as_of_ts_from_context(run_context)
         if ddb_enabled and optional_available(DOLPHINDB):
             ddb_session = create_dolphindb_session(
-                _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
             )
         else:
             ddb_enabled = False
@@ -1943,14 +1933,14 @@ def _prepare_e2e_state() -> _E2ERunState:
     store = FileCheckpointStore(str(checkpoint_path))
     store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
 
-    ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
-    reset_ddb = _env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
+    ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+    reset_ddb = get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
     ddb_session = None
     if ddb_enabled and optional_available(DOLPHINDB):
         ddb_session = create_dolphindb_session(
-            _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-            user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-            password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+            get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+            user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+            password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
         )
         if reset_ddb:
             _reset_dolphindb_tables(ddb_session)

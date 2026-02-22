@@ -67,6 +67,9 @@ def resolve_worker_count(jobs: int, total: int, *, default_max: int) -> int:
         return total
     if jobs > 0:
         return min(jobs, total)
+    env_jobs = _read_env_jobs()
+    if env_jobs is not None and env_jobs > 0:
+        return min(env_jobs, total)
     cpu_count = os.cpu_count() or 1
     return max(1, min(default_max, cpu_count, total))
 
@@ -81,3 +84,13 @@ def _rglob_by_extensions(root: Path, extensions: Iterable[str]) -> List[Path]:
     for ext in extensions:
         paths.extend(root.rglob(f'*{ext}'))
     return sorted(paths)
+
+
+def _read_env_jobs() -> Optional[int]:
+    raw = os.getenv('DI_EFFECT_DOC_JOBS')
+    if not raw:
+        return None
+    try:
+        return int(raw)
+    except ValueError:
+        return None
