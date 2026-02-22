@@ -120,9 +120,7 @@ def cast(
         Converted value
 
     Raises:
-        ValueError: Cannot convert value
-        TypeError: Unsupported type
-        RecursionError: Cast recursion depth exceeded
+        TypeError: If the target type is unsupported.
 
     Examples:
         >>> cast('123', int)

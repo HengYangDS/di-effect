@@ -49,6 +49,9 @@ class GlobalCache:
         Args:
             maxsize: Maximum number of cache entries.
             ttl_s: Time-to-live in seconds for each entry.
+
+        Raises:
+            ValueError: If maxsize or ttl_s is not positive.
         """
         if maxsize <= 0:
             raise ValueError('GlobalCache maxsize must be positive')

@@ -107,22 +107,10 @@ class _LinkChecker:
             link_url = match.group(2)
             checked_links += 1
 
-            # Skip external links
-            if link_url.startswith(('http://', 'https://', 'mailto:', '#')):
+            if self._should_skip_link(link_url):
                 continue
 
-            # Skip Python format placeholders and example URLs in code samples
-            if '{' in link_url and '}' in link_url:
-                continue
-            if link_url in ('unresolved', 'undefined', 'placeholder', 'example'):
-                continue
-
-            # Parse link parts
-            if '#' in link_url:
-                file_part, anchor_part = link_url.split('#', 1)
-            else:
-                file_part = link_url
-                anchor_part = None
+            file_part, anchor_part = self._split_link(link_url)
 
             # Check file reference
             if file_part:
@@ -146,6 +134,21 @@ class _LinkChecker:
                     if warning:
                         warnings.append(warning)
         return errors, warnings, checked_links, broken_links
+
+    @staticmethod
+    def _should_skip_link(link_url: str) -> bool:
+        if link_url.startswith(('http://', 'https://', 'mailto:', '#')):
+            return True
+        if '{' in link_url and '}' in link_url:
+            return True
+        return link_url in ('unresolved', 'undefined', 'placeholder', 'example')
+
+    @staticmethod
+    def _split_link(link_url: str) -> tuple[str, Optional[str]]:
+        if '#' in link_url:
+            file_part, anchor_part = link_url.split('#', 1)
+            return file_part, anchor_part
+        return link_url, None
 
     def _resolve_path(self, source_file: Path, relative_url: str) -> Optional[Path]:
         """Resolve relative link to absolute path."""

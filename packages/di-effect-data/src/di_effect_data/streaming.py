@@ -160,7 +160,6 @@ def create_kafka_consumer(
         KafkaConsumer instance.
 
     Raises:
-        DependencyError: When the kafka module is unavailable.
         ValueError: When topics are empty.
     """
     topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]

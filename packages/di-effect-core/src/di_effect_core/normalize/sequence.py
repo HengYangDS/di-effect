@@ -43,9 +43,6 @@ def normalize_str_sequence(
 
     Returns:
         Tuple of normalized strings.
-
-    Raises:
-        ValueError: If any value is empty or not a string.
     """
     normalized = []
     for value in values:

@@ -149,6 +149,9 @@ def _build_default_processors(
     6. StackInfoRenderer: Format stack traces
     7. format_exc_info: Format exception info
     8. Renderer: JSON or Console
+
+    Returns:
+        Ordered list of structlog processors.
     """
     processors: List[Processor] = [
         structlog_mod.contextvars.merge_contextvars,

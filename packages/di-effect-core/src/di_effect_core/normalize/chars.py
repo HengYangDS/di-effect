@@ -55,9 +55,6 @@ def normalize_optional_char(value: object, *, field: str = 'char') -> Optional[s
 
     Returns:
         Single-character string or None when missing.
-
-    Raises:
-        ValueError: If provided and not a single character.
     """
     if value is None:
         return None

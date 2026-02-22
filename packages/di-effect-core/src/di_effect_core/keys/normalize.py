@@ -42,10 +42,6 @@ def normalize_path(path: Sequence[str]) -> str:
 
     Returns:
         Canonical dotted identifier.
-
-    Raises:
-        TypeError: If any segment is not a string.
-        ValueError: If the normalized value is empty.
     """
     return _normalize_path(path, field='Path')
 

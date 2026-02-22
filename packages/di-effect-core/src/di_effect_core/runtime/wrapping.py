@@ -137,9 +137,6 @@ def wraps_async_only(
 
     Returns:
         Wrapper that enforces async-only behavior.
-
-    Raises:
-        TypeError: When applied to sync callables.
     """
     if error_message is None:
         if feature and feature != 'wraps_async_only':
