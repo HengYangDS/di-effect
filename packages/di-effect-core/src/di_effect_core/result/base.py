@@ -118,6 +118,7 @@ class Result(Generic[E, T]):
 
         Args:
             data: Tracing metadata to merge.
+
         Returns:
             New Result with merged tracing context.
         """
@@ -129,6 +130,7 @@ class Result(Generic[E, T]):
 
         Args:
             data: Audit metadata to merge.
+
         Returns:
             New Result with merged audit metadata.
         """
@@ -140,6 +142,7 @@ class Result(Generic[E, T]):
 
         Args:
             f: Mapping function for the success value.
+
         Returns:
             Mapped Result.
         """
@@ -161,6 +164,7 @@ class Result(Generic[E, T]):
 
         Args:
             f: Function returning a Result from the success value.
+
         Returns:
             Flattened Result with merged metadata.
         """
@@ -181,6 +185,7 @@ class Result(Generic[E, T]):
 
         Args:
             f: Mapping function for the error value.
+
         Returns:
             Result with mapped error type.
         """
@@ -202,6 +207,7 @@ class Result(Generic[E, T]):
 
         Args:
             f: Function producing a replacement Result.
+
         Returns:
             Original success or replacement Result for failures.
         """
@@ -223,6 +229,7 @@ class Result(Generic[E, T]):
         Args:
             on_failure: Function applied to error value.
             on_success: Function applied to success value.
+
         Returns:
             Folded value.
         """
@@ -236,6 +243,7 @@ class Result(Generic[E, T]):
 
         Returns:
             Success value.
+
         Raises:
             UnwrapError: If the Result is a failure.
         """
@@ -249,8 +257,10 @@ class Result(Generic[E, T]):
 
         Args:
             message: Error message for failures.
+
         Returns:
             Success value.
+
         Raises:
             UnwrapError: If the Result is a failure.
         """
@@ -265,6 +275,7 @@ class Result(Generic[E, T]):
 
         Args:
             results: Iterable of Result items.
+
         Returns:
             Success with list of values or first Failure.
         """
@@ -287,6 +298,7 @@ class Result(Generic[E, T]):
         Args:
             items: Iterable of input items.
             f: Function producing a Result for each item.
+
         Returns:
             Success with list of values or first Failure.
         """
@@ -306,6 +318,7 @@ class Result(Generic[E, T]):
             value: Success value.
             tracing: Optional tracing metadata.
             audit: Optional audit metadata.
+
         Returns:
             Success Result instance.
         """
@@ -330,6 +343,7 @@ class Result(Generic[E, T]):
             error: Error value.
             tracing: Optional tracing metadata.
             audit: Optional audit metadata.
+
         Returns:
             Failure Result instance.
         """

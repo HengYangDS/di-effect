@@ -60,6 +60,7 @@ class Error(Exception):
 
         Args:
             **context: Context values to merge.
+
         Returns:
             New error instance with merged context.
         """
@@ -72,6 +73,7 @@ class Error(Exception):
 
         Args:
             code: Error code to assign.
+
         Returns:
             New error instance with updated code.
         """

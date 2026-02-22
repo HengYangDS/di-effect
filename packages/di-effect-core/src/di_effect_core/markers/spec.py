@@ -54,8 +54,10 @@ def parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
     Args:
         name: Parameter name.
         annotation: Raw annotation value.
+
     Returns:
         ParamSpec describing the dependency marker and target.
+
     Notes:
         Uses a cached parser when possible for performance.
     """

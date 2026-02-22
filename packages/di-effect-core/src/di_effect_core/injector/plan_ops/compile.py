@@ -52,8 +52,10 @@ def compile_spec(
     Args:
         injector: Injector providing registry and graph context.
         computation: Computation or callable to compile.
+
     Returns:
         ExecutionPlan for the computation.
+
     Examples:
         >>> plan = compile_spec(injector, computation)
     """
@@ -71,8 +73,10 @@ def compile_plan(
     Args:
         injector: Injector providing registry and graph context.
         computation: Computation to compile.
+
     Returns:
         Tuple of (ExecutionPlan, compilation_time_ms).
+
     Examples:
         >>> plan, duration_ms = compile_plan(injector, computation)
     """

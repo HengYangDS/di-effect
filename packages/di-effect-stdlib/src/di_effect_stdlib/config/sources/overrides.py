@@ -44,6 +44,7 @@ class OverrideSource:
             name: Field name to resolve.
             _owner: Config class (unused).
             overrides: Override mapping.
+
         Returns:
             ConfigCandidate when an override exists, otherwise None.
         """

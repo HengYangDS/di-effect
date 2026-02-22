@@ -64,6 +64,7 @@ def attempt(fn: Callable[..., T], *args: Any, **kwargs: Any) -> Result[Exception
         fn: Callable to execute.
         *args: Positional arguments for the callable.
         **kwargs: Keyword arguments for the callable.
+
     Returns:
         Success with the return value or Failure with the exception.
     """
@@ -80,6 +81,7 @@ def safe(
 
     Args:
         exceptions: Optional exception types to capture.
+
     Returns:
         Decorator that wraps a callable into a Result-returning function.
     """
@@ -109,6 +111,7 @@ def map_safe(
         result: Result to map.
         fn: Mapping function for success values.
         exceptions: Optional exception types to capture.
+
     Returns:
         Mapped Result or Failure when mapping raises.
     """
@@ -136,6 +139,7 @@ def flat_map_safe(
         result: Result to flat-map.
         fn: Function returning a Result from a success value.
         exceptions: Optional exception types to capture.
+
     Returns:
         Flattened Result or Failure when mapping raises.
     """

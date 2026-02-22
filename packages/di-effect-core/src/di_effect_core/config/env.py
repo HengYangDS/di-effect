@@ -50,10 +50,13 @@ def expand_env_var(env_var: str, max_depth: int = DEFAULT_MAX_RECURSION_DEPTH) -
     Args:
         env_var: Raw value that may include environment references.
         max_depth: Maximum expansion depth to prevent cycles.
+
     Returns:
         Expanded string value.
+
     Raises:
         RuntimeError: If the expansion depth is exceeded.
+
     Examples:
         >>> expand_env_var('~/.config/${APP_NAME}')
     """
@@ -84,8 +87,10 @@ def resolve_env_key(
         key: Environment variable name to resolve.
         case_insensitive: Whether to match keys case-insensitively.
         environ: Optional environment mapping to search.
+
     Returns:
         Resolved key if present, otherwise None.
+
     Examples:
         >>> resolve_env_key('Path', case_insensitive=True)  # doctest: +SKIP
     """
@@ -115,8 +120,10 @@ def get_env_raw(
         key: Environment variable name to read.
         case_insensitive: Whether to match keys case-insensitively.
         environ: Optional environment mapping to read from.
+
     Returns:
         Raw value or None when missing.
+
     Examples:
         >>> get_env_raw('HOME')  # doctest: +SKIP
     """
@@ -143,8 +150,10 @@ def read_env_value(
         key: Environment variable name to read.
         case_insensitive: Whether to match keys case-insensitively.
         environ: Optional environment mapping to read from.
+
     Returns:
         ENV_MISSING for missing, ENV_EMPTY for empty, or the raw value.
+
     Examples:
         >>> read_env_value('OPTIONAL_KEY')  # doctest: +SKIP
     """
@@ -166,8 +175,10 @@ def with_env(**overrides: str) -> Iterator[None]:
 
     Args:
         **overrides: Environment key/value overrides to apply.
+
     Yields:
         None.
+
     Examples:
         >>> with with_env(APP_MODE='test'):
         ...     pass

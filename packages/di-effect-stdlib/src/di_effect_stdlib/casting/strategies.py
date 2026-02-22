@@ -202,6 +202,7 @@ def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
 
     Args:
         strategies: Iterable of strategies to register.
+
     Returns:
         None.
     """

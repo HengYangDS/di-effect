@@ -161,6 +161,7 @@ class ExecutionPlan:
 
         Args:
             registry: Registry to compare against stored snapshots.
+
         Returns:
             True when alias and registration snapshots match current registry.
         """
@@ -179,6 +180,7 @@ class ExecutionPlan:
             registry: Registry to compare against stored snapshots.
             registry_version: Current registry version.
             graph_version: Current dependency graph version.
+
         Returns:
             Dictionary with mismatch counts and sample discrepancies.
         """
@@ -205,6 +207,7 @@ class ExecutionPlan:
             registry: Registry to compare against stored snapshots.
             registry_version: Current registry version.
             graph_version: Current dependency graph version.
+
         Returns:
             True when registry versions match and snapshots are still valid.
         """
@@ -228,6 +231,7 @@ def compile_execution_plan(
         registry: Registry used to resolve dependencies.
         registry_version: Current registry version.
         graph_version: Current graph version.
+
     Returns:
         ExecutionPlan with dependency snapshots and metadata.
     """

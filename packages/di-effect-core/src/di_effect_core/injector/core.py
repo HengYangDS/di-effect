@@ -62,8 +62,10 @@ class Injector:
         graph: Optional dependency graph (defaults to a new DependencyGraph).
         hooks: Optional hook manager (defaults to a new HookManager).
         config: Optional DIConfig instance (defaults to DIConfig()).
+
     Examples:
         >>> injector = Injector()
+
     Notes:
         Centralizes orchestration so call sites stay thin and consistent.
 
@@ -211,8 +213,10 @@ class Injector:
             factory: Optional factory for name-based registration.
             scope: Scope for the registration.
             override: Whether to override existing registration.
+
         Returns:
             Registered dependency key or decorator (when dep_key is None).
+
         Raises:
             TypeError: If a name-based key is provided without a factory.
             DependencyNotFoundError: If registration cannot be retrieved after insert.
@@ -239,8 +243,10 @@ class Injector:
             factory: Factory callable for creating instances.
             cache_key: Optional callable to add to the cache key.
             override: Whether to override existing registration.
+
         Returns:
             Normalized dependency key.
+
         Raises:
             ContractError: If global cache is not enabled.
         """
@@ -267,6 +273,7 @@ class Injector:
 
         Args:
             dep_key: Dependency key to resolve.
+
         Returns:
             Resolved dependency instance.
         """
@@ -280,6 +287,7 @@ class Injector:
 
         Args:
             dep_key: Dependency key to resolve.
+
         Returns:
             Tuple of (instance, ResolutionMetrics).
         """
@@ -295,6 +303,7 @@ class Injector:
         Args:
             dep: Mapping of dependency names to types.
             overrides: Optional pre-resolved values.
+
         Returns:
             Dictionary of resolved dependency values.
         """
@@ -307,6 +316,7 @@ class Injector:
         Args:
             computation: Computation or callable to execute.
             **overrides: Dependency overrides.
+
         Returns:
             Result produced by the computation.
         """
@@ -322,6 +332,7 @@ class Injector:
         Args:
             computation: Computation or callable to execute.
             **overrides: Dependency overrides.
+
         Returns:
             Tuple of (Result, ResolutionMetrics).
         """
@@ -333,6 +344,7 @@ class Injector:
 
         Args:
             **bindings: Dependency bindings for the scope.
+
         Returns:
             Context manager yielding an Injector bound to the scope.
         """
@@ -343,6 +355,7 @@ class Injector:
 
         Args:
             **bindings: Dependency bindings for the scope.
+
         Returns:
             Context manager yielding an Injector bound to the session scope.
         """
@@ -353,6 +366,7 @@ class Injector:
 
         Args:
             **bindings: Dependency bindings for the scope.
+
         Returns:
             Context manager yielding an Injector bound to the tenant scope.
         """
@@ -376,6 +390,7 @@ class Injector:
 
         Args:
             computation: Computation or callable to compile.
+
         Returns:
             ExecutionPlan instance.
         """
@@ -394,6 +409,7 @@ class Injector:
             plan: Execution plan to run.
             overrides: Optional dependency overrides.
             strict: Whether to enforce dependency snapshot checks.
+
         Returns:
             Result from plan execution.
         """
@@ -413,6 +429,7 @@ class Injector:
 
         Args:
             strict: Optional override for strict pruning behavior.
+
         Returns:
             Dictionary describing removed and remaining entries.
         """

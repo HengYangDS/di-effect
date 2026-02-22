@@ -39,8 +39,10 @@ def normalize_path(path: Sequence[str]) -> str:
 
     Args:
         path: Sequence of path segments.
+
     Returns:
         Canonical dotted identifier.
+
     Raises:
         TypeError: If any segment is not a string.
         ValueError: If the normalized value is empty.
@@ -53,8 +55,10 @@ def ensure_dep_key(value: DepKey) -> DepKey:
 
     Args:
         value: Candidate dependency key.
+
     Returns:
         The provided DepKey.
+
     Raises:
         TypeError: If the value is not a DepKey.
     """
@@ -68,8 +72,10 @@ def normalize_dep_key(value: Any) -> DepKey:
 
     Args:
         value: Candidate dependency key or dependency type.
+
     Returns:
         DepKey instance.
+
     Raises:
         TypeError: If the value cannot be coerced into a DepKey.
     """
@@ -86,6 +92,7 @@ def name_key_from_path(path: Sequence[str], display: Optional[str] = None) -> Na
     Args:
         path: Sequence of path segments.
         display: Optional display label override.
+
     Returns:
         NameKey with normalized canonical value.
     """

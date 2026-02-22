@@ -86,8 +86,10 @@ class RegistryOps:
             factory: Optional factory for name-based registration.
             scope: Scope for the registration.
             override: Whether to override existing registration.
+
         Returns:
             Registered dependency key or decorator result.
+
         Raises:
             TypeError: If a name-based key is provided without a factory.
             DependencyNotFoundError: If registration cannot be retrieved after insert.
@@ -155,8 +157,10 @@ class RegistryOps:
             factory: Factory callable for creating instances.
             cache_key: Optional callable to add to the cache key.
             override: Whether to override existing registration.
+
         Returns:
             Normalized dependency key.
+
         Raises:
             ContractError: If global cache is not enabled.
         """

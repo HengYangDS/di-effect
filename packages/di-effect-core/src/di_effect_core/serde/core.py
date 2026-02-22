@@ -84,6 +84,7 @@ class Shapeable(Protocol):
     Examples:
         >>> class Tensor:
         ...     shape = (2, 3)
+
     Notes:
         Enables lightweight detection of array-like objects without hard deps.
     """
@@ -109,10 +110,13 @@ def safe_encode(
         _seen: Internal cycle-detection set (do not pass directly).
         _max_collection_size: Maximum items to encode per collection.
         _depth: Internal recursion depth counter (do not pass directly).
+
     Returns:
         JSON-serializable representation of the object.
+
     Examples:
         >>> safe_encode({'key': 'value'})
+
     Notes:
         Favored for stable, portable payloads across logging and API boundaries.
         Recursion is capped at ``DEFAULT_MAX_RECURSION_DEPTH`` to prevent
@@ -139,6 +143,7 @@ class SafeJSONEncoder(json.JSONEncoder):
 
     Examples:
         >>> json.dumps(payload, cls=SafeJSONEncoder)
+
     Notes:
         Ensures non-primitive values degrade to safe, deterministic shapes.
     """
@@ -148,6 +153,7 @@ class SafeJSONEncoder(json.JSONEncoder):
 
         Args:
             o: Object to encode.
+
         Returns:
             JSON-serializable representation.
         """

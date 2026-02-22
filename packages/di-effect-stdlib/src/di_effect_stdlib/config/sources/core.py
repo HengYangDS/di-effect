@@ -41,6 +41,7 @@ def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
     Args:
         source: ConfigSource instance to register.
         priority: Priority for ordering (higher runs first).
+
     Returns:
         None.
     """
@@ -84,6 +85,7 @@ def build_config_sources(
         include_env: Whether to include environment sources.
         env_case_insensitive: Whether env keys are case-insensitive.
         include_defaults: Whether to include default sources.
+
     Returns:
         StrategyRegistry of config sources ordered by priority.
     """

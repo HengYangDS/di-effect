@@ -134,8 +134,10 @@ def manifest_payload(manifest: object) -> Optional[dict]:
 
     Args:
         manifest: Manifest object or mapping to coerce.
+
     Returns:
         JSON-safe manifest payload or None if manifest is None.
+
     Notes:
         Falls back to object attributes when no mapping is provided.
     """
@@ -169,6 +171,7 @@ def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:  # noqa
 
     Args:
         manifest: Manifest payload to validate.
+
     Returns:
         List of error dictionaries (empty when valid).
     """

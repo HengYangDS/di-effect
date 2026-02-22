@@ -33,8 +33,10 @@ def key_metadata(dep_key: DepKey) -> Dict[str, object]:
 
     Args:
         dep_key: Dependency key to describe.
+
     Returns:
         Metadata mapping with kind and identifier fields.
+
     Raises:
         TypeError: If the key is not a DepKey.
     """

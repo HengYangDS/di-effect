@@ -54,6 +54,7 @@ def context_builder(
     Args:
         key: Key name for the context value.
         bindings: Optional default bindings to include.
+
     Returns:
         ContextBuilder configured with the provided settings.
     """
@@ -77,6 +78,7 @@ class ContextBuilder:
 
         Args:
             context: Optional context value to bind.
+
         Yields:
             The provided context value.
         """
@@ -101,6 +103,7 @@ class ContextBuilder:
         Args:
             handler: Callable to wrap.
             context_factory: Optional factory for context values.
+
         Returns:
             Wrapped callable that manages scope entry/exit.
         """
@@ -123,6 +126,7 @@ class ContextBuilder:
         Args:
             handler: Async callable to wrap.
             context_factory: Optional factory for context values.
+
         Returns:
             Wrapped async callable that manages scope entry/exit.
         """

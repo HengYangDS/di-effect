@@ -59,6 +59,7 @@ class ThreadSafeInjector(Injector):
 
         Returns:
             Context manager yielding a SessionToken for explicit propagation.
+
         Notes:
             Use ``bind_session(token)`` inside worker threads to share the session.
         """

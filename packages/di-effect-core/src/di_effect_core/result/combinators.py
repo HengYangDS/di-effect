@@ -55,6 +55,7 @@ def map_or(result: Result[E, T], default: U, f: Callable[[T], U]) -> U:
         result: Result to inspect.
         default: Default value for failures.
         f: Mapping function for successes.
+
     Returns:
         Mapped success value or the default.
     """
@@ -74,6 +75,7 @@ def map_or_else(
         result: Result to inspect.
         default: Callable producing a fallback value.
         f: Mapping function for successes.
+
     Returns:
         Mapped success value or the fallback.
     """
@@ -91,8 +93,10 @@ def apply(
     Args:
         func_result: Result containing a callable.
         value_result: Result containing an input value.
+
     Returns:
         Result containing the applied value or the first failure.
+
     Notes:
         Merges tracing and audit metadata across inputs.
     """
@@ -116,8 +120,10 @@ def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:
     Args:
         left: First Result.
         right: Second Result.
+
     Returns:
         Success with a tuple or the first failure encountered.
+
     Notes:
         Merges tracing and audit metadata across inputs.
     """
@@ -142,6 +148,7 @@ def zip_with(
         left: First Result.
         right: Second Result.
         f: Function applied to the success values.
+
     Returns:
         Result containing the mapped value or the first failure.
     """
@@ -160,8 +167,10 @@ def swap(result: Result[E, F]) -> Result[F, E]:
 
     Args:
         result: Result to invert.
+
     Returns:
         Failure becomes Success and Success becomes Failure.
+
     Notes:
         Preserves tracing and audit metadata.
     """
@@ -189,6 +198,7 @@ def ensure(
         result: Result to inspect.
         predicate: Predicate to validate success values.
         error_factory: Factory for the failure error.
+
     Returns:
         Success when predicate passes, otherwise Failure.
     """

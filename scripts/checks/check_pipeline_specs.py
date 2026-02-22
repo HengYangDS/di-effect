@@ -40,7 +40,9 @@ def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
     from examples.data_ingestion.hybrid_storage import build_object_store_to_db_poc
     from examples.data_ingestion.rdbms_connector import build_rdbms_poc
     from examples.dsl_and_pipelines.pipeline import build_spec
-    from examples.quant_scenarios._daily_factor_pipeline.airflow import _build_quant_daily_airflow_pipeline
+    from examples.quant_scenarios._daily_factor_pipeline.airflow import (
+        _build_quant_daily_airflow_pipeline,
+    )
 
     db_path = base_dir / 'orders.db'
     csv_path = base_dir / 'orders.csv'

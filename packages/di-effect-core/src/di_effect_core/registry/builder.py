@@ -46,6 +46,7 @@ class RegistryBuilder:
             factory: Factory callable for the registration.
             scope: Scope for the registration.
             override: Whether to override existing registration.
+
         Returns:
             RegistryBuilder instance for chaining.
         """
@@ -64,6 +65,7 @@ class RegistryBuilder:
             alias_key: Alias dependency key.
             target_key: Target dependency key.
             override: Whether to override existing alias.
+
         Returns:
             RegistryBuilder instance for chaining.
         """

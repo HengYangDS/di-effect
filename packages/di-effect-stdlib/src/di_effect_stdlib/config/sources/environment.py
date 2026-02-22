@@ -49,6 +49,7 @@ class EnvironmentSource:
             name: Field name to resolve.
             _owner: Config class (unused).
             _overrides: Override mapping (unused).
+
         Returns:
             ConfigCandidate when present in the environment, otherwise None.
         """

@@ -43,6 +43,7 @@ def optional_with_hooks(
         name: Package name to resolve.
         spec: Optional version specifier string.
         import_path: Optional import path override.
+
     Returns:
         Optional proxy that emits resolution events.
     """

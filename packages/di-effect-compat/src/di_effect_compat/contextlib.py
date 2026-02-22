@@ -34,8 +34,10 @@ except (ImportError, AttributeError):  # pragma: no cover - Python < 3.7
 
         Args:
             enter_result: Optional value yielded on enter.
+
         Returns:
             Generator yielding the enter result.
+
         Examples:
             >>> with nullcontext(42) as value:
             ...     assert value == 42

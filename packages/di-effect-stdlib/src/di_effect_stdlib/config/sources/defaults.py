@@ -44,6 +44,7 @@ class DefaultSource:
             name: Field name to resolve.
             owner: Config class containing defaults.
             _overrides: Override mapping (unused).
+
         Returns:
             ConfigCandidate when a default exists, otherwise None.
         """

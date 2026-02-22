@@ -41,6 +41,7 @@ def is_true_int(obj: Any) -> TypeGuard[int]:
 
     Args:
         obj: Object to inspect.
+
     Returns:
         True when obj is an int and not a bool.
     """
@@ -52,6 +53,7 @@ def is_true_float(obj: Any) -> TypeGuard[float]:
 
     Args:
         obj: Object to inspect.
+
     Returns:
         True when obj is a float and not a bool.
     """
@@ -63,6 +65,7 @@ def is_numeric(obj: Any) -> TypeGuard[Union[int, float]]:
 
     Args:
         obj: Object to inspect.
+
     Returns:
         True when obj is an int or float (not bool).
     """
@@ -74,6 +77,7 @@ def has_fractional_part(num: Union[int, float]) -> bool:
 
     Args:
         num: Numeric value to inspect.
+
     Returns:
         True when the value has a fractional component.
     """
@@ -87,6 +91,7 @@ def is_valid_bool_int(value: int) -> bool:
 
     Args:
         value: Integer value to check.
+
     Returns:
         True when value is 0 or 1.
     """
@@ -98,6 +103,7 @@ def is_valid_bool_float(value: float) -> bool:
 
     Args:
         value: Float value to check.
+
     Returns:
         True when value is 0.0 or 1.0.
     """

@@ -54,8 +54,10 @@ def add_system_metadata(_logger: Any, _method_name: str, event_dict: dict) -> di
         _logger: Structlog logger instance (unused).
         _method_name: Structlog method name (unused).
         event_dict: Event dictionary to enrich.
+
     Returns:
         Updated event dictionary with system metadata.
+
     Notes:
         Adds node/pid/tid/thread and optional correlation_id.
     """
@@ -80,6 +82,7 @@ def add_timestamp(_logger: Any, _method_name: str, event_dict: dict) -> dict:
         _logger: Structlog logger instance (unused).
         _method_name: Structlog method name (unused).
         event_dict: Event dictionary to enrich.
+
     Returns:
         Updated event dictionary with a timestamp.
     """
@@ -94,8 +97,10 @@ def add_logger_name(_logger: Any, _method_name: str, event_dict: dict) -> dict:
         _logger: Structlog logger instance (unused).
         _method_name: Structlog method name (unused).
         event_dict: Event dictionary to enrich.
+
     Returns:
         Updated event dictionary with logger name when available.
+
     Notes:
         Structlog doesn't include logger name by default.
     """
@@ -112,6 +117,7 @@ def safe_encode_event_dict(_logger: Any, _method_name: str, event_dict: dict) ->
         _logger: Structlog logger instance (unused).
         _method_name: Structlog method name (unused).
         event_dict: Event dictionary to encode.
+
     Returns:
         Encoded event dictionary.
     """

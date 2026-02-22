@@ -106,10 +106,13 @@ class Computation(Generic[R, E, T]):
             diagnostics_level: Diagnostics verbosity ("summary" or "debug").
             diagnostics: Optional extra diagnostic context.
             map_backend_selection: Optional MapBackend selection override.
+
         Returns:
             Computation wrapping the callable.
+
         Raises:
             ContractError: When strict marker validation fails.
+
         Notes:
             Enforces marker contracts based on the strict mode.
         """
@@ -147,6 +150,7 @@ class Computation(Generic[R, E, T]):
         Args:
             fn: Callable returning a raw value.
             map_backend_selection: Optional MapBackend selection override.
+
         Returns:
             Computation that wraps the callable in a Success Result.
         """
@@ -184,6 +188,7 @@ class Computation(Generic[R, E, T]):
         Args:
             diagnostics_level: Diagnostics verbosity ("summary" or "debug").
             diagnostics: Optional extra diagnostic context.
+
         Raises:
             ContractError: When dependency annotations are invalid.
         """
@@ -211,6 +216,7 @@ class Computation(Generic[R, E, T]):
         Args:
             diagnostics_level: Diagnostics verbosity ("summary" or "debug").
             diagnostics: Optional extra diagnostic context.
+
         Returns:
             ValidationReport describing missing or invalid markers.
         """
@@ -331,6 +337,7 @@ class Computation(Generic[R, E, T]):
 
         Args:
             f: Mapping function for the success value.
+
         Returns:
             New Computation with mapped effect.
         """

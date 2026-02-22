@@ -113,6 +113,7 @@ class BaseConfig:
 
         Args:
             data: Mapping of field names to values.
+
         Returns:
             Config instance built from the data (defaults applied, env excluded).
         """
@@ -128,6 +129,7 @@ class BaseConfig:
 
         Args:
             cls: Config class to instantiate.
+
         Returns:
             Config instance resolved from environment sources.
         """

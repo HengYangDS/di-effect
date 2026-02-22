@@ -76,6 +76,7 @@ class Lazy(Generic[T]):
 
         Returns:
             Resolved dependency instance.
+
         Raises:
             ContractError: If the Lazy is configured for async resolution.
         """
@@ -198,6 +199,7 @@ def make_lazy(dep_key: DepKey, resolver: Callable[[], Any], *, is_async: bool = 
         dep_key: Dependency key to resolve lazily.
         resolver: Callable that resolves the dependency.
         is_async: Whether the resolver returns awaitables.
+
     Returns:
         Lazy wrapper for the dependency.
     """
@@ -209,6 +211,7 @@ def lazy_target(dep_type: Any) -> Optional[Any]:
 
     Args:
         dep_type: Type annotation to inspect.
+
     Returns:
         Underlying type when dep_type is Lazy[T], otherwise None.
     """

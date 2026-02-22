@@ -54,8 +54,10 @@ def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
 
     Args:
         target: Callable whose annotations should be resolved.
+
     Returns:
         Dict of resolved type hints.
+
     Examples:
         >>> hints = typing_get_type_hints(func)
     """

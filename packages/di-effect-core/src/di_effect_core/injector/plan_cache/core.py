@@ -70,8 +70,10 @@ def normalize_plan_cache_policy(value: object) -> str:
 
     Args:
         value: Policy value to normalize.
+
     Returns:
         Normalized policy string.
+
     Raises:
         ValueError: If the policy is not supported.
     """
@@ -91,8 +93,10 @@ def get_plan_cache(*, maxsize: int, share: bool) -> '_PlanCache':
     Args:
         maxsize: Maximum entries for the cache.
         share: Whether to reuse the global cache instance.
+
     Returns:
         Plan cache instance.
+
     Raises:
         ContractError: If the shared cache already exists with a different size.
     """

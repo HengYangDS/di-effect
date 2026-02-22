@@ -54,8 +54,10 @@ def plan_cache_stats(injector: 'InjectorContext') -> PlanCacheStats:
 
     Args:
         injector: Injector providing the plan cache.
+
     Returns:
         PlanCacheStats snapshot of cache metrics.
+
     Examples:
         >>> stats = plan_cache_stats(injector)
     """
@@ -67,6 +69,7 @@ def plan_cache_clear(injector: 'InjectorContext') -> None:
 
     Args:
         injector: Injector providing the plan cache.
+
     Examples:
         >>> plan_cache_clear(injector)
     """
@@ -79,8 +82,10 @@ def plan_cache_prune(injector: 'InjectorContext', *, strict: Optional[bool] = No
     Args:
         injector: Injector providing the plan cache.
         strict: Override strictness for compatibility checks.
+
     Returns:
         Dict describing pruned entries and reasons.
+
     Examples:
         >>> report = plan_cache_prune(injector, strict=True)
     """
@@ -92,8 +97,10 @@ def plan_cache_entries(injector: 'InjectorContext') -> List[dict]:
 
     Args:
         injector: Injector providing the plan cache.
+
     Returns:
         List of dicts describing cached plans.
+
     Examples:
         >>> entries = plan_cache_entries(injector)
     """
@@ -148,8 +155,10 @@ def plan_cache_snapshot(injector: 'InjectorContext') -> dict:
 
     Args:
         injector: Injector providing the plan cache.
+
     Returns:
         Dict containing cache policy, stats, and entries.
+
     Examples:
         >>> snapshot = plan_cache_snapshot(injector)
     """
@@ -173,8 +182,10 @@ def diagnostics(injector: 'InjectorContext') -> dict:
 
     Args:
         injector: Injector providing registry, graph, and cache state.
+
     Returns:
         Dict payload suitable for diagnostics reporting.
+
     Examples:
         >>> payload = diagnostics(injector)
     """
@@ -218,6 +229,7 @@ def emit_plan_cache_event(
         mode: Prune mode used.
         plan_ids: Identifiers of affected plans.
         reason: Reason for the event emission.
+
     Examples:
         >>> emit_plan_cache_event(
         ...     injector,

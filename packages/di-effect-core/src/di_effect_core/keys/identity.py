@@ -34,8 +34,10 @@ def key_kind(dep_key: DepKey) -> str:
 
     Args:
         dep_key: Dependency key to inspect.
+
     Returns:
         Kind label ("type" or "name").
+
     Raises:
         TypeError: If the key is not a DepKey.
     """
@@ -51,8 +53,10 @@ def key_canonical(dep_key: DepKey) -> str:
 
     Args:
         dep_key: Dependency key to inspect.
+
     Returns:
         Canonical identifier string.
+
     Raises:
         TypeError: If the key is not a DepKey.
     """
@@ -68,8 +72,10 @@ def key_display(dep_key: DepKey) -> str:
 
     Args:
         dep_key: Dependency key to inspect.
+
     Returns:
         Display label string.
+
     Raises:
         TypeError: If the key is not a DepKey.
     """
@@ -85,6 +91,7 @@ def key_id(dep_key: DepKey) -> str:
 
     Args:
         dep_key: Dependency key to format.
+
     Returns:
         Identifier string in "kind:canonical" form.
     """

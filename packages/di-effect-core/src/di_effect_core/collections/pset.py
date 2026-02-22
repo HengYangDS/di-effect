@@ -42,6 +42,7 @@ def pset(value: Optional[Iterable[TSet]] = None) -> PSet[TSet]:
 
     Args:
         value: Optional iterable to convert.
+
     Returns:
         Persistent set with the provided contents.
     """
@@ -55,6 +56,7 @@ def to_pset(value: Optional[Iterable[TSet]]) -> PSet[TSet]:
 
     Args:
         value: Iterable to convert, or None for an empty set.
+
     Returns:
         Persistent set with the provided contents.
     """

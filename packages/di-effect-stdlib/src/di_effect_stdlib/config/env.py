@@ -188,6 +188,7 @@ def get_env(
         caster: Optional function to cast the raw value.
         delimiter: Delimiter used for collection casting.
         case_insensitive: Whether to match keys case-insensitively.
+
     Returns:
         Parsed value or default.
     """
@@ -213,6 +214,7 @@ def get_env_bool(
     Args:
         key: Environment variable name.
         default: Default boolean value.
+
     Returns:
         Parsed boolean value.
     """
@@ -240,6 +242,7 @@ def get_env_int(
     Args:
         key: Environment variable name.
         default: Default integer value.
+
     Returns:
         Parsed integer value.
     """
@@ -267,6 +270,7 @@ def get_env_float(
     Args:
         key: Environment variable name.
         default: Default float value.
+
     Returns:
         Parsed float value.
     """
@@ -298,6 +302,7 @@ def get_env_list(
         element_type: Optional element type to cast each item.
         delimiter: Delimiter used for list parsing.
         case_insensitive: Whether to match keys case-insensitively.
+
     Returns:
         List value parsed from the environment.
     """
@@ -328,6 +333,7 @@ def get_env_dict(
         key: Environment variable name.
         default: Default mapping when missing.
         case_insensitive: Whether to match keys case-insensitively.
+
     Returns:
         Dictionary parsed from the environment.
     """
@@ -360,8 +366,10 @@ def require_env(
         caster: Optional function to cast the raw value.
         delimiter: Delimiter used for collection casting.
         case_insensitive: Whether to match keys case-insensitively.
+
     Returns:
         Parsed value from the environment.
+
     Raises:
         RuntimeError: If the variable is missing or empty.
     """

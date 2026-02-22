@@ -28,8 +28,10 @@ def normalize_delimiter(value: object, *, field: str = 'delimiter') -> str:
     Args:
         value: Value to validate as a delimiter.
         field: Field name used in error messages.
+
     Returns:
         Normalized delimiter string.
+
     Raises:
         TypeError: If the value is not a string.
         ValueError: If empty or exceeds the maximum length.

@@ -21,10 +21,9 @@ from typing import Tuple
 
 from di_effect_orchestration.xcom import safe_path_component
 from di_effect_stdlib.config.env import get_env
-from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.loaders.files import load_env_file_fallback
+from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
 
-from examples.quant_scenarios._daily_factor_pipeline.constants import DEFAULT_E2E_ARTIFACTS_DIR
 from examples.quant_scenarios._daily_factor_pipeline.constants import ENV_FALLBACK_FILES
 
 # ============================================================================
@@ -69,13 +68,7 @@ def _ensure_integration_env(keys: Sequence[str]) -> None:
 
 def _resolve_artifacts_dir(trade_date: str) -> Tuple[Path, bool]:
     """Resolve artifacts dir."""
-    base = get_env('DI_EFFECT_E2E_ARTIFACTS_DIR')
-    if not base:
-        base = str(DEFAULT_E2E_ARTIFACTS_DIR)
-    path = Path(base) / trade_date
-    path.mkdir(parents=True, exist_ok=True)
-    keep = get_env_bool('DI_EFFECT_E2E_KEEP_ARTIFACTS', default=False)
-    return path, keep
+    return resolve_e2e_artifacts_dir(trade_date, keep_default=False)
 
 
 # Time Helpers

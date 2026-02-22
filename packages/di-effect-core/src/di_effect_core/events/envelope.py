@@ -84,6 +84,7 @@ def build_event(
         tags: Optional sequence of tags.
         timestamp: Optional explicit timestamp (seconds).
         schema_version: Optional schema version override.
+
     Returns:
         EventEnvelope with normalized payload and context.
     """

@@ -46,6 +46,7 @@ class ConfigSource(Protocol):
             name: Field name to resolve.
             owner: Config class providing defaults.
             overrides: Override mapping for the resolution.
+
         Returns:
             ConfigCandidate when a value is available, otherwise None.
         """

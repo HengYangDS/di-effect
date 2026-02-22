@@ -41,6 +41,7 @@ class ScopeContext:
 
         Args:
             dep_key: Dependency key to look up.
+
         Returns:
             Scoped instance or None when not found.
         """
@@ -53,6 +54,7 @@ class ScopeContext:
         Args:
             dep_key: Dependency key to bind.
             instance: Instance to store.
+
         Returns:
             New ScopeContext with updated instances.
         """

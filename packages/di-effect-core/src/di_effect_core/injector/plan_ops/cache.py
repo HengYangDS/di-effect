@@ -40,8 +40,10 @@ def comp_cache_key(injector: 'InjectorContext', computation: Computation) -> obj
     Args:
         injector: Injector providing registry and graph metadata.
         computation: Computation to key for caching.
+
     Returns:
         Hashable cache key for plan cache lookup.
+
     Examples:
         >>> key = comp_cache_key(injector, computation)
     """

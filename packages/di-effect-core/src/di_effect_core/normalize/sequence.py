@@ -40,8 +40,10 @@ def normalize_str_sequence(
         values: Iterable of values to normalize.
         field: Field name used in error messages.
         lower: Whether to lowercase values.
+
     Returns:
         Tuple of normalized strings.
+
     Raises:
         ValueError: If any value is empty or not a string.
     """
@@ -69,8 +71,10 @@ def normalize_choice(
         lower: Whether to lowercase the input before validation.
         missing_message: Optional override for missing-value errors.
         invalid_message: Optional template for invalid values.
+
     Returns:
         Normalized choice value.
+
     Raises:
         ValueError: If the value is missing or not in the allowed set.
     """

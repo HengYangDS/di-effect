@@ -54,6 +54,7 @@ class PlanCacheFacade:
 
         Args:
             strict: Optional override for strict pruning behavior.
+
         Returns:
             Dictionary describing removed and remaining entries.
         """

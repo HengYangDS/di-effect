@@ -58,8 +58,10 @@ def dependency_event(
         context: Base event context to merge.
         duration_ms: Optional duration in milliseconds.
         error: Optional exception to include in the payload.
+
     Returns:
         EventEnvelope for dependency activity.
+
     Notes:
         Error presence raises severity to error and adds error metadata.
     """
@@ -104,6 +106,7 @@ def computation_event(
         computation: Computation or effect object.
         context: Base event context to merge.
         duration_ms: Optional duration in milliseconds.
+
     Returns:
         EventEnvelope for computation activity.
     """
@@ -136,8 +139,10 @@ def plan_event(
         context: Base event context to merge.
         duration_ms: Optional duration in milliseconds.
         error: Optional exception to include in the payload.
+
     Returns:
         EventEnvelope for plan activity.
+
     Notes:
         Error presence raises severity to error and adds error metadata.
     """
@@ -187,6 +192,7 @@ def plan_cache_event(
         mode: Cache policy or mode label.
         plan_ids: Optional list of plan identifiers.
         reason: Optional reason for the change.
+
     Returns:
         EventEnvelope for cache activity.
     """
@@ -223,6 +229,7 @@ def scope_event(
         context: Base event context to merge.
         bindings: Optional mapping of bindings to include.
         stats: Optional scope statistics to include.
+
     Returns:
         EventEnvelope for scope activity.
     """
@@ -261,8 +268,10 @@ def optional_event(
         version: Optional resolved version.
         error: Optional exception to include in the payload.
         context: Base event context to merge.
+
     Returns:
         EventEnvelope for optional dependency activity.
+
     Notes:
         Error presence raises severity to error and adds error metadata.
     """

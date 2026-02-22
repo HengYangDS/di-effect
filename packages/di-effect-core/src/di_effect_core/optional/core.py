@@ -78,6 +78,7 @@ def optional_available(option: Any, override: Optional[bool] = None) -> bool:
     Args:
         option: Optional proxy object.
         override: Optional explicit availability override.
+
     Returns:
         True when the dependency is available or overridden.
     """
@@ -100,8 +101,10 @@ def require_optional(
         feature: Feature label used for error context.
         label: Human-readable label for the dependency.
         module: Optional pre-resolved module to return.
+
     Returns:
         Imported module when available.
+
     Raises:
         DependencyError: When the dependency is missing or broken.
     """
@@ -139,6 +142,7 @@ def optional(  # noqa: C901 - option resolution is intentionally explicit
         spec: Optional version specifier string.
         import_path: Optional import path override.
         on_resolve: Optional callback invoked on first resolution attempt.
+
     Returns:
         Proxy object that resolves the dependency on first access.
     """

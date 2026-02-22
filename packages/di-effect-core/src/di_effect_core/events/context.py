@@ -54,6 +54,7 @@ def event_context(
         scope_id: Scope identifier to bind.
         trace_id: Trace identifier to bind.
         span_id: Span identifier to bind.
+
     Yields:
         None.
     """
@@ -105,6 +106,7 @@ def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[st
 
     Args:
         context: Optional base mapping to merge into.
+
     Returns:
         Mutable dictionary including current event bindings.
     """

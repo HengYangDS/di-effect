@@ -50,6 +50,7 @@ def build_config_loaders(
     Args:
         include_defaults: Whether to include the built-in loaders.
         extra_loaders: Optional extension->loader overrides to apply.
+
     Returns:
         Mapping of normalized extensions to loader callables.
     """
@@ -69,6 +70,7 @@ def register_config_loader(extension: str, loader: Callable[[str], Mapping[str, 
     Args:
         extension: File extension to register (e.g., ".json").
         loader: Loader callable returning a mapping.
+
     Returns:
         None.
     """
@@ -106,8 +108,10 @@ def load_config_file(
     Args:
         path: File path to load.
         loaders: Mapping of file extensions to loader callables.
+
     Returns:
         Mapping of configuration values.
+
     Raises:
         _ConfigError: If extension is missing or unsupported.
     """

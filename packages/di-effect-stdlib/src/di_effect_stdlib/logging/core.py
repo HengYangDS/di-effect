@@ -163,6 +163,7 @@ def configure_production(
         log_level: Minimum log level.
         stream: Output stream for log events.
         safe_encode_values: Whether to JSON-encode values safely.
+
     Examples:
         configure_production(log_level='WARNING', safe_encode_values=True)
     """
@@ -184,6 +185,7 @@ def configure_development(
         log_level: Minimum log level.
         stream: Output stream for log events.
         safe_encode_values: Whether to JSON-encode values safely.
+
     Examples:
         configure_development()
     """

@@ -44,10 +44,13 @@ def safe_encode_with_hooks(
         obj: Object to encode.
         _seen: Internal cycle-detection set (do not pass directly).
         _max_collection_size: Maximum items to encode per collection.
+
     Returns:
         JSON-serializable representation of the object.
+
     Examples:
         >>> safe_encode_with_hooks({'key': 'value'})
+
     Notes:
         Lets plugins override serialization without forking core behavior.
     """
@@ -66,6 +69,7 @@ class SafeJSONEncoderWithHooks(SafeJSONEncoder):
 
     Examples:
         >>> json.dumps(payload, cls=SafeJSONEncoderWithHooks)
+
     Notes:
         Use when plugins may add custom encoders for external types.
     """
@@ -75,6 +79,7 @@ class SafeJSONEncoderWithHooks(SafeJSONEncoder):
 
         Args:
             o: Object to encode.
+
         Returns:
             JSON-serializable representation.
         """

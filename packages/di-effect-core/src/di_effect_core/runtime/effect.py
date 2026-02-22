@@ -52,6 +52,7 @@ class Effect(Generic[R, E, T]):
 
         Args:
             value: Value to wrap.
+
         Returns:
             Effect that returns Success of the value.
         """
@@ -62,6 +63,7 @@ class Effect(Generic[R, E, T]):
 
         Args:
             f: Mapping function for the success value.
+
         Returns:
             Effect with mapped success value.
         """
@@ -72,6 +74,7 @@ class Effect(Generic[R, E, T]):
 
         Args:
             f: Function returning the next Effect.
+
         Returns:
             Chained Effect.
         """
@@ -82,6 +85,7 @@ class Effect(Generic[R, E, T]):
 
         Args:
             f: Function returning the next Effect.
+
         Returns:
             Chained Effect.
         """
@@ -96,6 +100,7 @@ class Effect(Generic[R, E, T]):
 
         Args:
             other: Fallback Effect.
+
         Returns:
             Effect that falls back on failure.
         """
@@ -110,6 +115,7 @@ class Effect(Generic[R, E, T]):
 
         Args:
             other: Effect to combine with.
+
         Returns:
             Effect producing a tuple of both results.
         """
@@ -120,6 +126,7 @@ class Effect(Generic[R, E, T]):
 
         Args:
             ctx: Context value for the Effect.
+
         Returns:
             Result of running the Effect.
         """

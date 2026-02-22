@@ -75,8 +75,10 @@ class AsyncResolver:
 
         Args:
             dep_key: Dependency key or type to resolve.
+
         Returns:
             Resolved dependency instance.
+
         Raises:
             DependencyCycleError: If a dependency cycle is detected.
             DependencyNotFoundError: If the dependency is missing.
@@ -194,6 +196,7 @@ class AsyncResolver:
         Args:
             dep: Mapping of dependency names to types.
             overrides: Optional pre-resolved values.
+
         Returns:
             Dictionary of resolved dependency values.
         """

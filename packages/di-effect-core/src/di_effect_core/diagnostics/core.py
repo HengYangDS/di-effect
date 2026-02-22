@@ -52,6 +52,7 @@ class DiagnosticsReport(MappingABC):
             payload: DiagnosticsReport, mapping, or raw value.
             code: Optional diagnostic code override.
             message: Optional diagnostic message override.
+
         Returns:
             DiagnosticsReport instance.
         """

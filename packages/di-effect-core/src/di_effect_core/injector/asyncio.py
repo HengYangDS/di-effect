@@ -111,8 +111,10 @@ class AsyncInjector:
             factory: Factory callable for name-based registration.
             scope: Scope for the registration.
             override: Whether to override existing registration.
+
         Returns:
             Registration instance.
+
         Raises:
             TypeError: If a name-based key is provided without a factory.
         """
@@ -133,6 +135,7 @@ class AsyncInjector:
             factory: Factory callable for creating instances.
             cache_key: Optional callable to add to the cache key.
             override: Whether to override existing registration.
+
         Returns:
             Normalized dependency key.
         """
@@ -165,8 +168,10 @@ class AsyncInjector:
 
         Args:
             dep_key: Dependency key or type to resolve.
+
         Returns:
             Resolved dependency instance.
+
         Raises:
             DependencyCycleError: If a dependency cycle is detected.
             DependencyNotFoundError: If the dependency is missing.
@@ -183,6 +188,7 @@ class AsyncInjector:
         Args:
             dep: Mapping of dependency names to types.
             overrides: Optional pre-resolved values.
+
         Returns:
             Dictionary of resolved dependency values.
         """
@@ -199,6 +205,7 @@ class AsyncInjector:
         Args:
             computation: Computation or callable to execute.
             **overrides: Dependency overrides for the computation.
+
         Returns:
             Result produced by the computation.
         """
@@ -210,6 +217,7 @@ class AsyncInjector:
 
         Args:
             **bindings: Dependency bindings for the scope.
+
         Yields:
             AsyncInjector bound to the scope.
         """
@@ -220,6 +228,7 @@ class AsyncInjector:
 
         Args:
             **bindings: Dependency bindings for the scope.
+
         Yields:
             AsyncInjector bound to the scope.
         """
@@ -230,6 +239,7 @@ class AsyncInjector:
 
         Args:
             **bindings: Dependency bindings for the scope.
+
         Yields:
             AsyncInjector bound to the scope.
         """
@@ -253,6 +263,7 @@ class AsyncInjector:
 
         Args:
             strict: Optional override for strict pruning behavior.
+
         Returns:
             Dictionary describing removed and remaining entries.
         """

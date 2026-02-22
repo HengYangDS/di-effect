@@ -62,8 +62,10 @@ def run(
         injector: Injector providing caching and resolution behavior.
         computation: Computation or callable to run.
         overrides: Dependency overrides by name.
+
     Returns:
         Result produced by the computation.
+
     Examples:
         >>> result = run(injector, computation, overrides={})
     """
@@ -85,8 +87,10 @@ def run_with_metrics(
         injector: Injector providing caching and resolution behavior.
         computation: Computation or callable to run.
         overrides: Dependency overrides by name.
+
     Returns:
         Tuple of (Result, ResolutionMetrics).
+
     Examples:
         >>> result, metrics = run_with_metrics(injector, computation, overrides={})
     """
@@ -138,10 +142,13 @@ def run_computation(
         overrides: Dependency overrides by name.
         comp_key: Cache key for the computation.
         entry: Optional cached plan entry.
+
     Returns:
         Tuple of (Result, compilation_time_ms).
+
     Examples:
         >>> result, compile_ms = run_computation(injector, computation, overrides, comp_key=key)
+
     Notes:
         Uses a cached plan when valid; may auto-compile after threshold.
     """

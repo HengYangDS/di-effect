@@ -35,6 +35,7 @@ def policy_rule(
     Args:
         name: Rule name to register.
         scopes: Optional scope names the rule applies to.
+
     Returns:
         Decorator that wraps a handler into a PolicyRule.
     """

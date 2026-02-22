@@ -56,6 +56,7 @@ class GlobalCache:
 
         Args:
             key: Cache key to lookup.
+
         Returns:
             Cached value or missing sentinel.
         """
@@ -88,10 +89,13 @@ def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
     Args:
         maxsize: Maximum number of cache entries.
         ttl_s: Time-to-live in seconds for each entry.
+
     Returns:
         GlobalCache singleton.
+
     Raises:
         ContractError: If the cache already exists with different settings.
+
     Notes:
         Lazily initializes the cache on first access.
     """
@@ -124,6 +128,7 @@ def is_missing(value: Any) -> bool:
 
     Args:
         value: Value to check.
+
     Returns:
         True when value is the internal missing sentinel.
     """

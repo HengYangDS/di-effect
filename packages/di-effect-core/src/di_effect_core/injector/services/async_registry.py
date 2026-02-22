@@ -81,8 +81,10 @@ class AsyncRegistryOps:
             factory: Optional factory for name-based registration.
             scope: Scope for the registration.
             override: Whether to override existing registration.
+
         Returns:
             Registered dependency key or decorator result.
+
         Raises:
             TypeError: If a name-based key is provided without a factory.
             DependencyNotFoundError: If registration cannot be retrieved after insert.

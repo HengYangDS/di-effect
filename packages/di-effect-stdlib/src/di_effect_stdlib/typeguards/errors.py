@@ -35,6 +35,7 @@ def make_cast_type_error(value: Any, target_type: str) -> TypeError:
     Args:
         value: Value that failed conversion.
         target_type: Target type label.
+
     Returns:
         TypeError describing the failure.
     """
@@ -48,6 +49,7 @@ def make_cast_value_error(value: Any, target_type: str, reason: str = '') -> Val
         value: Value that failed conversion.
         target_type: Target type label.
         reason: Optional reason string.
+
     Returns:
         ValueError describing the failure.
     """
@@ -66,6 +68,7 @@ def make_ambiguous_int_error(value: int) -> TypeError:
 
     Args:
         value: Integer value that is ambiguous for bytes conversion.
+
     Returns:
         TypeError describing the ambiguity.
     """
@@ -78,6 +81,7 @@ def make_union_cast_error(value: Any, errors: list) -> TypeError:
     Args:
         value: Value that failed casting.
         errors: List of error messages for each attempted cast.
+
     Returns:
         TypeError describing the union cast failure.
     """

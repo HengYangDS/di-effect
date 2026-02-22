@@ -49,8 +49,10 @@ def load_json_file(path: str) -> Dict[str, Any]:
 
     Args:
         path: File path to read.
+
     Returns:
         Dictionary of config values.
+
     Raises:
         _ConfigError: If reading or parsing fails.
     """
@@ -70,8 +72,10 @@ def load_toml_file(path: str) -> Dict[str, Any]:
 
     Args:
         path: File path to read.
+
     Returns:
         Dictionary of config values.
+
     Raises:
         _ConfigError: If reading or parsing fails.
     """
@@ -91,8 +95,10 @@ def load_env_file(path: str) -> Dict[str, str]:
 
     Args:
         path: File path to read.
+
     Returns:
         Dictionary of environment values.
+
     Raises:
         _ConfigError: If loading fails or dependency is missing.
     """
@@ -117,8 +123,10 @@ def load_env_file_fallback(path: str) -> Dict[str, str]:
 
     Args:
         path: File path to read.
+
     Returns:
         Dictionary of environment values.
+
     Raises:
         _ConfigError: If parsing fails for reasons other than missing dependencies.
     """

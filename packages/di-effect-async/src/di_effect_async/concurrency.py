@@ -46,11 +46,14 @@ async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T
     Args:
         coros: Iterable of awaitables to execute.
         limit: Maximum number of concurrent awaitables.
+
     Returns:
         Results in the same order as the input iterable.
+
     Raises:
         ValueError: When limit is not positive.
         Exception: Re-raises the first exception after awaiting all tasks.
+
     Notes:
         Awaitables are scheduled lazily to avoid holding all tasks in memory.
     """
@@ -92,6 +95,7 @@ async def map_async(
         fn: Async function to apply.
         items: Input values to transform.
         limit: Maximum number of concurrent tasks.
+
     Returns:
         Results in the same order as the input items.
     """

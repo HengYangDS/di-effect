@@ -31,8 +31,10 @@ def normalize_dotted_name(value: object, *, field: str) -> str:
     Args:
         value: Input value to normalize.
         field: Field name used in error messages.
+
     Returns:
         Canonical dotted identifier.
+
     Raises:
         TypeError: If the value is not a string.
         ValueError: If the normalized value is empty.
@@ -52,8 +54,10 @@ def normalize_path(path: Sequence[str], *, field: str) -> str:
     Args:
         path: Sequence of path segments.
         field: Field name used in error messages.
+
     Returns:
         Canonical dotted identifier.
+
     Raises:
         TypeError: If any segment is not a string.
         ValueError: If the normalized value is empty.

@@ -29,6 +29,7 @@ def filter_none_types(types: tuple) -> list:
 
     Args:
         types: Tuple of types to filter.
+
     Returns:
         List of types excluding NoneType.
     """

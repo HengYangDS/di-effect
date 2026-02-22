@@ -47,6 +47,7 @@ def is_async_callable(func: Any) -> bool:
 
     Args:
         func: Callable or callable-like object.
+
     Returns:
         True if the callable is async or wraps an async callable.
     """
@@ -71,8 +72,10 @@ def wraps(
         wrapped: Callable being wrapped.
         feature: Feature label for optional dependency errors.
         **kwargs: Forwarded keyword arguments for the wrapper.
+
     Returns:
         Decorator that preserves metadata/signature when possible.
+
     Notes:
         Prefers makefun or wrapt when available, otherwise functools.wraps.
     """
@@ -98,6 +101,7 @@ def wraps_async_or_sync(
         async_handler: Handler for async callables.
         sync_handler: Handler for sync callables.
         feature: Feature label for optional dependency errors.
+
     Returns:
         Wrapper function matching the sync/async nature of the target.
     """
@@ -130,8 +134,10 @@ def wraps_async_only(
         async_handler: Handler for async callables.
         feature: Feature label for optional dependency errors.
         error_message: Optional error message override.
+
     Returns:
         Wrapper that enforces async-only behavior.
+
     Raises:
         TypeError: When applied to sync callables.
     """

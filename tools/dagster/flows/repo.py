@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
-from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
@@ -24,6 +23,7 @@ from dagster import In
 from dagster import Nothing
 from dagster import Out
 from dagster import op
+
 from di_effect_stdlib.config.env import get_env
 
 try:
@@ -64,7 +64,9 @@ def _load_pipeline_components() -> Dict[str, object]:
         from di_effect_data.pipeline import PipelineSpec
         from di_effect_data.pipeline import pipeline
         from di_effect_data.pipeline import step
-        from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_pipeline
+        from examples.quant_scenarios._daily_factor_pipeline.pipeline import (
+            _build_quant_daily_pipeline,
+        )
         from examples.solutions.data_platform._shared._health_snapshot_utils import (
             apply_health_template,
         )

@@ -73,10 +73,13 @@ def run_plan(
         plan: Execution plan to run.
         overrides: Dependency overrides by name.
         strict: Whether to enforce plan compatibility before execution.
+
     Returns:
         Result from executing the plan.
+
     Raises:
         ContractError: If strict is True and the plan is incompatible.
+
     Examples:
         >>> result = run_plan(injector, plan, overrides={}, strict=True)
     """
@@ -105,8 +108,10 @@ def interpret(
         injector: Injector providing resolution behavior.
         computation: Computation to interpret.
         overrides: Dependency overrides by name.
+
     Returns:
         Result produced by the computation effect.
+
     Examples:
         >>> result = interpret(injector, computation, overrides={})
     """
@@ -132,8 +137,10 @@ def execute_plan(
         injector: Injector providing hooks and registry context.
         plan: Execution plan to execute.
         overrides: Dependency overrides by name.
+
     Returns:
         Result from the plan execution.
+
     Examples:
         >>> result = execute_plan(injector, plan, overrides={})
     """

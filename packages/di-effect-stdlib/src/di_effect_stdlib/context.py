@@ -41,6 +41,7 @@ def get_context_value(key: str, default: Any = None) -> Any:
     Args:
         key: Context key to look up.
         default: Default value when the key is missing.
+
     Returns:
         Stored value or the provided default.
     """
@@ -67,8 +68,10 @@ def scoped_context(**kwargs: Any) -> Iterator[None]:
 
     Args:
         **kwargs: Context values to apply for the duration.
+
     Yields:
         None.
+
     Examples:
         >>> with scoped_context(precision=4):
         ...     print(get_context_value('precision'))  # 4
@@ -111,6 +114,7 @@ class ScopedContextVar(Generic[T]):
 
         Args:
             value: Value to set for the duration.
+
         Yields:
             None.
         """

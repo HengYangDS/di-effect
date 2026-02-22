@@ -61,10 +61,13 @@ def create_instance(_injector: 'InjectorContext', _key: DepKey, reg: Registratio
         _injector: Injector invoking the creation (unused but reserved).
         _key: Dependency key for the registration (unused but reserved).
         reg: Registration providing the factory.
+
     Returns:
         Instantiated object produced by the factory.
+
     Raises:
         ContractError: If __post_init__ raises a supported exception.
+
     Examples:
         >>> instance = create_instance(injector, key, registration)
     """
@@ -86,8 +89,10 @@ def build_ctor_factory(
     Args:
         injector: Injector used to resolve dependencies.
         cls: Class to construct.
+
     Returns:
         Tuple of (factory, dependency map).
+
     Examples:
         >>> factory, dep_map = build_ctor_factory(injector, Service)
     """
@@ -109,8 +114,10 @@ def build_provider_factory(
     Args:
         injector: Injector used to resolve dependencies.
         provider: Provider callable.
+
     Returns:
         Tuple of (factory, dependency map).
+
     Raises:
         ContractError: If provider is async in a sync injector.
     """

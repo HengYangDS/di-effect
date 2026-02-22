@@ -42,6 +42,7 @@ def pmap(value: Optional[Mapping[KMap, VMap]] = None) -> PMap[KMap, VMap]:
 
     Args:
         value: Optional mapping to convert.
+
     Returns:
         Persistent map with the provided contents.
     """
@@ -53,6 +54,7 @@ def to_pmap(value: Optional[Mapping[KMap, VMap]]) -> PMap[KMap, VMap]:
 
     Args:
         value: Mapping to convert, or None for an empty map.
+
     Returns:
         Persistent map with the provided contents.
     """

@@ -102,6 +102,7 @@ class ValidationReport(Exception):  # noqa: N818 - report is not an error type
 
         Args:
             *reports: Additional ValidationReport instances.
+
         Returns:
             New ValidationReport containing all issues.
         """
@@ -134,6 +135,7 @@ def issue(
         meta: Optional metadata payload.
         level: Optional severity level.
         key: Optional logical key for the issue.
+
     Returns:
         ValidationIssue instance.
     """
@@ -152,6 +154,7 @@ def report(*issues: ValidationIssue) -> ValidationReport:
 
     Args:
         *issues: ValidationIssue instances to include.
+
     Returns:
         ValidationReport containing the issues.
     """
@@ -164,6 +167,7 @@ def validate(predicate: bool, issue_item: ValidationIssue) -> Result[ValidationR
     Args:
         predicate: Condition to check.
         issue_item: Issue used when the predicate fails.
+
     Returns:
         Success when predicate is true; Failure with ValidationReport otherwise.
     """
@@ -179,6 +183,7 @@ def validate_all(
 
     Args:
         checks: Iterable of (ok, issue) tuples.
+
     Returns:
         ValidationReport containing failed issues.
     """

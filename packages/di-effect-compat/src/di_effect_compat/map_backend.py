@@ -154,10 +154,13 @@ def map_backend(
     Args:
         values: Initial values to load.
         mode: Backend mode ('auto', 'immutables', or 'pyrsistent').
+
     Returns:
         MapBackend instance.
+
     Notes:
         Auto mode selects the first available backend each call.
+
     Examples:
         >>> map_backend({'k': 'v'})
     """
@@ -178,8 +181,10 @@ def map_backend_info(
 
     Returns:
         Dict describing the backend mode and version.
+
     Notes:
         Auto mode selects the first available backend.
+
     Examples:
         >>> map_backend_info()
     """
@@ -205,11 +210,14 @@ def set_map_backend_mode(mode: str) -> dict:
 
     Args:
         mode: Backend mode ('auto', 'immutables', or 'pyrsistent').
+
     Returns:
         Dict describing the selected backend.
+
     Notes:
         Global backend selection was removed; use select_map_backend() and
         pass the selection explicitly.
+
     Examples:
         >>> set_map_backend_mode('pyrsistent')
     """

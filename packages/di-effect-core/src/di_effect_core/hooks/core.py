@@ -140,6 +140,7 @@ class HookManager:
         Args:
             hook_name: Hook name to invoke.
             **kwargs: Arguments passed to handlers.
+
         Returns:
             List of non-None handler results.
         """
@@ -235,6 +236,7 @@ def get_global_hooks() -> HookManager:
 
     Returns:
         Singleton HookManager instance.
+
     Notes:
         Lazily initializes the manager on first access.  Uses a module-level
         lock to prevent multiple threads from creating duplicate instances.
@@ -262,6 +264,7 @@ def build_hook_context(
         graph_version: Current dependency graph version.
         path: Resolution path stack for the current execution.
         scope_name: Active scope name.
+
     Returns:
         Context dictionary merged with ambient event context.
     """

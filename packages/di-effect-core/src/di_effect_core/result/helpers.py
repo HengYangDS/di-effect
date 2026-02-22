@@ -28,6 +28,7 @@ def is_result_instance(value: object) -> bool:
 
     Args:
         value: Value to inspect.
+
     Returns:
         True when value is Success or Failure.
     """

@@ -47,8 +47,10 @@ def prepare_computation(
     Args:
         injector: Injector providing marker policy.
         computation: Computation or callable to normalize.
+
     Returns:
         Computation instance ready for execution.
+
     Examples:
         >>> computation = prepare_computation(injector, computation)
     """
@@ -64,6 +66,7 @@ def require_markers(injector: 'InjectorContext', computation: Computation) -> No
     Args:
         injector: Injector providing marker policy and diagnostics.
         computation: Computation to validate.
+
     Examples:
         >>> require_markers(injector, computation)
     """

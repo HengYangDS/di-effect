@@ -36,6 +36,7 @@ def is_mapping(obj: Any) -> TypeGuard[TypingMapping[Any, Any]]:
 
     Args:
         obj: Object to inspect.
+
     Returns:
         True when obj implements Mapping.
     """
@@ -47,6 +48,7 @@ def is_iterable_not_string(obj: Any) -> TypeGuard[TypingIterable[Any]]:
 
     Args:
         obj: Object to inspect.
+
     Returns:
         True when obj is iterable and not a string/bytes.
     """

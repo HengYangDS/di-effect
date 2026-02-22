@@ -106,6 +106,7 @@ class ScopeManager:
 
         Args:
             version_id: Expected version identifier.
+
         Raises:
             ContractError: If the version does not match.
         """
@@ -117,6 +118,7 @@ class ScopeManager:
 
         Args:
             version_id: New version identifier.
+
         Raises:
             ContractError: If a scope is currently active.
         """
@@ -150,6 +152,7 @@ class ScopeManager:
 
         Args:
             **bindings: Dependency bindings to seed the scope.
+
         Yields:
             ScopeContext for the active scope.
         """
@@ -162,6 +165,7 @@ class ScopeManager:
 
         Args:
             **bindings: Dependency bindings to seed the session.
+
         Returns:
             SessionToken for explicit propagation.
         """
@@ -175,6 +179,7 @@ class ScopeManager:
 
         Args:
             token: SessionToken to bind.
+
         Yields:
             ScopeContext for the active session.
         """
@@ -197,6 +202,7 @@ class ScopeManager:
 
         Args:
             **bindings: Dependency bindings to seed the scope.
+
         Yields:
             ScopeContext for the active scope.
         """
@@ -214,6 +220,7 @@ class ScopeManager:
 
         Args:
             **bindings: Dependency bindings to seed the scope.
+
         Yields:
             ScopeContext for the active scope.
         """
@@ -227,6 +234,7 @@ class ScopeManager:
 
         Args:
             **bindings: Dependency bindings to seed the scope.
+
         Yields:
             ScopeContext for the active scope.
         """
@@ -239,6 +247,7 @@ class ScopeManager:
 
         Args:
             token: Optional SessionToken to clear. Defaults to current session.
+
         Notes:
             Resets the session scope to an empty context.
         """
@@ -256,6 +265,7 @@ class ScopeManager:
 
         Args:
             dep_key: Dependency key to look up.
+
         Returns:
             Instance or None when missing.
         """
@@ -283,6 +293,7 @@ class ScopeManager:
 
         Args:
             dep_key: Dependency key to look up.
+
         Returns:
             Instance or None when missing.
         """
@@ -311,8 +322,10 @@ class ScopeManager:
             dep_key: Dependency key to resolve.
             reg: Registration describing the scope.
             create_instance: Callable to create a new instance.
+
         Returns:
             Resolved instance.
+
         Raises:
             InvalidScopeError: If the scope is unknown.
         """
@@ -353,8 +366,10 @@ class ScopeManager:
             dep_key: Dependency key to resolve.
             reg: Registration describing the scope.
             create_instance: Awaitable factory for new instance.
+
         Returns:
             Resolved instance.
+
         Raises:
             InvalidScopeError: If the scope is unknown.
         """
@@ -469,6 +484,7 @@ def current_scope_name() -> str:
 
     Returns:
         Scope name string ("request", "session", or "global").
+
     Notes:
         Uses thread/context-local state to detect active scopes.
     """

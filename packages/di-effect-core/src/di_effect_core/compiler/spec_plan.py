@@ -52,6 +52,7 @@ class SpecCompiler(Protocol[SpecT_contra, PlanT_co]):
         Args:
             spec: Spec object to compile.
             **kwargs: Compiler-specific options.
+
         Returns:
             Compiled plan instance.
         """
@@ -67,6 +68,7 @@ class PlanRunner(Protocol[PlanT_contra, ResultT_co]):
         Args:
             plan: Plan object to execute.
             **kwargs: Runner-specific options.
+
         Returns:
             Execution result.
         """
@@ -84,6 +86,7 @@ def compile_spec(spec: SpecT, compiler: SpecCompiler[SpecT, PlanT], **kwargs) ->
         spec: Spec object to compile.
         compiler: Compiler implementing the SpecCompiler protocol.
         **kwargs: Additional options forwarded to the compiler.
+
     Returns:
         Compiled plan.
     """
@@ -97,6 +100,7 @@ def run_plan(plan: PlanT, runner: PlanRunner[PlanT, ResultT], **kwargs) -> Resul
         plan: Plan object to execute.
         runner: Runner implementing the PlanRunner protocol.
         **kwargs: Additional options forwarded to the runner.
+
     Returns:
         Result of plan execution.
     """

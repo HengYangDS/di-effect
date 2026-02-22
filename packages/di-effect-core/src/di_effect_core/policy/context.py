@@ -41,6 +41,7 @@ class PolicyContext:
         Args:
             key: Lookup key.
             default: Default value when missing.
+
         Returns:
             Context value or default.
         """

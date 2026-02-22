@@ -183,8 +183,10 @@ def cast_result(
         delimiter: Delimiter for collection strings.
         _depth: Internal recursion depth counter (do not use).
         **options: Type-specific options.
+
     Returns:
         Result containing the cast value or failure.
+
     Examples:
         >>> result = cast_result('123', int)
     """
@@ -216,8 +218,10 @@ def try_cast(
         default: Default value to return when casting fails.
         _depth: Internal recursion depth counter (do not use).
         **options: Type-specific options.
+
     Returns:
         Cast value or the default.
+
     Examples:
         >>> value = try_cast('abc', int, default=0)
     """

@@ -32,6 +32,7 @@ def dep_label(dep_key: Any) -> str:
 
     Args:
         dep_key: Dependency key or key-like object.
+
     Returns:
         Label string for observability payloads.
     """
@@ -46,6 +47,7 @@ def comp_label(computation: Any) -> str:
 
     Args:
         computation: Computation or callable to label.
+
     Returns:
         Label string derived from wrapped callable names or type.
     """

@@ -32,6 +32,7 @@ def is_none_value(obj: Any) -> bool:
 
     Args:
         obj: Value to inspect.
+
     Returns:
         True when obj is None.
     """

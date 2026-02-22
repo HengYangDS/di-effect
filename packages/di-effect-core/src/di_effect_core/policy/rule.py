@@ -52,6 +52,7 @@ class PolicyRule:
 
         Args:
             scope: Scope name to check.
+
         Returns:
             True if rule should run for the scope.
         """
@@ -66,6 +67,7 @@ class PolicyRule:
 
         Args:
             context: PolicyContext to evaluate.
+
         Returns:
             Tuple of ValidationIssue items (empty when no issues).
         """

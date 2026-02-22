@@ -37,6 +37,7 @@ def inspect_success(result: Result[E, T], f: Callable[[T], None]) -> Result[E, T
     Args:
         result: Result to inspect.
         f: Callback invoked with the success value.
+
     Returns:
         The original Result.
     """
@@ -51,6 +52,7 @@ def inspect_failure(result: Result[E, T], f: Callable[[E], None]) -> Result[E, T
     Args:
         result: Result to inspect.
         f: Callback invoked with the error value.
+
     Returns:
         The original Result.
     """

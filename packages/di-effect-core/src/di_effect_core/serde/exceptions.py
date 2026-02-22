@@ -81,6 +81,7 @@ class SerializedExceptionDict(TypedDict, total=False):
 
     Examples:
         >>> data = {'type': 'ValueError', 'message': 'bad value'}
+
     Notes:
         Optional fields appear only when available on the exception instance.
     """
@@ -113,10 +114,13 @@ def serialize_exception(
         max_depth: Maximum recursion depth.
         seen: Set of visited exception ids (internal).
         include_traceback: Whether to include traceback text.
+
     Returns:
         SerializedExceptionDict payload.
+
     Examples:
         >>> payload = serialize_exception(ValueError('bad'))
+
     Notes:
         Designed to keep error payloads portable across logging and transport.
     """

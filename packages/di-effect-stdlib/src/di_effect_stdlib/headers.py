@@ -47,6 +47,7 @@ def normalize_header_name(name: str) -> str:
 
     Args:
         name: Header name to normalize.
+
     Returns:
         Lowercased, non-empty header name.
     """
@@ -59,8 +60,10 @@ def coerce_header_value(value: Any, field: str) -> Optional[str]:
     Args:
         value: Header value to coerce.
         field: Field name used in error messages.
+
     Returns:
         Normalized string value or None when empty.
+
     Raises:
         TypeError: If the value is not str/bytes.
     """
@@ -78,6 +81,7 @@ def iter_headers(headers: Optional[Mapping[object, Any]]) -> Iterable[Tuple[obje
 
     Args:
         headers: Mapping of header keys to values.
+
     Returns:
         Iterable of header (key, value) pairs.
     """
@@ -92,6 +96,7 @@ def find_header_value(headers: Optional[Mapping[object, Any]], name: str) -> Opt
     Args:
         headers: Mapping of header keys to values.
         name: Header name to search for.
+
     Returns:
         Matching header value or None if missing.
     """
@@ -108,6 +113,7 @@ def header_mapping_from(headers: Any) -> Optional[Mapping[object, Any]]:
 
     Args:
         headers: Header mapping or iterable of pairs.
+
     Returns:
         Mapping of headers or None when input is invalid.
     """

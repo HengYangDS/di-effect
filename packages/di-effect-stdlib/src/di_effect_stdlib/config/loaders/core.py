@@ -68,8 +68,10 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
     Args:
         settings_files: Sequence of settings file paths.
         **kwargs: Additional Dynaconf keyword arguments.
+
     Returns:
         Dictionary of settings.
+
     Raises:
         _ConfigError: If dynaconf is unavailable or loading fails.
     """
@@ -92,8 +94,10 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     Args:
         model_cls: Pydantic model class.
         data: Mapping of config values.
+
     Returns:
         Validated model instance.
+
     Raises:
         _ConfigError: If validation fails or pydantic is unavailable.
     """
@@ -118,8 +122,10 @@ def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     Args:
         model_cls: Pydantic model class.
         data: Mapping of config values.
+
     Returns:
         Validated model instance.
+
     Raises:
         _ConfigError: If validation fails or pydantic is unavailable.
     """
@@ -158,8 +164,10 @@ def load_config(
         overrides: Optional override mapping applied last.
         env: Whether to include environment variables.
         env_case_insensitive: Whether to match env keys case-insensitively.
+
     Returns:
         Config instance populated from layered sources.
+
     Notes:
         Precedence: overrides > env > file/mapping layers > defaults.
     """

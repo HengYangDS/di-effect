@@ -45,6 +45,7 @@ def is_empty_or_whitespace(value: str) -> bool:
 
     Args:
         value: String to inspect.
+
     Returns:
         True if empty or whitespace-only; False otherwise.
     """
@@ -57,8 +58,10 @@ def strip_or_raise(value: str, target_type: str) -> str:
     Args:
         value: Input string to strip.
         target_type: Target type name used in error messages.
+
     Returns:
         Stripped string value.
+
     Raises:
         ValueError: If the stripped string is empty.
     """
@@ -73,6 +76,7 @@ def strip_or_none(value: str) -> Optional[str]:
 
     Args:
         value: Input string to strip.
+
     Returns:
         Stripped value or None when empty.
     """
@@ -86,8 +90,10 @@ def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) 
         s: JSON string to parse.
         expected_type: Expected top-level type.
         max_size: Maximum allowed string size.
+
     Returns:
         Parsed JSON value.
+
     Raises:
         ValueError: If the string is too large or JSON is invalid.
         TypeError: If the parsed value is not the expected type.
@@ -110,8 +116,10 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> li
         s: Source string to parse.
         delim: Delimiter to split non-JSON values.
         max_size: Maximum allowed JSON string size.
+
     Returns:
         List of parsed items.
+
     Raises:
         ValueError: If the delimiter is invalid.
     """

@@ -98,8 +98,10 @@ class DependencyGraph:
             dependent: Node that depends on the dependency.
             dependency: Node being depended on.
             lazy: Whether the edge is lazy.
+
         Returns:
             New DependencyGraph with the edge added.
+
         Raises:
             GraphSizeExceededError: If adding nodes would exceed the configured limit.
         """
@@ -133,6 +135,7 @@ class DependencyGraph:
         Args:
             dep_key: Dependency key to register.
             reg: Registration to associate.
+
         Returns:
             New DependencyGraph with registry metadata updated.
         """
@@ -192,6 +195,7 @@ class DependencyGraph:
 
         Returns:
             List of dependency keys in dependency order.
+
         Raises:
             DependencyCycleError: When a cycle is detected.
         """
@@ -230,6 +234,7 @@ class DependencyGraph:
 
         Returns:
             List of detected cycles.
+
         Notes:
             Falls back to single-cycle detection when networkx is unavailable.
         """
@@ -252,6 +257,7 @@ class DependencyGraph:
 
         Args:
             include_lazy: Whether to include lazy edges.
+
         Returns:
             Mermaid flowchart description string.
         """
@@ -290,6 +296,7 @@ class DependencyGraph:
 
         Args:
             include_lazy: Whether to include lazy edges.
+
         Returns:
             JSON string describing the graph.
         """
@@ -334,6 +341,7 @@ class DependencyGraph:
 
         Returns:
             GraphStatistics with counts and complexity metrics.
+
         Notes:
             Performs cycle detection inline to avoid constructing a duplicate
             ``TopologicalSorter`` (previously delegated to ``detect_cycles``).

@@ -47,8 +47,10 @@ def define(*args: Any, **kwargs: Any) -> Any:
     Args:
         *args: Class or args for attrs.define.
         **kwargs: attrs.define options.
+
     Returns:
         Decorated class or decorator.
+
     Examples:
         >>> @define
         ... class Config:
@@ -63,8 +65,10 @@ def frozen(*args: Any, **kwargs: Any) -> Any:
     Args:
         *args: Class or args for attrs.frozen.
         **kwargs: attrs.frozen options.
+
     Returns:
         Decorated class or decorator.
+
     Examples:
         >>> @frozen
         ... class Config:
@@ -79,8 +83,10 @@ def mutable(*args: Any, **kwargs: Any) -> Any:
     Args:
         *args: Class or args for attrs.mutable.
         **kwargs: attrs.mutable options.
+
     Returns:
         Decorated class or decorator.
+
     Examples:
         >>> @mutable
         ... class Config:

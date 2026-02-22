@@ -62,6 +62,7 @@ class Registry:
             factory: Factory callable.
             scope: Scope for the registration.
             override: Whether to override existing registration.
+
         Raises:
             ValueError: If already registered and override is False.
             ContractError: If registry is frozen.
@@ -83,6 +84,7 @@ class Registry:
             alias_key: Alias dependency key.
             target_key: Target dependency key.
             override: Whether to override existing alias.
+
         Raises:
             ValueError: If alias equals target or already exists without override.
             ContractError: If registry is frozen.
@@ -103,8 +105,10 @@ class Registry:
 
         Args:
             dep_key: Dependency key to resolve.
+
         Returns:
             Resolved dependency key.
+
         Raises:
             ContractError: If an alias cycle is detected.
         """
@@ -126,6 +130,7 @@ class Registry:
         Args:
             dep_key: Dependency key to look up.
             resolve_alias: Whether to resolve aliases before lookup.
+
         Returns:
             Registration or None if missing.
         """
@@ -140,6 +145,7 @@ class Registry:
         Args:
             dep_key: Dependency key to look up.
             resolve_alias: Whether to resolve aliases before lookup.
+
         Returns:
             True when a registration exists.
         """
@@ -153,6 +159,7 @@ class Registry:
 
         Args:
             dep_key: Dependency key to unregister.
+
         Raises:
             ContractError: If registry is frozen.
         """
