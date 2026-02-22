@@ -1,0 +1,74 @@
+"""Pipeline builder for the stage 2 governance example."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.steps import pipeline
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+
+from examples.advanced_production._governance.constants import ACCESS_ACTOR
+from examples.advanced_production._governance.constants import ACCESS_ENV
+from examples.advanced_production._governance.constants import ACCESS_ROLE
+from examples.advanced_production._governance.constants import BI_METRICS
+from examples.advanced_production._governance.constants import BI_MODEL
+from examples.advanced_production._governance.constants import BI_WORKSPACE
+from examples.advanced_production._governance.constants import CATALOG_NAME
+from examples.advanced_production._governance.constants import CATALOG_OWNER
+from examples.advanced_production._governance.constants import CATALOG_TIER
+from examples.advanced_production._governance.constants import DEFAULT_TRADE_DATE
+from examples.advanced_production._governance.constants import FRESHNESS_SLA_S
+from examples.advanced_production._governance.constants import GOV_CLASSIFICATION
+from examples.advanced_production._governance.constants import GOV_REGION
+from examples.advanced_production._governance.constants import LINEAGE_EMIT
+from examples.advanced_production._governance.constants import MART_DATASET
+from examples.advanced_production._governance.constants import OWNERSHIP_CONTACT
+from examples.advanced_production._governance.constants import OWNERSHIP_TEAM
+from examples.advanced_production._governance.constants import PIPELINE_NAME
+from examples.advanced_production._governance.constants import QUALITY_PROFILE
+from examples.advanced_production._governance.constants import RELEASE_VERSION
+from examples.advanced_production._governance.constants import SLA_MAX_DURATION_S
+from examples.advanced_production._governance.constants import WORKLOAD_CLASS
+from examples.advanced_production._governance.steps import curate_daily_bars
+from examples.advanced_production._governance.steps import publish_factor_mart
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_stage2_governance_spec() -> PipelineSpec:
+    """Build the stage 2 governance pipeline spec."""
+    run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
+    return (
+        pipeline(
+            PIPELINE_NAME,
+            metadata={
+                'catalog.name': CATALOG_NAME,
+                'catalog.owner': CATALOG_OWNER,
+                'catalog.tier': CATALOG_TIER,
+                'dataset.id': MART_DATASET,
+                'bi.model': BI_MODEL,
+                'bi.metrics': list(BI_METRICS),
+                'bi.workspace': BI_WORKSPACE,
+                'governance.classification': GOV_CLASSIFICATION,
+                'governance.region': GOV_REGION,
+                'quality.profile': QUALITY_PROFILE,
+                'ownership.team': OWNERSHIP_TEAM,
+                'ownership.contact': OWNERSHIP_CONTACT,
+                'workload.class': WORKLOAD_CLASS,
+                'sla.max_duration_s': SLA_MAX_DURATION_S,
+                'obs.freshness_sla_s': FRESHNESS_SLA_S,
+                'release.version': RELEASE_VERSION,
+                'lineage.emit': LINEAGE_EMIT,
+                'access.role': ACCESS_ROLE,
+                'access.actor': ACCESS_ACTOR,
+                'access.env': ACCESS_ENV,
+            },
+            run_context=run_context,
+            require_run_context=True,
+        )
+        .steps(curate_daily_bars, publish_factor_mart)
+        .build()
+    )
