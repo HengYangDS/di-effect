@@ -104,10 +104,24 @@ class KafkaEventPublisher:
     """
 
     def __init__(self, producer: Any, *, topic: str) -> None:
+        """Initialize a Kafka event publisher.
+
+        Args:
+            producer: Kafka producer instance.
+            topic: Topic name to publish to.
+        """
         self._producer = producer
         self._topic = normalize_non_empty_str(topic, field='topic')
 
     def publish(self, event: Event) -> Any:
+        """Publish an event to Kafka.
+
+        Args:
+            event: Event to publish.
+
+        Returns:
+            Kafka producer send result.
+        """
         return kafka_publish_event(event, topic=self._topic, producer=self._producer)
 
 
@@ -123,11 +137,23 @@ class PostgresEventStore:
     def __init__(
         self, connection: Any, *, table: str = 'events', close_on_exit: bool = False
     ) -> None:
+        """Initialize a Postgres-backed event store.
+
+        Args:
+            connection: DB-API connection.
+            table: Table name for stored events.
+            close_on_exit: Whether to close the connection on exit.
+        """
         self._connection = connection
         self._table = _validate_table_name(table)
         self._close_on_exit = close_on_exit
 
     def append(self, event: Event) -> None:
+        """Append an event to the store.
+
+        Args:
+            event: Event to persist.
+        """
         cursor = self._connection.cursor()
         try:
             cursor.execute(
@@ -148,6 +174,14 @@ class PostgresEventStore:
                 cursor.close()
 
     def list_events(self, *, event_type: Optional[str] = None) -> Tuple[Event, ...]:
+        """List stored events.
+
+        Args:
+            event_type: Optional event type filter.
+
+        Returns:
+            Tuple of stored events.
+        """
         cursor = self._connection.cursor()
         try:
             if event_type is None:
@@ -187,6 +221,7 @@ class PostgresEventStore:
         return tuple(events)
 
     def close(self) -> None:
+        """Close the underlying connection if configured."""
         if self._close_on_exit and hasattr(self._connection, 'close'):
             self._connection.close()
 

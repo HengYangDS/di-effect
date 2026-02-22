@@ -61,10 +61,26 @@ _ALLOWED_OPS = {
 
 
 def parse_ts(value: str) -> datetime:
+    """Parse an ISO-like timestamp into UTC datetime.
+
+    Args:
+        value: Timestamp string in ``%Y-%m-%dT%H:%M:%S`` format.
+
+    Returns:
+        Parsed UTC datetime.
+    """
     return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
 
 
 def payload_text(payload: object) -> str:
+    """Return a deterministic text representation for payload hashing.
+
+    Args:
+        payload: Payload value to normalize.
+
+    Returns:
+        Normalized payload string.
+    """
     if payload is None:
         return ''
     if isinstance(payload, str):
@@ -73,12 +89,31 @@ def payload_text(payload: object) -> str:
 
 
 def payload_hash(payload: object) -> str:
+    """Compute a sha256 hash for a payload.
+
+    Args:
+        payload: Payload value to hash.
+
+    Returns:
+        Hash string prefixed with ``sha256:``.
+    """
     payload_str = payload_text(payload)
     digest = hashlib.sha256(payload_str.encode('utf-8')).hexdigest()
     return f'sha256:{digest}'
 
 
 def normalize_cdc_event(event: Mapping[str, object]) -> Event:
+    """Normalize a CDC event payload.
+
+    Args:
+        event: Raw CDC event mapping.
+
+    Returns:
+        Normalized CDC event mapping.
+
+    Raises:
+        ValueError: When required fields are missing.
+    """
     pk = event.get('pk')
     if pk is None:
         raise ValueError('cdc event missing pk')
@@ -112,10 +147,26 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
 
 
 def normalize_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Event]:
+    """Normalize a sequence of CDC events.
+
+    Args:
+        events: Iterable of raw CDC events.
+
+    Returns:
+        List of normalized events.
+    """
     return [normalize_cdc_event(event) for event in events]
 
 
 def event_sort_key(event: Mapping[str, object]) -> Tuple[str, datetime, int]:
+    """Build a sort key for CDC event ordering.
+
+    Args:
+        event: CDC event mapping.
+
+    Returns:
+        Tuple of (pk, op_ts, source_seq) values.
+    """
     op_ts = _resolve_op_ts(event)
     return (
         str(event['pk']),
@@ -125,6 +176,14 @@ def event_sort_key(event: Mapping[str, object]) -> Tuple[str, datetime, int]:
 
 
 def checkpoint_sort_key(event: Mapping[str, object]) -> Tuple[datetime, int]:
+    """Build a checkpoint ordering key for CDC events.
+
+    Args:
+        event: CDC event mapping.
+
+    Returns:
+        Tuple of (op_ts, source_seq) values.
+    """
     op_ts = _resolve_op_ts(event)
     return (
         parse_ts(op_ts),

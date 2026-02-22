@@ -43,6 +43,7 @@ class ToolSpec:
     metadata: dict = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize fields and copy mutable metadata."""
         name = normalize_non_empty_str(self.name, field='name')
         object.__setattr__(self, 'name', name)
         if self.description is not None:
@@ -55,18 +56,46 @@ class ToolRegistry:
     """Registry for tool specifications."""
 
     def __init__(self) -> None:
+        """Initialize an empty tool registry."""
         self._tools: Dict[str, ToolSpec] = {}
 
     def register(self, tool: ToolSpec) -> None:
+        """Register a tool specification.
+
+        Args:
+            tool: Tool definition to store.
+        """
         self._tools[tool.name] = tool
 
     def get(self, name: str) -> Optional[ToolSpec]:
+        """Look up a tool by name.
+
+        Args:
+            name: Tool identifier.
+
+        Returns:
+            Tool specification if present, otherwise `None`.
+        """
         return self._tools.get(normalize_non_empty_str(name, field='name'))
 
     def list_tools(self) -> Tuple[ToolSpec, ...]:
+        """Return all registered tools."""
         return tuple(self._tools.values())
 
     def invoke(self, name: str, *args: Any, **kwargs: Any) -> Any:
+        """Invoke a registered tool handler.
+
+        Args:
+            name: Tool identifier to invoke.
+            *args: Positional arguments forwarded to the tool handler.
+            **kwargs: Keyword arguments forwarded to the tool handler.
+
+        Returns:
+            Result returned by the tool handler.
+
+        Raises:
+            KeyError: If the tool name is not registered.
+        """
         tool = self.get(name)
         if tool is None:
             raise KeyError(f'tool not found: {name}')

@@ -46,6 +46,11 @@ class LineageEdge:
     metadata: Mapping[str, Any] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize asset names and metadata.
+
+        Raises:
+            TypeError: When metadata is not a mapping.
+        """
         upstream = normalize_non_empty_str(self.upstream, field='upstream')
         downstream = normalize_non_empty_str(self.downstream, field='downstream')
         object.__setattr__(self, 'upstream', upstream)
@@ -59,11 +64,17 @@ class LineageGraph:
     """In-memory lineage graph with upstream/downstream lookups."""
 
     def __init__(self) -> None:
+        """Initialize an empty lineage graph."""
         self._edges: Tuple[LineageEdge, ...] = ()
         self._downstream: Dict[str, Set[str]] = {}
         self._upstream: Dict[str, Set[str]] = {}
 
     def add_edge(self, edge: LineageEdge) -> None:
+        """Add a LineageEdge to the graph.
+
+        Args:
+            edge: Lineage edge to add.
+        """
         self._edges = (*self._edges, edge)
         self._downstream.setdefault(edge.upstream, set()).add(edge.downstream)
         self._upstream.setdefault(edge.downstream, set()).add(edge.upstream)
@@ -71,6 +82,13 @@ class LineageGraph:
     def add(
         self, upstream: Any, downstream: Any, *, metadata: Optional[Mapping[str, Any]] = None
     ) -> None:
+        """Create and add a lineage edge from asset values.
+
+        Args:
+            upstream: Upstream asset reference.
+            downstream: Downstream asset reference.
+            metadata: Optional metadata mapping.
+        """
         edge = LineageEdge(
             upstream=_normalize_asset(upstream, field='upstream'),
             downstream=_normalize_asset(downstream, field='downstream'),
@@ -79,14 +97,35 @@ class LineageGraph:
         self.add_edge(edge)
 
     def upstream_of(self, asset: Any) -> Tuple[str, ...]:
+        """Return upstream assets for a given asset.
+
+        Args:
+            asset: Asset reference.
+
+        Returns:
+            Tuple of upstream asset names.
+        """
         key = _normalize_asset(asset, field='asset')
         return tuple(sorted(self._upstream.get(key, set())))
 
     def downstream_of(self, asset: Any) -> Tuple[str, ...]:
+        """Return downstream assets for a given asset.
+
+        Args:
+            asset: Asset reference.
+
+        Returns:
+            Tuple of downstream asset names.
+        """
         key = _normalize_asset(asset, field='asset')
         return tuple(sorted(self._downstream.get(key, set())))
 
     def edges(self) -> Tuple[LineageEdge, ...]:
+        """Return all lineage edges in the graph.
+
+        Returns:
+            Tuple of lineage edges.
+        """
         return tuple(self._edges)
 
 

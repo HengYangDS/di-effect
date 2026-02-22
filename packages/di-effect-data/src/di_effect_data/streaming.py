@@ -75,6 +75,11 @@ class KafkaSourceConfig:
     value_format: str = 'auto'
 
     def __attrs_post_init__(self) -> None:
+        """Normalize Kafka source config fields.
+
+        Raises:
+            ValueError: When required fields are missing or invalid.
+        """
         if not self.topics:
             raise ValueError('topics must be non-empty')
         for topic in self.topics:
@@ -89,6 +94,18 @@ class KafkaSourceConfig:
 
 
 def parse_kafka_source_config(metadata: Metadata) -> KafkaSourceConfig:
+    """Parse metadata into a KafkaSourceConfig.
+
+    Args:
+        metadata: Source metadata mapping.
+
+    Returns:
+        Normalized KafkaSourceConfig instance.
+
+    Raises:
+        TypeError: When metadata or params are invalid.
+        ValueError: When required Kafka parameters are missing.
+    """
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
     params = metadata.get('source.params')
@@ -132,6 +149,20 @@ def create_kafka_consumer(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
+    """Create a Kafka consumer for the given topics.
+
+    Args:
+        topics: Iterable of topic names.
+        module: Optional kafka-python module override.
+        **kwargs: Additional KafkaConsumer keyword arguments.
+
+    Returns:
+        KafkaConsumer instance.
+
+    Raises:
+        DependencyError: When the kafka module is unavailable.
+        ValueError: When topics are empty.
+    """
     topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
     if not topics_list:
         raise ValueError('topics must be non-empty')
@@ -142,6 +173,15 @@ def create_kafka_consumer(
 
 
 def build_kafka_events(messages: Iterable[Any], *, value_format: str = 'auto') -> EventList:
+    """Convert Kafka messages to event dicts.
+
+    Args:
+        messages: Iterable of Kafka messages.
+        value_format: Payload format hint ('auto', 'json', 'text').
+
+    Returns:
+        List of normalized event dictionaries.
+    """
     return [_event_from_message(message, value_format=value_format) for message in messages]
 
 
@@ -150,6 +190,18 @@ def read_kafka_source(
     *,
     module: Optional[object] = None,
 ) -> EventList:
+    """Read Kafka events using source metadata.
+
+    Args:
+        metadata: Source metadata mapping.
+        module: Optional kafka-python module override.
+
+    Returns:
+        List of normalized event dictionaries.
+
+    Raises:
+        DependencyError: When the Kafka consumer cannot be created.
+    """
     config = parse_kafka_source_config(metadata)
     try:
         consumer = create_kafka_consumer(
@@ -170,6 +222,15 @@ def read_kafka_source(
 
 
 def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None) -> None:
+    """Register a Kafka source handler with an IOManager.
+
+    Args:
+        io_manager: IOManager to register with.
+        module: Optional kafka-python module override.
+
+    Raises:
+        TypeError: When io_manager lacks register_source.
+    """
     register_source = getattr(io_manager, 'register_source', None)
     if not callable(register_source):
         raise TypeError('io_manager must support register_source')
@@ -192,6 +253,22 @@ def kafka_source_step(
     value_format: str = 'auto',
     metadata: Optional[Metadata] = None,
 ) -> StepSpec:
+    """Build a Kafka source StepSpec.
+
+    Args:
+        name: Step name.
+        topics: Kafka topic list.
+        bootstrap_servers: Kafka bootstrap servers.
+        outputs: Optional output dataset names.
+        group_id: Optional consumer group id.
+        max_messages: Maximum messages to read per batch.
+        timeout_s: Consumer timeout in seconds.
+        value_format: Payload format hint ('auto', 'json', 'text').
+        metadata: Optional additional metadata.
+
+    Returns:
+        StepSpec configured for Kafka ingestion.
+    """
     source = {
         'type': 'kafka',
         'uri': bootstrap_servers,

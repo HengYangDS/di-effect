@@ -59,6 +59,13 @@ class Lazy(Generic[T]):
         *,
         is_async: bool = False,
     ) -> None:
+        """Initialize a lazy dependency proxy.
+
+        Args:
+            dep_key: Dependency key being deferred.
+            resolver: Callable that resolves the dependency.
+            is_async: Whether the resolver returns awaitables.
+        """
         self._dep_key = ensure_dep_key(dep_key)
         self._resolver = resolver
         self._instance = _LAZY_UNRESOLVED  # type: Any
@@ -171,9 +178,11 @@ class Lazy(Generic[T]):
                 self._pending = None
 
     def __await__(self):
+        """Await the lazy value using async resolution."""
         return self.aget().__await__()
 
     def __getattr__(self, name: str):
+        """Delegate attribute access to the resolved instance."""
         if self._is_async:
             if self._instance is _LAZY_UNRESOLVED:
                 raise ContractError('Async Lazy not resolved. Await lazy.aget() first.')
@@ -183,9 +192,11 @@ class Lazy(Generic[T]):
         return getattr(self._proxy, name)
 
     def __call__(self, *args, **kwargs):
+        """Call the resolved instance."""
         return self.get()(*args, **kwargs)
 
     def __repr__(self) -> str:
+        """Return a debug representation of the lazy wrapper."""
         label = key_display(self._dep_key)
         if self._instance is _LAZY_UNRESOLVED:
             return f'Lazy[{label}](unresolved)'

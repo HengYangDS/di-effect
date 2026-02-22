@@ -74,7 +74,17 @@ class AsyncResolveOps(Protocol):
         self,
         dep: Union[Mapping[str, Any], MapBackend[str, Any]],
         overrides: Optional[Mapping[str, Any]] = None,
-    ) -> Dict[str, Any]: ...
+    ) -> Dict[str, Any]:
+        """Resolve a mapping of dependencies asynchronously.
+
+        Args:
+            dep: Dependency mapping or backend to resolve.
+            overrides: Optional overrides applied during resolution.
+
+        Returns:
+            Dictionary of resolved dependency values.
+        """
+        ...
 
 
 class AsyncInjectorContext(Protocol):
@@ -119,18 +129,42 @@ class AsyncInjectorContext(Protocol):
     @property
     def _map_backend_info(self) -> dict: ...
 
-    def resolve(self, dep_key: DepKey) -> Awaitable[Any]: ...
+    def resolve(self, dep_key: DepKey) -> Awaitable[Any]:
+        """Resolve a dependency key asynchronously.
+
+        Args:
+            dep_key: Dependency key to resolve.
+
+        Returns:
+            Awaitable resolving to the dependency value.
+        """
+        ...
 
 
 @runtime_checkable
 class InjectorLike(Protocol):
     """Runtime-checkable protocol for injector wrappers."""
 
-    def diagnostics(self) -> dict: ...
+    def diagnostics(self) -> dict:
+        """Return diagnostics about the injector state."""
+        ...
 
     @property
-    def dependency_graph(self) -> DependencyGraph: ...
+    def dependency_graph(self) -> DependencyGraph:
+        """Return the current dependency graph."""
+        ...
 
-    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict: ...
+    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+        """Prune the plan cache based on policy.
 
-    def plan_cache_snapshot(self) -> dict: ...
+        Args:
+            strict: Optional override for strict pruning behavior.
+
+        Returns:
+            Dictionary describing removed and remaining entries.
+        """
+        ...
+
+    def plan_cache_snapshot(self) -> dict:
+        """Return a snapshot of plan cache entries."""
+        ...

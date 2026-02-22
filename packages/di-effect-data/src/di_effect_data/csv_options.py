@@ -73,6 +73,18 @@ class CSVOptions:
 
 
 def resolve_csv_options(params: Optional[Mapping[str, object]] = None) -> CSVOptions:
+    """Normalize generic CSV options from parameter mapping.
+
+    Args:
+        params: Optional parameter mapping.
+
+    Returns:
+        Normalized CSVOptions instance.
+
+    Raises:
+        TypeError: If parameter types are invalid.
+        ValueError: If parameter values are invalid.
+    """
     active = _ensure_params(params)
     quoting = _resolve_csv_quoting(active.get('csv.quoting'))
     escapechar = _resolve_csv_optional_char(active, 'csv.escapechar')
@@ -121,6 +133,14 @@ def resolve_csv_options(params: Optional[Mapping[str, object]] = None) -> CSVOpt
 def resolve_csv_reader_options(
     params: Optional[Mapping[str, object]] = None,
 ) -> MutableMapping[str, object]:
+    """Resolve stdlib CSV reader options from parameters.
+
+    Args:
+        params: Optional parameter mapping.
+
+    Returns:
+        Mapping of stdlib CSV reader options.
+    """
     options = resolve_csv_options(params)
     resolved = _resolve_common_stdlib_options(options)
     resolved['strict'] = options.strict
@@ -132,6 +152,14 @@ def resolve_csv_reader_options(
 def resolve_csv_writer_options(
     params: Optional[Mapping[str, object]] = None,
 ) -> Tuple[MutableMapping[str, object], Optional[Sequence[str]]]:
+    """Resolve stdlib CSV writer options and fieldnames.
+
+    Args:
+        params: Optional parameter mapping.
+
+    Returns:
+        Tuple of writer options and optional fieldnames.
+    """
     options = resolve_csv_options(params)
     resolved = _resolve_common_stdlib_options(options)
     resolved['lineterminator'] = options.lineterminator
@@ -145,6 +173,14 @@ def resolve_csv_writer_options(
 def resolve_csv_pandas_options(
     params: Optional[Mapping[str, object]] = None,
 ) -> MutableMapping[str, object]:
+    """Resolve pandas CSV options from parameters.
+
+    Args:
+        params: Optional parameter mapping.
+
+    Returns:
+        Mapping of pandas CSV options.
+    """
     options = resolve_csv_options(params)
     resolved: MutableMapping[str, object] = {
         'sep': options.delimiter,
@@ -162,6 +198,14 @@ def resolve_csv_pandas_options(
 def resolve_csv_polars_options(
     params: Optional[Mapping[str, object]] = None,
 ) -> MutableMapping[str, object]:
+    """Resolve Polars CSV options from parameters.
+
+    Args:
+        params: Optional parameter mapping.
+
+    Returns:
+        Mapping of Polars CSV options.
+    """
     options = resolve_csv_options(params)
     resolved: MutableMapping[str, object] = {
         'separator': options.delimiter,

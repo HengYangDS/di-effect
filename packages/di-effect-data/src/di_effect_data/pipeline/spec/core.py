@@ -93,6 +93,12 @@ class StepSpec:
     run_context: Optional[RunContext] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize and validate StepSpec fields after attrs init.
+
+        Raises:
+            TypeError: When fn or run_context types are invalid.
+            ValueError: When retry/timeout settings are invalid.
+        """
         name = normalize_non_empty_str(self.name, field='StepSpec name')
         object.__setattr__(self, 'name', name)
         if not callable(self.fn) and not isinstance(self.fn, (Computation, Effect)):
@@ -110,6 +116,11 @@ class StepSpec:
             raise TypeError('run_context must be a RunContext')
 
     def to_computation(self) -> Computation:
+        """Return a Computation wrapper for the step callable.
+
+        Returns:
+            Computation instance for execution.
+        """
         return _step_computation(self.fn)
 
 
@@ -139,6 +150,11 @@ class PipelineSpec:
 
     # Lifecycle
     def __attrs_post_init__(self) -> None:
+        """Normalize and validate PipelineSpec fields after attrs init.
+
+        Raises:
+            TypeError: When run_context is not a RunContext.
+        """
         name = normalize_non_empty_str(self.name, field='PipelineSpec name')
         object.__setattr__(self, 'name', name)
         mode = normalize_non_empty_str(self.mode, field='mode')
@@ -161,27 +177,68 @@ class PipelineSpec:
 
     # Accessors
     def step_names(self) -> Tuple[str, ...]:
+        """Return step names in the current order.
+
+        Returns:
+            Tuple of step names.
+        """
         return tuple(step.name for step in self.steps)
 
     def step_map(self) -> dict:
+        """Return a mapping of step name to StepSpec.
+
+        Returns:
+            Dict mapping step names to specs.
+        """
         return {step.name: step for step in self.steps}
 
     def step(self, name: str) -> StepSpec:
+        """Return the StepSpec for a named step.
+
+        Args:
+            name: Step name to resolve.
+
+        Returns:
+            StepSpec instance.
+        """
         return self.step_map()[name]
 
     def run_context_for_step(self, step: StepSpec) -> Optional[RunContext]:
+        """Return the effective RunContext for a step.
+
+        Args:
+            step: StepSpec to resolve.
+
+        Returns:
+            Step-level RunContext or pipeline RunContext.
+        """
         if step.run_context is not None:
             return step.run_context
         return self.run_context
 
     # Ordering
     def deterministic_edges(self) -> Tuple[Edge, ...]:
+        """Return edges in deterministic order.
+
+        Returns:
+            Tuple of unique edges.
+        """
         return _unique_edges(self.edges)
 
     def ordered_step_names(self) -> Tuple[str, ...]:
+        """Return topologically ordered step names.
+
+        Returns:
+            Tuple of ordered step names.
+        """
         return _topological_order(self.step_names(), self.deterministic_edges())
 
     def ordered_steps(self) -> Tuple[StepSpec, ...]:
+        """Return topologically ordered StepSpec instances.
+
+        Returns:
+            Tuple of ordered step specs.
+        """
         step_map = self.step_map()
         return tuple(step_map[name] for name in self.ordered_step_names())
 
@@ -192,6 +249,15 @@ class PipelineSpec:
         *,
         defaults: Optional[Mapping[str, object]] = None,
     ) -> PMap[str, object]:
+        """Merge pipeline and step metadata for execution.
+
+        Args:
+            step: StepSpec to resolve.
+            defaults: Optional default metadata mapping.
+
+        Returns:
+            Combined metadata for the step.
+        """
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
 
     # Validation
@@ -203,6 +269,17 @@ class PipelineSpec:
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> list:
+        """Validate pipeline structure and metadata.
+
+        Args:
+            registry: Optional metadata registry override.
+            strict: Whether to escalate warnings to errors.
+            profile: Metadata validation profile name.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            List of validation issues.
+        """
         issues = []
         registry = registry or DEFAULT_METADATA_REGISTRY
 
@@ -379,6 +456,17 @@ class PipelineSpec:
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> None:
+        """Raise when validation detects errors.
+
+        Args:
+            registry: Optional metadata registry override.
+            strict: Whether to escalate warnings to errors.
+            profile: Metadata validation profile name.
+            policy_engine: Optional policy engine override.
+
+        Raises:
+            ValueError: When validation errors are present.
+        """
         issues = self.validate(
             registry=registry,
             strict=strict,

@@ -52,9 +52,6 @@ def load_json_file(path: str) -> Dict[str, Any]:
 
     Returns:
         Dictionary of config values.
-
-    Raises:
-        _ConfigError: If reading or parsing fails.
     """
     return _load_mapping_file(
         path,
@@ -75,9 +72,6 @@ def load_toml_file(path: str) -> Dict[str, Any]:
 
     Returns:
         Dictionary of config values.
-
-    Raises:
-        _ConfigError: If reading or parsing fails.
     """
     return _load_mapping_file(
         path,
@@ -100,7 +94,7 @@ def load_env_file(path: str) -> Dict[str, str]:
         Dictionary of environment values.
 
     Raises:
-        _ConfigError: If loading fails or dependency is missing.
+        ConfigError: If loading fails or dependency is missing.
     """
     if not optional_available(_DOTENV):
         raise _ConfigError(
@@ -128,7 +122,7 @@ def load_env_file_fallback(path: str) -> Dict[str, str]:
         Dictionary of environment values.
 
     Raises:
-        _ConfigError: If parsing fails for reasons other than missing dependencies.
+        ConfigError: If parsing fails for reasons other than missing dependencies.
     """
     try:
         return load_env_file(path)

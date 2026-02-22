@@ -53,6 +53,17 @@ class DolphinDbSessionPool:
         session_factory: Optional[Callable[[], Any]] = None,
         dolphindb_module: Optional[object] = None,
     ) -> None:
+        """Initialize a DolphinDB session pool.
+
+        Args:
+            url: DolphinDB server URL.
+            user: Optional username.
+            password: Optional password.
+            max_size: Maximum pool size.
+            keepalive_s: Optional keepalive interval in seconds.
+            session_factory: Optional custom session factory.
+            dolphindb_module: Optional DolphinDB module override.
+        """
         self._url = normalize_non_empty_str(url, field='url')
         self._user = normalize_optional_str(user, field='user')
         self._password = normalize_optional_str(password, field='password')
@@ -68,10 +79,12 @@ class DolphinDbSessionPool:
 
     @property
     def max_size(self) -> int:
+        """Return the maximum pool size."""
         return self._max_size
 
     @property
     def keepalive_s(self) -> float:
+        """Return the keepalive interval in seconds."""
         return self._keepalive_s
 
     def _create_session(self) -> Any:
@@ -86,16 +99,38 @@ class DolphinDbSessionPool:
         )
 
     def acquire(self, *, timeout: Optional[float] = None) -> Any:
+        """Acquire a DolphinDB session from the pool.
+
+        Args:
+            timeout: Optional timeout in seconds.
+
+        Returns:
+            DolphinDB session instance.
+        """
         return self._pool.acquire(timeout=timeout)
 
     def release(self, session: Any) -> None:
+        """Release a DolphinDB session back to the pool.
+
+        Args:
+            session: DolphinDB session to release.
+        """
         self._pool.release(session)
 
     def close(self) -> None:
+        """Close the session pool and release resources."""
         self._pool.close()
 
     @contextmanager
     def session_scope(self, *, timeout: Optional[float] = None) -> Iterator[Any]:
+        """Yield a DolphinDB session from the pool.
+
+        Args:
+            timeout: Optional timeout in seconds.
+
+        Yields:
+            DolphinDB session instance.
+        """
         session = self._pool.acquire(timeout=timeout)
         try:
             yield session
@@ -110,5 +145,14 @@ class DolphinDbPooledClient:
     pool: DolphinDbSessionPool
 
     def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
+        """Run a DolphinDB script using a pooled session.
+
+        Args:
+            script_path: Path to the script file.
+            params: Script parameter mapping.
+
+        Returns:
+            Script execution result.
+        """
         with self.pool.session_scope() as session:
             return run_dolphindb_script(session, script_path, params)

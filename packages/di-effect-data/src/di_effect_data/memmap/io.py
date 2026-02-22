@@ -46,6 +46,15 @@ __all__ = [
 
 
 def open_memmap(spec: MemmapSpec, *, module: Optional[Any] = None) -> Any:
+    """Open a numpy memmap for a spec.
+
+    Args:
+        spec: Memmap specification.
+        module: Optional numpy module override.
+
+    Returns:
+        Opened numpy memmap instance.
+    """
     np = _require_numpy(module)
     return np.memmap(
         spec.path,
@@ -58,6 +67,19 @@ def open_memmap(spec: MemmapSpec, *, module: Optional[Any] = None) -> Any:
 
 
 def open_memmap_dir(spec: MemmapDirSpec, *, module: Optional[Any] = None) -> MemmapDir:
+    """Open a directory-based memmap dataset.
+
+    Args:
+        spec: Memmap directory specification.
+        module: Optional numpy module override.
+
+    Returns:
+        Loaded memmap directory wrapper.
+
+    Raises:
+        TypeError: If manifest files are invalid.
+        ValueError: If manifest files are missing.
+    """
     np = _require_numpy(module)
     base_dir = Path(spec.path)
     files = list(spec.files)
@@ -98,6 +120,15 @@ def read_memmap_source(
     *,
     module: Optional[Any] = None,
 ) -> Any:
+    """Read a memmap source described by metadata.
+
+    Args:
+        metadata: Source metadata mapping.
+        module: Optional numpy module override.
+
+    Returns:
+        Memmap directory wrapper or numpy memmap instance.
+    """
     layout = _normalize_layout(metadata.get('memmap.layout'))
     if layout == 'dir':
         dir_spec = memmap_dir_spec_from_metadata(
@@ -120,6 +151,19 @@ def write_memmap_sink(
     *,
     module: Optional[Any] = None,
 ) -> object:
+    """Write data to a memmap sink described by metadata.
+
+    Args:
+        metadata: Sink metadata mapping.
+        data: Data to write.
+        module: Optional numpy module override.
+
+    Returns:
+        Row count when available, otherwise the written data.
+
+    Raises:
+        ValueError: If chunk or file metadata is inconsistent.
+    """
     layout = _normalize_layout(metadata.get('memmap.layout'))
     if layout == 'dir':
         dir_spec = memmap_dir_spec_from_metadata(
@@ -178,6 +222,15 @@ def write_memmap_sink(
 
 
 def register_memmap_io(io_manager: object, *, module: Optional[Any] = None) -> None:
+    """Register memmap IO handlers on an IO manager.
+
+    Args:
+        io_manager: IO manager with register_source/register_sink methods.
+        module: Optional numpy module override.
+
+    Raises:
+        TypeError: If the IO manager does not support required methods.
+    """
     register_source = getattr(io_manager, 'register_source', None)
     register_sink = getattr(io_manager, 'register_sink', None)
     if not callable(register_source) or not callable(register_sink):

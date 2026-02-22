@@ -57,15 +57,22 @@ class HookRecorder:
     """Collects hook events for assertions."""
 
     def __init__(self) -> None:
+        """Initialize an empty hook event buffer."""
         self.events: List['EventEnvelope'] = []
 
     @hookimpl
     def on_event(self, event: EventEnvelope) -> None:
+        """Record a dispatched event.
+
+        Args:
+            event: Event envelope emitted by hooks.
+        """
         self.events.append(event)
 
 
 @pytest.fixture
 def hooks() -> 'HookManager':
+    """Provide a hook manager for tests."""
     from di_effect_core.hooks.core import HookManager
 
     return HookManager()
@@ -73,6 +80,7 @@ def hooks() -> 'HookManager':
 
 @pytest.fixture
 def registry() -> 'Registry':
+    """Provide a registry for tests."""
     from di_effect_core.registry.registry import Registry
 
     return Registry()
@@ -80,6 +88,7 @@ def registry() -> 'Registry':
 
 @pytest.fixture
 def graph() -> 'DependencyGraph':
+    """Provide a dependency graph for tests."""
     from di_effect_core.graph.core import DependencyGraph
 
     return DependencyGraph()
@@ -87,6 +96,7 @@ def graph() -> 'DependencyGraph':
 
 @pytest.fixture
 def injector(hooks: 'HookManager', registry: 'Registry', graph: 'DependencyGraph') -> 'Injector':
+    """Provide an injector wired with registry, graph, and hooks."""
     from di_effect_core.injector.core import Injector
 
     return Injector(registry=registry, graph=graph, hooks=hooks)
@@ -94,6 +104,7 @@ def injector(hooks: 'HookManager', registry: 'Registry', graph: 'DependencyGraph
 
 @pytest.fixture
 def hook_recorder(hooks: HookManager) -> HookRecorder:
+    """Register and return a hook event recorder."""
     recorder = HookRecorder()
     hooks.register(recorder)
     return recorder

@@ -66,6 +66,12 @@ class EnvReader:
         *,
         case_insensitive: bool = True,
     ) -> None:
+        """Initialize an environment reader.
+
+        Args:
+            environ: Optional environment mapping.
+            case_insensitive: Whether to match keys case-insensitively.
+        """
         self._environ = environ
         self._case_insensitive = case_insensitive
 
@@ -188,6 +194,7 @@ def get_env(
         caster: Optional function to cast the raw value.
         delimiter: Delimiter used for collection casting.
         case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping override.
 
     Returns:
         Parsed value or default.
@@ -214,6 +221,8 @@ def get_env_bool(
     Args:
         key: Environment variable name.
         default: Default boolean value.
+        case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping override.
 
     Returns:
         Parsed boolean value.
@@ -242,6 +251,8 @@ def get_env_int(
     Args:
         key: Environment variable name.
         default: Default integer value.
+        case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping override.
 
     Returns:
         Parsed integer value.
@@ -270,6 +281,8 @@ def get_env_float(
     Args:
         key: Environment variable name.
         default: Default float value.
+        case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping override.
 
     Returns:
         Parsed float value.
@@ -302,6 +315,7 @@ def get_env_list(
         element_type: Optional element type to cast each item.
         delimiter: Delimiter used for list parsing.
         case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping override.
 
     Returns:
         List value parsed from the environment.
@@ -333,6 +347,7 @@ def get_env_dict(
         key: Environment variable name.
         default: Default mapping when missing.
         case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping override.
 
     Returns:
         Dictionary parsed from the environment.
@@ -366,6 +381,7 @@ def require_env(
         caster: Optional function to cast the raw value.
         delimiter: Delimiter used for collection casting.
         case_insensitive: Whether to match keys case-insensitively.
+        environ: Optional environment mapping override.
 
     Returns:
         Parsed value from the environment.

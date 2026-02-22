@@ -61,6 +61,15 @@ class AdbcExecutor:
     connection: Any
 
     def execute_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> Optional[int]:
+        """Execute a SQL statement.
+
+        Args:
+            sql: SQL statement to execute.
+            params: Optional parameter mapping.
+
+        Returns:
+            Row count if available, otherwise `None`.
+        """
         sql = normalize_non_empty_str(sql, field='sql')
         params = _normalize_params(params)
         cursor = _open_cursor(self.connection)
@@ -71,6 +80,18 @@ class AdbcExecutor:
             _close_cursor(cursor)
 
     def fetch_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+        """Execute a SQL query and fetch results.
+
+        Args:
+            sql: SQL statement to execute.
+            params: Optional parameter mapping.
+
+        Returns:
+            Arrow table or DBAPI fetchall result.
+
+        Raises:
+            AttributeError: If the cursor has no supported fetch method.
+        """
         sql = normalize_non_empty_str(sql, field='sql')
         params = _normalize_params(params)
         cursor = _open_cursor(self.connection)
@@ -87,9 +108,27 @@ class AdbcExecutor:
         raise AttributeError('adbc cursor fetch method not found')
 
     def execute_path(self, path: str, params: Mapping[str, object]) -> Optional[int]:
+        """Execute a SQL file from disk.
+
+        Args:
+            path: Path to SQL file.
+            params: Parameter mapping for the SQL file.
+
+        Returns:
+            Row count if available, otherwise `None`.
+        """
         return self.execute_sql(read_sql_file(path), params)
 
     def fetch_path(self, path: str, params: Mapping[str, object]) -> object:
+        """Execute a SQL file and fetch results.
+
+        Args:
+            path: Path to SQL file.
+            params: Parameter mapping for the SQL file.
+
+        Returns:
+            Arrow table or DBAPI fetchall result.
+        """
         return self.fetch_sql(read_sql_file(path), params)
 
 
@@ -141,6 +180,12 @@ def connect_adbc(
     autocommit: bool = False,
 ) -> object:
     """Connect using ADBC DBAPI.
+
+    Returns:
+        ADBC DBAPI connection instance.
+
+    Raises:
+        ValueError: If `driver` is required but missing.
 
     Notes:
         - When using adbc_driver_manager.dbapi, driver is required.

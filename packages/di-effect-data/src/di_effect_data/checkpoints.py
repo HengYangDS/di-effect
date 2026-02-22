@@ -45,9 +45,23 @@ class CheckpointStore:
     """
 
     def load(self, key: str) -> Optional[Mapping[str, object]]:
+        """Load a checkpoint payload by key.
+
+        Args:
+            key: Checkpoint identifier.
+
+        Returns:
+            Stored checkpoint payload or None when missing.
+        """
         raise NotImplementedError
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
+        """Persist a checkpoint payload by key.
+
+        Args:
+            key: Checkpoint identifier.
+            checkpoint: Mapping payload to persist.
+        """
         raise NotImplementedError
 
 
@@ -55,12 +69,30 @@ class MemoryCheckpointStore(CheckpointStore):
     """In-memory checkpoint store for tests and local runs."""
 
     def __init__(self) -> None:
+        """Initialize an empty in-memory checkpoint store."""
         self._items: Dict[str, Mapping[str, object]] = {}
 
     def load(self, key: str) -> Optional[Mapping[str, object]]:
+        """Load a checkpoint payload by key.
+
+        Args:
+            key: Checkpoint identifier.
+
+        Returns:
+            Stored checkpoint payload or None when missing.
+        """
         return self._items.get(normalize_non_empty_str(key, field='key'))
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
+        """Save a checkpoint payload in memory.
+
+        Args:
+            key: Checkpoint identifier.
+            checkpoint: Mapping payload to persist.
+
+        Raises:
+            TypeError: When checkpoint is not a mapping.
+        """
         if not isinstance(checkpoint, Mapping):
             raise TypeError('checkpoint must be a mapping')
         self._items[normalize_non_empty_str(key, field='key')] = dict(checkpoint)
@@ -74,6 +106,11 @@ class FileCheckpointStore(CheckpointStore):
     """
 
     def __init__(self, path: str) -> None:
+        """Initialize a file-backed checkpoint store.
+
+        Args:
+            path: File path or directory for checkpoint storage.
+        """
         self._path = Path(normalize_non_empty_str(path, field='path'))
 
     def _resolve_path(self, key: str) -> Path:
@@ -85,6 +122,17 @@ class FileCheckpointStore(CheckpointStore):
         return self._path / f'{safe}.json'
 
     def load(self, key: str) -> Optional[Mapping[str, object]]:
+        """Load a checkpoint payload from disk.
+
+        Args:
+            key: Checkpoint identifier.
+
+        Returns:
+            Stored checkpoint payload or None when missing.
+
+        Raises:
+            TypeError: When the checkpoint payload is not a mapping.
+        """
         path = self._resolve_path(key)
         if not path.exists():
             return None
@@ -94,6 +142,15 @@ class FileCheckpointStore(CheckpointStore):
         return payload
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
+        """Persist a checkpoint payload to disk.
+
+        Args:
+            key: Checkpoint identifier.
+            checkpoint: Mapping payload to persist.
+
+        Raises:
+            TypeError: When checkpoint is not a mapping.
+        """
         if not isinstance(checkpoint, Mapping):
             raise TypeError('checkpoint must be a mapping')
         path = self._resolve_path(key)
@@ -118,6 +175,15 @@ class RedisCheckpointStore(CheckpointStore):
         client: Optional[Any] = None,
         **kwargs: Any,
     ) -> None:
+        """Initialize a Redis-backed checkpoint store.
+
+        Args:
+            client: Redis client instance.
+            **kwargs: Unsupported extra options.
+
+        Raises:
+            ValueError: When client is missing or kwargs are provided.
+        """
         if client is None:
             raise ValueError('client is required for RedisCheckpointStore')
         if kwargs:
@@ -125,6 +191,17 @@ class RedisCheckpointStore(CheckpointStore):
         self._client = client
 
     def load(self, key: str) -> Optional[Mapping[str, object]]:
+        """Load a checkpoint payload from Redis.
+
+        Args:
+            key: Checkpoint identifier.
+
+        Returns:
+            Stored checkpoint payload or None when missing.
+
+        Raises:
+            TypeError: When the checkpoint payload is not a mapping.
+        """
         key = normalize_non_empty_str(key, field='key')
         raw = self._client.get(key)
         if raw is None:
@@ -137,6 +214,15 @@ class RedisCheckpointStore(CheckpointStore):
         return payload
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
+        """Persist a checkpoint payload to Redis.
+
+        Args:
+            key: Checkpoint identifier.
+            checkpoint: Mapping payload to persist.
+
+        Raises:
+            TypeError: When checkpoint is not a mapping.
+        """
         if not isinstance(checkpoint, Mapping):
             raise TypeError('checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
@@ -160,6 +246,16 @@ class PostgresCheckpointStore(CheckpointStore):
         table: str = 'di_effect_checkpoints',
         **kwargs: Any,
     ) -> None:
+        """Initialize a Postgres-backed checkpoint store.
+
+        Args:
+            connection: DB-API connection.
+            table: Table name for checkpoint storage.
+            **kwargs: Unsupported extra options.
+
+        Raises:
+            ValueError: When connection is missing or kwargs are provided.
+        """
         if connection is None:
             raise ValueError('connection is required for PostgresCheckpointStore')
         if kwargs:
@@ -185,6 +281,14 @@ class PostgresCheckpointStore(CheckpointStore):
                 closer()
 
     def load(self, key: str) -> Optional[Mapping[str, object]]:
+        """Load a checkpoint payload from Postgres.
+
+        Args:
+            key: Checkpoint identifier.
+
+        Returns:
+            Stored checkpoint payload or None when missing.
+        """
         key = normalize_non_empty_str(key, field='key')
         cursor = self._connection.cursor()
         try:
@@ -207,6 +311,15 @@ class PostgresCheckpointStore(CheckpointStore):
         return json.loads(payload)
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
+        """Persist a checkpoint payload to Postgres.
+
+        Args:
+            key: Checkpoint identifier.
+            checkpoint: Mapping payload to persist.
+
+        Raises:
+            TypeError: When checkpoint is not a mapping.
+        """
         if not isinstance(checkpoint, Mapping):
             raise TypeError('checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')

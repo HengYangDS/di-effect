@@ -51,6 +51,11 @@ class AsyncInjector:
 
     # Initialization
     def __init__(self, config: Optional[DIConfig] = None) -> None:
+        """Initialize an async injector wrapper.
+
+        Args:
+            config: Optional DI configuration override.
+        """
         self._sync = Injector(config=config)
         self._sync._scope = ScopeManager(
             self._sync._version,
@@ -114,9 +119,6 @@ class AsyncInjector:
 
         Returns:
             Registration instance.
-
-        Raises:
-            TypeError: If a name-based key is provided without a factory.
         """
         return self._registry_ops.register(dep_key, factory, scope=scope, override=override)
 
@@ -171,10 +173,6 @@ class AsyncInjector:
 
         Returns:
             Resolved dependency instance.
-
-        Raises:
-            DependencyCycleError: If a dependency cycle is detected.
-            DependencyNotFoundError: If the dependency is missing.
         """
         return await self._async_resolver.resolve(dep_key)
 
@@ -218,8 +216,8 @@ class AsyncInjector:
         Args:
             **bindings: Dependency bindings for the scope.
 
-        Yields:
-            AsyncInjector bound to the scope.
+        Returns:
+            Async scope context manager bound to the scope.
         """
         return self._async_scopes.scope(**bindings)
 
@@ -229,8 +227,8 @@ class AsyncInjector:
         Args:
             **bindings: Dependency bindings for the scope.
 
-        Yields:
-            AsyncInjector bound to the scope.
+        Returns:
+            Async scope context manager bound to the scope.
         """
         return self._async_scopes.session_scope(**bindings)
 
@@ -240,8 +238,8 @@ class AsyncInjector:
         Args:
             **bindings: Dependency bindings for the scope.
 
-        Yields:
-            AsyncInjector bound to the scope.
+        Returns:
+            Async scope context manager bound to the scope.
         """
         return self._async_scopes.tenant_scope(**bindings)
 
@@ -252,8 +250,7 @@ class AsyncInjector:
     def shutdown(self) -> None:
         """Invoke pre-destroy hooks on singleton instances.
 
-        Raises:
-            ContractError: If a pre_destroy hook fails.
+        This delegates to the synchronous injector shutdown.
         """
         self._sync.shutdown()
 

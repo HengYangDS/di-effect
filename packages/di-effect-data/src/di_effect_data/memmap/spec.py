@@ -60,6 +60,7 @@ class MemmapSpec:
     offset: int = 0
 
     def __attrs_post_init__(self) -> None:
+        """Validate and normalize memmap spec fields."""
         object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
         object.__setattr__(self, 'dtype', normalize_non_empty_str(self.dtype, field='dtype'))
         if not isinstance(self.shape, tuple) or not self.shape:
@@ -90,6 +91,7 @@ class MemmapDirSpec:
     files: Tuple[str, ...] = ()
 
     def __attrs_post_init__(self) -> None:
+        """Validate and normalize memmap directory spec fields."""
         object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
         object.__setattr__(self, 'dtype', normalize_non_empty_str(self.dtype, field='dtype'))
         if not isinstance(self.shape, tuple) or not self.shape:
@@ -130,6 +132,18 @@ class MemmapDir:
 
 
 def format_memmap_shape(shape: Sequence[int]) -> str:
+    """Format a shape tuple into the metadata string form.
+
+    Args:
+        shape: Sequence of positive integer dimensions.
+
+    Returns:
+        Comma-separated shape string.
+
+    Raises:
+        TypeError: If the shape is not a sequence of integers.
+        ValueError: If the shape is empty or contains invalid dimensions.
+    """
     if not isinstance(shape, Sequence) or isinstance(shape, (str, bytes)):
         raise TypeError('shape must be a sequence of ints')
     values = []
@@ -154,6 +168,26 @@ def memmap_metadata(  # noqa: C901 - explicit metadata assembly
     shard_rows: Optional[int] = None,
     files: Optional[Sequence[str]] = None,
 ) -> Mapping[str, object]:
+    """Build memmap metadata mapping.
+
+    Args:
+        dtype: Data type name.
+        shape: Shape sequence.
+        mode: Optional memmap mode.
+        order: Optional memory order.
+        offset: Optional byte offset.
+        layout: Optional layout identifier.
+        manifest: Optional manifest filename.
+        shard_rows: Optional shard row count.
+        files: Optional list of file names for directory layout.
+
+    Returns:
+        Metadata mapping for memmap configuration.
+
+    Raises:
+        TypeError: If files is not a list or tuple.
+        ValueError: If offset, shard_rows, or shape values are invalid.
+    """
     payload: Dict[str, object] = {
         'memmap.dtype': normalize_non_empty_str(dtype, field='memmap.dtype'),
         'memmap.shape': format_memmap_shape(shape),
@@ -197,6 +231,20 @@ def memmap_spec_from_metadata(
     path_key: str,
     default_mode: str,
 ) -> MemmapSpec:
+    """Build a memmap spec from metadata.
+
+    Args:
+        metadata: Metadata mapping containing memmap keys.
+        path_key: Key containing the file path.
+        default_mode: Mode to use when none is specified.
+
+    Returns:
+        Parsed memmap spec.
+
+    Raises:
+        TypeError: If metadata is not a mapping.
+        ValueError: If required memmap fields are missing or invalid.
+    """
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
     path = metadata.get(path_key)
@@ -228,6 +276,20 @@ def memmap_dir_spec_from_metadata(
     path_key: str,
     default_mode: str,
 ) -> MemmapDirSpec:
+    """Build a memmap directory spec from metadata.
+
+    Args:
+        metadata: Metadata mapping containing memmap keys.
+        path_key: Key containing the directory path.
+        default_mode: Mode to use when none is specified.
+
+    Returns:
+        Parsed memmap directory spec.
+
+    Raises:
+        TypeError: If metadata or file list types are invalid.
+        ValueError: If required memmap fields are missing or invalid.
+    """
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
     path = metadata.get(path_key)

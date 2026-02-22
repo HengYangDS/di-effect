@@ -55,22 +55,32 @@ class FusionOptimizer:
     """Tracks map-fusion usage for optional instrumentation."""
 
     def __init__(self) -> None:
+        """Initialize fusion stats tracking."""
         self._enabled = False
         self._fusion_count = 0
 
     def enable(self) -> None:
+        """Enable fusion statistics tracking."""
         self._enabled = True
 
     def disable(self) -> None:
+        """Disable fusion statistics tracking."""
         self._enabled = False
 
     def is_enabled(self) -> bool:
+        """Return True when fusion tracking is enabled."""
         return self._enabled
 
     def get_fusion_count(self) -> int:
+        """Return the number of fused operations recorded."""
         return self._fusion_count
 
     def record_fusion(self, ops: int) -> None:
+        """Record a fusion operation count.
+
+        Args:
+            ops: Number of fused map operations.
+        """
         if not self._enabled:
             return
         if ops <= 0:
@@ -78,10 +88,16 @@ class FusionOptimizer:
         self._fusion_count += ops
 
     def reset_stats(self) -> None:
+        """Reset fusion statistics to zero."""
         self._fusion_count = 0
 
 
 def get_fusion_optimizer() -> FusionOptimizer:
+    """Return the shared fusion optimizer instance.
+
+    Returns:
+        FusionOptimizer instance.
+    """
     return _fusion_optimizer
 
 

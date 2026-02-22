@@ -68,32 +68,85 @@ class PipelineBuilder:
     _default_timeout_s: Optional[int] = None
 
     def steps(self, *steps: StepLike) -> 'PipelineBuilder':
+        """Set the pipeline steps.
+
+        Args:
+            *steps: Step specs or step-like inputs.
+
+        Returns:
+            PipelineBuilder instance.
+        """
         self._steps = tuple(_resolve_step(step) for step in steps)
         return self
 
     def edges(self, *edges: EdgeRef) -> 'PipelineBuilder':
+        """Set pipeline edges and merge any referenced steps.
+
+        Args:
+            *edges: Edge references as (upstream, downstream) pairs.
+
+        Returns:
+            PipelineBuilder instance.
+        """
         normalized, steps = _normalize_edge_refs(edges)
         self._steps = _merge_steps(self._steps, steps)
         self._edges = _to_edges(normalized)
         return self
 
     def run_context(self, value: RunContext) -> 'PipelineBuilder':
+        """Attach a RunContext to the pipeline.
+
+        Args:
+            value: RunContext instance.
+
+        Returns:
+            PipelineBuilder instance.
+
+        Raises:
+            TypeError: When value is not a RunContext.
+        """
         if not isinstance(value, RunContext):
             raise TypeError('run_context must be a RunContext')
         self._run_context = value
         return self
 
     def require_run_context(self) -> 'PipelineBuilder':
+        """Mark the pipeline as requiring a run context.
+
+        Returns:
+            PipelineBuilder instance.
+        """
         self.metadata({'run.context.required': True})
         return self
 
     def connect(self, upstream: StepRef, downstream: StepRef) -> 'PipelineBuilder':
+        """Add a single edge between two steps.
+
+        Args:
+            upstream: Upstream step reference.
+            downstream: Downstream step reference.
+
+        Returns:
+            PipelineBuilder instance.
+        """
         normalized, steps = _normalize_edge_refs(((upstream, downstream),))
         self._steps = _merge_steps(self._steps, steps)
         self._edges = _to_edges((*self._edges, *normalized))
         return self
 
     def fanout(self, upstream: StepRef, *downstreams: StepRef) -> 'PipelineBuilder':
+        """Connect one upstream step to many downstream steps.
+
+        Args:
+            upstream: Upstream step reference.
+            *downstreams: Downstream step references.
+
+        Returns:
+            PipelineBuilder instance.
+
+        Raises:
+            ValueError: When no downstream steps are provided.
+        """
         if not downstreams:
             raise ValueError('fanout requires at least one downstream')
         upstream_name, upstream_step = _resolve_step_ref(upstream, field='fanout upstream')
@@ -113,40 +166,107 @@ class PipelineBuilder:
         return self
 
     def schedule(self, value: str) -> 'PipelineBuilder':
+        """Set the pipeline schedule string.
+
+        Args:
+            value: Schedule expression.
+
+        Returns:
+            PipelineBuilder instance.
+        """
         self._schedule = value
         return self
 
     def mode(self, value: str) -> 'PipelineBuilder':
+        """Set the pipeline execution mode.
+
+        Args:
+            value: Mode label (e.g., batch/stream).
+
+        Returns:
+            PipelineBuilder instance.
+        """
         self._mode = value
         return self
 
     def owner(self, value: str) -> 'PipelineBuilder':
+        """Set the pipeline owner.
+
+        Args:
+            value: Owner identifier.
+
+        Returns:
+            PipelineBuilder instance.
+        """
         self._owner = value
         return self
 
     def tags(self, *values: str) -> 'PipelineBuilder':
+        """Set pipeline tags.
+
+        Args:
+            *values: Tag values.
+
+        Returns:
+            PipelineBuilder instance.
+        """
         self._tags = _to_tuple(values)
         return self
 
     def metadata(self, values: Mapping[str, object]) -> 'PipelineBuilder':
+        """Merge metadata into the pipeline builder.
+
+        Args:
+            values: Metadata mapping to merge.
+
+        Returns:
+            PipelineBuilder instance.
+        """
         current = self._metadata.to_dict()
         current.update(values)
         self._metadata = pmap(current)
         return self
 
     def retries(self, value: int) -> 'PipelineBuilder':
+        """Set the default retry count for steps.
+
+        Args:
+            value: Non-negative retry count.
+
+        Returns:
+            PipelineBuilder instance.
+
+        Raises:
+            ValueError: When value is negative.
+        """
         if value < 0:
             raise ValueError('retries must be non-negative')
         self._default_retries = value
         return self
 
     def timeout_s(self, value: int) -> 'PipelineBuilder':
+        """Set the default timeout (seconds) for steps.
+
+        Args:
+            value: Positive timeout in seconds.
+
+        Returns:
+            PipelineBuilder instance.
+
+        Raises:
+            ValueError: When value is not positive.
+        """
         if value <= 0:
             raise ValueError('timeout_s must be positive')
         self._default_timeout_s = value
         return self
 
     def build(self) -> PipelineSpec:
+        """Build a PipelineSpec from the builder state.
+
+        Returns:
+            PipelineSpec instance.
+        """
         steps = [
             _apply_defaults(step, self._default_retries, self._default_timeout_s)
             for step in self._steps

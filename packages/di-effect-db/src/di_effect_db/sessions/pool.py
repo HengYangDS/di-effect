@@ -43,6 +43,14 @@ class ResourcePool:
         keepalive_s: Optional[float] = None,
         close: Optional[Callable[[Any], Any]] = None,
     ) -> None:
+        """Initialize a resource pool.
+
+        Args:
+            factory: Callable that creates a new resource.
+            max_size: Maximum pool size.
+            keepalive_s: Optional keepalive interval in seconds.
+            close: Optional close callable for resources.
+        """
         self._factory = factory
         self._max_size = _normalize_pool_size(max_size, field='max_size')
         self._keepalive_s = _normalize_keepalive(keepalive_s, field='keepalive_s')
@@ -54,10 +62,12 @@ class ResourcePool:
 
     @property
     def max_size(self) -> int:
+        """Return the maximum pool size."""
         return self._max_size
 
     @property
     def keepalive_s(self) -> float:
+        """Return the keepalive interval in seconds."""
         return self._keepalive_s
 
     def _should_refresh(self, last_used: float) -> bool:
@@ -67,6 +77,18 @@ class ResourcePool:
         return (_now() - last_used) > self._keepalive_s
 
     def acquire(self, *, timeout: Optional[float] = None) -> Any:
+        """Acquire a resource from the pool.
+
+        Args:
+            timeout: Optional timeout in seconds.
+
+        Returns:
+            Resource instance.
+
+        Raises:
+            RuntimeError: When the pool is closed.
+            TimeoutError: When acquisition times out.
+        """
         if self._closed:
             raise RuntimeError('ResourcePool is closed')
         try:
@@ -96,6 +118,11 @@ class ResourcePool:
         return resource
 
     def release(self, resource: Any) -> None:
+        """Release a resource back to the pool.
+
+        Args:
+            resource: Resource instance to release.
+        """
         if resource is None:
             return
         if self._closed:
@@ -109,6 +136,7 @@ class ResourcePool:
                 self._created = max(0, self._created - 1)
 
     def close(self) -> None:
+        """Close the pool and release all resources."""
         with self._lock:
             self._closed = True
         while True:
@@ -122,6 +150,14 @@ class ResourcePool:
 
     @contextmanager
     def resource_scope(self, *, timeout: Optional[float] = None) -> Iterator[Any]:
+        """Yield a resource from the pool.
+
+        Args:
+            timeout: Optional timeout in seconds.
+
+        Yields:
+            Resource instance.
+        """
         resource = self.acquire(timeout=timeout)
         try:
             yield resource

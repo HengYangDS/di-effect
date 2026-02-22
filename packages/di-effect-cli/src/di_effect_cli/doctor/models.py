@@ -30,6 +30,7 @@ __all__ = [
 
 
 class PluginInfo(object):
+    """Serializable view of a plugin's health and metadata."""
     __slots__ = (
         'app',
         'distribution',
@@ -55,6 +56,19 @@ class PluginInfo(object):
         manifest: Optional[dict] = None,
         manifest_errors: Optional[List[dict]] = None,
     ) -> None:
+        """Initialize plugin status details.
+
+        Args:
+            name: Plugin name.
+            status: Plugin status label.
+            message: Optional status message.
+            app: Optional application instance.
+            entrypoint: Optional entry point string.
+            distribution: Optional distribution name.
+            version: Optional distribution version.
+            manifest: Optional plugin manifest content.
+            manifest_errors: Optional manifest validation errors.
+        """
         self.name = name
         self.status = status
         self.message = message
@@ -66,6 +80,14 @@ class PluginInfo(object):
         self.manifest_errors = manifest_errors
 
     def to_dict(self, *, verbose: bool = False) -> dict:
+        """Serialize the plugin status for output.
+
+        Args:
+            verbose: Whether to include manifest and distribution details.
+
+        Returns:
+            Dictionary payload for CLI output.
+        """
         payload: Dict[str, object] = {
             'name': self.name,
             'status': self.status,
@@ -83,14 +105,27 @@ class PluginInfo(object):
 
 
 class ConfigValue(object):
+    """Serializable view of a resolved configuration value."""
     __slots__ = ('key', 'source', 'value')
 
     def __init__(self, key: str, value: object, source: str) -> None:
+        """Initialize a config value snapshot.
+
+        Args:
+            key: Config key name.
+            value: Resolved config value.
+            source: Source label for the value.
+        """
         self.key = key
         self.value = value
         self.source = source
 
     def to_dict(self) -> dict:
+        """Serialize the config value for output.
+
+        Returns:
+            Dictionary payload for CLI output.
+        """
         return {
             'value': safe_json(self.value),
             'source': self.source,

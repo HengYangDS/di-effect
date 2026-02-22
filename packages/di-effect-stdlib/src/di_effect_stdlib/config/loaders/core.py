@@ -73,7 +73,7 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
         Dictionary of settings.
 
     Raises:
-        _ConfigError: If dynaconf is unavailable or loading fails.
+        ConfigError: If dynaconf is unavailable or loading fails.
     """
     if not optional_available(_DYNACONF):
         raise _ConfigError('dynaconf is required to load settings', dependency='dynaconf')
@@ -99,7 +99,7 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
         Validated model instance.
 
     Raises:
-        _ConfigError: If validation fails or pydantic is unavailable.
+        ConfigError: If validation fails or pydantic is unavailable.
     """
     if not optional_available(_PYDANTIC):
         raise _ConfigError('pydantic<2 is required for validation', dependency='pydantic')
@@ -127,7 +127,7 @@ def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
         Validated model instance.
 
     Raises:
-        _ConfigError: If validation fails or pydantic is unavailable.
+        ConfigError: If validation fails or pydantic is unavailable.
     """
     if not optional_available(_PYDANTIC_V2):
         raise _ConfigError('pydantic>=2 is required for validation', dependency='pydantic')
@@ -167,6 +167,9 @@ def load_config(
 
     Returns:
         Config instance populated from layered sources.
+
+    Raises:
+        ConfigError: If configuration files or mappings cannot be loaded or validated.
 
     Notes:
         Precedence: overrides > env > file/mapping layers > defaults.

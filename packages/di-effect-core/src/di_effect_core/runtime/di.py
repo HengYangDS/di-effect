@@ -51,6 +51,11 @@ class DiContext:
     __slots__ = ('_injector',)
 
     def __init__(self, injector: InjectorLike) -> None:
+        """Initialize a DI context bound to an injector.
+
+        Args:
+            injector: Injector instance to bind.
+        """
         self._injector = injector
 
     @property
@@ -86,7 +91,17 @@ class DiContext:
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
     ):
-        """Register a dependency or use as a class decorator."""
+        """Register a dependency or use as a class decorator.
+
+        Args:
+            dep_key: Dependency key or type.
+            factory: Optional factory for name-based registration.
+            scope: Scope for the registration.
+            override: Whether to override existing registration.
+
+        Returns:
+            Registration handle or decorator.
+        """
         return self._injector.register(
             dep_key,  # type: ignore[arg-type]
             factory,  # type: ignore[arg-type]
@@ -102,6 +117,17 @@ class DiContext:
         cache_key: Optional[Callable[[], Any]] = None,
         override: bool = False,
     ) -> Any:
+        """Register a dependency with global cache reuse.
+
+        Args:
+            dep_key: Dependency key or type.
+            factory: Factory callable for creating instances.
+            cache_key: Optional callable to extend cache key identity.
+            override: Whether to override existing registration.
+
+        Returns:
+            Normalized dependency key.
+        """
         return self._injector.register_cached(
             dep_key,
             factory,
@@ -110,21 +136,69 @@ class DiContext:
         )
 
     def run(self, computation: Any, **overrides: Any) -> Any:
+        """Run a computation with dependency resolution.
+
+        Args:
+            computation: Computation or callable to execute.
+            **overrides: Dependency overrides.
+
+        Returns:
+            Computation result.
+        """
         return self._injector.run(computation, **overrides)
 
     def resolve(self, dep_key: Any) -> Any:
+        """Resolve a dependency by key.
+
+        Args:
+            dep_key: Dependency key or type.
+
+        Returns:
+            Resolved dependency instance.
+        """
         return self._injector.resolve(dep_key)
 
     def alias(self, alias_key: Any, target_key: Any, *, override: bool = False) -> None:
+        """Register an alias from one key to another.
+
+        Args:
+            alias_key: Alias dependency key.
+            target_key: Target dependency key.
+            override: Whether to override existing alias.
+        """
         return self._injector.alias(alias_key, target_key, override=override)
 
     def injectable(self, fn: Callable[..., Any]) -> Computation:
+        """Wrap a callable in a Computation.
+
+        Args:
+            fn: Callable to wrap.
+
+        Returns:
+            Computation wrapper.
+        """
         return Computation.from_function(fn)
 
     def pure(self, fn: Callable[..., Any]) -> Computation:
+        """Wrap a pure callable in a Computation.
+
+        Args:
+            fn: Callable to wrap.
+
+        Returns:
+            Computation wrapper.
+        """
         return Computation.from_pure(fn)
 
     def value(self, fn: Callable[..., Any]) -> Computation:
+        """Alias of pure() for readability.
+
+        Args:
+            fn: Callable to wrap.
+
+        Returns:
+            Computation wrapper.
+        """
         return self.pure(fn)
 
 
@@ -147,12 +221,36 @@ class _DI:
         return DiContext(injector)
 
     def injectable(self, fn: Callable[..., Any]) -> Computation:
+        """Wrap a callable in a Computation.
+
+        Args:
+            fn: Callable to wrap.
+
+        Returns:
+            Computation wrapper.
+        """
         return Computation.from_function(fn)
 
     def pure(self, fn: Callable[..., Any]) -> Computation:
+        """Wrap a pure callable in a Computation.
+
+        Args:
+            fn: Callable to wrap.
+
+        Returns:
+            Computation wrapper.
+        """
         return Computation.from_pure(fn)
 
     def value(self, fn: Callable[..., Any]) -> Computation:
+        """Alias of pure() for readability.
+
+        Args:
+            fn: Callable to wrap.
+
+        Returns:
+            Computation wrapper.
+        """
         return self.pure(fn)
 
 

@@ -63,16 +63,46 @@ class IOManager:
         sources: Optional[Mapping[str, SourceHandler]] = None,
         sinks: Optional[Mapping[str, SinkHandler]] = None,
     ) -> None:
+        """Initialize an IO manager.
+
+        Args:
+            sources: Optional mapping of source handlers.
+            sinks: Optional mapping of sink handlers.
+        """
         self._sources: Dict[str, SourceHandler] = dict(sources or {})
         self._sinks: Dict[str, SinkHandler] = dict(sinks or {})
 
     def register_source(self, source_type: str, handler: SourceHandler) -> None:
+        """Register a source handler by type.
+
+        Args:
+            source_type: Source type identifier.
+            handler: Handler callable for source reads.
+        """
         self._sources[normalize_non_empty_str(source_type, field='source.type')] = handler
 
     def register_sink(self, sink_type: str, handler: SinkHandler) -> None:
+        """Register a sink handler by type.
+
+        Args:
+            sink_type: Sink type identifier.
+            handler: Handler callable for sink writes.
+        """
         self._sinks[normalize_non_empty_str(sink_type, field='sink.type')] = handler
 
     def read(self, meta: Mapping[str, object]) -> object:
+        """Read data using a registered source handler.
+
+        Args:
+            meta: Step metadata mapping.
+
+        Returns:
+            Data returned by the source handler.
+
+        Raises:
+            KeyError: When no handler is registered for the source type.
+            ValueError: When source.type is missing.
+        """
         value = meta.get('source.type')
         if value is None:
             raise ValueError('source.type is required')
@@ -83,6 +113,19 @@ class IOManager:
         return handler(meta)
 
     def write(self, meta: Mapping[str, object], data: object) -> object:
+        """Write data using a registered sink handler.
+
+        Args:
+            meta: Step metadata mapping.
+            data: Data payload to write.
+
+        Returns:
+            Result returned by the sink handler.
+
+        Raises:
+            KeyError: When no handler is registered for the sink type.
+            ValueError: When sink.type is missing.
+        """
         value = meta.get('sink.type')
         if value is None:
             raise ValueError('sink.type is required')
@@ -97,6 +140,11 @@ class PipelineIORunner:
     """Low-code IO runner for pipeline specs."""
 
     def __init__(self, io_manager: IOManager) -> None:
+        """Initialize a pipeline IO runner.
+
+        Args:
+            io_manager: IO manager to use for source/sink steps.
+        """
         self._io_manager = io_manager
 
     def run(
@@ -109,6 +157,19 @@ class PipelineIORunner:
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> PipelineIOResult:
+        """Execute a pipeline spec with IO-backed steps.
+
+        Args:
+            spec: Pipeline specification to execute.
+            datasets: Optional initial dataset store.
+            registry: Optional metadata registry override.
+            strict: Whether to treat metadata warnings as errors.
+            profile: Metadata validation profile.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            PipelineIOResult with step results and datasets.
+        """
         return run_pipeline_with_io(
             spec,
             self._io_manager,
@@ -130,7 +191,20 @@ def run_pipeline_with_io(
     profile: Optional[str] = 'base',
     policy_engine: Optional[PolicyEngine] = None,
 ) -> PipelineIOResult:
-    """Execute a pipeline using IOManager for source/sink steps."""
+    """Execute a pipeline using IOManager for source/sink steps.
+
+    Args:
+        spec: Pipeline specification to execute.
+        io_manager: IO manager for source/sink handling.
+        datasets: Optional initial dataset store.
+        registry: Optional metadata registry override.
+        strict: Whether to treat metadata warnings as errors.
+        profile: Metadata validation profile.
+        policy_engine: Optional policy engine override.
+
+    Returns:
+        PipelineIOResult with step results and datasets.
+    """
     plan = compile_pipeline(
         spec,
         registry=registry,

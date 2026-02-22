@@ -53,6 +53,7 @@ class Event:
     )
 
     def __attrs_post_init__(self) -> None:
+        """Normalize identifiers and validate payload types."""
         event_id = normalize_non_empty_str(self.event_id, field='event_id')
         event_type = normalize_non_empty_str(self.event_type, field='event_type')
         object.__setattr__(self, 'event_id', event_id)
@@ -87,18 +88,40 @@ class InMemoryEventStore:
     """In-memory event store for testing and prototypes."""
 
     def __init__(self) -> None:
+        """Initialize an empty event buffer."""
         self._events: List[Event] = []
 
     def append(self, event: Event) -> None:
+        """Append an event to the store.
+
+        Args:
+            event: Event to record.
+        """
         self._events.append(event)
 
     def list_events(self, event_type: Optional[str] = None) -> Tuple[Event, ...]:
+        """List stored events.
+
+        Args:
+            event_type: Optional event type filter.
+
+        Returns:
+            Tuple of stored events.
+        """
         if event_type is None:
             return tuple(self._events)
         normalized = normalize_non_empty_str(event_type, field='event_type')
         return tuple(event for event in self._events if event.event_type == normalized)
 
     def get_event(self, event_id: str) -> Optional[Event]:
+        """Get an event by id.
+
+        Args:
+            event_id: Event identifier to look up.
+
+        Returns:
+            Matching event or `None` if not found.
+        """
         normalized = normalize_non_empty_str(event_id, field='event_id')
         for event in self._events:
             if event.event_id == normalized:
@@ -106,4 +129,12 @@ class InMemoryEventStore:
         return None
 
     def replay(self, event_type: Optional[str] = None) -> Sequence[Event]:
+        """Return a sequence of events for replay.
+
+        Args:
+            event_type: Optional event type filter.
+
+        Returns:
+            Sequence of events.
+        """
         return self.list_events(event_type=event_type)
