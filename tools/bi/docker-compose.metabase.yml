@@ -7,7 +7,7 @@ services:
     ports:
       - "3002:3000"
     volumes:
-      - ../../var/tools/metabase:/metabase-data
+      - ../../var/tools/bi/metabase:/metabase-data
     networks:
       - tools_default
 

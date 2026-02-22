@@ -39,8 +39,8 @@ before_script:
 policy:
   stage: policy
   script:
-    - python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm
-    - python scripts/run/run_policy.py
+    - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+    - python -m scripts.run.run_policy
 
 legacy:
   stage: legacy
@@ -56,12 +56,12 @@ legacy:
       - PYTHON_VERSION: "3.12"
       - PYTHON_VERSION: "3.13"
   script:
-    - python scripts/run/run_tests.py --fast --no-coverage --no-cov-fail
+    - python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
 
 tests:
   stage: test
   script:
-    - python scripts/run/run_tests.py
+    - python -m scripts.run.run_tests
   artifacts:
     when: always
     paths:

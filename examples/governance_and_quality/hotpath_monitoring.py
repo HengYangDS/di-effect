@@ -11,12 +11,11 @@ from pathlib import Path
 from typing import Dict
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
-from examples.solutions.data_platform._shared._io_utils import write_json
-
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
+from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
+from examples.solutions.data_platform._shared._io_utils import write_json
 
 # ============================================================================
 # Config

@@ -185,7 +185,7 @@ All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linkin
 
 ## 🔗 Related Documentation
 
-- **Repository Root**: See [../README.md](../README.md) for overall documentation hub
+- **Repository Root**: See [../../README.md](../../README.md) for overall documentation hub
 - **Research Documentation**: See [../research/README.md](../research/README.md) for exploratory
   findings
 - **QUICKSTART**: See [../QUICKSTART.md](../QUICKSTART.md) for environment setup

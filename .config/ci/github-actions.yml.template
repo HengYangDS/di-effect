@@ -32,9 +32,9 @@ jobs:
           # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
           # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
       - name: IDE settings
-        run: python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm
+        run: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
       - name: Policy gates
-        run: python scripts/run/run_policy.py
+        run: python -m scripts.run.run_policy
 
   # ---------------------------------------------------------------------------
   # Default Test Suite
@@ -48,7 +48,7 @@ jobs:
       - *upgrade-pip
       - *install-dev-deps
       - name: Tests
-        run: python scripts/run/run_tests.py
+        run: python -m scripts.run.run_tests
 
   # ---------------------------------------------------------------------------
   # Legacy Compatibility Matrix
@@ -75,4 +75,4 @@ jobs:
           fi
       - *install-dev-deps
       - name: Legacy tests
-        run: python scripts/run/run_tests.py --fast --no-coverage --no-cov-fail
+        run: python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail

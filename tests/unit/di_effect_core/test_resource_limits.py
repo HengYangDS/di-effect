@@ -35,6 +35,10 @@ class DummyService:
         self.value = 42
 
 
+def create_dummy_service() -> DummyService:
+    return DummyService()
+
+
 def make_type_key(index: int) -> TypeKey:
     """Create a unique TypeKey for testing."""
     # Create unique type-like keys
@@ -103,7 +107,11 @@ def test_singleton_cache_size_limit_enforcement():
     for i in range(MAX_SINGLETON_CACHE_SIZE):
         key = make_type_key(i)
         instance = DummyService()
-        scope_manager._get_or_create_singleton(key, lambda inst=instance: inst)
+
+        def create_instance(inst=instance):
+            return inst
+
+        scope_manager._get_or_create_singleton(key, create_instance)
 
     # Verify cache is at the limit
     assert len(scope_manager._singletons) == MAX_SINGLETON_CACHE_SIZE
@@ -111,7 +119,7 @@ def test_singleton_cache_size_limit_enforcement():
     # Adding one more should raise
     overflow_key = make_type_key(MAX_SINGLETON_CACHE_SIZE)
     with pytest.raises(CacheSizeExceededError) as exc_info:
-        scope_manager._get_or_create_singleton(overflow_key, lambda: DummyService())
+        scope_manager._get_or_create_singleton(overflow_key, create_dummy_service)
 
     assert exc_info.value.cache_size == MAX_SINGLETON_CACHE_SIZE + 1
     assert exc_info.value.limit == MAX_SINGLETON_CACHE_SIZE
@@ -126,11 +134,14 @@ def test_singleton_cache_allows_repeated_access():
     original_instance = DummyService()
 
     # First access creates the singleton
-    instance1 = scope_manager._get_or_create_singleton(key, lambda: original_instance)
+    def create_original_instance():
+        return original_instance
+
+    instance1 = scope_manager._get_or_create_singleton(key, create_original_instance)
 
     # Repeated accesses return the same instance
     for _ in range(100):
-        instance = scope_manager._get_or_create_singleton(key, lambda: DummyService())
+        instance = scope_manager._get_or_create_singleton(key, create_dummy_service)
         assert instance is instance1
 
     # Cache should still only have one entry
@@ -144,7 +155,11 @@ def test_singleton_cache_limit_can_be_disabled():
     for i in range(25):
         key = make_type_key(i)
         instance = DummyService()
-        scope_manager._get_or_create_singleton(key, lambda inst=instance: inst)
+
+        def create_instance(inst=instance):
+            return inst
+
+        scope_manager._get_or_create_singleton(key, create_instance)
 
     assert len(scope_manager._singletons) == 25
 
@@ -251,8 +266,11 @@ def test_resolution_depth_limit_with_mocked_stack():
     class FinalService:
         pass
 
+    def create_final_service():
+        return FinalService()
+
     key = TypeKey(FinalService)
-    reg = Registration(factory=lambda: FinalService(), scope=Scope.TRANSIENT, version=1)
+    reg = Registration(factory=create_final_service, scope=Scope.TRANSIENT, version=1)
     injector = MockInjectorContext()
 
     # This should raise because stack is already at limit

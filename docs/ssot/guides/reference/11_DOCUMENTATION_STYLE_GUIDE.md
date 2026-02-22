@@ -89,11 +89,11 @@ These are already wired into the repo and are the default path:
   config `.config/markdown/.markdownlint-cli2.yaml`).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   `.config/markdown/mermaid.json`).
-- Link check: `python scripts/lint/check_doc_links.py`.
-- Size check: `python scripts/checks/check_doc_size.py`.
-- EOF cleanup: `python scripts/maintenance/normalize_markdown_eof.py`.
-- Thematic break cleanup: `python scripts/maintenance/normalize_markdown_thematic_breaks.py`.
-- Docs index: `python scripts/maintenance/generate_docs_toctree.py`.
+- Link check: `python -m scripts.lint.check_doc_links`.
+- Size check: `python -m scripts.checks.check_doc_size`.
+- EOF cleanup: `python -m scripts.maintenance.normalize_markdown_eof`.
+- Thematic break cleanup: `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.
+- Docs index: `python -m scripts.maintenance.generate_docs_toctree`.
 - Full gate: `python -m scripts.run.run_doc_checks`.
 
 Notes:
@@ -124,9 +124,9 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 ## Best Practice Workflow
 
 1. Draft content with the structure rules above.
-2. Run `python scripts/maintenance/normalize_markdown_eof.py`.
-3. Run `python scripts/maintenance/normalize_markdown_thematic_breaks.py`.
-4. Run `python scripts/maintenance/generate_docs_toctree.py`.
+2. Run `python -m scripts.maintenance.normalize_markdown_eof`.
+3. Run `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.
+4. Run `python -m scripts.maintenance.generate_docs_toctree`.
 5. Run `python -m scripts.run.run_markdown_format`.
 6. Run `python -m scripts.run.run_doc_checks`.
 7. Fix any SSOT-specific warnings from `check_doc_format`.

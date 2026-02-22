@@ -10,14 +10,13 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._io_utils import write_json
-
 from di_effect_core.optional.core import optional_available
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.datahub import _DATAHUB
 from di_effect_governance.datahub import build_datahub_catalog_payload
 from di_effect_governance.datahub import emit_datahub_catalog
+from examples.solutions.data_platform._shared._io_utils import write_json
 
 # ============================================================================
 # Config

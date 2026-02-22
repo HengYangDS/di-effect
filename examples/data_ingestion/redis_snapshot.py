@@ -12,8 +12,6 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.io_spec.files import file_sink
@@ -25,6 +23,7 @@ from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_dataeng.io_connectors.registry import register_redis_snapshot_io
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Config

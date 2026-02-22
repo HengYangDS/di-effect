@@ -122,33 +122,37 @@ git commit -m "docs: Update inline documentation and docstrings"
 1. Add to `.pre-commit-config.yaml`:
 
    ```yaml
+   - repo: local
+     hooks:
+       - id: check-doc-links
+         name: Check documentation links
+         entry: python -m scripts.lint.check_doc_links
+         language: system
+         pass_filenames: false
+       - id: check-doc-size
+         name: Check documentation size
+         entry: python -m scripts.checks.check_doc_size
+         language: system
+         pass_filenames: false
    ```
 
-- repo: local hooks:
-  - id: check-doc-links name: Check documentation links entry: python
-    scripts/lint/check_doc_links.py language: system pass_filenames: false
-
-  - id: check-doc-size name: Check documentation size entry: python scripts/checks/check_doc_size.py
-    language: system pass_filenames: false
-
-````bash
-
 2. Create GitHub Actions workflow:
-```yaml
-name: Documentation Quality
-on: [push, pull_request]
-jobs:
-  validate-docs:
-    runs-on: ubuntu-latest
-    steps:
-     - uses: actions/checkout@v3
-     - name: Validate links
-        run: python scripts/lint/check_doc_links.py
-     - name: Check sizes
-        run: python scripts/checks/check_doc_size.py
-     - name: Generate metrics
-        run: python scripts/checks/check_doc_metrics.py
-````
+
+   ```yaml
+   name: Documentation Quality
+   on: [push, pull_request]
+   jobs:
+     validate-docs:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v3
+         - name: Validate links
+           run: python -m scripts.lint.check_doc_links
+         - name: Check sizes
+           run: python -m scripts.checks.check_doc_size
+         - name: Generate metrics
+           run: python -m scripts.checks.check_doc_metrics
+   ```
 
 ### Priority 3: Documentation Style Guide
 

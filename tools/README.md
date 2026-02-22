@@ -15,7 +15,7 @@ under `var/tools/<tool>/`.
 ## Folders
 
 - `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
-- `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/`.
+- `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.
 - `tools/dagster/`: Dagster config; state in `var/tools/dagster/`.
 - `tools/datahub/`: DataHub config; state in `var/tools/datahub/`.
 - `tools/data_map/`: Data map stack; state in `var/tools/data_map/`. See `tools/data_map/README.md`

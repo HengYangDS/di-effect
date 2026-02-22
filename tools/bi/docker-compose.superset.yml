@@ -10,7 +10,7 @@ services:
     ports:
       - "8088:8088"
     volumes:
-      - ../../var/tools/superset:/app/superset_home
+      - ../../var/tools/bi/superset:/app/superset_home
     command:
       - /bin/bash
       - -c

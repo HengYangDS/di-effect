@@ -15,8 +15,6 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
@@ -41,6 +39,7 @@ from di_effect_governance.audit import build_audit_event
 from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.openlineage import openlineage_run_event
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Config

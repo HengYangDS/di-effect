@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pmap import to_pmap
 
 # ============================================================================

@@ -133,10 +133,10 @@ not add new runtime layers.
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
 
 # Save baseline
-python scripts/benchmarks/baseline.py save my-baseline
+python -m scripts.benchmarks.baseline save my-baseline
 
 # Compare against baseline
-python scripts/benchmarks/compare.py --threshold 0.20
+python -m scripts.benchmarks.compare --threshold 0.20
 ```
 
 ---

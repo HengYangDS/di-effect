@@ -102,52 +102,72 @@ class Lazy(Generic[T]):
         if self._instance is not _LAZY_UNRESOLVED:
             return self._instance
 
-        if self._async_lock is None:
-            self._async_lock = asyncio.Lock()
-
-        pending: Optional[asyncio.Future] = None
-
-        async with self._async_lock:
-            if self._instance is not _LAZY_UNRESOLVED:
-                return self._instance
-            if self._pending is not None:
-                pending = self._pending
-            else:
-                value = self._resolver()
-                if inspect.isawaitable(value):
-                    loop = get_event_loop_safe()
-                    pending = loop.create_task(cast(Coroutine[Any, Any, T], value))
-                    self._pending = pending
-                else:
-                    self._instance = value
-                    return value
+        pending, value = await self._resolve_or_wait()
+        if value is not _LAZY_UNRESOLVED:
+            return value
 
         assert pending is not None
 
+        result = await self._await_pending(pending)
+        await self._finalize_pending(pending, result)
+        return result
+
+    async def _resolve_or_wait(self):
+        async with self._ensure_async_lock():
+            if self._instance is not _LAZY_UNRESOLVED:
+                return None, self._instance
+            pending, value = self._start_pending_locked()
+            if value is not _LAZY_UNRESOLVED:
+                return None, value
+            return pending, _LAZY_UNRESOLVED
+
+    def _ensure_async_lock(self) -> asyncio.Lock:
+        if self._async_lock is None:
+            self._async_lock = asyncio.Lock()
+        return self._async_lock
+
+    def _start_pending_locked(self):
+        if self._pending is not None:
+            return self._pending, _LAZY_UNRESOLVED
+        value = self._resolver()
+        if inspect.isawaitable(value):
+            loop = get_event_loop_safe()
+            pending = loop.create_task(cast(Coroutine[Any, Any, T], value))
+            self._pending = pending
+            return pending, _LAZY_UNRESOLVED
+        self._instance = value
+        return None, value
+
+    async def _await_pending(self, pending: asyncio.Future) -> T:
         try:
             # Shield shared resolution from per-await cancellation.
-            result = await asyncio.shield(pending)
+            return await asyncio.shield(pending)
         except BaseException:
-            if pending.done():
-                # Reset pending on failure/cancellation to allow retries.
-                if pending.cancelled():
-                    async with self._async_lock:
-                        if self._pending is pending:
-                            self._pending = None
-                else:
-                    exc = pending.exception()
-                    if exc is not None:
-                        async with self._async_lock:
-                            if self._pending is pending:
-                                self._pending = None
+            await self._reset_pending_after_failure(pending)
             raise
 
-        async with self._async_lock:
+    async def _reset_pending_after_failure(self, pending: asyncio.Future) -> None:
+        if not pending.done():
+            return
+        # Reset pending on failure/cancellation to allow retries.
+        if pending.cancelled():
+            await self._clear_pending_if_matches(pending)
+            return
+        exc = pending.exception()
+        if exc is not None:
+            await self._clear_pending_if_matches(pending)
+
+    async def _clear_pending_if_matches(self, pending: asyncio.Future) -> None:
+        async with self._ensure_async_lock():
+            if self._pending is pending:
+                self._pending = None
+
+    async def _finalize_pending(self, pending: asyncio.Future, result: T) -> None:
+        async with self._ensure_async_lock():
             if self._instance is _LAZY_UNRESOLVED:
                 self._instance = result
             if self._pending is pending:
                 self._pending = None
-        return result
 
     def __await__(self):
         return self.aget().__await__()

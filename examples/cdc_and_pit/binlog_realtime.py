@@ -15,9 +15,6 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._io_utils import write_jsonl
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_data.cdc.checkpoint import build_checkpoint
 from di_effect_data.cdc.metrics import compute_cdc_metrics
 from di_effect_data.cdc.zipper import merge_cdc_events
@@ -34,6 +31,8 @@ from di_effect_data.pipeline.steps import step
 from di_effect_dataeng.io_connectors.registry import register_binlog_io
 from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
 from di_effect_dataeng.io_connectors.registry import register_file_io
+from examples.solutions.data_platform._shared._io_utils import write_jsonl
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Config

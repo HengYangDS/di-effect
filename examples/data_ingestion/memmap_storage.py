@@ -10,8 +10,6 @@ from pathlib import Path
 from typing import Dict
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_data.io_runtime import IOManager
@@ -22,6 +20,7 @@ from di_effect_data.memmap.steps import memmap_source_step
 from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Helpers

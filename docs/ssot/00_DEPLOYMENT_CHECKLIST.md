@@ -256,7 +256,7 @@ completion of Phase 9 (CI/CD Integration & Format Validation).
 
 **Broken Links**:
 
-1. Run linkcheck: `python scripts/lint/check_doc_links.py`
+1. Run linkcheck: `python -m scripts.lint.check_doc_links`
 2. Fix or update broken links
 3. Re-run validation
 4. Commit and push
@@ -390,16 +390,16 @@ python -m sphinx -b html docs var/artifacts/docs/html
 ```bash
 
 # Link validation (internal)
-python scripts/lint/check_doc_links.py
+python -m scripts.lint.check_doc_links
 
 # Size monitoring
-python scripts/checks/check_doc_size.py
+python -m scripts.checks.check_doc_size
 
 # Format validation
-python scripts/checks/check_doc_format.py
+python -m scripts.checks.check_doc_format
 
 # Metrics generation
-python scripts/checks/check_doc_metrics.py
+python -m scripts.checks.check_doc_metrics
 ```
 
 ### Maintenance
@@ -407,10 +407,10 @@ python scripts/checks/check_doc_metrics.py
 ```bash
 
 # Automatic format fixes
-python scripts/maintenance/fix_doc_format.py
+python -m scripts.maintenance.fix_doc_format
 
 # Add missing dates
-python scripts/maintenance/add_doc_dates.py
+python -m scripts.maintenance.add_doc_dates
 
 # Full policy gate (all SSOT checks)
 python -m scripts.run.run_policy

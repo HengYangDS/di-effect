@@ -10,8 +10,6 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_data.cdc.checkpoint import build_checkpoint
 from di_effect_data.cdc.checkpoint import build_watermark
@@ -22,6 +20,7 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 from di_effect_data.streaming import register_kafka_io
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Config

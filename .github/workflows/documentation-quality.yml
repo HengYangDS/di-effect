@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "::group::Generate All Docs Toctree"
-          python scripts/maintenance/generate_docs_toctree.py
+          python -m scripts.maintenance.generate_docs_toctree
           git diff --stat
           git diff --exit-code
           echo "::endgroup::"
@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "::group::Normalize Markdown EOF"
-          python scripts/maintenance/normalize_markdown_eof.py
+          python -m scripts.maintenance.normalize_markdown_eof
           git diff --stat
           git diff --exit-code
           echo "::endgroup::"
@@ -71,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "::group::Auto-fix SSOT Markdown"
-          python scripts/maintenance/fix_doc_format.py
+          python -m scripts.maintenance.fix_doc_format
           git diff --stat
           git diff --exit-code
           echo "::endgroup::"
@@ -80,7 +80,7 @@ jobs:
         id: check-links
         run: |
           echo "::group::Link Validation"
-          python scripts/lint/check_doc_links.py
+          python -m scripts.lint.check_doc_links
           echo "::endgroup::"
 
       - name: Check documentation size limits
@@ -88,14 +88,14 @@ jobs:
         continue-on-error: true
         run: |
           echo "::group::Size Validation"
-          python scripts/checks/check_doc_size.py
+          python -m scripts.checks.check_doc_size
           echo "::endgroup::"
 
       - name: Generate documentation metrics
         id: metrics
         run: |
           echo "::group::Metrics Generation"
-          python scripts/checks/check_doc_metrics.py
+          python -m scripts.checks.check_doc_metrics
           echo "::endgroup::"
 
       - name: Check documentation format
@@ -103,7 +103,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "::group::Format Validation"
-          python scripts/checks/check_doc_format.py
+          python -m scripts.checks.check_doc_format
           echo "::endgroup::"
 
       - name: Sphinx linkcheck

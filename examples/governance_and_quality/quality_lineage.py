@@ -11,7 +11,6 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._io_utils import write_json
 from examples.solutions.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
 
 from di_effect_core.optional.core import optional_available
@@ -23,6 +22,7 @@ from di_effect_dataeng.quality.engines import _SODA_CORE
 from di_effect_dataeng.quality.engines import run_great_expectations_checks
 from di_effect_dataeng.quality.engines import run_soda_checks
 from di_effect_governance.lineage import LineageGraph
+from examples.solutions.data_platform._shared._io_utils import write_json
 
 # ============================================================================
 # Config

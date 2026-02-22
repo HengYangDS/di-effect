@@ -8,8 +8,6 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
@@ -22,6 +20,7 @@ from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.lineage import LineageGraph
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Config

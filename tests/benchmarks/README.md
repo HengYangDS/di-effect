@@ -88,16 +88,16 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-js
 ```bash
 # Create initial baseline
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
-python scripts/benchmarks/baseline.py save initial
+python -m scripts.benchmarks.baseline save initial
 
 # List all baselines
-python scripts/benchmarks/baseline.py list
+python -m scripts.benchmarks.baseline list
 
 # Set specific baseline as current
-python scripts/benchmarks/baseline.py set 1
+python -m scripts.benchmarks.baseline set 1
 
 # Compare current run against baseline
-python scripts/benchmarks/compare.py --threshold 0.20
+python -m scripts.benchmarks.compare --threshold 0.20
 ```
 
 ---
@@ -121,7 +121,7 @@ test_simple_resolution     34.3000  707.7000  45.2590  58.9203  36.7000  1.6000 
 
 ## Performance Expectations
 
-Current baseline (Python 3.14, Windows):
+Current baseline (Windows, update for your environment):
 
 - Simple resolution: ~45 μs (22K ops/sec)
 - Singleton cache hits: ~6 μs (150K ops/sec) ⚡

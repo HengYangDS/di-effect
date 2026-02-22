@@ -18,10 +18,10 @@
     "script": {
       "order": [
         "Imports",
+        "Local Imports",
         "Exports",
         "Config",
         "CLI",
-        "Local Imports",
         "Helpers",
         "Tests",
         "Main",
@@ -40,10 +40,10 @@
     "example": {
       "order": [
         "Imports",
+        "Local Imports",
         "Exports",
         "Config",
         "CLI",
-        "Local Imports",
         "Helpers",
         "Tests",
         "Main",

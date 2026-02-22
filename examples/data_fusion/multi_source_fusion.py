@@ -14,9 +14,6 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from examples.solutions.data_platform._shared._io_utils import write_csv
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from di_effect_data.fusion import merge_latest_rows
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import run_pipeline_with_io
@@ -33,6 +30,8 @@ from di_effect_data.pipeline.steps import step
 from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
 from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_dataeng.io_connectors.registry import register_rdbms_io
+from examples.solutions.data_platform._shared._io_utils import write_csv
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Config
