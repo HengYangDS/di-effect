@@ -6,7 +6,6 @@
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
-
 from examples.orchestration._factor_scheduler.calculator import FactorCalculator
 from examples.orchestration._factor_scheduler.constants import DEFAULT_FACTORS
 from examples.orchestration._factor_scheduler.constants import DEFAULT_LOOKBACK_DAYS

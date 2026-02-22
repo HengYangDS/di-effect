@@ -14,6 +14,14 @@ day-to-day work but required for policy gates and CI templates.
 
 ---
 
+## Classification
+
+- Templates: `.config/ci/`, `.config/ide/pycharm`, `.config/env/` (runtime `.env` examples only).
+- Tooling configs: `.config/lint/`, `.config/tooling/` (developer tool definitions).
+- Generated manifests: `.config/requirements/` (regenerate via RUN-61/RUN-63/RUN-72/RUN-73).
+
+---
+
 ## pre-commit
 
 Install and run (config: `.pre-commit-config.yaml` at repo root). Pre-commit only auto-discovers its

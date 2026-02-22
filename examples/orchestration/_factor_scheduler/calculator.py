@@ -13,9 +13,8 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-
-from examples.orchestration._factor_scheduler.constants import CALCULATION_SLEEP_S
 from examples.orchestration._factor_scheduler.constants import CACHE_TTL_SECONDS
+from examples.orchestration._factor_scheduler.constants import CALCULATION_SLEEP_S
 from examples.orchestration._factor_scheduler.services import CacheService
 from examples.orchestration._factor_scheduler.services import DatabaseConnection
 from examples.orchestration._factor_scheduler.services import StorageService

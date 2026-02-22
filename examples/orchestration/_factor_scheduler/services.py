@@ -12,7 +12,6 @@ from typing import Dict
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-
 from examples.orchestration._factor_scheduler.constants import DB_QUERY_SLEEP_S
 from examples.orchestration._factor_scheduler.constants import UPLOAD_SLEEP_S
 

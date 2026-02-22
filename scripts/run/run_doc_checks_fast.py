@@ -177,33 +177,26 @@ def _run_command(label: str, command: List[str], *, root: Path) -> int:
     return result.returncode
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> int:
-    args = _build_parser().parse_args()
-    root = repo_root()
+def _resolve_markdown_paths(args: argparse.Namespace, root: Path) -> Optional[List[Path]]:
     raw_paths = [Path(item) for item in args.paths]
     if raw_paths:
-        md_paths = _expand_paths(raw_paths, root)
-    else:
-        md_paths = _collect_changed_markdown(root, base=args.base, head=args.head)
-        if md_paths is None:
-            print('Unable to resolve git diff; run scripts.run.run_doc_checks for full scan.')
-            return 1
+        return _expand_paths(raw_paths, root)
+    return _collect_changed_markdown(root, base=args.base, head=args.head)
 
-    if not md_paths:
-        print('No markdown files to check.')
-        return 0
 
-    docs_paths, ssot_paths = _partition_docs(root, md_paths)
+def _build_commands(
+    args: argparse.Namespace,
+    root: Path,
+    *,
+    md_paths: Sequence[Path],
+    docs_paths: Sequence[Path],
+    ssot_paths: Sequence[Path],
+) -> List[Tuple[str, List[str]]]:
     rel_all = _rel_paths(root, md_paths)
     rel_docs = _rel_paths(root, docs_paths) if docs_paths else []
     rel_ssot = _rel_paths(root, ssot_paths) if ssot_paths else []
-
     commands: List[Tuple[str, List[str]]] = []
+
     mdformat_command = [sys.executable, '-m', 'scripts.run.run_markdown_format', '--check']
     if rel_ssot:
         mdformat_command.append('--include-ssot')
@@ -260,10 +253,45 @@ def main() -> int:
         ]
         commands.append(('SSOT doc size (warn-only)', doc_size_command))
 
+    return commands
+
+
+def _run_commands(commands: Sequence[Tuple[str, List[str]]], *, root: Path) -> int:
     for label, command in commands:
         exit_code = _run_command(label, command, root=root)
         if exit_code != 0:
             return exit_code
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    args = _build_parser().parse_args()
+    root = repo_root()
+    md_paths = _resolve_markdown_paths(args, root)
+    if md_paths is None:
+        print('Unable to resolve git diff; run scripts.run.run_doc_checks for full scan.')
+        return 1
+
+    if not md_paths:
+        print('No markdown files to check.')
+        return 0
+
+    docs_paths, ssot_paths = _partition_docs(root, md_paths)
+    commands = _build_commands(
+        args,
+        root,
+        md_paths=md_paths,
+        docs_paths=docs_paths,
+        ssot_paths=ssot_paths,
+    )
+    exit_code = _run_commands(commands, root=root)
+    if exit_code != 0:
+        return exit_code
 
     print('Fast doc checks completed successfully.')
     return 0

@@ -137,12 +137,12 @@ repos:
         files: \.md$
       - id: check-doc-format
         name: Check documentation format (warnings only)
-        entry: python -m scripts.checks.check_doc_format --warn-only
+        entry: python -m scripts.checks.check_doc_format --warn-only --jobs 8
         language: system
         files: ^docs/ssot/.*\.md$
       - id: check-doc-size
         name: Check documentation size limits (warnings only)
-        entry: python -m scripts.checks.check_doc_size --warn-only
+        entry: python -m scripts.checks.check_doc_size --warn-only --jobs 8
         language: system
         files: ^docs/ssot/.*\.md$
       - id: check-doc-links

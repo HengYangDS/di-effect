@@ -16,9 +16,9 @@ RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomiz
 # ------------------------------------------------------------------------------
 .PHONY: help
 help:
-	@echo "Quality: check policy lint type-check format format-check"
+	@echo "Quality: check policy lint type-check format format-check precommit-fast"
 	@echo "IDE: ide-check ide-sync ide-apply"
-	@echo "Tests: test test-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix"
+	@echo "Tests: test test-fast test-changed test-changed-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix"
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
 	@echo "Docs: docs doc-checks-fast"
 	@echo "Examples: examples data-platform"
@@ -30,7 +30,7 @@ help:
 # ------------------------------------------------------------------------------
 # Quality Gates
 # ------------------------------------------------------------------------------
-.PHONY: check policy lint type-check format format-check
+.PHONY: check policy lint type-check format format-check precommit-fast
 check: policy lint test
 
 policy:
@@ -48,6 +48,9 @@ format:
 format-check:
 	python -m ruff format --check $(RUFF_PATHS)
 
+precommit-fast:
+	python -m pre_commit run
+
 # ------------------------------------------------------------------------------
 # IDE
 # ------------------------------------------------------------------------------
@@ -64,12 +67,18 @@ ide-apply:
 # ------------------------------------------------------------------------------
 # Tests
 # ------------------------------------------------------------------------------
-.PHONY: test test-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix
+.PHONY: test test-fast test-changed test-changed-fast test-unit test-integration test-e2e test-property test-benchmark test-allure matrix
 test:
 	python -m scripts.run.run_tests
 
 test-fast:
 	python -m scripts.run.run_tests --fast
+
+test-changed:
+	python -m scripts.run.run_changed_tests
+
+test-changed-fast:
+	python -m scripts.run.run_changed_tests --fast
 
 test-unit:
 	python -m scripts.run.run_tests --pytest-args tests/unit
