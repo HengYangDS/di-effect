@@ -47,6 +47,11 @@ class DataApiContract:
     freshness_sla_s: Optional[int] = None
 
     def to_dict(self) -> Dict[str, object]:
+        """Convert the contract to a serializable dictionary.
+
+        Returns:
+            Dictionary payload for the contract.
+        """
         payload: Dict[str, object] = {
             'name': self.name,
             'schema_name': self.schema_name,

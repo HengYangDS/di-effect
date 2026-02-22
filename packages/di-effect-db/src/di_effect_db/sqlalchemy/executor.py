@@ -58,6 +58,15 @@ class SqlAlchemyExecutor:
         return dict(params)
 
     def execute_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+        """Execute a SQL statement.
+
+        Args:
+            sql: SQL statement to execute.
+            params: Optional parameter mapping.
+
+        Returns:
+            Row count if available, otherwise `None`.
+        """
         sql = normalize_non_empty_str(sql, field='sql')
         params = self._normalize_params(params)
         text = self._resolve_text()
@@ -66,6 +75,18 @@ class SqlAlchemyExecutor:
         return getattr(result, 'rowcount', None)
 
     def fetch_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+        """Execute a SQL query and fetch results.
+
+        Args:
+            sql: SQL statement to execute.
+            params: Optional parameter mapping.
+
+        Returns:
+            Query results from fetchall/all.
+
+        Raises:
+            AttributeError: If the result has no supported fetch method.
+        """
         sql = normalize_non_empty_str(sql, field='sql')
         params = self._normalize_params(params)
         text = self._resolve_text()
@@ -80,9 +101,27 @@ class SqlAlchemyExecutor:
         raise AttributeError('sqlalchemy result fetch method not found')
 
     def execute_path(self, path: str, params: Mapping[str, object]) -> object:
+        """Execute a SQL file.
+
+        Args:
+            path: Path to SQL file.
+            params: Parameter mapping for the SQL file.
+
+        Returns:
+            Row count if available, otherwise `None`.
+        """
         return self.execute_sql(read_sql_file(path), params)
 
     def fetch_path(self, path: str, params: Mapping[str, object]) -> object:
+        """Execute a SQL file and fetch results.
+
+        Args:
+            path: Path to SQL file.
+            params: Parameter mapping for the SQL file.
+
+        Returns:
+            Query results from fetchall/all.
+        """
         return self.fetch_sql(read_sql_file(path), params)
 
 

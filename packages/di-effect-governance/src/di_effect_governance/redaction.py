@@ -33,6 +33,17 @@ __all__ = [
 
 
 def normalize_redact_keys(keys: Optional[object]) -> Tuple[str, ...]:
+    """Normalize redaction keys input into a tuple.
+
+    Args:
+        keys: String, list/tuple, or None.
+
+    Returns:
+        Tuple of redaction keys.
+
+    Raises:
+        TypeError: If keys is not a supported type.
+    """
     if keys is None:
         return ()
     if isinstance(keys, str):
@@ -46,6 +57,19 @@ def normalize_redact_keys(keys: Optional[object]) -> Tuple[str, ...]:
 def redact_record(
     record: Mapping[str, object], *, keys: Sequence[str], mask: str = '***'
 ) -> Mapping[str, object]:
+    """Redact keys in a single record.
+
+    Args:
+        record: Record mapping to redact.
+        keys: Keys to redact.
+        mask: Mask value to apply.
+
+    Returns:
+        Redacted record mapping.
+
+    Raises:
+        TypeError: If record is not a mapping.
+    """
     if not isinstance(record, Mapping):
         raise TypeError('record must be a mapping')
     redact_keys = {str(key) for key in keys}
@@ -66,6 +90,16 @@ def redact_records(
     keys: Sequence[str],
     mask: str = '***',
 ) -> Tuple[Mapping[str, object], ...]:
+    """Redact keys in a collection of records.
+
+    Args:
+        records: Iterable of record mappings.
+        keys: Keys to redact.
+        mask: Mask value to apply.
+
+    Returns:
+        Tuple of redacted records.
+    """
     return tuple(redact_record(record, keys=keys, mask=mask) for record in records)
 
 
@@ -75,6 +109,19 @@ def redact_from_metadata(
     *,
     mask: str = '***',
 ) -> Tuple[Mapping[str, object], ...]:
+    """Redact records using metadata-defined keys.
+
+    Args:
+        records: Iterable of record mappings.
+        metadata: Metadata mapping containing redaction keys.
+        mask: Mask value to apply.
+
+    Returns:
+        Tuple of redacted records.
+
+    Raises:
+        TypeError: If metadata is not a mapping.
+    """
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
     keys = normalize_redact_keys(metadata.get('governance.redact_keys'))

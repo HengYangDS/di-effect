@@ -37,6 +37,17 @@ def rdbms_source(
     uri: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Build an RDBMS source spec.
+
+    Args:
+        table: Optional table name.
+        database: Optional database name.
+        uri: Optional connection URI.
+        params: Optional parameter mapping.
+
+    Returns:
+        Source spec mapping.
+    """
     payload: Dict[str, object] = {'type': 'rdbms'}
     if table is not None:
         payload['table'] = normalize_non_empty_str(table, field='source.table')
@@ -56,6 +67,18 @@ def rdbms_sink(
     mode: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Build an RDBMS sink spec.
+
+    Args:
+        table: Table name.
+        database: Optional database name.
+        uri: Optional connection URI.
+        mode: Optional sink mode.
+        params: Optional parameter mapping.
+
+    Returns:
+        Sink spec mapping.
+    """
     payload: Dict[str, object] = {
         'type': 'rdbms',
         'table': normalize_non_empty_str(table, field='sink.table'),

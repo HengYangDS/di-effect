@@ -45,6 +45,17 @@ def read_csv_rows(
     encoding: str,
     params: Optional[Mapping[str, object]] = None,
 ) -> list:
+    """Read CSV rows from disk.
+
+    Args:
+        path: CSV file path.
+        infer_types: Whether to coerce scalar types.
+        encoding: Text encoding to use.
+        params: Optional CSV parameter overrides.
+
+    Returns:
+        List of row mappings.
+    """
     rows = []
     options = resolve_csv_reader_options(params)
     options_any = cast(Dict[str, Any], options)
@@ -65,6 +76,14 @@ def write_csv_rows(
     encoding: str = 'utf-8',
     params: Optional[Mapping[str, object]] = None,
 ) -> None:
+    """Write CSV rows to disk.
+
+    Args:
+        path: CSV file path.
+        rows: Row mappings to write.
+        encoding: Text encoding to use.
+        params: Optional CSV parameter overrides.
+    """
     row_list = list(rows)
     options, fieldnames = resolve_csv_writer_options(params)
     if not row_list and not fieldnames:
@@ -87,6 +106,17 @@ def read_csv_payload(
     encoding: str,
     params: Optional[Mapping[str, object]] = None,
 ) -> list:
+    """Read CSV rows from a bytes payload.
+
+    Args:
+        payload: CSV content as bytes.
+        infer_types: Whether to coerce scalar types.
+        encoding: Text encoding to use.
+        params: Optional CSV parameter overrides.
+
+    Returns:
+        List of row mappings.
+    """
     options = resolve_csv_reader_options(params)
     options_any = cast(Dict[str, Any], options)
     text = payload.decode(encoding)
@@ -106,6 +136,16 @@ def write_csv_payload(
     encoding: str,
     params: Optional[Mapping[str, object]] = None,
 ) -> bytes:
+    """Write CSV rows to a bytes payload.
+
+    Args:
+        rows: Row mappings to write.
+        encoding: Text encoding to use.
+        params: Optional CSV parameter overrides.
+
+    Returns:
+        CSV bytes payload.
+    """
     row_list = list(rows)
     options, fieldnames = resolve_csv_writer_options(params)
     if not row_list and not fieldnames:

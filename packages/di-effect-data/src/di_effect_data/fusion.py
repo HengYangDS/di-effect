@@ -37,6 +37,16 @@ def merge_latest_rows(
     key_field: str,
     ts_field: str,
 ) -> List[Mapping[str, object]]:
+    """Merge rows keeping the latest by timestamp per key.
+
+    Args:
+        *sources: Row iterables to merge.
+        key_field: Field containing the primary key.
+        ts_field: Field containing the timestamp.
+
+    Returns:
+        List of latest rows per key.
+    """
     merged: Dict[str, Mapping[str, object]] = {}
     for row in [item for source in sources for item in list(source)]:
         key = str(row[key_field])
@@ -56,6 +66,19 @@ def build_multi_source_cdc_payload(
     source_field: str = 'source',
     after_fields: Optional[Sequence[str]] = None,
 ) -> Dict[str, object]:
+    """Build a CDC payload from multiple source rows.
+
+    Args:
+        rdbms_rows: Rows from the RDBMS source.
+        csv_rows: Rows from the CSV source.
+        key_field: Field containing the primary key.
+        ts_field: Field containing the timestamp.
+        source_field: Field containing the source identifier.
+        after_fields: Optional list of fields to include in the `after` payload.
+
+    Returns:
+        CDC payload with normalized events and metrics.
+    """
     rdbms_list = list(rdbms_rows)
     csv_list = list(csv_rows)
     events: List[Event] = []

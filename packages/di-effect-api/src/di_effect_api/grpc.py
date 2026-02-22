@@ -62,6 +62,7 @@ class GrpcContext:
     metadata: Mapping[str, str] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize fields after initialization."""
         if self.method is not None:
             method = normalize_non_empty_str(self.method, field='method')
             object.__setattr__(self, 'method', method)

@@ -40,6 +40,7 @@ class DdbConfig:
     password: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize connection config fields."""
         object.__setattr__(self, 'url', normalize_non_empty_str(self.url, field='url'))
         object.__setattr__(self, 'user', normalize_optional_str(self.user, field='user'))
         object.__setattr__(
@@ -60,6 +61,7 @@ class DdbPoolConfig:
     keepalive_s: Optional[float] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize pool config fields."""
         object.__setattr__(self, 'url', normalize_non_empty_str(self.url, field='url'))
         object.__setattr__(self, 'user', normalize_optional_str(self.user, field='user'))
         object.__setattr__(

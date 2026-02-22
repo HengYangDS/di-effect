@@ -133,13 +133,17 @@ class Effect(Generic[R, E, T]):
         return self._fn(ctx)
 
     def __lshift__(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
+        """Alias for map."""
         return self.map(f)
 
     def __rshift__(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
+        """Alias for bind."""
         return self.bind(f)
 
     def __or__(self, other: 'Effect[R, E, T]') -> 'Effect[R, E, T]':
+        """Alias for alt."""
         return self.alt(other)
 
     def __matmul__(self, other: 'Effect[R, E, U]') -> 'Effect[R, E, Tuple[T, U]]':
+        """Alias for zip."""
         return self.zip(other)

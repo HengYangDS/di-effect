@@ -44,6 +44,20 @@ def build_data_map_snapshot(  # noqa: C901 - explicit snapshot assembly
     release_version: Optional[str] = None,
     dataset_overrides: Optional[Mapping[str, Mapping[str, object]]] = None,
 ) -> Dict[str, object]:
+    """Build a data map snapshot for pipeline specs.
+
+    Args:
+        specs: Pipeline specs to include in the snapshot.
+        snapshot_time: Snapshot timestamp override (ISO-8601).
+        release_version: Release version to include in the payload.
+        dataset_overrides: Per-dataset metadata overrides.
+
+    Returns:
+        Snapshot payload with datasets and lineage edges.
+
+    Raises:
+        ValueError: When specs is empty.
+    """
     if isinstance(specs, PipelineSpec):
         specs = (specs,)
     if not specs:

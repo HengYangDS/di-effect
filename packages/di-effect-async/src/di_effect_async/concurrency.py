@@ -52,12 +52,13 @@ async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T
 
     Raises:
         ValueError: When limit is not positive.
-        Exception: Re-raises the first exception after awaiting all tasks.
 
     Notes:
         Awaitables are scheduled lazily to avoid holding all tasks in memory.
+        Exceptions raised by awaitables are re-raised after draining tasks.
     """
-    _validate_limit(limit)
+    if limit <= 0:
+        raise ValueError('limit must be positive')
     iterator = iter(coros)
     pending = set()
     task_index = {}
@@ -173,11 +174,6 @@ def _fill_pending(iterator, pending, task_index, limit, total):
 def _cancel_pending(pending):
     for task in pending:
         task.cancel()
-
-
-def _validate_limit(limit: int) -> None:
-    if limit <= 0:
-        raise ValueError('limit must be positive')
 
 
 def _raise_first_exception(first_exception) -> None:

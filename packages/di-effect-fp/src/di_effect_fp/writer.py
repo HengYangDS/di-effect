@@ -50,21 +50,46 @@ class Writer(Generic[E, T, W]):
 
     @staticmethod
     def from_callable(fn: Callable[[], Tuple[T, W]]) -> 'Writer[Exception, T, W]':
+        """Wrap a callable into a Writer.
+
+        Args:
+            fn: Callable that returns (value, log).
+
+        Returns:
+            Writer that yields Success results.
+        """
         def run() -> Result[Exception, Tuple[T, W]]:
             return Result.success(fn())
 
         return Writer(run)
 
     def run(self) -> Result[E, Tuple[T, W]]:
+        """Execute the writer computation."""
         return self._fn()
 
     def map(self, f: Callable[[T], U]) -> 'Writer[E, U, W]':
+        """Map over the success value while preserving the log.
+
+        Args:
+            f: Mapping function for the value.
+
+        Returns:
+            New Writer with mapped value.
+        """
         def _mapped() -> Result[E, Tuple[U, W]]:
             return self._fn().map(lambda pair: (f(pair[0]), pair[1]))
 
         return Writer(_mapped)
 
     def flat_map(self, f: Callable[[T], 'Writer[E, U, W]']) -> 'Writer[E, U, W]':
+        """Chain another Writer-producing function.
+
+        Args:
+            f: Function that returns another Writer.
+
+        Returns:
+            New Writer that sequences the two computations.
+        """
         def _chained() -> Result[E, Tuple[U, W]]:
             def _next(pair: Tuple[T, W]) -> Result[E, Tuple[U, W]]:
                 value, log = pair
@@ -75,6 +100,7 @@ class Writer(Generic[E, T, W]):
         return Writer(_chained)
 
     def to_effect(self) -> Effect[None, E, Tuple[T, W]]:
+        """Convert to a core Effect."""
         return Effect(lambda _ctx: self._fn())
 
 

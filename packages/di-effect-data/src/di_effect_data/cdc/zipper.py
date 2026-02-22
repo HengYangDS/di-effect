@@ -58,6 +58,23 @@ def build_zipper_row(
     is_current: bool,
     payload_hash_value: Optional[str] = None,
 ) -> Row:
+    """Build a zipper table row.
+
+    Args:
+        pk: Primary key value.
+        payload: Serialized payload.
+        source_ts: Source timestamp.
+        source_seq: Source sequence number.
+        ingest_ts: Ingest timestamp.
+        op: Operation type.
+        version: Version number.
+        valid_to_ts: Valid-to timestamp.
+        is_current: Whether the row is current.
+        payload_hash_value: Optional payload hash.
+
+    Returns:
+        Zipper row mapping.
+    """
     row: Row = {
         'pk': pk,
         'payload': payload,
@@ -76,6 +93,14 @@ def build_zipper_row(
 
 
 def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
+    """Merge CDC events into zipper rows.
+
+    Args:
+        events: Iterable of CDC event mappings.
+
+    Returns:
+        List of zipper rows.
+    """
     ordered = sorted(normalize_cdc_events(events), key=event_sort_key)
     rows: List[Row] = []
     current_index: Dict[str, int] = {}

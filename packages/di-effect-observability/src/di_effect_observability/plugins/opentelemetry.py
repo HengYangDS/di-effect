@@ -59,6 +59,13 @@ class OpenTelemetryPlugin:
         slow_threshold_ms: float = 100.0,
         enabled: bool = True,
     ) -> None:
+        """Initialize the OpenTelemetry plugin.
+
+        Args:
+            service_name: Service name for telemetry.
+            slow_threshold_ms: Threshold for slow resolve metrics.
+            enabled: Whether to enable the plugin.
+        """
         self.service_name = service_name
         self.slow_threshold_ms = slow_threshold_ms
         self.enabled = False
@@ -108,6 +115,7 @@ class OpenTelemetryPlugin:
 
     @hookimpl
     def on_event(self, event):
+        """Handle hook events and emit telemetry."""
         if not self.enabled:
             return
         handler = self._handlers.get(event.name)
@@ -115,6 +123,7 @@ class OpenTelemetryPlugin:
             handler(event)
 
     def manifest(self) -> PluginManifest:
+        """Return plugin manifest metadata."""
         return PluginManifest(
             name='opentelemetry',
             plugin_type='observability',

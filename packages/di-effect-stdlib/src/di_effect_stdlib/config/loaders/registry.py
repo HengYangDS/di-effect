@@ -71,8 +71,8 @@ def register_config_loader(extension: str, loader: Callable[[str], Mapping[str, 
         extension: File extension to register (e.g., ".json").
         loader: Loader callable returning a mapping.
 
-    Returns:
-        None.
+    Raises:
+        RuntimeError: Global config loader registry is not supported.
     """
     del extension, loader
     raise RuntimeError(
@@ -94,6 +94,9 @@ def reset_config_loaders() -> None:
 
     Notes:
         Restores the built-in loader registry and marks it ready.
+
+    Raises:
+        RuntimeError: Global config loader registry is not supported.
     """
     raise RuntimeError('Global config loader registry was removed; nothing to reset.')
 
@@ -113,7 +116,7 @@ def load_config_file(
         Mapping of configuration values.
 
     Raises:
-        _ConfigError: If extension is missing or unsupported.
+        ConfigError: If extension is missing or unsupported.
     """
     if not isinstance(loaders, Mapping):
         raise _ConfigError('Config loaders must be a mapping', path=path)

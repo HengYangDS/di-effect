@@ -49,6 +49,14 @@ class HybridCachePolicy:
     require_cross_process_reuse: bool = False
 
     def should_enable(self, metrics: HybridCacheMetrics) -> bool:
+        """Return whether metrics satisfy the policy.
+
+        Args:
+            metrics: Runtime metrics to evaluate.
+
+        Returns:
+            True if hybrid cache should be enabled.
+        """
         return (
             metrics.qps >= self.min_qps
             and metrics.hit_rate >= self.min_hit_rate

@@ -90,12 +90,15 @@ class Timer:
         return self.duration
 
     def __enter__(self) -> 'Timer':
+        """Enter the context manager and start timing."""
         return self.start()
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        """Exit the context manager and stop timing."""
         self.stop()
 
     def __call__(self, func: Callable[..., Any]) -> Callable[..., Any]:
+        """Wrap a callable to time its execution."""
         @wraps(func, feature='stdlib.timer')
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             with self:

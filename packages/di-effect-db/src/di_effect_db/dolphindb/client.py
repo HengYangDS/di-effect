@@ -67,6 +67,20 @@ def create_dolphindb_session(
     password: Optional[str] = None,
     dolphindb_module: Optional[object] = None,
 ) -> Any:
+    """Create and connect a DolphinDB session.
+
+    Args:
+        config: DolphinDB config or URL string.
+        module: Optional DolphinDB module override.
+        session_factory: Optional session factory override.
+        connect: Optional connect callable override.
+        user: Optional username override.
+        password: Optional password override.
+        dolphindb_module: Optional DolphinDB module override (legacy name).
+
+    Returns:
+        Connected DolphinDB session.
+    """
     resolved_module = module or dolphindb_module or _DOLPHINDB.require('create_dolphindb_session')
     if isinstance(config, str):
         resolved_config = DdbConfig(config, user=user, password=password)
@@ -125,6 +139,15 @@ class DolphinDbSession:
         session: Optional[Any] = None,
         dolphindb_module: Optional[object] = None,
     ) -> None:
+        """Initialize a DolphinDB session wrapper.
+
+        Args:
+            url: DolphinDB URL.
+            user: Optional username.
+            password: Optional password.
+            session: Optional pre-created session.
+            dolphindb_module: Optional DolphinDB module override.
+        """
         self._url = normalize_non_empty_str(url, field='url')
         self._user = normalize_optional_str(user, field='user')
         self._password = normalize_optional_str(password, field='password')
@@ -142,6 +165,15 @@ class DolphinDbSession:
         script_path: str,
         params: Optional[Mapping[str, object]] = None,
     ) -> object:
+        """Run a script file on the session.
+
+        Args:
+            script_path: Path to DolphinDB script.
+            params: Optional script parameters.
+
+        Returns:
+            Script execution result.
+        """
         return run_dolphindb_script(self.session, script_path, params=params)
 
     def run_inline(
@@ -149,6 +181,18 @@ class DolphinDbSession:
         script: str,
         params: Optional[Mapping[str, object]] = None,
     ) -> object:
+        """Run inline DolphinDB script text.
+
+        Args:
+            script: Script text to execute.
+            params: Optional script parameters.
+
+        Returns:
+            Script execution result.
+
+        Raises:
+            RuntimeError: If the script does not return a result.
+        """
         run_inline = _resolve_run_inline(self.session)
         payload = _call_with_params(run_inline, script, params or {})
         if payload is not None:

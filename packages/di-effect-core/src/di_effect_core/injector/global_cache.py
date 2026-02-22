@@ -44,6 +44,12 @@ class GlobalCache:
     """Process-local TTL cache with explicit lifecycle."""
 
     def __init__(self, maxsize: int, ttl_s: int) -> None:
+        """Initialize the cache with size and TTL limits.
+
+        Args:
+            maxsize: Maximum number of cache entries.
+            ttl_s: Time-to-live in seconds for each entry.
+        """
         if maxsize <= 0:
             raise ValueError('GlobalCache maxsize must be positive')
         if ttl_s <= 0:

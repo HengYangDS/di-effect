@@ -41,6 +41,17 @@ _DURATION_RE = re.compile(
 
 
 def parse_backfill_window(window: str) -> Tuple[datetime, datetime]:
+    """Parse a backfill window string into start/end datetimes.
+
+    Args:
+        window: Backfill window in `start/end` form.
+
+    Returns:
+        Tuple of (start, end) datetimes in UTC.
+
+    Raises:
+        ValueError: If the window is invalid or end is before start.
+    """
     if not window or '/' not in window:
         raise ValueError('backfill window must be start/end')
     start_raw, end_raw = window.split('/', 1)
@@ -52,6 +63,17 @@ def parse_backfill_window(window: str) -> Tuple[datetime, datetime]:
 
 
 def parse_event_window(duration: str) -> timedelta:
+    """Parse an ISO-8601 duration string into a timedelta.
+
+    Args:
+        duration: Duration string (e.g., PT6H).
+
+    Returns:
+        Parsed timedelta.
+
+    Raises:
+        ValueError: If the duration is missing or invalid.
+    """
     if not duration:
         raise ValueError('event window duration is required')
     match = _DURATION_RE.match(duration.strip())
@@ -72,6 +94,19 @@ def split_backfill_window(
     granularity: str,
     max_runs: Optional[int] = None,
 ) -> Tuple[Tuple[str, str], ...]:
+    """Split a backfill window into smaller ranges.
+
+    Args:
+        window: Backfill window in `start/end` form.
+        granularity: Split granularity (hour/day/week/month).
+        max_runs: Optional maximum number of ranges to return.
+
+    Returns:
+        Tuple of (start, end) ISO timestamps for each range.
+
+    Raises:
+        ValueError: If granularity is unsupported or window is invalid.
+    """
     start, end = parse_backfill_window(window)
     granularity = granularity.lower()
     ranges = []

@@ -64,7 +64,9 @@ CAP_EXPORT_FORMAT_DEFINITION = 'export.format.definition'
 class OrchestrationAdapter(Protocol):
     """Minimal adapter contract for orchestration exports."""
 
-    def manifest(self) -> 'AdapterManifest': ...  # pragma: no cover
+    def manifest(self) -> 'AdapterManifest':  # pragma: no cover
+        """Return adapter manifest metadata."""
+        ...
 
     def validate(
         self,
@@ -73,13 +75,35 @@ class OrchestrationAdapter(Protocol):
         strict: bool = True,
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
-    ) -> list: ...  # pragma: no cover
+    ) -> list:  # pragma: no cover
+        """Validate a pipeline spec for export.
+
+        Args:
+            spec: Pipeline specification.
+            strict: Whether to treat warnings as errors.
+            profile: Optional metadata profile name.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            List of validation issues.
+        """
+        ...
 
     def export(
         self,
         spec: PipelineSpec,
         context: Optional[AdapterContext] = None,
-    ) -> Mapping[str, object]: ...  # pragma: no cover
+    ) -> Mapping[str, object]:  # pragma: no cover
+        """Export a pipeline spec into orchestration artifacts.
+
+        Args:
+            spec: Pipeline specification.
+            context: Optional adapter context.
+
+        Returns:
+            Mapping of export artifacts.
+        """
+        ...
 
 
 # ============================================================================
@@ -98,6 +122,7 @@ class AdapterManifest:
     version: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize manifest fields."""
         object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
         object.__setattr__(
             self, 'adapter_type', normalize_non_empty_str(self.adapter_type, field='adapter_type')

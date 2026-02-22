@@ -34,6 +34,12 @@ __all__ = [
 
 
 def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
+    """Register the plan command with the doctor CLI.
+
+    Args:
+        doctor: Typer app for doctor commands.
+        typer: Typer module for CLI options.
+    """
     factory_option = typer.Option(
         None,
         '--factory',

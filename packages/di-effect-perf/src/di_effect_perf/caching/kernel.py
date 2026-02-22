@@ -160,6 +160,20 @@ def build_async_cache_decorator(
     feature: str,
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Callable[..., Any]:
+    """Build an async cache decorator for a function.
+
+    Args:
+        func: Target async function.
+        key_func: Cache key generator override.
+        getter: Cache getter callable.
+        setter: Cache setter callable.
+        cache_errors: Whether to cache raised errors.
+        feature: Feature name for instrumentation.
+        is_cached: Optional predicate to detect cached values.
+
+    Returns:
+        Decorated async function.
+    """
     key_generator = resolve_key_func(key_func)
     async_handler = build_async_cached_wrapper(
         func,

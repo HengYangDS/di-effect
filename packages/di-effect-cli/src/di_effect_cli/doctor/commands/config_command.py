@@ -36,6 +36,12 @@ __all__ = [
 
 
 def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR0915
+    """Register the config command with the doctor CLI.
+
+    Args:
+        doctor: Typer app for doctor commands.
+        typer: Typer module for CLI options.
+    """
     script_option = typer.Option(
         None,
         '--script',

@@ -23,6 +23,7 @@ __all__ = ['main']
 
 
 def main() -> None:
+    """Run the doctor CLI entrypoint."""
     app = build_app()
     app()
 

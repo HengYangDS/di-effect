@@ -38,7 +38,7 @@ def merge_mappings(*mappings: Mapping[str, Any]) -> Dict[str, Any]:
         Merged dictionary (later layers override earlier ones).
 
     Raises:
-        _ConfigError: If any layer is not a mapping.
+        ConfigError: If any layer is not a mapping.
     """
     merged: Dict[str, Any] = {}
     for mapping in mappings:

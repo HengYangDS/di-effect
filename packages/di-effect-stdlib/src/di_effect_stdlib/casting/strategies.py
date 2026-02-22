@@ -118,6 +118,7 @@ class CastStrategyBase:
         Args:
             register: If True (default), automatically register this strategy.
                      Set to False for abstract base classes.
+            priority: Priority for the strategy when auto-registered.
             **kwargs: Additional keyword arguments for super().__init_subclass__.
 
         """
@@ -166,6 +167,7 @@ def register_cast_strategy(strategy: Any, *, priority: int = 0) -> None:
         strategy: Object implementing CastStrategy protocol:
             - can_cast(value: Any, target: type) -> bool
             - cast(value: Any, target: type) -> Any
+        priority: Strategy priority (higher runs first).
 
     Example:
         >>> import uuid
@@ -202,9 +204,6 @@ def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
 
     Args:
         strategies: Iterable of strategies to register.
-
-    Returns:
-        None.
     """
     _custom_strategy_registry.reset(strategies)
 

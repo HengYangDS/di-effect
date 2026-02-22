@@ -52,6 +52,7 @@ class AwsCredentials:
     region: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize credential fields after initialization."""
         access_key_id = normalize_non_empty_str(self.access_key_id, field='access_key_id')
         secret_access_key = normalize_non_empty_str(
             self.secret_access_key, field='secret_access_key'

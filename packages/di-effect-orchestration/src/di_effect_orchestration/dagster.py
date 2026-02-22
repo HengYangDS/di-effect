@@ -60,6 +60,17 @@ class DagsterAdapter:
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> list:
+        """Validate a pipeline spec for Dagster export.
+
+        Args:
+            spec: Pipeline specification.
+            strict: Whether to treat warnings as errors.
+            profile: Optional metadata profile name.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            List of validation issues.
+        """
         return spec.validate(
             registry=self.registry,
             strict=strict,
@@ -68,6 +79,7 @@ class DagsterAdapter:
         )
 
     def manifest(self) -> AdapterManifest:
+        """Return adapter manifest metadata."""
         return AdapterManifest(
             name='dagster',
             adapter_type=ADAPTER_KIND_ORCHESTRATION,
@@ -91,6 +103,22 @@ class DagsterAdapter:
         export_format: Optional[str] = None,
         policy_engine: Optional[PolicyEngine] = None,
     ) -> Mapping[str, object]:
+        """Export a pipeline spec into Dagster artifacts.
+
+        Args:
+            spec: Pipeline specification.
+            context: Optional adapter context.
+            strict: Whether to treat warnings as errors.
+            profile: Optional metadata profile name.
+            export_format: Export format override.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            Export payload mapping.
+
+        Raises:
+            ValueError: If an unsupported export format is requested.
+        """
         payload = dict(
             build_export_payload(
                 spec,

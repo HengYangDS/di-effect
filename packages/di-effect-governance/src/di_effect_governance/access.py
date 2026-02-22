@@ -48,6 +48,7 @@ class AccessRule:
     reason: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize rule fields."""
         object.__setattr__(self, 'roles', _normalize_seq(self.roles, field_name='roles'))
         object.__setattr__(self, 'tiers', _normalize_seq(self.tiers, field_name='tiers'))
         object.__setattr__(
@@ -69,6 +70,18 @@ class AccessRule:
         region: Optional[str],
         env: Optional[str],
     ) -> bool:
+        """Check whether the rule matches the provided context.
+
+        Args:
+            role: Role identifier.
+            tier: Tier identifier.
+            classification: Classification label.
+            region: Region label.
+            env: Environment identifier.
+
+        Returns:
+            True if the rule matches, otherwise False.
+        """
         if self.roles and (role is None or role not in self.roles):
             return False
         if self.tiers and (tier is None or tier not in self.tiers):
@@ -101,6 +114,13 @@ class AccessPolicy:
         deny: Sequence[AccessRule] = (),
         default_allow: bool = False,
     ) -> None:
+        """Initialize an access policy.
+
+        Args:
+            allow: Ordered allow rules.
+            deny: Ordered deny rules.
+            default_allow: Default decision when no rule matches.
+        """
         self._allow = tuple(allow)
         self._deny = tuple(deny)
         self._default_allow = bool(default_allow)
@@ -114,6 +134,18 @@ class AccessPolicy:
         region: Optional[str] = None,
         env: Optional[str] = None,
     ) -> AccessDecision:
+        """Evaluate access against policy rules.
+
+        Args:
+            role: Role identifier.
+            tier: Tier identifier.
+            classification: Classification label.
+            region: Region label.
+            env: Environment identifier.
+
+        Returns:
+            Access decision.
+        """
         for rule in self._deny:
             if rule.matches(
                 role=role, tier=tier, classification=classification, region=region, env=env

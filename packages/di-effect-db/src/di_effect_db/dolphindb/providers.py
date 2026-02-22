@@ -35,6 +35,7 @@ __all__ = [
 
 @di.pure
 def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
+    """Provide a DolphinDB client from configuration."""
     return DolphinDbSession(
         configuration.url,
         user=configuration.user,
@@ -44,6 +45,7 @@ def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
 
 @di.pure
 def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
+    """Provide a DolphinDB session pool from configuration."""
     return DolphinDbSessionPool(
         configuration.url,
         user=configuration.user,
@@ -55,4 +57,5 @@ def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool
 
 @di.pure
 def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
+    """Provide a pooled DolphinDB client from a session pool."""
     return DolphinDbPooledClient(pool)

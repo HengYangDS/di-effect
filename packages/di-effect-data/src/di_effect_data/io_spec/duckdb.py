@@ -36,6 +36,16 @@ def duckdb_source(
     database: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Build a DuckDB source spec.
+
+    Args:
+        table: Optional table name.
+        database: Optional database path.
+        params: Optional parameter mapping.
+
+    Returns:
+        Source spec mapping.
+    """
     payload: Dict[str, object] = {'type': 'duckdb'}
     if table is not None:
         payload['table'] = normalize_non_empty_str(table, field='source.table')
@@ -52,6 +62,17 @@ def duckdb_sink(
     mode: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Build a DuckDB sink spec.
+
+    Args:
+        table: Table name.
+        database: Optional database path.
+        mode: Optional sink mode.
+        params: Optional parameter mapping.
+
+    Returns:
+        Sink spec mapping.
+    """
     payload: Dict[str, object] = {
         'type': 'duckdb',
         'table': normalize_non_empty_str(table, field='sink.table'),

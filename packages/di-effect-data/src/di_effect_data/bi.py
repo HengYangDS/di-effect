@@ -54,6 +54,11 @@ class BiContract:
     lineage_emit: Optional[bool] = None
 
     def to_dict(self) -> Dict[str, object]:
+        """Convert the contract to a serializable dictionary.
+
+        Returns:
+            Dictionary payload for the contract.
+        """
         payload: Dict[str, object] = {
             'model': self.model,
             'metrics': list(self.metrics),

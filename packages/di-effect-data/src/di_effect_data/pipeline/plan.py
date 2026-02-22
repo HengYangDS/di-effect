@@ -58,6 +58,7 @@ class PipelinePlan:
     edges: Tuple[Edge, ...]
 
     def ordered_steps(self) -> Tuple[StepSpec, ...]:
+        """Return ordered step specs."""
         step_map = self.spec.step_map()
         return tuple(step_map[name] for name in self.order)
 
@@ -76,6 +77,19 @@ class PipelineCompiler:
         policy_engine: Optional[PolicyEngine] = None,
         **_kwargs: object,
     ) -> PipelinePlan:
+        """Compile a pipeline spec into a plan.
+
+        Args:
+            spec: Pipeline specification.
+            registry: Optional metadata registry for validation.
+            strict: Whether to treat warnings as errors.
+            profile: Optional metadata profile name.
+            policy_engine: Optional policy engine for validation.
+            **_kwargs: Ignored extra compiler arguments.
+
+        Returns:
+            Compiled pipeline plan.
+        """
         spec.assert_valid(
             registry=registry,
             strict=strict,
@@ -105,6 +119,17 @@ class PipelineRunner:
         injector: Optional[Injector] = None,
         **_kwargs: object,
     ) -> Mapping[str, Result]:
+        """Execute a pipeline plan locally.
+
+        Args:
+            plan: Pipeline plan to execute.
+            overrides: Optional dependency overrides.
+            injector: Optional injector instance.
+            **_kwargs: Ignored extra runner arguments.
+
+        Returns:
+            Mapping of step name to Result.
+        """
         overrides = dict(overrides or {})
         injector = injector or Injector()
         results = {}
@@ -122,6 +147,18 @@ def compile_pipeline(
     profile: Optional[str] = 'base',
     policy_engine: Optional[PolicyEngine] = None,
 ) -> PipelinePlan:
+    """Compile a pipeline spec using the default compiler.
+
+    Args:
+        spec: Pipeline specification.
+        registry: Optional metadata registry for validation.
+        strict: Whether to treat warnings as errors.
+        profile: Optional metadata profile name.
+        policy_engine: Optional policy engine for validation.
+
+    Returns:
+        Compiled pipeline plan.
+    """
     return core_compile_spec(
         spec,
         DEFAULT_PIPELINE_COMPILER,

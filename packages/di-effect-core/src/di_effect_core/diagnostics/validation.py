@@ -95,6 +95,7 @@ class ValidationReport(Exception):  # noqa: N818 - report is not an error type
         }
 
     def __attrs_post_init__(self) -> None:
+        """Initialize the exception message after attrs construction."""
         Exception.__init__(self, 'ValidationReport({0} issues)'.format(len(self.issues)))
 
     def merge(self, *reports: 'ValidationReport') -> 'ValidationReport':

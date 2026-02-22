@@ -35,6 +35,16 @@ def build_schema_checkpoint(
     name: str = 'unknown',
     version: str = 'unknown',
 ) -> Mapping[str, object]:
+    """Build a schema checkpoint from data columns.
+
+    Args:
+        data: Data object with columns/schema.
+        name: Schema name.
+        version: Schema version.
+
+    Returns:
+        Schema checkpoint mapping.
+    """
     columns = _columns(data)
     return {
         'name': str(name),
@@ -50,6 +60,20 @@ def validate_schema_checkpoint(
     *,
     allow_extra: bool = False,
 ) -> bool:
+    """Validate data against a schema checkpoint.
+
+    Args:
+        data: Data object with columns/schema.
+        checkpoint: Schema checkpoint mapping.
+        allow_extra: Whether to allow extra columns.
+
+    Returns:
+        True when data matches the checkpoint.
+
+    Raises:
+        TypeError: If checkpoint schema is invalid.
+        ValueError: If columns do not match.
+    """
     if not isinstance(checkpoint, Mapping):
         raise TypeError('checkpoint must be a mapping')
     expected = checkpoint.get('columns')

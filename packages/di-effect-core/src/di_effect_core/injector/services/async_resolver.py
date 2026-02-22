@@ -68,6 +68,11 @@ class AsyncResolver:
     """Async resolution helpers bound to an injector context."""
 
     def __init__(self, ctx: AsyncInjectorContext) -> None:
+        """Initialize the async resolver.
+
+        Args:
+            ctx: Async injector context.
+        """
         self._ctx = ctx
 
     async def resolve(self, dep_key: keys.DepKey) -> Any:
@@ -82,6 +87,7 @@ class AsyncResolver:
         Raises:
             DependencyCycleError: If a dependency cycle is detected.
             DependencyNotFoundError: If the dependency is missing.
+            ResolutionDepthExceededError: If resolution exceeds max depth.
         """
         key = normalize_dep_key(dep_key)
         key = self._ctx._registry.resolve_alias(key)

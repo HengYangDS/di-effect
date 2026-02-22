@@ -91,6 +91,11 @@ class HookManager:
     """Hook manager wrapper around Pluggy."""
 
     def __init__(self, sampler: Optional[EventSampler] = None) -> None:
+        """Initialize the hook manager.
+
+        Args:
+            sampler: Optional event sampler.
+        """
         self.pm = pluggy.PluginManager('di_effect_core')
         self.pm.add_hookspecs(HookSpecs)
         self._sampler = sampler
@@ -264,6 +269,7 @@ def build_hook_context(
         graph_version: Current dependency graph version.
         path: Resolution path stack for the current execution.
         scope_name: Active scope name.
+        backend_info: Optional backend metadata override.
 
     Returns:
         Context dictionary merged with ambient event context.

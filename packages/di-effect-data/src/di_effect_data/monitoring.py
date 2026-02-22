@@ -36,6 +36,18 @@ __all__ = [
 
 
 def compute_backpressure_ratio(current: int, capacity: int) -> float:
+    """Compute the current backpressure ratio.
+
+    Args:
+        current: Current in-flight items.
+        capacity: Maximum capacity.
+
+    Returns:
+        Backpressure ratio between current and capacity.
+
+    Raises:
+        ValueError: If inputs are negative or capacity is zero.
+    """
     if capacity <= 0:
         raise ValueError('capacity must be positive')
     if current < 0:
@@ -44,6 +56,14 @@ def compute_backpressure_ratio(current: int, capacity: int) -> float:
 
 
 def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> Optional[float]:
+    """Compute max CDC lag in seconds from event records.
+
+    Args:
+        events: Iterable of CDC event mappings.
+
+    Returns:
+        Max lag in seconds or `None` if no timestamps are available.
+    """
     lags = []
     for event in events:
         source_ts = event.get('source_ts') or event.get('op_ts')
@@ -58,10 +78,31 @@ def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> Optional[
 
 
 def compute_pit_merge_latency_s(start_ts: str, end_ts: str) -> float:
+    """Compute PIT merge latency in seconds.
+
+    Args:
+        start_ts: Merge start timestamp.
+        end_ts: Merge end timestamp.
+
+    Returns:
+        Merge latency in seconds.
+    """
     return (parse_ts(end_ts) - parse_ts(start_ts)).total_seconds()
 
 
 def compute_failure_rate(total: int, failed: int) -> float:
+    """Compute failure rate for runs.
+
+    Args:
+        total: Total number of runs.
+        failed: Number of failed runs.
+
+    Returns:
+        Failure rate as a float.
+
+    Raises:
+        ValueError: If totals are invalid.
+    """
     if total <= 0:
         raise ValueError('total must be positive')
     if failed < 0:
@@ -80,6 +121,24 @@ def build_monitoring_snapshot(
     stream_capacity: Optional[int] = None,
     snapshot_time: Optional[str] = None,
 ) -> dict:
+    """Build a monitoring snapshot payload.
+
+    Args:
+        cdc_events: CDC event records used to compute lag.
+        merge_start_ts: Optional PIT merge start timestamp.
+        merge_end_ts: Optional PIT merge end timestamp.
+        runs_total: Optional total run count.
+        runs_failed: Optional failed run count.
+        stream_current: Optional current stream batch size.
+        stream_capacity: Optional stream batch capacity.
+        snapshot_time: Optional snapshot timestamp.
+
+    Returns:
+        Monitoring snapshot payload.
+
+    Raises:
+        ValueError: If stream metrics are invalid.
+    """
     payload: Dict[str, object] = {}
     if snapshot_time is None:
         snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')

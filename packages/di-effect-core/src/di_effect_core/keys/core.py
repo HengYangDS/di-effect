@@ -68,6 +68,7 @@ class TypeKey:
         return self.dep_type.__qualname__
 
     def __str__(self) -> str:
+        """Return the canonical string representation."""
         return self.canonical
 
 
@@ -79,6 +80,7 @@ class NameKey:
     display: Optional[str] = attrs.field(default=None)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize canonical and display names."""
         canonical = _normalize_name(self.canonical)
         object.__setattr__(self, 'canonical', canonical)
         if self.display is None:
@@ -90,6 +92,7 @@ class NameKey:
         return self.canonical
 
     def __str__(self) -> str:
+        """Return the canonical string representation."""
         return self.canonical
 
 

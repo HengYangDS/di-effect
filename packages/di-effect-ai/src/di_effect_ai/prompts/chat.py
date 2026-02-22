@@ -44,12 +44,14 @@ class ChatMessage:
     content: str
 
     def __attrs_post_init__(self) -> None:
+        """Normalize role and content fields."""
         role = normalize_non_empty_str(self.role, field='role')
         content = normalize_non_empty_str(self.content, field='content')
         object.__setattr__(self, 'role', role)
         object.__setattr__(self, 'content', content)
 
     def to_dict(self) -> dict:
+        """Return a dict representation of the message."""
         return {'role': self.role, 'content': self.content}
 
 
@@ -60,6 +62,7 @@ class ChatPrompt:
     messages: Tuple[ChatMessage, ...] = field(factory=tuple)
 
     def to_openai_messages(self) -> List[dict]:
+        """Return OpenAI-compatible message dicts."""
         return [message.to_dict() for message in self.messages]
 
 

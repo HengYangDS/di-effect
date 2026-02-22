@@ -73,6 +73,17 @@ class AirflowAdapter:
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> list:
+        """Validate a pipeline spec for Airflow export.
+
+        Args:
+            spec: Pipeline specification.
+            strict: Whether to treat warnings as errors.
+            profile: Optional metadata profile name.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            List of validation issues.
+        """
         return spec.validate(
             registry=self.registry,
             strict=strict,
@@ -81,6 +92,7 @@ class AirflowAdapter:
         )
 
     def manifest(self) -> AdapterManifest:
+        """Return adapter manifest metadata."""
         return AdapterManifest(
             name='airflow',
             adapter_type=ADAPTER_KIND_ORCHESTRATION,
@@ -104,6 +116,22 @@ class AirflowAdapter:
         export_format: Optional[str] = None,
         policy_engine: Optional[PolicyEngine] = None,
     ) -> Mapping[str, object]:
+        """Export a pipeline spec into Airflow artifacts.
+
+        Args:
+            spec: Pipeline specification.
+            context: Optional adapter context.
+            strict: Whether to treat warnings as errors.
+            profile: Optional metadata profile name.
+            export_format: Export format override.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            Export payload mapping.
+
+        Raises:
+            ValueError: If an unsupported export format is requested.
+        """
         payload = build_export_payload(
             spec,
             context,

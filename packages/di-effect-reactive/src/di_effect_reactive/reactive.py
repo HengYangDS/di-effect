@@ -44,6 +44,7 @@ __all__ = [
 
 
 class BackpressureStrategy(str, Enum):
+    """Backpressure strategies for bounded buffers."""
     BUFFER = 'buffer'
     DROP_OLDEST = 'drop_oldest'
     DROP_LATEST = 'drop_latest'
@@ -81,9 +82,11 @@ class SimpleObservable:
     """Minimal observable implementation for fallback usage."""
 
     def __init__(self, iterable: Iterable[Any]) -> None:
+        """Initialize with an iterable data source."""
         self._iterable = iterable
 
     def subscribe(self, on_next, on_error=None, on_completed=None) -> None:
+        """Subscribe callbacks to the iterable stream."""
         try:
             for item in self._iterable:
                 on_next(item)

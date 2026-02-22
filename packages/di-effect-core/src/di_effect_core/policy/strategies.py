@@ -53,6 +53,11 @@ class StrategyRegistry(Generic[S]):
     __slots__ = ('_counter', '_dirty', '_entries', '_ordered')
 
     def __init__(self, strategies: Optional[Iterable[S]] = None) -> None:
+        """Initialize the registry.
+
+        Args:
+            strategies: Optional initial strategies to register.
+        """
         self._entries: List[StrategyEntry[S]] = []
         self._ordered: List[S] = []
         self._dirty = False
@@ -109,9 +114,11 @@ class StrategyRegistry(Generic[S]):
         return list(self._get_ordered())
 
     def __iter__(self) -> Iterator[S]:
+        """Iterate over strategies in execution order."""
         return iter(self._get_ordered())
 
     def __len__(self) -> int:
+        """Return the number of registered strategies."""
         return len(self._entries)
 
     def _get_ordered(self) -> List[S]:

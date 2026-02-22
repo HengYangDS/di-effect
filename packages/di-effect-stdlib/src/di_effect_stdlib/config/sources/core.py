@@ -42,8 +42,8 @@ def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
         source: ConfigSource instance to register.
         priority: Priority for ordering (higher runs first).
 
-    Returns:
-        None.
+    Raises:
+        RuntimeError: Global config source registry is not supported.
     """
     del source, priority
     raise RuntimeError(
@@ -65,6 +65,9 @@ def reset_config_sources() -> None:
 
     Notes:
         Restores the built-in source registry and marks it ready.
+
+    Raises:
+        RuntimeError: Global config source registry is not supported.
     """
     raise RuntimeError('Global config source registry was removed; nothing to reset.')
 

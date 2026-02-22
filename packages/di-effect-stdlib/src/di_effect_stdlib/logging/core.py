@@ -219,6 +219,12 @@ def get_logger(
         auto_configure: Override auto-configure behavior for this call.
         **initial_context: Initial context to bind
 
+    Returns:
+        Bound structlog logger.
+
+    Raises:
+        RuntimeError: If logging is not configured and auto-configure is disabled.
+
     Example:
         >>> log = get_logger(__name__, service='trading')
         >>> log.info('Trade executed', symbol='AAPL')

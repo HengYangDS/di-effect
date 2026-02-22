@@ -48,6 +48,26 @@ def memmap_source_step(  # noqa: PLR0913
     files: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> StepSpec:
+    """Build a memmap source step specification.
+
+    Args:
+        name: Step name.
+        path: Memmap path.
+        dtype: Data type.
+        shape: Memmap shape.
+        outputs: Optional output names.
+        mode: Memmap mode.
+        order: Memory order.
+        offset: Byte offset.
+        layout: Optional layout identifier.
+        manifest: Optional manifest filename.
+        shard_rows: Optional shard rows count.
+        files: Optional list of filenames.
+        metadata: Optional extra metadata.
+
+    Returns:
+        Step specification.
+    """
     source = {
         'type': 'memmap',
         'path': path,
@@ -90,6 +110,26 @@ def memmap_sink_step(  # noqa: PLR0913
     files: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> StepSpec:
+    """Build a memmap sink step specification.
+
+    Args:
+        name: Step name.
+        path: Memmap path.
+        dtype: Data type.
+        shape: Memmap shape.
+        inputs: Optional input names.
+        mode: Memmap mode.
+        order: Memory order.
+        offset: Byte offset.
+        layout: Optional layout identifier.
+        manifest: Optional manifest filename.
+        shard_rows: Optional shard rows count.
+        files: Optional list of filenames.
+        metadata: Optional extra metadata.
+
+    Returns:
+        Step specification.
+    """
     sink = {
         'type': 'memmap',
         'path': path,

@@ -50,6 +50,11 @@ class BatchExecutor:
     """Batch executor for async tasks with concurrency control."""
 
     def __init__(self, max_concurrent: int = 10) -> None:
+        """Initialize the executor.
+
+        Args:
+            max_concurrent: Maximum concurrent tasks per event loop.
+        """
         self.max_concurrent = max_concurrent
         self._semaphores = weakref.WeakKeyDictionary()
         self._semaphores_lock = threading.Lock()
@@ -75,6 +80,14 @@ class BatchExecutor:
         return value
 
     async def execute_one(self, task: Task) -> Result[Exception, Any]:
+        """Execute a single task under concurrency control.
+
+        Args:
+            task: Awaitable task or callable returning an awaitable.
+
+        Returns:
+            Result containing success value or captured exception.
+        """
         async with self._get_semaphore():
             self._stats['total'] += 1
             try:
@@ -94,6 +107,15 @@ class BatchExecutor:
         tasks: Iterable[Task],
         fail_fast: bool = False,
     ) -> List[Result[Exception, Any]]:
+        """Execute a batch of tasks.
+
+        Args:
+            tasks: Iterable of tasks to execute.
+            fail_fast: Whether to stop on the first failure.
+
+        Returns:
+            List of task results.
+        """
         if fail_fast:
             results: List[Result[Exception, Any]] = []
             for task in tasks:
@@ -107,9 +129,11 @@ class BatchExecutor:
         return await asyncio.gather(*coros)
 
     def get_stats(self) -> dict:
+        """Return a copy of execution statistics."""
         return self._stats.copy()
 
     def reset_stats(self) -> None:
+        """Reset execution statistics counters."""
         self._stats = {
             'total': 0,
             'successful': 0,

@@ -30,6 +30,12 @@ __all__ = [
 
 
 def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
+    """Register the plugins command with the doctor CLI.
+
+    Args:
+        doctor: Typer app for doctor commands.
+        typer: Typer module for CLI options.
+    """
     json_option = typer.Option(
         False,
         '--json',

@@ -44,6 +44,7 @@ class PluginManifest:
     version: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize fields after initialization."""
         object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
         object.__setattr__(
             self, 'plugin_type', normalize_non_empty_str(self.plugin_type, field='plugin_type')

@@ -154,6 +154,7 @@ def map_backend(
     Args:
         values: Initial values to load.
         mode: Backend mode ('auto', 'immutables', or 'pyrsistent').
+        selection: Optional explicit backend selection.
 
     Returns:
         MapBackend instance.
@@ -211,8 +212,8 @@ def set_map_backend_mode(mode: str) -> dict:
     Args:
         mode: Backend mode ('auto', 'immutables', or 'pyrsistent').
 
-    Returns:
-        Dict describing the selected backend.
+    Raises:
+        RuntimeError: Global backend selection is not supported.
 
     Notes:
         Global backend selection was removed; use select_map_backend() and

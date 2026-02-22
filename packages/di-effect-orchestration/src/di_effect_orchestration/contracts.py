@@ -56,6 +56,20 @@ def assert_manifest(
     require_capabilities: Optional[Iterable[str]] = None,
     require_formats: Optional[Iterable[str]] = None,
 ) -> AdapterManifest:
+    """Assert adapter manifest capabilities and formats.
+
+    Args:
+        adapter: Adapter under test.
+        require_capabilities: Capabilities that must be present.
+        require_formats: Export formats that must be present.
+
+    Returns:
+        Adapter manifest.
+
+    Raises:
+        AssertionError: If required capabilities or formats are missing.
+        TypeError: If adapter.manifest() does not return AdapterManifest.
+    """
     manifest = adapter.manifest()
     if not isinstance(manifest, AdapterManifest):
         raise TypeError('adapter manifest must be AdapterManifest')
@@ -71,6 +85,14 @@ def assert_manifest(
 
 
 def assert_export_payload(payload: Mapping[str, object]) -> None:
+    """Assert that an export payload has required keys.
+
+    Args:
+        payload: Export payload mapping.
+
+    Raises:
+        AssertionError: If required keys are missing.
+    """
     missing = [key for key in _EXPORT_KEYS if key not in payload]
     if missing:
         raise AssertionError(f'export payload missing keys: {", ".join(missing)}')
@@ -81,6 +103,19 @@ def assert_export_deterministic(
     spec: PipelineSpec,
     context: Optional[AdapterContext] = None,
 ) -> Mapping[str, object]:
+    """Assert that adapter export is deterministic.
+
+    Args:
+        adapter: Adapter under test.
+        spec: Pipeline specification.
+        context: Optional adapter context.
+
+    Returns:
+        Export payload mapping.
+
+    Raises:
+        AssertionError: If export payload differs across runs.
+    """
     payload = adapter.export(spec, context, strict=False, export_format='dict')
     payload_again = adapter.export(spec, context, strict=False, export_format='dict')
     if payload != payload_again:
@@ -94,6 +129,16 @@ def assert_export_format_errors(
     spec: PipelineSpec,
     context: Optional[AdapterContext] = None,
 ) -> None:
+    """Assert adapter rejects unknown export formats.
+
+    Args:
+        adapter: Adapter under test.
+        spec: Pipeline specification.
+        context: Optional adapter context.
+
+    Raises:
+        AssertionError: If adapter accepts an unknown export format.
+    """
     manifest = adapter.manifest()
     bad_format = 'invalid.format'
     if bad_format in manifest.export_formats:

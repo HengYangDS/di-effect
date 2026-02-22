@@ -37,6 +37,18 @@ def redis_source(
     count: Optional[int] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Build a Redis source spec payload.
+
+    Args:
+        uri: Redis connection URI.
+        match: Key match pattern.
+        decode: Whether to decode string values.
+        count: SCAN count hint.
+        params: Additional parameters for the source.
+
+    Returns:
+        Redis source spec payload.
+    """
     payload: Dict[str, object] = {
         'type': 'redis',
         'uri': normalize_non_empty_str(uri, field='source.uri'),

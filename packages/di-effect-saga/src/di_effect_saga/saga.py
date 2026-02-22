@@ -44,6 +44,7 @@ class SagaStep:
     compensate: Optional[Callable[[Any], Any]] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize fields and validate callables."""
         name = normalize_non_empty_str(self.name, field='name')
         object.__setattr__(self, 'name', name)
         if not callable(self.action):

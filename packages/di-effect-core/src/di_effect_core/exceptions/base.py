@@ -41,6 +41,13 @@ class Error(Exception):
     default_code: Optional[str] = None
 
     def __init__(self, message: str, code: Optional[str] = None, **context: Any) -> None:
+        """Initialize the error with message, code, and context.
+
+        Args:
+            message: Error message text.
+            code: Optional error code override.
+            **context: Structured context values.
+        """
         super().__init__(message)
         self.message = message
         self.code = code if code is not None else self.default_code

@@ -37,12 +37,15 @@ class AsyncCacheBase:
 
     @staticmethod
     def cache_is_cached(value: Any) -> bool:
+        """Return True when the value represents a cache hit."""
         return is_cache_hit_not_none(value)
 
     async def get(self, key: str) -> Optional[Any]:
+        """Fetch a cached value by key."""
         raise NotImplementedError
 
     async def set(self, key: str, value: Any, ttl: Optional[int] = None) -> None:
+        """Store a cached value by key."""
         raise NotImplementedError
 
     def cached(

@@ -34,6 +34,20 @@ def assert_manifest(
     require_capabilities: Optional[Iterable[str]] = None,
     require_events: Optional[Iterable[str]] = None,
 ) -> PluginManifest:
+    """Assert that a plugin exposes a valid manifest.
+
+    Args:
+        plugin: Plugin instance to validate.
+        require_capabilities: Capabilities that must be present.
+        require_events: Event names that must be present.
+
+    Returns:
+        Validated plugin manifest.
+
+    Raises:
+        AssertionError: If the manifest schema or requirements do not match.
+        TypeError: If the plugin does not expose a valid manifest.
+    """
     manifest = getattr(plugin, 'manifest', None)
     if not callable(manifest):
         raise TypeError('plugin must expose manifest()')

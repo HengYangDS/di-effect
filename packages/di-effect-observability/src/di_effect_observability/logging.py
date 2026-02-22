@@ -43,6 +43,14 @@ __all__ = [
 
 
 def get_logger(name: str = 'di-effect'):
+    """Return a structured logger if available.
+
+    Args:
+        name: Logger name.
+
+    Returns:
+        Logger instance.
+    """
     if optional_available(_STDLIB_LOGGING) and optional_available(_STRUCTLOG):
         try:
             stdlib_logging = _STDLIB_LOGGING.require('StructuredLoggingPlugin')
@@ -59,11 +67,18 @@ class StructuredLoggingPlugin:
     """Hook plugin emitting structured logs."""
 
     def __init__(self, logger: Optional[Any] = None, enabled: bool = True) -> None:
+        """Initialize the logging plugin.
+
+        Args:
+            logger: Optional logger override.
+            enabled: Whether logging is enabled.
+        """
         self._logger = logger or get_logger()
         self.enabled = enabled
 
     @hookimpl
     def on_event(self, event):
+        """Handle hook events and emit structured logs."""
         if not self.enabled:
             return
         payload = _safe_encode_mapping(event.payload)
@@ -76,6 +91,7 @@ class StructuredLoggingPlugin:
         level(event.name, **payload)
 
     def manifest(self) -> PluginManifest:
+        """Return plugin manifest metadata."""
         return PluginManifest(
             name='logging.structured',
             plugin_type='observability',

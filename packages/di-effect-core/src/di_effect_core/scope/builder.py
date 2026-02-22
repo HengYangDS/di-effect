@@ -69,6 +69,7 @@ class ContextBuilder:
     bindings: PMap[str, object] = attrs.field(factory=pmap, converter=to_pmap)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize the context key after initialization."""
         normalized = normalize_non_empty_str(self.key, field='key')
         object.__setattr__(self, 'key', normalized)
 

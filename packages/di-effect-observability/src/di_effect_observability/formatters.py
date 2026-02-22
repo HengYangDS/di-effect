@@ -33,6 +33,14 @@ class TextFormatter:
     """Plain text formatter for diagnostics."""
 
     def format_statistics(self, stats: GraphStatistics) -> str:
+        """Format graph statistics as text.
+
+        Args:
+            stats: Graph statistics to format.
+
+        Returns:
+            Human-readable statistics string.
+        """
         max_dep = (
             f'{stats.max_dependencies[1]} ({stats.max_dependencies[2]})'
             if stats.max_dependencies
@@ -49,6 +57,14 @@ class TextFormatter:
         )
 
     def format_metrics(self, metrics: ResolutionMetrics) -> str:
+        """Format resolution metrics as text.
+
+        Args:
+            metrics: Resolution metrics to format.
+
+        Returns:
+            Human-readable metrics string.
+        """
         data = metrics.to_dict()
         return (
             'Resolution Performance:\n'
@@ -66,4 +82,12 @@ class JSONFormatter:
     """JSON formatter for structured logs."""
 
     def format(self, data_obj) -> str:
+        """Format a serializable object to JSON.
+
+        Args:
+            data_obj: Object with a to_dict method.
+
+        Returns:
+            JSON string.
+        """
         return json.dumps(safe_encode(data_obj.to_dict()), indent=2)

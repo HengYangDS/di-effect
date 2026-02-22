@@ -50,6 +50,14 @@ class IO(Generic[E, T]):
 
     @staticmethod
     def from_callable(fn: Callable[[], T]) -> 'IO[Exception, T]':
+        """Wrap a callable into an IO that captures safe exceptions.
+
+        Args:
+            fn: Callable to execute.
+
+        Returns:
+            IO that yields Success or Failure results.
+        """
         def run() -> Result[Exception, T]:
             try:
                 return Success(fn())
@@ -59,16 +67,34 @@ class IO(Generic[E, T]):
         return IO(run)
 
     def run(self) -> Result[E, T]:
+        """Execute the underlying effectful function."""
         return self._fn()
 
     def map(self, f: Callable[[T], U]) -> 'IO[E, U]':
+        """Map over the successful result.
+
+        Args:
+            f: Mapping function for the success value.
+
+        Returns:
+            New IO with mapped result.
+        """
         return IO(lambda: self._fn().map(f))
 
     def flat_map(self, f: Callable[[T], 'IO[E, U]']) -> 'IO[E, U]':
+        """Chain another IO-producing function.
+
+        Args:
+            f: Function that returns another IO.
+
+        Returns:
+            New IO that sequences the two computations.
+        """
         def _chained() -> Result[E, U]:
             return self._fn().flat_map(lambda value: f(value).run())
 
         return IO(_chained)
 
     def to_effect(self) -> Effect[Any, E, T]:
+        """Convert to a core Effect."""
         return Effect(lambda _ctx: self._fn())

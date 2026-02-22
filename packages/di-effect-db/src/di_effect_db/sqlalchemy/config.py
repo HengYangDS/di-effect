@@ -37,6 +37,7 @@ class SqlAlchemyEngineConfig:
     engine_kwargs: Mapping[str, object] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize engine configuration fields."""
         object.__setattr__(self, 'url', normalize_non_empty_str(self.url, field='url'))
         object.__setattr__(self, 'engine_kwargs', dict(self.engine_kwargs))
 
@@ -48,4 +49,5 @@ class SqlAlchemySessionConfig:
     session_kwargs: Mapping[str, object] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize session configuration fields."""
         object.__setattr__(self, 'session_kwargs', dict(self.session_kwargs))

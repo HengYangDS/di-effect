@@ -51,6 +51,12 @@ class UnwrapError(RuntimeError):
     """Raised when unwrapping a Failure."""
 
     def __init__(self, result: 'Result', message: Optional[str] = None) -> None:
+        """Initialize an unwrap error.
+
+        Args:
+            result: Result that failed to unwrap.
+            message: Optional override message.
+        """
         self.result = result
         detail = message or 'Attempted to unwrap Failure'
         super().__init__(f'{detail}: {result}')
@@ -66,6 +72,7 @@ class Result(Generic[E, T]):
     audit_metadata: PMap[str, object] = attrs.field(factory=pmap, converter=pmap, kw_only=True)
 
     def __init_subclass__(cls, **kwargs):
+        """Prevent subclassing after sealing the Result type."""
         if Result._sealed:
             origin = getattr(cls, '__origin__', None)
             gorg = getattr(cls, '_gorg', None)
@@ -74,6 +81,7 @@ class Result(Generic[E, T]):
         super().__init_subclass__(**kwargs)
 
     def __attrs_post_init__(self) -> None:
+        """Enforce Result to be abstract."""
         if type(self) is Result:
             raise TypeError('Result is abstract; use Success or Failure')
 
@@ -365,6 +373,9 @@ def _resolve_outcomes():
 
     Uses a module-level cache to avoid repeated function-call overhead on
     hot paths (map, flat_map, unwrap, etc.).
+
+    Returns:
+        Tuple of (Success type, Failure type).
     """
     global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes

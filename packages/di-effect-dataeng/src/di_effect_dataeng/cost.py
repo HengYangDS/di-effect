@@ -40,6 +40,7 @@ class CostProfile:
     row_cost: float = 0.0
 
     def __attrs_post_init__(self) -> None:
+        """Validate profile values."""
         if self.cpu_per_s < 0 or self.memory_mb_per_s < 0 or self.row_cost < 0:
             raise ValueError('cost profile values must be non-negative')
 
@@ -60,6 +61,21 @@ def estimate_run_cost(
     rows: Optional[int],
     profile: CostProfile,
 ) -> float:
+    """Estimate run cost from resource usage.
+
+    Args:
+        duration_s: Run duration in seconds.
+        cpu: CPU units consumed.
+        memory_mb: Memory in MB consumed.
+        rows: Optional row count processed.
+        profile: Cost profile to apply.
+
+    Returns:
+        Estimated run cost.
+
+    Raises:
+        ValueError: If inputs are negative.
+    """
     if duration_s < 0:
         raise ValueError('duration_s must be non-negative')
     if cpu < 0 or memory_mb < 0:
@@ -77,6 +93,21 @@ def evaluate_budget(
     throttle: float = 1.0,
     freeze: float = 1.2,
 ) -> BudgetDecision:
+    """Evaluate a cost against budget thresholds.
+
+    Args:
+        cost: Estimated cost.
+        budget: Budget limit.
+        warn: Warn threshold ratio.
+        throttle: Throttle threshold ratio.
+        freeze: Freeze threshold ratio.
+
+    Returns:
+        Budget decision with status and ratio.
+
+    Raises:
+        ValueError: If budget is non-positive.
+    """
     if budget <= 0:
         raise ValueError('budget must be positive')
     ratio = cost / budget
@@ -96,6 +127,17 @@ def build_cost_snapshot(
     decision: Optional[BudgetDecision] = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> Mapping[str, object]:
+    """Build a cost snapshot payload.
+
+    Args:
+        cost: Estimated cost.
+        budget: Budget limit.
+        decision: Optional precomputed decision.
+        metadata: Optional extra metadata to include.
+
+    Returns:
+        Cost snapshot mapping.
+    """
     if decision is None:
         decision = evaluate_budget(cost, budget=budget)
     payload = {

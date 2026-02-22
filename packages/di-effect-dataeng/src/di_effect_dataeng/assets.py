@@ -41,6 +41,7 @@ class DataAsset:
     description: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize fields and validate metadata after initialization."""
         name = normalize_non_empty_str(self.name, field='name')
         object.__setattr__(self, 'name', name)
         if self.owner is not None:

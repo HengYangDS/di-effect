@@ -110,9 +110,6 @@ class Computation(Generic[R, E, T]):
         Returns:
             Computation wrapping the callable.
 
-        Raises:
-            ContractError: When strict marker validation fails.
-
         Notes:
             Enforces marker contracts based on the strict mode.
         """
@@ -169,6 +166,7 @@ class Computation(Generic[R, E, T]):
         return cast('Computation[Dict[str, Any], E, T]', comp)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize map backend selection and inferred dependencies."""
         selection = self.map_backend_selection
         if selection is None:
             selection = select_map_backend(_DEFAULT_MAP_BACKEND_MODE)
@@ -190,7 +188,7 @@ class Computation(Generic[R, E, T]):
             diagnostics: Optional extra diagnostic context.
 
         Raises:
-            ContractError: When dependency annotations are invalid.
+            _dependency_contract_error: When dependency annotations are invalid.
         """
         report = self.validate_dependencies()
         if report.ok:

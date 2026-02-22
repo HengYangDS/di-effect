@@ -44,9 +44,25 @@ class MetadataRegistry:
     allow_all: bool = False
 
     def get_key(self, key: str) -> Optional[RegistryKey]:
+        """Return a registry key by name.
+
+        Args:
+            key: Registry key name.
+
+        Returns:
+            Registry key or `None` if missing.
+        """
         return self.keys.get(key)
 
     def get_profile(self, name: str) -> Optional[RegistryProfile]:
+        """Return a registry profile by name.
+
+        Args:
+            name: Registry profile name.
+
+        Returns:
+            Registry profile or `None` if missing.
+        """
         return self.profiles.get(name)
 
     def validate(
@@ -58,6 +74,18 @@ class MetadataRegistry:
         profile: Optional[str] = None,
         policy_engine: Optional['PolicyEngine'] = None,
     ) -> list:
+        """Validate metadata against the registry.
+
+        Args:
+            metadata: Metadata mapping to validate.
+            strict: Whether to treat warnings as errors.
+            scope: Optional validation scope.
+            profile: Optional profile name.
+            policy_engine: Optional policy engine for rule evaluation.
+
+        Returns:
+            List of validation issues.
+        """
         from di_effect_data.metadata_validation import validate_metadata
 
         return validate_metadata(
@@ -73,9 +101,19 @@ class MetadataRegistry:
     def from_mapping(
         cls, data: Mapping[str, object], *, allow_all: bool = False
     ) -> 'MetadataRegistry':
+        """Build a registry from a mapping payload.
+
+        Args:
+            data: Registry mapping payload.
+            allow_all: Whether to allow all metadata keys.
+
+        Returns:
+            Parsed metadata registry.
+        """
         version, profiles, keys = _parse_registry_mapping(data)
         return cls(version=version, keys=keys, profiles=profiles, allow_all=allow_all)
 
     @classmethod
     def allow_all_registry(cls) -> 'MetadataRegistry':
+        """Return a registry that accepts all metadata keys."""
         return cls(version='0', keys={}, profiles={}, allow_all=True)

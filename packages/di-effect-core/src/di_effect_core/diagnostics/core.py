@@ -81,6 +81,7 @@ class DiagnosticsReport(MappingABC):
         return data
 
     def __getitem__(self, key: str) -> Any:
+        """Return a payload field by key."""
         if key in self.payload:
             return self.payload[key]
         if key == 'code' and self.code is not None:
@@ -90,6 +91,7 @@ class DiagnosticsReport(MappingABC):
         raise KeyError(key)
 
     def __iter__(self) -> Iterator[str]:
+        """Iterate over payload keys including code/message."""
         seen = set()
         for key in self.payload:
             seen.add(key)
@@ -100,6 +102,7 @@ class DiagnosticsReport(MappingABC):
             yield 'message'
 
     def __len__(self) -> int:
+        """Return the number of exposed fields."""
         count = len(self.payload)
         if self.code is not None and 'code' not in self.payload:
             count += 1

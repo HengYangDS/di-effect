@@ -152,6 +152,7 @@ class RequestContext:
     metadata: PMap[str, object] = field(factory=pmap, converter=to_pmap)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize identifiers after initialization."""
         if self.request_id is not None:
             request_id = normalize_non_empty_str(self.request_id, field='request_id')
             object.__setattr__(self, 'request_id', request_id)

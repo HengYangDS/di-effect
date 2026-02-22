@@ -57,6 +57,11 @@ class RetryStrategy:
     )
 
     def to_tenacity_kwargs(self) -> dict:
+        """Build Tenacity retry configuration kwargs.
+
+        Returns:
+            Dictionary of Tenacity settings.
+        """
         kwargs = {
             'stop': stop_after_attempt(self.attempts),
             'retry': retry_if_exception_type(self.retry_on),

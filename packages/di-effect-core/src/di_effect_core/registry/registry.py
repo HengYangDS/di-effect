@@ -41,6 +41,11 @@ class Registry:
         *,
         map_backend_factory: Optional[MapBackendFactory] = None,
     ) -> None:
+        """Initialize the registry.
+
+        Args:
+            map_backend_factory: Optional map backend factory override.
+        """
         backend_factory = map_backend_factory or map_backend
         self._entries: MapBackend = backend_factory()
         self._aliases: MapBackend = backend_factory()
@@ -65,7 +70,6 @@ class Registry:
 
         Raises:
             ValueError: If already registered and override is False.
-            ContractError: If registry is frozen.
         """
         self._ensure_mutable()
         key = ensure_dep_key(dep_key)
@@ -87,7 +91,6 @@ class Registry:
 
         Raises:
             ValueError: If alias equals target or already exists without override.
-            ContractError: If registry is frozen.
         """
         self._ensure_mutable()
         alias_dep = ensure_dep_key(alias_key)
@@ -159,9 +162,6 @@ class Registry:
 
         Args:
             dep_key: Dependency key to unregister.
-
-        Raises:
-            ContractError: If registry is frozen.
         """
         self._ensure_mutable()
         key = ensure_dep_key(dep_key)

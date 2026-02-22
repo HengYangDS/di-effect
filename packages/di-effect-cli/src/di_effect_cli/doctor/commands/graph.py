@@ -32,6 +32,12 @@ __all__ = [
 
 
 def register_graph_command(doctor: Any, typer: Any) -> None:
+    """Register the graph command with the doctor CLI.
+
+    Args:
+        doctor: Typer app for doctor commands.
+        typer: Typer module for CLI options.
+    """
     @doctor.command('graph')
     def graph(
         factory: Optional[str] = typer.Option(

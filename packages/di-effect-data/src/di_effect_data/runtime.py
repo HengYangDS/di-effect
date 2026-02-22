@@ -61,6 +61,7 @@ class RunContext:
     session_id: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
+        """Validate and normalize run context fields."""
         object.__setattr__(self, 'run_id', normalize_non_empty_str(self.run_id, field='run_id'))
         object.__setattr__(
             self,
@@ -130,6 +131,7 @@ class AdapterContext:
     upstream_tasks: Tuple[str, ...] = field(factory=tuple)
 
     def __attrs_post_init__(self) -> None:
+        """Validate and normalize adapter context fields."""
         object.__setattr__(self, 'run_id', normalize_optional_str(self.run_id, field='run_id'))
         object.__setattr__(self, 'task_id', normalize_optional_str(self.task_id, field='task_id'))
         object.__setattr__(

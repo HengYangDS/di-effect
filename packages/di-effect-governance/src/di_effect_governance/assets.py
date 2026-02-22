@@ -42,6 +42,7 @@ class DataAssetRef:
     metadata: Mapping[str, Any] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize asset reference fields."""
         name = normalize_non_empty_str(self.name, field='name')
         object.__setattr__(self, 'name', name)
         if self.version is not None:
@@ -57,6 +58,7 @@ class DataAssetRef:
 
     @property
     def key(self) -> str:
+        """Return the asset key with optional version suffix."""
         if self.version:
             return f'{self.name}:{self.version}'
         return self.name

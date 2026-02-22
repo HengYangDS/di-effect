@@ -64,6 +64,7 @@ class StreamContext:
     metadata: PMap[str, object] = field(factory=pmap, converter=to_pmap)
 
     def __attrs_post_init__(self) -> None:
+        """Normalize identifiers and validate offsets after initialization."""
         if self.stream is not None:
             stream = normalize_non_empty_str(self.stream, field='stream')
             object.__setattr__(self, 'stream', stream)

@@ -44,6 +44,15 @@ class DependencyNotFoundError(Error):
         registry_version: int,
         scope: Optional[str] = None,
     ) -> None:
+        """Initialize a missing dependency error.
+
+        Args:
+            dep_key: Dependency key that was not found.
+            path: Dependency resolution path.
+            registry_keys: Keys registered in the registry.
+            registry_version: Registry version identifier.
+            scope: Optional scope name.
+        """
         suggestions = self._suggest(dep_key, registry_keys)
         msg = f'Cannot resolve: {key_display(dep_key)}'
         if suggestions:

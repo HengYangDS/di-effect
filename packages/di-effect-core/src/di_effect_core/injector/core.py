@@ -87,6 +87,18 @@ class Injector:
         config: Optional[injector_config.DIConfig] = None,
         map_backend_selection: Optional[MapBackendSelection] = None,
     ) -> None:
+        """Initialize the injector and its collaborators.
+
+        Args:
+            registry: Optional registry instance.
+            graph: Optional dependency graph instance.
+            hooks: Optional hook manager instance.
+            config: Optional DI configuration.
+            map_backend_selection: Optional map backend selection override.
+
+        Raises:
+            ValueError: If configuration limits are invalid.
+        """
         self._config = config or injector_config.DIConfig()
         if map_backend_selection is None:
             mode = self._config.map_backend_mode or 'auto'
@@ -216,10 +228,6 @@ class Injector:
 
         Returns:
             Registered dependency key or decorator (when dep_key is None).
-
-        Raises:
-            TypeError: If a name-based key is provided without a factory.
-            DependencyNotFoundError: If registration cannot be retrieved after insert.
         """
         return self._registry_ops.register(
             dep_key,
@@ -246,9 +254,6 @@ class Injector:
 
         Returns:
             Normalized dependency key.
-
-        Raises:
-            ContractError: If global cache is not enabled.
         """
         return self._registry_ops.register_cached(
             dep_key,
@@ -377,11 +382,7 @@ class Injector:
         self._scopes.clear_session()
 
     def shutdown(self) -> None:
-        """Invoke pre-destroy hooks on singleton instances.
-
-        Raises:
-            ContractError: If a pre_destroy hook fails.
-        """
+        """Invoke pre-destroy hooks on singleton instances."""
         self._scopes.shutdown()
 
     # Plans

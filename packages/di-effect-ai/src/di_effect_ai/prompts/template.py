@@ -33,4 +33,12 @@ class PromptTemplate:
     template: str
 
     def render(self, **kwargs: Any) -> str:
+        """Render the template with placeholder values.
+
+        Args:
+            **kwargs: Values to format into the template.
+
+        Returns:
+            The rendered prompt string.
+        """
         return self.template.format(**kwargs)

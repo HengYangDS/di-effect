@@ -25,6 +25,11 @@ __all__ = [
 
 
 def main() -> int:
+    """Run the doctor CLI.
+
+    Returns:
+        Process exit code.
+    """
     app = build_app()
     app()
     return 0

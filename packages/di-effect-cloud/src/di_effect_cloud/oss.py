@@ -68,6 +68,7 @@ class OssCredentials:
     security_token: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
+        """Normalize credential fields after initialization."""
         access_key_id = normalize_non_empty_str(self.access_key_id, field='access_key_id')
         access_key_secret = normalize_non_empty_str(
             self.access_key_secret, field='access_key_secret'

@@ -42,6 +42,22 @@ def dolphindb_sink(
     plugin_name: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Build a DolphinDB sink spec.
+
+    Args:
+        database: Database name.
+        table: Table name.
+        path: Optional table path.
+        mode: Optional sink mode.
+        table_type: Optional table type.
+        table_partition: Optional partition config.
+        table_options: Optional table options.
+        plugin_name: Optional plugin name.
+        params: Optional parameter mapping.
+
+    Returns:
+        Sink spec mapping.
+    """
     payload: Dict[str, object] = {
         'type': 'dolphindb',
         'database': normalize_non_empty_str(database, field='sink.database'),
@@ -77,6 +93,18 @@ def dolphindb_source(
     params: Optional[Mapping[str, object]] = None,
     ddb_params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Build a DolphinDB source spec.
+
+    Args:
+        script_path: Script path to execute.
+        target_table: Target table name.
+        database: Optional database name.
+        params: Optional parameter mapping.
+        ddb_params: Optional DolphinDB parameter mapping.
+
+    Returns:
+        Source spec mapping.
+    """
     payload: Dict[str, object] = {
         'type': 'dolphindb',
         'ddb.script.path': normalize_non_empty_str(script_path, field='ddb.script.path'),

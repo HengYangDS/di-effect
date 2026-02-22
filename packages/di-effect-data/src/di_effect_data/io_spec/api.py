@@ -36,6 +36,16 @@ def api_source(
     fmt: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Build an API source spec.
+
+    Args:
+        url: API endpoint URL.
+        fmt: Optional format identifier.
+        params: Optional parameter mapping.
+
+    Returns:
+        Source spec mapping.
+    """
     payload: Dict[str, object] = {
         'type': 'api',
         'url': normalize_non_empty_str(url, field='source.url'),
@@ -54,4 +64,5 @@ def http_source(
     fmt: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
+    """Alias for api_source with HTTP semantics."""
     return api_source(url, fmt=fmt, params=params)

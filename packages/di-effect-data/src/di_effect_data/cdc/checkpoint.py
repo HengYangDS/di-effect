@@ -37,6 +37,15 @@ def build_checkpoint(
     *,
     table: str = 'orders',
 ) -> Dict[str, object]:
+    """Build a CDC checkpoint payload from events.
+
+    Args:
+        events: Iterable of CDC event mappings.
+        table: Table name for the checkpoint.
+
+    Returns:
+        Checkpoint mapping or empty dict if no events.
+    """
     ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
     if not ordered:
         return {}
@@ -67,6 +76,17 @@ def build_watermark(
     table_name: str = 'orders',
     updated_at: Optional[str] = None,
 ) -> Dict[str, object]:
+    """Build a CDC watermark payload from events.
+
+    Args:
+        events: Iterable of CDC event mappings.
+        job: Job name for the watermark.
+        table_name: Table name for the watermark.
+        updated_at: Optional updated_at timestamp override.
+
+    Returns:
+        Watermark mapping or empty dict if no events.
+    """
     ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
     if not ordered:
         return {}

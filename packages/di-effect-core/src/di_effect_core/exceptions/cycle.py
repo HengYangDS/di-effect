@@ -43,6 +43,16 @@ class DependencyCycleError(Error):
         path: Optional[Sequence[DepKey]] = None,
         lazy: bool = False,
     ) -> None:
+        """Initialize a dependency cycle error.
+
+        Args:
+            cycle: Sequence of dependency keys in the cycle.
+            entrypoint: Optional entrypoint key for the cycle.
+            registry_version: Optional registry version indicator.
+            scope: Optional scope name.
+            path: Optional path of dependency keys.
+            lazy: Whether the cycle is from lazy dependencies.
+        """
         cycle_labels = [key_display(item) for item in cycle]
         cycle_str = ' -> '.join(cycle_labels)
         msg = f'Dependency cycle: {cycle_str}'
