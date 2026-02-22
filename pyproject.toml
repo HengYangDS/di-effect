@@ -54,6 +54,10 @@ base = [
   "mdformat-gfm==0.4.1",
   "mdformat-frontmatter==2.0.10",
   "mdformat-black==0.1.1",
+  "codespell==2.4.1",
+]
+"python_version >= '3.10'" = [
+  "pydoclint==0.8.3",
 ]
 "python_version < '3.14'" = [
   "docformatter==1.7.5",
@@ -522,3 +526,15 @@ exclude = [
   "dist",
   ".venv",
 ]
+
+[tool.pydoclint]
+style = "google"
+allow-init-docstring = true
+check-arg-order = true
+check-return-types = true
+arg-type-hints-in-docstring = true
+arg-type-hints-in-signature = true
+require-return-section-when-returning-nothing = true
+skip-checking-short-docstrings = false
+skip-checking-raises = false
+exclude = "\\.git|\\.venv|\\.tox|build|dist|var|docs|examples|scripts|tools|tests"
