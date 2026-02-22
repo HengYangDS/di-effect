@@ -17,7 +17,6 @@ from di_effect_governance.access import evaluate_access
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.audit import build_audit_event
 from di_effect_governance.redaction import redact_from_metadata
-
 from examples.advanced_production._compliance.constants import ACCESS_ENV
 from examples.advanced_production._compliance.constants import ACCESS_ROLE_ANALYST
 from examples.advanced_production._compliance.constants import ACCESS_ROLE_PLATFORM

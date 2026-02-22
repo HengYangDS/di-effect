@@ -17,7 +17,6 @@ from di_effect_data.io_runtime import IOManager
 from di_effect_data.monitoring import build_monitoring_snapshot
 from di_effect_data.streaming import register_kafka_io
 from di_effect_stdlib.config.env import get_env
-
 from examples.advanced_production._streaming.constants import CHECKPOINT_TABLE
 from examples.advanced_production._streaming.constants import KAFKA_BOOTSTRAP_ENV
 from examples.advanced_production._streaming.constants import KAFKA_MAX_MESSAGES

@@ -6,8 +6,6 @@
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.advanced_production._streaming.constants import DATASET_ID
 from examples.advanced_production._streaming.constants import DEFAULT_TRADE_DATE
 from examples.advanced_production._streaming.constants import FREQUENCY
@@ -19,6 +17,7 @@ from examples.advanced_production._streaming.constants import TRIGGER_EVENT
 from examples.advanced_production._streaming.constants import TRIGGER_SOURCE
 from examples.advanced_production._streaming.constants import TRIGGER_TYPE
 from examples.advanced_production._streaming.steps import apply_stream_events
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

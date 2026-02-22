@@ -5,7 +5,9 @@
 # ============================================================================
 
 from examples.advanced_production._feature_store.pipeline import build_stage5_feature_store_spec
-from examples.advanced_production._feature_store.runner import _build_stage5_feature_store_payload_summary
+from examples.advanced_production._feature_store.runner import (
+    _build_stage5_feature_store_payload_summary,
+)
 
 # ============================================================================
 # Exports

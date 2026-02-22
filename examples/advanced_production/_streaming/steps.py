@@ -9,7 +9,6 @@ from typing import Mapping
 
 from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.pipeline.steps import step
-
 from examples.advanced_production._streaming.constants import CHECKPOINT_KEY
 from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_TYPE
 from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_URI

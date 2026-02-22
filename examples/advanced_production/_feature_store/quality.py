@@ -8,7 +8,6 @@ from typing import List
 
 from di_effect_dataeng.quality.core import DataQualityCheck
 from di_effect_dataeng.quality.core import run_quality_checks
-
 from examples.advanced_production._feature_store.constants import QUALITY_FEATURES_NON_EMPTY
 from examples.advanced_production._feature_store.constants import QUALITY_FEATURES_RET_PRESENT
 from examples.advanced_production._feature_store.constants import QUALITY_TRAINING_LABEL_PRESENT

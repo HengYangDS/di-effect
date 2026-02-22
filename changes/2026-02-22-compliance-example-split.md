@@ -11,7 +11,7 @@ Split the stage 4 compliance example into focused helper modules and keep the en
 ## Impacted Modules
 
 - examples/advanced_production/compliance.py
-- examples/advanced_production/_compliance/
+- examples/advanced_production/\_compliance/
 
 ## Spec Delta
 
