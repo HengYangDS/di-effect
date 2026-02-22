@@ -209,11 +209,11 @@ def build_analysis_pipeline():
 
 
 # ============================================================================
-# Execution
+# Main
 # ============================================================================
 
 
-def main():
+def main() -> int:
     """Demonstrate step composition and dependencies."""
 
     print('=' * 70)
@@ -277,7 +277,8 @@ def main():
     print('  4. Optional parameters work with defaults')
     print('  5. The dependency graph forms a DAG (Directed Acyclic Graph)')
     print('=' * 70)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

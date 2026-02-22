@@ -6,7 +6,6 @@
 
 import json
 import os
-import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -16,6 +15,7 @@ from urllib import parse
 from urllib import request
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Config
@@ -28,18 +28,6 @@ PROCESS_DEFINITION_RELEASED_CODE = 50008
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap_pythonpath() -> None:
-    """Bootstrap pythonpath."""
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-    packages_dir = REPO_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -388,8 +376,13 @@ def _release_definition(
     _set_release_state(base_url, session_id, project_code, code, name, 'ONLINE')
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
-    _bootstrap_pythonpath()
+    bootstrap_repo_paths(Path(__file__))
     from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 
     base_url = (
@@ -436,10 +429,6 @@ def main() -> int:
     )
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

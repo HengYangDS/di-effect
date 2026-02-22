@@ -4,40 +4,27 @@
 # Imports
 # ============================================================================
 
-import sys  # noqa: I001 - keep section spacing aligned with module layout rules
-from pathlib import Path
+from pathlib import Path  # noqa: I001 - keep section spacing aligned with module layout rules
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
-# ============================================================================
-# Local Imports
-# ============================================================================
-
 from prefect import flow
 from prefect import get_run_logger
 from prefect import task
 
+# ============================================================================
+# Local Imports
+# ============================================================================
+
 from di_effect_data.pipeline import PipelineSpec
+from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap_pythonpath() -> None:
-    """Bootstrap pythonpath."""
-    root = Path(__file__).resolve().parents[3]
-    if str(root) not in sys.path:
-        sys.path.insert(0, str(root))
-    packages_dir = root / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
 
 
 def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str, ...]]:
@@ -79,7 +66,7 @@ def _build_tasks(spec: PipelineSpec) -> Mapping[str, object]:
 
 @flow(name='a_share_daily_e2e_skeleton')
 def _quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
-    _bootstrap_pythonpath()
+    bootstrap_repo_paths(Path(__file__))
     from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 
     spec = _build_quant_daily_pipeline(
@@ -94,5 +81,11 @@ def _quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
+
+def main() -> int:
     _quant_daily_flow()
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

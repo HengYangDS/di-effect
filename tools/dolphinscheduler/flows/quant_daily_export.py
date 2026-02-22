@@ -6,12 +6,12 @@
 
 import json
 import os
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+from scripts._shared._bootstrap import bootstrap_repo_paths
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -83,21 +83,9 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
     return default
 
 
-def _bootstrap_pythonpath() -> None:
-    """Bootstrap pythonpath."""
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-    packages_dir = REPO_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                sys.path.insert(0, str(src))
-
-
 def _build_spec(trade_date: str) -> object:
     """Build spec."""
-    _bootstrap_pythonpath()
+    bootstrap_repo_paths(Path(__file__))
     from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 
     return _build_quant_daily_pipeline(
@@ -125,13 +113,14 @@ def _run(args) -> int:
     return 0
 
 
-def main() -> int:
-    return run_app(app)
-
-
 # ============================================================================
 # Main
 # ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

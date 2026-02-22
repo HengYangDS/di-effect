@@ -142,6 +142,11 @@ def _update_password(  # noqa: PLR0913 - explicit API params
     return _post_form(f'{base_url}/users/update', payload, headers=headers)
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     base_url = _normalize_base_url(
         _env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler')
@@ -208,10 +213,6 @@ def main() -> int:
     print(f'Failed to bootstrap DolphinScheduler admin password: {last_error}', file=sys.stderr)
     return 1
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     sys.exit(main())

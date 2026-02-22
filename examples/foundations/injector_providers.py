@@ -145,11 +145,11 @@ def provide_cache() -> Cache:
 
 
 # ============================================================================
-# Setup and Usage
+# Main
 # ============================================================================
 
 
-def main():
+def main() -> int:
     """Demonstrate provider pattern."""
 
     print('=' * 70)
@@ -268,7 +268,8 @@ def main():
     print('  6. SINGLETON providers are called once, TRANSIENT every time')
     print('  7. Providers enable configuration-based object creation')
     print('=' * 70)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

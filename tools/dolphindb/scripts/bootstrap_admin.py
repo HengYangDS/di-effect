@@ -134,6 +134,11 @@ def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
         yield item
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:  # noqa: C901 - explicit bootstrap flow
     url = _env('DOLPHINDB_URL', 'localhost:8848')
     user = _env('DOLPHINDB_USER', 'admin')
@@ -175,10 +180,6 @@ def main() -> int:  # noqa: C901 - explicit bootstrap flow
     print('Failed to bootstrap DolphinDB admin password.', file=sys.stderr)
     return 1
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     sys.exit(main())

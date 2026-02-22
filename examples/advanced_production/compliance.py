@@ -147,9 +147,15 @@ def build_stage4_compliance_payload_summary() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
+
+def main() -> int:
     payload = build_stage4_compliance_payload_summary()
     print('redacted_rows:', payload['redacted_rows'])
     print('access:', payload['access'])
     print('cost:', payload['cost'])
     print('audit_events:', payload['audit_events'])
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

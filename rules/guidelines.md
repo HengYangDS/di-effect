@@ -345,7 +345,8 @@ handling.
   helpers between tests.
 - Scripts/examples (scripts/, examples/): imports -> type checking (optional) -> local imports (if
   any) -> exports (if any) -> config -> CLI -> helpers -> `main()` -> `if __name__ == '__main__':`
-  -> definitions (optional) -> module state.
+  -> definitions (optional) -> module state. If a `__main__` block exists, a `main()` function is
+  required, and both must live in the Main section.
 - In scripts that use Typer, define `app = typer.Typer(...)` and CLI option/argument constants in
   the CLI section, never in Imports or Config.
 - In Typer scripts, place `@app.command`/`@app.callback` functions in the CLI section; keep helper

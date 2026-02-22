@@ -70,7 +70,12 @@ def app(environ, start_response):
     return body
 
 
-def main() -> None:
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
     """Exercise the app without a server."""
 
     def _start(status, headers):
@@ -89,7 +94,8 @@ def main() -> None:
             )
         body = b''.join(app(environ, _start))
         print(body.decode('utf-8'))
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

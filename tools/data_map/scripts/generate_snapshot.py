@@ -98,6 +98,11 @@ def _build_spec():
     )
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     bootstrap_repo_paths(Path(__file__))
     from di_effect_data.data_map import build_data_map_snapshot
@@ -120,10 +125,6 @@ def main() -> int:
     path.write_text(json.dumps(snapshot, indent=2), encoding='utf-8')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

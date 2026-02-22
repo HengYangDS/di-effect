@@ -1017,25 +1017,75 @@ def _typer_command_placement_violations(  # noqa: C901 - explicit lint reporting
     return issues
 
 
-def _main_section_violations(
-    tree: ast.Module,
-    lines: List[str],
-    context: str,
-) -> List[str]:
-    """Return Main section violations."""
-    if context != 'script':
-        return []
-    main_start = None
-    main_end = None
+def _is_main_guard(test: ast.AST) -> bool:
+    """Return whether test is __name__ == '__main__'."""
+    if not isinstance(test, ast.Compare):
+        return False
+    if len(test.ops) != 1 or len(test.comparators) != 1:
+        return False
+    if not isinstance(test.ops[0], ast.Eq):
+        return False
+    left = test.left
+    right = test.comparators[0]
+    if not isinstance(left, ast.Name) or left.id != '__name__':
+        return False
+    return isinstance(right, ast.Constant) and right.value == '__main__'
+
+
+def _main_guard_start(tree: ast.Module) -> Optional[int]:
+    """Return main guard start line."""
+    for node in tree.body:
+        if isinstance(node, ast.If) and _is_main_guard(node.test):
+            return getattr(node, 'lineno', None)
+    return None
+
+
+def _main_section_bounds(lines: List[str]) -> Tuple[Optional[int], Optional[int]]:
+    """Return Main section bounds."""
     for name, start, end in _extract_sections(lines):
         if name == 'Main':
-            main_start = start + 3
-            main_end = end
-            break
-    if main_start is None or main_end is None:
-        return []
+            return start + 3, end
+    return None, None
 
-    issues: List[str] = []
+
+def _main_def_line(tree: ast.Module) -> Optional[int]:
+    """Return main() definition line."""
+    for node in tree.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if node.name == 'main':
+            return getattr(node, 'lineno', None)
+    return None
+
+
+def _main_section_presence_issue(
+    *,
+    main_def_start: Optional[int],
+    guard_start: Optional[int],
+    main_start: Optional[int],
+    main_end: Optional[int],
+) -> Optional[str]:
+    """Return Main section presence issue."""
+    if (main_def_start is not None or guard_start is not None) and (
+        main_start is None or main_end is None
+    ):
+        return 'Missing Main section for main()/__main__ block'
+    if guard_start is not None and main_def_start is None:
+        return 'Missing main() for __main__ block'
+    if main_def_start is not None and not (main_start <= main_def_start <= main_end):
+        return 'main() must be defined in the Main section'
+    if guard_start is not None and not (main_start <= guard_start <= main_end):
+        return '__main__ block must be in the Main section'
+    return None
+
+
+def _main_section_content_issue(
+    tree: ast.Module,
+    *,
+    main_start: int,
+    main_end: int,
+) -> Optional[str]:
+    """Return Main section content issue."""
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
@@ -1046,8 +1096,37 @@ def _main_section_violations(
             continue
         name = getattr(node, 'name', '')
         if name != 'main':
-            issues.append('Main section must only contain main()')
-            break
+            return 'Main section must only contain main()'
+    return None
+
+
+def _main_section_violations(
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+) -> List[str]:
+    """Return Main section violations."""
+    if context not in ('script', 'example'):
+        return []
+    issues: List[str] = []
+    main_start, main_end = _main_section_bounds(lines)
+    main_def_start = _main_def_line(tree)
+    guard_start = _main_guard_start(tree)
+
+    issue = _main_section_presence_issue(
+        main_def_start=main_def_start,
+        guard_start=guard_start,
+        main_start=main_start,
+        main_end=main_end,
+    )
+    if issue:
+        issues.append(issue)
+        return issues
+
+    if main_start is not None and main_end is not None:
+        issue = _main_section_content_issue(tree, main_start=main_start, main_end=main_end)
+        if issue:
+            issues.append(issue)
     return issues
 
 

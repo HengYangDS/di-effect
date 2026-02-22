@@ -71,11 +71,11 @@ def build_hello_pipeline():
 
 
 # ============================================================================
-# Execution
+# Main
 # ============================================================================
 
 
-def main():
+def main() -> int:
     """Run the hello world pipeline."""
 
     print('=' * 70)
@@ -109,7 +109,8 @@ def main():
     print('  3. Use runtime.run(spec, **inputs) to execute')
     print('  4. Steps are automatically wired based on type signatures')
     print('=' * 70)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

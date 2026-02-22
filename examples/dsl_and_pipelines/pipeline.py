@@ -133,5 +133,11 @@ def build_mermaid() -> str:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
+
+def main() -> int:
     build_export()
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

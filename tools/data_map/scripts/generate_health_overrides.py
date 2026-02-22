@@ -108,6 +108,11 @@ def _build_health_overrides(
     return overrides
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
     bootstrap_repo_paths(Path(__file__))
     from examples.solutions.data_platform._shared._health_snapshot_utils import (
@@ -120,10 +125,6 @@ def main() -> int:
     output_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
     return 0
 
-
-# ============================================================================
-# Main
-# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

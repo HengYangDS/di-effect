@@ -387,11 +387,26 @@ class FactorScheduler:
 
 
 # ============================================================================
-# Setup and Usage
+# Related Examples
 # ============================================================================
 
 
-def main() -> None:
+def _related_examples() -> None:
+    """Related examples for learning progression.
+
+    Previous: examples/quant_scenarios/daily_factor_pipeline.py - Pipeline DSL approach
+    Alternative: examples/dsl_and_pipelines/pipeline.py - Compare with pipeline pattern
+    See also: examples/advanced_production/monitoring.py - Add observability
+    Pattern: Service orchestration with DI - real-world quantitative platform scenario
+    """
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
     """Demonstrate factor calculation orchestration with DI.
 
     This example shows a realistic quantitative platform scenario:
@@ -464,21 +479,8 @@ def main() -> None:
     print('\n' + '=' * 70)
     print('[Demo] Example completed')
     print('=' * 70 + '\n')
+    return 0
 
 
 if __name__ == '__main__':
-    main()
-
-# ============================================================================
-# Related Examples
-# ============================================================================
-
-
-def _related_examples() -> None:
-    """Related examples for learning progression.
-
-    Previous: examples/quant_scenarios/daily_factor_pipeline.py - Pipeline DSL approach
-    Alternative: examples/dsl_and_pipelines/pipeline.py - Compare with pipeline pattern
-    See also: examples/advanced_production/monitoring.py - Add observability
-    Pattern: Service orchestration with DI - real-world quantitative platform scenario
-    """
+    raise SystemExit(main())

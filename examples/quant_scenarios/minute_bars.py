@@ -153,7 +153,13 @@ def build_a_share_minute_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
+
+def main() -> int:
     payload = build_a_share_minute_payload()
     for key, value in payload.items():
         print(key, value)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -141,7 +141,13 @@ def build_dataframe_io_demo() -> Dict[str, Any]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
+
+def main() -> int:
     payload = build_dataframe_io_demo()
     for key, value in payload.items():
         print(key, value)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

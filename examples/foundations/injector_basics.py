@@ -13,6 +13,10 @@ This example demonstrates the core concepts of dependency injection in di-effect
 Run: python -m examples.foundations.injector_basics
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from typing import Any
 from typing import Dict
 
@@ -129,11 +133,26 @@ class UserService:
 
 
 # ============================================================================
-# Setup and Usage
+# Related Examples
 # ============================================================================
 
 
-def main() -> None:
+def _related_examples() -> None:
+    """Related examples for learning progression.
+
+    Next: injector_dependencies.py - Learn dependency graph construction
+    Advanced: injector_scopes.py - Understand lifecycle management (SINGLETON/TRANSIENT)
+    See also: examples/notebooks/quickstart/hello_di.ipynb - Interactive learning with exercises
+    Pattern: Dependency Injection basics - foundation for all other examples
+    """
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
     """Demonstrate basic dependency injection with automatic dependency resolution.
 
     This function shows the complete DI workflow:
@@ -190,21 +209,8 @@ def main() -> None:
     print('=' * 70)
     print('[OK] Example 1 completed successfully!')
     print('=' * 70)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
-
-# ============================================================================
-# Related Examples
-# ============================================================================
-
-
-def _related_examples() -> None:
-    """Related examples for learning progression.
-
-    Next: injector_dependencies.py - Learn dependency graph construction
-    Advanced: injector_scopes.py - Understand lifecycle management (SINGLETON/TRANSIENT)
-    See also: examples/notebooks/quickstart/hello_di.ipynb - Interactive learning with exercises
-    Pattern: Dependency Injection basics - foundation for all other examples
-    """
+    raise SystemExit(main())
