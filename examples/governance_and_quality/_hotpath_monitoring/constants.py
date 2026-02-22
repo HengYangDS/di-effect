@@ -1,0 +1,23 @@
+"""Constants for the hot path health example."""
+
+# ============================================================================
+# Config
+# ============================================================================
+
+PIPELINE_NAME = 'hot_path_health_snapshot'
+CATALOG_OWNER = 'quant-platform'
+CATALOG_TIER = 'gold'
+OWNERSHIP_TEAM = 'platform'
+GOV_CLASSIFICATION = 'internal'
+GOV_REGION = 'cn-hk'
+WORKLOAD_CLASS = 'hot'
+RELEASE_VERSION = '2026.1'
+
+DS_TICK_ODS = 'ds://ods/market/tick_ods'
+DS_MINUTE_BASE = 'ds://market/minute_base'
+DS_MINUTE_PATCH = 'ds://market/minute_patch'
+DS_MINUTE_RT = 'ds://market/minute_rt'
+
+SCHEMA_MINUTE_BASE = 'minute_base_v1'
+SCHEMA_MINUTE_RT = 'minute_rt_v1'
+SCHEMA_VERSION = '1.0'

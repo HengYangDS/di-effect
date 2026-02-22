@@ -1,0 +1,44 @@
+"""Payload builders for the hot path health example."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from datetime import datetime
+from datetime import timezone
+from typing import Dict
+
+from di_effect_data.data_map import build_data_map_snapshot
+from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
+from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
+from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
+from examples.solutions.data_platform._shared._io_utils import write_json
+
+from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_RT
+from examples.governance_and_quality._hotpath_monitoring.pipeline import build_hot_path_health_spec
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def _build_hot_path_health_payload() -> Dict[str, object]:
+    spec = build_hot_path_health_spec()
+    snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
+    apply_health_template(snapshot, DS_MINUTE_RT)
+    return {
+        'name': spec.name,
+        'datasets': len(snapshot.get('datasets', [])),
+        'data_map_snapshot': snapshot,
+    }
+
+
+def _run_hot_path_health_poc() -> Dict[str, object]:
+    artifacts_dir, keep = resolve_e2e_artifacts_dir('data_map_hot_path_health', keep_default=True)
+    payload = _build_hot_path_health_payload()
+    write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])
+    payload['artifacts_dir'] = str(artifacts_dir)
+    if not keep:
+        cleanup_artifacts_dir(artifacts_dir)
+    return payload
