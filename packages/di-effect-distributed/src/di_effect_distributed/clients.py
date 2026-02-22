@@ -62,7 +62,7 @@ def create_dask_client(
     module = dask_module or _DASK.require('dask_distributed')
     client_factory = getattr(module, 'Client', None)
     if not callable(client_factory):
-        raise TypeError('dask.distributed Client factory not found')
+        raise AttributeError('dask.distributed Client factory not found')  # noqa: TRY004
     if scheduler_address:
         return client_factory(scheduler_address, **kwargs)
     return client_factory(**kwargs)
@@ -103,7 +103,7 @@ def init_ray(
     module = ray_module or _RAY.require('ray')
     initializer = getattr(module, 'init', None)
     if not callable(initializer):
-        raise TypeError('ray init function not found')
+        raise AttributeError('ray init function not found')  # noqa: TRY004
     if address:
         kwargs = dict(kwargs)
         kwargs.setdefault('address', address)

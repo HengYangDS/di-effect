@@ -50,7 +50,7 @@ def filesystem_for(
     fsspec = _resolve_fsspec(fsspec_module)
     filesystem = getattr(fsspec, 'filesystem', None)
     if not callable(filesystem):
-        raise TypeError('fsspec.filesystem not found')
+        raise AttributeError('fsspec.filesystem not found')  # noqa: TRY004
     options = dict(storage_options or {})
     options.update(kwargs)
     return filesystem(protocol, **options)
@@ -69,7 +69,7 @@ def open_file(
     fsspec = _resolve_fsspec(fsspec_module)
     opener = getattr(fsspec, 'open', None)
     if not callable(opener):
-        raise TypeError('fsspec.open not found')
+        raise AttributeError('fsspec.open not found')  # noqa: TRY004
     options = dict(storage_options or {})
     options.update(kwargs)
     return opener(path, mode=mode, **options)
@@ -89,7 +89,7 @@ def open_files(
     fsspec = _resolve_fsspec(fsspec_module)
     opener = getattr(fsspec, 'open_files', None)
     if not callable(opener):
-        raise TypeError('fsspec.open_files not found')
+        raise AttributeError('fsspec.open_files not found')  # noqa: TRY004
     options = dict(storage_options or {})
     options.update(kwargs)
     return opener(list(paths), mode=mode, **options)

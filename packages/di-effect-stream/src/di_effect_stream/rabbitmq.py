@@ -45,8 +45,8 @@ def create_rabbitmq_connection(
     params_class = getattr(driver, 'URLParameters', None)
     connection_class = getattr(driver, 'BlockingConnection', None)
     if not callable(params_class):
-        raise TypeError('pika URLParameters not callable')
+        raise AttributeError('pika URLParameters not callable')  # noqa: TRY004
     if not callable(connection_class):
-        raise TypeError('pika BlockingConnection not callable')
+        raise AttributeError('pika BlockingConnection not callable')  # noqa: TRY004
     params = params_class(url)
     return connection_class(params)

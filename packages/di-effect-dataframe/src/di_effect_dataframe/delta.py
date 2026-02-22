@@ -51,7 +51,7 @@ def load_delta_table(
     deltalake = _resolve_deltalake(module)
     table_cls = getattr(deltalake, 'DeltaTable', None)
     if not callable(table_cls):
-        raise TypeError('deltalake.DeltaTable not found')
+        raise AttributeError('deltalake.DeltaTable not found')  # noqa: TRY004
     options = dict(storage_options or {})
     return table_cls(path, storage_options=options or None, **kwargs)
 
@@ -66,7 +66,7 @@ def delta_table_to_arrow(
     """Materialize a Delta table as a PyArrow table."""
     to_arrow = getattr(table, 'to_pyarrow_table', None)
     if not callable(to_arrow):
-        raise TypeError('table.to_pyarrow_table not found')
+        raise AttributeError('table.to_pyarrow_table not found')  # noqa: TRY004
     return to_arrow(columns=columns, filters=filters, **kwargs)
 
 
@@ -84,7 +84,7 @@ def delta_table_to_pandas(
     arrow_table = delta_table_to_arrow(table, columns=columns, filters=filters, **kwargs)
     to_pandas = getattr(arrow_table, 'to_pandas', None)
     if not callable(to_pandas):
-        raise TypeError('pyarrow.Table.to_pandas not found')
+        raise AttributeError('pyarrow.Table.to_pandas not found')  # noqa: TRY004
     return to_pandas()
 
 
@@ -105,7 +105,7 @@ def write_delta_table(
     if writer is None:
         writer = getattr(deltalake, 'write_deltalake', None)
     if not callable(writer):
-        raise TypeError('deltalake.write_deltalake not found')
+        raise AttributeError('deltalake.write_deltalake not found')  # noqa: TRY004
     options = dict(storage_options or {})
     payload = dict(kwargs)
     if mode is not None:

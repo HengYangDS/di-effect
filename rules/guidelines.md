@@ -508,6 +508,8 @@ handling.
   catches.
 - Optional dependency imports should catch `ImportError` (and `DependencyError` from optional
   helpers).
+- Adapter/plugin interface checks raise `AttributeError` when required attributes/methods are
+  missing or non-callable; reserve `TypeError` for invalid argument types/values.
 - Adapter/plugin boundaries may catch `Exception` only to normalize third-party error taxonomies;
   keep scope narrow, document the boundary, and use a named tuple constant (e.g.,
   `_VALIDATOR_FALLBACK_EXCEPTIONS`).

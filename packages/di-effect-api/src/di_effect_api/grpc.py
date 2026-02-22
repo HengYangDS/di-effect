@@ -108,11 +108,11 @@ def create_grpc_channel(
             raise ValueError('credentials required for secure channel')
         factory = getattr(module, 'secure_channel', None)
         if not callable(factory):
-            raise TypeError('grpc secure_channel not callable')
+            raise AttributeError('grpc secure_channel not callable')
         return factory(target, credentials, **kwargs)
     factory = getattr(module, 'insecure_channel', None)
     if not callable(factory):
-        raise TypeError('grpc insecure_channel not callable')
+        raise AttributeError('grpc insecure_channel not callable')  # noqa: TRY004
     return factory(target, **kwargs)
 
 

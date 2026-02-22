@@ -49,7 +49,7 @@ def create_kafka_consumer(
     driver = module or _KAFKA.require('kafka')
     consumer_class = getattr(driver, 'KafkaConsumer', None)
     if not callable(consumer_class):
-        raise TypeError('kafka KafkaConsumer not callable')
+        raise AttributeError('kafka KafkaConsumer not callable')  # noqa: TRY004
     return consumer_class(*topics_list, **kwargs)
 
 
@@ -62,5 +62,5 @@ def create_kafka_producer(
     driver = module or _KAFKA.require('kafka')
     producer_class = getattr(driver, 'KafkaProducer', None)
     if not callable(producer_class):
-        raise TypeError('kafka KafkaProducer not callable')
+        raise AttributeError('kafka KafkaProducer not callable')  # noqa: TRY004
     return producer_class(**kwargs)

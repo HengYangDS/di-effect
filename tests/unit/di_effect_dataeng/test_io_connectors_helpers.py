@@ -92,7 +92,7 @@ def test_read_ftp_object_requires_retrbinary():
         def login(self, user=None, passwd=None):
             return None
 
-    with pytest.raises(TypeError, match='retrbinary'):
+    with pytest.raises(AttributeError, match='retrbinary'):
         io_connectors_ftp.read_ftp_object('ftp://localhost/file.txt', ftp_class=_NoRetr)
 
 

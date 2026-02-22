@@ -110,7 +110,7 @@ def _read_duckdb_rows(
         raise ValueError('source.params.database is required for duckdb source')
     factory = connection_factory or create_duckdb_connection
     if not callable(factory):
-        raise TypeError('duckdb connection factory is not callable')
+        raise AttributeError('duckdb connection factory is not callable')  # noqa: TRY004
     conn = factory(database, module=module)
     try:
         if sql_path:
@@ -156,7 +156,7 @@ def _write_duckdb_rows(
     placeholders = ', '.join('?' for _ in columns)
     factory = connection_factory or create_duckdb_connection
     if not callable(factory):
-        raise TypeError('duckdb connection factory is not callable')
+        raise AttributeError('duckdb connection factory is not callable')  # noqa: TRY004
     conn = factory(database, module=module)
     try:
         if mode == 'overwrite':

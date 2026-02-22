@@ -148,7 +148,7 @@ def connect_adbc(
     dbapi = load_adbc_dbapi(dbapi)
     connect = getattr(dbapi, 'connect', None)
     if not callable(connect):
-        raise TypeError('adbc dbapi connect not found')
+        raise AttributeError('adbc dbapi connect not found')  # noqa: TRY004
     if uri is not None:
         uri = normalize_non_empty_str(uri, field='uri')
 
@@ -187,7 +187,7 @@ def _open_cursor(connection: Any) -> Any:
     """Open a DBAPI cursor."""
     cursor_factory = getattr(connection, 'cursor', None)
     if not callable(cursor_factory):
-        raise TypeError('adbc connection cursor not found')
+        raise AttributeError('adbc connection cursor not found')  # noqa: TRY004
     cursor = cursor_factory()
     if cursor is None:
         raise AttributeError('adbc connection cursor not available')

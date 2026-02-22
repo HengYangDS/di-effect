@@ -142,7 +142,7 @@ def run_soda_checks(  # noqa: C901
         scan.set_data_source_name(data_source)
     add_df = getattr(scan, 'add_pandas_dataframe', None) or getattr(scan, 'add_dataframe', None)
     if not callable(add_df):
-        raise TypeError('Soda scan cannot register pandas dataframes')
+        raise AttributeError('Soda scan cannot register pandas dataframes')  # noqa: TRY004
     try:
         add_df(dataset_name, dataframe, data_source_name=data_source)
     except TypeError:
@@ -151,7 +151,7 @@ def run_soda_checks(  # noqa: C901
     yaml_text = _normalize_soda_checks(checks)
     add_yaml = getattr(scan, 'add_sodacl_yaml_str', None)
     if not callable(add_yaml):
-        raise TypeError('Soda scan add_sodacl_yaml_str not found')
+        raise AttributeError('Soda scan add_sodacl_yaml_str not found')  # noqa: TRY004
     add_yaml(yaml_text)
 
     scan.execute()

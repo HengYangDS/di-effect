@@ -47,7 +47,7 @@ def read_ftp_object(
 
     retr = getattr(ftp, 'retrbinary', None)
     if not callable(retr):
-        raise TypeError('ftp retrbinary not found')
+        raise AttributeError('ftp retrbinary not found')  # noqa: TRY004
     retr('RETR ' + path, _collector)
     quitter = getattr(ftp, 'quit', None)
     if callable(quitter):
@@ -72,7 +72,7 @@ def _write_ftp_object(
     payload = _coerce_bytes(data)
     stor = getattr(ftp, 'storbinary', None)
     if not callable(stor):
-        raise TypeError('ftp storbinary not found')
+        raise AttributeError('ftp storbinary not found')  # noqa: TRY004
     stor('STOR ' + path, BytesIO(payload))
     quitter = getattr(ftp, 'quit', None)
     if callable(quitter):
