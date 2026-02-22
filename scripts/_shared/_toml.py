@@ -14,6 +14,11 @@ from scripts._shared._text_io import read_text
 from ._script_utils import package_src_paths
 from ._script_utils import repo_root
 
+try:
+    from di_effect_compat.cache import cache
+except ImportError:
+    cache = lru_cache(maxsize=None)
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -56,7 +61,7 @@ def _ensure_repo_pythonpath() -> None:
             sys.path.insert(0, path_value)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _resolve_tomllib() -> ModuleType:
     """Resolve tomllib."""
     try:

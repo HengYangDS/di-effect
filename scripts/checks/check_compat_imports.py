@@ -45,6 +45,14 @@ BACKPORT_IMPORT_PATTERN = re.compile(
     r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(sorted(DISALLOWED_BACKPORTS)))
 )
 
+DISALLOWED_STDLIB = {
+    'dataclasses',
+}
+
+STDLIB_IMPORT_PATTERN = re.compile(
+    r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(sorted(DISALLOWED_STDLIB)))
+)
+
 SCRIPT_TOML_MODULES = ('toml', 'tomli', 'tomllib')
 SCRIPT_TOML_IMPORT_PATTERN = re.compile(
     r'^\s*(from|import)\s+({0})(\s+|\.|$)'.format('|'.join(SCRIPT_TOML_MODULES))
@@ -93,6 +101,9 @@ def _scan_file(path: Path, *, is_script: bool) -> List[Tuple[int, str]]:
         if BACKPORT_IMPORT_PATTERN.match(line):
             hits.append((idx, line.rstrip()))
             continue
+        if STDLIB_IMPORT_PATTERN.match(line):
+            hits.append((idx, line.rstrip()))
+            continue
         if is_script and SCRIPT_TOML_IMPORT_PATTERN.match(line):
             hits.append((idx, line.rstrip()))
     return hits
@@ -108,7 +119,8 @@ def main() -> int:
     targets: List[Path] = []
     for src in package_src_paths(root):
         targets.append(src)
-    for extra in ('tests', 'scripts'):
+    extras = ('tests', 'scripts', 'examples', 'tools')
+    for extra in extras:
         extra_path = root / extra
         if extra_path.exists():
             targets.append(extra_path)
@@ -127,6 +139,7 @@ def main() -> int:
             print(f'- {rel}:{line_no}: {line}', file=sys.stderr)
         print('Use di_effect_compat.<capability> modules instead.', file=sys.stderr)
         print('Do not import backport packages directly outside compat.', file=sys.stderr)
+        print('Do not use dataclasses; use di_effect_compat.attrs instead.', file=sys.stderr)
         print(
             'Scripts must use scripts._shared._toml.load_toml or load_toml_checked for TOML parsing.',
             file=sys.stderr,

@@ -43,6 +43,11 @@ from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
+try:
+    from di_effect_compat.cache import cache
+except ImportError:
+    cache = lru_cache(maxsize=None)
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -399,7 +404,7 @@ def _conda_roots_from_cmd() -> List[Path]:
     return roots
 
 
-@lru_cache(maxsize=1)
+@cache
 def _get_conda_roots() -> Tuple[Path, ...]:
     """Return conda roots."""
     roots: List[Path] = []

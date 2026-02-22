@@ -25,6 +25,11 @@ from dagster import Nothing
 from dagster import Out
 from dagster import op
 
+try:
+    from di_effect_compat.cache import cache
+except ImportError:
+    cache = lru_cache(maxsize=None)
+
 # ============================================================================
 # Type Checking
 # ============================================================================
@@ -51,7 +56,7 @@ def _bootstrap_pythonpath() -> None:
                 sys.path.insert(0, str(src))
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_pipeline_components() -> Dict[str, object]:
     """Load pipeline components with optional path bootstrapping."""
 

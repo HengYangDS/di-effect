@@ -4,13 +4,18 @@
 # Imports
 # ============================================================================
 
-import os  # noqa: I001 - keep section spacing aligned with module layout rules
+import os
 import sys
 from datetime import datetime
 from datetime import timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict
+
+try:
+    from di_effect_compat.cache import cache
+except ImportError:
+    cache = lru_cache(maxsize=None)
 
 # ============================================================================
 # Local Imports
@@ -100,7 +105,7 @@ def _data_map_snapshot() -> None:
     write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _build_hot_path_reconcile_pipeline():
     return (
         pipeline(
