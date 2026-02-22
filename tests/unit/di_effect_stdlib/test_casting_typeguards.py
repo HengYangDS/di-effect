@@ -378,8 +378,12 @@ def test_stdlib_isoparse_fallback_and_normalize(monkeypatch):
     assert parsed.tzinfo is not None
 
 
-def test_cast_unsupported_target_raises(monkeypatch):
+def test_cast_unsupported_target_raises():
     registry = StrategyRegistry()
-    monkeypatch.setattr(casting_module, '_builtin_strategy_registry', registry)
-    with pytest.raises(TypeError):
-        casting_module.cast('x', int)
+    original_registry = casting_module._builtin_strategy_registry
+    casting_module._builtin_strategy_registry = registry
+    try:
+        with pytest.raises(TypeError):
+            casting_module.cast('x', int)
+    finally:
+        casting_module._builtin_strategy_registry = original_registry
