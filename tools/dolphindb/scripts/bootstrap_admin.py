@@ -21,11 +21,6 @@ from di_effect_stdlib.config.env import get_env
 # ============================================================================
 
 
-def _env(name: str, default: str) -> str:
-    """Read env."""
-    return get_env(name, default=default)
-
-
 def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
     """Return split host port."""
     stripped = url
@@ -138,13 +133,13 @@ def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
 
 
 def main() -> int:  # noqa: C901 - explicit bootstrap flow
-    url = _env('DOLPHINDB_URL', 'localhost:8848')
-    user = _env('DOLPHINDB_USER', 'admin')
-    new_password = _env('DOLPHINDB_NEW_PASSWORD', 'ChangeMe_123!')
-    primary_password = _env('DOLPHINDB_PASSWORD', new_password)
-    legacy_raw = _env('DOLPHINDB_LEGACY_PASSWORDS', '123456')
-    retries = int(_env('DOLPHINDB_BOOTSTRAP_RETRIES', '30'))
-    sleep_s = float(_env('DOLPHINDB_BOOTSTRAP_SLEEP', '2'))
+    url = get_env('DOLPHINDB_URL', default='localhost:8848')
+    user = get_env('DOLPHINDB_USER', default='admin')
+    new_password = get_env('DOLPHINDB_NEW_PASSWORD', default='ChangeMe_123!')
+    primary_password = get_env('DOLPHINDB_PASSWORD', default=new_password)
+    legacy_raw = get_env('DOLPHINDB_LEGACY_PASSWORDS', default='123456')
+    retries = int(get_env('DOLPHINDB_BOOTSTRAP_RETRIES', default='30'))
+    sleep_s = float(get_env('DOLPHINDB_BOOTSTRAP_SLEEP', default='2'))
     password_candidates = tuple(_iter_passwords(primary_password, legacy_raw))
 
     for attempt in _attempts(retries):

@@ -15,6 +15,7 @@ from urllib import request
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
 from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
@@ -28,11 +29,6 @@ PROCESS_DEFINITION_RELEASED_CODE = 50008
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _env(name: str, default: Optional[str] = None) -> Optional[str]:
-    """Read env."""
-    return get_env(name, default=default)
 
 
 def _post_form(
@@ -382,14 +378,15 @@ def main() -> int:
     bootstrap_repo_paths(Path(__file__))
     from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 
-    base_url = (
-        _env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler') or ''
+    base_url = get_env(
+        'DOLPHINSCHEDULER_BASE_URL',
+        default='http://localhost:12345/dolphinscheduler',
     ).rstrip('/')
-    username = _env('DOLPHINSCHEDULER_USER', 'admin') or 'admin'
-    password = _env('DOLPHINSCHEDULER_PASSWORD', 'ChangeMe_123!') or 'ChangeMe_123!'
-    project_name = _env('DOLPHINSCHEDULER_PROJECT', 'di_effect_demo') or 'di_effect_demo'
-    project_desc = _env('DOLPHINSCHEDULER_PROJECT_DESC', 'di-effect demo') or 'di-effect demo'
-    trade_date = _env('DI_EFFECT_E2E_TRADE_DATE', '2026-01-02') or '2026-01-02'
+    username = get_env('DOLPHINSCHEDULER_USER', default='admin')
+    password = get_env('DOLPHINSCHEDULER_PASSWORD', default='ChangeMe_123!')
+    project_name = get_env('DOLPHINSCHEDULER_PROJECT', default='di_effect_demo')
+    project_desc = get_env('DOLPHINSCHEDULER_PROJECT_DESC', default='di-effect demo')
+    trade_date = get_env('DI_EFFECT_E2E_TRADE_DATE', default='2026-01-02')
 
     session_id = _login(base_url, username, password)
     project_code = _ensure_project(base_url, session_id, project_name, project_desc)
@@ -410,11 +407,7 @@ def main() -> int:
     )
     _release_definition(base_url, session_id, project_code, code, spec.name)
 
-    start_enabled = (_env('DOLPHINSCHEDULER_AUTO_START', '1') or '1').strip().lower() not in (
-        '0',
-        'false',
-        'no',
-    )
+    start_enabled = get_env_bool('DOLPHINSCHEDULER_AUTO_START', default=True)
     if start_enabled:
         start_resp = _start_process_instance(base_url, session_id, project_code, code)
     else:

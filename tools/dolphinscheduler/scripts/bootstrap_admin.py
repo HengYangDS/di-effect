@@ -25,11 +25,6 @@ from di_effect_stdlib.config.env import get_env
 # ============================================================================
 
 
-def _env(name: str, default: str) -> str:
-    """Read env."""
-    return get_env(name, default=default)
-
-
 def _normalize_base_url(raw: str) -> str:
     """Normalize base url."""
     url = raw.rstrip('/')
@@ -147,18 +142,18 @@ def _update_password(  # noqa: PLR0913 - explicit API params
 
 def main() -> int:
     base_url = _normalize_base_url(
-        _env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler')
+        get_env('DOLPHINSCHEDULER_BASE_URL', default='http://localhost:12345/dolphinscheduler')
     )
-    username = _env('DOLPHINSCHEDULER_USER', 'admin')
-    new_password = _env('DOLPHINSCHEDULER_NEW_PASSWORD', 'ChangeMe_123!')
-    password = _env('DOLPHINSCHEDULER_PASSWORD', new_password)
-    admin_id = int(_env('DOLPHINSCHEDULER_ADMIN_ID', '1'))
-    tenant_id = int(_env('DOLPHINSCHEDULER_TENANT_ID', '1'))
-    email = _env('DOLPHINSCHEDULER_ADMIN_EMAIL', 'admin@example.com')
-    phone = _env('DOLPHINSCHEDULER_ADMIN_PHONE', '')
-    token_header = _env('DOLPHINSCHEDULER_TOKEN_HEADER', 'sessionId')
-    retries = int(_env('DOLPHINSCHEDULER_BOOTSTRAP_RETRIES', '30'))
-    sleep_s = float(_env('DOLPHINSCHEDULER_BOOTSTRAP_SLEEP', '2'))
+    username = get_env('DOLPHINSCHEDULER_USER', default='admin')
+    new_password = get_env('DOLPHINSCHEDULER_NEW_PASSWORD', default='ChangeMe_123!')
+    password = get_env('DOLPHINSCHEDULER_PASSWORD', default=new_password)
+    admin_id = int(get_env('DOLPHINSCHEDULER_ADMIN_ID', default='1'))
+    tenant_id = int(get_env('DOLPHINSCHEDULER_TENANT_ID', default='1'))
+    email = get_env('DOLPHINSCHEDULER_ADMIN_EMAIL', default='admin@example.com')
+    phone = get_env('DOLPHINSCHEDULER_ADMIN_PHONE', default='')
+    token_header = get_env('DOLPHINSCHEDULER_TOKEN_HEADER', default='sessionId')
+    retries = int(get_env('DOLPHINSCHEDULER_BOOTSTRAP_RETRIES', default='30'))
+    sleep_s = float(get_env('DOLPHINSCHEDULER_BOOTSTRAP_SLEEP', default='2'))
 
     last_error: Optional[Exception] = None
     for attempt in range(1, retries + 1):

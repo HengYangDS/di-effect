@@ -47,11 +47,11 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    trade_date = trade_date or _env('DI_EFFECT_E2E_TRADE_DATE', '2026-01-02')
-    output = output or _env('DI_EFFECT_DS_EXPORT_PATH', str(DEFAULT_OUTPUT))
-    base_url = base_url or _env('DI_EFFECT_DS_BASE_URL')
-    project_code = project_code or _env('DI_EFFECT_DS_PROJECT_CODE')
-    token = token or _env('DI_EFFECT_DS_TOKEN')
+    trade_date = trade_date or get_env('DI_EFFECT_E2E_TRADE_DATE', default='2026-01-02')
+    output = output or get_env('DI_EFFECT_DS_EXPORT_PATH', default=str(DEFAULT_OUTPUT))
+    base_url = base_url or get_env('DI_EFFECT_DS_BASE_URL')
+    project_code = project_code or get_env('DI_EFFECT_DS_PROJECT_CODE')
+    token = token or get_env('DI_EFFECT_DS_TOKEN')
     args = SimpleNamespace(
         trade_date=trade_date,
         output=output,
@@ -73,11 +73,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _env(name: str, default: Optional[str] = None) -> Optional[str]:
-    """Read env."""
-    return get_env(name, default=default)
 
 
 def _build_spec(trade_date: str) -> object:

@@ -31,11 +31,6 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # ============================================================================
 
 
-def _env(name: str, default: str = '') -> str:
-    """Read env."""
-    return get_env(name, default=default)
-
-
 def _parse_dataset_ids(raw: str) -> Tuple[str, ...]:
     """Parse dataset IDs."""
     if not raw:
@@ -69,7 +64,7 @@ def _load_template(path: Path) -> Mapping[str, object]:
 
 def _resolve_output_path() -> Path:
     """Resolve output path."""
-    raw = _env('DI_EFFECT_DATA_MAP_HEALTH_OUT')
+    raw = get_env('DI_EFFECT_DATA_MAP_HEALTH_OUT', default='')
     if raw:
         path = Path(raw)
         if not path.is_absolute():
@@ -81,10 +76,10 @@ def _resolve_output_path() -> Path:
 def _build_health_overrides(
     template_defaults: Mapping[str, object],
 ) -> Dict[str, Mapping[str, object]]:
-    dataset_ids = _parse_dataset_ids(_env('DI_EFFECT_DATA_MAP_HEALTH_DATASETS'))
+    dataset_ids = _parse_dataset_ids(get_env('DI_EFFECT_DATA_MAP_HEALTH_DATASETS', default=''))
     template = copy.deepcopy(template_defaults)
     overrides: Dict[str, Mapping[str, object]] = {}
-    template_path_raw = _env('DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE')
+    template_path_raw = get_env('DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE', default='')
     if template_path_raw:
         template_path = Path(template_path_raw)
         if not template_path.is_absolute():

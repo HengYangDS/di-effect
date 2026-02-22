@@ -38,11 +38,6 @@ def _optional_required(option, label: str) -> None:
         raise RuntimeError(f'missing optional dependency: {label}')
 
 
-def _env(name: str) -> str:
-    """Read env."""
-    return require_env(name)
-
-
 def _maybe_env(name: str) -> str:
     """Return maybe env."""
     value = get_env(name, default='')
@@ -65,7 +60,7 @@ def _check_postgres(optional, safe_exceptions) -> Optional[str]:
     try:
         _optional_required(optional('psycopg2-binary', import_path='psycopg2'), 'psycopg2')
         conn = create_postgres_connection(
-            _env('DI_EFFECT_IT_POSTGRES_DSN'),
+            require_env('DI_EFFECT_IT_POSTGRES_DSN'),
             connect_timeout=3,
         )
         _safe_close(conn)
@@ -85,7 +80,7 @@ def _check_mysql(optional, safe_exceptions) -> Optional[str]:
         port_raw = _maybe_env('DI_EFFECT_IT_MYSQL_PORT')
         port = int(port_raw) if port_raw else 3306
         conn = create_mysql_connection(
-            _env('DI_EFFECT_IT_MYSQL_HOST'),
+            require_env('DI_EFFECT_IT_MYSQL_HOST'),
             user=_maybe_env('DI_EFFECT_IT_MYSQL_USER') or None,
             password=_maybe_env('DI_EFFECT_IT_MYSQL_PASSWORD') or None,
             database=_maybe_env('DI_EFFECT_IT_MYSQL_DATABASE') or None,
@@ -106,7 +101,7 @@ def _check_mssql(optional, safe_exceptions) -> Optional[str]:
         return None
     try:
         _optional_required(optional('pyodbc'), 'pyodbc')
-        conn = create_mssql_connection(_env('DI_EFFECT_IT_MSSQL_DSN'), timeout=3)
+        conn = create_mssql_connection(require_env('DI_EFFECT_IT_MSSQL_DSN'), timeout=3)
         _safe_close(conn)
     except safe_exceptions as exc:
         return f'mssql: {exc}'
@@ -121,7 +116,7 @@ def _check_redis(optional, safe_exceptions) -> Optional[str]:
         return None
     try:
         _optional_required(optional('redis'), 'redis')
-        client = create_redis_client(url=_env('DI_EFFECT_IT_REDIS_URL'), socket_timeout=2)
+        client = create_redis_client(url=require_env('DI_EFFECT_IT_REDIS_URL'), socket_timeout=2)
         _safe_close(client)
     except safe_exceptions as exc:
         return f'redis: {exc}'
@@ -139,7 +134,7 @@ def _check_kafka(optional, safe_exceptions) -> Optional[str]:
         _optional_required(optional('kafka-python', import_path='kafka'), 'kafka-python')
         consumer = create_kafka_consumer(
             ['events'],
-            bootstrap_servers=_env('DI_EFFECT_IT_KAFKA_BOOTSTRAP'),
+            bootstrap_servers=require_env('DI_EFFECT_IT_KAFKA_BOOTSTRAP'),
             group_id='di-effect-smoke',
             api_version_auto_timeout_ms=1000,
             request_timeout_ms=1000,
@@ -147,7 +142,7 @@ def _check_kafka(optional, safe_exceptions) -> Optional[str]:
             max_poll_records=1,
         )
         producer = create_kafka_producer(
-            bootstrap_servers=_env('DI_EFFECT_IT_KAFKA_BOOTSTRAP'),
+            bootstrap_servers=require_env('DI_EFFECT_IT_KAFKA_BOOTSTRAP'),
             request_timeout_ms=1000,
         )
         _safe_close(consumer)
@@ -165,7 +160,7 @@ def _check_rabbitmq(optional, safe_exceptions) -> Optional[str]:
         return None
     try:
         _optional_required(optional('pika'), 'pika')
-        connection = create_rabbitmq_connection(_env('DI_EFFECT_IT_RABBITMQ_URL'))
+        connection = create_rabbitmq_connection(require_env('DI_EFFECT_IT_RABBITMQ_URL'))
         _safe_close(connection)
     except safe_exceptions as exc:
         return f'rabbitmq: {exc}'
@@ -181,7 +176,7 @@ def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
     try:
         _optional_required(optional('dolphindb'), 'dolphindb')
         session = create_dolphindb_session(
-            _env('DI_EFFECT_IT_DOLPHINDB_URL'),
+            require_env('DI_EFFECT_IT_DOLPHINDB_URL'),
             user=_maybe_env('DI_EFFECT_IT_DOLPHINDB_USER') or None,
             password=_maybe_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD') or None,
         )
