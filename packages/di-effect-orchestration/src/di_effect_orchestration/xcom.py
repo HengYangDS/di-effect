@@ -10,13 +10,13 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # ============================================================================
 
 import json
-import os
 import pickle
 import shutil
 import time
 from pathlib import Path
 from typing import Optional
 
+from di_effect_core.config.env import get_env_raw
 # ============================================================================
 # Exports
 # ============================================================================
@@ -42,29 +42,15 @@ def safe_path_component(value: str) -> str:
 
 
 def xcom_max_bytes_from_env(default: int = 48_000) -> int:
-    raw = os.getenv('DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES')
-    if not raw:
-        return default
-    try:
-        value = int(raw)
-    except ValueError:
-        return default
-    return max(1_024, value)
+    return _read_env_int('DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES', default=default, minimum=1_024)
 
 
 def xcom_ttl_hours_from_env(default: int = 0) -> int:
-    raw = os.getenv('DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS')
-    if not raw:
-        return default
-    try:
-        value = int(raw)
-    except ValueError:
-        return default
-    return max(0, value)
+    return _read_env_int('DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS', default=default, minimum=0)
 
 
 def xcom_external_dir_from_env() -> Optional[Path]:
-    override = os.getenv('DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR')
+    override = get_env_raw('DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR')
     if not override:
         return None
     return Path(override)
@@ -159,7 +145,6 @@ def cleanup_external_payloads(  # noqa: C901 - explicit cleanup paths
         removed += 1
     return removed
 
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -174,3 +159,14 @@ def _external_run_dir(base_dir: Path, run_id: str, external_dir: Optional[Path])
     """Return external run dir."""
     root = _external_root(base_dir, external_dir)
     return root / safe_path_component(run_id)
+
+
+def _read_env_int(name: str, *, default: int, minimum: int) -> int:
+    raw = get_env_raw(name)
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return max(minimum, value)

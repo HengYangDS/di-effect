@@ -43,6 +43,11 @@ repos:
         entry: python -m scripts.checks.check_module_layout --changed-only
         language: system
         pass_filenames: false
+      - id: check-config-layout
+        name: Check config layout (SSOT)
+        entry: python -m scripts.checks.check_config_layout
+        language: system
+        pass_filenames: false
 
       # ------------------------------------------------------------------------
       # Repository Policy and Metadata

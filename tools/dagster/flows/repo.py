@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import os
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -25,16 +24,12 @@ from dagster import In
 from dagster import Nothing
 from dagster import Out
 from dagster import op
+from di_effect_stdlib.config.env import get_env
 
 try:
     from di_effect_compat.cache import cache
 except ImportError:
     cache = lru_cache(maxsize=None)
-
-try:
-    from di_effect_stdlib.config.env import get_env as _get_env
-except ImportError:  # pragma: no cover - optional package
-    _get_env = None
 
 # ============================================================================
 # Type Checking
@@ -50,7 +45,7 @@ if TYPE_CHECKING:
 
 def _bootstrap_pythonpath() -> None:
     """Bootstrap pythonpath."""
-    root = _read_env('DI_EFFECT_REPO')
+    root = get_env('DI_EFFECT_REPO', default=None)
     root_path = Path(root).resolve() if root else Path(__file__).resolve().parents[3]
     if str(root_path) not in sys.path:
         sys.path.insert(0, str(root_path))
@@ -60,15 +55,6 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
-
-
-def _read_env(name: str) -> Optional[str]:
-    """Read environment value with optional stdlib support."""
-    if _get_env is None:
-        return os.getenv(name)
-    return _get_env(name, default=None)
-
-
 @cache
 def _load_pipeline_components() -> Dict[str, object]:
     """Load pipeline components with optional path bootstrapping."""

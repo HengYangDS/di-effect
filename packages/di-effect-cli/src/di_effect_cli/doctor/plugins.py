@@ -10,7 +10,6 @@ Boundary: Does not execute plugin code beyond inspection.
 # ============================================================================
 
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -26,6 +25,7 @@ from di_effect_cli.doctor.constants import PLUGIN_SNAPSHOT_NAME
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.models import PluginInfo
 from di_effect_compat.metadata import entry_points
+from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
@@ -174,7 +174,7 @@ def _optional_callable(
 
 def _resolve_evidence_dir() -> Optional[Path]:
     """Resolve evidence dir."""
-    env_dir = os.getenv(EVIDENCE_DIR_ENV)
+    env_dir = get_env_raw(EVIDENCE_DIR_ENV)
     if env_dir:
         return Path(env_dir).expanduser()
     cwd = Path.cwd()
