@@ -15,6 +15,7 @@ from typing import Optional
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -54,8 +55,7 @@ def create_pandas_frame(
     if module is None:
         raise DependencyError('pandas is required to build a DataFrame')
     frame_class = getattr(module, 'DataFrame', None)
-    if not callable(frame_class):
-        raise AttributeError('pandas DataFrame class not found')  # noqa: TRY004
+    frame_class = require_callable(frame_class, message='pandas DataFrame class not found')
     return frame_class(data, **kwargs)
 
 
@@ -92,7 +92,7 @@ def read_csv(
     raise DependencyError('pandas or polars is required to read csv')
 
 
-def write_csv(  # noqa: C901
+def write_csv(
     data: Any,
     path: str,
     *,
@@ -111,44 +111,36 @@ def write_csv(  # noqa: C901
 
     if pandas_module is not None:
         frame_class = getattr(pandas_module, 'DataFrame', None)
-        if not callable(frame_class):
-            raise AttributeError('pandas DataFrame class not found')
+        frame_class = require_callable(frame_class, message='pandas DataFrame class not found')
         frame = frame_class(data)
         writer = getattr(frame, 'to_csv', None)
-        if not callable(writer):
-            raise AttributeError('pandas DataFrame.to_csv not found')
+        writer = require_callable(writer, message='pandas DataFrame.to_csv not found')
         return writer(path, **kwargs)
 
     if polars_module is not None:
         frame_class = getattr(polars_module, 'DataFrame', None)
-        if not callable(frame_class):
-            raise AttributeError('polars DataFrame class not found')
+        frame_class = require_callable(frame_class, message='polars DataFrame class not found')
         frame = frame_class(data)
         writer = getattr(frame, 'write_csv', None)
-        if not callable(writer):
-            raise AttributeError('polars DataFrame.write_csv not found')
+        writer = require_callable(writer, message='polars DataFrame.write_csv not found')
         return writer(path, **kwargs)
 
     module = _resolve_pandas(pandas_module)
     if module is not None:
         frame_class = getattr(module, 'DataFrame', None)
-        if not callable(frame_class):
-            raise AttributeError('pandas DataFrame class not found')
+        frame_class = require_callable(frame_class, message='pandas DataFrame class not found')
         frame = frame_class(data)
         writer = getattr(frame, 'to_csv', None)
-        if not callable(writer):
-            raise AttributeError('pandas DataFrame.to_csv not found')
+        writer = require_callable(writer, message='pandas DataFrame.to_csv not found')
         return writer(path, **kwargs)
 
     polars = _resolve_polars(polars_module)
     if polars is not None:
         frame_class = getattr(polars, 'DataFrame', None)
-        if not callable(frame_class):
-            raise AttributeError('polars DataFrame class not found')
+        frame_class = require_callable(frame_class, message='polars DataFrame class not found')
         frame = frame_class(data)
         writer = getattr(frame, 'write_csv', None)
-        if not callable(writer):
-            raise AttributeError('polars DataFrame.write_csv not found')
+        writer = require_callable(writer, message='polars DataFrame.write_csv not found')
         return writer(path, **kwargs)
 
     raise DependencyError('pandas or polars is required to write csv')
@@ -175,8 +167,7 @@ def read_parquet(  # noqa: C901
     if arrow_module is not None:
         parquet_module = getattr(arrow_module, 'parquet', None)
         reader = getattr(parquet_module, 'read_table', None) if parquet_module else None
-        if not callable(reader):
-            raise AttributeError('pyarrow.parquet.read_table not found')
+        reader = require_callable(reader, message='pyarrow.parquet.read_table not found')
         return reader(path, **kwargs)
     module = _resolve_pandas(pandas_module)
     if module is not None:
@@ -195,8 +186,7 @@ def read_parquet(  # noqa: C901
         raise DependencyError('pandas, polars, or pyarrow is required to read parquet')
     parquet_module = getattr(arrow, 'parquet', None)
     reader = getattr(parquet_module, 'read_table', None) if parquet_module else None
-    if not callable(reader):
-        raise AttributeError('pyarrow.parquet.read_table not found')  # noqa: TRY004
+    reader = require_callable(reader, message='pyarrow.parquet.read_table not found')
     return reader(path, **kwargs)
 
 
@@ -225,8 +215,7 @@ def write_parquet(
         raise DependencyError('pyarrow is required to write parquet without a DataFrame method')
     parquet_module = getattr(arrow, 'parquet', None)
     writer = getattr(parquet_module, 'write_table', None) if parquet_module else None
-    if not callable(writer):
-        raise AttributeError('pyarrow.parquet.write_table not found')  # noqa: TRY004
+    writer = require_callable(writer, message='pyarrow.parquet.write_table not found')
     return writer(data, path, **kwargs)
 
 
@@ -251,8 +240,7 @@ def read_feather(  # noqa: C901
     if arrow_module is not None:
         feather_module = getattr(arrow_module, 'feather', None)
         reader = getattr(feather_module, 'read_table', None) if feather_module else None
-        if not callable(reader):
-            raise AttributeError('pyarrow.feather.read_table not found')
+        reader = require_callable(reader, message='pyarrow.feather.read_table not found')
         return reader(path, **kwargs)
     module = _resolve_pandas(pandas_module)
     if module is not None:
@@ -271,8 +259,7 @@ def read_feather(  # noqa: C901
         raise DependencyError('pandas, polars, or pyarrow is required to read feather')
     feather_module = getattr(arrow, 'feather', None)
     reader = getattr(feather_module, 'read_table', None) if feather_module else None
-    if not callable(reader):
-        raise AttributeError('pyarrow.feather.read_table not found')  # noqa: TRY004
+    reader = require_callable(reader, message='pyarrow.feather.read_table not found')
     return reader(path, **kwargs)
 
 
@@ -301,8 +288,7 @@ def write_feather(
         raise DependencyError('pyarrow is required to write feather without a DataFrame method')
     feather_module = getattr(arrow, 'feather', None)
     writer = getattr(feather_module, 'write_feather', None) if feather_module else None
-    if not callable(writer):
-        raise AttributeError('pyarrow.feather.write_feather not found')  # noqa: TRY004
+    writer = require_callable(writer, message='pyarrow.feather.write_feather not found')
     return writer(data, path, **kwargs)
 
 

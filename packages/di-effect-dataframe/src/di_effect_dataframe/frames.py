@@ -14,6 +14,7 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -48,8 +49,7 @@ def create_polars_frame(
     """Create a Polars DataFrame from data."""
     module = polars_module or _POLARS.require('polars')
     frame_factory = getattr(module, 'DataFrame', None)
-    if not callable(frame_factory):
-        raise AttributeError('polars DataFrame factory not found')  # noqa: TRY004
+    frame_factory = require_callable(frame_factory, message='polars DataFrame factory not found')
     if schema is not None:
         kwargs = dict(kwargs)
         kwargs.setdefault('schema', schema)
@@ -59,8 +59,7 @@ def create_polars_frame(
 def polars_to_arrow(frame: Any) -> Any:
     """Convert a Polars DataFrame to a PyArrow Table."""
     converter = getattr(frame, 'to_arrow', None)
-    if not callable(converter):
-        raise AttributeError('polars DataFrame to_arrow method not found')  # noqa: TRY004
+    converter = require_callable(converter, message='polars DataFrame to_arrow method not found')
     return converter()
 
 
@@ -68,8 +67,7 @@ def arrow_to_polars(table: Any, *, polars_module: Optional[object] = None) -> An
     """Convert a PyArrow Table to a Polars DataFrame."""
     module = polars_module or _POLARS.require('polars')
     converter = getattr(module, 'from_arrow', None)
-    if not callable(converter):
-        raise AttributeError('polars from_arrow helper not found')  # noqa: TRY004
+    converter = require_callable(converter, message='polars from_arrow helper not found')
     return converter(table)
 
 
@@ -82,6 +80,5 @@ def create_arrow_table(
     module = arrow_module or _PYARROW.require('pyarrow')
     table_class = getattr(module, 'Table', None)
     from_pydict = getattr(table_class, 'from_pydict', None) if table_class else None
-    if not callable(from_pydict):
-        raise AttributeError('pyarrow Table.from_pydict not found')  # noqa: TRY004
+    from_pydict = require_callable(from_pydict, message='pyarrow Table.from_pydict not found')
     return from_pydict(dict(data))

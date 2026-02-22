@@ -18,6 +18,7 @@ import di_effect_core.config.env as env_module
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -111,8 +112,7 @@ def create_oss_auth(
         auth_factory = getattr(module, 'StsAuth', None)
     else:
         auth_factory = getattr(module, 'Auth', None)
-    if not callable(auth_factory):
-        raise AttributeError('oss2 Auth factory not callable')  # noqa: TRY004
+    auth_factory = require_callable(auth_factory, message='oss2 Auth factory not callable')
     if creds.security_token:
         return auth_factory(creds.access_key_id, creds.access_key_secret, creds.security_token)
     return auth_factory(creds.access_key_id, creds.access_key_secret)
@@ -137,8 +137,7 @@ def create_oss_bucket(
     )
     module = oss2_module or _OSS2.require('oss2')
     bucket_factory = getattr(module, 'Bucket', None)
-    if not callable(bucket_factory):
-        raise AttributeError('oss2 Bucket factory not callable')  # noqa: TRY004
+    bucket_factory = require_callable(bucket_factory, message='oss2 Bucket factory not callable')
     auth = create_oss_auth(credentials=creds, environ=environ, oss2_module=module)
     return bucket_factory(auth, resolved_endpoint, bucket_name)
 
@@ -160,8 +159,7 @@ def read_oss_object(
         oss2_module=oss2_module,
     )
     getter = getattr(active_bucket, 'get_object', None)
-    if not callable(getter):
-        raise AttributeError('oss bucket get_object not callable')  # noqa: TRY004
+    getter = require_callable(getter, message='oss bucket get_object not callable')
     obj = getter(key)
     reader = getattr(obj, 'read', None)
     payload = reader() if callable(reader) else obj
@@ -187,8 +185,7 @@ def write_oss_object(
         oss2_module=oss2_module,
     )
     putter = getattr(active_bucket, 'put_object', None)
-    if not callable(putter):
-        raise AttributeError('oss bucket put_object not callable')  # noqa: TRY004
+    putter = require_callable(putter, message='oss bucket put_object not callable')
     putter(key, payload)
     return len(payload)
 

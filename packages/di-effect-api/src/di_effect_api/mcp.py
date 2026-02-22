@@ -13,6 +13,7 @@ from typing import Any
 from typing import Optional
 
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
 
 # ============================================================================
@@ -43,8 +44,7 @@ def mcp_client_session(
     """Create an MCP ClientSession from read/write streams."""
     module = mcp_module or _ensure_mcp()
     session_cls = getattr(module, 'ClientSession', None)
-    if not callable(session_cls):
-        raise AttributeError('mcp ClientSession not callable')  # noqa: TRY004
+    session_cls = require_callable(session_cls, message='mcp ClientSession not callable')
     return session_cls(read_stream, write_stream)
 
 

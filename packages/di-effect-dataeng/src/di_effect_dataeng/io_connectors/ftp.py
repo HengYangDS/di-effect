@@ -16,6 +16,7 @@ from typing import Tuple
 from urllib.parse import urlparse
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import require_callable
 from di_effect_dataeng.io_connectors.base import _coerce_bytes
 
 # ============================================================================
@@ -46,8 +47,7 @@ def read_ftp_object(
         chunks.append(chunk)
 
     retr = getattr(ftp, 'retrbinary', None)
-    if not callable(retr):
-        raise AttributeError('ftp retrbinary not found')  # noqa: TRY004
+    retr = require_callable(retr, message='ftp retrbinary not found')
     retr('RETR ' + path, _collector)
     quitter = getattr(ftp, 'quit', None)
     if callable(quitter):
@@ -71,8 +71,7 @@ def _write_ftp_object(
     ftp, path = _resolve_ftp_client(uri, params=params, ftp_class=ftp_class)
     payload = _coerce_bytes(data)
     stor = getattr(ftp, 'storbinary', None)
-    if not callable(stor):
-        raise AttributeError('ftp storbinary not found')  # noqa: TRY004
+    stor = require_callable(stor, message='ftp storbinary not found')
     stor('STOR ' + path, BytesIO(payload))
     quitter = getattr(ftp, 'quit', None)
     if callable(quitter):

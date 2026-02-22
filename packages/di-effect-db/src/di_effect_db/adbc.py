@@ -16,6 +16,7 @@ from typing import Optional
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_db.sql import read_sql_file
 
 # ============================================================================
@@ -147,8 +148,7 @@ def connect_adbc(
     """
     dbapi = load_adbc_dbapi(dbapi)
     connect = getattr(dbapi, 'connect', None)
-    if not callable(connect):
-        raise AttributeError('adbc dbapi connect not found')  # noqa: TRY004
+    connect = require_callable(connect, message='adbc dbapi connect not found')
     if uri is not None:
         uri = normalize_non_empty_str(uri, field='uri')
 
@@ -186,8 +186,7 @@ def _normalize_params(params: Optional[Mapping[str, object]]) -> Mapping[str, ob
 def _open_cursor(connection: Any) -> Any:
     """Open a DBAPI cursor."""
     cursor_factory = getattr(connection, 'cursor', None)
-    if not callable(cursor_factory):
-        raise AttributeError('adbc connection cursor not found')  # noqa: TRY004
+    cursor_factory = require_callable(cursor_factory, message='adbc connection cursor not found')
     cursor = cursor_factory()
     if cursor is None:
         raise AttributeError('adbc connection cursor not available')

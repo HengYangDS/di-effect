@@ -15,6 +15,7 @@ from typing import Optional
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import require_callable
 from di_effect_db.sql import read_sql_file
 from di_effect_db.sqlalchemy._shared import _SQLALCHEMY
 
@@ -42,10 +43,10 @@ class SqlAlchemyExecutor:
     def _resolve_text(self):
         """Resolve text."""
         driver = self.module or _SQLALCHEMY.require('sqlalchemy')
-        text = getattr(driver, 'text', None)
-        if not callable(text):
-            raise AttributeError('sqlalchemy text not found')  # noqa: TRY004
-        return text
+        return require_callable(
+            getattr(driver, 'text', None),
+            message='sqlalchemy text not found',
+        )
 
     @staticmethod
     def _normalize_params(params: Optional[Mapping[str, object]]) -> Mapping[str, object]:

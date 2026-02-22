@@ -14,6 +14,7 @@ from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_db.sessions.pool import ResourcePool
 
 # ============================================================================
@@ -46,8 +47,7 @@ def create_mssql_connection(
     dsn = normalize_non_empty_str(dsn, field='dsn')
     driver = module or _MSSQL.require('mssql')
     connect = getattr(driver, 'connect', None)
-    if not callable(connect):
-        raise AttributeError('pyodbc connect function not found')  # noqa: TRY004
+    connect = require_callable(connect, message='pyodbc connect function not found')
     return connect(dsn, **kwargs)
 
 

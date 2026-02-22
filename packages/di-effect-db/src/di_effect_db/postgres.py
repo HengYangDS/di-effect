@@ -15,6 +15,7 @@ from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -46,8 +47,7 @@ def create_postgres_connection(
     dsn = normalize_non_empty_str(dsn, field='dsn')
     driver = module or _POSTGRES.require('postgres')
     connect = getattr(driver, 'connect', None)
-    if not callable(connect):
-        raise AttributeError('psycopg2 connect function not found')  # noqa: TRY004
+    connect = require_callable(connect, message='psycopg2 connect function not found')
     return connect(dsn, **kwargs)
 
 
@@ -75,6 +75,5 @@ def create_postgres_pool(
         factory = getattr(pool_module, 'ThreadedConnectionPool', None) or getattr(
             pool_module, 'SimpleConnectionPool', None
         )
-    if not callable(factory):
-        raise AttributeError('psycopg2 pool factory not found')  # noqa: TRY004
+    factory = require_callable(factory, message='psycopg2 pool factory not found')
     return factory(min_size, max_size, dsn, **kwargs)

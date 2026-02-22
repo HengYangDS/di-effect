@@ -19,6 +19,7 @@ from typing import Tuple
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
 from di_effect_governance.assets import DataAssetRef
 
@@ -104,8 +105,7 @@ def emit_openlineage_event(
         client=client, openlineage_module=openlineage_module
     )
     emit = getattr(active_client, 'emit', None)
-    if not callable(emit):
-        raise AttributeError('OpenLineage client emit method not callable')  # noqa: TRY004
+    emit = require_callable(emit, message='OpenLineage client emit method not callable')
     emit(event)
     return event
 

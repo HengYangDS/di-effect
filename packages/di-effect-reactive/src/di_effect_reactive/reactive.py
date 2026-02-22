@@ -17,6 +17,7 @@ from typing import Optional
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
+from di_effect_core.optional.core import require_callable
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
 # ============================================================================
@@ -102,8 +103,7 @@ def to_observable(iterable: Iterable[Any], *, rx_module: Optional[object] = None
         module = _RX.require('rx')
     if module is not None:
         factory = getattr(module, 'from_iterable', None)
-        if not callable(factory):
-            raise AttributeError('rx.from_iterable not found')
+        factory = require_callable(factory, message='rx.from_iterable not found')
         return factory(iterable)
     return SimpleObservable(iterable)
 
@@ -122,7 +122,6 @@ def collect_observable(observable: Any) -> list:
         return None
 
     subscribe = getattr(observable, 'subscribe', None)
-    if not callable(subscribe):
-        raise AttributeError('observable subscribe method not callable')  # noqa: TRY004
+    subscribe = require_callable(subscribe, message='observable subscribe method not callable')
     subscribe(_on_next, _on_error, _on_completed)
     return items

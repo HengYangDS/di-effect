@@ -17,6 +17,7 @@ from typing import Tuple
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import CatalogEntry
@@ -114,8 +115,7 @@ def emit_datahub_catalog(
         emitter_kwargs=emitter_kwargs,
     )
     emit = getattr(active_emitter, 'emit', None)
-    if not callable(emit):
-        raise AttributeError('DataHub emitter emit method not callable')  # noqa: TRY004
+    emit = require_callable(emit, message='DataHub emitter emit method not callable')
     if emit_mce is None:
         emit_mce = emitter is None and emitter_factory is None and datahub_module is None
     if emit_mce:

@@ -20,6 +20,7 @@ from typing import Sequence
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
 from di_effect_dataeng.quality.core import DataQualityCheck
 from di_effect_dataeng.quality.core import run_quality_checks
@@ -141,8 +142,7 @@ def run_soda_checks(  # noqa: C901
     if hasattr(scan, 'set_data_source_name'):
         scan.set_data_source_name(data_source)
     add_df = getattr(scan, 'add_pandas_dataframe', None) or getattr(scan, 'add_dataframe', None)
-    if not callable(add_df):
-        raise AttributeError('Soda scan cannot register pandas dataframes')  # noqa: TRY004
+    add_df = require_callable(add_df, message='Soda scan cannot register pandas dataframes')
     try:
         add_df(dataset_name, dataframe, data_source_name=data_source)
     except TypeError:
@@ -150,8 +150,7 @@ def run_soda_checks(  # noqa: C901
 
     yaml_text = _normalize_soda_checks(checks)
     add_yaml = getattr(scan, 'add_sodacl_yaml_str', None)
-    if not callable(add_yaml):
-        raise AttributeError('Soda scan add_sodacl_yaml_str not found')  # noqa: TRY004
+    add_yaml = require_callable(add_yaml, message='Soda scan add_sodacl_yaml_str not found')
     add_yaml(yaml_text)
 
     scan.execute()

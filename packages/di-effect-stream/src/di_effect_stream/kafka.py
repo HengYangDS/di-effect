@@ -15,6 +15,7 @@ from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -48,8 +49,7 @@ def create_kafka_consumer(
         raise ValueError('topics must be non-empty')
     driver = module or _KAFKA.require('kafka')
     consumer_class = getattr(driver, 'KafkaConsumer', None)
-    if not callable(consumer_class):
-        raise AttributeError('kafka KafkaConsumer not callable')  # noqa: TRY004
+    consumer_class = require_callable(consumer_class, message='kafka KafkaConsumer not callable')
     return consumer_class(*topics_list, **kwargs)
 
 
@@ -61,6 +61,5 @@ def create_kafka_producer(
     """Create a Kafka producer using kafka-python."""
     driver = module or _KAFKA.require('kafka')
     producer_class = getattr(driver, 'KafkaProducer', None)
-    if not callable(producer_class):
-        raise AttributeError('kafka KafkaProducer not callable')  # noqa: TRY004
+    producer_class = require_callable(producer_class, message='kafka KafkaProducer not callable')
     return producer_class(**kwargs)

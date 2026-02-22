@@ -14,6 +14,7 @@ from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -44,9 +45,9 @@ def create_rabbitmq_connection(
     driver = module or _RABBITMQ.require('rabbitmq')
     params_class = getattr(driver, 'URLParameters', None)
     connection_class = getattr(driver, 'BlockingConnection', None)
-    if not callable(params_class):
-        raise AttributeError('pika URLParameters not callable')  # noqa: TRY004
-    if not callable(connection_class):
-        raise AttributeError('pika BlockingConnection not callable')  # noqa: TRY004
+    params_class = require_callable(params_class, message='pika URLParameters not callable')
+    connection_class = require_callable(
+        connection_class, message='pika BlockingConnection not callable'
+    )
     params = params_class(url)
     return connection_class(params)

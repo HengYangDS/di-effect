@@ -16,6 +16,7 @@ from typing import Sequence
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -50,8 +51,7 @@ def load_delta_table(
     path = normalize_non_empty_str(path, field='path')
     deltalake = _resolve_deltalake(module)
     table_cls = getattr(deltalake, 'DeltaTable', None)
-    if not callable(table_cls):
-        raise AttributeError('deltalake.DeltaTable not found')  # noqa: TRY004
+    table_cls = require_callable(table_cls, message='deltalake.DeltaTable not found')
     options = dict(storage_options or {})
     return table_cls(path, storage_options=options or None, **kwargs)
 
@@ -65,8 +65,7 @@ def delta_table_to_arrow(
 ) -> object:
     """Materialize a Delta table as a PyArrow table."""
     to_arrow = getattr(table, 'to_pyarrow_table', None)
-    if not callable(to_arrow):
-        raise AttributeError('table.to_pyarrow_table not found')  # noqa: TRY004
+    to_arrow = require_callable(to_arrow, message='table.to_pyarrow_table not found')
     return to_arrow(columns=columns, filters=filters, **kwargs)
 
 
@@ -83,8 +82,7 @@ def delta_table_to_pandas(
         return to_pandas(columns=columns, filters=filters, **kwargs)
     arrow_table = delta_table_to_arrow(table, columns=columns, filters=filters, **kwargs)
     to_pandas = getattr(arrow_table, 'to_pandas', None)
-    if not callable(to_pandas):
-        raise AttributeError('pyarrow.Table.to_pandas not found')  # noqa: TRY004
+    to_pandas = require_callable(to_pandas, message='pyarrow.Table.to_pandas not found')
     return to_pandas()
 
 
@@ -104,8 +102,7 @@ def write_delta_table(
     writer = getattr(writer_module, 'write_deltalake', None) if writer_module else None
     if writer is None:
         writer = getattr(deltalake, 'write_deltalake', None)
-    if not callable(writer):
-        raise AttributeError('deltalake.write_deltalake not found')  # noqa: TRY004
+    writer = require_callable(writer, message='deltalake.write_deltalake not found')
     options = dict(storage_options or {})
     payload = dict(kwargs)
     if mode is not None:

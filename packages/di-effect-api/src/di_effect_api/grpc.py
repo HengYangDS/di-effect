@@ -21,6 +21,7 @@ from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
@@ -107,12 +108,10 @@ def create_grpc_channel(
         if credentials is None:
             raise ValueError('credentials required for secure channel')
         factory = getattr(module, 'secure_channel', None)
-        if not callable(factory):
-            raise AttributeError('grpc secure_channel not callable')
+        factory = require_callable(factory, message='grpc secure_channel not callable')
         return factory(target, credentials, **kwargs)
     factory = getattr(module, 'insecure_channel', None)
-    if not callable(factory):
-        raise AttributeError('grpc insecure_channel not callable')  # noqa: TRY004
+    factory = require_callable(factory, message='grpc insecure_channel not callable')
     return factory(target, **kwargs)
 
 

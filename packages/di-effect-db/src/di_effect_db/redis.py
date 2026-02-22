@@ -17,6 +17,7 @@ from typing import Tuple
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -69,8 +70,7 @@ def create_redis_client(
         raise ValueError('db must be a non-negative integer')
 
     client_class = getattr(driver, 'Redis', None)
-    if not callable(client_class):
-        raise AttributeError('redis Redis class not found')  # noqa: TRY004
+    client_class = require_callable(client_class, message='redis Redis class not found')
     options = dict(kwargs)
     if host_value:
         options['host'] = host_value

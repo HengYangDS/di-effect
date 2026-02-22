@@ -14,6 +14,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import require_callable
 from di_effect_dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_dataeng.io_connectors.base import _resolve_params
 from di_effect_dataeng.io_connectors.base import _sqlite_type
@@ -109,8 +110,7 @@ def _read_duckdb_rows(
     if not database:
         raise ValueError('source.params.database is required for duckdb source')
     factory = connection_factory or create_duckdb_connection
-    if not callable(factory):
-        raise AttributeError('duckdb connection factory is not callable')  # noqa: TRY004
+    factory = require_callable(factory, message='duckdb connection factory is not callable')
     conn = factory(database, module=module)
     try:
         if sql_path:
@@ -155,8 +155,7 @@ def _write_duckdb_rows(
     insert_cols = ', '.join(f'"{column}"' for column in columns)
     placeholders = ', '.join('?' for _ in columns)
     factory = connection_factory or create_duckdb_connection
-    if not callable(factory):
-        raise AttributeError('duckdb connection factory is not callable')  # noqa: TRY004
+    factory = require_callable(factory, message='duckdb connection factory is not callable')
     conn = factory(database, module=module)
     try:
         if mode == 'overwrite':

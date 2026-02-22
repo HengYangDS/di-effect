@@ -15,6 +15,7 @@ from typing import Optional
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_db.sessions.pool import ResourcePool
 
 # ============================================================================
@@ -56,8 +57,7 @@ def create_mysql_connection(
         raise ValueError('port must be a positive integer')
     driver = module or _MYSQL.require('mysql')
     connect = getattr(driver, 'connect', None)
-    if not callable(connect):
-        raise AttributeError('pymysql connect function not found')  # noqa: TRY004
+    connect = require_callable(connect, message='pymysql connect function not found')
     return connect(
         host=host,
         user=user,

@@ -22,6 +22,7 @@ from typing import Union
 from di_effect_compat.map_backend import MapBackend
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
 from di_effect_events.events import Event
 
@@ -90,8 +91,7 @@ def kafka_publish_event(
     if isinstance(payload, str):
         payload = payload.encode('utf-8')
     send = getattr(active_producer, 'send', None)
-    if not callable(send):
-        raise AttributeError('Kafka producer send method not found')  # noqa: TRY004
+    send = require_callable(send, message='Kafka producer send method not found')
     return send(normalized_topic, value=payload, key=key, headers=headers)
 
 
@@ -256,8 +256,7 @@ def _resolve_kafka_producer(
         return producer
     module = require_optional(_KAFKA, feature='kafka', label='kafka', module=kafka_module)
     factory = getattr(module, 'KafkaProducer', None)
-    if not callable(factory):
-        raise AttributeError('KafkaProducer not found')  # noqa: TRY004
+    factory = require_callable(factory, message='KafkaProducer not found')
     return factory(**dict(kwargs))
 
 
@@ -279,6 +278,5 @@ def _resolve_connection(
         return connection
     module = require_optional(_PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)
     factory = getattr(module, 'connect', None)
-    if not callable(factory):
-        raise AttributeError('psycopg2 connect not found')  # noqa: TRY004
+    factory = require_callable(factory, message='psycopg2 connect not found')
     return factory(**dict(kwargs))

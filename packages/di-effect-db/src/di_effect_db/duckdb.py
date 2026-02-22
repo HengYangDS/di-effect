@@ -14,6 +14,7 @@ from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -44,6 +45,5 @@ def create_duckdb_connection(
     path = normalize_non_empty_str(path, field='path')
     driver = module or _DUCKDB.require('duckdb')
     connect = getattr(driver, 'connect', None)
-    if not callable(connect):
-        raise AttributeError('duckdb connect function not found')  # noqa: TRY004
+    connect = require_callable(connect, message='duckdb connect function not found')
     return connect(path, **kwargs)

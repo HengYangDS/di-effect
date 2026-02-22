@@ -18,6 +18,7 @@ from typing import Optional
 
 from di_effect_core.keys.core import NameKey
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
@@ -61,8 +62,9 @@ def create_dask_client(
     """Create a Dask distributed Client."""
     module = dask_module or _DASK.require('dask_distributed')
     client_factory = getattr(module, 'Client', None)
-    if not callable(client_factory):
-        raise AttributeError('dask.distributed Client factory not found')  # noqa: TRY004
+    client_factory = require_callable(
+        client_factory, message='dask.distributed Client factory not found'
+    )
     if scheduler_address:
         return client_factory(scheduler_address, **kwargs)
     return client_factory(**kwargs)
@@ -102,8 +104,7 @@ def init_ray(
     """Initialize a Ray runtime."""
     module = ray_module or _RAY.require('ray')
     initializer = getattr(module, 'init', None)
-    if not callable(initializer):
-        raise AttributeError('ray init function not found')  # noqa: TRY004
+    initializer = require_callable(initializer, message='ray init function not found')
     if address:
         kwargs = dict(kwargs)
         kwargs.setdefault('address', address)

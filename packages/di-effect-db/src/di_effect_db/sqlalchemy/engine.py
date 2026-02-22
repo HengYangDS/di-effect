@@ -13,6 +13,7 @@ from typing import Any
 from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import require_callable
 from di_effect_db.sqlalchemy._shared import _SQLALCHEMY
 
 # ============================================================================
@@ -39,8 +40,7 @@ def create_sqlalchemy_engine(
     url = normalize_non_empty_str(url, field='url')
     driver = module or _SQLALCHEMY.require('sqlalchemy')
     create_engine = getattr(driver, 'create_engine', None)
-    if not callable(create_engine):
-        raise AttributeError('sqlalchemy create_engine not found')  # noqa: TRY004
+    create_engine = require_callable(create_engine, message='sqlalchemy create_engine not found')
     return create_engine(url, **kwargs)
 
 
@@ -56,6 +56,5 @@ def create_sqlalchemy_session_factory(
     if orm is None:
         raise AttributeError('sqlalchemy orm module not found')
     sessionmaker = getattr(orm, 'sessionmaker', None)
-    if not callable(sessionmaker):
-        raise AttributeError('sqlalchemy sessionmaker not found')  # noqa: TRY004
+    sessionmaker = require_callable(sessionmaker, message='sqlalchemy sessionmaker not found')
     return sessionmaker(bind=engine, **kwargs)

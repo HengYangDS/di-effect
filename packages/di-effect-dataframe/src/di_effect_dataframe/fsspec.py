@@ -16,6 +16,7 @@ from typing import Sequence
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -49,8 +50,7 @@ def filesystem_for(
     protocol = normalize_non_empty_str(protocol, field='protocol')
     fsspec = _resolve_fsspec(fsspec_module)
     filesystem = getattr(fsspec, 'filesystem', None)
-    if not callable(filesystem):
-        raise AttributeError('fsspec.filesystem not found')  # noqa: TRY004
+    filesystem = require_callable(filesystem, message='fsspec.filesystem not found')
     options = dict(storage_options or {})
     options.update(kwargs)
     return filesystem(protocol, **options)
@@ -68,8 +68,7 @@ def open_file(
     path = normalize_non_empty_str(path, field='path')
     fsspec = _resolve_fsspec(fsspec_module)
     opener = getattr(fsspec, 'open', None)
-    if not callable(opener):
-        raise AttributeError('fsspec.open not found')  # noqa: TRY004
+    opener = require_callable(opener, message='fsspec.open not found')
     options = dict(storage_options or {})
     options.update(kwargs)
     return opener(path, mode=mode, **options)
@@ -88,8 +87,7 @@ def open_files(
         raise ValueError('paths must be a non-empty sequence')
     fsspec = _resolve_fsspec(fsspec_module)
     opener = getattr(fsspec, 'open_files', None)
-    if not callable(opener):
-        raise AttributeError('fsspec.open_files not found')  # noqa: TRY004
+    opener = require_callable(opener, message='fsspec.open_files not found')
     options = dict(storage_options or {})
     options.update(kwargs)
     return opener(list(paths), mode=mode, **options)

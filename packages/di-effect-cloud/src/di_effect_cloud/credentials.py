@@ -16,6 +16,7 @@ import di_effect_core.config.env as env_module
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Dependency Guard
@@ -137,8 +138,9 @@ def create_boto3_client(
         boto3_module=boto3_module,
     )
     client_factory = getattr(active_session, 'client', None)
-    if not callable(client_factory):
-        raise AttributeError('boto3 Session client factory not callable')  # noqa: TRY004
+    client_factory = require_callable(
+        client_factory, message='boto3 Session client factory not callable'
+    )
     return client_factory(service_name, **kwargs)
 
 
@@ -162,8 +164,9 @@ def create_boto3_resource(
         boto3_module=boto3_module,
     )
     resource_factory = getattr(active_session, 'resource', None)
-    if not callable(resource_factory):
-        raise AttributeError('boto3 Session resource factory not callable')  # noqa: TRY004
+    resource_factory = require_callable(
+        resource_factory, message='boto3 Session resource factory not callable'
+    )
     return resource_factory(service_name, **kwargs)
 
 

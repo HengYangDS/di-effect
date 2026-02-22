@@ -18,6 +18,7 @@ from typing import Sequence
 from di_effect_ai.tools import ToolRegistry
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
 
 # ============================================================================
@@ -128,8 +129,7 @@ def mcp_register_tools(
     """Register ToolRegistry entries onto an MCP FastMCP server."""
     _ = mcp_module or _ensure_mcp()
     tool_factory = getattr(server, 'tool', None)
-    if not callable(tool_factory):
-        raise AttributeError('mcp server tool interface not callable')  # noqa: TRY004
+    tool_factory = require_callable(tool_factory, message='mcp server tool interface not callable')
 
     for tool in registry.list_tools():
         decorator = None
@@ -161,8 +161,7 @@ def mcp_server_from_registry(
     except ImportError as exc:
         raise DependencyError(f'Failed to import mcp.server.fastmcp: {exc}') from exc
     factory = getattr(module, 'FastMCP', None)
-    if not callable(factory):
-        raise AttributeError('mcp FastMCP class not callable')  # noqa: TRY004
+    factory = require_callable(factory, message='mcp FastMCP class not callable')
     server = factory(name=name, **kwargs)
     return mcp_register_tools(server, registry, mcp_module=mcp_module)
 
