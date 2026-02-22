@@ -1,0 +1,181 @@
+"""Payload builders for the stage 4 compliance example."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Dict
+from typing import List
+
+from di_effect_dataeng.cost import CostProfile
+from di_effect_dataeng.cost import build_cost_snapshot
+from di_effect_dataeng.cost import estimate_run_cost
+from di_effect_dataeng.cost import evaluate_budget
+from di_effect_governance.access import AccessPolicy
+from di_effect_governance.access import AccessRule
+from di_effect_governance.access import evaluate_access
+from di_effect_governance.assets import DataAssetRef
+from di_effect_governance.audit import build_audit_event
+from di_effect_governance.redaction import redact_from_metadata
+
+from examples.advanced_production._compliance.constants import ACCESS_ENV
+from examples.advanced_production._compliance.constants import ACCESS_ROLE_ANALYST
+from examples.advanced_production._compliance.constants import ACCESS_ROLE_PLATFORM
+from examples.advanced_production._compliance.constants import ASSET_META_TIER
+from examples.advanced_production._compliance.constants import ASSET_NAME
+from examples.advanced_production._compliance.constants import ASSET_OWNER
+from examples.advanced_production._compliance.constants import ASSET_TAGS
+from examples.advanced_production._compliance.constants import CATALOG_TIER
+from examples.advanced_production._compliance.constants import COST_BUDGET
+from examples.advanced_production._compliance.constants import COST_CPU
+from examples.advanced_production._compliance.constants import COST_CPU_PER_S
+from examples.advanced_production._compliance.constants import COST_DURATION_S
+from examples.advanced_production._compliance.constants import COST_MEMORY_MB
+from examples.advanced_production._compliance.constants import COST_MEMORY_MB_PER_S
+from examples.advanced_production._compliance.constants import COST_ROW_COST
+from examples.advanced_production._compliance.constants import GOV_CLASSIFICATION
+from examples.advanced_production._compliance.constants import GOV_REGION
+from examples.advanced_production._compliance.constants import REDACT_KEYS
+from examples.advanced_production._compliance.constants import RUN_ID
+from examples.advanced_production._compliance.constants import WORKLOAD_CLASS
+from examples.advanced_production._compliance.types import Row
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_stage4_compliance_payload() -> Dict[str, object]:
+    """Build the stage 4 compliance payload with access, redaction, and cost checks."""
+    metadata = {
+        'catalog.tier': CATALOG_TIER,
+        'governance.classification': GOV_CLASSIFICATION,
+        'governance.region': GOV_REGION,
+        'governance.redact_keys': list(REDACT_KEYS),
+        'workload.class': WORKLOAD_CLASS,
+    }
+    rows = _sample_rows()
+    redacted = redact_from_metadata(rows, metadata)
+
+    asset = DataAssetRef(
+        name=ASSET_NAME,
+        owner=ASSET_OWNER,
+        tags=ASSET_TAGS,
+        metadata={'tier': ASSET_META_TIER},
+    )
+    policy = AccessPolicy(
+        allow=(
+            AccessRule(
+                True,
+                roles=(ACCESS_ROLE_PLATFORM,),
+                tiers=(CATALOG_TIER,),
+                regions=(GOV_REGION,),
+                reason='platform',
+            ),
+        ),
+        deny=(
+            AccessRule(
+                False,
+                roles=(ACCESS_ROLE_ANALYST,),
+                classifications=(GOV_CLASSIFICATION,),
+                regions=(GOV_REGION,),
+                reason='pii_block',
+            ),
+        ),
+        default_allow=False,
+    )
+    analyst = evaluate_access(policy, metadata=metadata, role=ACCESS_ROLE_ANALYST, env=ACCESS_ENV)
+    platform = evaluate_access(policy, metadata=metadata, role=ACCESS_ROLE_PLATFORM, env=ACCESS_ENV)
+
+    profile = CostProfile(
+        cpu_per_s=COST_CPU_PER_S,
+        memory_mb_per_s=COST_MEMORY_MB_PER_S,
+        row_cost=COST_ROW_COST,
+    )
+    cost = estimate_run_cost(
+        duration_s=COST_DURATION_S,
+        cpu=COST_CPU,
+        memory_mb=COST_MEMORY_MB,
+        rows=len(rows),
+        profile=profile,
+    )
+    decision = evaluate_budget(cost, budget=COST_BUDGET)
+    cost_snapshot = build_cost_snapshot(
+        cost=cost,
+        budget=COST_BUDGET,
+        decision=decision,
+        metadata={'tier': CATALOG_TIER},
+    )
+    audit_events = [
+        build_audit_event(
+            'access.check',
+            actor=ACCESS_ROLE_ANALYST,
+            asset=asset,
+            run_id=RUN_ID,
+            metadata={'decision': analyst.allowed, 'reason': analyst.reason},
+        ),
+        build_audit_event(
+            'access.check',
+            actor=ACCESS_ROLE_PLATFORM,
+            asset=asset,
+            run_id=RUN_ID,
+            metadata={'decision': platform.allowed, 'reason': platform.reason},
+        ),
+        build_audit_event(
+            'data.redact',
+            actor=ACCESS_ROLE_PLATFORM,
+            asset=asset,
+            run_id=RUN_ID,
+            metadata={'keys': metadata.get('governance.redact_keys', [])},
+        ),
+        build_audit_event(
+            'cost.budget',
+            actor=ACCESS_ROLE_PLATFORM,
+            asset=asset,
+            run_id=RUN_ID,
+            metadata={'budget': COST_BUDGET, 'cost': cost, 'status': decision.status},
+        ),
+    ]
+
+    return {
+        'redacted_rows': redacted,
+        'access': {
+            'analyst': analyst.allowed,
+            'platform': platform.allowed,
+            'reason': analyst.reason,
+        },
+        'cost': cost_snapshot,
+        'audit_events': audit_events,
+    }
+
+
+def build_stage4_compliance_payload_summary() -> Dict[str, object]:
+    """Build the stage 4 compliance payload with the stage tag applied."""
+    payload = build_stage4_compliance_payload()
+    payload['stage'] = 'stage4'
+    return payload
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _sample_rows() -> List[Row]:
+    """Sample rows."""
+    return [
+        {
+            'account_id': 'acc-001',
+            'broker_id': 'broker-a',
+            'id_card': '110101',
+            'strategy_id': 'low_freq_01',
+            'pnl': 1200.0,
+        },
+        {
+            'account_id': 'acc-002',
+            'broker_id': 'broker-b',
+            'id_card': '220202',
+            'strategy_id': 'low_freq_01',
+            'pnl': -450.0,
+        },
+    ]
