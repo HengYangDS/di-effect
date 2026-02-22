@@ -163,7 +163,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 
 ### Environment and Dependencies
 
-- Conda environment: `.config/env/conda/environment.yml`.
+- Conda environment: `.config/tooling/conda/environment.yml`.
 - Env bootstrap helper: `ENV-00` (see runbook for options).
 - Dev deps bundle: `ENV-04` (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
 - Optional deps: `.config/requirements/requirements-optional-pydantic1.txt` (pydantic\<2) or
@@ -195,7 +195,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 ### Tooling and IDE
 
 - CI templates: `.config/ci/` (GitLab/GitHub/Makefile).
-- Optional tooling configs: `.config/` (pre-commit).
+- Optional tooling configs: `.config/` (lint/CI/env/tooling) and `.pre-commit-config.yaml`.
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs +
   canonical CLI).
 - IDE sync (PyCharm): `make ide-sync` updates `.config/ide/pycharm`; apply locally with

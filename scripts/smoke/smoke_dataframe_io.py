@@ -11,6 +11,7 @@ from typing import Any
 from typing import Callable
 from typing import Tuple
 
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._text_io import write_text
@@ -28,8 +29,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 def _is_enabled() -> bool:
     """Return whether enabled."""
-    value = os.getenv('DI_EFFECT_SMOKE_ENABLE', '')
-    return value.lower() in ('1', 'true', 'yes', 'on')
+    return get_env_bool('DI_EFFECT_SMOKE_ENABLE', default=False)
 
 
 def _require(module_proxy, label: str, optional_available: Callable[[Any], bool]) -> Any:

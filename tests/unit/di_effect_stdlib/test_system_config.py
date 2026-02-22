@@ -20,6 +20,7 @@ from di_effect_core.config.env import get_env_raw
 from di_effect_core.config.env import with_env
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.config.base import BaseConfig
+from di_effect_stdlib.config.env import EnvReader
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.env import get_env_dict
@@ -73,6 +74,23 @@ def test_env_helpers_cast_and_case_insensitive(monkeypatch):
 
     monkeypatch.setenv('DEMO_FLOAT', '1.5')
     assert get_env_float('demo_float') == 1.5
+
+
+def test_env_reader_with_mapping():
+    environ = {
+        'DEMO_PORT': '1234',
+        'DEMO_DEBUG': 'true',
+        'DEMO_LIST': '1,2',
+        'DEMO_DICT': '{"a": 1}',
+    }
+    reader = EnvReader(environ)
+    assert reader.get_int('demo_port') == 1234
+    assert reader.get_bool('demo_debug') is True
+    assert reader.get_list('demo_list') == ['1', '2']
+    assert reader.get_dict('demo_dict') == {'a': 1}
+    assert reader.get('missing', default='x') == 'x'
+    assert get_env('demo_port', environ=environ) == '1234'
+    assert get_env('demo_port', environ=environ, case_insensitive=False) is None
 
 
 def test_get_env_invalid_cast_raises(monkeypatch):

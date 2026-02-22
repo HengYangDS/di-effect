@@ -112,7 +112,7 @@ and assumption schema.
 | ID     | Command                                                                   | Purpose                            | Outputs               | Notes                                                                                                               |
 | ------ | ------------------------------------------------------------------------- | ---------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | ENV-00 | `python -m scripts.env.bootstrap_env --tool uv`                           | Print setup commands               | stdout                | Use `--tool conda\|poetry\|pip\|all`; add `--apply` to execute. Optional: `--python`, `--venv-dir`, `--poetry-dir`. |
-| ENV-01 | `conda env create -f .config/env/conda/environment.yml`                   | Create base dev env                | conda env `di-effect` | Activate with `conda activate di-effect`.                                                                           |
+| ENV-01 | `conda env create -f .config/tooling/conda/environment.yml`               | Create base dev env                | conda env `di-effect` | Activate with `conda activate di-effect`.                                                                           |
 | ENV-02 | `uv venv var/venvs/dev`                                                   | Create uv-managed venv             | `var/venvs/dev/`      | Follow with `uv pip sync .config/requirements/requirements-dev.lock`.                                               |
 | ENV-03 | `uv pip sync .config/requirements/requirements-dev.lock`                  | Sync dev deps via uv               | venv site-packages    | Run inside `var/venvs/dev` or pass `--python`.                                                                      |
 | ENV-04 | `pip install -r .config/requirements/requirements-dev.txt`                | Baseline dev deps                  | venv site-packages    | Use when uv/conda are unavailable. Generated from pyproject SSOT (`tool.di_effect.dev_requirements`).               |
@@ -353,12 +353,12 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 ## Packaging + CI
 
-| ID     | Command                                                                             | Purpose                          | Outputs          | Notes                                  |
-| ------ | ----------------------------------------------------------------------------------- | -------------------------------- | ---------------- | -------------------------------------- |
-| RUN-93 | `python -m pre_commit install --config .config/lint/pre-commit-config.yaml`         | Install pre-commit hooks         | `.git/hooks/`    | Requires ENV-19.                       |
-| RUN-96 | `python -m pre_commit run --config .config/lint/pre-commit-config.yaml --all-files` | Run pre-commit hooks             | stdout           | Use after updating tooling or configs. |
-| RUN-97 | `hatch build`                                                                       | Build a package artifact         | `dist/`          | Run inside a package directory.        |
-| RUN-98 | `tox`                                                                               | Run tox matrix and quality gates | `var/cache/tox/` | Uses `tox.ini`; can be slow.           |
+| ID     | Command                                | Purpose                          | Outputs          | Notes                                  |
+| ------ | -------------------------------------- | -------------------------------- | ---------------- | -------------------------------------- |
+| RUN-93 | `python -m pre_commit install`         | Install pre-commit hooks         | `.git/hooks/`    | Requires ENV-19.                       |
+| RUN-96 | `python -m pre_commit run --all-files` | Run pre-commit hooks             | stdout           | Use after updating tooling or configs. |
+| RUN-97 | `hatch build`                          | Build a package artifact         | `dist/`          | Run inside a package directory.        |
+| RUN-98 | `tox`                                  | Run tox matrix and quality gates | `var/cache/tox/` | Uses `tox.ini`; can be slow.           |
 
 ---
 

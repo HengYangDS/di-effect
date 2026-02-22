@@ -21,6 +21,7 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -122,7 +123,7 @@ def run(
             print(f'Invalid DI_EFFECT_MERMAID_JOBS: {env_jobs}', file=sys.stderr)
     env_cache = os.getenv('DI_EFFECT_MERMAID_CACHE')
     if env_cache:
-        args.cache = env_cache.strip().lower() in ('1', 'true', 'yes', 'on')
+        args.cache = get_env_bool('DI_EFFECT_MERMAID_CACHE', default=args.cache)
     root_path = normalize_path(Path(args.root), repo)
     config_path = normalize_path(Path(args.mermaid_config), repo)
     output_dir = normalize_path(Path(args.output_dir), repo)

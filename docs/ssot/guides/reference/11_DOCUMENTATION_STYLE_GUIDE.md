@@ -99,7 +99,7 @@ These are already wired into the repo and are the default path:
 Notes:
 
 - mdformat excludes `docs/ssot` by default; use `--include-ssot` only with intent.
-- Pre-commit hooks are configured in `.config/lint/pre-commit-config.yaml`.
+- Pre-commit hooks are configured in `.pre-commit-config.yaml`.
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune

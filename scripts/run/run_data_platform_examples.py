@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_stdlib.config.env import EnvReader
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -139,14 +140,6 @@ def run(
 # ============================================================================
 
 
-def _env_bool(env: dict, name: str, default: bool = False) -> bool:
-    """Read env bool."""
-    value = env.get(name)
-    if value is None or value == '':
-        return default
-    return value.strip().lower() in ('1', 'true', 'yes', 'on')
-
-
 def _bootstrap_sys_path(root: Path) -> None:
     """Bootstrap sys path."""
     apply_sys_path(root, include_root=False)
@@ -159,17 +152,19 @@ def _utc_now() -> str:
 
 def _should_wait_for_dolphindb(env: dict) -> bool:
     """Return whether wait for dolphindb."""
-    if not env.get('DI_EFFECT_IT_DOLPHINDB_URL'):
+    reader = EnvReader(env)
+    if not reader.get('DI_EFFECT_IT_DOLPHINDB_URL'):
         return False
-    if not _env_bool(env, 'DI_EFFECT_E2E_USE_DOLPHINDB', default=False):
+    if not reader.get_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False):
         return False
-    return not _env_bool(env, 'DI_EFFECT_E2E_SKIP_DOLPHINDB_WAIT', default=False)
+    return not reader.get_bool('DI_EFFECT_E2E_SKIP_DOLPHINDB_WAIT', default=False)
 
 
 def _wait_settings(env: dict) -> tuple:
     """Return wait settings."""
-    retries_raw = env.get('DI_EFFECT_E2E_DOLPHINDB_RETRIES', '30')
-    sleep_raw = env.get('DI_EFFECT_E2E_DOLPHINDB_SLEEP', '2')
+    reader = EnvReader(env)
+    retries_raw = reader.get('DI_EFFECT_E2E_DOLPHINDB_RETRIES', default='30')
+    sleep_raw = reader.get('DI_EFFECT_E2E_DOLPHINDB_SLEEP', default='2')
     try:
         retries = int(retries_raw)
     except ValueError:

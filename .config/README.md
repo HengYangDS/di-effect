@@ -5,18 +5,19 @@ day-to-day work but required for policy gates and CI templates.
 
 ## Index
 
-- Lint configs: `.config/lint/` (pre-commit, Markdown, Mermaid; overview in
-  `.config/lint/README.md`)
+- Lint configs: `.config/lint/` (Markdown, Mermaid; overview in `.config/lint/README.md`)
 - CI templates: `.config/ci/`
-- Env templates: `.config/env/` (conda, integration)
+- Env templates: `.config/env/` (integration runtime)
 - IDE template: `.config/ide/pycharm`
 - Requirements manifests: `.config/requirements/`
+- Tooling envs: `.config/tooling/` (conda, others)
 
 ---
 
 ## pre-commit
 
-Install and run (config: `.config/lint/pre-commit-config.yaml`):
+Install and run (config: `.pre-commit-config.yaml` at repo root). Pre-commit only auto-discovers its
+config from the repo root, so keeping it there avoids `--config` flags everywhere:
 
 - Install: ENV-19.
 - Install hooks: RUN-93.
@@ -59,9 +60,17 @@ Tracked CI templates live under `.config/ci/` for reuse across platforms.
 
 ## Env templates
 
-- Conda env file: `.config/env/conda/environment.yml` (see ENV-01 in the runbook).
+Runtime env templates live here (app/integration runtime). Tooling envs like Conda live under
+`.config/tooling/`.
+
 - Integration env template: `.config/env/integration/.env.integration.example` (copy to
   `.config/env/integration/.env.integration.local` for local overrides).
+
+---
+
+## Tooling envs
+
+- Conda env file: `.config/tooling/conda/environment.yml` (see ENV-01 in the runbook).
 
 ---
 
