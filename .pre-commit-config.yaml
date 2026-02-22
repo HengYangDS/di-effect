@@ -37,17 +37,19 @@ repos:
         name: Mypy type check (SSOT)
         entry: python -m scripts.run.run_mypy
         language: system
-        pass_filenames: false
+        types: [python]
       - id: check-module-layout
         name: Check module layout (RUN-95)
         entry: python -m scripts.checks.check_module_layout --changed-only
         language: system
         pass_filenames: false
+        types: [python]
       - id: check-config-layout
         name: Check config layout (SSOT)
         entry: python -m scripts.checks.check_config_layout
         language: system
         pass_filenames: false
+        files: ^(\.pre-commit-config\.yaml|\.config/)
 
       # ------------------------------------------------------------------------
       # Repository Policy and Metadata
@@ -57,17 +59,20 @@ repos:
         entry: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
         language: system
         pass_filenames: false
+        files: ^\.config/ide/pycharm/
       - id: run-package-metadata-policy
         name: Run package metadata policy sync check
         entry: python -m scripts.sync.sync_package_metadata_policy --check
         language: system
         pass_filenames: false
+        files: ^(packages/|docs/ssot/)
       - id: check-typevar-imports
         name: Check TypeVar imports (SSOT-13)
         entry: python -m scripts.checks.check_typevar_imports
         language: system
         pass_filenames: false
         args: [packages/di-effect-core/src/di_effect_core]
+        files: ^packages/di-effect-core/
 
       # ------------------------------------------------------------------------
       # Documentation Fixups (apply before lint/checks)

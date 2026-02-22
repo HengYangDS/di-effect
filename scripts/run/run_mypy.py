@@ -10,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 from typing import Optional
 from typing import Tuple
 
@@ -20,6 +21,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._python_config import load_python_config
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -51,6 +53,11 @@ PREFERRED_ENV_NAMES = (
 
 app = typer.Typer(help='Run mypy with SSOT Python target.', add_completion=False)
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to type-check (defaults to full config).',
+)
+
 # Helpers
 
 
@@ -60,8 +67,9 @@ def run(
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
+    paths: Optional[List[Path]] = PATHS_ARGUMENT,
 ) -> int:
-    args = SimpleNamespace()
+    args = SimpleNamespace(paths=paths)
     apply_cli_options(
         ctx,
         args,
@@ -107,7 +115,8 @@ def run(
         python_exe = selected
     env = apply_pythonpath()
     _add_warning_filter(env, 'ignore::DeprecationWarning')
-    return _run_mypy(root, env, python_exe)
+    targets = _resolve_targets(root, args.paths or [])
+    return _run_mypy(root, env, python_exe, targets)
 
 
 # ============================================================================
@@ -215,15 +224,42 @@ def _add_warning_filter(env: dict, filter_spec: str) -> None:
     env['PYTHONWARNINGS'] = ','.join([filter_spec, *parts])
 
 
-def _run_mypy(root: Path, env: dict, python_exe: Path) -> int:
+def _run_mypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> int:
     """Run mypy."""
     result = subprocess.run(
-        [str(python_exe), '-m', 'mypy'],
+        [str(python_exe), '-m', 'mypy', *targets],
         cwd=str(root),
         env=env,
         check=False,
     )
     return result.returncode
+
+
+def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
+    if not paths:
+        return []
+    expanded: List[Path] = []
+    seen = set()
+    for path in paths:
+        resolved = normalize_path(path, root)
+        if resolved.is_dir():
+            candidates = list(resolved.rglob('*.py')) + list(resolved.rglob('*.pyi'))
+        elif resolved.suffix.lower() in {'.py', '.pyi'}:
+            candidates = [resolved]
+        else:
+            continue
+        for candidate in candidates:
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            expanded.append(candidate)
+    targets: List[str] = []
+    for candidate in expanded:
+        try:
+            targets.append(candidate.relative_to(root).as_posix())
+        except ValueError:
+            targets.append(str(candidate))
+    return targets
 
 
 # ============================================================================
