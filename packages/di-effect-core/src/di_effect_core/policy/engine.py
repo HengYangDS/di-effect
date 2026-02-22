@@ -35,6 +35,11 @@ class PolicyEngine:
     __slots__ = ('_rules',)
 
     def __init__(self, rules: Optional[Iterable[PolicyRule]] = None) -> None:
+        """Initialize the policy engine.
+
+        Args:
+            rules: Optional iterable of rules to register.
+        """
         self._rules: StrategyRegistry[PolicyRule] = StrategyRegistry()
         if rules:
             for rule in rules:

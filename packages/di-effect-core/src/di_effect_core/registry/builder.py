@@ -30,6 +30,7 @@ class RegistryBuilder:
     """Builder for assembling a registry before freezing."""
 
     def __init__(self) -> None:
+        """Initialize an empty registry builder."""
         self._registry = Registry()
 
     def register(

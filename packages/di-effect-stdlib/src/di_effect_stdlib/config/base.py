@@ -69,6 +69,12 @@ class BaseConfig:
     def __init__(
         self, _sources: Optional[StrategyRegistry[ConfigSource]] = None, **overrides: Any
     ) -> None:
+        """Initialize configuration from sources and overrides.
+
+        Args:
+            _sources: Optional config source registry override.
+            **overrides: Explicit field overrides.
+        """
         self._populate(overrides, sources=_sources)
 
     def _populate(

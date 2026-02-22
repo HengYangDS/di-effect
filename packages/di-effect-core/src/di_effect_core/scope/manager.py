@@ -93,6 +93,14 @@ class ScopeManager:
         max_singletons: Optional[int] = MAX_SINGLETON_CACHE_SIZE,
         map_backend_factory: Optional[MapBackendFactory] = None,
     ) -> None:
+        """Initialize the scope manager.
+
+        Args:
+            version_id: Version identifier for scope cache validity.
+            lock: Optional lock for thread-safe operations.
+            max_singletons: Maximum cached singleton instances.
+            map_backend_factory: Factory for map backend storage.
+        """
         self._version_id = version_id
         self._map_backend_factory = map_backend_factory or map_backend
         self._singletons: MapBackend = self._map_backend_factory()

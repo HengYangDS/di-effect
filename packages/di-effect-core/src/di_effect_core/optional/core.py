@@ -122,6 +122,9 @@ def require_callable(value: Any, *, message: str) -> Callable[..., Any]:
     """Return a callable value or raise AttributeError.
 
     AttributeError is intentional to align with optional interface probing.
+
+    Raises:
+        AttributeError: If the value is not callable.
     """
     if not callable(value):
         raise AttributeError(message)  # noqa: TRY004

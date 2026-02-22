@@ -46,6 +46,14 @@ class ThreadSafeInjector(Injector):
         graph: Optional[DependencyGraph] = None,
         hooks: Optional[HookManager] = None,
     ) -> None:
+        """Initialize the thread-safe injector.
+
+        Args:
+            config: Optional injector configuration.
+            registry: Optional registry override.
+            graph: Optional dependency graph override.
+            hooks: Optional hook manager override.
+        """
         super().__init__(registry=registry, graph=graph, hooks=hooks, config=config)
         self._scope = ScopeManager(
             self._version,

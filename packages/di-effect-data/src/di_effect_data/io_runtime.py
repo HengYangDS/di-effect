@@ -204,6 +204,9 @@ def run_pipeline_with_io(
 
     Returns:
         PipelineIOResult with step results and datasets.
+
+    Raises:
+        ValueError: If a sink step has no inputs.
     """
     plan = compile_pipeline(
         spec,

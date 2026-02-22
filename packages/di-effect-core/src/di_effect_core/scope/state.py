@@ -203,6 +203,9 @@ def _dispose_instances(scope_context: ScopeContext) -> None:
 
     Continues disposing remaining instances when one fails, then raises
     a ContractError summarising all failures.
+
+    Raises:
+        ContractError: If one or more instance cleanups fail.
     """
     items = sorted(scope_context._instances.items(), key=lambda item: key_id(item[0]))
     errors = []

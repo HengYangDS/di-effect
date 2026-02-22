@@ -48,6 +48,9 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
 
     Returns:
         List of created or planned paths.
+
+    Raises:
+        ValueError: If plugin name or destination path is invalid.
     """
 
     def _dist_slug(value: str) -> str:
