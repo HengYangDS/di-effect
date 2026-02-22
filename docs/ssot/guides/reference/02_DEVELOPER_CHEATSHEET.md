@@ -93,6 +93,8 @@ _imports = (
   guard.
 - `main()` returns `int` and is invoked with `raise SystemExit(main())`.
 - Helpers, factories, and definitions live outside `Main` (prefer `_` prefix for non-CLI helpers).
+- Public = no leading underscore. Scripts/tools should only expose CLI callbacks and `main()`;
+  everything else is private.
 - Bootstrap sys.path only via `bootstrap_repo_paths(Path(__file__))`; avoid ad-hoc `sys.path` edits.
 - Divider spacing: two blank lines before a divider when adjacent to a top-level def/class, one
   blank line otherwise.

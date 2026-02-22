@@ -351,9 +351,10 @@ handling.
   the CLI section, never in Imports or Config.
 - In Typer scripts, place `@app.command`/`@app.callback` functions in the CLI section; keep helper
   functions in Helpers, and keep Main limited to `main()` plus the `if __name__` block below.
-- Script helper visibility: in scripts/examples/tools, only CLI command/callbacks and `main()` are
-  public; all other helpers must be private (prefix `_`). Shared helpers must live under
-  `scripts/_shared` with explicit exports.
+- Script helper visibility: scripts/tools allow public only for CLI command/callbacks and `main()`;
+  all other helpers must be private (prefix `_`). Examples may expose public helpers only when they
+  are the teaching API or referenced externally; otherwise keep helpers private. Shared helpers must
+  live under `scripts/_shared` with explicit exports.
 - Scripts/examples may include a `Definitions` section (for exported DAGs/graphs) immediately before
   Module State; keep it limited to assembling exported definitions.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public
@@ -374,12 +375,17 @@ handling.
 #### Public vs Private Ordering (Enforced)
 
 - Applies to library modules (packages/). Scripts/tests/examples follow their context layout.
+- Public = top-level symbol without a leading underscore that is intended for import/use outside the
+  module. Private = leading underscore or nested helper that is not part of the API surface.
 - Public API comes first; private helpers follow.
 - If a helper is used by exactly one public entrypoint, nest it inside that entrypoint; otherwise
   keep helpers in the private section.
 - Keep `__all__` in sync with public definitions; do not export private names.
 - Dunder methods stay with their owning class; do not interleave unrelated private helpers between
   public methods.
+- Scripts/tools: only CLI command/callbacks and `main()` are public; all other helpers are private.
+  Examples: default to private helpers; public helpers are allowed only when they are part of the
+  teaching API and must include a docstring that explains intended use.
 
 #### Class Layout (Enforced)
 
@@ -437,6 +443,8 @@ handling.
 
 #### Logical Block Separation (Enforced)
 
+- A logical block is a contiguous section of related statements or definitions (section or
+  sub-block). Do not mix public and private items in the same block.
 - Separate each logical block with a blank line; no block exceeds 40 lines without a blank line or a
   one-line header.
 - When a file grows beyond the soft threshold, group related helpers under one-line comment headers
