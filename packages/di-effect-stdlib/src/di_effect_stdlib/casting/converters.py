@@ -73,6 +73,11 @@ TZ_SUFFIX_LEN: Final[int] = 6
 TZ_SUFFIX_LEN_COMPACT: Final[int] = 5
 TZ_COLON_INDEX: Final[int] = 3
 TZ_DEFAULT_SUFFIX: Final[str] = '+00:00'
+ISO_PARSE_FORMATS: Final[Tuple[str, ...]] = (
+    '%Y-%m-%dT%H:%M:%S.%f',
+    '%Y-%m-%dT%H:%M:%S',
+    '%Y-%m-%d',
+)
 
 # ============================================================================
 # Private Helpers
@@ -111,6 +116,33 @@ def _normalize_tz_suffix(value: str) -> str:
     return value
 
 
+def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[Any]:
+    """Parse ISO value with a single format."""
+    value = f'{base}{tz_suffix}'
+    try:
+        parsed = datetime.datetime.strptime(value, f'{fmt}%z')
+    except ValueError:
+        return None
+    if fmt == '%Y-%m-%d':
+        return parsed.date()
+    return parsed
+
+
+def _parse_iso_manual(value: str) -> Any:
+    """Parse ISO strings without fromisoformat support."""
+    base, tz_suffix = _split_iso_tz(value)
+    has_tz = tz_suffix is not None
+    tz_suffix = _normalize_tz_suffix(tz_suffix) if tz_suffix else TZ_DEFAULT_SUFFIX
+    for fmt in ISO_PARSE_FORMATS:
+        parsed = _parse_iso_with_format(base, tz_suffix, fmt)
+        if parsed is None:
+            continue
+        if not has_tz and isinstance(parsed, datetime.datetime):
+            return parsed.replace(tzinfo=None)
+        return parsed
+    raise ValueError(f'Invalid isoformat: {value!r}')
+
+
 def _stdlib_isoparse(value: str) -> Any:
     """Return stdlib isoparse."""
     raw = value.strip()
@@ -128,19 +160,7 @@ def _stdlib_isoparse(value: str) -> Any:
             except ValueError as exc:
                 raise ValueError(f'Invalid isoformat: {value!r}') from exc
 
-    base, tz_suffix = _split_iso_tz(normalized)
-    tz_suffix = _normalize_tz_suffix(tz_suffix) if tz_suffix else TZ_DEFAULT_SUFFIX
-
-    for fmt in ('%Y-%m-%dT%H:%M:%S.%f', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
-        try:
-            if fmt == '%Y-%m-%d':
-                parsed = datetime.datetime.strptime(f'{base}{tz_suffix}', f'{fmt}%z')
-                return parsed.date()
-            return datetime.datetime.strptime(f'{base}{tz_suffix}', f'{fmt}%z')
-        except ValueError:
-            continue
-
-    raise ValueError(f'Invalid isoformat: {value!r}')
+    return _parse_iso_manual(normalized)
 
 
 @lru_cache(maxsize=1)
