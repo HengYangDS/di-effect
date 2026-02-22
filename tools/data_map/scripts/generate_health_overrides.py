@@ -19,7 +19,7 @@ from typing import Dict
 from typing import Mapping
 from typing import Tuple
 
-from examples.data_platform._shared._health_snapshot_utils import DEFAULT_HOT_PATH_HEALTH
+from examples.solutions.data_platform._shared._health_snapshot_utils import DEFAULT_HOT_PATH_HEALTH
 
 # ============================================================================
 # Config

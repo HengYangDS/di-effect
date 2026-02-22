@@ -27,6 +27,7 @@ from typing import Any
 from typing import Dict
 from typing import List
 
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -348,7 +349,7 @@ class DocMetricsCollector:
 
 def main() -> int:
     """Main entry point."""
-    project_root = Path(__file__).parent.parent.parent
+    project_root = repo_root()
     docs_root = project_root / 'docs'
 
     if not docs_root.exists():

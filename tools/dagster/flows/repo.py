@@ -32,9 +32,9 @@ from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline import PipelineSpec
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
-from examples.data_platform._shared._health_snapshot_utils import apply_health_template
-from examples.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
+from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
+from examples.solutions.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
+from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
 
 # ============================================================================
 # Helpers

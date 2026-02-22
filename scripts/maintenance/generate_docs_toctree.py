@@ -7,13 +7,14 @@
 from pathlib import Path
 from typing import List
 
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import write_text
 
 # ============================================================================
 # Config
 # ============================================================================
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 DOCS_ROOT = ROOT / 'docs'
 OUTPUT_PATH = DOCS_ROOT / '_generated' / 'all_docs.rst'
 

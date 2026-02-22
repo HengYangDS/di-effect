@@ -5,35 +5,21 @@
 # ============================================================================
 
 import json
-import sys
 from pathlib import Path
 from typing import List
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._script_utils import apply_sys_path
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap() -> None:
-    """Bootstrap."""
-    if str(SCRIPT_ROOT) not in sys.path:
-        sys.path.insert(0, str(SCRIPT_ROOT))
-    configure_pycache_prefix(SCRIPT_ROOT)
-
-    from scripts._shared._script_utils import iter_package_dirs
-
-    for entry in iter_package_dirs(SCRIPT_ROOT):
-        src = entry / 'src'
-        if src.is_dir():
-            sys.path.insert(0, str(src))
 
 
 def _append_error(errors: List[str], message: str) -> None:
@@ -98,7 +84,7 @@ def _check_validation(errors: List[str]) -> None:
 
 
 def main() -> int:
-    _bootstrap()
+    apply_sys_path(SCRIPT_ROOT)
     errors: List[str] = []
     _check_schema(errors)
     _check_validation(errors)

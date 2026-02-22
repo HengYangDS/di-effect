@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-import os
-import sys
 import threading
 import time
 import urllib.request
@@ -22,7 +20,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._script_utils import build_pythonpath
+from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -117,7 +115,7 @@ def run(  # noqa: PLR0913
         log_name='wsgi-service.log',
         metadata={'tool': 'run_wsgi_service'},
     )
-    _apply_sys_path()
+    apply_sys_path(root)
     if args.host == DEFAULT_HOST and args.port == DEFAULT_PORT and evidence.evidence_dir:
         record_assumption(
             evidence.evidence_dir,
@@ -177,14 +175,6 @@ def run(  # noqa: PLR0913
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _apply_sys_path() -> None:
-    """Apply sys path."""
-    pythonpath = build_pythonpath(repo_root())
-    for entry in pythonpath.split(os.pathsep):
-        if entry and entry not in sys.path:
-            sys.path.insert(0, entry)
 
 
 def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int, str]:

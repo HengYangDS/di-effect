@@ -12,7 +12,6 @@ from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
-from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -94,6 +93,8 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
 
 def _build_spec(trade_date: str) -> object:
     """Build spec."""
+    from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
+
     return build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date=trade_date,

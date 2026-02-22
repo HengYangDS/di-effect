@@ -159,7 +159,7 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(name='_merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
+@step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
 def _merge_zipper(events: List[Event]) -> Dict[str, object]:
     return {
         'zipper': merge_cdc_events(events),
@@ -167,12 +167,12 @@ def _merge_zipper(events: List[Event]) -> Dict[str, object]:
     }
 
 
-@step(name='_select_zipper', inputs=('merge_output',), outputs=('bars_zipper',))
+@step(name='select_zipper', inputs=('merge_output',), outputs=('bars_zipper',))
 def _select_zipper(payload: Mapping[str, object]) -> List[Row]:
     return list(payload.get('zipper') or [])
 
 
-@step(name='_select_checkpoint', inputs=('merge_output',), outputs=('cdc_checkpoint',))
+@step(name='select_checkpoint', inputs=('merge_output',), outputs=('cdc_checkpoint',))
 def _select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return dict(payload.get('checkpoint') or {})
 

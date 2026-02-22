@@ -7,6 +7,7 @@
 from pathlib import Path
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -28,7 +29,7 @@ LEGACY_MARKERS = (
 
 
 def main() -> int:
-    root = Path(__file__).resolve().parents[2]
+    root = repo_root()
     docs_root = root / 'docs'
     if not docs_root.exists():
         print('docs/ directory not found.')

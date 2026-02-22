@@ -14,8 +14,8 @@ from pathlib import Path
 # ============================================================================
 
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.data_platform.e2e.quant_daily_e2e import build_quant_daily_airflow_pipeline
-from examples.data_platform.e2e.quant_daily_e2e import run_quant_daily_airflow_step
+from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_airflow_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import run_quant_daily_airflow_step
 
 # ============================================================================
 # Helpers

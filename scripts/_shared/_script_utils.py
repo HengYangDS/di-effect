@@ -113,6 +113,14 @@ def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> 
     return os.pathsep.join(str(path) for path in paths)
 
 
+def apply_sys_path(root: Optional[Path] = None, include_root: bool = True) -> None:
+    """Apply repo pythonpath entries to sys.path."""
+    base = root or repo_root()
+    for entry in build_pythonpath(base, include_root=include_root).split(os.pathsep):
+        if entry and entry not in sys.path:
+            sys.path.insert(0, entry)
+
+
 def apply_pythonpath(
     env: Optional[Dict[str, str]] = None, root: Optional[Path] = None
 ) -> Dict[str, str]:

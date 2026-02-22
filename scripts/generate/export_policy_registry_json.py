@@ -9,10 +9,10 @@ import sys
 from pathlib import Path
 from typing import Mapping
 
-from scripts._shared._bootstrap import configure_pycache_prefix
+from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import DATA_PACKAGE
+from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import package_module_path
-from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -20,21 +20,11 @@ from scripts._shared._text_io import read_text
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
-if str(SCRIPT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_ROOT))
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap_paths() -> None:
-    """Bootstrap paths."""
-    root = repo_root()
-    sys.path.insert(0, str(root))
-    for src_path in package_src_paths(root):
-        sys.path.insert(0, str(src_path))
 
 
 def _json_value(value):
@@ -54,16 +44,15 @@ def _json_value(value):
 
 
 def main() -> int:
-    configure_pycache_prefix(SCRIPT_ROOT)
-    _bootstrap_paths()
+    apply_sys_path(SCRIPT_ROOT)
     try:
         from di_effect_data.metadata_registry.loader import load_policy_registry
     except ImportError as exc:
         print(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
         return 1
 
-    repo_root = Path(__file__).resolve().parents[2]
-    output_path = package_module_path(DATA_PACKAGE, repo_root) / 'policy' / 'registry.json'
+    root = repo_root()
+    output_path = package_module_path(DATA_PACKAGE, root) / 'policy' / 'registry.json'
 
     try:
         registry = load_policy_registry()

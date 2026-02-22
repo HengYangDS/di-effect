@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -24,21 +23,6 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap() -> None:
-    """Bootstrap."""
-    if str(SCRIPT_ROOT) not in sys.path:
-        sys.path.insert(0, str(SCRIPT_ROOT))
-    from scripts._shared._bootstrap import configure_pycache_prefix
-    from scripts._shared._script_utils import build_pythonpath
-    from scripts._shared._script_utils import repo_root
-
-    configure_pycache_prefix(SCRIPT_ROOT)
-    root = repo_root()
-    for path in build_pythonpath(root).split(os.pathsep):
-        if path and path not in sys.path:
-            sys.path.insert(0, path)
 
 
 def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
@@ -108,13 +92,26 @@ def _validate_specs(specs: Iterable[Tuple[str, 'PipelineSpec']]) -> Tuple[bool, 
     return (len(errors) == 0), tuple(errors)
 
 
+def _bootstrap() -> Path:
+    root_value = str(SCRIPT_ROOT)
+    if root_value not in sys.path:
+        sys.path.insert(0, root_value)
+    from scripts._shared._bootstrap import configure_pycache_prefix
+
+    configure_pycache_prefix(SCRIPT_ROOT)
+    return SCRIPT_ROOT
+
+
 # ============================================================================
 # Main
 # ============================================================================
 
 
 def main() -> int:
-    _bootstrap()
+    script_root = _bootstrap()
+    from scripts._shared._script_utils import apply_sys_path
+
+    apply_sys_path(script_root)
     with tempfile.TemporaryDirectory() as tmpdir:
         specs = _collect_specs(Path(tmpdir))
     ok, errors = _validate_specs(specs)

@@ -9,8 +9,6 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 
-from examples.solutions.data_platform.e2e.quant_daily_e2e import build_quant_daily_pipeline
-
 from di_effect_core.optional.core import optional_available
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_dataeng.checks import resolve_quality_checks
@@ -20,6 +18,7 @@ from di_effect_dataeng.quality.engines import _SODA_CORE
 from di_effect_dataeng.quality.engines import run_great_expectations_checks
 from di_effect_dataeng.quality.engines import run_soda_checks
 from di_effect_governance.lineage import LineageGraph
+from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
 from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
 from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
 from examples.solutions.data_platform._shared._io_utils import write_json

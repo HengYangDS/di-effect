@@ -13,7 +13,7 @@ from typing import Optional
 # Exports
 # ============================================================================
 
-__all__ = ['apply_health_template']
+__all__ = ['DEFAULT_HOT_PATH_HEALTH', 'apply_health_template']
 
 # ============================================================================
 # Types and Constants
@@ -37,6 +37,14 @@ DEFAULT_ALERTS = [
         'action': 'slack_notify',
     },
 ]
+
+DEFAULT_HOT_PATH_HEALTH = {
+    'health_score': 92,
+    'health_status': 'green',
+    'backlog_limit_rows': 100000,
+    'sla': DEFAULT_SLA,
+    'alerts': DEFAULT_ALERTS,
+}
 
 # ============================================================================
 # Public API
@@ -69,6 +77,9 @@ def apply_health_template(
                 continue
             if str(item.get('id')) == dataset_id:
                 item['health'] = entry['health']
+                for field in ('health_score', 'health_status', 'backlog_limit_rows'):
+                    if field in entry['health']:
+                        item[field] = entry['health'][field]
                 break
     return snapshot
 
@@ -86,8 +97,14 @@ def _build_health_entry(
 
 
 def _merge_sla(sla: Optional[Mapping[str, object]]) -> Mapping[str, object]:
-    payload = dict(DEFAULT_SLA)
-    alerts = list(DEFAULT_ALERTS)
+    payload = {
+        'health_score': DEFAULT_HOT_PATH_HEALTH['health_score'],
+        'health_status': DEFAULT_HOT_PATH_HEALTH['health_status'],
+        'backlog_limit_rows': DEFAULT_HOT_PATH_HEALTH['backlog_limit_rows'],
+        'sla': dict(DEFAULT_SLA),
+        'alerts': list(DEFAULT_ALERTS),
+    }
+    alerts = payload['alerts']
     if sla:
         if not isinstance(sla, Mapping):
             raise TypeError('sla must be a mapping')
@@ -98,4 +115,5 @@ def _merge_sla(sla: Optional[Mapping[str, object]]) -> Mapping[str, object]:
         custom_alerts = sla.get('alerts')
         if isinstance(custom_alerts, list):
             alerts = custom_alerts
-    return {'sla': payload, 'alerts': alerts}
+    payload['alerts'] = alerts
+    return payload

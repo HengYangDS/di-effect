@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import List
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -30,8 +31,7 @@ CJK_RE = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff]')
 def _resolve_root() -> Path:
     if ROOT.is_absolute():
         return ROOT
-    repo_root = Path(__file__).resolve().parents[2]
-    return (repo_root / ROOT).resolve()
+    return (repo_root() / ROOT).resolve()
 
 
 # ============================================================================

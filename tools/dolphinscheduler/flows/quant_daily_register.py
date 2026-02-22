@@ -16,7 +16,6 @@ from urllib import parse
 from urllib import request
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
-from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
 
 # ============================================================================
 # Config
@@ -390,6 +389,8 @@ def _release_definition(
 
 
 def main() -> int:
+    from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
+
     base_url = (
         _env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler') or ''
     ).rstrip('/')

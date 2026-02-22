@@ -5,7 +5,6 @@
 # ============================================================================
 
 import os
-import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -13,8 +12,7 @@ from typing import Callable
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._script_utils import build_pythonpath
-from scripts._shared._script_utils import repo_root
+from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._text_io import write_text
 
 # ============================================================================
@@ -26,14 +24,6 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _apply_local_pythonpath() -> None:
-    """Apply local pythonpath."""
-    root = repo_root()
-    for path in build_pythonpath(root).split(os.pathsep):
-        if path and path not in sys.path:
-            sys.path.insert(0, path)
 
 
 def _is_enabled() -> bool:
@@ -101,7 +91,7 @@ def _smoke_parquet_feather(
 
 def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, Any]:
     """Load dependencies."""
-    _apply_local_pythonpath()
+    apply_sys_path(SCRIPT_ROOT)
     from di_effect_core.optional import optional
     from di_effect_core.optional import optional_available
     from di_effect_dataframe.frames import create_polars_frame

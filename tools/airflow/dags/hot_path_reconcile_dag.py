@@ -20,8 +20,8 @@ from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.data_platform._shared._health_snapshot_utils import apply_health_template
-from examples.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
+from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
+from examples.solutions.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
 
 # ============================================================================
 # Helpers

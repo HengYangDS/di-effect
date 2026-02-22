@@ -6,7 +6,6 @@
 
 import json
 import shutil
-import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -21,7 +20,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -107,9 +106,7 @@ def run(  # noqa: PLR0913
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     _bootstrap_sys_path(root)
-    from examples.data_platform.scenarios.a_share_fundamental_pit_poc import (
-        run_a_share_fundamental_pit,
-    )
+    from examples.quant_scenarios.fundamental_pit import run_a_share_fundamental_pit
 
     evidence = EvidenceSession.from_args(
         root=root,
@@ -194,10 +191,7 @@ def _safe_id(value: str) -> str:
 
 def _bootstrap_sys_path(root: Path) -> None:
     """Bootstrap sys path."""
-    for src_path in package_src_paths(root):
-        src_str = str(src_path)
-        if src_str not in sys.path:
-            sys.path.insert(0, src_str)
+    apply_sys_path(root, include_root=False)
 
 
 # ============================================================================

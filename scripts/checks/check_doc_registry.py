@@ -28,7 +28,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -86,11 +86,7 @@ def run(
 
 
 def _ensure_repo_pythonpath() -> None:
-    root = repo_root()
-    for src_path in package_src_paths(root):
-        path_value = str(src_path)
-        if path_value not in sys.path:
-            sys.path.insert(0, path_value)
+    apply_sys_path(repo_root(), include_root=False)
 
 
 def _resolve_frozen():
@@ -118,8 +114,7 @@ def _resolve_root(root_value: str) -> Path:
     candidate = Path(root_value)
     if candidate.is_absolute():
         return candidate
-    repo_root = Path(__file__).resolve().parents[2]
-    return (repo_root / candidate).resolve()
+    return (repo_root() / candidate).resolve()
 
 
 def _iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:

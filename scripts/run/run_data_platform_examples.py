@@ -22,8 +22,8 @@ from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import load_env_file
-from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
 from scripts._shared._typer import run_app
@@ -149,10 +149,7 @@ def _env_bool(env: dict, name: str, default: bool = False) -> bool:
 
 def _bootstrap_sys_path(root: Path) -> None:
     """Bootstrap sys path."""
-    for src_path in package_src_paths(root):
-        src_str = str(src_path)
-        if src_str not in sys.path:
-            sys.path.insert(0, src_str)
+    apply_sys_path(root, include_root=False)
 
 
 def _utc_now() -> str:
@@ -262,30 +259,30 @@ def _emit_verbose_output(args: SimpleNamespace, env: dict, evidence: EvidenceSes
 def _example_paths(root: Path, include_e2e: bool) -> list:
     """Return example paths."""
     examples = [
-        root / 'examples' / 'data_platform' / 'ingestion' / 'db_object_store_poc.py',
-        root / 'examples' / 'data_platform' / 'ingestion' / 'object_store_ingestion_poc.py',
-        root / 'examples' / 'data_platform' / 'ingestion' / 'redis_snapshot_poc.py',
-        root / 'examples' / 'data_platform' / 'ingestion' / 'rdbms_poc.py',
-        root / 'examples' / 'data_platform' / 'ingestion' / 'memmap_poc.py',
-        root / 'examples' / 'data_platform' / 'ingestion' / 'dolphindb_to_memmap_poc.py',
-        root / 'examples' / 'data_platform' / 'scenarios' / 'a_share_fundamental_pit_poc.py',
-        root / 'examples' / 'data_platform' / 'scenarios' / 'a_share_minute_poc.py',
-        root / 'examples' / 'data_platform' / 'scenarios' / 'a_share_tick_snapshot_poc.py',
-        root / 'examples' / 'data_platform' / 'cdc' / 'cdc_pit_poc.py',
-        root / 'examples' / 'data_platform' / 'cdc' / 'binlog_cdc_pit_poc.py',
-        root / 'examples' / 'data_platform' / 'fusion' / 'multi_sink_poc.py',
-        root / 'examples' / 'data_platform' / 'fusion' / 'multi_source_fusion_poc.py',
-        root / 'examples' / 'data_platform' / 'fusion' / 'multi_source_pit_poc.py',
-        root / 'examples' / 'data_platform' / 'governance' / 'datahub_emit_poc.py',
-        root / 'examples' / 'data_platform' / 'governance' / 'data_map_quality_lineage_poc.py',
-        root / 'examples' / 'data_platform' / 'stages' / 'stage1_monitoring_poc.py',
-        root / 'examples' / 'data_platform' / 'stages' / 'stage2_governance_poc.py',
-        root / 'examples' / 'data_platform' / 'stages' / 'stage3_streaming_poc.py',
-        root / 'examples' / 'data_platform' / 'stages' / 'stage4_compliance_cost_poc.py',
-        root / 'examples' / 'data_platform' / 'stages' / 'stage5_feature_store_poc.py',
+        root / 'examples' / 'data_ingestion' / 'hybrid_storage.py',
+        root / 'examples' / 'data_ingestion' / 'object_store.py',
+        root / 'examples' / 'data_ingestion' / 'redis_snapshot.py',
+        root / 'examples' / 'data_ingestion' / 'rdbms_connector.py',
+        root / 'examples' / 'data_ingestion' / 'memmap_storage.py',
+        root / 'examples' / 'data_ingestion' / 'dolphindb_timeseries.py',
+        root / 'examples' / 'quant_scenarios' / 'fundamental_pit.py',
+        root / 'examples' / 'quant_scenarios' / 'minute_bars.py',
+        root / 'examples' / 'quant_scenarios' / 'tick_snapshot.py',
+        root / 'examples' / 'cdc_and_pit' / 'cdc_to_pit.py',
+        root / 'examples' / 'cdc_and_pit' / 'binlog_realtime.py',
+        root / 'examples' / 'data_fusion' / 'multi_sink.py',
+        root / 'examples' / 'data_fusion' / 'multi_source_fusion.py',
+        root / 'examples' / 'data_fusion' / 'multi_source_pit.py',
+        root / 'examples' / 'governance_and_quality' / 'datahub_integration.py',
+        root / 'examples' / 'governance_and_quality' / 'quality_lineage.py',
+        root / 'examples' / 'advanced_production' / 'monitoring.py',
+        root / 'examples' / 'advanced_production' / 'governance.py',
+        root / 'examples' / 'advanced_production' / 'streaming.py',
+        root / 'examples' / 'advanced_production' / 'compliance.py',
+        root / 'examples' / 'advanced_production' / 'feature_store.py',
     ]
     if include_e2e:
-        examples.append(root / 'examples' / 'data_platform' / 'e2e' / 'quant_daily_e2e.py')
+        examples.append(root / 'examples' / 'quant_scenarios' / 'daily_factor_pipeline.py')
     return examples
 
 

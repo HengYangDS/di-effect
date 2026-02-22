@@ -155,6 +155,7 @@ def _build_dolphindb_memmap_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
+
 def main() -> None:
     payload = _build_dolphindb_memmap_payload()
     print('payload:', payload)

@@ -245,7 +245,7 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(name='_route_events', inputs=('cdc_events',), outputs=('routed_events',))
+@step(name='route_events', inputs=('cdc_events',), outputs=('routed_events',))
 def _route_events(events: List[Event]) -> Dict[str, List[Event]]:
     return {
         'daily_bars': _filter_table_events(events, 'daily_bars'),
@@ -253,12 +253,12 @@ def _route_events(events: List[Event]) -> Dict[str, List[Event]]:
     }
 
 
-@step(name='_merge_daily_bars_zipper', inputs=('routed_events',), outputs=('bars_merge',))
+@step(name='merge_daily_bars_zipper', inputs=('routed_events',), outputs=('bars_merge',))
 def _merge_daily_bars_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
     return _merge_table_events(routed.get('daily_bars', []), 'daily_bars')
 
 
-@step(name='_merge_fundamentals_zipper', inputs=('routed_events',), outputs=('fundamentals_merge',))
+@step(name='merge_fundamentals_zipper', inputs=('routed_events',), outputs=('fundamentals_merge',))
 def _merge_fundamentals_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
     return _merge_table_events(routed.get('fundamentals', []), 'fundamentals')
 
@@ -273,20 +273,20 @@ def _select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return dict(payload.get('checkpoint') or {})
 
 
-@step(name='_select_daily_bars_zipper', inputs=('bars_merge',), outputs=('daily_bars_zipper',))
+@step(name='select_daily_bars_zipper', inputs=('bars_merge',), outputs=('daily_bars_zipper',))
 def _select_daily_bars_zipper(payload: Mapping[str, object]) -> List[Row]:
     return _select_zipper(payload)
 
 
 @step(
-    name='_select_daily_bars_checkpoint', inputs=('bars_merge',), outputs=('daily_bars_checkpoint',)
+    name='select_daily_bars_checkpoint', inputs=('bars_merge',), outputs=('daily_bars_checkpoint',)
 )
 def _select_daily_bars_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return _select_checkpoint(payload)
 
 
 @step(
-    name='_select_fundamentals_zipper',
+    name='select_fundamentals_zipper',
     inputs=('fundamentals_merge',),
     outputs=('fundamentals_zipper',),
 )
@@ -295,7 +295,7 @@ def _select_fundamentals_zipper(payload: Mapping[str, object]) -> List[Row]:
 
 
 @step(
-    name='_select_fundamentals_checkpoint',
+    name='select_fundamentals_checkpoint',
     inputs=('fundamentals_merge',),
     outputs=('fundamentals_checkpoint',),
 )
@@ -303,12 +303,12 @@ def _select_fundamentals_checkpoint(payload: Mapping[str, object]) -> Dict[str, 
     return _select_checkpoint(payload)
 
 
-@step(name='_select_metrics', inputs=('cdc_events',), outputs=('cdc_metrics',))
+@step(name='select_metrics', inputs=('cdc_events',), outputs=('cdc_metrics',))
 def _select_metrics(events: List[Event]) -> Dict[str, object]:
     return compute_cdc_metrics(events)
 
 
-@step(name='_select_stream_checkpoint', inputs=('cdc_events',), outputs=('stream_checkpoint',))
+@step(name='select_stream_checkpoint', inputs=('cdc_events',), outputs=('stream_checkpoint',))
 def _select_stream_checkpoint(events: List[Event]) -> Dict[str, object]:
     return build_checkpoint(events, table='binlog')
 
@@ -496,15 +496,15 @@ def _build_binlog_cdc_payload() -> Dict[str, object]:
     payload = _run_binlog_cdc_etl()
     payload['steps'] = (
         'extract_binlog',
-        '_route_events',
-        '_merge_daily_bars_zipper',
-        '_merge_fundamentals_zipper',
-        '_select_daily_bars_zipper',
-        '_select_daily_bars_checkpoint',
-        '_select_fundamentals_zipper',
-        '_select_fundamentals_checkpoint',
-        '_select_metrics',
-        '_select_stream_checkpoint',
+        'route_events',
+        'merge_daily_bars_zipper',
+        'merge_fundamentals_zipper',
+        'select_daily_bars_zipper',
+        'select_daily_bars_checkpoint',
+        'select_fundamentals_zipper',
+        'select_fundamentals_checkpoint',
+        'select_metrics',
+        'select_stream_checkpoint',
         'load_daily_bars_zipper',
         'load_fundamentals_zipper',
         'load_daily_bars_checkpoint',

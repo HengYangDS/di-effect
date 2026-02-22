@@ -14,6 +14,7 @@ from typing import Optional
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -181,8 +182,7 @@ def _validate_updates_table(
 def _resolve_root() -> Path:
     if ROOT.is_absolute():
         return ROOT
-    repo_root = Path(__file__).resolve().parents[2]
-    return (repo_root / ROOT).resolve()
+    return (repo_root() / ROOT).resolve()
 
 
 def _scan_lines(lines: List[str], path: Path) -> List[str]:

@@ -26,7 +26,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
@@ -204,12 +204,7 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
 
 def _ensure_sys_path(root: Path) -> None:
     """Ensure sys path."""
-    if str(root) not in sys.path:
-        sys.path.insert(0, str(root))
-    for src_path in package_src_paths(root):
-        src_str = str(src_path)
-        if src_str not in sys.path:
-            sys.path.insert(0, src_str)
+    apply_sys_path(root)
 
 
 def _resolve_shells(values: Optional[List[str]]) -> Tuple[Optional[List[str]], int]:

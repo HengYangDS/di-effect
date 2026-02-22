@@ -17,7 +17,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._mdformat_utils import format_markdown
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
-from scripts._shared._script_utils import package_src_paths
+from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
@@ -63,10 +63,7 @@ def run(
 
 def _bootstrap_paths() -> None:
     """Bootstrap paths."""
-    root = repo_root()
-    sys.path.insert(0, str(root))
-    for src_path in package_src_paths(root):
-        sys.path.insert(0, str(src_path))
+    apply_sys_path(repo_root())
 
 
 def _format_value(value, *, quote_strings: bool) -> str:

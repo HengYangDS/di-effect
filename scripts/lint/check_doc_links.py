@@ -23,6 +23,7 @@ from typing import List
 from typing import Optional
 from urllib.parse import unquote
 
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
 # ============================================================================
@@ -211,8 +212,7 @@ class LinkChecker:
 
 def main() -> int:
     """Main entry point."""
-    project_root = Path(__file__).parent.parent.parent
-    docs_root = project_root / 'docs'
+    docs_root = repo_root() / 'docs'
 
     if not docs_root.exists():
         print(f'ERROR: docs/ directory not found at {docs_root}')

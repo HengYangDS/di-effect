@@ -5,35 +5,22 @@
 # ============================================================================
 
 import os
-import sys
 from pathlib import Path
 from typing import Any
 from typing import Optional
+
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._script_utils import apply_sys_path
 
 # ============================================================================
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = Path(__file__).resolve().parents[2]
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _bootstrap() -> None:
-    """Bootstrap."""
-    if str(SCRIPT_ROOT) not in sys.path:
-        sys.path.insert(0, str(SCRIPT_ROOT))
-    from scripts._shared._bootstrap import configure_pycache_prefix
-    from scripts._shared._script_utils import build_pythonpath
-    from scripts._shared._script_utils import repo_root
-
-    configure_pycache_prefix(SCRIPT_ROOT)
-    root = repo_root()
-    for path in build_pythonpath(root).split(os.pathsep):
-        if path and path not in sys.path:
-            sys.path.insert(0, path)
 
 
 def _is_enabled() -> bool:
@@ -211,7 +198,7 @@ def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
 
 
 def main() -> int:
-    _bootstrap()
+    apply_sys_path(SCRIPT_ROOT)
     from di_effect_core.optional import optional
     from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 

@@ -20,6 +20,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
@@ -354,8 +355,8 @@ def _update_project_status(
 
 def _run(args) -> int:
     """Run."""
-    repo_root = Path(__file__).resolve().parents[2]
-    final_dir = repo_root / 'docs' / 'ssot'
+    root = repo_root()
+    final_dir = root / 'docs' / 'ssot'
     if not final_dir.exists():
         print('docs/ssot dir not found.', file=sys.stderr)
         return 2

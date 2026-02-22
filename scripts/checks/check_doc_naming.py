@@ -27,6 +27,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -120,7 +121,7 @@ def _run(args) -> int:
     """Run."""
     root = Path(args.root)
     if not root.is_absolute():
-        root = (Path(__file__).resolve().parents[2] / root).resolve()
+        root = (repo_root() / root).resolve()
     if not root.exists():
         print(f'Root not found: {root}', file=sys.stderr)
         return 2
