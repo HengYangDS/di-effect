@@ -1,6 +1,15 @@
 # Architecture Decision Flowchart for di-effect
 
+- **Last Updated**: 2026-02-21
+- **Purpose**: Help developers choose the right pattern for their use case.
+- **Audience**: All levels (beginner to expert).
+
+---
+
 ## Choose the right patterns for your use case
+
+Use this guide to map your scenario to the core patterns in di-effect. Start with the decision tree,
+then use the matrix and checklists to confirm the fit.
 
 ---
 
@@ -692,11 +701,3 @@ Before choosing a pattern, ask:
 - **Migration Guide**: `docs/MIGRATION_GUIDE.md`
 - **Testing Guide**: `docs/TESTING_GUIDE.md`
 - **Contributing**: `examples/CONTRIBUTING.md`
-
----
-
-## 📜 Documentation
-
-- **Last Updated**: 2026-02-21
-- **Purpose**: Help developers choose the right pattern for their use case
-- **Audience**: All levels (beginner to expert)

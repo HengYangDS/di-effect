@@ -1,6 +1,14 @@
 # Testing Guide for di-effect Applications
 
+- **Last Updated**: 2026-02-21
+- **Scope**: DI, Result, Effect, and pipeline testing plus integration patterns.
+- **Audience**: Maintainers and application developers.
+
+---
+
 ## Comprehensive testing strategies for DI, Result, Effect, and Pipeline patterns
+
+This guide provides runnable examples, checklists, and best practices for testing the core patterns.
 
 ---
 
@@ -738,9 +746,3 @@ Before deploying:
 - **Notebooks**: `../examples/notebooks/quickstart/production_patterns.ipynb` for testing strategies
 
 - **Quick Reference**: `examples/QUICK_REFERENCE.md` for common patterns
-
-- **Last Updated**: 2026-02-21
-
-- **Coverage**: Unit, Integration, E2E, Property-Based Testing
-
-- **Frameworks**: pytest, unittest.mock, hypothesis
