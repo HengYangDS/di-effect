@@ -5,7 +5,8 @@ day-to-day work but required for policy gates and CI templates.
 
 ## Index
 
-- Lint configs: `.config/lint/` (pre-commit, Markdown, Mermaid)
+- Lint configs: `.config/lint/` (pre-commit, Markdown, Mermaid; overview in
+  `.config/lint/README.md`)
 - CI templates: `.config/ci/`
 - Env templates: `.config/env/` (conda, integration)
 - IDE template: `.config/ide/pycharm`
