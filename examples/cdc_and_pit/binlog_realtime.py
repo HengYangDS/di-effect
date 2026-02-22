@@ -428,6 +428,7 @@ def _build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
 
 
 def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
+    """Build the binlog CDC PIT pipeline spec rooted at the provided base directory."""
     return _build_binlog_cdc_poc(base_dir)
 
 

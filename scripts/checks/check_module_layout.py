@@ -1178,6 +1178,24 @@ def _public_private_violations(tree: ast.Module) -> List[str]:
     return issues
 
 
+def _public_docstring_warnings(tree: ast.Module, context: str) -> List[str]:
+    """Return public teaching API docstring warnings."""
+    if context != 'example':
+        return []
+    warnings: List[str] = []
+    for node in tree.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        name = node.name
+        if name.startswith('_'):
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and name == 'main':
+            continue
+        if ast.get_docstring(node) is None:
+            warnings.append(f'Public teaching API "{name}" is missing a docstring')
+    return warnings
+
+
 def _module_state_violations(tree: ast.Module) -> List[str]:
     """Return module state violations."""
     issues: List[str] = []
@@ -1293,6 +1311,8 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         issues.extend(_typer_command_placement_violations(tree, lines, context))
         issues.extend(_main_section_violations(tree, lines, context))
         issues.extend(_script_public_helper_violations(tree, context, path, root))
+
+    warnings.extend(_public_docstring_warnings(tree, context))
 
     return issues, warnings
 

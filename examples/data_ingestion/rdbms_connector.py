@@ -120,6 +120,7 @@ def _build_rdbms_poc(base_dir: Path) -> PipelineSpec:
 
 
 def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
+    """Build the RDBMS connector pipeline spec rooted at the provided base directory."""
     return _build_rdbms_poc(base_dir)
 
 

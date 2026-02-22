@@ -28,7 +28,7 @@ from di_effect_dataframe.io import write_parquet
 # ============================================================================
 
 
-class FakePandasFrame:
+class _FakePandasFrame:
     def __init__(self, data: Any, **kwargs: Any) -> None:
         self.data = data
         self.kwargs = kwargs
@@ -43,8 +43,8 @@ class FakePandasFrame:
         return ('pandas', 'feather', self.data, path, kwargs)
 
 
-class FakePandas:
-    DataFrame = FakePandasFrame
+class _FakePandas:
+    DataFrame = _FakePandasFrame
 
     @staticmethod
     def read_csv(path: str, **kwargs: Any) -> Any:
@@ -59,7 +59,7 @@ class FakePandas:
         return ('pandas', 'feather', path, kwargs)
 
 
-class FakePolarsFrame:
+class _FakePolarsFrame:
     def __init__(self, data: Any, **kwargs: Any) -> None:
         self.data = data
         self.kwargs = kwargs
@@ -74,8 +74,8 @@ class FakePolarsFrame:
         return ('polars', 'feather', self.data, path, kwargs)
 
 
-class FakePolars:
-    DataFrame = FakePolarsFrame
+class _FakePolars:
+    DataFrame = _FakePolarsFrame
 
     @staticmethod
     def read_csv(path: str, **kwargs: Any) -> Any:
@@ -90,7 +90,7 @@ class FakePolars:
         return ('polars', 'feather', path, kwargs)
 
 
-class FakeArrowParquet:
+class _FakeArrowParquet:
     @staticmethod
     def read_table(path: str, **kwargs: Any) -> Any:
         return ('arrow', 'parquet', path, kwargs)
@@ -100,7 +100,7 @@ class FakeArrowParquet:
         return ('arrow', 'parquet', table, path, kwargs)
 
 
-class FakeArrowFeather:
+class _FakeArrowFeather:
     @staticmethod
     def read_table(path: str, **kwargs: Any) -> Any:
         return ('arrow', 'feather', path, kwargs)
@@ -110,25 +110,39 @@ class FakeArrowFeather:
         return ('arrow', 'feather', table, path, kwargs)
 
 
-class FakeArrow:
-    parquet = FakeArrowParquet
-    feather = FakeArrowFeather
+class _FakeArrow:
+    parquet = _FakeArrowParquet
+    feather = _FakeArrowFeather
 
 
 def build_dataframe_io_demo() -> Dict[str, Any]:
-    pandas_frame = create_pandas_frame({'close': [10.0]}, pandas_module=FakePandas, copy=False)
-    polars_frame = create_polars_frame({'close': [10.2]}, polars_module=FakePolars)
+    """Build a DataFrame I/O payload using stubbed engines."""
+    pandas_frame = create_pandas_frame(
+        {'close': [10.0]},
+        pandas_module=_FakePandas,
+        copy=False,
+    )
+    polars_frame = create_polars_frame(
+        {'close': [10.2]},
+        polars_module=_FakePolars,
+    )
 
     return {
-        'csv_read': read_csv('a_share_daily.csv', pandas_module=FakePandas),
+        'csv_read': read_csv('a_share_daily.csv', pandas_module=_FakePandas),
         'csv_write': write_csv(pandas_frame, 'a_share_daily_out.csv', index=False),
-        'parquet_read': read_parquet('a_share_daily.parquet', polars_module=FakePolars),
+        'parquet_read': read_parquet(
+            'a_share_daily.parquet',
+            polars_module=_FakePolars,
+        ),
         'parquet_write': write_parquet(
             polars_frame,
             'a_share_daily_out.parquet',
             compression='zstd',
         ),
-        'feather_read': read_feather('a_share_daily.feather', arrow_module=FakeArrow),
+        'feather_read': read_feather(
+            'a_share_daily.feather',
+            arrow_module=_FakeArrow,
+        ),
         'feather_write': write_feather(
             polars_frame,
             'a_share_daily_out.feather',

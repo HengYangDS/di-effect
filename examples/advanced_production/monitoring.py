@@ -99,6 +99,7 @@ def _build_stage1_monitoring_spec() -> PipelineSpec:
 
 
 def build_stage1_monitoring_spec() -> PipelineSpec:
+    """Build the stage 1 monitoring pipeline spec."""
     return _build_stage1_monitoring_spec()
 
 

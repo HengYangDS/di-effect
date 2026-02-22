@@ -30,25 +30,25 @@ from di_effect_stream.rabbitmq import create_rabbitmq_connection
 # ============================================================================
 
 
-class FakePsycopg2:
+class _FakePsycopg2:
     @staticmethod
     def connect(dsn: str, **kwargs: Any) -> Any:
         return ('postgres', dsn, kwargs)
 
 
-class FakePyMySQL:
+class _FakePyMySQL:
     @staticmethod
     def connect(**kwargs: Any) -> Any:
         return ('mysql', kwargs)
 
 
-class FakePyOdbc:
+class _FakePyOdbc:
     @staticmethod
     def connect(dsn: str, **kwargs: Any) -> Any:
         return ('mssql', dsn, kwargs)
 
 
-class FakeRedis:
+class _FakeRedis:
     @staticmethod
     def from_url(url: str, **kwargs: Any) -> Any:
         return ('redis', 'url', url, kwargs)
@@ -58,38 +58,38 @@ class FakeRedis:
             self.kwargs = kwargs
 
 
-class FakeKafkaConsumer:
+class _FakeKafkaConsumer:
     def __init__(self, *topics: str, **kwargs: Any) -> None:
         self.topics = topics
         self.kwargs = kwargs
 
 
-class FakeKafkaProducer:
+class _FakeKafkaProducer:
     def __init__(self, **kwargs: Any) -> None:
         self.kwargs = kwargs
 
 
-class FakeKafka:
-    KafkaConsumer = FakeKafkaConsumer
-    KafkaProducer = FakeKafkaProducer
+class _FakeKafka:
+    KafkaConsumer = _FakeKafkaConsumer
+    KafkaProducer = _FakeKafkaProducer
 
 
-class FakePikaURLParameters:
+class _FakePikaURLParameters:
     def __init__(self, url: str) -> None:
         self.url = url
 
 
-class FakePikaConnection:
+class _FakePikaConnection:
     def __init__(self, params: Any) -> None:
         self.params = params
 
 
-class FakePika:
-    URLParameters = FakePikaURLParameters
-    BlockingConnection = FakePikaConnection
+class _FakePika:
+    URLParameters = _FakePikaURLParameters
+    BlockingConnection = _FakePikaConnection
 
 
-class FakeDolphinDbSession:
+class _FakeDolphinDbSession:
     def __init__(self) -> None:
         self.connected = False
         self.args = None
@@ -99,47 +99,51 @@ class FakeDolphinDbSession:
         self.args = args
 
 
-class FakeDolphinDb:
+class _FakeDolphinDb:
     @staticmethod
     def session() -> Any:
-        return FakeDolphinDbSession()
+        return _FakeDolphinDbSession()
 
 
-class FakeDuckDB:
+class _FakeDuckDB:
     @staticmethod
     def connect(path: str, **kwargs: Any) -> Any:
         return ('duckdb', path, kwargs)
 
 
 def build_connector_demo() -> Dict[str, Any]:
+    """Build a connector payload using stubbed database and stream clients."""
     postgres = create_postgres_connection(
-        'postgres://localhost', module=FakePsycopg2, connect_timeout=5
+        'postgres://localhost', module=_FakePsycopg2, connect_timeout=5
     )
     mysql = create_mysql_connection(
         'localhost',
         user='admin',
         password='ChangeMe_123!',
         database='db',
-        module=FakePyMySQL,
+        module=_FakePyMySQL,
     )
-    mssql = create_mssql_connection('Driver=SQL;Server=localhost', module=FakePyOdbc)
-    redis = create_redis_client(url='redis://localhost:6379/0', module=FakeRedis)
-    duckdb = create_duckdb_connection('analytics.db', module=FakeDuckDB, read_only=True)
+    mssql = create_mssql_connection('Driver=SQL;Server=localhost', module=_FakePyOdbc)
+    redis = create_redis_client(url='redis://localhost:6379/0', module=_FakeRedis)
+    duckdb = create_duckdb_connection('analytics.db', module=_FakeDuckDB, read_only=True)
     dolphindb = create_dolphindb_session(
         DdbConfig('localhost:8848'),
-        module=FakeDolphinDb,
+        module=_FakeDolphinDb,
     )
 
     kafka_consumer = create_kafka_consumer(
         ['market_ticks'],
-        module=FakeKafka,
+        module=_FakeKafka,
         bootstrap_servers='localhost:9092',
         group_id='a_share_demo',
     )
-    kafka_producer = create_kafka_producer(module=FakeKafka, bootstrap_servers='localhost:9092')
+    kafka_producer = create_kafka_producer(
+        module=_FakeKafka,
+        bootstrap_servers='localhost:9092',
+    )
     rabbitmq = create_rabbitmq_connection(
         'amqp://admin:ChangeMe_123!@localhost:5672',
-        module=FakePika,
+        module=_FakePika,
     )
 
     return {

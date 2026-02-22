@@ -85,6 +85,7 @@ def _build_stage2_governance_spec() -> PipelineSpec:
 
 
 def build_stage2_governance_spec() -> PipelineSpec:
+    """Build the stage 2 governance pipeline spec."""
     return _build_stage2_governance_spec()
 
 

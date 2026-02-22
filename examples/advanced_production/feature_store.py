@@ -200,6 +200,7 @@ def _build_stage5_feature_store_spec() -> PipelineSpec:
 
 
 def build_stage5_feature_store_spec() -> PipelineSpec:
+    """Build the stage 5 feature store pipeline spec."""
     return _build_stage5_feature_store_spec()
 
 

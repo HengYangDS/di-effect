@@ -147,6 +147,7 @@ def _build_stage3_streaming_spec() -> PipelineSpec:
 
 
 def build_stage3_streaming_spec() -> PipelineSpec:
+    """Build the stage 3 streaming pipeline spec."""
     return _build_stage3_streaming_spec()
 
 

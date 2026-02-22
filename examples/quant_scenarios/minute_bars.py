@@ -73,6 +73,7 @@ def _split_date(trade_dt: str) -> str:
 
 @step(inputs=('minute_bars',), outputs=('minute_features',))
 def compute_minute_features(rows: Iterable[Row]) -> List[Row]:
+    """Compute minute-level VWAP features from minute bars."""
     grouped: Dict[Tuple[str, str], Dict[str, float]] = {}
     for row in rows:
         symbol = str(row['symbol'])
@@ -98,6 +99,7 @@ def compute_minute_features(rows: Iterable[Row]) -> List[Row]:
 
 
 def build_a_share_minute_poc(base_dir: Path) -> PipelineSpec:
+    """Build the minute-feature pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date='2024-01-02', frequency='1m')
     output_dir = base_dir / 'out'
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -122,6 +124,7 @@ def build_a_share_minute_poc(base_dir: Path) -> PipelineSpec:
 
 
 def run_a_share_minute_poc() -> Dict[str, object]:
+    """Run the minute-feature pipeline and return the execution payload."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -146,6 +149,7 @@ def run_a_share_minute_poc() -> Dict[str, object]:
 
 
 def build_a_share_minute_payload() -> Dict[str, object]:
+    """Build the demo payload for the minute-feature example."""
     return run_a_share_minute_poc()
 
 

@@ -288,6 +288,7 @@ def _build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
 
 
 def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
+    """Build the multi-source PIT pipeline spec rooted at the provided base directory."""
     return _build_multi_source_pit_poc(base_dir)
 
 

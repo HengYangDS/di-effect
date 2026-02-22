@@ -92,8 +92,8 @@ class _FakeFTP:
         return None
 
 
-@step(inputs=('bars_raw',), outputs=('bars_rows',))
-def parse_bars(raw: object) -> List[Dict[str, object]]:
+@step(name='parse_bars', inputs=('bars_raw',), outputs=('bars_rows',))
+def _parse_bars(raw: object) -> List[Dict[str, object]]:
     if isinstance(raw, list):
         return [
             {
@@ -132,7 +132,7 @@ def _build_io_manager(s3_store, oss_store, ftp_store) -> IOManager:
     return manager
 
 
-def build_object_store_poc(_base_dir: Path) -> Dict[str, object]:
+def _build_object_store_poc(_base_dir: Path) -> Dict[str, object]:
     run_context = build_run_context(trade_date='2026-01-02')
     source = s3_source(uri='s3://demo-bucket/a_share_daily.csv', fmt='csv')
     sink_oss = oss_sink(uri='oss://warehouse/a_share_daily.json', fmt='json')
@@ -151,7 +151,7 @@ def build_object_store_poc(_base_dir: Path) -> Dict[str, object]:
             run_context=run_context,
             require_run_context=True,
         )
-        .steps(extract, parse_bars, load_oss, load_ftp)
+        .steps(extract, _parse_bars, load_oss, load_ftp)
         .build()
     )
 
@@ -182,9 +182,10 @@ def build_object_store_poc(_base_dir: Path) -> Dict[str, object]:
 
 
 def build_object_store_payload() -> Dict[str, object]:
+    """Build the object-store ingestion payload with stubbed IO clients."""
     with tempfile.TemporaryDirectory() as tmpdir:
         _ = Path(tmpdir)
-        payload = build_object_store_poc(Path(tmpdir))
+        payload = _build_object_store_poc(Path(tmpdir))
         payload['steps'] = (
             'extract_bars',
             'parse_bars',

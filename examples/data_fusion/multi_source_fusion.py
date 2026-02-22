@@ -208,6 +208,7 @@ def _build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> Pi
 
 
 def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
+    """Build the multi-source fusion pipeline spec rooted at the provided base directory."""
     return _build_multi_source_poc(base_dir, db_path, csv_path)
 
 

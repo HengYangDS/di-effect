@@ -175,6 +175,7 @@ def merge_fundamentals(
     balance: Iterable[Row],
     cashflow: Iterable[Row],
 ) -> List[Row]:
+    """Merge income, balance, and cashflow rows into a fundamentals view."""
     merged: Dict[Tuple[str, str, str], Row] = {}
     for row in income:
         key = _pit_key(row)
@@ -211,6 +212,7 @@ def merge_fundamentals(
 
 @step(inputs=('fundamentals',), outputs=('fundamentals_pit',))
 def build_fundamental_pit(rows: Iterable[Row]) -> List[Row]:
+    """Build PIT-aligned fundamentals with validity windows."""
     grouped: Dict[str, List[Row]] = {}
     for row in rows:
         grouped.setdefault(str(row['symbol']), []).append(dict(row))
@@ -235,6 +237,7 @@ def build_fundamental_pit(rows: Iterable[Row]) -> List[Row]:
 
 @step(inputs=('prices',), outputs=('prices_quality',))
 def validate_prices_quality(prices: Iterable[Row]) -> Dict[str, object]:
+    """Validate price rows with schema and row-count checks."""
     return _quality_report(
         prices,
         expected=('trade_date', 'symbol', 'open', 'close'),
@@ -259,6 +262,7 @@ def _select_pit(
 
 @step(inputs=('prices', 'fundamentals_pit'), outputs=('factors',))
 def compute_factors(prices: Iterable[Row], fundamentals_pit: Iterable[Row]) -> List[Row]:
+    """Compute PIT-aligned factor rows from prices and fundamentals."""
     pit_index: Dict[str, List[Row]] = {}
     for row in fundamentals_pit:
         pit_index.setdefault(str(row['symbol']), []).append(dict(row))
@@ -294,6 +298,7 @@ def compute_factors(prices: Iterable[Row], fundamentals_pit: Iterable[Row]) -> L
 
 @step(inputs=('factors', 'prices'), outputs=('backtest',))
 def simple_backtest(factors: Iterable[Row], prices: Iterable[Row]) -> Dict[str, List[Row]]:
+    """Run a toy factor backtest to generate signals and PnL."""
     by_date: Dict[str, List[Row]] = {}
     for row in factors:
         by_date.setdefault(str(row['trade_date']), []).append(dict(row))
@@ -345,6 +350,7 @@ def simple_backtest(factors: Iterable[Row], prices: Iterable[Row]) -> Dict[str, 
 
 @step(inputs=('factors',), outputs=('factors_quality',))
 def validate_factors_quality(factors: Iterable[Row]) -> Dict[str, object]:
+    """Validate factor rows with schema, row-count, and drift checks."""
     rows_list = list(factors)
     base_report = run_quality_checks(
         rows_list,
@@ -375,6 +381,7 @@ def validate_factors_quality(factors: Iterable[Row]) -> Dict[str, object]:
 
 @step(inputs=('backtest',), outputs=('orders',))
 def generate_orders(backtest: Mapping[str, List[Row]]) -> List[Row]:
+    """Generate toy orders from backtest signals."""
     orders: List[Row] = []
     signals = backtest.get('signals', [])
     for signal in signals:
@@ -391,10 +398,12 @@ def generate_orders(backtest: Mapping[str, List[Row]]) -> List[Row]:
 
 @step(inputs=('backtest',), outputs=('pnl',))
 def extract_pnl(backtest: Mapping[str, List[Row]]) -> List[Row]:
+    """Extract PnL rows from the backtest output."""
     return list(backtest.get('pnl', []))
 
 
 def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
+    """Build the A-share fundamental PIT pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date='2024-01-04')
     source = rdbms_source(database=str(base_dir / 'a_share.db'))
     sinks_dir = base_dir / 'out'
@@ -505,6 +514,7 @@ def run_a_share_fundamental_pit(
     base_dir: Optional[Path] = None,
     keep_artifacts: bool = False,
 ) -> Dict[str, object]:
+    """Run the fundamental PIT pipeline and return the execution payload."""
     if base_dir is None:
         tmpdir = tempfile.mkdtemp()
         base_dir = Path(tmpdir)
@@ -607,6 +617,7 @@ def run_a_share_fundamental_pit(
 
 
 def build_a_share_fundamental_payload() -> Dict[str, object]:
+    """Build the demo payload for the fundamental PIT example."""
     return run_a_share_fundamental_pit()
 
 

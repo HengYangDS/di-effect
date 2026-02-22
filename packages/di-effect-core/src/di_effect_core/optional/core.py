@@ -33,6 +33,7 @@ from di_effect_core.exceptions.optional import DependencyError
 __all__ = [
     'optional',
     'optional_available',
+    'require_callable',
     'require_optional',
 ]
 
@@ -112,6 +113,13 @@ def require_optional(
         raise
     except _OPTIONAL_REQUIRE_EXCEPTIONS as exc:
         raise DependencyError(f'Failed to import {label}: {exc}') from exc
+
+
+def require_callable(value: Any, *, message: str) -> Callable[..., Any]:
+    """Return a callable value or raise AttributeError."""
+    if not callable(value):
+        raise AttributeError(message)  # noqa: TRY004
+    return cast(Callable[..., Any], value)
 
 
 def optional(  # noqa: C901 - option resolution is intentionally explicit

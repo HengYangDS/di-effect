@@ -36,6 +36,7 @@ from di_effect_data.pipeline.steps import step
     },
 )
 def extract() -> int:
+    """Extract a sample dataset from a file source."""
     return 1
 
 
@@ -48,6 +49,7 @@ def extract() -> int:
     },
 )
 def transform(value: int) -> int:
+    """Transform the extracted value into a derived metric."""
     return value + 1
 
 
@@ -87,6 +89,7 @@ class DummyAdapter:
 
 
 def build_spec() -> PipelineSpec:
+    """Build the sample pipeline spec."""
     return (
         pipeline(
             'a_share_daily_etl',
@@ -98,6 +101,7 @@ def build_spec() -> PipelineSpec:
 
 
 def build_export() -> Mapping[str, object]:
+    """Build a demo export payload for the pipeline spec."""
     spec = build_spec()
     adapter = DummyAdapter()
     adapter.validate(spec, strict=True)
@@ -105,6 +109,7 @@ def build_export() -> Mapping[str, object]:
 
 
 def build_strict_issues() -> list:
+    """Build strict validation issues for the sample pipeline spec."""
     spec = build_spec()
     issues = spec.validate(
         registry=DEFAULT_METADATA_REGISTRY,

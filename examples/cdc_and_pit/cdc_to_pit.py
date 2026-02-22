@@ -245,6 +245,7 @@ def _build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
 
 
 def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
+    """Build the CDC PIT pipeline spec rooted at the provided base directory."""
     return _build_cdc_pit_poc(base_dir)
 
 

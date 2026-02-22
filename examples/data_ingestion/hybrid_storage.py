@@ -143,6 +143,7 @@ def _build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
 
 
 def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
+    """Build the object-store-to-DB pipeline spec rooted at the provided base directory."""
     return _build_object_store_to_db_poc(base_dir)
 
 
@@ -169,6 +170,7 @@ def _build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
 
 
 def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
+    """Build the DB-to-object-store pipeline spec rooted at the provided base directory."""
     return _build_db_to_object_store_poc(base_dir)
 
 

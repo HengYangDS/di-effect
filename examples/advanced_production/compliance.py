@@ -50,6 +50,7 @@ def _sample_rows() -> List[Row]:
 
 
 def build_stage4_compliance_payload() -> Dict[str, object]:
+    """Build the stage 4 compliance payload with access, redaction, and cost checks."""
     metadata = {
         'catalog.tier': 'gold',
         'governance.classification': 'pii',
@@ -138,6 +139,7 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
 
 
 def build_stage4_compliance_payload_summary() -> Dict[str, object]:
+    """Build the stage 4 compliance payload with the stage tag applied."""
     payload = build_stage4_compliance_payload()
     payload['stage'] = 'stage4'
     return payload

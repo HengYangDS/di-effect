@@ -89,6 +89,7 @@ def _build_io_manager() -> IOManager:
 
 @step(inputs=('ticks', 'snapshots'), outputs=('micro_features',))
 def compute_micro_features(ticks: Iterable[Row], snapshots: Iterable[Row]) -> List[Row]:
+    """Compute microstructure features from ticks and snapshots."""
     snapshot_index: Dict[str, Row] = {}
     for row in snapshots:
         snapshot_index[str(row['symbol'])] = row
@@ -113,6 +114,7 @@ def compute_micro_features(ticks: Iterable[Row], snapshots: Iterable[Row]) -> Li
 
 
 def build_a_share_tick_snapshot_poc(base_dir: Path) -> PipelineSpec:
+    """Build the tick snapshot pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date='2024-01-02', frequency='tick')
     tick_source = file_source(path=str(base_dir / 'ticks.jsonl'), fmt='jsonl')
     snapshot_source = file_source(path=str(base_dir / 'snapshots.jsonl'), fmt='jsonl')
@@ -144,6 +146,7 @@ def build_a_share_tick_snapshot_poc(base_dir: Path) -> PipelineSpec:
 
 
 def run_a_share_tick_snapshot_poc() -> Dict[str, object]:
+    """Run the tick snapshot pipeline and return the execution payload."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -167,6 +170,7 @@ def run_a_share_tick_snapshot_poc() -> Dict[str, object]:
 
 
 def build_a_share_tick_snapshot_payload() -> Dict[str, object]:
+    """Build the demo payload for the tick snapshot example."""
     return run_a_share_tick_snapshot_poc()
 
 

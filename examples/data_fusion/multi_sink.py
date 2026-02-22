@@ -89,6 +89,7 @@ def _build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
 
 
 def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
+    """Build the multi-sink pipeline spec rooted at the provided base directory."""
     return _build_multi_sink_poc(base_dir)
 
 
