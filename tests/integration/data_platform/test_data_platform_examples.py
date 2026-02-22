@@ -4,10 +4,9 @@
 # Imports
 # ============================================================================
 
-from functools import lru_cache
-
 import pytest
 
+from di_effect_compat.cache import cache
 from tests._allure import attach_json
 from tests._allure import attach_markdown
 from tests._allure import epic
@@ -23,7 +22,7 @@ def _import_module(path: str):
     return pytest.importorskip(path, reason=EXAMPLES_REASON)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_builders():
     return {
         'build_binlog_cdc_payload': _import_module(
