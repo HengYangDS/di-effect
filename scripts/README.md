@@ -90,6 +90,7 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_pipeline_specs.py` (SSOT-21): validate example pipeline specs under strict
   policy rules.
 - `scripts/checks/check_compat_imports.py` (SSOT-14): validate compat usage.
+- `scripts/checks/check_require_callable.py`: require `require_callable` in adapters/plugins.
 - `scripts/checks/check_diff_coverage.py` (RUN-07): diff coverage gate for changed lines (CI-only).
 - `scripts/checks/check_no_cjk.py` (SSOT-07): prevent unintended CJK in core files.
 - `scripts/checks/check_version_history.py` (SSOT-06): changelog/version checks.

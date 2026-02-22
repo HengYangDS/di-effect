@@ -19,6 +19,7 @@ from typing import cast as typing_cast
 
 from di_effect_compat import attrs
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Exports
@@ -140,13 +141,7 @@ def manifest_payload(manifest: object) -> Optional[dict]:
     """
     if manifest is None:
         return None
-    payload = None
-    to_dict = getattr(manifest, 'to_dict', None)
-    if callable(to_dict):
-        try:
-            payload = to_dict()
-        except _MANIFEST_PAYLOAD_EXCEPTIONS:
-            payload = None
+    payload = _manifest_payload_from_object(manifest)
     if payload is None and isinstance(manifest, dict):
         payload = dict(manifest)
     if payload is None:
@@ -252,6 +247,20 @@ def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:  # noqa
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _manifest_payload_from_object(manifest: object) -> Optional[dict]:
+    to_dict = getattr(manifest, 'to_dict', None)
+    if to_dict is None:
+        return None
+    try:
+        to_dict = require_callable(to_dict, message='manifest to_dict not callable')
+    except AttributeError:
+        return None
+    try:
+        return to_dict()
+    except _MANIFEST_PAYLOAD_EXCEPTIONS:
+        return None
 
 
 def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:

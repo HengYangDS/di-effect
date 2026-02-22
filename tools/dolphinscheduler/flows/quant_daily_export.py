@@ -5,12 +5,12 @@
 # ============================================================================
 
 import json
-import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_repo_paths
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -77,10 +77,7 @@ def run(
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
     """Read env."""
-    value = os.getenv(name)
-    if value:
-        return value
-    return default
+    return get_env(name, default=default)
 
 
 def _build_spec(trade_date: str) -> object:

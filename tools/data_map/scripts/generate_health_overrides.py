@@ -10,18 +10,14 @@ Env vars:
 # Imports
 # ============================================================================
 
-import copy  # noqa: I001 - keep section spacing aligned with module layout rules
+import copy
 import json
-import os
 from pathlib import Path
 from typing import Dict
 from typing import Mapping
 from typing import Tuple
 
-# ============================================================================
-# Local Imports
-# ============================================================================
-
+from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
@@ -37,10 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 def _env(name: str, default: str = '') -> str:
     """Read env."""
-    value = os.getenv(name)
-    if value:
-        return value
-    return default
+    return get_env(name, default=default)
 
 
 def _parse_dataset_ids(raw: str) -> Tuple[str, ...]:

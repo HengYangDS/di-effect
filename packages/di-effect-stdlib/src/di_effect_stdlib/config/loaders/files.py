@@ -33,6 +33,7 @@ _DOTENV = optional('python-dotenv', import_path='dotenv')
 # ============================================================================
 
 __all__ = [
+    'load_env_file_fallback',
     'load_env_file',
     'load_json_file',
     'load_toml_file',
@@ -111,6 +112,24 @@ def load_env_file(path: str) -> Dict[str, str]:
     return {k: v for k, v in values.items() if k}
 
 
+def load_env_file_fallback(path: str) -> Dict[str, str]:
+    """Load a .env file with a minimal fallback parser.
+
+    Args:
+        path: File path to read.
+    Returns:
+        Dictionary of environment values.
+    Raises:
+        _ConfigError: If parsing fails for reasons other than missing dependencies.
+    """
+    try:
+        return load_env_file(path)
+    except _ConfigError as exc:
+        if exc.context.get('dependency') == 'python-dotenv':
+            return _parse_env_fallback(path)
+        raise
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -141,3 +160,29 @@ def _load_mapping_file(
     if not isinstance(data, Mapping):
         raise _ConfigError(mapping_error, path=path)
     return dict(data)
+
+
+def _parse_env_fallback(path: str) -> Dict[str, str]:
+    """Parse a .env file using a minimal parser."""
+    values: Dict[str, str] = {}
+    try:
+        with open(path, 'r', encoding=DEFAULT_ENCODING) as handle:
+            lines = handle.read().splitlines()
+    except FileNotFoundError:
+        return values
+    except OSError as exc:
+        raise _ConfigError('Failed to read .env file', path=path) from exc
+
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        if not key:
+            continue
+        value = value.strip()
+        if value and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        values[key] = value
+    return values

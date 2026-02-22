@@ -11,6 +11,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 
 import importlib
 from typing import Any
+from typing import Callable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
@@ -62,9 +63,8 @@ def openai_chat_completion(
     chat = getattr(active_client, 'chat', None)
     completions = getattr(chat, 'completions', None) if chat is not None else None
     create = getattr(completions, 'create', None) if completions is not None else None
-    if callable(create):
-        return create(model=model, messages=list(messages), **kwargs)
-    raise AttributeError('openai chat completion interface not found')
+    create = require_callable(create, message='openai chat completion interface not found')
+    return create(model=model, messages=list(messages), **kwargs)
 
 
 def langchain_invoke(
@@ -77,16 +77,17 @@ def langchain_invoke(
 ) -> Any:
     """Invoke a LangChain runnable with a minimal interface contract."""
     _ = langchain_module or _LANGCHAIN.require('langchain')
-    invoke = getattr(runnable, 'invoke', None)
-    if callable(invoke):
+    invoke = _optional_callable(getattr(runnable, 'invoke', None), message='langchain invoke')
+    if invoke is not None:
         if config is None:
             return invoke(payload, **kwargs)
         return invoke(payload, config=config, **kwargs)
-    run = getattr(runnable, 'run', None)
-    if callable(run):
+    run = _optional_callable(getattr(runnable, 'run', None), message='langchain run')
+    if run is not None:
         return run(payload, **kwargs)
-    if callable(runnable):
-        return runnable(payload, **kwargs)
+    runnable_fn = _optional_callable(runnable, message='langchain runnable interface not found')
+    if runnable_fn is not None:
+        return runnable_fn(payload, **kwargs)
     raise AttributeError('langchain runnable interface not found')
 
 
@@ -100,9 +101,8 @@ def llama_index_query(
     """Execute a LlamaIndex query against a query engine."""
     _ = llama_index_module or _LLAMA_INDEX.require('llama_index')
     method = getattr(engine, 'query', None)
-    if callable(method):
-        return method(query, **kwargs)
-    raise AttributeError('llama-index query interface not found')
+    method = require_callable(method, message='llama-index query interface not found')
+    return method(query, **kwargs)
 
 
 def llama_index_chat(
@@ -115,9 +115,8 @@ def llama_index_chat(
     """Execute a LlamaIndex chat call against a chat engine."""
     _ = llama_index_module or _LLAMA_INDEX.require('llama_index')
     method = getattr(engine, 'chat', None)
-    if callable(method):
-        return method(message, **kwargs)
-    raise AttributeError('llama-index chat interface not found')
+    method = require_callable(method, message='llama-index chat interface not found')
+    return method(message, **kwargs)
 
 
 def mcp_register_tools(
@@ -173,8 +172,8 @@ def mcp_server_from_registry(
 
 def _resolve_openai_client(module: object) -> object:
     """Resolve openai client."""
-    factory = getattr(module, 'OpenAI', None)
-    if callable(factory):
+    factory = _optional_callable(getattr(module, 'OpenAI', None), message='openai client factory')
+    if factory is not None:
         return factory()
     return module
 
@@ -182,6 +181,20 @@ def _resolve_openai_client(module: object) -> object:
 def _ensure_mcp() -> object:
     """Ensure mcp."""
     return require_optional(_MCP, feature='mcp', label='mcp')
+
+
+def _optional_callable(
+    value: Any,
+    *,
+    message: str,
+) -> Optional[Callable[..., Any]]:
+    """Return a callable or None for optional call paths."""
+    if value is None:
+        return None
+    try:
+        return require_callable(value, message=message)
+    except AttributeError:
+        return None
 
 
 def _wrap_tool(tool: object) -> Any:

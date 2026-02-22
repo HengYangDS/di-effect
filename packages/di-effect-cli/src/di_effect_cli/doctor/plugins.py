@@ -13,6 +13,8 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
+from typing import Callable
 from typing import Iterable
 from typing import List
 from typing import Optional
@@ -26,6 +28,7 @@ from di_effect_cli.doctor.models import PluginInfo
 from di_effect_compat.metadata import entry_points
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
+from di_effect_core.optional.core import require_callable
 
 # ============================================================================
 # Exports
@@ -85,8 +88,8 @@ def _iter_entry_points(group: str) -> Iterable[object]:
         eps = entry_points()
     except (AttributeError, TypeError, ValueError):
         return []
-    select = getattr(eps, 'select', None)
-    if callable(select):
+    select = _optional_callable(getattr(eps, 'select', None), message='entry point selector')
+    if select is not None:
         return select(group=group)
     if isinstance(eps, dict):
         return eps.get(group, [])
@@ -129,9 +132,10 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
     manifest_attr = getattr(plugin, 'manifest', None)
     if manifest_attr is None:
         return None
-    if callable(manifest_attr):
+    manifest_fn = _optional_callable(manifest_attr, message='plugin manifest')
+    if manifest_fn is not None:
         try:
-            manifest = manifest_attr()
+            manifest = manifest_fn()
         except (AttributeError, RuntimeError, TypeError, ValueError):
             return None
     else:
@@ -143,14 +147,29 @@ def _coerce_plugin(plugin: object, typer) -> Optional[object]:
     """Coerce plugin."""
     if isinstance(plugin, typer.Typer):
         return plugin
-    if callable(plugin):
+    plugin_factory = _optional_callable(plugin, message='plugin factory')
+    if plugin_factory is not None:
         try:
-            candidate = plugin()
+            candidate = plugin_factory()
         except (AttributeError, RuntimeError, TypeError, ValueError):
             return None
         if isinstance(candidate, typer.Typer):
             return candidate
     return None
+
+
+def _optional_callable(
+    value: Any,
+    *,
+    message: str,
+) -> Optional[Callable[..., Any]]:
+    """Return a callable or None for optional call paths."""
+    if value is None:
+        return None
+    try:
+        return require_callable(value, message=message)
+    except AttributeError:
+        return None
 
 
 def _resolve_evidence_dir() -> Optional[Path]:

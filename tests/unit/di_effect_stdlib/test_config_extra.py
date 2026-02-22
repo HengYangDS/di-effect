@@ -16,6 +16,7 @@ import di_effect_stdlib.config.loaders.registry as config_loaders
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_stdlib.config.loaders.files import load_env_file
+from di_effect_stdlib.config.loaders.files import load_env_file_fallback
 from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.config.loaders.merge import merge_mappings
@@ -179,6 +180,42 @@ def test_load_env_file_filters_empty_keys(monkeypatch, tmp_path):
     path = tmp_path / '.env'
     path.write_text('OK=1', encoding='utf-8')
     assert load_env_file(str(path)) == {'OK': '1'}
+
+
+def test_load_env_file_fallback_parses_when_dotenv_missing(monkeypatch, tmp_path):
+    class MissingDotenv:
+        available = False
+
+    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
+    path = tmp_path / '.env'
+    path.write_text(
+        '\n'.join(
+            [
+                '# comment',
+                'A=1',
+                'EMPTY=',
+                'QUOTED="hello"',
+                "SINGLE='world'",
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    assert load_env_file_fallback(str(path)) == {
+        'A': '1',
+        'EMPTY': '',
+        'QUOTED': 'hello',
+        'SINGLE': 'world',
+    }
+
+
+def test_load_env_file_fallback_missing_file(monkeypatch, tmp_path):
+    class MissingDotenv:
+        available = False
+
+    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
+    path = tmp_path / '.env'
+    assert load_env_file_fallback(str(path)) == {}
 
 
 def test_dynaconf_returns_non_mapping(monkeypatch):

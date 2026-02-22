@@ -6,6 +6,7 @@
 
 import os
 import sys
+import warnings
 from pathlib import Path
 
 # ============================================================================
@@ -33,12 +34,24 @@ def configure_pycache_prefix(script_root: Path) -> None:
         sys.dont_write_bytecode = False
 
 
+def configure_warning_filters() -> None:
+    if sys.version_info < (3, 14):
+        return
+    warnings.filterwarnings(
+        'ignore',
+        message="'return' in a 'finally' block",
+        category=SyntaxWarning,
+        module=r'pluggy\._callers',
+    )
+
+
 def bootstrap_script(script_path: Path) -> Path:
     """Return script root after configuring sys.path and pycache."""
     script_root = _resolve_repo_root(script_path)
     root_value = str(script_root)
     if root_value not in sys.path:
         sys.path.insert(0, root_value)
+    configure_warning_filters()
     configure_pycache_prefix(script_root)
     return script_root
 

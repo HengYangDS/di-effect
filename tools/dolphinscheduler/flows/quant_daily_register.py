@@ -5,7 +5,6 @@
 # ============================================================================
 
 import json
-import os
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -15,6 +14,7 @@ from urllib import parse
 from urllib import request
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================
@@ -32,10 +32,7 @@ PROCESS_DEFINITION_RELEASED_CODE = 50008
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
     """Read env."""
-    value = os.getenv(name)
-    if value:
-        return value
-    return default
+    return get_env(name, default=default)
 
 
 def _post_form(

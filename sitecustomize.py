@@ -11,6 +11,7 @@ when COVERAGE_PROCESS_START is set.
 import atexit
 import os
 import sys
+import warnings
 from pathlib import Path
 from typing import Optional
 
@@ -88,6 +89,18 @@ def _configure_hypothesis_storage() -> None:
     if target is None:
         return
     os.environ[_HYPOTHESIS_ENV] = str(target)
+
+
+def _suppress_third_party_warnings() -> None:
+    """Suppress noisy third-party warnings under newer runtimes."""
+    if sys.version_info < (3, 14):
+        return
+    warnings.filterwarnings(
+        'ignore',
+        message="'return' in a 'finally' block",
+        category=SyntaxWarning,
+        module=r'pluggy\._callers',
+    )
 
 
 # ============================================================================
@@ -173,6 +186,7 @@ def _start_coverage() -> None:
 _configure_bytecode_policy()
 _configure_pycache_prefix()
 _configure_hypothesis_storage()
+_suppress_third_party_warnings()
 _cleanup_self_pycache()
 _register_pycache_cleanup()
 _start_coverage()

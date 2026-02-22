@@ -4,11 +4,13 @@
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Any
 from typing import Optional
 
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.config.env import require_env
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import apply_sys_path
 
@@ -25,8 +27,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 def _is_enabled() -> bool:
     """Return whether enabled."""
-    value = os.getenv('DI_EFFECT_SMOKE_ENABLE', '')
-    return value.lower() in ('1', 'true', 'yes', 'on')
+    return get_env_bool('DI_EFFECT_SMOKE_ENABLE', default=False)
 
 
 def _optional_required(option, label: str) -> None:
@@ -39,15 +40,13 @@ def _optional_required(option, label: str) -> None:
 
 def _env(name: str) -> str:
     """Read env."""
-    value = os.getenv(name, '')
-    if not value:
-        raise RuntimeError(f'{name} not set')
-    return value
+    return require_env(name)
 
 
 def _maybe_env(name: str) -> str:
     """Return maybe env."""
-    return os.getenv(name, '')
+    value = get_env(name, default='')
+    return value if isinstance(value, str) else ''
 
 
 def _safe_close(obj: Any) -> None:

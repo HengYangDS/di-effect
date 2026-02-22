@@ -515,6 +515,11 @@ def _policy_steps(
             requires=['packages'],
         ),
         _make_step(
+            'Check require_callable usage',
+            [sys.executable, 'scripts/checks/check_require_callable.py'],
+            requires=['packages'],
+        ),
+        _make_step(
             'Check compat public exports',
             [sys.executable, 'scripts/checks/check_compat_public_api.py'],
             requires=['packages'],

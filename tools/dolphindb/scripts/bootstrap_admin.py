@@ -8,12 +8,13 @@ functions to tolerate DolphinDB version differences.
 # Imports
 # ============================================================================
 
-import os
 import sys
 import time
 from typing import Iterable
 from typing import Optional
 from typing import Tuple
+
+from di_effect_stdlib.config.env import get_env
 
 # ============================================================================
 # Helpers
@@ -22,10 +23,7 @@ from typing import Tuple
 
 def _env(name: str, default: str) -> str:
     """Read env."""
-    value = os.getenv(name)
-    if value is None or value == '':
-        return default
-    return value
+    return get_env(name, default=default)
 
 
 def _split_host_port(url: str) -> Tuple[str, Optional[int]]:

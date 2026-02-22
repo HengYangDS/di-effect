@@ -61,6 +61,9 @@ from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload
 from di_effect_orchestration.xcom import materialize_payload
 from di_effect_orchestration.xcom import safe_path_component
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.config.loaders.files import load_env_file_fallback
 from examples.solutions.data_platform._shared._io_utils import write_json
 from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
@@ -108,32 +111,22 @@ ENV_REQUIRED_MYSQL = (
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
     """Read env."""
-    value = os.getenv(name)
-    if value:
-        return value
-    return default
+    return get_env(name, default=default)
 
 
 def _load_env_file(path: Path) -> bool:
     """Load env file."""
-    try:
-        payload = path.read_text(encoding='utf-8')
-    except FileNotFoundError:
+    if not path.is_file():
+        return False
+    values = load_env_file_fallback(str(path))
+    if not values:
         return False
     loaded = False
-    for raw in payload.splitlines():
-        line = raw.strip()
-        if not line or line.startswith('#'):
-            continue
-        if '=' not in line:
-            continue
-        key, value = line.split('=', 1)
-        key = key.strip()
-        value = value.strip()
+    for key, value in values.items():
         if not key or key in os.environ:
             continue
-        if value and value[0] == value[-1] and value[0] in ('"', "'"):
-            value = value[1:-1]
+        if value is None:
+            continue
         os.environ[key] = value
         loaded = True
     return loaded
@@ -155,10 +148,7 @@ def _ensure_integration_env(keys: Sequence[str]) -> None:
 
 def _env_bool(name: str, default: bool = False) -> bool:
     """Read env bool."""
-    raw = _env(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+    return get_env_bool(name, default=default)
 
 
 def _resolve_artifacts_dir(trade_date: str) -> Tuple[Path, bool]:

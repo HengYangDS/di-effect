@@ -9,7 +9,6 @@ the service is available.
 # ============================================================================
 
 import json
-import os
 import sys
 import time
 from typing import Dict
@@ -19,6 +18,8 @@ from urllib import error
 from urllib import parse
 from urllib import request
 
+from di_effect_stdlib.config.env import get_env
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -26,10 +27,7 @@ from urllib import request
 
 def _env(name: str, default: str) -> str:
     """Read env."""
-    value = os.getenv(name)
-    if value is None or value == '':
-        return default
-    return value
+    return get_env(name, default=default)
 
 
 def _normalize_base_url(raw: str) -> str:

@@ -126,6 +126,7 @@ def apply_pythonpath(
     current_hypothesis = target_env.get('HYPOTHESIS_STORAGE_DIRECTORY')
     if not current_hypothesis or _needs_hypothesis_override(current_hypothesis):
         target_env['HYPOTHESIS_STORAGE_DIRECTORY'] = str(hypothesis_root)
+    _add_warning_filter(target_env)
     return target_env
 
 
@@ -166,6 +167,9 @@ def load_env_file(path: Path) -> Dict[str, str]:
     values: Dict[str, str] = {}
     if not path.exists():
         return values
+    stdlib_values = _load_env_file_stdlib(path)
+    if stdlib_values is not None:
+        return stdlib_values
     for raw in read_text(path, encoding='utf-8').splitlines():
         line = raw.strip()
         if not line or line.startswith('#') or '=' not in line:
@@ -218,6 +222,18 @@ def ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
 # ============================================================================
 
 
+def _add_warning_filter(target_env: Dict[str, str]) -> None:
+    if sys.version_info < (3, 14):
+        return
+    entry = "ignore:'return' in a 'finally' block':SyntaxWarning:pluggy\\._callers"
+    current = target_env.get('PYTHONWARNINGS')
+    if not current:
+        target_env['PYTHONWARNINGS'] = entry
+        return
+    if entry in current:
+        return
+    target_env['PYTHONWARNINGS'] = '{0},{1}'.format(current, entry)
+
 def _configure_pycache_prefix() -> None:
     """Configure pycache prefix."""
     repo = Path(__file__).resolve().parents[2]
@@ -230,3 +246,12 @@ def _needs_hypothesis_override(value: str) -> bool:
     """Return whether hypothesis override."""
     normalized = value.replace('\\', '/')
     return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')
+
+
+def _load_env_file_stdlib(path: Path) -> Optional[Dict[str, str]]:
+    """Load .env via stdlib helpers when available."""
+    try:
+        from di_effect_stdlib.config.loaders.files import load_env_file_fallback
+    except ImportError:
+        return None
+    return load_env_file_fallback(str(path))
