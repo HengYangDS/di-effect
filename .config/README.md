@@ -26,7 +26,7 @@ Local hooks:
 
 - ruff-check: lint (ruff check on changed files).
 - ruff-format: format check (ruff format --check).
-- mypy: type check (SSOT via scripts/run/run_mypy.py).
+- mypy: type check (SSOT via `python -m scripts.run.run_mypy`).
 - check-module-layout (RUN-95): enforce module layout + section dividers.
 - ide-settings-check: IDE settings sync check (SSOT parity, template under `.config/ide/pycharm`).
 - run-package-metadata-policy (RUN-65): keep package metadata extras tables synced.

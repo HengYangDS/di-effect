@@ -51,7 +51,7 @@ Event = Dict[str, object]
         'checkpoint.key': 'a_share_ticks:offset',
     },
 )
-def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
+def _apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
     return merge_cdc_events(events)
 
 
@@ -121,7 +121,7 @@ def _load_stream_events() -> Tuple[List[Event], bool]:
         return _sample_events(), False
 
 
-def build_stage3_streaming_spec() -> PipelineSpec:
+def _build_stage3_streaming_spec() -> PipelineSpec:
     run_context = build_run_context(
         trade_date='2026-01-03',
         frequency='tick',
@@ -141,13 +141,13 @@ def build_stage3_streaming_spec() -> PipelineSpec:
             run_context=run_context,
             require_run_context=True,
         )
-        .steps(apply_stream_events)
+        .steps(_apply_stream_events)
         .build()
     )
 
 
-def build_stage3_streaming_payload() -> Dict[str, object]:
-    spec = build_stage3_streaming_spec()
+def _build_stage3_streaming_payload() -> Dict[str, object]:
+    spec = _build_stage3_streaming_spec()
     events, streaming_used = _load_stream_events()
     batches = (events[:2], events[2:])
     log: List[Event] = []
@@ -189,8 +189,8 @@ def build_stage3_streaming_payload() -> Dict[str, object]:
     }
 
 
-def build_stage3_streaming_payload_summary() -> Dict[str, object]:
-    payload = build_stage3_streaming_payload()
+def _build_stage3_streaming_payload_summary() -> Dict[str, object]:
+    payload = _build_stage3_streaming_payload()
     payload['stage'] = 'stage3'
     return payload
 
@@ -199,8 +199,9 @@ def build_stage3_streaming_payload_summary() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_stage3_streaming_payload_summary()
+
+def main() -> None:
+    payload = _build_stage3_streaming_payload_summary()
     print('name:', payload['name'])
     print('batches:', payload['batches'])
     print('zipper_rows:', payload['zipper_rows'])
@@ -209,3 +210,7 @@ if __name__ == '__main__':
     print('watermark:', payload['watermark'])
     print('monitoring:', payload['monitoring'])
     print('trigger:', payload['trigger'])
+
+
+if __name__ == '__main__':
+    main()

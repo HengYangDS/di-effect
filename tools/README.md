@@ -1,6 +1,6 @@
-# tools
+# Tools
 
-Configuration-only home for local tool stacks (compose files, templates). Runtime state belongs
+Configuration-only home for local tool stacks (compose files and templates). Runtime state belongs
 under `var/tools/<tool>/`.
 
 ## Rules
@@ -12,7 +12,7 @@ under `var/tools/<tool>/`.
 
 ---
 
-## Folders
+## Layout
 
 - `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.

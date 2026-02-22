@@ -159,25 +159,25 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
-def merge_zipper(events: List[Event]) -> Dict[str, object]:
+@step(name='_merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
+def _merge_zipper(events: List[Event]) -> Dict[str, object]:
     return {
         'zipper': merge_cdc_events(events),
         'checkpoint': build_checkpoint(events, table='a_share_daily_bars'),
     }
 
 
-@step(name='select_zipper', inputs=('merge_output',), outputs=('bars_zipper',))
-def select_zipper(payload: Mapping[str, object]) -> List[Row]:
+@step(name='_select_zipper', inputs=('merge_output',), outputs=('bars_zipper',))
+def _select_zipper(payload: Mapping[str, object]) -> List[Row]:
     return list(payload.get('zipper') or [])
 
 
-@step(name='select_checkpoint', inputs=('merge_output',), outputs=('cdc_checkpoint',))
-def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+@step(name='_select_checkpoint', inputs=('merge_output',), outputs=('cdc_checkpoint',))
+def _select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return dict(payload.get('checkpoint') or {})
 
 
-def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
+def _build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(
         trade_date='2026-01-02',
         run_id='run_2026-01-02_cdc',
@@ -234,9 +234,9 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
         )
         .steps(
             extract,
-            merge_zipper,
-            select_zipper,
-            select_checkpoint,
+            _merge_zipper,
+            _select_zipper,
+            _select_checkpoint,
             load_zipper,
             load_checkpoint,
         )
@@ -244,14 +244,14 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
-def run_cdc_pit_etl() -> Dict[str, object]:
+def _run_cdc_pit_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
         db_path = base_dir / 'a_share_cdc.db'
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
-        spec = build_cdc_pit_poc(base_dir)
+        spec = _build_cdc_pit_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         zipper_path = base_dir / 'a_share_daily_bars_zipper.json'
         checkpoint_path = base_dir / 'cdc_checkpoint.json'
@@ -275,13 +275,13 @@ def run_cdc_pit_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_cdc_pit_payload() -> Dict[str, object]:
-    payload = run_cdc_pit_etl()
+def _build_cdc_pit_payload() -> Dict[str, object]:
+    payload = _run_cdc_pit_etl()
     payload['steps'] = (
         'extract_cdc',
-        'merge_zipper',
-        'select_zipper',
-        'select_checkpoint',
+        '_merge_zipper',
+        '_select_zipper',
+        '_select_checkpoint',
         'load_zipper',
         'load_checkpoint',
     )
@@ -292,8 +292,9 @@ def build_cdc_pit_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_cdc_pit_payload()
+
+def main() -> None:
+    payload = _build_cdc_pit_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
     print('edges:', payload['edges'])
@@ -302,3 +303,7 @@ if __name__ == '__main__':
     print('rows_out:', payload['rows_out'])
     print('sinks_written:', payload['sinks_written'])
     print(payload['mermaid'])
+
+
+if __name__ == '__main__':
+    main()

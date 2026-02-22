@@ -38,7 +38,7 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
     outputs=('ds://curated/a_share/daily_bars',),
     metadata={'schema.name': 'a_share_daily_bars', 'schema.version': '2'},
 )
-def curate_daily_bars(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def _curate_daily_bars(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     return rows
 
 
@@ -48,11 +48,11 @@ def curate_daily_bars(rows: List[Mapping[str, object]]) -> List[Mapping[str, obj
     outputs=('ds://mart/a_share/factors',),
     metadata={'schema.name': 'a_share_factor_mart', 'schema.version': '1'},
 )
-def publish_factor_mart(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def _publish_factor_mart(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     return rows
 
 
-def build_stage2_governance_spec() -> PipelineSpec:
+def _build_stage2_governance_spec() -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-03')
     return (
         pipeline(
@@ -79,13 +79,13 @@ def build_stage2_governance_spec() -> PipelineSpec:
             run_context=run_context,
             require_run_context=True,
         )
-        .steps(curate_daily_bars, publish_factor_mart)
+        .steps(_curate_daily_bars, _publish_factor_mart)
         .build()
     )
 
 
-def build_stage2_governance_payload() -> Dict[str, object]:
-    spec = build_stage2_governance_spec()
+def _build_stage2_governance_payload() -> Dict[str, object]:
+    spec = _build_stage2_governance_spec()
     bi_contract = build_bi_contract(spec.metadata).to_dict()
     data_api_contract = data_api_contract_from_spec(spec).to_dict()
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-03T00:00:00')
@@ -162,8 +162,8 @@ def build_stage2_governance_payload() -> Dict[str, object]:
     }
 
 
-def build_stage2_governance_payload_summary() -> Dict[str, object]:
-    payload = build_stage2_governance_payload()
+def _build_stage2_governance_payload_summary() -> Dict[str, object]:
+    payload = _build_stage2_governance_payload()
     payload['stage'] = 'stage2'
     return payload
 
@@ -172,8 +172,9 @@ def build_stage2_governance_payload_summary() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_stage2_governance_payload_summary()
+
+def main() -> None:
+    payload = _build_stage2_governance_payload_summary()
     print('name:', payload['name'])
     print('catalog_entries:', payload['catalog_entries'])
     print('lineage_edges:', payload['lineage_edges'])
@@ -182,3 +183,7 @@ if __name__ == '__main__':
     print('bi_contract:', payload['bi_contract'])
     print('data_api_contract:', payload['data_api_contract'])
     print('openlineage:', payload['openlineage'])
+
+
+if __name__ == '__main__':
+    main()

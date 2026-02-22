@@ -42,7 +42,7 @@ def _build_io_manager() -> IOManager:
 
 
 @step(inputs=('bars_raw',), outputs=('bars_features',))
-def transform_bars(rows: List[Row]) -> List[Row]:
+def _transform_bars(rows: List[Row]) -> List[Row]:
     return [
         {
             'trade_date': row['trade_date'],
@@ -54,7 +54,7 @@ def transform_bars(rows: List[Row]) -> List[Row]:
     ]
 
 
-def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
+def _build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
     source = file_source(
         path=str(base_dir / 'a_share_daily_raw.csv'),
@@ -84,11 +84,11 @@ def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
         'a_share_daily_multi_sink',
         run_context=run_context,
         require_run_context=True,
-    ).steps(extract, transform_bars, load_csv, load_json)
+    ).steps(extract, _transform_bars, load_csv, load_json)
     return builder.build()
 
 
-def run_multi_sink_etl() -> Dict[str, object]:
+def _run_multi_sink_etl() -> Dict[str, object]:
     with tempfile.TemporaryDirectory() as tmpdir:
         base_dir = Path(tmpdir)
         source_path = base_dir / 'a_share_daily_raw.csv'
@@ -100,7 +100,7 @@ def run_multi_sink_etl() -> Dict[str, object]:
             ],
         )
         io_manager = _build_io_manager()
-        spec = build_multi_sink_poc(base_dir)
+        spec = _build_multi_sink_poc(base_dir)
         run_result = run_pipeline_with_io(spec, io_manager)
         csv_path = base_dir / 'a_share_daily_features.csv'
         json_path = base_dir / 'a_share_daily_features.json'
@@ -120,11 +120,11 @@ def run_multi_sink_etl() -> Dict[str, object]:
         }
 
 
-def build_multi_sink_payload() -> Dict[str, object]:
-    payload = run_multi_sink_etl()
+def _build_multi_sink_payload() -> Dict[str, object]:
+    payload = _run_multi_sink_etl()
     payload['steps'] = (
         'extract_bars',
-        'transform_bars',
+        '_transform_bars',
         'load_csv',
         'load_json',
     )
@@ -135,8 +135,9 @@ def build_multi_sink_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_multi_sink_payload()
+
+def main() -> None:
+    payload = _build_multi_sink_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
     print('edges:', payload['edges'])
@@ -144,3 +145,7 @@ if __name__ == '__main__':
     print('rows_out:', payload['rows_out'])
     print('sinks_written:', payload['sinks_written'])
     print(payload['mermaid'])
+
+
+if __name__ == '__main__':
+    main()

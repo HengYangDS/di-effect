@@ -39,7 +39,7 @@ Row = Dict[str, object]
     outputs=('ds://feature_store/a_share/training_snapshot',),
     metadata={'schema.name': 'a_share_training_snapshot', 'schema.version': '1'},
 )
-def build_training_snapshot(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def _build_training_snapshot(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     return rows
 
 
@@ -49,7 +49,7 @@ def build_training_snapshot(rows: List[Mapping[str, object]]) -> List[Mapping[st
     outputs=('ds://feature_store/a_share/factor_features',),
     metadata={'schema.name': 'a_share_factor_features', 'schema.version': '1'},
 )
-def build_factor_features(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def _build_factor_features(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     return _build_features(rows)
 
 
@@ -59,7 +59,7 @@ def build_factor_features(rows: List[Mapping[str, object]]) -> List[Mapping[str,
     outputs=('ds://feature_store/a_share/online_features',),
     metadata={'schema.name': 'a_share_online_features', 'schema.version': '1'},
 )
-def publish_online_features(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def _publish_online_features(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     latest = {}
     for row in rows:
         latest[row['symbol']] = row
@@ -72,7 +72,7 @@ def publish_online_features(rows: List[Mapping[str, object]]) -> List[Mapping[st
     outputs=('ds://feature_store/a_share/training_dataset',),
     metadata={'schema.name': 'a_share_training_dataset', 'schema.version': '1'},
 )
-def build_training_dataset(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def _build_training_dataset(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     training = []
     for row in rows:
         training.append(
@@ -170,7 +170,7 @@ def _build_quality_report(
     return report.to_dict()
 
 
-def build_stage5_feature_store_spec() -> PipelineSpec:
+def _build_stage5_feature_store_spec() -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
     return (
         pipeline(
@@ -190,21 +190,21 @@ def build_stage5_feature_store_spec() -> PipelineSpec:
             require_run_context=True,
         )
         .steps(
-            build_training_snapshot,
-            build_factor_features,
-            publish_online_features,
-            build_training_dataset,
+            _build_training_snapshot,
+            _build_factor_features,
+            _publish_online_features,
+            _build_training_dataset,
         )
         .build()
     )
 
 
-def build_stage5_feature_store_payload() -> Dict[str, object]:
-    spec = build_stage5_feature_store_spec()
+def _build_stage5_feature_store_payload() -> Dict[str, object]:
+    spec = _build_stage5_feature_store_spec()
     training_rows = _sample_training_rows()
     feature_rows = _build_features(training_rows)
-    online_rows = publish_online_features(feature_rows)
-    training_dataset = build_training_dataset(feature_rows)
+    online_rows = _publish_online_features(feature_rows)
+    training_dataset = _build_training_dataset(feature_rows)
     quality_report = _build_quality_report(feature_rows, training_dataset)
 
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-05T00:00:00')
@@ -243,8 +243,8 @@ def build_stage5_feature_store_payload() -> Dict[str, object]:
     }
 
 
-def build_stage5_feature_store_payload_summary() -> Dict[str, object]:
-    payload = build_stage5_feature_store_payload()
+def _build_stage5_feature_store_payload_summary() -> Dict[str, object]:
+    payload = _build_stage5_feature_store_payload()
     payload['stage'] = 'stage5'
     return payload
 
@@ -253,8 +253,9 @@ def build_stage5_feature_store_payload_summary() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_stage5_feature_store_payload_summary()
+
+def main() -> None:
+    payload = _build_stage5_feature_store_payload_summary()
     print('name:', payload['name'])
     print('training_rows:', payload['training_rows'])
     print('feature_rows:', payload['feature_rows'])
@@ -265,3 +266,7 @@ if __name__ == '__main__':
     print('lineage_edges:', payload['lineage_edges'])
     print('data_map_datasets:', payload['data_map_datasets'])
     print('data_map_lineage:', payload['data_map_lineage'])
+
+
+if __name__ == '__main__':
+    main()

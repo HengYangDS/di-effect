@@ -1,63 +1,40 @@
-# Documentation System - Next Steps Roadmap
+# Documentation System Next Steps Roadmap
 
 - **Last Updated**: 2026-02-21
 - **Status**: Planning
-- **Reference map**: [data platform SSOT](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa
-  -> Shu -> Yong)
-- **Current State**: Phase 1-7 Complete, Production Ready
-- **Version**: 1.0
+- **Reference map**:
+  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
+  -> Fa -> Shu -> Yong)
+- **Current State**: Phase 1-9 complete, production ready
+- **Version**: 1.1
 
 ---
 
-## Current Status Summary
+## Summary
 
-### ✅ Completed (Phase 1-7)
+The documentation system is production-ready with validated automation. This roadmap focuses on
+finishing commits, integrating checks into CI/CD, and establishing ongoing maintenance routines.
 
-**Phase 1-2**: Foundation & Audit
+---
 
-- Dependency management migrated
-- Structure documentation added
-- Comprehensive audit report created
+## Completed Work (Phases 1-9)
 
-**Phase 3**: Document Splitting (Fidelity/Clarity/Elegance)
+| Phase | Focus Area                            | Result   |
+| ----- | ------------------------------------- | -------- |
+| 1-2   | Foundation and audit                  | Complete |
+| 3     | Document splitting (fidelity/clarity) | Complete |
+| 4     | Registry and polish                   | Complete |
+| 5     | Automation tools                      | Complete |
+| 6     | Final optimization                    | Complete |
+| 7     | Final sign-off                        | Complete |
+| 8     | Cross-project review                  | Complete |
+| 9     | Format validation                     | Complete |
 
-- 2 critical oversized docs split
-- 9 reference docs accepted as exceptions
-
-**Phase 4**: Registry & Polish
-
-- REGISTRY.md created and maintained
-- All documents cataloged with Doc IDs
-
-**Phase 5**: Automation Tools
-
-- Link checker (2,736 links validated)
-- Size monitor (81.8% compliance)
-- Metrics dashboard (EXCELLENT health)
-
-**Phase 6**: Final Optimization
-
-- Metadata improvements (100% status, 77.4% date)
-- Oversized documents reviewed
-- Production readiness confirmed
-
-**Phase 7**: Final Sign-Off
-
-- Comprehensive validation
-- Registry updates
-- All automation verified
-
-**Phase 8**: Cross-Project Review
+Key outcomes:
 
 - 415 documents audited
-- All README files validated
-- Configuration docs reviewed
-
-**Phase 9**: Format Validation
-
-- Format checker tool created
-- Fidelity/Clarity/Elegance analysis completed
-- 239 non-critical issues documented
+- Link and format tooling operational
+- Registry and metadata coverage validated
 
 ---
 
@@ -65,22 +42,9 @@
 
 ### Priority 1: Commit Remaining Work
 
-**Uncommitted Changes**: 91 files (49 markdown files)
+Uncommitted changes: 91 files (49 markdown files).
 
-#### Option A: Commit All as Single Large Commit
-
-**Pros**:
-
-- Simple and fast
-- All changes reviewed and validated
-- One comprehensive commit message
-
-**Cons**:
-
-- Large diff harder to review
-- Mixes different types of changes
-
-**Recommended Commit Strategy**:
+Recommended commit strategy:
 
 ```bash
 # Commit 1: Configuration updates
@@ -104,64 +68,23 @@ git add packages/ tests/ scripts/
 git commit -m "docs: Update inline documentation and docstrings"
 ```
 
-#### Option B: Review and Selectively Commit
-
-**Process**:
-
-1. Group changes by topic/domain
-2. Create focused commits per domain
-3. Test each commit independently
-4. Ensure commit messages are descriptive
+Alternate option: review and commit by domain with independent tests per commit.
 
 ### Priority 2: CI/CD Integration
 
-**Goal**: Integrate documentation checks into pre-commit and CI pipeline
+Goal: integrate documentation checks into pre-commit and CI.
 
-**Tasks**:
+Tasks:
 
-1. Add to `.pre-commit-config.yaml`:
-
-   ```yaml
-   - repo: local
-     hooks:
-       - id: check-doc-links
-         name: Check documentation links
-         entry: python -m scripts.lint.check_doc_links
-         language: system
-         pass_filenames: false
-       - id: check-doc-size
-         name: Check documentation size
-         entry: python -m scripts.checks.check_doc_size
-         language: system
-         pass_filenames: false
-   ```
-
-2. Create GitHub Actions workflow:
-
-   ```yaml
-   name: Documentation Quality
-   on: [push, pull_request]
-   jobs:
-     validate-docs:
-       runs-on: ubuntu-latest
-       steps:
-         - uses: actions/checkout@v3
-         - name: Validate links
-           run: python -m scripts.lint.check_doc_links
-         - name: Check sizes
-           run: python -m scripts.checks.check_doc_size
-         - name: Generate metrics
-           run: python -m scripts.checks.check_doc_metrics
-   ```
+1. Add doc checks to `.pre-commit-config.yaml` (doc links and size).
+2. Ensure GitHub Actions workflow validates links, size, and metrics.
 
 ### Priority 3: Documentation Style Guide
 
-**Create**: `docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md`
-
-**Content**:
+Deliverable: `docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md` covering:
 
 - Heading hierarchy standards
-- List indentation conventions (2-space standard)
+- List indentation rules (2-space standard)
 - Code block language tags
 - Table formatting guidelines
 - Chinese-English spacing rules
@@ -169,23 +92,22 @@ git commit -m "docs: Update inline documentation and docstrings"
 
 ---
 
-## Short-term Improvements (Month 1)
+## Short-Term Improvements (Month 1)
 
 ### 1. Address Non-Critical Format Issues
 
-**Heading Level Jumps** (157 instances):
+Heading level jumps (157 instances):
 
 - Priority: Low
 - Effort: Medium
 - Impact: Improved accessibility and outline structure
 
-**Approach**:
+Approach:
 
 - Add missing H2 levels between H1 and H3
-- Can be done file-by-file as documents are edited
-- Not urgent, can be spread over time
+- Address incrementally as documents are edited
 
-**Example Fix**:
+Example fix:
 
 ```markdown
 # Main Heading
@@ -201,19 +123,19 @@ git commit -m "docs: Update inline documentation and docstrings"
 
 ### 2. Standardize List Indentation
 
-**List Indentation** (82 instances):
+List indentation (82 instances):
 
 - Priority: Low
 - Effort: Low
 - Impact: Visual consistency
 
-**Approach**:
+Approach:
 
 - Standardize on 2-space indentation
-- Can be automated with prettier/remark
-- Consider using EditorConfig
+- Automate with formatting tools
+- Enforce via EditorConfig
 
-**EditorConfig Addition**:
+EditorConfig addition:
 
 ```ini
 [*.md]
@@ -222,23 +144,23 @@ indent_size = 2
 
 ### 3. Improve Date Field Coverage
 
-**Current**: 77.4% date field coverage **Target**: 90%+
+Current: 77.4% date coverage. Target: 90%+.
 
-**Approach**:
+Approach:
 
 - Add "Last Updated" to documents without dates
-- Focus on high-traffic documents first
+- Prioritize high-traffic documents
 - Update dates when making substantial edits
 
 ---
 
-## Medium-term Enhancements (Quarter 1)
+## Medium-Term Enhancements (Quarter 1)
 
 Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 
 ---
 
-## Long-term Vision (Quarter 2-4)
+## Long-Term Vision (Quarter 2-4)
 
 Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 
@@ -252,195 +174,143 @@ Moved to [01_NEXT_STEPS_ROADMAP_APPENDIX.md](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
 
 ## Success Metrics
 
-### Documentation Quality
+Documentation quality:
 
-- **Link health**: Maintain 100%
-- **Size compliance**: Maintain 80%+
-- **Date coverage**: Improve to 90%+
-- **Format issues**: Reduce by 50%
+- Link health: maintain 100%
+- Size compliance: maintain 80%+
+- Date coverage: improve to 90%+
+- Format issues: reduce by 50%
 
-### User Engagement
+User engagement:
 
-- **Page views**: Track growth
-- **Search success**: >80% find answers
-- **Time to answer**: \<2 minutes
-- **User satisfaction**: >4.5/5
+- Page views: track growth
+- Search success: >80% answers found
+- Time to answer: \<2 minutes
+- User satisfaction: >4.5/5
 
-### Team Velocity
+Team velocity:
 
-- **Update frequency**: Weekly
-- **PR merge time**: \<24 hours
-- **Issue resolution**: \<1 week
-- **Automation coverage**: 100%
+- Update frequency: weekly
+- PR merge time: \<24 hours
+- Issue resolution: \<1 week
+- Automation coverage: 100%
 
 ---
 
 ## Risk Assessment
 
-### High Priority Risks
+High priority:
 
-1. **Uncommitted Changes Conflict**
+1. Uncommitted changes conflict
+   - Risk: merge conflicts when committing
+   - Mitigation: commit in logical groups, test each group
+2. Documentation drift
+   - Risk: docs become outdated as code changes
+   - Mitigation: CI checks, automation, ownership
+3. Contributor friction
+   - Risk: contributors avoid updating docs
+   - Mitigation: clear guidelines and tooling
 
-- **Risk**: Merge conflicts when committing
-- **Mitigation**: Commit in logical groups, test each
+Medium priority:
 
-1. **Documentation Drift**
-
-- **Risk**: Docs become outdated as code changes
-- **Mitigation**: CI checks, automated updates
-
-1. **Contributor Friction**
-
-- **Risk**: Contributors avoid updating docs
-- **Mitigation**: Clear guidelines, automation
-
-### Medium Priority Risks
-
-1. **Tool Maintenance**
-
-- **Risk**: Custom scripts need updates
-- **Mitigation**: Good test coverage, documentation
-
-1. **Search Quality**
-
-- **Risk**: Poor search results frustrate users
-- **Mitigation**: Regular search analytics review
-
-1. **Performance**
-
-- **Risk**: Large doc site becomes slow
-- **Mitigation**: Lazy loading, CDN, optimization
+1. Tool maintenance
+   - Risk: custom scripts need updates
+   - Mitigation: tests and documentation
+2. Search quality
+   - Risk: poor search results
+   - Mitigation: analytics review and tuning
+3. Performance
+   - Risk: large doc site becomes slow
+   - Mitigation: optimize assets and use CDN
 
 ---
 
 ## Resource Requirements
 
-### Time Investment
+Time investment:
 
-**Immediate (Week 1-2)**:
+- Immediate (Week 1-2): 4-8 hours for commits, 2-4 hours for CI integration, 2-3 hours for style
+  guide
+- Short term (Month 1): 8-12 hours for format cleanup, 4-6 hours for date coverage, 2-4 hours for
+  validation
+- Medium term (Quarter 1): 16-24 hours for portal setup, 8-12 hours for versioning, 12-16 hours for
+  API docs
 
-- 4-8 hours: Commit remaining changes
-- 2-4 hours: CI/CD integration
-- 2-3 hours: Style guide creation
+Skills required:
 
-**Short-term (Month 1)**:
-
-- 8-12 hours: Format issue cleanup
-- 4-6 hours: Date field improvements
-- 2-4 hours: Testing and validation
-
-**Medium-term (Quarter 1)**:
-
-- 16-24 hours: Documentation portal setup
-- 8-12 hours: Versioning implementation
-- 12-16 hours: API docs generation
-
-### Skills Required
-
-**Current team can handle**:
-
-- Markdown authoring ✅
-- Git workflow ✅
-- Python scripting ✅
-- Basic CI/CD ✅
-
-**May need expertise for**:
-
-- Sphinx theme customization
-- Advanced search configuration
-- i18n setup
-- Analytics integration
+- Current team: Markdown authoring, Git workflow, Python scripting, basic CI/CD
+- Additional expertise may be needed: Sphinx theme customization, advanced search configuration,
+  i18n, analytics integration
 
 ---
 
 ## Decision Points
 
-### Decision 1: Commit Strategy
-
-**Options**: All at once vs. Selective commits **Recommendation**: Selective commits by domain
-**Deadline**: End of week
-
-### Decision 2: CI/CD Integration
-
-**Options**: Pre-commit only vs. Full CI/CD **Recommendation**: Both (pre-commit + GitHub Actions)
-**Deadline**: End of month
-
-### Decision 3: Documentation Portal
-
-**Options**: Sphinx vs. MkDocs vs. Docusaurus **Recommendation**: Continue with Sphinx (already
-configured) **Deadline**: End of quarter
-
-### Decision 4: Format Issue Priority
-
-**Options**: Fix all now vs. Fix gradually **Recommendation**: Fix gradually as docs are edited
-**Deadline**: Ongoing, no hard deadline
+| Decision              | Options                          | Recommendation                     | Deadline       |
+| --------------------- | -------------------------------- | ---------------------------------- | -------------- |
+| Commit strategy       | All at once vs. selective        | Selective commits by domain        | End of week    |
+| CI/CD integration     | Pre-commit only vs. full CI/CD   | Both (pre-commit + GitHub Actions) | End of month   |
+| Documentation portal  | Sphinx vs. MkDocs vs. Docusaurus | Continue with Sphinx               | End of quarter |
+| Format issue priority | Fix all now vs. gradual          | Gradual as docs are edited         | Ongoing        |
 
 ---
 
 ## Next Actions
 
-### This Week
+This week:
 
-1. ✅ Review this roadmap with team
-2. 🔄 Decide on commit strategy
-3. 🔄 Begin selective commits
-4. 📝 Document commit process
+1. Review roadmap with team
+2. Decide commit strategy
+3. Begin selective commits
+4. Document commit process
 
-### Next Week
+Next week:
 
-1. 🔄 Complete all commits
-2. 🔄 Add pre-commit hooks
-3. 🔄 Create style guide
-4. 🔄 Test CI integration
+1. Complete all commits
+2. Add pre-commit hooks
+3. Create style guide
+4. Test CI integration
 
-### This Month
+This month:
 
-1. 📝 Set up GitHub Actions
-2. 📝 Begin format cleanup
-3. 📝 Improve date coverage
-4. 📝 Review and iterate
+1. Set up GitHub Actions
+2. Begin format cleanup
+3. Improve date coverage
+4. Review and iterate
 
 ---
 
 ## Questions for Discussion
 
-1. **Commit Strategy**: All at once or selective?
-2. **Format Issues**: Fix now or gradually?
-3. **CI Integration**: Which checks to enforce?
-4. **Style Guide**: Strict or flexible?
-5. **Documentation Portal**: Deploy timeline?
-6. **Versioning**: When to start?
-7. **API Docs**: Auto-generate when?
-8. **i18n**: Is internationalization needed?
+1. Commit strategy: all at once or selective?
+2. Format issues: fix now or gradually?
+3. CI integration: which checks to enforce?
+4. Style guide: strict or flexible?
+5. Documentation portal: deploy timeline?
+6. Versioning: when to start?
+7. API docs: when to auto-generate?
+8. i18n: is internationalization required?
 
 ---
 
 ## Conclusion
 
-The documentation system is **production-ready** with a solid foundation:
-
-- ✅ 415 documents validated
-- ✅ 4 automation tools operational
-- ✅ 100% link validation
-- ✅ Comprehensive audit trail
-- ✅ Clear quality metrics
-
-**Next focus areas**:
+The documentation system is production-ready with a solid foundation. Next focus areas:
 
 1. Commit remaining changes
 2. Integrate checks into CI/CD
-3. Create documentation style guide
-4. Plan documentation portal deployment
+3. Create and enforce a documentation style guide
+4. Plan portal deployment milestones
 
-**Status**: Ready to proceed with next phase
+Status: ready to proceed with the next phase.
 
 ---
 
 ## Change Log
 
-| Version | Date       | Summary                  |
-| ------- | ---------- | ------------------------ |
-| 1.0     | 2026-02-20 | Initial roadmap creation |
+| Version | Date       | Summary                               |
+| ------- | ---------- | ------------------------------------- |
+| 1.1     | 2026-02-21 | Normalize structure and remove emojis |
+| 1.0     | 2026-02-20 | Initial roadmap creation              |
 
-**Prepared by**: Documentation Optimization Team **Review by**: Architecture Committee **Approval**:
-Pending team discussion
+Prepared by: Documentation Optimization Team. Review by: Architecture Committee. Approval: pending.

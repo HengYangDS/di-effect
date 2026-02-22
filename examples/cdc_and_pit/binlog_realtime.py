@@ -245,21 +245,21 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(name='route_events', inputs=('cdc_events',), outputs=('routed_events',))
-def route_events(events: List[Event]) -> Dict[str, List[Event]]:
+@step(name='_route_events', inputs=('cdc_events',), outputs=('routed_events',))
+def _route_events(events: List[Event]) -> Dict[str, List[Event]]:
     return {
         'daily_bars': _filter_table_events(events, 'daily_bars'),
         'fundamentals': _filter_table_events(events, 'fundamentals'),
     }
 
 
-@step(name='merge_daily_bars_zipper', inputs=('routed_events',), outputs=('bars_merge',))
-def merge_daily_bars_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
+@step(name='_merge_daily_bars_zipper', inputs=('routed_events',), outputs=('bars_merge',))
+def _merge_daily_bars_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
     return _merge_table_events(routed.get('daily_bars', []), 'daily_bars')
 
 
-@step(name='merge_fundamentals_zipper', inputs=('routed_events',), outputs=('fundamentals_merge',))
-def merge_fundamentals_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
+@step(name='_merge_fundamentals_zipper', inputs=('routed_events',), outputs=('fundamentals_merge',))
+def _merge_fundamentals_zipper(routed: Mapping[str, List[Event]]) -> Dict[str, object]:
     return _merge_table_events(routed.get('fundamentals', []), 'fundamentals')
 
 
@@ -273,47 +273,47 @@ def _select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return dict(payload.get('checkpoint') or {})
 
 
-@step(name='select_daily_bars_zipper', inputs=('bars_merge',), outputs=('daily_bars_zipper',))
-def select_daily_bars_zipper(payload: Mapping[str, object]) -> List[Row]:
+@step(name='_select_daily_bars_zipper', inputs=('bars_merge',), outputs=('daily_bars_zipper',))
+def _select_daily_bars_zipper(payload: Mapping[str, object]) -> List[Row]:
     return _select_zipper(payload)
 
 
 @step(
-    name='select_daily_bars_checkpoint', inputs=('bars_merge',), outputs=('daily_bars_checkpoint',)
+    name='_select_daily_bars_checkpoint', inputs=('bars_merge',), outputs=('daily_bars_checkpoint',)
 )
-def select_daily_bars_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+def _select_daily_bars_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return _select_checkpoint(payload)
 
 
 @step(
-    name='select_fundamentals_zipper',
+    name='_select_fundamentals_zipper',
     inputs=('fundamentals_merge',),
     outputs=('fundamentals_zipper',),
 )
-def select_fundamentals_zipper(payload: Mapping[str, object]) -> List[Row]:
+def _select_fundamentals_zipper(payload: Mapping[str, object]) -> List[Row]:
     return _select_zipper(payload)
 
 
 @step(
-    name='select_fundamentals_checkpoint',
+    name='_select_fundamentals_checkpoint',
     inputs=('fundamentals_merge',),
     outputs=('fundamentals_checkpoint',),
 )
-def select_fundamentals_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+def _select_fundamentals_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return _select_checkpoint(payload)
 
 
-@step(name='select_metrics', inputs=('cdc_events',), outputs=('cdc_metrics',))
-def select_metrics(events: List[Event]) -> Dict[str, object]:
+@step(name='_select_metrics', inputs=('cdc_events',), outputs=('cdc_metrics',))
+def _select_metrics(events: List[Event]) -> Dict[str, object]:
     return compute_cdc_metrics(events)
 
 
-@step(name='select_stream_checkpoint', inputs=('cdc_events',), outputs=('stream_checkpoint',))
-def select_stream_checkpoint(events: List[Event]) -> Dict[str, object]:
+@step(name='_select_stream_checkpoint', inputs=('cdc_events',), outputs=('stream_checkpoint',))
+def _select_stream_checkpoint(events: List[Event]) -> Dict[str, object]:
     return build_checkpoint(events, table='binlog')
 
 
-def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
+def _build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(
         trade_date='2026-01-02',
         run_id='run_2026-01-02_binlog',
@@ -407,15 +407,15 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
         )
         .steps(
             extract,
-            route_events,
-            merge_daily_bars_zipper,
-            merge_fundamentals_zipper,
-            select_daily_bars_zipper,
-            select_daily_bars_checkpoint,
-            select_fundamentals_zipper,
-            select_fundamentals_checkpoint,
-            select_metrics,
-            select_stream_checkpoint,
+            _route_events,
+            _merge_daily_bars_zipper,
+            _merge_fundamentals_zipper,
+            _select_daily_bars_zipper,
+            _select_daily_bars_checkpoint,
+            _select_fundamentals_zipper,
+            _select_fundamentals_checkpoint,
+            _select_metrics,
+            _select_stream_checkpoint,
             load_bars_zipper,
             load_fundamentals_zipper,
             load_bars_checkpoint,
@@ -427,12 +427,12 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
-def run_binlog_cdc_etl() -> Dict[str, object]:
+def _run_binlog_cdc_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
         io_manager = _build_io_manager()
-        spec = build_binlog_cdc_poc(base_dir)
+        spec = _build_binlog_cdc_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         bars_zipper_path = base_dir / 'a_share_daily_bars_zipper.json'
         fundamentals_zipper_path = base_dir / 'a_share_fundamentals_zipper.json'
@@ -488,19 +488,19 @@ def run_binlog_cdc_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_binlog_cdc_payload() -> Dict[str, object]:
-    payload = run_binlog_cdc_etl()
+def _build_binlog_cdc_payload() -> Dict[str, object]:
+    payload = _run_binlog_cdc_etl()
     payload['steps'] = (
         'extract_binlog',
-        'route_events',
-        'merge_daily_bars_zipper',
-        'merge_fundamentals_zipper',
-        'select_daily_bars_zipper',
-        'select_daily_bars_checkpoint',
-        'select_fundamentals_zipper',
-        'select_fundamentals_checkpoint',
-        'select_metrics',
-        'select_stream_checkpoint',
+        '_route_events',
+        '_merge_daily_bars_zipper',
+        '_merge_fundamentals_zipper',
+        '_select_daily_bars_zipper',
+        '_select_daily_bars_checkpoint',
+        '_select_fundamentals_zipper',
+        '_select_fundamentals_checkpoint',
+        '_select_metrics',
+        '_select_stream_checkpoint',
         'load_daily_bars_zipper',
         'load_fundamentals_zipper',
         'load_daily_bars_checkpoint',
@@ -515,8 +515,9 @@ def build_binlog_cdc_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_binlog_cdc_payload()
+
+def main() -> None:
+    payload = _build_binlog_cdc_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
     print('edges:', payload['edges'])
@@ -525,5 +526,9 @@ if __name__ == '__main__':
     print('metrics:', payload['metrics'])
     print('checkpoints:', payload['checkpoints'])
     print('rows_out:', payload['rows_out'])
+
+
+if __name__ == '__main__':
+    main()
     print('sinks_written:', payload['sinks_written'])
     print(payload['mermaid'])

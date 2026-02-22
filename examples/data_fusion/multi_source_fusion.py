@@ -157,7 +157,7 @@ def _build_io_manager() -> IOManager:
 
 
 @step(name='merge_bars', inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))
-def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
+def _merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
     return list(
         merge_latest_rows(
             rdbms_rows,
@@ -168,7 +168,7 @@ def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
     )
 
 
-def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
+def _build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
     sql_path = base_dir / 'a_share_daily_bars.sql'
     sql_path.write_text('SELECT * FROM daily_bars', encoding='utf-8')
@@ -203,11 +203,11 @@ def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> Pip
         'a_share_daily_multi_source_fusion',
         run_context=run_context,
         require_run_context=True,
-    ).steps(extract_rdbms, extract_csv, merge_bars, load_ddb, load_csv)
+    ).steps(extract_rdbms, extract_csv, _merge_bars, load_ddb, load_csv)
     return builder.build()
 
 
-def run_multi_source_etl() -> Dict[str, object]:
+def _run_multi_source_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -217,7 +217,7 @@ def run_multi_source_etl() -> Dict[str, object]:
         _bootstrap_sqlite(str(db_path), rdbms_rows)
         write_csv(csv_path, csv_rows)
 
-        spec = build_multi_source_poc(base_dir, db_path, csv_path)
+        spec = _build_multi_source_poc(base_dir, db_path, csv_path)
         io_manager = _build_io_manager()
         result = run_pipeline_with_io(spec, io_manager)
 
@@ -246,12 +246,12 @@ def run_multi_source_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_multi_source_payload() -> Dict[str, object]:
-    payload = run_multi_source_etl()
+def _build_multi_source_payload() -> Dict[str, object]:
+    payload = _run_multi_source_etl()
     payload['steps'] = (
         'extract_rdbms',
         'extract_csv',
-        'merge_bars',
+        '_merge_bars',
         'load_ddb',
         'load_csv',
     )
@@ -262,8 +262,9 @@ def build_multi_source_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_multi_source_payload()
+
+def main() -> None:
+    payload = _build_multi_source_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
     print('edges:', payload['edges'])
@@ -273,3 +274,7 @@ if __name__ == '__main__':
     print('sinks_written:', payload['sinks_written'])
     print('faker_used:', payload['faker_used'])
     print(payload['mermaid'])
+
+
+if __name__ == '__main__':
+    main()

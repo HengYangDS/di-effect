@@ -2,10 +2,12 @@
 
 This directory contains performance benchmarks for the di-effect core dependency injection system.
 
+---
+
 ## Storage Location
 
-Benchmark results are stored under `var/benchmarks` (not root) to keep the repository clean. If you
-run benchmarks with `-o addopts=""`, the repository pytest hook still forces storage into
+Benchmark results are stored under `var/benchmarks` (not repo root) to keep the repository clean. If
+you run benchmarks with `-o addopts=""`, the repository pytest hook still forces storage into
 `var/benchmarks` to avoid generating a root `.benchmarks` directory.
 
 ---
@@ -14,10 +16,10 @@ run benchmarks with `-o addopts=""`, the repository pytest hook still forces sto
 
 Benchmarks are excluded from normal test runs because:
 
-1. **pytest-xdist conflict**: Benchmarks require single-threaded execution, but normal tests use
-   `pytest-xdist` (`-n auto`) for parallelization
-2. **Time intensive**: Benchmarks run multiple rounds (100-1000) to get statistically valid results
-3. **Different purpose**: Benchmarks track performance trends, not functional correctness
+1. pytest-xdist conflict: benchmarks require single-threaded execution, but normal tests use
+   pytest-xdist (`-n auto`) for parallelization.
+2. Time intensive: benchmarks run multiple rounds (100-1000) to get statistically valid results.
+3. Different purpose: benchmarks track performance trends, not functional correctness.
 
 ---
 
@@ -63,19 +65,19 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-js
 
 ## Benchmark Groups
 
-### Resolution (`test_resolution.py`)
+Resolution (`test_resolution.py`):
 
 - `test_simple_resolution`: 2-level dependency chain
 - `test_deep_resolution`: 5-level dependency chain
 - `test_wide_resolution`: 5 parallel dependencies
 
-### Cache (`test_cache.py`)
+Cache (`test_cache.py`):
 
 - `test_singleton_cache_hits`: Singleton scope caching
 - `test_transient_no_cache`: Transient scope (baseline)
 - `test_registry_cache_lookup`: Registry lookup performance
 
-### Compilation (`test_compilation.py`)
+Compilation (`test_compilation.py`):
 
 - `test_compilation_with_cache`: Compilation plan caching
 - `test_compilation_without_cache`: Fresh compilation
@@ -110,12 +112,12 @@ Name (time in us)              Min      Max      Mean    StdDev   Median    IQR 
 test_simple_resolution     34.3000  707.7000  45.2590  58.9203  36.7000  1.6000      4;18       22.0951     200
 ```
 
-- **Min/Max**: Fastest and slowest single execution
-- **Mean**: Average time across all rounds
-- **Median**: Middle value (less affected by outliers)
-- **StdDev**: Standard deviation (consistency indicator)
-- **OPS**: Operations per second (1 / Mean)
-- **Rounds**: Number of iterations run
+- Min/Max: fastest and slowest single execution
+- Mean: average time across all rounds
+- Median: middle value (less affected by outliers)
+- StdDev: standard deviation (consistency indicator)
+- OPS: operations per second (1 / Mean)
+- Rounds: number of iterations run
 
 ---
 
@@ -123,10 +125,10 @@ test_simple_resolution     34.3000  707.7000  45.2590  58.9203  36.7000  1.6000 
 
 Current baseline (Windows, update for your environment):
 
-- Simple resolution: ~45 μs (22K ops/sec)
-- Singleton cache hits: ~6 μs (150K ops/sec) ⚡
-- Deep resolution (5 levels): ~89 μs (11K ops/sec)
-- Wide resolution (5 deps): ~59 μs (17K ops/sec)
+- Simple resolution: ~45 us (22K ops/sec)
+- Singleton cache hits: ~6 us (150K ops/sec)
+- Deep resolution (5 levels): ~89 us (11K ops/sec)
+- Wide resolution (5 deps): ~59 us (17K ops/sec)
 
 ---
 
@@ -149,10 +151,10 @@ Default config includes `--benchmark-disable`. Override with `-o addopts=""`.
 Make sure to use `--benchmark-only` (not `--benchmark-skip`):
 
 ```bash
-# ✅ Correct
+# Correct
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
 
-# ❌ Wrong - skips benchmarks
+# Incorrect - skips benchmarks
 python -m pytest tests/benchmarks/ --benchmark-skip -v
 ```
 

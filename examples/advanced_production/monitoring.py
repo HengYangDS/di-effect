@@ -37,7 +37,7 @@ Event = Dict[str, object]
     inputs=('ds://raw/a_share/daily_bars',),
     outputs=('ds://curated/a_share/daily_bars',),
 )
-def normalize_daily_bars(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
+def _normalize_daily_bars(rows: List[Mapping[str, object]]) -> List[Mapping[str, object]]:
     return rows
 
 
@@ -79,7 +79,7 @@ def _sample_events() -> List[Event]:
     ]
 
 
-def build_stage1_monitoring_spec() -> PipelineSpec:
+def _build_stage1_monitoring_spec() -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
     return (
         pipeline(
@@ -93,13 +93,13 @@ def build_stage1_monitoring_spec() -> PipelineSpec:
             run_context=run_context,
             require_run_context=True,
         )
-        .steps(normalize_daily_bars)
+        .steps(_normalize_daily_bars)
         .build()
     )
 
 
-def build_stage1_monitoring_payload() -> Dict[str, object]:
-    spec = build_stage1_monitoring_spec()
+def _build_stage1_monitoring_payload() -> Dict[str, object]:
+    spec = _build_stage1_monitoring_spec()
     snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-02T00:00:00')
     events = _sample_events()
     zipper = merge_cdc_events(events)
@@ -128,8 +128,8 @@ def build_stage1_monitoring_payload() -> Dict[str, object]:
     }
 
 
-def build_stage1_monitoring_payload_summary() -> Dict[str, object]:
-    payload = build_stage1_monitoring_payload()
+def _build_stage1_monitoring_payload_summary() -> Dict[str, object]:
+    payload = _build_stage1_monitoring_payload()
     payload['stage'] = 'stage1'
     return payload
 
@@ -138,8 +138,9 @@ def build_stage1_monitoring_payload_summary() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_stage1_monitoring_payload_summary()
+
+def main() -> None:
+    payload = _build_stage1_monitoring_payload_summary()
     print('name:', payload['name'])
     print('datasets:', payload['datasets'])
     print('lineage:', payload['lineage'])
@@ -148,3 +149,7 @@ if __name__ == '__main__':
     print('watermark:', payload['watermark'])
     print('metrics:', payload['metrics'])
     print('monitoring:', payload['monitoring'])
+
+
+if __name__ == '__main__':
+    main()

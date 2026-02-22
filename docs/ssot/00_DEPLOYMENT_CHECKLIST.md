@@ -2,7 +2,9 @@
 
 - **Status**: Ready for Deployment
 - **Last Updated**: 2026-02-21
-- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+- **Reference map**:
+  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
+  -> Fa -> Shu -> Yong)
 - **Doc ID**: DOC-ROOT-013
 - **Version**: 1.1
 
@@ -24,13 +26,14 @@ Current state: infrastructure ready, local build validated, deployment ready.
 - [x] HTML build successful (`python -m sphinx -b html docs var/artifacts/docs/html`). Status:
   Completed 2026-02-20 15:03. Output: 412 source files processed. Location:
   `var/artifacts/docs/html/`.
-- [x] Linkcheck validation passed (`python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck`).
-  Status: Completed 2026-02-20. Result: no broken internal links. External issues: two
-  dolphindb.com links (expected redirects).
+- [x] Linkcheck validation passed
+  (`python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck`). Status: Completed 2026-02-20.
+  Result: no broken internal links. External issues: two dolphindb.com links (expected redirects).
 
 ### Configuration Files
 
-- [x] `.readthedocs.yml` exists and configured (Sphinx 7.x, Python 3.12, MyST parser, Mermaid lexer).
+- [x] `.readthedocs.yml` exists and configured (Sphinx 7.x, Python 3.12, MyST parser, Mermaid
+  lexer).
 - [x] `docs/conf.py` configured (metadata, MyST, RTD theme, extensions).
 - [x] `docs/index.rst` exists (entry point + toctree).
 
@@ -48,8 +51,10 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 ### Account and Project Setup
 
-- [ ] Create ReadTheDocs account (if needed). URL: https://readthedocs.org/. Login via GitHub OAuth.
-- [ ] Import project. URL: https://readthedocs.org/dashboard/import/. Select repository
+- [ ] Create ReadTheDocs account (if needed). URL: [readthedocs.org](https://readthedocs.org/).
+  Login via GitHub OAuth.
+- [ ] Import project. URL:
+  [readthedocs.org/dashboard/import](https://readthedocs.org/dashboard/import/). Select repository
   `anthropics/di-effect` (or fork), project name `di-effect`.
 
 ### Project Configuration
@@ -70,7 +75,8 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 ### Build Configuration
 
-- [ ] Verify `.readthedocs.yml` detection (Admin -> Advanced Settings should show "Using .readthedocs.yml").
+- [ ] Verify `.readthedocs.yml` detection (Admin -> Advanced Settings should show "Using
+  .readthedocs.yml").
 - [ ] Trigger initial build (Builds -> Build Version). Expect ~412 pages.
 
 ### Domain Setup (Optional)
@@ -241,9 +247,9 @@ Nice-to-have (non-blocking):
 
 ReadTheDocs support:
 
-- Documentation: https://docs.readthedocs.io/
-- Community: https://community.readthedocs.org/
-- Status: https://status.readthedocs.io/
+- Documentation: [docs.readthedocs.io](https://docs.readthedocs.io/)
+- Community: [community.readthedocs.org](https://community.readthedocs.org/)
+- Status: [status.readthedocs.io](https://status.readthedocs.io/)
 
 Project contacts:
 
@@ -257,13 +263,13 @@ Project contacts:
 
 ### Estimated Timeline
 
-| Phase                 | Duration        | Notes                  |
-| --------------------- | --------------- | ---------------------- |
-| Account setup         | 15 minutes      | One-time setup         |
-| Project configuration | 30 minutes      | First deployment       |
-| Initial build         | 5-10 minutes    | ReadTheDocs build time |
-| Testing and validation| 30 minutes      | Functional testing     |
-| Total                 | ~90 minutes     | First deployment       |
+| Phase                  | Duration     | Notes                  |
+| ---------------------- | ------------ | ---------------------- |
+| Account setup          | 15 minutes   | One-time setup         |
+| Project configuration  | 30 minutes   | First deployment       |
+| Initial build          | 5-10 minutes | ReadTheDocs build time |
+| Testing and validation | 30 minutes   | Functional testing     |
+| Total                  | ~90 minutes  | First deployment       |
 
 ### Subsequent Deployments
 
@@ -326,9 +332,9 @@ python -m scripts.run.run_policy
 
 Common issues and fixes:
 
-- Sphinx build fails with "Unknown directive: mermaid". Use fenced Mermaid blocks (` ```mermaid `)
-  or add `sphinxcontrib-mermaid` to `di-effect-core[docs]` and `docs/conf.py` if directive
-  rendering is required.
+- Sphinx build fails with "Unknown directive: mermaid". Use fenced Mermaid blocks
+  (```` ```mermaid ````) or add `sphinxcontrib-mermaid` to `di-effect-core[docs]` and `docs/conf.py`
+  if directive rendering is required.
 - Links broken after deployment. Check relative paths (use `../` not `/`).
 - Search returns no results. Rebuild documentation to regenerate the search index.
 - Version switcher not working. Activate versions in ReadTheDocs admin panel.
@@ -338,10 +344,10 @@ Common issues and fixes:
 
 ## Version History
 
-| Version | Date       | Changes                                 |
-| ------- | ---------- | --------------------------------------- |
+| Version | Date       | Changes                                   |
+| ------- | ---------- | ----------------------------------------- |
 | 1.1     | 2026-02-21 | Align RTD Python version and Mermaid note |
-| 1.0     | 2026-02-20 | Initial deployment checklist created    |
+| 1.0     | 2026-02-20 | Initial deployment checklist created      |
 
 ---
 

@@ -7,10 +7,10 @@ services:
       SUPERSET_LOAD_EXAMPLES: "no"
       SUPERSET_HOME: /app/superset_home
       PYTHONPYCACHEPREFIX: /app/superset_home/pycache
-    ports:
-      - "8088:8088"
     volumes:
       - ../../var/tools/bi/superset:/app/superset_home
+    ports:
+      - "8088:8088"
     command:
       - /bin/bash
       - -c
