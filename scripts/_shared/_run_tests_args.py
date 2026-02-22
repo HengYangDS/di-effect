@@ -12,6 +12,33 @@ from typing import Sequence
 from typing import Tuple
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def append_run_tests_args(
+    run_args: List[str],
+    args: Any,
+    *,
+    overrides: Optional[Mapping[str, object]] = None,
+    pytest_args: Optional[Sequence[str]] = None,
+) -> None:
+    _append_flags(run_args, args, overrides, _FLAG_OPTIONS)
+    _append_values(run_args, args, overrides, _VALUE_OPTIONS)
+    _append_optionals(run_args, args, overrides, _OPTIONAL_OPTIONS)
+
+    if _get_value(args, overrides, 'allure'):
+        run_args.append('--allure')
+        _append_values(run_args, args, overrides, _ALLURE_VALUE_OPTIONS)
+        _append_flags(run_args, args, overrides, _ALLURE_FLAG_OPTIONS)
+
+    effective_pytest_args = _resolve_pytest_args(args, overrides, pytest_args)
+    if effective_pytest_args:
+        run_args.append('--pytest-args')
+        run_args.extend(effective_pytest_args)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -103,25 +130,3 @@ def _resolve_pytest_args(
     if isinstance(value, (list, tuple)):
         return value
     return list(value)
-
-
-def append_run_tests_args(
-    run_args: List[str],
-    args: Any,
-    *,
-    overrides: Optional[Mapping[str, object]] = None,
-    pytest_args: Optional[Sequence[str]] = None,
-) -> None:
-    _append_flags(run_args, args, overrides, _FLAG_OPTIONS)
-    _append_values(run_args, args, overrides, _VALUE_OPTIONS)
-    _append_optionals(run_args, args, overrides, _OPTIONAL_OPTIONS)
-
-    if _get_value(args, overrides, 'allure'):
-        run_args.append('--allure')
-        _append_values(run_args, args, overrides, _ALLURE_VALUE_OPTIONS)
-        _append_flags(run_args, args, overrides, _ALLURE_FLAG_OPTIONS)
-
-    effective_pytest_args = _resolve_pytest_args(args, overrides, pytest_args)
-    if effective_pytest_args:
-        run_args.append('--pytest-args')
-        run_args.extend(effective_pytest_args)

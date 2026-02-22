@@ -45,6 +45,16 @@ except ImportError:  # pragma: no cover - optional dependency
 Row = Dict[str, object]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
+    """Build the multi-source fusion pipeline spec rooted at the provided base directory."""
+    return _build_multi_source_poc(base_dir, db_path, csv_path)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -205,11 +215,6 @@ def _build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> Pi
         require_run_context=True,
     ).steps(extract_rdbms, extract_csv, _merge_bars, load_ddb, load_csv)
     return builder.build()
-
-
-def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
-    """Build the multi-source fusion pipeline spec rooted at the provided base directory."""
-    return _build_multi_source_poc(base_dir, db_path, csv_path)
 
 
 def _run_multi_source_etl() -> Dict[str, object]:

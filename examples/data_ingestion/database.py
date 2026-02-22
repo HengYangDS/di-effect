@@ -26,6 +26,59 @@ from di_effect_stream.kafka import create_kafka_producer
 from di_effect_stream.rabbitmq import create_rabbitmq_connection
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_connector_demo() -> Dict[str, Any]:
+    """Build a connector payload using stubbed database and stream clients."""
+    postgres = create_postgres_connection(
+        'postgres://localhost', module=_FakePsycopg2, connect_timeout=5
+    )
+    mysql = create_mysql_connection(
+        'localhost',
+        user='admin',
+        password='ChangeMe_123!',
+        database='db',
+        module=_FakePyMySQL,
+    )
+    mssql = create_mssql_connection('Driver=SQL;Server=localhost', module=_FakePyOdbc)
+    redis = create_redis_client(url='redis://localhost:6379/0', module=_FakeRedis)
+    duckdb = create_duckdb_connection('analytics.db', module=_FakeDuckDB, read_only=True)
+    dolphindb = create_dolphindb_session(
+        DdbConfig('localhost:8848'),
+        module=_FakeDolphinDb,
+    )
+
+    kafka_consumer = create_kafka_consumer(
+        ['market_ticks'],
+        module=_FakeKafka,
+        bootstrap_servers='localhost:9092',
+        group_id='a_share_demo',
+    )
+    kafka_producer = create_kafka_producer(
+        module=_FakeKafka,
+        bootstrap_servers='localhost:9092',
+    )
+    rabbitmq = create_rabbitmq_connection(
+        'amqp://admin:ChangeMe_123!@localhost:5672',
+        module=_FakePika,
+    )
+
+    return {
+        'postgres': postgres,
+        'mysql': mysql,
+        'mssql': mssql,
+        'redis': redis,
+        'duckdb': duckdb,
+        'dolphindb': dolphindb,
+        'kafka_consumer': kafka_consumer,
+        'kafka_producer': kafka_producer,
+        'rabbitmq': rabbitmq,
+    }
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -109,54 +162,6 @@ class _FakeDuckDB:
     @staticmethod
     def connect(path: str, **kwargs: Any) -> Any:
         return ('duckdb', path, kwargs)
-
-
-def build_connector_demo() -> Dict[str, Any]:
-    """Build a connector payload using stubbed database and stream clients."""
-    postgres = create_postgres_connection(
-        'postgres://localhost', module=_FakePsycopg2, connect_timeout=5
-    )
-    mysql = create_mysql_connection(
-        'localhost',
-        user='admin',
-        password='ChangeMe_123!',
-        database='db',
-        module=_FakePyMySQL,
-    )
-    mssql = create_mssql_connection('Driver=SQL;Server=localhost', module=_FakePyOdbc)
-    redis = create_redis_client(url='redis://localhost:6379/0', module=_FakeRedis)
-    duckdb = create_duckdb_connection('analytics.db', module=_FakeDuckDB, read_only=True)
-    dolphindb = create_dolphindb_session(
-        DdbConfig('localhost:8848'),
-        module=_FakeDolphinDb,
-    )
-
-    kafka_consumer = create_kafka_consumer(
-        ['market_ticks'],
-        module=_FakeKafka,
-        bootstrap_servers='localhost:9092',
-        group_id='a_share_demo',
-    )
-    kafka_producer = create_kafka_producer(
-        module=_FakeKafka,
-        bootstrap_servers='localhost:9092',
-    )
-    rabbitmq = create_rabbitmq_connection(
-        'amqp://admin:ChangeMe_123!@localhost:5672',
-        module=_FakePika,
-    )
-
-    return {
-        'postgres': postgres,
-        'mysql': mysql,
-        'mssql': mssql,
-        'redis': redis,
-        'duckdb': duckdb,
-        'dolphindb': dolphindb,
-        'kafka_consumer': kafka_consumer,
-        'kafka_producer': kafka_producer,
-        'rabbitmq': rabbitmq,
-    }
 
 
 # ============================================================================

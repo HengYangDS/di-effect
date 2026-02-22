@@ -17,6 +17,7 @@ from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 from typing import Tuple
 
 from typing_extensions import Final
@@ -68,6 +69,10 @@ ConverterMap = Dict[type, Converter]
 IsoParser = Callable[[str], Any]
 
 PAIR_LEN: Final[int] = 2
+TZ_SUFFIX_LEN: Final[int] = 6
+TZ_SUFFIX_LEN_COMPACT: Final[int] = 5
+TZ_COLON_INDEX: Final[int] = 3
+TZ_DEFAULT_SUFFIX: Final[str] = '+00:00'
 
 # ============================================================================
 # Private Helpers
@@ -78,6 +83,31 @@ def _normalize_iso(value: str) -> str:
     """Normalize iso."""
     if value.endswith('Z'):
         return value[:-1] + '+00:00'
+    return value
+
+
+def _split_iso_tz(value: str) -> Tuple[str, Optional[str]]:
+    """Split ISO value into base and timezone suffix when present."""
+    if (
+        len(value) >= TZ_SUFFIX_LEN
+        and value[-TZ_SUFFIX_LEN] in '+-'
+        and value[-TZ_COLON_INDEX] == ':'
+    ):
+        return value[:-TZ_SUFFIX_LEN], value[-TZ_SUFFIX_LEN:]
+    if (
+        len(value) >= TZ_SUFFIX_LEN_COMPACT
+        and value[-TZ_SUFFIX_LEN_COMPACT] in '+-'
+        and value[-TZ_SUFFIX_LEN_COMPACT:-2].isdigit()
+        and value[-2:].isdigit()
+    ):
+        return value[:-TZ_SUFFIX_LEN_COMPACT], value[-TZ_SUFFIX_LEN_COMPACT:]
+    return value, None
+
+
+def _normalize_tz_suffix(value: str) -> str:
+    """Normalize timezone suffix to +HH:MM."""
+    if len(value) == TZ_SUFFIX_LEN_COMPACT:
+        return value[:3] + ':' + value[3:]
     return value
 
 
@@ -98,16 +128,15 @@ def _stdlib_isoparse(value: str) -> Any:
             except ValueError as exc:
                 raise ValueError(f'Invalid isoformat: {value!r}') from exc
 
-    if normalized.endswith('+00:00'):
-        normalized = normalized[:-6]
-    tz_suffix = '+00:00'
+    base, tz_suffix = _split_iso_tz(normalized)
+    tz_suffix = _normalize_tz_suffix(tz_suffix) if tz_suffix else TZ_DEFAULT_SUFFIX
 
     for fmt in ('%Y-%m-%dT%H:%M:%S.%f', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
         try:
             if fmt == '%Y-%m-%d':
-                parsed = datetime.datetime.strptime(f'{normalized}{tz_suffix}', f'{fmt}%z')
+                parsed = datetime.datetime.strptime(f'{base}{tz_suffix}', f'{fmt}%z')
                 return parsed.date()
-            return datetime.datetime.strptime(f'{normalized}{tz_suffix}', f'{fmt}%z')
+            return datetime.datetime.strptime(f'{base}{tz_suffix}', f'{fmt}%z')
         except ValueError:
             continue
 

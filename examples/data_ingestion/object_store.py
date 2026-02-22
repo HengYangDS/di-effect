@@ -26,6 +26,25 @@ from di_effect_dataeng.io_connectors.registry import register_object_store_io
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_object_store_payload() -> Dict[str, object]:
+    """Build the object-store ingestion payload with stubbed IO clients."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        _ = Path(tmpdir)
+        payload = _build_object_store_poc(Path(tmpdir))
+        payload['steps'] = (
+            'extract_bars',
+            'parse_bars',
+            'load_oss',
+            'load_ftp',
+        )
+        return payload
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -179,20 +198,6 @@ def _build_object_store_poc(_base_dir: Path) -> Dict[str, object]:
         },
         'mermaid': export_mermaid(spec),
     }
-
-
-def build_object_store_payload() -> Dict[str, object]:
-    """Build the object-store ingestion payload with stubbed IO clients."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        _ = Path(tmpdir)
-        payload = _build_object_store_poc(Path(tmpdir))
-        payload['steps'] = (
-            'extract_bars',
-            'parse_bars',
-            'load_oss',
-            'load_ftp',
-        )
-        return payload
 
 
 # ============================================================================

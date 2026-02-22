@@ -56,7 +56,7 @@ CONFIG_SECTION_OPTION = typer.Option(
 LOG_JSON_OPTION = typer.Option(False, '--log-json', help='Emit JSON logs.')
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
@@ -64,6 +64,74 @@ def env_prefix_for_path(path: Path) -> str:
     stem = path.stem
     slug = re.sub(r'[^A-Za-z0-9]+', '_', stem).strip('_').upper()
     return 'DI_EFFECT_' + (slug or 'SCRIPT') + '_'
+
+
+def apply_config(
+    ctx,
+    args,
+    *,
+    config_path: Optional[str],
+    config_section: Optional[str],
+    env_prefix: Optional[str] = None,
+    script_path: Optional[Path] = None,
+    ignore: Optional[Iterable[str]] = None,
+) -> Dict[str, str]:
+    values = vars(args)
+    ignored = set(ignore or ())
+    keys = [key for key in values if key not in ignored]
+    explicit = _explicit_params(ctx, keys)
+
+    config_values: Dict[str, Any] = {}
+    if config_path:
+        config_file = _resolve_config_path(config_path)
+        config_values = _load_config_file(config_file, section=config_section)
+
+    if env_prefix is None and script_path is not None:
+        env_prefix = env_prefix_for_path(script_path)
+    env_values: Dict[str, Any] = {}
+    if env_prefix:
+        env_values = _env_overrides(env_prefix, keys)
+
+    applied: Dict[str, str] = {}
+    for key in keys:
+        if key in explicit:
+            continue
+        if key in env_values:
+            values[key] = env_values[key]
+            applied[key] = 'env'
+            continue
+        if key in config_values:
+            values[key] = config_values[key]
+            applied[key] = 'file'
+    return applied
+
+
+def apply_cli_options(
+    ctx,
+    args,
+    *,
+    config_path: Optional[str],
+    config_section: Optional[str],
+    log_json: bool,
+    env_prefix: Optional[str] = None,
+    script_path: Optional[Path] = None,
+    ignore: Optional[Iterable[str]] = None,
+) -> Dict[str, str]:
+    configure_logging(log_json)
+    return apply_config(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        env_prefix=env_prefix,
+        script_path=script_path,
+        ignore=ignore,
+    )
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _truthy(value: str) -> bool:
@@ -159,66 +227,3 @@ def _env_overrides(prefix: str, keys: Sequence[str]) -> Dict[str, Any]:
         if env_key in os.environ:
             values[key] = _parse_env_value(os.environ.get(env_key, ''))
     return values
-
-
-def apply_config(
-    ctx,
-    args,
-    *,
-    config_path: Optional[str],
-    config_section: Optional[str],
-    env_prefix: Optional[str] = None,
-    script_path: Optional[Path] = None,
-    ignore: Optional[Iterable[str]] = None,
-) -> Dict[str, str]:
-    values = vars(args)
-    ignored = set(ignore or ())
-    keys = [key for key in values if key not in ignored]
-    explicit = _explicit_params(ctx, keys)
-
-    config_values: Dict[str, Any] = {}
-    if config_path:
-        config_file = _resolve_config_path(config_path)
-        config_values = _load_config_file(config_file, section=config_section)
-
-    if env_prefix is None and script_path is not None:
-        env_prefix = env_prefix_for_path(script_path)
-    env_values: Dict[str, Any] = {}
-    if env_prefix:
-        env_values = _env_overrides(env_prefix, keys)
-
-    applied: Dict[str, str] = {}
-    for key in keys:
-        if key in explicit:
-            continue
-        if key in env_values:
-            values[key] = env_values[key]
-            applied[key] = 'env'
-            continue
-        if key in config_values:
-            values[key] = config_values[key]
-            applied[key] = 'file'
-    return applied
-
-
-def apply_cli_options(
-    ctx,
-    args,
-    *,
-    config_path: Optional[str],
-    config_section: Optional[str],
-    log_json: bool,
-    env_prefix: Optional[str] = None,
-    script_path: Optional[Path] = None,
-    ignore: Optional[Iterable[str]] = None,
-) -> Dict[str, str]:
-    configure_logging(log_json)
-    return apply_config(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        env_prefix=env_prefix,
-        script_path=script_path,
-        ignore=ignore,
-    )

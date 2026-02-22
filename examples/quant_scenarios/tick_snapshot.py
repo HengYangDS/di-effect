@@ -32,59 +32,8 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 Row = Dict[str, object]
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _write_jsonl(path: Path, rows: Iterable[Row]) -> None:
-    """Write jsonl."""
-    with path.open('w', encoding='utf-8') as handle:
-        for row in rows:
-            handle.write(json.dumps(row))
-            handle.write('\n')
-
-
-def _bootstrap_files(base_dir: Path) -> None:
-    """Bootstrap files."""
-    ticks = [
-        {
-            'ts': '2024-01-02 09:31:00',
-            'symbol': '000001.SZ',
-            'price': 10.0,
-            'volume': 100,
-            'bid': 9.99,
-            'ask': 10.01,
-        },
-        {
-            'ts': '2024-01-02 09:31:01',
-            'symbol': '000001.SZ',
-            'price': 10.02,
-            'volume': 200,
-            'bid': 10.01,
-            'ask': 10.03,
-        },
-        {
-            'ts': '2024-01-02 09:31:00',
-            'symbol': '600000.SH',
-            'price': 12.0,
-            'volume': 150,
-            'bid': 11.99,
-            'ask': 12.01,
-        },
-    ]
-    snapshots = [
-        {'ts': '2024-01-02 09:31:00', 'symbol': '000001.SZ', 'bid': 9.99, 'ask': 10.01},
-        {'ts': '2024-01-02 09:31:00', 'symbol': '600000.SH', 'bid': 11.99, 'ask': 12.01},
-    ]
-    _write_jsonl(base_dir / 'ticks.jsonl', ticks)
-    _write_jsonl(base_dir / 'snapshots.jsonl', snapshots)
-
-
-def _build_io_manager() -> IOManager:
-    """Build io manager."""
-    manager = IOManager()
-    register_file_io(manager)
-    return manager
 
 
 @step(inputs=('ticks', 'snapshots'), outputs=('micro_features',))
@@ -172,6 +121,62 @@ def run_a_share_tick_snapshot_poc() -> Dict[str, object]:
 def build_a_share_tick_snapshot_payload() -> Dict[str, object]:
     """Build the demo payload for the tick snapshot example."""
     return run_a_share_tick_snapshot_poc()
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write_jsonl(path: Path, rows: Iterable[Row]) -> None:
+    """Write jsonl."""
+    with path.open('w', encoding='utf-8') as handle:
+        for row in rows:
+            handle.write(json.dumps(row))
+            handle.write('\n')
+
+
+def _bootstrap_files(base_dir: Path) -> None:
+    """Bootstrap files."""
+    ticks = [
+        {
+            'ts': '2024-01-02 09:31:00',
+            'symbol': '000001.SZ',
+            'price': 10.0,
+            'volume': 100,
+            'bid': 9.99,
+            'ask': 10.01,
+        },
+        {
+            'ts': '2024-01-02 09:31:01',
+            'symbol': '000001.SZ',
+            'price': 10.02,
+            'volume': 200,
+            'bid': 10.01,
+            'ask': 10.03,
+        },
+        {
+            'ts': '2024-01-02 09:31:00',
+            'symbol': '600000.SH',
+            'price': 12.0,
+            'volume': 150,
+            'bid': 11.99,
+            'ask': 12.01,
+        },
+    ]
+    snapshots = [
+        {'ts': '2024-01-02 09:31:00', 'symbol': '000001.SZ', 'bid': 9.99, 'ask': 10.01},
+        {'ts': '2024-01-02 09:31:00', 'symbol': '600000.SH', 'bid': 11.99, 'ask': 12.01},
+    ]
+    _write_jsonl(base_dir / 'ticks.jsonl', ticks)
+    _write_jsonl(base_dir / 'snapshots.jsonl', snapshots)
+
+
+def _build_io_manager() -> IOManager:
+    """Build io manager."""
+    manager = IOManager()
+    register_file_io(manager)
+    return manager
 
 
 # ============================================================================

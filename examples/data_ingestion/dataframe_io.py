@@ -24,6 +24,47 @@ from di_effect_dataframe.io import write_feather
 from di_effect_dataframe.io import write_parquet
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_dataframe_io_demo() -> Dict[str, Any]:
+    """Build a DataFrame I/O payload using stubbed engines."""
+    pandas_frame = create_pandas_frame(
+        {'close': [10.0]},
+        pandas_module=_FakePandas,
+        copy=False,
+    )
+    polars_frame = create_polars_frame(
+        {'close': [10.2]},
+        polars_module=_FakePolars,
+    )
+
+    return {
+        'csv_read': read_csv('a_share_daily.csv', pandas_module=_FakePandas),
+        'csv_write': write_csv(pandas_frame, 'a_share_daily_out.csv', index=False),
+        'parquet_read': read_parquet(
+            'a_share_daily.parquet',
+            polars_module=_FakePolars,
+        ),
+        'parquet_write': write_parquet(
+            polars_frame,
+            'a_share_daily_out.parquet',
+            compression='zstd',
+        ),
+        'feather_read': read_feather(
+            'a_share_daily.feather',
+            arrow_module=_FakeArrow,
+        ),
+        'feather_write': write_feather(
+            polars_frame,
+            'a_share_daily_out.feather',
+            compression='lz4',
+        ),
+    }
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -113,42 +154,6 @@ class _FakeArrowFeather:
 class _FakeArrow:
     parquet = _FakeArrowParquet
     feather = _FakeArrowFeather
-
-
-def build_dataframe_io_demo() -> Dict[str, Any]:
-    """Build a DataFrame I/O payload using stubbed engines."""
-    pandas_frame = create_pandas_frame(
-        {'close': [10.0]},
-        pandas_module=_FakePandas,
-        copy=False,
-    )
-    polars_frame = create_polars_frame(
-        {'close': [10.2]},
-        polars_module=_FakePolars,
-    )
-
-    return {
-        'csv_read': read_csv('a_share_daily.csv', pandas_module=_FakePandas),
-        'csv_write': write_csv(pandas_frame, 'a_share_daily_out.csv', index=False),
-        'parquet_read': read_parquet(
-            'a_share_daily.parquet',
-            polars_module=_FakePolars,
-        ),
-        'parquet_write': write_parquet(
-            polars_frame,
-            'a_share_daily_out.parquet',
-            compression='zstd',
-        ),
-        'feather_read': read_feather(
-            'a_share_daily.feather',
-            arrow_module=_FakeArrow,
-        ),
-        'feather_write': write_feather(
-            polars_frame,
-            'a_share_daily_out.feather',
-            compression='lz4',
-        ),
-    }
 
 
 # ============================================================================

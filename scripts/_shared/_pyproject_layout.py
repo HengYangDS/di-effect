@@ -97,13 +97,8 @@ COMPAT_GROUPS = [
 ]
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _load_toml(path: Path) -> Dict[str, object]:
-    """Load TOML."""
-    return load_toml_checked(path)
 
 
 def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
@@ -111,6 +106,53 @@ def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
     if not packages_dir.exists():
         return []
     return sorted(packages_dir.glob('*/pyproject.toml'))
+
+
+def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
+    base = root or repo_root()
+    plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
+    order: List[str] = []
+    if plan_path.exists():
+        lines = read_text(plan_path, encoding='utf-8').splitlines()
+        for name in _iter_package_table_rows(lines):
+            if name.startswith('di-effect-') and name not in order:
+                order.append(name)
+    return _merge_plan_order(order)
+
+
+def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
+    data = _load_toml(path)
+    project = _project_table(data, path)
+    name, version, description, requires_python = _project_core_fields(project, path)
+
+    lines: List[str] = []
+    lines.extend(_render_build_system(data))
+    lines.extend(
+        _render_project_metadata(
+            project,
+            path,
+            name=name,
+            version=version,
+            description=description,
+            requires_python=requires_python,
+        )
+    )
+    lines.extend(_render_dependencies_section(name, project, internal_order, path))
+    lines.extend(_render_scripts_section(project, path))
+    lines.extend(_render_optional_section(name, project, path))
+    lines.extend(_render_build_tool_section(data))
+
+    return '\n'.join(lines).rstrip() + '\n'
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _load_toml(path: Path) -> Dict[str, object]:
+    """Load TOML."""
+    return load_toml_checked(path)
 
 
 def _is_table_separator(line: str) -> bool:
@@ -188,18 +230,6 @@ def _merge_plan_order(plan_order: Sequence[str]) -> List[str]:  # noqa: C901 - e
         else:
             order.insert(insert_at, name)
     return order
-
-
-def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
-    base = root or repo_root()
-    plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
-    order: List[str] = []
-    if plan_path.exists():
-        lines = read_text(plan_path, encoding='utf-8').splitlines()
-        for name in _iter_package_table_rows(lines):
-            if name.startswith('di-effect-') and name not in order:
-                order.append(name)
-    return _merge_plan_order(order)
 
 
 def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
@@ -549,28 +579,3 @@ def _render_build_tool_section(data: Mapping[str, object]) -> List[str]:
     lines.append(f'include = {json.dumps(include, ensure_ascii=True)}')
     lines.append(f'sources = {json.dumps(sources, ensure_ascii=True)}')
     return lines
-
-
-def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
-    data = _load_toml(path)
-    project = _project_table(data, path)
-    name, version, description, requires_python = _project_core_fields(project, path)
-
-    lines: List[str] = []
-    lines.extend(_render_build_system(data))
-    lines.extend(
-        _render_project_metadata(
-            project,
-            path,
-            name=name,
-            version=version,
-            description=description,
-            requires_python=requires_python,
-        )
-    )
-    lines.extend(_render_dependencies_section(name, project, internal_order, path))
-    lines.extend(_render_scripts_section(project, path))
-    lines.extend(_render_optional_section(name, project, path))
-    lines.extend(_render_build_tool_section(data))
-
-    return '\n'.join(lines).rstrip() + '\n'

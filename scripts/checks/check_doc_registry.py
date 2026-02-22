@@ -102,7 +102,7 @@ _FROZEN = _resolve_frozen()
 
 
 @_FROZEN
-class RegistryEntry:
+class _RegistryEntry:
     doc_id: str
     path: str
     role: str
@@ -173,8 +173,8 @@ def _domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
     return 'ROOT'
 
 
-def _parse_registry(path: Path) -> List[RegistryEntry]:
-    entries: List[RegistryEntry] = []
+def _parse_registry(path: Path) -> List[_RegistryEntry]:
+    entries: List[_RegistryEntry] = []
     for line in read_text(path, encoding='utf-8-sig').splitlines():
         if not line.startswith('|'):
             continue
@@ -187,7 +187,7 @@ def _parse_registry(path: Path) -> List[RegistryEntry]:
         if not doc_id or not rel_path:
             continue
         entries.append(
-            RegistryEntry(
+            _RegistryEntry(
                 doc_id=doc_id,
                 path=rel_path,
                 role=role,
@@ -199,7 +199,7 @@ def _parse_registry(path: Path) -> List[RegistryEntry]:
 
 
 def _validate_registry(
-    entries: List[RegistryEntry], domain_map: List[Tuple[str, str]]
+    entries: List[_RegistryEntry], domain_map: List[Tuple[str, str]]
 ) -> List[str]:
     errors: List[str] = []
     seen_ids: Dict[str, str] = {}
@@ -232,7 +232,7 @@ def _validate_registry(
     return errors
 
 
-def _validate_coverage(entries: List[RegistryEntry], root: Path) -> List[str]:
+def _validate_coverage(entries: List[_RegistryEntry], root: Path) -> List[str]:
     errors: List[str] = []
     registry_paths = {entry.path for entry in entries}
     for path in _iter_md_files(root, exclude_dirs={'archives'}):

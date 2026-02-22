@@ -48,125 +48,8 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 Row = Dict[str, object]
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _bootstrap_sqlite(db_path: str) -> None:
-    """Bootstrap SQLite."""
-    with sqlite3.connect(db_path) as conn:
-        cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS daily_prices')
-        cursor.execute('DROP TABLE IF EXISTS income_statement')
-        cursor.execute('DROP TABLE IF EXISTS balance_sheet')
-        cursor.execute('DROP TABLE IF EXISTS cashflow_statement')
-        cursor.execute(
-            'CREATE TABLE daily_prices (trade_date TEXT, symbol TEXT, open REAL, close REAL)'
-        )
-        cursor.execute(
-            'CREATE TABLE income_statement (symbol TEXT, report_end TEXT, ann_date TEXT, net_income REAL)'
-        )
-        cursor.execute(
-            'CREATE TABLE balance_sheet (symbol TEXT, report_end TEXT, ann_date TEXT, total_equity REAL)'
-        )
-        cursor.execute(
-            'CREATE TABLE cashflow_statement (symbol TEXT, report_end TEXT, ann_date TEXT, operating_cashflow REAL)'
-        )
-
-        prices = [
-            ('2024-01-02', '000001.SZ', 10.0, 10.5),
-            ('2024-01-03', '000001.SZ', 10.6, 10.4),
-            ('2024-01-04', '000001.SZ', 10.4, 10.8),
-            ('2024-01-02', '600000.SH', 12.0, 12.2),
-            ('2024-01-03', '600000.SH', 12.3, 12.1),
-            ('2024-01-04', '600000.SH', 12.1, 12.5),
-        ]
-        cursor.executemany(
-            'INSERT INTO daily_prices (trade_date, symbol, open, close) VALUES (?, ?, ?, ?)',
-            prices,
-        )
-
-        income_rows = [
-            ('000001.SZ', '2023-09-30', '2023-10-30', 120.0),
-            ('000001.SZ', '2023-12-31', '2024-04-20', 150.0),
-            ('600000.SH', '2023-09-30', '2023-10-28', 200.0),
-            ('600000.SH', '2023-12-31', '2024-04-18', 230.0),
-        ]
-        balance_rows = [
-            ('000001.SZ', '2023-09-30', '2023-10-30', 800.0),
-            ('000001.SZ', '2023-12-31', '2024-04-20', 820.0),
-            ('600000.SH', '2023-09-30', '2023-10-28', 1500.0),
-            ('600000.SH', '2023-12-31', '2024-04-18', 1530.0),
-        ]
-        cashflow_rows = [
-            ('000001.SZ', '2023-09-30', '2023-10-30', 90.0),
-            ('000001.SZ', '2023-12-31', '2024-04-20', 110.0),
-            ('600000.SH', '2023-09-30', '2023-10-28', 160.0),
-            ('600000.SH', '2023-12-31', '2024-04-18', 180.0),
-        ]
-        cursor.executemany(
-            'INSERT INTO income_statement (symbol, report_end, ann_date, net_income) VALUES (?, ?, ?, ?)',
-            income_rows,
-        )
-        cursor.executemany(
-            'INSERT INTO balance_sheet (symbol, report_end, ann_date, total_equity) VALUES (?, ?, ?, ?)',
-            balance_rows,
-        )
-        cursor.executemany(
-            'INSERT INTO cashflow_statement (symbol, report_end, ann_date, operating_cashflow) VALUES (?, ?, ?, ?)',
-            cashflow_rows,
-        )
-        conn.commit()
-
-
-def _build_io_manager() -> IOManager:
-    """Build io manager."""
-    manager = IOManager()
-    register_rdbms_io(manager)
-    register_dolphindb_io(manager)
-    register_file_io(manager)
-    return manager
-
-
-def _check_columns(expected: Tuple[str, ...]) -> DataQualityCheck:
-    """Return check columns."""
-    expected_set = set(expected)
-
-    def predicate(rows: Iterable[Row]) -> bool:
-        rows_list = list(rows)
-        if not rows_list:
-            raise ValueError('schema check requires non-empty rows')
-        first = rows_list[0]
-        if not isinstance(first, Mapping):
-            raise TypeError('schema check requires mapping rows')
-        columns = set(first.keys())
-        missing = sorted(expected_set - columns)
-        if missing:
-            raise ValueError('schema mismatch: missing=' + ','.join(missing))
-        return True
-
-    return DataQualityCheck(
-        name='schema',
-        predicate=predicate,
-        message='schema mismatch',
-        code='schema',
-    )
-
-
-def _quality_report(rows: Iterable[Row], expected: Tuple[str, ...]) -> Dict[str, object]:
-    """Build quality report."""
-    rows_list = list(rows)
-    checks = [
-        check_row_count(min_rows=1),
-        _check_columns(expected),
-    ]
-    report = run_quality_checks(rows_list, checks)
-    return report.to_dict()
-
-
-def _pit_key(row: Mapping[str, object]) -> Tuple[str, str, str]:
-    """Build pit key."""
-    return (str(row['symbol']), str(row['report_end']), str(row['ann_date']))
 
 
 @step(inputs=('income', 'balance', 'cashflow'), outputs=('fundamentals',))
@@ -242,22 +125,6 @@ def validate_prices_quality(prices: Iterable[Row]) -> Dict[str, object]:
         prices,
         expected=('trade_date', 'symbol', 'open', 'close'),
     )
-
-
-def _select_pit(
-    rows: List[Row],
-    trade_date: str,
-) -> Optional[Row]:
-    """Select pit."""
-    for row in rows:
-        valid_from = str(row['valid_from'])
-        valid_to = row.get('valid_to')
-        if trade_date < valid_from:
-            continue
-        if valid_to and trade_date >= str(valid_to):
-            continue
-        return row
-    return None
 
 
 @step(inputs=('prices', 'fundamentals_pit'), outputs=('factors',))
@@ -619,6 +486,144 @@ def run_a_share_fundamental_pit(
 def build_a_share_fundamental_payload() -> Dict[str, object]:
     """Build the demo payload for the fundamental PIT example."""
     return run_a_share_fundamental_pit()
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _bootstrap_sqlite(db_path: str) -> None:
+    """Bootstrap SQLite."""
+    with sqlite3.connect(db_path) as conn:
+        cursor = conn.cursor()
+        cursor.execute('DROP TABLE IF EXISTS daily_prices')
+        cursor.execute('DROP TABLE IF EXISTS income_statement')
+        cursor.execute('DROP TABLE IF EXISTS balance_sheet')
+        cursor.execute('DROP TABLE IF EXISTS cashflow_statement')
+        cursor.execute(
+            'CREATE TABLE daily_prices (trade_date TEXT, symbol TEXT, open REAL, close REAL)'
+        )
+        cursor.execute(
+            'CREATE TABLE income_statement (symbol TEXT, report_end TEXT, ann_date TEXT, net_income REAL)'
+        )
+        cursor.execute(
+            'CREATE TABLE balance_sheet (symbol TEXT, report_end TEXT, ann_date TEXT, total_equity REAL)'
+        )
+        cursor.execute(
+            'CREATE TABLE cashflow_statement (symbol TEXT, report_end TEXT, ann_date TEXT, operating_cashflow REAL)'
+        )
+
+        prices = [
+            ('2024-01-02', '000001.SZ', 10.0, 10.5),
+            ('2024-01-03', '000001.SZ', 10.6, 10.4),
+            ('2024-01-04', '000001.SZ', 10.4, 10.8),
+            ('2024-01-02', '600000.SH', 12.0, 12.2),
+            ('2024-01-03', '600000.SH', 12.3, 12.1),
+            ('2024-01-04', '600000.SH', 12.1, 12.5),
+        ]
+        cursor.executemany(
+            'INSERT INTO daily_prices (trade_date, symbol, open, close) VALUES (?, ?, ?, ?)',
+            prices,
+        )
+
+        income_rows = [
+            ('000001.SZ', '2023-09-30', '2023-10-30', 120.0),
+            ('000001.SZ', '2023-12-31', '2024-04-20', 150.0),
+            ('600000.SH', '2023-09-30', '2023-10-28', 200.0),
+            ('600000.SH', '2023-12-31', '2024-04-18', 230.0),
+        ]
+        balance_rows = [
+            ('000001.SZ', '2023-09-30', '2023-10-30', 800.0),
+            ('000001.SZ', '2023-12-31', '2024-04-20', 820.0),
+            ('600000.SH', '2023-09-30', '2023-10-28', 1500.0),
+            ('600000.SH', '2023-12-31', '2024-04-18', 1530.0),
+        ]
+        cashflow_rows = [
+            ('000001.SZ', '2023-09-30', '2023-10-30', 90.0),
+            ('000001.SZ', '2023-12-31', '2024-04-20', 110.0),
+            ('600000.SH', '2023-09-30', '2023-10-28', 160.0),
+            ('600000.SH', '2023-12-31', '2024-04-18', 180.0),
+        ]
+        cursor.executemany(
+            'INSERT INTO income_statement (symbol, report_end, ann_date, net_income) VALUES (?, ?, ?, ?)',
+            income_rows,
+        )
+        cursor.executemany(
+            'INSERT INTO balance_sheet (symbol, report_end, ann_date, total_equity) VALUES (?, ?, ?, ?)',
+            balance_rows,
+        )
+        cursor.executemany(
+            'INSERT INTO cashflow_statement (symbol, report_end, ann_date, operating_cashflow) VALUES (?, ?, ?, ?)',
+            cashflow_rows,
+        )
+        conn.commit()
+
+
+def _build_io_manager() -> IOManager:
+    """Build io manager."""
+    manager = IOManager()
+    register_rdbms_io(manager)
+    register_dolphindb_io(manager)
+    register_file_io(manager)
+    return manager
+
+
+def _check_columns(expected: Tuple[str, ...]) -> DataQualityCheck:
+    """Return check columns."""
+    expected_set = set(expected)
+
+    def predicate(rows: Iterable[Row]) -> bool:
+        rows_list = list(rows)
+        if not rows_list:
+            raise ValueError('schema check requires non-empty rows')
+        first = rows_list[0]
+        if not isinstance(first, Mapping):
+            raise TypeError('schema check requires mapping rows')
+        columns = set(first.keys())
+        missing = sorted(expected_set - columns)
+        if missing:
+            raise ValueError('schema mismatch: missing=' + ','.join(missing))
+        return True
+
+    return DataQualityCheck(
+        name='schema',
+        predicate=predicate,
+        message='schema mismatch',
+        code='schema',
+    )
+
+
+def _quality_report(rows: Iterable[Row], expected: Tuple[str, ...]) -> Dict[str, object]:
+    """Build quality report."""
+    rows_list = list(rows)
+    checks = [
+        check_row_count(min_rows=1),
+        _check_columns(expected),
+    ]
+    report = run_quality_checks(rows_list, checks)
+    return report.to_dict()
+
+
+def _pit_key(row: Mapping[str, object]) -> Tuple[str, str, str]:
+    """Build pit key."""
+    return (str(row['symbol']), str(row['report_end']), str(row['ann_date']))
+
+
+def _select_pit(
+    rows: List[Row],
+    trade_date: str,
+) -> Optional[Row]:
+    """Select pit."""
+    for row in rows:
+        valid_from = str(row['valid_from'])
+        valid_to = row.get('valid_to')
+        if trade_date < valid_from:
+            continue
+        if valid_to and trade_date >= str(valid_to):
+            continue
+        return row
+    return None
 
 
 # ============================================================================

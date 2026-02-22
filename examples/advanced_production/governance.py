@@ -28,6 +28,16 @@ from di_effect_governance.openlineage import openlineage_run_event
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_stage2_governance_spec() -> PipelineSpec:
+    """Build the stage 2 governance pipeline spec."""
+    return _build_stage2_governance_spec()
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -82,11 +92,6 @@ def _build_stage2_governance_spec() -> PipelineSpec:
         .steps(_curate_daily_bars, _publish_factor_mart)
         .build()
     )
-
-
-def build_stage2_governance_spec() -> PipelineSpec:
-    """Build the stage 2 governance pipeline spec."""
-    return _build_stage2_governance_spec()
 
 
 def _build_stage2_governance_payload() -> Dict[str, object]:

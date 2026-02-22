@@ -344,9 +344,9 @@ handling.
 - Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave
   helpers between tests.
 - Scripts/examples (scripts/, examples/): imports -> type checking (optional) -> local imports (if
-  any) -> exports (if any) -> config -> CLI -> helpers -> `main()` -> `if __name__ == '__main__':`
-  -> definitions (optional) -> module state. If a `__main__` block exists, a `main()` function is
-  required, and both must live in the Main section.
+  any) -> exports (if any) -> config -> CLI -> public API (examples only, when teaching) -> helpers
+  -> `main()` -> `if __name__ == '__main__':` -> definitions (optional) -> module state. If a
+  `__main__` block exists, a `main()` function is required, and both must live in the Main section.
 - In scripts that use Typer, define `app = typer.Typer(...)` and CLI option/argument constants in
   the CLI section, never in Imports or Config.
 - In Typer scripts, place `@app.command`/`@app.callback` functions in the CLI section; keep helper
@@ -354,7 +354,8 @@ handling.
 - Script helper visibility: scripts/tools allow public only for CLI command/callbacks and `main()`;
   all other helpers must be private (prefix `_`). Examples may expose public helpers only when they
   are the teaching API or referenced externally; otherwise keep helpers private. Shared helpers must
-  live under `scripts/_shared` with explicit exports.
+  live under `scripts/_shared` with explicit exports, and public helpers belong in a Public API
+  section (not Helpers).
 - Scripts/examples may include a `Definitions` section (for exported DAGs/graphs) immediately before
   Module State; keep it limited to assembling exported definitions.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public
@@ -377,7 +378,8 @@ handling.
 - Applies to library modules (packages/). Scripts/tests/examples follow their context layout.
 - Public = top-level symbol without a leading underscore that is intended for import/use outside the
   module. Private = leading underscore or nested helper that is not part of the API surface.
-- Public API comes first; private helpers follow.
+- Public API comes first; private helpers follow. Helpers sections must be private-only; public
+  functions/classes may not live under Helpers.
 - If a helper is used by exactly one public entrypoint, nest it inside that entrypoint; otherwise
   keep helpers in the private section.
 - Keep `__all__` in sync with public definitions; do not export private names.

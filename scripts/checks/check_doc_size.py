@@ -80,7 +80,7 @@ def _load_path_exemptions(ssot_root: Path) -> Set[str]:
     return exemptions
 
 
-class DocSizeChecker:
+class _DocSizeChecker:
     """Check documentation file sizes."""
 
     def __init__(self, docs_root: Path):
@@ -178,7 +178,7 @@ def main() -> int:
     fail_on_warnings = '--fail-on-warnings' in sys.argv
     warn_only = '--warn-only' in sys.argv
 
-    checker = DocSizeChecker(docs_root)
+    checker = _DocSizeChecker(docs_root)
     success = checker.check_all()
     checker.print_report()
 

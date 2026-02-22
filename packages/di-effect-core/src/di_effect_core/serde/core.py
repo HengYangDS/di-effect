@@ -35,8 +35,12 @@ from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.serde._external import _ACCESS_EXCEPTIONS
+from di_effect_core.serde._external import _EXTERNAL_ENCODERS  # noqa: F401
+from di_effect_core.serde._external import _EXTERNAL_LIB_TYPES  # noqa: F401
 from di_effect_core.serde._external import _FALLBACK_EXCEPTIONS
 from di_effect_core.serde._external import _encode_external
+from di_effect_core.serde._external import _safe_getattr  # noqa: F401
+from di_effect_core.serde._external import _try_encode_pandas  # noqa: F401
 from di_effect_core.serde.exceptions import SerializedExceptionDict
 from di_effect_core.serde.exceptions import serialize_exception
 

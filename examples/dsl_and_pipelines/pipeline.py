@@ -23,7 +23,7 @@ from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 

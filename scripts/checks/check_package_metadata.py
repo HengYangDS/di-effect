@@ -92,7 +92,7 @@ def _normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[st
     return tuple(requires_list), str(backend) if backend is not None else None
 
 
-class CanonicalMetadata(NamedTuple):
+class _CanonicalMetadata(NamedTuple):
     project: Dict[str, object]
     version: object
     requires: object
@@ -102,7 +102,7 @@ class CanonicalMetadata(NamedTuple):
     build_value: Tuple[Tuple[str, ...], Optional[str]]
 
 
-def _load_canonical_metadata(packages: Dict[str, Path]) -> CanonicalMetadata:
+def _load_canonical_metadata(packages: Dict[str, Path]) -> _CanonicalMetadata:
     """Load canonical metadata."""
     canonical_path = packages.get(CANONICAL_PACKAGE)
     if canonical_path is None:
@@ -111,7 +111,7 @@ def _load_canonical_metadata(packages: Dict[str, Path]) -> CanonicalMetadata:
     canonical_project = canonical_data.get('project', {})
     if not isinstance(canonical_project, dict):
         raise TypeError('Canonical pyproject missing [project] table.')
-    return CanonicalMetadata(
+    return _CanonicalMetadata(
         project=canonical_project,
         version=canonical_project.get('version'),
         requires=canonical_project.get('requires-python'),
@@ -126,7 +126,7 @@ def _project_mismatches(
     name: str,
     project: Dict[str, object],
     data: Dict[str, object],
-    canonical: CanonicalMetadata,
+    canonical: _CanonicalMetadata,
 ) -> List[str]:
     """Return project mismatches."""
     mismatches: List[str] = []

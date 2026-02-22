@@ -18,23 +18,8 @@ __all__ = [
 ]
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _run_git(root: Path, args: List[str]) -> Optional[str]:
-    """Run git."""
-    result = subprocess.run(
-        ['git', *args],
-        cwd=str(root),
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
-    if result.returncode != 0:
-        return None
-    return result.stdout
 
 
 def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> Optional[List[str]]:
@@ -61,3 +46,23 @@ def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> O
         for line in (tracked + '\n' + tracked_cached + '\n' + untracked).splitlines()
         if line.strip()
     ]
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run_git(root: Path, args: List[str]) -> Optional[str]:
+    """Run git."""
+    result = subprocess.run(
+        ['git', *args],
+        cwd=str(root),
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout

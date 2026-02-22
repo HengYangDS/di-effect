@@ -1178,6 +1178,40 @@ def _public_private_violations(tree: ast.Module) -> List[str]:
     return issues
 
 
+def _public_in_helpers_violations(
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+) -> List[str]:
+    """Return public definitions placed in helper sections."""
+    if context == 'library':
+        target_section = 'Private Helpers'
+    elif context in ('example', 'script'):
+        target_section = 'Helpers'
+    else:
+        return []
+
+    issues: List[str] = []
+    for name, start, end in _extract_sections(lines):
+        if name != target_section:
+            continue
+        content_start = start + 3
+        for node in tree.body:
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            if node.name.startswith('_'):
+                continue
+            line = getattr(node, 'lineno', None)
+            if line is None:
+                continue
+            if content_start <= line - 1 < end:
+                issues.append(
+                    f'Public definition "{node.name}" must not live in the {target_section} section'
+                )
+        break
+    return issues
+
+
 def _public_docstring_warnings(tree: ast.Module, context: str) -> List[str]:
     """Return public teaching API docstring warnings."""
     if context != 'example':
@@ -1311,6 +1345,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         issues.extend(_typer_command_placement_violations(tree, lines, context))
         issues.extend(_main_section_violations(tree, lines, context))
         issues.extend(_script_public_helper_violations(tree, context, path, root))
+        issues.extend(_public_in_helpers_violations(tree, lines, context))
 
     warnings.extend(_public_docstring_warnings(tree, context))
 

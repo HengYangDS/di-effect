@@ -58,52 +58,8 @@ EVIDENCE_TAG_OPTION = typer.Option(
 )
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _utc_now() -> str:
-    """Return utc now."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-
-
-def _git_sha(root: Path) -> Optional[str]:
-    """Return git sha."""
-    try:
-        result = subprocess.run(
-            ['git', 'rev-parse', 'HEAD'],
-            cwd=str(root),
-            check=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            universal_newlines=True,
-        )
-    except OSError:
-        return None
-    if result.returncode != 0:
-        return None
-    return result.stdout.strip() or None
-
-
-def _safe_json(value: object) -> object:
-    """Return safe JSON."""
-    if value is None:
-        return None
-    if isinstance(value, (str, int, float, bool)):
-        return value
-    if isinstance(value, Mapping):
-        return {str(key): _safe_json(val) for key, val in value.items()}
-    if isinstance(value, Iterable) and not isinstance(value, (bytes, bytearray)):
-        return [_safe_json(item) for item in value]
-    return str(value)
-
-
-def _relative_to_root(root: Path, path: Path) -> str:
-    """Return relative to root."""
-    try:
-        return str(path.relative_to(root))
-    except ValueError:
-        return str(path)
 
 
 def validate_evidence_options(evidence_dir: Optional[str], evidence_tag: Optional[str]) -> None:
@@ -342,3 +298,52 @@ class EvidenceSession:
             metadata=metadata,
             evidence_tag=args.evidence_tag,
         )
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _utc_now() -> str:
+    """Return utc now."""
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _git_sha(root: Path) -> Optional[str]:
+    """Return git sha."""
+    try:
+        result = subprocess.run(
+            ['git', 'rev-parse', 'HEAD'],
+            cwd=str(root),
+            check=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def _safe_json(value: object) -> object:
+    """Return safe JSON."""
+    if value is None:
+        return None
+    if isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, Mapping):
+        return {str(key): _safe_json(val) for key, val in value.items()}
+    if isinstance(value, Iterable) and not isinstance(value, (bytes, bytearray)):
+        return [_safe_json(item) for item in value]
+    return str(value)
+
+
+def _relative_to_root(root: Path, path: Path) -> str:
+    """Return relative to root."""
+    try:
+        return str(path.relative_to(root))
+    except ValueError:
+        return str(path)

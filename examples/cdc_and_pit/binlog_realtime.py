@@ -42,6 +42,16 @@ Event = Dict[str, object]
 Row = Dict[str, object]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
+    """Build the binlog CDC PIT pipeline spec rooted at the provided base directory."""
+    return _build_binlog_cdc_poc(base_dir)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -425,11 +435,6 @@ def _build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
         )
         .build()
     )
-
-
-def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
-    """Build the binlog CDC PIT pipeline spec rooted at the provided base directory."""
-    return _build_binlog_cdc_poc(base_dir)
 
 
 def _run_binlog_cdc_etl() -> Dict[str, object]:

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
@@ -31,19 +31,6 @@ def configure_pycache_prefix(script_root: Path) -> None:
         except (AttributeError, TypeError, ValueError):
             return
         sys.dont_write_bytecode = False
-
-
-def _resolve_repo_root(script_path: Path) -> Path:
-    """Resolve repo root based on pyproject or VCS markers."""
-    candidate = script_path.resolve()
-    if candidate.is_file():
-        candidate = candidate.parent
-    for parent in (candidate, *candidate.parents):
-        if (parent / 'pyproject.toml').is_file():
-            return parent
-        if (parent / '.git').exists():
-            return parent
-    return candidate
 
 
 def bootstrap_script(script_path: Path) -> Path:
@@ -68,3 +55,21 @@ def bootstrap_repo_paths(script_path: Path, *, include_packages: bool = True) ->
             if src.is_dir():
                 sys.path.insert(0, str(src))
     return repo_root
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _resolve_repo_root(script_path: Path) -> Path:
+    """Resolve repo root based on pyproject or VCS markers."""
+    candidate = script_path.resolve()
+    if candidate.is_file():
+        candidate = candidate.parent
+    for parent in (candidate, *candidate.parents):
+        if (parent / 'pyproject.toml').is_file():
+            return parent
+        if (parent / '.git').exists():
+            return parent
+    return candidate

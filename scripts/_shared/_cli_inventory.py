@@ -33,7 +33,7 @@ __all__ = [
 CLI_APP_RE = re.compile(r'\btyper\.Typer\b')
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
@@ -44,6 +44,48 @@ class CliEntry(object):
         self.command = command
         self.purpose = purpose
         self.source = source
+
+
+def iter_cli_scripts(root: Path) -> Iterable[Path]:
+    candidates = _git_ls_files(root, ['scripts', 'tools'])
+    for path in candidates:
+        rel = path.relative_to(root)
+        if rel.parts and rel.parts[0] == 'scripts' and rel.parts[1] == '_shared':
+            continue
+        if _is_cli_script(path):
+            yield path
+
+
+def build_cli_inventory(root: Path) -> List[CliEntry]:
+    entries: List[CliEntry] = []
+    for path in iter_cli_scripts(root):
+        rel = path.relative_to(root).as_posix()
+        purpose = _module_docstring(path)
+        module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
+        command = f'python -m {module}'
+        entries.append(CliEntry(command=command, purpose=purpose, source=rel))
+
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if doctor_path.exists():
+        purpose = _module_docstring(doctor_path)
+        entries.append(
+            CliEntry(command='di-effect doctor', purpose=purpose, source='di_effect_cli.doctor')
+        )
+        entries.append(
+            CliEntry(
+                command='di-effect init',
+                purpose='Scaffold CLI config, plugins, and completions.',
+                source='di_effect_cli.doctor',
+            )
+        )
+
+    entries.sort(key=lambda item: item.command)
+    return entries
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _git_ls_files_output(root: Path, args: Sequence[str], pathspecs: Sequence[str]) -> List[str]:
@@ -108,40 +150,3 @@ def _module_docstring(path: Path) -> str:
         return ''
     doc = ast.get_docstring(tree) or ''
     return _first_sentence(doc)
-
-
-def iter_cli_scripts(root: Path) -> Iterable[Path]:
-    candidates = _git_ls_files(root, ['scripts', 'tools'])
-    for path in candidates:
-        rel = path.relative_to(root)
-        if rel.parts and rel.parts[0] == 'scripts' and rel.parts[1] == '_shared':
-            continue
-        if _is_cli_script(path):
-            yield path
-
-
-def build_cli_inventory(root: Path) -> List[CliEntry]:
-    entries: List[CliEntry] = []
-    for path in iter_cli_scripts(root):
-        rel = path.relative_to(root).as_posix()
-        purpose = _module_docstring(path)
-        module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
-        command = f'python -m {module}'
-        entries.append(CliEntry(command=command, purpose=purpose, source=rel))
-
-    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
-    if doctor_path.exists():
-        purpose = _module_docstring(doctor_path)
-        entries.append(
-            CliEntry(command='di-effect doctor', purpose=purpose, source='di_effect_cli.doctor')
-        )
-        entries.append(
-            CliEntry(
-                command='di-effect init',
-                purpose='Scaffold CLI config, plugins, and completions.',
-                source='di_effect_cli.doctor',
-            )
-        )
-
-    entries.sort(key=lambda item: item.command)
-    return entries

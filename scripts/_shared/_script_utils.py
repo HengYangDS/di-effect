@@ -34,22 +34,8 @@ CLI_PACKAGE = 'di-effect-cli'
 DATA_PACKAGE = 'di-effect-data'
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _configure_pycache_prefix() -> None:
-    """Configure pycache prefix."""
-    repo = Path(__file__).resolve().parents[2]
-    configure_pycache_prefix(repo)
-    if hasattr(sys, 'pycache_prefix') and sys.pycache_prefix:
-        os.environ.setdefault('PYTHONPYCACHEPREFIX', str(sys.pycache_prefix))
-
-
-def _needs_hypothesis_override(value: str) -> bool:
-    """Return whether hypothesis override."""
-    normalized = value.replace('\\', '/')
-    return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')
 
 
 def repo_root() -> Path:
@@ -124,9 +110,9 @@ def apply_sys_path(root: Optional[Path] = None, include_root: bool = True) -> No
 def apply_pythonpath(
     env: Optional[Dict[str, str]] = None, root: Optional[Path] = None
 ) -> Dict[str, str]:
-    _configure_pycache_prefix()
     target_env = dict(env or os.environ)
     base = root or repo_root()
+    configure_pycache_prefix(base)
     target_env['PYTHONPATH'] = build_pythonpath(base)
     target_env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     pycache_root = base / 'var' / 'cache' / 'pycache'
@@ -225,3 +211,22 @@ def ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
         duckdb_path.touch()
         return
     duckdb.connect(str(duckdb_path)).close()
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _configure_pycache_prefix() -> None:
+    """Configure pycache prefix."""
+    repo = Path(__file__).resolve().parents[2]
+    configure_pycache_prefix(repo)
+    if hasattr(sys, 'pycache_prefix') and sys.pycache_prefix:
+        os.environ.setdefault('PYTHONPYCACHEPREFIX', str(sys.pycache_prefix))
+
+
+def _needs_hypothesis_override(value: str) -> bool:
+    """Return whether hypothesis override."""
+    normalized = value.replace('\\', '/')
+    return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')

@@ -42,7 +42,7 @@ MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
 # ============================================================================
 
 
-class RequirementState:
+class _RequirementState:
     def __init__(self, *, internal: Set[str]) -> None:
         self.internal = internal
         self.seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
@@ -125,7 +125,7 @@ def _process_requirement(
     *,
     package_name: str,
     group: str,
-    state: RequirementState,
+    state: _RequirementState,
 ) -> None:
     """Return process requirement."""
     if _is_self_extra(requirement, package_name):
@@ -160,7 +160,7 @@ def _collect_dependency_state(
     List[str],
     List[str],
 ]:
-    state = RequirementState(internal=_collect_internal_packages(root))
+    state = _RequirementState(internal=_collect_internal_packages(root))
     for pyproject in _iter_package_pyprojects(root):
         data = load_pyproject(pyproject)
         project = data.get('project')

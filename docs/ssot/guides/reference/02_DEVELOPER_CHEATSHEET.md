@@ -100,8 +100,6 @@ _imports = (
   blank line otherwise.
 - Run RUN-95 after layout work; use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans.
 
----
-
 ### Script/Example Skeleton
 
 ```python

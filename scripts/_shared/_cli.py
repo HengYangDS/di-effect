@@ -31,7 +31,7 @@ EVIDENCE_LOG_ENV = 'DI_EFFECT_EVIDENCE_LOG'
 EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
@@ -78,6 +78,11 @@ def report_cli_error(
     if evidence:
         emit('Evidence: ' + evidence, level='error', stream=sys.stderr)
     return exit_code
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _truthy(value: str) -> bool:

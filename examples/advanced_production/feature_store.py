@@ -29,6 +29,16 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 Row = Dict[str, object]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_stage5_feature_store_spec() -> PipelineSpec:
+    """Build the stage 5 feature store pipeline spec."""
+    return _build_stage5_feature_store_spec()
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -197,11 +207,6 @@ def _build_stage5_feature_store_spec() -> PipelineSpec:
         )
         .build()
     )
-
-
-def build_stage5_feature_store_spec() -> PipelineSpec:
-    """Build the stage 5 feature store pipeline spec."""
-    return _build_stage5_feature_store_spec()
 
 
 def _build_stage5_feature_store_payload() -> Dict[str, object]:

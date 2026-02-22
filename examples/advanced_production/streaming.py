@@ -29,6 +29,16 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 Event = Dict[str, object]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_stage3_streaming_spec() -> PipelineSpec:
+    """Build the stage 3 streaming pipeline spec."""
+    return _build_stage3_streaming_spec()
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -144,11 +154,6 @@ def _build_stage3_streaming_spec() -> PipelineSpec:
         .steps(_apply_stream_events)
         .build()
     )
-
-
-def build_stage3_streaming_spec() -> PipelineSpec:
-    """Build the stage 3 streaming pipeline spec."""
-    return _build_stage3_streaming_spec()
 
 
 def _build_stage3_streaming_payload() -> Dict[str, object]:

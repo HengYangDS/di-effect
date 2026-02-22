@@ -28,6 +28,16 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 Event = Dict[str, object]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_stage1_monitoring_spec() -> PipelineSpec:
+    """Build the stage 1 monitoring pipeline spec."""
+    return _build_stage1_monitoring_spec()
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -96,11 +106,6 @@ def _build_stage1_monitoring_spec() -> PipelineSpec:
         .steps(_normalize_daily_bars)
         .build()
     )
-
-
-def build_stage1_monitoring_spec() -> PipelineSpec:
-    """Build the stage 1 monitoring pipeline spec."""
-    return _build_stage1_monitoring_spec()
 
 
 def _build_stage1_monitoring_payload() -> Dict[str, object]:

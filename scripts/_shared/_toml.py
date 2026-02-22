@@ -24,6 +24,25 @@ __all__ = [
 ]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def load_toml(path: 'Path', *, encoding: str = 'utf-8-sig') -> dict:
+    """Load TOML from path."""
+    return _tomllib.loads(read_text(path, encoding=encoding))
+
+
+def load_toml_checked(path: 'Path', *, context: str = '') -> dict:
+    """Load TOML and wrap parsing errors."""
+    try:
+        return load_toml(path)
+    except (OSError, TypeError, ValueError) as exc:
+        prefix = f'{context}: ' if context else ''
+        raise ValueError(f'{prefix}Failed to parse {path}: {exc}') from exc
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -49,20 +68,6 @@ def _resolve_tomllib() -> ModuleType:
         except ImportError as exc:  # pragma: no cover - missing compat boundary
             raise SystemExit('di_effect_compat.toml is required to parse TOML files') from exc
     return compat_tomllib
-
-
-def load_toml(path: 'Path', *, encoding: str = 'utf-8-sig') -> dict:
-    """Load TOML from path."""
-    return _tomllib.loads(read_text(path, encoding=encoding))
-
-
-def load_toml_checked(path: 'Path', *, context: str = '') -> dict:
-    """Load TOML and wrap parsing errors."""
-    try:
-        return load_toml(path)
-    except (OSError, TypeError, ValueError) as exc:
-        prefix = f'{context}: ' if context else ''
-        raise ValueError(f'{prefix}Failed to parse {path}: {exc}') from exc
 
 
 # ============================================================================

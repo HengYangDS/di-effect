@@ -25,28 +25,8 @@ from di_effect_governance.redaction import redact_from_metadata
 Row = Dict[str, object]
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _sample_rows() -> List[Row]:
-    """Sample rows."""
-    return [
-        {
-            'account_id': 'acc-001',
-            'broker_id': 'broker-a',
-            'id_card': '110101',
-            'strategy_id': 'low_freq_01',
-            'pnl': 1200.0,
-        },
-        {
-            'account_id': 'acc-002',
-            'broker_id': 'broker-b',
-            'id_card': '220202',
-            'strategy_id': 'low_freq_01',
-            'pnl': -450.0,
-        },
-    ]
 
 
 def build_stage4_compliance_payload() -> Dict[str, object]:
@@ -143,6 +123,31 @@ def build_stage4_compliance_payload_summary() -> Dict[str, object]:
     payload = build_stage4_compliance_payload()
     payload['stage'] = 'stage4'
     return payload
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _sample_rows() -> List[Row]:
+    """Sample rows."""
+    return [
+        {
+            'account_id': 'acc-001',
+            'broker_id': 'broker-a',
+            'id_card': '110101',
+            'strategy_id': 'low_freq_01',
+            'pnl': 1200.0,
+        },
+        {
+            'account_id': 'acc-002',
+            'broker_id': 'broker-b',
+            'id_card': '220202',
+            'strategy_id': 'low_freq_01',
+            'pnl': -450.0,
+        },
+    ]
 
 
 # ============================================================================

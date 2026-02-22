@@ -30,18 +30,8 @@ __all__ = [
 LOG_JSON_ENV = 'DI_EFFECT_LOG_JSON'
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _utc_now() -> str:
-    """Return utc now."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-
-
-def _truthy(value: str) -> bool:
-    """Return truthy."""
-    return value.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def configure_logging(log_json: bool) -> None:
@@ -83,3 +73,18 @@ def emit(
     line = format_log_message(message, level=level, **fields)
     stream.write(line + '\n')
     stream.flush()
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _utc_now() -> str:
+    """Return utc now."""
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _truthy(value: str) -> bool:
+    """Return truthy."""
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')

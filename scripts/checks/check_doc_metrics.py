@@ -44,7 +44,7 @@ HEALTH_GOOD_THRESHOLD = 80
 # ============================================================================
 
 
-class DocMetricsCollector:
+class _DocMetricsCollector:
     """Collect comprehensive documentation metrics."""
 
     def __init__(self, docs_root: Path):
@@ -356,7 +356,7 @@ def main() -> int:
         print(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
-    collector = DocMetricsCollector(docs_root)
+    collector = _DocMetricsCollector(docs_root)
     metrics = collector.collect_all()
 
     if '--json' in sys.argv:

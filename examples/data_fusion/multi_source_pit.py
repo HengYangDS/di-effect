@@ -48,6 +48,16 @@ Event = Dict[str, object]
 Row = Dict[str, object]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
+    """Build the multi-source PIT pipeline spec rooted at the provided base directory."""
+    return _build_multi_source_pit_poc(base_dir)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -285,11 +295,6 @@ def _build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
         )
         .build()
     )
-
-
-def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
-    """Build the multi-source PIT pipeline spec rooted at the provided base directory."""
-    return _build_multi_source_pit_poc(base_dir)
 
 
 def _run_multi_source_pit_etl() -> Dict[str, object]:

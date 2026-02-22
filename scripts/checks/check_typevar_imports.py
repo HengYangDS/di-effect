@@ -74,7 +74,7 @@ def run(
 # ============================================================================
 
 
-class Violation(NamedTuple):
+class _Violation(NamedTuple):
     file: Path
     line: int
     name: str
@@ -134,7 +134,7 @@ def _find_local_typevars(
     file_path: Path,
     canonical: Set[str],
     types_path: Path,
-) -> Iterator[Violation]:
+) -> Iterator[_Violation]:
     if file_path.resolve() == types_path.resolve():
         return
 
@@ -148,7 +148,7 @@ def _find_local_typevars(
         if isinstance(node, ast.Assign) and _is_typevar_call(node.value):
             for target in node.targets:
                 if isinstance(target, ast.Name) and target.id in canonical:
-                    yield Violation(
+                    yield _Violation(
                         file=file_path,
                         line=node.lineno,
                         name=target.id,
@@ -164,7 +164,7 @@ def _find_local_typevars(
             and isinstance(node.target, ast.Name)
             and node.target.id in canonical
         ):
-            yield Violation(
+            yield _Violation(
                 file=file_path,
                 line=node.lineno,
                 name=node.target.id,
@@ -174,8 +174,8 @@ def _find_local_typevars(
             )
 
 
-def _check_files(paths: List[str]) -> List[Violation]:
-    violations: List[Violation] = []
+def _check_files(paths: List[str]) -> List[_Violation]:
+    violations: List[_Violation] = []
     resolved_paths = [Path(path_str) for path_str in paths]
     types_path = _find_types_path(resolved_paths)
     if types_path is None:

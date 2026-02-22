@@ -34,41 +34,8 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 Row = Dict[str, object]
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
-
-
-def _bootstrap_sqlite(db_path: str) -> None:
-    """Bootstrap SQLite."""
-    with sqlite3.connect(db_path) as conn:
-        cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS minute_bars')
-        cursor.execute(
-            'CREATE TABLE minute_bars (trade_dt TEXT, symbol TEXT, price REAL, volume REAL, amount REAL)'
-        )
-        rows = [
-            ('2024-01-02 09:31', '000001.SZ', 10.0, 100.0, 1000.0),
-            ('2024-01-02 09:32', '000001.SZ', 10.1, 200.0, 2020.0),
-            ('2024-01-02 09:31', '600000.SH', 12.0, 150.0, 1800.0),
-            ('2024-01-02 09:32', '600000.SH', 12.1, 100.0, 1210.0),
-        ]
-        cursor.executemany(
-            'INSERT INTO minute_bars (trade_dt, symbol, price, volume, amount) VALUES (?, ?, ?, ?, ?)',
-            rows,
-        )
-        conn.commit()
-
-
-def _build_io_manager() -> IOManager:
-    """Build io manager."""
-    manager = IOManager()
-    register_rdbms_io(manager)
-    register_file_io(manager)
-    return manager
-
-
-def _split_date(trade_dt: str) -> str:
-    return trade_dt.split(' ', maxsplit=1)[0]
 
 
 @step(inputs=('minute_bars',), outputs=('minute_features',))
@@ -151,6 +118,44 @@ def run_a_share_minute_poc() -> Dict[str, object]:
 def build_a_share_minute_payload() -> Dict[str, object]:
     """Build the demo payload for the minute-feature example."""
     return run_a_share_minute_poc()
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _bootstrap_sqlite(db_path: str) -> None:
+    """Bootstrap SQLite."""
+    with sqlite3.connect(db_path) as conn:
+        cursor = conn.cursor()
+        cursor.execute('DROP TABLE IF EXISTS minute_bars')
+        cursor.execute(
+            'CREATE TABLE minute_bars (trade_dt TEXT, symbol TEXT, price REAL, volume REAL, amount REAL)'
+        )
+        rows = [
+            ('2024-01-02 09:31', '000001.SZ', 10.0, 100.0, 1000.0),
+            ('2024-01-02 09:32', '000001.SZ', 10.1, 200.0, 2020.0),
+            ('2024-01-02 09:31', '600000.SH', 12.0, 150.0, 1800.0),
+            ('2024-01-02 09:32', '600000.SH', 12.1, 100.0, 1210.0),
+        ]
+        cursor.executemany(
+            'INSERT INTO minute_bars (trade_dt, symbol, price, volume, amount) VALUES (?, ?, ?, ?, ?)',
+            rows,
+        )
+        conn.commit()
+
+
+def _build_io_manager() -> IOManager:
+    """Build io manager."""
+    manager = IOManager()
+    register_rdbms_io(manager)
+    register_file_io(manager)
+    return manager
+
+
+def _split_date(trade_dt: str) -> str:
+    return trade_dt.split(' ', maxsplit=1)[0]
 
 
 # ============================================================================

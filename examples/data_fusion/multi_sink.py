@@ -30,6 +30,16 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 Row = Dict[str, object]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
+    """Build the multi-sink pipeline spec rooted at the provided base directory."""
+    return _build_multi_sink_poc(base_dir)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -86,11 +96,6 @@ def _build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
         require_run_context=True,
     ).steps(extract, _transform_bars, load_csv, load_json)
     return builder.build()
-
-
-def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
-    """Build the multi-sink pipeline spec rooted at the provided base directory."""
-    return _build_multi_sink_poc(base_dir)
 
 
 def _run_multi_sink_etl() -> Dict[str, object]:

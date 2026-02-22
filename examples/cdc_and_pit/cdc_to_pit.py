@@ -40,6 +40,16 @@ Event = Dict[str, object]
 Row = Dict[str, object]
 
 # ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
+    """Build the CDC PIT pipeline spec rooted at the provided base directory."""
+    return _build_cdc_pit_poc(base_dir)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -242,11 +252,6 @@ def _build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
         )
         .build()
     )
-
-
-def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
-    """Build the CDC PIT pipeline spec rooted at the provided base directory."""
-    return _build_cdc_pit_poc(base_dir)
 
 
 def _run_cdc_pit_etl() -> Dict[str, object]:

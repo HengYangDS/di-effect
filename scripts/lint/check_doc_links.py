@@ -37,7 +37,7 @@ MAX_WARNINGS = 10
 # ============================================================================
 
 
-class LinkChecker:
+class _LinkChecker:
     """Check markdown links for broken references."""
 
     def __init__(self, docs_root: Path):
@@ -218,7 +218,7 @@ def main() -> int:
         print(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
-    checker = LinkChecker(docs_root)
+    checker = _LinkChecker(docs_root)
     success = checker.check_all()
     checker.print_report()
 
