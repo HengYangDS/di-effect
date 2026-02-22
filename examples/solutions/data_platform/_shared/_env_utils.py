@@ -4,9 +4,11 @@
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Tuple
+
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 
 # ============================================================================
 # Exports
@@ -33,18 +35,12 @@ DEFAULT_E2E_ARTIFACTS_DIR = REPO_ROOT / 'var' / 'artifacts' / 'e2e'
 
 def env(name: str, default: str = '') -> str:
     """Read env var with a default fallback."""
-    value = os.getenv(name)
-    if value:
-        return value
-    return default
+    return get_env(name, default=default)
 
 
 def env_bool(name: str, default: bool = False) -> bool:
     """Read env var as boolean."""
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+    return get_env_bool(name, default=default)
 
 
 def resolve_e2e_artifacts_dir(subdir: str, *, keep_default: bool = True) -> Tuple[Path, bool]:

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import os
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -20,6 +19,7 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 from di_effect_data.streaming import register_kafka_io
+from di_effect_stdlib.config.env import get_env
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
@@ -105,7 +105,7 @@ def _sample_events() -> List[Event]:
 
 def _load_stream_events() -> Tuple[List[Event], bool]:
     """Load stream events."""
-    bootstrap = os.getenv('DI_EFFECT_IT_KAFKA_BOOTSTRAP')
+    bootstrap = get_env('DI_EFFECT_IT_KAFKA_BOOTSTRAP')
     if not bootstrap:
         return _sample_events(), False
     meta = {
