@@ -41,7 +41,7 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(inputs=('bars_raw',), outputs=('bars_features',))
+@step(name='transform_bars', inputs=('bars_raw',), outputs=('bars_features',))
 def _transform_bars(rows: List[Row]) -> List[Row]:
     return [
         {
@@ -124,7 +124,7 @@ def _build_multi_sink_payload() -> Dict[str, object]:
     payload = _run_multi_sink_etl()
     payload['steps'] = (
         'extract_bars',
-        '_transform_bars',
+        'transform_bars',
         'load_csv',
         'load_json',
     )
