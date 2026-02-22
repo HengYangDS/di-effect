@@ -15,6 +15,7 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
@@ -1354,8 +1355,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
 
 def _full_scan_allowed() -> bool:
     """Return full scan allowed."""
-    value = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower()
-    return value in ('1', 'true', 'yes')
+    return get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False)
 
 
 def _resolve_targets(root: Path) -> List[Path]:

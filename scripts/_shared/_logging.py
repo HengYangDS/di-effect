@@ -12,6 +12,8 @@ from datetime import timezone
 from typing import Any
 from typing import Dict
 
+from di_effect_stdlib.config.env import get_env_bool
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -42,10 +44,7 @@ def configure_logging(log_json: bool) -> None:
 
 
 def is_log_json() -> bool:
-    raw = os.getenv(LOG_JSON_ENV, '')
-    if not raw:
-        return False
-    return _truthy(raw)
+    return get_env_bool(LOG_JSON_ENV, default=False)
 
 
 def format_log_message(message: str, *, level: str = 'info', **fields: Any) -> str:
@@ -84,7 +83,3 @@ def _utc_now() -> str:
     """Return utc now."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
-
-def _truthy(value: str) -> bool:
-    """Return truthy."""
-    return value.strip().lower() in ('1', 'true', 'yes', 'on')

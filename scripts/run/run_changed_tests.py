@@ -15,6 +15,7 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -261,7 +262,7 @@ def _resolve_base(root: Path, base: Optional[str]) -> str:
     """Resolve base."""
     if base:
         return base
-    env_base = os.getenv('DI_EFFECT_DIFF_BASE')
+    env_base = get_env('DI_EFFECT_DIFF_BASE', default=None)
     if env_base:
         return env_base
     for candidate in ('origin/master', 'origin/main', 'master', 'main', 'HEAD~1'):

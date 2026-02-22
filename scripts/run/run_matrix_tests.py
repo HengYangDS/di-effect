@@ -22,6 +22,7 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -578,7 +579,7 @@ def _build_windows_candidates() -> List[str]:
     candidates: List[str] = []
     home = Path.home()
     user_root = home.resolve()
-    allow_system_conda = os.environ.get('DI_EFFECT_MATRIX_SYSTEM_CONDA') == '1'
+    allow_system_conda = get_env_bool('DI_EFFECT_MATRIX_SYSTEM_CONDA', default=False)
     conda_envs = [home / '.conda' / 'envs']
     if allow_system_conda:
         conda_envs.extend(

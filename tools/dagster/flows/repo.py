@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
+from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
@@ -30,6 +31,11 @@ try:
 except ImportError:
     cache = lru_cache(maxsize=None)
 
+try:
+    from di_effect_stdlib.config.env import get_env as _get_env
+except ImportError:  # pragma: no cover - optional package
+    _get_env = None
+
 # ============================================================================
 # Type Checking
 # ============================================================================
@@ -44,7 +50,7 @@ if TYPE_CHECKING:
 
 def _bootstrap_pythonpath() -> None:
     """Bootstrap pythonpath."""
-    root = os.getenv('DI_EFFECT_REPO')
+    root = _read_env('DI_EFFECT_REPO')
     root_path = Path(root).resolve() if root else Path(__file__).resolve().parents[3]
     if str(root_path) not in sys.path:
         sys.path.insert(0, str(root_path))
@@ -54,6 +60,13 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
+
+
+def _read_env(name: str) -> Optional[str]:
+    """Read environment value with optional stdlib support."""
+    if _get_env is None:
+        return os.getenv(name)
+    return _get_env(name, default=None)
 
 
 @cache

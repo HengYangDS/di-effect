@@ -4,10 +4,11 @@
 # Imports
 # ============================================================================
 
-import os
 import sys
 from typing import Optional
 
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._logging import emit
 from scripts._shared._logging import is_log_json
 
@@ -36,12 +37,11 @@ EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
 
 
 def debug_enabled() -> bool:
-    raw = os.getenv(DEBUG_ENV, '')
-    return _truthy(raw) if raw else False
+    return get_env_bool(DEBUG_ENV, default=False)
 
 
 def evidence_pointer() -> Optional[str]:
-    return os.getenv(EVIDENCE_LOG_ENV) or os.getenv(EVIDENCE_DIR_ENV)
+    return get_env(EVIDENCE_LOG_ENV, default=None) or get_env(EVIDENCE_DIR_ENV, default=None)
 
 
 class CLIError(Exception):
@@ -79,12 +79,3 @@ def report_cli_error(
         emit('Evidence: ' + evidence, level='error', stream=sys.stderr)
     return exit_code
 
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _truthy(value: str) -> bool:
-    """Return truthy."""
-    return value.strip().lower() in ('1', 'true', 'yes', 'on')

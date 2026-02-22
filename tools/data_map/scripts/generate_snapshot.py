@@ -14,6 +14,12 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Mapping
+from typing import Optional
+
+try:
+    from di_effect_stdlib.config.env import get_env as _get_env
+except ImportError:  # pragma: no cover - optional package
+    _get_env = None
 
 # ============================================================================
 # Local Imports
@@ -32,9 +38,16 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # ============================================================================
 
 
+def _read_env(name: str) -> Optional[str]:
+    """Read environment value with optional stdlib support."""
+    if _get_env is None:
+        return os.getenv(name)
+    return _get_env(name, default=None)
+
+
 def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
     """Load health overrides."""
-    raw = os.getenv('DI_EFFECT_DATA_MAP_HEALTH_PATH')
+    raw = _read_env('DI_EFFECT_DATA_MAP_HEALTH_PATH')
     if not raw:
         return {}
     path = Path(raw)
@@ -113,7 +126,7 @@ def main() -> int:
     health_overrides = _load_health_overrides()
     if health_overrides:
         _apply_health_overrides(snapshot, health_overrides)
-    base = os.getenv('DI_EFFECT_DATA_MAP_OUT_DIR')
+    base = _read_env('DI_EFFECT_DATA_MAP_OUT_DIR')
     if base:
         out_dir = Path(base)
         if not out_dir.is_absolute():

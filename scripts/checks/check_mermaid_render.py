@@ -21,6 +21,7 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -115,13 +116,13 @@ def run(
         script_path=Path(__file__),
     )
     repo = repo_root()
-    env_jobs = os.getenv('DI_EFFECT_MERMAID_JOBS')
+    env_jobs = get_env('DI_EFFECT_MERMAID_JOBS', default=None)
     if env_jobs and args.jobs == 0:
         try:
             args.jobs = int(env_jobs)
         except ValueError:
             print(f'Invalid DI_EFFECT_MERMAID_JOBS: {env_jobs}', file=sys.stderr)
-    env_cache = os.getenv('DI_EFFECT_MERMAID_CACHE')
+    env_cache = get_env('DI_EFFECT_MERMAID_CACHE', default=None)
     if env_cache:
         args.cache = get_env_bool('DI_EFFECT_MERMAID_CACHE', default=args.cache)
     root_path = normalize_path(Path(args.root), repo)
@@ -258,7 +259,7 @@ def _block_hash(block: str, config_hash: str) -> str:
 
 
 def _read_int_env(name: str, default: int) -> int:
-    raw = os.getenv(name)
+    raw = get_env(name, default=None)
     if not raw:
         return default
     try:
@@ -273,7 +274,7 @@ def _resolve_jobs(jobs: int, total_jobs: int) -> int:
         return max(1, jobs)
     cpu_count = os.cpu_count() or 1
     min_jobs = max(1, _read_int_env('DI_EFFECT_MERMAID_JOBS_MIN', DEFAULT_MIN_JOBS))
-    default_max = DEFAULT_CI_MAX_JOBS if os.getenv('CI') else DEFAULT_MAX_JOBS
+    default_max = DEFAULT_CI_MAX_JOBS if get_env_bool('CI', default=False) else DEFAULT_MAX_JOBS
     max_jobs = max(1, _read_int_env('DI_EFFECT_MERMAID_JOBS_MAX', default_max))
     target = min(cpu_count, max_jobs, max(1, total_jobs))
     if total_jobs < min_jobs:

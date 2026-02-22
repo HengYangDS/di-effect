@@ -5,13 +5,14 @@
 # ============================================================================
 
 import json
-import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -162,7 +163,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     if args.fast:
         args.changed_only = True
     if args.base is None:
-        args.base = os.getenv('DI_EFFECT_DIFF_BASE')
+        args.base = get_env('DI_EFFECT_DIFF_BASE', default=None)
     root = repo_root()
     changed_files, change_flags = _resolve_changed(root, args)
     steps = _policy_steps(
@@ -355,11 +356,7 @@ def _policy_steps(
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
-    full_module_layout = os.getenv('DI_EFFECT_MODULE_LAYOUT_FULL', '').strip().lower() in (
-        '1',
-        'true',
-        'yes',
-    )
+    full_module_layout = get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False)
     if changed_only or not full_module_layout:
         module_layout_command.append('--changed-only')
         if base:
