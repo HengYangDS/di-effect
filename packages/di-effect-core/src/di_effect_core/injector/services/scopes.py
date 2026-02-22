@@ -40,6 +40,11 @@ class Scopes:
     """Scope helpers bound to an injector context."""
 
     def __init__(self, ctx: InjectorContext) -> None:
+        """Initialize scope helpers.
+
+        Args:
+            ctx: Injector context.
+        """
         self._ctx = ctx
 
     def scope(self, **bindings: Any):
