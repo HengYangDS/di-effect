@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Optional
 
 from di_effect_core.config.env import get_env_raw
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -144,6 +145,7 @@ def cleanup_external_payloads(  # noqa: C901 - explicit cleanup paths
         shutil.rmtree(entry, ignore_errors=True)
         removed += 1
     return removed
+
 
 # ============================================================================
 # Private Helpers
