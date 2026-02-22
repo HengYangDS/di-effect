@@ -13,8 +13,8 @@ from pathlib import Path
 # ============================================================================
 
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_airflow_pipeline
-from examples.quant_scenarios.daily_factor_pipeline import _run_quant_daily_airflow_step
+from examples.quant_scenarios._daily_factor_pipeline.airflow import _build_quant_daily_airflow_pipeline
+from examples.quant_scenarios._daily_factor_pipeline.airflow import _run_quant_daily_airflow_step
 
 # ============================================================================
 # Helpers

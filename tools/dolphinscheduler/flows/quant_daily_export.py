@@ -78,7 +78,7 @@ def run(
 def _build_spec(trade_date: str) -> object:
     """Build spec."""
     bootstrap_repo_paths(Path(__file__))
-    from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
+    from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_pipeline
 
     return _build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),

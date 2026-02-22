@@ -376,7 +376,7 @@ def _release_definition(
 
 def main() -> int:
     bootstrap_repo_paths(Path(__file__))
-    from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
+    from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_pipeline
 
     base_url = get_env(
         'DOLPHINSCHEDULER_BASE_URL',
