@@ -44,8 +44,8 @@ def _build_input_memmap(path: Path, shape: Tuple[int, int], dtype: str, np) -> o
     return data
 
 
-@step(inputs=('raw',), outputs=('scaled',))
-def scale_array(data):
+@step(name='scale_array', inputs=('raw',), outputs=('scaled',))
+def _scale_array(data):
     return data * 2.0
 
 
@@ -56,7 +56,7 @@ def _build_io_manager(np) -> IOManager:
     return manager
 
 
-def run_memmap_poc() -> Dict[str, object]:
+def _run_memmap_poc() -> Dict[str, object]:
     np = _require_numpy()
     if np is None:
         return {
@@ -97,7 +97,7 @@ def run_memmap_poc() -> Dict[str, object]:
                 run_context=run_context,
                 require_run_context=True,
             )
-            .steps(extract, scale_array, load)
+            .steps(extract, _scale_array, load)
             .build()
         )
         result = run_pipeline_with_io(spec, io_manager)
@@ -122,8 +122,8 @@ def run_memmap_poc() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_memmap_payload() -> Dict[str, object]:
-    payload = run_memmap_poc()
+def _build_memmap_payload() -> Dict[str, object]:
+    payload = _run_memmap_poc()
     if payload.get('skipped'):
         return payload
     payload['steps'] = (
@@ -138,6 +138,11 @@ def build_memmap_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_memmap_payload()
+
+def main() -> None:
+    payload = _build_memmap_payload()
     print('payload:', payload)
+
+
+if __name__ == '__main__':
+    main()

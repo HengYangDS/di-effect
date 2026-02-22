@@ -130,7 +130,7 @@ def _soda_quality(rows: List[Row]) -> Dict[str, object]:
     return report.to_dict()
 
 
-def build_quality_lineage_payload() -> Dict[str, object]:
+def _build_quality_lineage_payload() -> Dict[str, object]:
     spec = build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date='2026-01-02',
@@ -186,9 +186,9 @@ def build_quality_lineage_payload() -> Dict[str, object]:
     }
 
 
-def run_quality_lineage_poc() -> Dict[str, object]:
+def _run_quality_lineage_poc() -> Dict[str, object]:
     artifacts_dir, keep = _resolve_artifacts_dir()
-    payload = build_quality_lineage_payload()
+    payload = _build_quality_lineage_payload()
     write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])
     write_json(artifacts_dir / 'lineage_graph.json', payload['lineage'])
     write_json(artifacts_dir / 'quality_reports.json', payload['quality'])
@@ -205,8 +205,9 @@ def run_quality_lineage_poc() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = run_quality_lineage_poc()
+
+def main() -> None:
+    payload = _run_quality_lineage_poc()
     print('name:', payload['name'])
     print('datasets:', payload['datasets'])
     print('lineage_edges:', payload['lineage_edges'])
@@ -214,3 +215,7 @@ if __name__ == '__main__':
     print('quality_ge_available:', payload['quality']['great_expectations']['available'])
     print('quality_soda_available:', payload['quality']['soda_core']['available'])
     print('artifacts_dir:', payload['artifacts_dir'])
+
+
+if __name__ == '__main__':
+    main()

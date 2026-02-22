@@ -66,8 +66,10 @@ def _build_io_manager(s3_store) -> IOManager:
     return manager
 
 
-@step(inputs=('fundamentals_rows',), outputs=('fundamentals_curated',))
-def transform_fundamentals(rows: List[Row]) -> List[Row]:
+@step(
+    name='transform_fundamentals', inputs=('fundamentals_rows',), outputs=('fundamentals_curated',)
+)
+def _transform_fundamentals(rows: List[Row]) -> List[Row]:
     return [
         {
             'symbol': row['symbol'],
@@ -80,7 +82,7 @@ def transform_fundamentals(rows: List[Row]) -> List[Row]:
 
 
 @step(name='prepare_export', inputs=('fundamentals_curated',), outputs=('fundamentals_export',))
-def prepare_export(rows: List[Row]) -> List[Row]:
+def _prepare_export(rows: List[Row]) -> List[Row]:
     return [
         {
             'symbol': row['symbol'],
@@ -92,7 +94,7 @@ def prepare_export(rows: List[Row]) -> List[Row]:
     ]
 
 
-def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
+def _build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(trade_date='2024-01-02')
     source = s3_source(uri='s3://demo-bucket/a_share_fundamentals_raw.csv', fmt='csv')
     sink = rdbms_sink(
@@ -135,12 +137,12 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
             run_context=run_context,
             require_run_context=True,
         )
-        .steps(extract, parse_fundamentals, transform_fundamentals, load_db)
+        .steps(extract, parse_fundamentals, _transform_fundamentals, load_db)
         .build()
     )
 
 
-def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
+def _build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(trade_date='2024-01-02')
     source = rdbms_source(
         table='a_share_fundamentals',
@@ -157,12 +159,12 @@ def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
             run_context=run_context,
             require_run_context=True,
         )
-        .steps(extract, prepare_export, load_object)
+        .steps(extract, _prepare_export, load_object)
         .build()
     )
 
 
-def run_db_object_store_etl() -> Dict[str, object]:
+def _run_db_object_store_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -174,10 +176,10 @@ def run_db_object_store_etl() -> Dict[str, object]:
         }
         io_manager = _build_io_manager(s3_store)
 
-        load_spec = build_object_store_to_db_poc(base_dir)
+        load_spec = _build_object_store_to_db_poc(base_dir)
         load_result = run_pipeline_with_io(load_spec, io_manager)
 
-        export_spec = build_db_to_object_store_poc(base_dir)
+        export_spec = _build_db_to_object_store_poc(base_dir)
         export_result = run_pipeline_with_io(export_spec, io_manager)
 
         return {
@@ -200,8 +202,8 @@ def run_db_object_store_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_db_object_store_payload() -> Dict[str, object]:
-    payload = run_db_object_store_etl()
+def _build_db_object_store_payload() -> Dict[str, object]:
+    payload = _run_db_object_store_etl()
     payload['object_to_db']['steps'] = (
         'extract_fundamentals',
         'parse_fundamentals',
@@ -220,7 +222,12 @@ def build_db_object_store_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_db_object_store_payload()
+
+def main() -> None:
+    payload = _build_db_object_store_payload()
     print('object_to_db:', payload['object_to_db'])
     print('db_to_object:', payload['db_to_object'])
+
+
+if __name__ == '__main__':
+    main()

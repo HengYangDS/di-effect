@@ -91,7 +91,7 @@ def _build_catalog_entries() -> List[CatalogEntry]:
     ]
 
 
-def run_datahub_emit_poc() -> Dict[str, object]:
+def _run_datahub_emit_poc() -> Dict[str, object]:
     artifacts_dir, keep = _resolve_artifacts_dir()
     entries = _build_catalog_entries()
     platform = _env('DI_EFFECT_DATAHUB_PLATFORM', 'dolphindb')
@@ -154,11 +154,16 @@ def run_datahub_emit_poc() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = run_datahub_emit_poc()
+
+def main() -> None:
+    payload = _run_datahub_emit_poc()
     print('entries:', payload['entries'])
     print('emit_requested:', payload['emit_requested'])
     print('datahub_available:', payload['datahub_available'])
     print('emitted_count:', payload['emitted_count'])
     print('emit_error:', payload['emit_error'])
     print('artifacts_dir:', payload['artifacts_dir'])
+
+
+if __name__ == '__main__':
+    main()

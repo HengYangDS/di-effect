@@ -65,8 +65,8 @@ def _build_io_manager() -> IOManager:
     return manager
 
 
-@step(inputs=('bars_raw',), outputs=('bars_curated',))
-def transform_bars(rows: List[Row]) -> List[Row]:
+@step(name='transform_bars', inputs=('bars_raw',), outputs=('bars_curated',))
+def _transform_bars(rows: List[Row]) -> List[Row]:
     return [
         {
             'trade_date': row['trade_date'],
@@ -79,7 +79,7 @@ def transform_bars(rows: List[Row]) -> List[Row]:
     ]
 
 
-def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
+def _build_rdbms_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
     sql_path = base_dir / 'daily_prices.sql'
     sql_path.write_text('SELECT * FROM daily_prices', encoding='utf-8')
@@ -115,18 +115,18 @@ def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
         'a_share_rdbms_to_ddb_csv',
         run_context=run_context,
         require_run_context=True,
-    ).steps(extract, transform_bars, load_ddb, load_csv)
+    ).steps(extract, _transform_bars, load_ddb, load_csv)
     return builder.build()
 
 
-def run_rdbms_etl() -> Dict[str, object]:
+def _run_rdbms_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
         db_path = base_dir / 'daily_prices.db'
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
-        spec = build_rdbms_poc(base_dir)
+        spec = _build_rdbms_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         ddb_path = base_dir / 'a_share_daily_ddb.json'
         csv_path = base_dir / 'a_share_daily_curated.csv'
@@ -148,8 +148,8 @@ def run_rdbms_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_rdbms_payload() -> Dict[str, object]:
-    payload = run_rdbms_etl()
+def _build_rdbms_payload() -> Dict[str, object]:
+    payload = _run_rdbms_etl()
     payload['steps'] = (
         'extract_rdbms',
         'transform_bars',
@@ -163,8 +163,9 @@ def build_rdbms_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_rdbms_payload()
+
+def main() -> None:
+    payload = _build_rdbms_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
     print('edges:', payload['edges'])
@@ -172,3 +173,7 @@ if __name__ == '__main__':
     print('rows_out:', payload['rows_out'])
     print('sinks_written:', payload['sinks_written'])
     print(payload['mermaid'])
+
+
+if __name__ == '__main__':
+    main()

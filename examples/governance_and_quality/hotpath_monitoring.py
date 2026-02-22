@@ -57,7 +57,7 @@ def _resolve_artifacts_dir() -> Tuple[Path, bool]:
     name='ingest_tick_events',
     outputs=('ds://ods/market/tick_ods',),
 )
-def ingest_tick_events() -> None:
+def _ingest_tick_events() -> None:
     return None
 
 
@@ -70,7 +70,7 @@ def ingest_tick_events() -> None:
         'schema.version': '1.0',
     },
 )
-def minute_base_v0() -> None:
+def _minute_base_v0() -> None:
     return None
 
 
@@ -79,7 +79,7 @@ def minute_base_v0() -> None:
     inputs=('ds://market/minute_base',),
     outputs=('ds://market/minute_patch',),
 )
-def minute_patch() -> None:
+def _minute_patch() -> None:
     return None
 
 
@@ -92,11 +92,11 @@ def minute_patch() -> None:
         'schema.version': '1.0',
     },
 )
-def publish_minute_rt() -> None:
+def _publish_minute_rt() -> None:
     return None
 
 
-def build_hot_path_health_payload() -> Dict[str, object]:
+def _build_hot_path_health_payload() -> Dict[str, object]:
     spec = (
         pipeline(
             'hot_path_health_snapshot',
@@ -110,11 +110,11 @@ def build_hot_path_health_payload() -> Dict[str, object]:
                 'release.version': '2026.1',
             },
         )
-        .steps(ingest_tick_events, minute_base_v0, minute_patch, publish_minute_rt)
-        .connect(ingest_tick_events, minute_base_v0)
-        .connect(minute_base_v0, minute_patch)
-        .connect(minute_base_v0, publish_minute_rt)
-        .connect(minute_patch, publish_minute_rt)
+        .steps(_ingest_tick_events, _minute_base_v0, _minute_patch, _publish_minute_rt)
+        .connect(_ingest_tick_events, _minute_base_v0)
+        .connect(_minute_base_v0, _minute_patch)
+        .connect(_minute_base_v0, _publish_minute_rt)
+        .connect(_minute_patch, _publish_minute_rt)
         .build()
     )
     snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -127,9 +127,9 @@ def build_hot_path_health_payload() -> Dict[str, object]:
     }
 
 
-def run_hot_path_health_poc() -> Dict[str, object]:
+def _run_hot_path_health_poc() -> Dict[str, object]:
     artifacts_dir, keep = _resolve_artifacts_dir()
-    payload = build_hot_path_health_payload()
+    payload = _build_hot_path_health_payload()
     write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])
     payload['artifacts_dir'] = str(artifacts_dir)
     if not keep:
@@ -144,8 +144,13 @@ def run_hot_path_health_poc() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    result = run_hot_path_health_poc()
+
+def main() -> None:
+    result = _run_hot_path_health_poc()
     print('name:', result['name'])
     print('datasets:', result['datasets'])
     print('artifacts_dir:', result['artifacts_dir'])
+
+
+if __name__ == '__main__':
+    main()

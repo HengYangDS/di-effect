@@ -95,7 +95,7 @@ def _build_io_manager(store: Mapping[object, Mapping[str, object]]) -> IOManager
     return manager
 
 
-def build_redis_snapshot_poc(base_dir: Path) -> PipelineSpec:
+def _build_redis_snapshot_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(trade_date='2026-01-02')
     source = redis_source(
         'redis://localhost:6379/0',
@@ -118,13 +118,13 @@ def build_redis_snapshot_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
-def run_redis_snapshot_etl() -> Dict[str, object]:
+def _run_redis_snapshot_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
         store = _build_store()
         io_manager = _build_io_manager(store)
-        spec = build_redis_snapshot_poc(base_dir)
+        spec = _build_redis_snapshot_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         snapshot = result.datasets['snapshot']
         sink_path = base_dir / 'redis_snapshot.json'
@@ -140,8 +140,8 @@ def run_redis_snapshot_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_redis_snapshot_payload() -> Dict[str, object]:
-    payload = run_redis_snapshot_etl()
+def _build_redis_snapshot_payload() -> Dict[str, object]:
+    payload = _run_redis_snapshot_etl()
     payload['steps'] = (
         'extract_redis',
         'load_snapshot',
@@ -153,8 +153,9 @@ def build_redis_snapshot_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_redis_snapshot_payload()
+
+def main() -> None:
+    payload = _build_redis_snapshot_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
     print('edges:', payload['edges'])
@@ -162,3 +163,7 @@ if __name__ == '__main__':
     print('snapshot_keys:', payload['snapshot_keys'])
     print('sink_written:', payload['sink_written'])
     print(payload['mermaid'])
+
+
+if __name__ == '__main__':
+    main()
