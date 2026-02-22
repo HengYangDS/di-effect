@@ -1,6 +1,7 @@
 # Specs
 
-Specs are repository-first design contracts for non-trivial behavior changes.
+OpenSPEC specs are repo-first design contracts for non-trivial behavior changes. SSOT remains
+authoritative; specs should link to relevant SSOT/ADR entries.
 
 ## When To Write A Spec
 
@@ -13,8 +14,13 @@ Specs are repository-first design contracts for non-trivial behavior changes.
 - Use `specs/template.md` as the baseline.
 - Keep scope tight and list explicit non-goals.
 - Record constraints, risks, and validation steps.
+- Add references to SSOT/ADR entries instead of duplicating them.
 
 ## Review Expectations
 
-- Specs are the source of truth for intent.
+- Specs are the source of truth for intent at the repo level.
 - Changes should include a spec delta in `changes/`.
+
+## Index
+
+- `specs/0001-open-spec-process.md` - OpenSPEC workflow and promotion path to SSOT/ADR.

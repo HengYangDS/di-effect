@@ -1,10 +1,13 @@
 # Decisions
 
-Architecture decisions record durable choices with context and consequences.
+OpenSPEC decisions capture durable, repo-level choices that are not yet SSOT ADRs. SSOT and ADRs
+remain authoritative; this folder records local decisions and references them.
 
 ## When To Write A Decision
 
-- Long-lived tradeoffs, tooling choices, or architectural pivots.
+- Long-lived tradeoffs, tooling choices, or architectural pivots that do not yet require an ADR.
+- Any choice that affects multiple packages but stays within existing ADR/SSOT constraints.
+- Any OpenSPEC workflow definition or governance change.
 
 ## Naming
 
@@ -13,3 +16,15 @@ Architecture decisions record durable choices with context and consequences.
 ## Structure
 
 - Use `decisions/template.md` as the baseline.
+- Include references to relevant SSOT/ADR entries instead of duplicating content.
+
+## Workflow
+
+1. Draft a spec in `specs/` if behavior or API changes are involved.
+2. Record the durable choice here when it is accepted.
+3. Add a change note in `changes/` for the implementation delta.
+4. Promote to SSOT/ADR when the decision crosses architecture boundaries.
+
+## Index
+
+- `decisions/0001-open-spec-governance.md` - OpenSPEC governance for repo-local specs/decisions/changes.
