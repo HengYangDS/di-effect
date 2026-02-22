@@ -2,60 +2,37 @@
 
 - **Status**: Ready for Deployment
 - **Last Updated**: 2026-02-21
-- **Reference map**:
-  [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
-  -> Fa -> Shu -> Yong)
+- **Reference map**: [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 - **Doc ID**: DOC-ROOT-013
-- **Version**: 1.0
+- **Version**: 1.1
 
 ---
 
-## Executive Summary
+## Summary
 
-This checklist guides deployment of the di-effect documentation portal to ReadTheDocs, following
-completion of Phase 9 (CI/CD Integration & Format Validation).
+This checklist guides deployment of the di-effect documentation portal to ReadTheDocs after Phase 9
+(CI/CD integration and format validation).
 
-**Current State**: ✅ All infrastructure ready, build tested locally, ready to deploy
+Current state: infrastructure ready, local build validated, deployment ready.
 
 ---
 
-## Pre-Deployment Validation ✅
+## Pre-Deployment Validation
 
 ### Local Build Testing
 
-- [x] HTML build successful (`python -m sphinx -b html docs var/artifacts/docs/html`)
-
-  - Status: ✅ Completed 2026-02-20 15:03
-  - Output: 412 source files processed
-  - Location: `var/artifacts/docs/html/`
-
-- [x] Linkcheck validation passed
-  (`python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck`)
-
-  - Status: ✅ Completed 2026-02-20 (Phase 9)
-  - Results: No broken internal links
-  - External issues: 2 dolphindb.com links (expected), redirects acceptable
+- [x] HTML build successful (`python -m sphinx -b html docs var/artifacts/docs/html`). Status:
+  Completed 2026-02-20 15:03. Output: 412 source files processed. Location:
+  `var/artifacts/docs/html/`.
+- [x] Linkcheck validation passed (`python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck`).
+  Status: Completed 2026-02-20. Result: no broken internal links. External issues: two
+  dolphindb.com links (expected redirects).
 
 ### Configuration Files
 
-- [x] `.readthedocs.yml` exists and configured
-
-  - Sphinx 7.x specified
-  - Python 3.12 specified
-  - MyST parser in requirements
-  - Mermaid code fences supported (lexer registered in docs/conf.py)
-
-- [x] `docs/conf.py` configured
-
-  - Project metadata set
-  - MyST parser enabled
-  - RTD theme configured
-  - Extensions loaded
-
-- [x] `docs/index.rst` exists
-
-  - Entry point defined
-  - TOC tree configured
+- [x] `.readthedocs.yml` exists and configured (Sphinx 7.x, Python 3.12, MyST parser, Mermaid lexer).
+- [x] `docs/conf.py` configured (metadata, MyST, RTD theme, extensions).
+- [x] `docs/index.rst` exists (entry point + toctree).
 
 ### Documentation Quality
 
@@ -69,64 +46,37 @@ completion of Phase 9 (CI/CD Integration & Format Validation).
 
 ## ReadTheDocs Setup
 
-### Account & Project Setup
+### Account and Project Setup
 
-- [ ] **Create ReadTheDocs account** (if not exists)
-
-  - URL: <https://readthedocs.org/>
-  - Login method: GitHub OAuth recommended
-
-- [ ] **Import project to ReadTheDocs**
-
-  - Navigate to: <https://readthedocs.org/dashboard/import/>
-  - Select GitHub repository: `anthropics/di-effect` (or your fork)
-  - Project name: `di-effect`
-  - Repository URL: Auto-detected from GitHub
+- [ ] Create ReadTheDocs account (if needed). URL: https://readthedocs.org/. Login via GitHub OAuth.
+- [ ] Import project. URL: https://readthedocs.org/dashboard/import/. Select repository
+  `anthropics/di-effect` (or fork), project name `di-effect`.
 
 ### Project Configuration
 
-- [ ] **Configure project settings**
-
-  - Admin → Settings → General
-    - Default branch: `master`
-    - Default version: `latest`
-    - Privacy level: Public (or Private if needed)
-
-- [ ] **Enable version control**
-
-  - Admin → Versions
-    - Activate `master` branch
-    - Activate `dev` branch (optional)
-    - Enable version tags (for releases)
-
-- [ ] **Configure advanced settings**
-
-  - Admin → Advanced Settings
-    - Python interpreter: CPython 3.x
-    - Requirements file: `.config/requirements/requirements-dev.txt` (optional)
-    - Documentation type: Sphinx
-    - Sphinx configuration file: `docs/conf.py`
+- [ ] Configure general settings (Admin -> Settings -> General):
+  - Default branch: `master`
+  - Default version: `latest`
+  - Privacy level: Public (or Private if required)
+- [ ] Enable versions (Admin -> Versions):
+  - Activate `master`
+  - Activate `dev` (optional)
+  - Enable tags for releases
+- [ ] Configure advanced settings (Admin -> Advanced Settings):
+  - Python interpreter: CPython 3.x
+  - Requirements file: `.config/requirements/requirements-dev.txt` (optional)
+  - Documentation type: Sphinx
+  - Sphinx configuration file: `docs/conf.py`
 
 ### Build Configuration
 
-- [ ] **Verify `.readthedocs.yml` detection**
-
-  - Check Admin → Advanced Settings
-  - Confirm "Using .readthedocs.yml" is displayed
-
-- [ ] **Trigger initial build**
-
-  - Builds → Build Version
-  - Monitor build log for errors
-  - Expected: Successful build with ~412 pages
+- [ ] Verify `.readthedocs.yml` detection (Admin -> Advanced Settings should show "Using .readthedocs.yml").
+- [ ] Trigger initial build (Builds -> Build Version). Expect ~412 pages.
 
 ### Domain Setup (Optional)
 
-- [ ] **Configure custom domain** (if desired)
-  - Admin → Domains
-  - Add custom domain: `docs.di-effect.io` (example)
-  - Follow DNS configuration instructions
-  - Add CNAME record: `docs.di-effect.io` → `di-effect.readthedocs.io`
+- [ ] Configure custom domain (Admin -> Domains). Example domain: `docs.di-effect.io`.
+  - DNS: add CNAME `docs.di-effect.io` -> `di-effect.readthedocs.io`.
 
 ---
 
@@ -134,60 +84,24 @@ completion of Phase 9 (CI/CD Integration & Format Validation).
 
 ### Functional Testing
 
-- [ ] **Verify homepage loads**
-
-  - URL: `https://di-effect.readthedocs.io/`
-  - Check: Project overview displays correctly
-
-- [ ] **Test navigation**
-
-  - Sidebar navigation works
-  - TOC (table of contents) functional
-  - Search bar operational
-
-- [ ] **Verify key pages**
-
+- [ ] Verify homepage loads: `https://di-effect.readthedocs.io/`.
+- [ ] Confirm navigation: sidebar, toctree, search bar.
+- [ ] Verify key pages:
   - SSOT README: `https://di-effect.readthedocs.io/en/latest/ssot/README.html`
   - Quick Start: `https://di-effect.readthedocs.io/en/latest/ssot/core/00/01_QUICK_START.html`
   - ADR Index: `https://di-effect.readthedocs.io/en/latest/ssot/adr/README.html`
-
-- [ ] **Test search functionality**
-
-  - Search for "DI+Effect"
-  - Search for "ADR-001"
-  - Search for "Resource limits"
-  - Verify results are relevant
-
-- [ ] **Check Mermaid diagrams**
-
-  - Verify diagrams render correctly
-  - Test examples in ADRs and guides
+- [ ] Test search queries: "DI+Effect", "ADR-001", "Resource limits".
+- [ ] Verify Mermaid diagram rendering in ADRs and guides.
 
 ### Performance Testing
 
-- [ ] **Page load times**
+- [ ] Page load times: homepage < 2s, content pages < 1s, search < 1s.
+- [ ] Mobile responsiveness: navigation, layout, readability.
 
-  - Homepage: < 2 seconds
-  - Documentation pages: < 1 second
-  - Search results: < 1 second
+### Analytics (Optional)
 
-- [ ] **Mobile responsiveness**
-
-  - Test on mobile device or browser dev tools
-  - Verify navigation menu works
-  - Check readability on small screens
-
-### Analytics Setup (Optional)
-
-- [ ] **Enable ReadTheDocs analytics**
-
-  - Admin → Analytics
-  - Review traffic statistics
-
-- [ ] **Configure Google Analytics** (if desired)
-
-  - Admin → Integrations
-  - Add Google Analytics tracking ID
+- [ ] Enable ReadTheDocs analytics (Admin -> Analytics).
+- [ ] Configure Google Analytics (Admin -> Integrations).
 
 ---
 
@@ -195,31 +109,26 @@ completion of Phase 9 (CI/CD Integration & Format Validation).
 
 ### GitHub Actions Integration
 
-- [ ] **Verify webhook configured**
+- [ ] Verify webhook configured. Expected: auto-configured by ReadTheDocs.
+- [ ] Test build trigger on push to `dev`.
 
-  - ReadTheDocs → Admin → Integrations
-  - GitHub webhook should be auto-configured
-  - Test: Push to dev branch, verify build triggers
+### Build Notifications
 
-- [ ] **Configure build notifications**
-
-  - Admin → Notifications
-  - Add email notifications for failed builds
-  - Add Slack/Discord webhook (optional)
+- [ ] Add email notifications for failed builds (Admin -> Notifications).
+- [ ] Add Slack/Discord webhook (optional).
 
 ### Pre-commit Hooks
 
-- [x] **Pre-commit hooks active** (already configured)
-  - `check-doc-links` runs before commit
-  - `check-doc-size` runs before commit
-  - Catches issues before push
+- [x] Documentation pre-commit hooks active:
+  - `check-doc-links`
+  - `check-doc-size`
 
 ### GitHub Actions Workflow
 
-- [x] **Documentation quality workflow active** (already deployed)
+- [x] Documentation quality workflow active:
   - `.github/workflows/documentation-quality.yml`
-  - Runs on push to dev/master
-  - Validates links, size, metrics
+  - Runs on push to `dev`/`master`
+  - Validates links, size, and metrics
 
 ---
 
@@ -227,56 +136,55 @@ completion of Phase 9 (CI/CD Integration & Format Validation).
 
 ### Regular Maintenance
 
-**Weekly**:
+Weekly:
 
 - [ ] Review ReadTheDocs build logs
-- [ ] Check for broken external links
-- [ ] Monitor search analytics
+- [ ] Check external links
+- [ ] Review search analytics
 
-**Monthly**:
+Monthly:
 
 - [ ] Update documentation dependencies
-- [ ] Review and address Sphinx warnings
+- [ ] Review and resolve Sphinx warnings
 - [ ] Audit documentation metrics
 
-**Quarterly**:
+Quarterly:
 
 - [ ] Review documentation structure
-- [ ] Update style guide if needed
+- [ ] Update the style guide if needed
 - [ ] Refactor oversized documents
 
 ### Incident Response
 
-**Build Failures**:
+Build failures:
 
-1. Check ReadTheDocs build log
-2. Run local Sphinx build: `python -m sphinx -b html docs var/artifacts/docs/html`
-3. Fix identified issues
-4. Push fix and verify rebuild succeeds
+1. Check ReadTheDocs build log.
+2. Run local Sphinx build: `python -m sphinx -b html docs var/artifacts/docs/html`.
+3. Fix identified issues.
+4. Push fix and verify rebuild succeeds.
 
-**Broken Links**:
+Broken links:
 
-1. Run linkcheck: `python -m scripts.lint.check_doc_links`
-2. Fix or update broken links
-3. Re-run validation
-4. Commit and push
+1. Run linkcheck: `python -m scripts.lint.check_doc_links`.
+2. Fix or update broken links.
+3. Re-run validation.
+4. Commit and push.
 
-**Search Issues**:
+Search issues:
 
-1. Rebuild documentation (triggers search index update)
-2. Clear browser cache
-3. Contact ReadTheDocs support if persistent
+1. Rebuild documentation (refreshes search index).
+2. Clear browser cache.
+3. Contact ReadTheDocs support if persistent.
 
 ---
 
 ## Rollback Procedure
 
-### If Build Fails
+### Build Failures
 
-#### Option 1: Revert to previous version
+Option 1: revert to previous version:
 
 ```bash
-
 # Revert last commit
 git revert HEAD
 git push origin master
@@ -284,19 +192,18 @@ git push origin master
 # ReadTheDocs will auto-rebuild from previous commit
 ```
 
-##### Option 2: Pin to specific version
+Option 2: pin to a stable version:
 
-- Admin → Versions
+- Admin -> Versions
 - Activate previous stable version
 - Deactivate broken version
-- Fix issue offline, then re-activate
+- Fix offline, then re-activate
 
-### If Content Issues Found
+### Content Issues
 
-**Emergency fix**:
+Emergency fix:
 
 ```bash
-
 # Fix content locally
 vim docs/ssot/problematic_file.md
 
@@ -312,15 +219,15 @@ git push origin master
 
 ## Success Criteria
 
-### Must-Have (Blocking)
+Must-have (blocking):
 
-- [ ] ✅ Documentation builds without errors
-- [ ] ✅ All internal links work correctly
-- [ ] ✅ Navigation is functional
-- [ ] ✅ Search returns relevant results
-- [ ] ✅ Mobile view is usable
+- [ ] Documentation builds without errors
+- [ ] All internal links work correctly
+- [ ] Navigation is functional
+- [ ] Search returns relevant results
+- [ ] Mobile view is usable
 
-### Nice-to-Have (Non-blocking)
+Nice-to-have (non-blocking):
 
 - [ ] Custom domain configured
 - [ ] Analytics tracking enabled
@@ -330,19 +237,19 @@ git push origin master
 
 ---
 
-## Contact & Support
+## Contact and Support
 
-### ReadTheDocs Support
+ReadTheDocs support:
 
-- Documentation: <https://docs.readthedocs.io/>
-- Community: <https://community.readthedocs.org/>
-- Status: <https://status.readthedocs.io/>
+- Documentation: https://docs.readthedocs.io/
+- Community: https://community.readthedocs.org/
+- Status: https://status.readthedocs.io/
 
-### Project Contacts
+Project contacts:
 
-- Documentation Owner: [Your Name/Team]
-- Technical Contact: [DevOps/SRE Team]
-- Emergency Contact: [On-call rotation]
+- Documentation owner: [Your Name/Team]
+- Technical contact: [DevOps/SRE Team]
+- Emergency contact: [On-call rotation]
 
 ---
 
@@ -355,16 +262,16 @@ git push origin master
 | Account setup         | 15 minutes      | One-time setup         |
 | Project configuration | 30 minutes      | First deployment       |
 | Initial build         | 5-10 minutes    | ReadTheDocs build time |
-| Testing & validation  | 30 minutes      | Functional testing     |
-| **Total**             | **~90 minutes** | First deployment       |
+| Testing and validation| 30 minutes      | Functional testing     |
+| Total                 | ~90 minutes     | First deployment       |
 
 ### Subsequent Deployments
 
-Automatic on every push to master:
+Automatic on every push to `master`:
 
 - Build trigger: < 1 minute
 - Build time: 5-10 minutes
-- **Total: ~10 minutes** (automated)
+- Total: ~10 minutes (automated)
 
 ---
 
@@ -373,7 +280,6 @@ Automatic on every push to master:
 ### Local Testing
 
 ```bash
-
 # HTML build
 python -m sphinx -b html docs var/artifacts/docs/html
 
@@ -388,7 +294,6 @@ python -m sphinx -b html docs var/artifacts/docs/html
 ### Quality Checks
 
 ```bash
-
 # Link validation (internal)
 python -m scripts.lint.check_doc_links
 
@@ -405,7 +310,6 @@ python -m scripts.checks.check_doc_metrics
 ### Maintenance
 
 ```bash
-
 # Automatic format fixes
 python -m scripts.maintenance.fix_doc_format
 
@@ -420,20 +324,15 @@ python -m scripts.run.run_policy
 
 ## Appendix B: Troubleshooting
 
-### Common Issues
+Common issues and fixes:
 
-**Issue**: Sphinx build fails with "Unknown directive: mermaid" **Solution**: Use fenced Mermaid
-code blocks (triple backticks + `mermaid`, lexer-only) or add `sphinxcontrib-mermaid` to
-`di-effect-core[docs]` and `docs/conf.py` if directive rendering is required.
-
-**Issue**: Links broken after deployment **Solution**: Check if using relative paths correctly
-(should be `../` not `/`)
-
-**Issue**: Search returns no results **Solution**: Rebuild documentation to regenerate search index
-
-**Issue**: Version switcher not working **Solution**: Activate versions in ReadTheDocs admin panel
-
-**Issue**: PDF build fails **Solution**: Check if all images/diagrams are compatible with LaTeX
+- Sphinx build fails with "Unknown directive: mermaid". Use fenced Mermaid blocks (` ```mermaid `)
+  or add `sphinxcontrib-mermaid` to `di-effect-core[docs]` and `docs/conf.py` if directive
+  rendering is required.
+- Links broken after deployment. Check relative paths (use `../` not `/`).
+- Search returns no results. Rebuild documentation to regenerate the search index.
+- Version switcher not working. Activate versions in ReadTheDocs admin panel.
+- PDF build fails. Validate images and diagrams for LaTeX compatibility.
 
 ---
 
@@ -441,7 +340,7 @@ code blocks (triple backticks + `mermaid`, lexer-only) or add `sphinxcontrib-mer
 
 | Version | Date       | Changes                                 |
 | ------- | ---------- | --------------------------------------- |
-| 1.1     | 2026-02-21 | Align RTD Python version + Mermaid note |
+| 1.1     | 2026-02-21 | Align RTD Python version and Mermaid note |
 | 1.0     | 2026-02-20 | Initial deployment checklist created    |
 
 ---
@@ -450,4 +349,4 @@ code blocks (triple backticks + `mermaid`, lexer-only) or add `sphinxcontrib-mer
 
 - **Prepared by**: Documentation Optimization Team
 - **Status**: Ready for Deployment
-- **Next**: Execute ReadTheDocs setup (Section: "ReadTheDocs Setup")
+- **Next**: Execute ReadTheDocs setup (see "ReadTheDocs Setup")

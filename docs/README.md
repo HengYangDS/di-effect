@@ -1,19 +1,19 @@
 # DI+Effect Documentation
 
-This is the documentation hub for the di-effect repository. It maps the SSOT design system and
-the research archive, and provides role-based entry points.
+This is the documentation hub for the di-effect repository. It maps the SSOT design system and the
+research archive, and provides role-based entry points.
 
 ---
 
 ## Start Here
 
-| Role                 | Start Here                                                       | Time   | Next Steps                                                                                                               |
-| -------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| New Developer        | [QUICKSTART.md](QUICKSTART.md)                                   | 15 min | [Quick Start Guide](ssot/core/00/01_QUICK_START.md) -> [Code Examples](ssot/guides/usage/01_CODE_EXAMPLES.md)             |
-| Technical Architect  | [ARCHITECTURE.md](ARCHITECTURE.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/README.md)                                        |
-| Product Manager      | [Project Status](ssot/core/00/00_STATUS.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
-| SRE / DevOps         | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS/README.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
-| Researcher           | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |
+| Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
+| ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| New Developer       | [QUICKSTART.md](QUICKSTART.md)                                   | 15 min | [Quick Start Guide](ssot/core/00/01_QUICK_START.md) -> [Code Examples](ssot/guides/usage/01_CODE_EXAMPLES.md)             |
+| Technical Architect | [ARCHITECTURE.md](ARCHITECTURE.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/README.md)                                        |
+| Product Manager     | [Project Status](ssot/core/00/00_STATUS.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
+| SRE / DevOps        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS/README.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
+| Researcher          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |
 
 ---
 
@@ -59,22 +59,22 @@ Research (Exploration) -> POC Validation -> Evidence Pack -> SSOT Proposal -> AD
 
 ### Core Documentation (Normative)
 
-| Section              | Files | Purpose                             | Entry Point                                                    |
-| -------------------- | ----- | ----------------------------------- | -------------------------------------------------------------- |
-| Core Design          | 18    | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
-| ADRs                 | 36    | Architecture decisions              | [adr/README.md](ssot/adr/README.md)                            |
-| Reference Guides     | 10    | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
-| Usage Guides         | 3     | Code examples, migration            | [usage/README.md](ssot/guides/usage/README.md)                 |
-| Data Platform        | 50+   | Data engineering patterns           | [data-platform/README.md](ssot/guides/data-platform/README.md) |
-| Performance          | 6     | Benchmarks, tuning, monitoring      | [perf/README.md](ssot/guides/perf/README.md)                   |
-| Design               | 2     | Style guides, organization          | [design/README.md](ssot/guides/design/README.md)               |
+| Section          | Files | Purpose                             | Entry Point                                                    |
+| ---------------- | ----- | ----------------------------------- | -------------------------------------------------------------- |
+| Core Design      | 18    | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
+| ADRs             | 36    | Architecture decisions              | [adr/README.md](ssot/adr/README.md)                            |
+| Reference Guides | 10    | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
+| Usage Guides     | 3     | Code examples, migration            | [usage/README.md](ssot/guides/usage/README.md)                 |
+| Data Platform    | 50+   | Data engineering patterns           | [data-platform/README.md](ssot/guides/data-platform/README.md) |
+| Performance      | 6     | Benchmarks, tuning, monitoring      | [perf/README.md](ssot/guides/perf/README.md)                   |
+| Design           | 2     | Style guides, organization          | [design/README.md](ssot/guides/design/README.md)               |
 
 ### Research Documentation (Exploratory)
 
-| Section      | Files | Purpose                             | Entry Point                                                    |
-| ------------ | ----- | ----------------------------------- | -------------------------------------------------------------- |
-| DolphinDB    | 128   | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
-| Governance   | 87    | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
+| Section    | Files | Purpose                             | Entry Point                                                    |
+| ---------- | ----- | ----------------------------------- | -------------------------------------------------------------- |
+| DolphinDB  | 128   | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
+| Governance | 87    | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
 
 ---
 
