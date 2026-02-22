@@ -18,7 +18,6 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.optional.core import optional_available
 from di_effect_data.cdc.checkpoint import build_checkpoint
 from di_effect_data.cdc.checkpoint import build_watermark
 from di_effect_data.cdc.events import normalize_cdc_events
@@ -33,19 +32,15 @@ from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 from di_effect_data.runtime import RunContext
-from di_effect_db.dolphindb.client import create_dolphindb_session
 from di_effect_orchestration.airflow import AirflowAdapter
 from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload
 from di_effect_orchestration.xcom import materialize_payload
-from di_effect_stdlib.config.env import get_env
-from di_effect_stdlib.config.env import get_env_bool
 from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 from examples.quant_scenarios._daily_factor_pipeline.core import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.core import DOS_PATH
-from examples.quant_scenarios._daily_factor_pipeline.core import DOLPHINDB
 from examples.quant_scenarios._daily_factor_pipeline.core import SQL_PATH
 from examples.quant_scenarios._daily_factor_pipeline.core import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.core import FactorRow
@@ -53,6 +48,8 @@ from examples.quant_scenarios._daily_factor_pipeline.core import Row
 from examples.quant_scenarios._daily_factor_pipeline.core import _build_cdc_events
 from examples.quant_scenarios._daily_factor_pipeline.core import _compute_factors
 from examples.quant_scenarios._daily_factor_pipeline.core import _connect_mysql_from_env
+from examples.quant_scenarios._daily_factor_pipeline.core import _connect_dolphindb_from_env
+from examples.quant_scenarios._daily_factor_pipeline.core import _ddb_env_config
 from examples.quant_scenarios._daily_factor_pipeline.core import _factor_stats_from_rows
 from examples.quant_scenarios._daily_factor_pipeline.core import _load_zipper_state
 from examples.quant_scenarios._daily_factor_pipeline.core import _reset_dolphindb_tables
@@ -150,16 +147,10 @@ def _run_airflow_io_step(
     resolved_meta = _resolve_sink_meta(meta, base_dir=step_ctx.base_dir)
     mysql_conn = None
     ddb_session = None
-    ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+    ddb_session, ddb_enabled = _connect_dolphindb_from_env()
     try:
         if 'source.type' in resolved_meta:
             mysql_conn = _connect_mysql_from_env()
-        if ddb_enabled and optional_available(DOLPHINDB):
-            ddb_session = create_dolphindb_session(
-                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-            )
         io_manager = _build_io_manager(
             mysql_conn=mysql_conn,
             ddb_session=ddb_session,
@@ -305,14 +296,11 @@ def _make_airflow_seed_step(trade_date_default: str):
             if callable(closer):
                 closer()
 
-        ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
-        reset_ddb = get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
-        if ddb_enabled and optional_available(DOLPHINDB) and reset_ddb:
-            ddb_session = create_dolphindb_session(
-                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-            )
+        ddb_config = _ddb_env_config()
+        ddb_session, ddb_enabled = _connect_dolphindb_from_env(
+            enabled=ddb_config.get('enabled'),
+        )
+        if ddb_enabled and ddb_config.get('reset'):
             try:
                 _reset_dolphindb_tables(ddb_session)
             finally:
@@ -369,13 +357,8 @@ def _make_airflow_compute_factor_step(trade_date_default: str):
         as_of_ts = as_of_ts_from_context(step_context)
         factor_rows: List[FactorRow] = []
         ddb_error = None
-        ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
-        if ddb_enabled and optional_available(DOLPHINDB):
-            ddb_session = create_dolphindb_session(
-                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-            )
+        ddb_session, ddb_enabled = _connect_dolphindb_from_env()
+        if ddb_enabled and ddb_session is not None:
             try:
                 ddb_result = _run_dolphindb_factor_script(
                     ddb_session,

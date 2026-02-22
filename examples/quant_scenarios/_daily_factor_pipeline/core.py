@@ -31,6 +31,7 @@ from di_effect_data.checkpoints import FileCheckpointStore
 from di_effect_dataeng.checks import resolve_quality_checks
 from di_effect_dataeng.csv_utils import write_csv_rows
 from di_effect_dataeng.quality.core import run_quality_checks
+from di_effect_db.dolphindb.client import create_dolphindb_session
 from di_effect_db.dolphindb.client import run_dolphindb_script
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.sql import read_sql_file
@@ -677,6 +678,32 @@ class _MySQLExecutor:
 
 
 # DolphinDB Helpers
+
+
+def _ddb_env_config() -> Dict[str, object]:
+    """Return DolphinDB env config."""
+    return {
+        'enabled': get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False),
+        'reset': get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True),
+        'url': get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+        'user': get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+        'password': get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+    }
+
+
+def _connect_dolphindb_from_env(*, enabled: Optional[bool] = None) -> Tuple[Optional[object], bool]:
+    """Connect DolphinDB from env config."""
+    config = _ddb_env_config()
+    if enabled is None:
+        enabled = bool(config['enabled'])
+    if not enabled or not optional_available(DOLPHINDB):
+        return None, False
+    session = create_dolphindb_session(
+        str(config['url']),
+        user=config['user'],
+        password=config['password'],
+    )
+    return session, True
 
 
 def _ddb_schema_spec(schema: str) -> Dict[str, object]:

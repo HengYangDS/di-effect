@@ -31,21 +31,19 @@ from di_effect_data.runtime import RunContext
 from di_effect_data.script_registry import ScriptArtifact
 from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
-from di_effect_db.dolphindb.client import create_dolphindb_session
-from di_effect_stdlib.config.env import get_env
-from di_effect_stdlib.config.env import get_env_bool
 from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 from examples.quant_scenarios._daily_factor_pipeline.airflow import _export_airflow_payload
 from examples.quant_scenarios._daily_factor_pipeline.core import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.core import DOS_PATH
-from examples.quant_scenarios._daily_factor_pipeline.core import DOLPHINDB
 from examples.quant_scenarios._daily_factor_pipeline.core import SQL_PATH
 from examples.quant_scenarios._daily_factor_pipeline.core import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.core import FactorRow
 from examples.quant_scenarios._daily_factor_pipeline.core import Row
+from examples.quant_scenarios._daily_factor_pipeline.core import _connect_dolphindb_from_env
 from examples.quant_scenarios._daily_factor_pipeline.core import _connect_mysql_from_env
+from examples.quant_scenarios._daily_factor_pipeline.core import _ddb_env_config
 from examples.quant_scenarios._daily_factor_pipeline.core import _resolve_artifacts_dir
 from examples.quant_scenarios._daily_factor_pipeline.core import _reset_dolphindb_tables
 from examples.quant_scenarios._daily_factor_pipeline.core import _run_dolphindb_factor_script
@@ -72,8 +70,10 @@ def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, o
     checkpoint_path = base_dir / 'snapshot_checkpoint.json'
     mysql_conn = None
     ddb_session = None
-    ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
-    reset_ddb = get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
+    ddb_config = _ddb_env_config()
+    ddb_session, ddb_enabled = _connect_dolphindb_from_env(
+        enabled=ddb_config.get('enabled'),
+    )
     ddb_error = None
     try:
         mysql_conn = _connect_mysql_from_env()
@@ -82,16 +82,8 @@ def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, o
         store = FileCheckpointStore(str(checkpoint_path))
         store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
 
-        if ddb_enabled and optional_available(DOLPHINDB):
-            ddb_session = create_dolphindb_session(
-                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-            )
-            if reset_ddb:
-                _reset_dolphindb_tables(ddb_session)
-        else:
-            ddb_enabled = False
+        if ddb_enabled and ddb_session is not None and ddb_config.get('reset'):
+            _reset_dolphindb_tables(ddb_session)
 
         spec = _build_quant_daily_cdc_pipeline(
             checkpoint_path=checkpoint_path, trade_date=trade_date
@@ -134,7 +126,10 @@ def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str
     trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     ddb_session = None
-    ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+    ddb_config = _ddb_env_config()
+    ddb_session, ddb_enabled = _connect_dolphindb_from_env(
+        enabled=ddb_config.get('enabled'),
+    )
     ddb_error = None
     try:
         run_context = build_run_context(
@@ -146,15 +141,6 @@ def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str
             symbology_id='INTERNAL_V1',
         )
         as_of_ts = as_of_ts_from_context(run_context)
-        if ddb_enabled and optional_available(DOLPHINDB):
-            ddb_session = create_dolphindb_session(
-                get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-            )
-        else:
-            ddb_enabled = False
-
         factor_rows: List[FactorRow] = []
         if ddb_enabled and ddb_session is not None:
             ddb_result = _run_dolphindb_factor_script(
@@ -268,19 +254,12 @@ def _prepare_e2e_state() -> _E2ERunState:
     store = FileCheckpointStore(str(checkpoint_path))
     store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
 
-    ddb_enabled = get_env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
-    reset_ddb = get_env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
-    ddb_session = None
-    if ddb_enabled and optional_available(DOLPHINDB):
-        ddb_session = create_dolphindb_session(
-            get_env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-            user=get_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-            password=get_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-        )
-        if reset_ddb:
-            _reset_dolphindb_tables(ddb_session)
-    else:
-        ddb_enabled = False
+    ddb_config = _ddb_env_config()
+    ddb_session, ddb_enabled = _connect_dolphindb_from_env(
+        enabled=ddb_config.get('enabled'),
+    )
+    if ddb_enabled and ddb_session is not None and ddb_config.get('reset'):
+        _reset_dolphindb_tables(ddb_session)
 
     return _E2ERunState(
         trade_date=trade_date,
