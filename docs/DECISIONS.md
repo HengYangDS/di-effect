@@ -4,7 +4,7 @@
 
 ---
 
-## 🎯 Quick Decision Tree
+## Quick Decision Tree
 
 ```text
 Start Here
@@ -51,7 +51,7 @@ Start Here
 
 ---
 
-## 📊 Decision Matrix by Use Case
+## Decision Matrix by Use Case
 
 ### Use Case 1: Simple Service with Dependencies
 
@@ -59,10 +59,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: Injector + Inject[T]
-📝 Example: examples/foundations/injector_basics.py
-⏱️ Time: 10 minutes
+```text
+Use: Injector + Inject[T]
+Example: examples/foundations/injector_basics.py
+Time: 10 minutes
 ```
 
 **Why**:
@@ -77,10 +77,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: Injector + Scope.SINGLETON
-📝 Example: examples/foundations/injector_scopes.py
-⏱️ Time: 15 minutes
+```text
+Use: Injector + Scope.SINGLETON
+Example: examples/foundations/injector_scopes.py
+Time: 15 minutes
 ```
 
 **Why**:
@@ -95,10 +95,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: Result[E, T]
-📝 Example: examples/foundations/result_basics.py
-⏱️ Time: 10 minutes
+```text
+Use: Result[E, T]
+Example: examples/foundations/result_basics.py
+Time: 10 minutes
 ```
 
 **Why**:
@@ -113,10 +113,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: Result[E, T] with flat_map()
-📝 Example: examples/foundations/result_patterns.py
-⏱️ Time: 15 minutes
+```text
+Use: Result[E, T] with flat_map()
+Example: examples/foundations/result_patterns.py
+Time: 15 minutes
 ```
 
 **Why**:
@@ -131,10 +131,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: Effect[Config, E, T]
-📝 Example: examples/foundations/effect_basics.py
-⏱️ Time: 15 minutes
+```text
+Use: Effect[Config, E, T]
+Example: examples/foundations/effect_basics.py
+Time: 15 minutes
 ```
 
 **Why**:
@@ -149,10 +149,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: @step + pipeline()
-📝 Example: examples/dsl_and_pipelines/pipeline_hello_world.py
-⏱️ Time: 10 minutes
+```text
+Use: @step + pipeline()
+Example: examples/dsl_and_pipelines/pipeline_hello_world.py
+Time: 10 minutes
 ```
 
 **Why**:
@@ -167,10 +167,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: CDC → PIT table construction
-📝 Example: examples/cdc_and_pit/cdc_to_pit.py
-⏱️ Time: 25 minutes
+```text
+Use: CDC → PIT table construction
+Example: examples/cdc_and_pit/cdc_to_pit.py
+Time: 25 minutes
 ```
 
 **Why**:
@@ -185,10 +185,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: Lazy[T]
-📝 Example: examples/foundations/lazy_dependencies.py
-⏱️ Time: 20 minutes
+```text
+Use: Lazy[T]
+Example: examples/foundations/lazy_dependencies.py
+Time: 20 minutes
 ```
 
 **Why**:
@@ -203,10 +203,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: Retry with exponential backoff
-📝 Example: ../examples/notebooks/quickstart/production_patterns.ipynb
-⏱️ Time: 45 minutes
+```text
+Use: Retry with exponential backoff
+Example: ../examples/notebooks/quickstart/production_patterns.ipynb
+Time: 45 minutes
 ```
 
 **Why**:
@@ -221,10 +221,10 @@ Start Here
 
 **Decision**:
 
-```python
-✅ Use: Multi-source fusion pipeline
-📝 Example: examples/data_fusion/multi_source_fusion.py
-⏱️ Time: 30 minutes
+```text
+Use: Multi-source fusion pipeline
+Example: examples/data_fusion/multi_source_fusion.py
+Time: 30 minutes
 ```
 
 **Why**:
@@ -235,7 +235,7 @@ Start Here
 
 ---
 
-## 🔀 Pattern Combination Guide
+## Pattern Combination Guide
 
 ### Combination 1: DI + Result
 
@@ -337,30 +337,30 @@ pipeline("quant_daily")
 
 ---
 
-## 🎯 Performance vs Simplicity Trade-offs
+## Performance vs Simplicity Trade-offs
 
 ### Trade-off 1: SINGLETON vs TRANSIENT
 
-| Factor            | SINGLETON                 | TRANSIENT                     |
-| ----------------- | ------------------------- | ----------------------------- |
-| **Performance**   | ✅ Faster (reuse)         | ⚠️ Slower (create each time)  |
-| **Memory**        | ✅ Less (single instance) | ⚠️ More (multiple instances)  |
-| **Thread Safety** | ⚠️ Needs consideration    | ✅ No shared state            |
-| **Testing**       | ⚠️ Harder (shared state)  | ✅ Easier (isolated)          |
-| **Use When**      | DB connections, config    | Request handlers, calculators |
+| Factor            | SINGLETON              | TRANSIENT                     |
+| ----------------- | ---------------------- | ----------------------------- |
+| **Performance**   | Faster (reuse)         | Slower (create each time)     |
+| **Memory**        | Less (single instance) | More (multiple instances)     |
+| **Thread Safety** | Needs consideration    | No shared state               |
+| **Testing**       | Harder (shared state)  | Easier (isolated)             |
+| **Use When**      | DB connections, config | Request handlers, calculators |
 
 **Recommendation**: Default to SINGLETON for expensive objects, TRANSIENT otherwise
 
 ### Trade-off 2: Result vs Exceptions
 
-| Factor              | Result[E,T]              | Exceptions                    |
-| ------------------- | ------------------------ | ----------------------------- |
-| **Explicitness**    | ✅ Visible in type       | ❌ Hidden in implementation   |
-| **Forced Handling** | ✅ Compiler enforces     | ❌ Optional catch             |
-| **Composition**     | ✅ map/flat_map          | ⚠️ Try/catch nesting          |
-| **Performance**     | ✅ No stack unwinding    | ⚠️ Expensive for flow control |
-| **Learning Curve**  | ⚠️ Requires FP knowledge | ✅ Familiar to most           |
-| **Use When**        | Business errors          | Platform failures             |
+| Factor              | Result[E,T]           | Exceptions                 |
+| ------------------- | --------------------- | -------------------------- |
+| **Explicitness**    | Visible in type       | Hidden in implementation   |
+| **Forced Handling** | Compiler enforces     | Optional catch             |
+| **Composition**     | map/flat_map          | Try/catch nesting          |
+| **Performance**     | No stack unwinding    | Expensive for flow control |
+| **Learning Curve**  | Requires FP knowledge | Familiar to most           |
+| **Use When**        | Business errors       | Platform failures          |
 
 **Recommendation**: Use Result[E,T] for expected errors, exceptions for unexpected failures
 
@@ -368,24 +368,24 @@ pipeline("quant_daily")
 
 | Factor          | Effect[R,E,T]           | Direct Execution           |
 | --------------- | ----------------------- | -------------------------- |
-| **Testability** | ✅ Easy (mock context)  | ⚠️ Harder                  |
-| **Flexibility** | ✅ Multiple contexts    | ❌ Single execution path   |
-| **Simplicity**  | ⚠️ More complex         | ✅ Straightforward         |
-| **Performance** | ⚠️ Lambda overhead      | ✅ Direct call             |
+| **Testability** | Easy (mock context)     | Harder                     |
+| **Flexibility** | Multiple contexts       | Single execution path      |
+| **Simplicity**  | More complex            | Straightforward            |
+| **Performance** | Lambda overhead         | Direct call                |
 | **Use When**    | Need config flexibility | Simple, one-off operations |
 
 **Recommendation**: Use Effect when you need context flexibility, direct execution for simple cases
 
 ### Trade-off 4: Pipeline DSL vs Imperative Code
 
-| Factor              | Pipeline DSL         | Imperative Code    |
-| ------------------- | -------------------- | ------------------ |
-| **Readability**     | ✅ Declarative       | ⚠️ Procedural      |
-| **Parallelization** | ✅ Automatic         | ❌ Manual          |
-| **Debugging**       | ⚠️ Abstraction layer | ✅ Direct          |
-| **Orchestration**   | ✅ Export to Airflow | ❌ Rewrite needed  |
-| **Learning Curve**  | ⚠️ DSL to learn      | ✅ Standard Python |
-| **Use When**        | Complex DAGs         | Simple scripts     |
+| Factor              | Pipeline DSL      | Imperative Code |
+| ------------------- | ----------------- | --------------- |
+| **Readability**     | Declarative       | Procedural      |
+| **Parallelization** | Automatic         | Manual          |
+| **Debugging**       | Abstraction layer | Direct          |
+| **Orchestration**   | Export to Airflow | Rewrite needed  |
+| **Learning Curve**  | DSL to learn      | Standard Python |
+| **Use When**        | Complex DAGs      | Simple scripts  |
 
 **Recommendation**: Use Pipeline DSL for workflows needing orchestration, imperative for scripts
 
@@ -397,24 +397,24 @@ pipeline("quant_daily")
 
 **Recommended**:
 
-- ✅ Injector + Inject[T]
-- ✅ Result[E,T] for errors
-- ✅ Simple pipelines with @step
+- Injector + Inject[T]
+- Result[E,T] for errors
+- Simple pipelines with @step
 
 **Avoid**:
 
-- ❌ Over-engineering with Effect everywhere
-- ❌ Complex pipeline DSL for simple ETL
-- ❌ Lazy[T] unless circular dependencies exist
+- Over-engineering with Effect everywhere
+- Complex pipeline DSL for simple ETL
+- Lazy[T] unless circular dependencies exist
 
 ### Medium Project (10-50 services)
 
 **Add**:
 
-- ✅ Scope management (SINGLETON/TRANSIENT)
-- ✅ Effect[R,E,T] for configuration flexibility
-- ✅ PipelineSpec for orchestration
-- ✅ Checkpoint pattern for reliability
+- Scope management (SINGLETON/TRANSIENT)
+- Effect[R,E,T] for configuration flexibility
+- PipelineSpec for orchestration
+- Checkpoint pattern for reliability
 
 **Patterns**:
 
@@ -426,11 +426,11 @@ pipeline("quant_daily")
 
 **Add**:
 
-- ✅ AsyncInjector for async dependencies
-- ✅ Lazy[T] for circular dependency resolution
-- ✅ CDC/PIT for data consistency
-- ✅ DataHub integration for lineage
-- ✅ Production patterns (retry, monitoring, etc.)
+- AsyncInjector for async dependencies
+- Lazy[T] for circular dependency resolution
+- CDC/PIT for data consistency
+- DataHub integration for lineage
+- Production patterns (retry, monitoring, etc.)
 
 **Patterns**:
 
@@ -443,11 +443,11 @@ pipeline("quant_daily")
 
 **Add**:
 
-- ✅ Complete governance (quality + lineage + compliance)
-- ✅ Multi-team coordination patterns
-- ✅ Advanced monitoring and alerting
-- ✅ Disaster recovery patterns
-- ✅ Cost optimization strategies
+- Complete governance (quality + lineage + compliance)
+- Multi-team coordination patterns
+- Advanced monitoring and alerting
+- Disaster recovery patterns
+- Cost optimization strategies
 
 **Patterns**:
 
@@ -458,9 +458,9 @@ pipeline("quant_daily")
 
 ---
 
-## 🔍 Anti-Patterns to Avoid
+## Anti-Patterns to Avoid
 
-### ❌ Anti-Pattern 1: Global Injector
+### Anti-Pattern 1: Global Injector
 
 **Bad**:
 
@@ -486,7 +486,7 @@ def some_function(service: Inject[MyService]):
     pass
 ```
 
-### ❌ Anti-Pattern 2: Result for Platform Errors
+### Anti-Pattern 2: Result for Platform Errors
 
 **Bad**:
 
@@ -512,7 +512,7 @@ def read_file(path: str) -> str:
     return Path(path).read_text()
 ```
 
-### ❌ Anti-Pattern 3: Overusing Lazy[T]
+### Anti-Pattern 3: Overusing Lazy[T]
 
 **Bad**:
 
@@ -548,7 +548,7 @@ class Service:
 
 Only use Lazy[T] for breaking circular dependencies.
 
-### ❌ Anti-Pattern 4: Exception-Based Flow Control
+### Anti-Pattern 4: Exception-Based Flow Control
 
 **Bad**:
 
@@ -573,7 +573,7 @@ result = get_user(123)
 user = result.value if result.is_success() else create_default_user()
 ```
 
-### ❌ Anti-Pattern 5: Monolithic Pipeline Steps
+### Anti-Pattern 5: Monolithic Pipeline Steps
 
 **Bad**:
 
@@ -610,7 +610,7 @@ def enrich_data(data: list) -> list:
 
 ---
 
-## ✅ Decision Checklist
+## Decision Checklist
 
 Before choosing a pattern, ask:
 

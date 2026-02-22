@@ -36,15 +36,15 @@ pip --version
 
 **Pros**:
 
-- ✅ No repository cloning needed
-- ✅ Automatic dependency resolution
-- ✅ Easy version pinning
-- ✅ Standard pip workflow
+- No repository cloning needed
+- Automatic dependency resolution
+- Easy version pinning
+- Standard pip workflow
 
 **Cons**:
 
-- ⚠️ Requires SSH access for each install
-- ⚠️ Full repo download for each package
+- Requires SSH access for each install
+- Full repo download for each package
 
 #### Install Core Package
 
@@ -81,15 +81,15 @@ pip install -r requirements.txt
 
 **Pros**:
 
-- ✅ Full source code access
-- ✅ Easy local modifications
-- ✅ Fast re-installs
-- ✅ Single repository clone
+- Full source code access
+- Easy local modifications
+- Fast re-installs
+- Single repository clone
 
 **Cons**:
 
-- ⚠️ Requires more disk space
-- ⚠️ Manual updates needed
+- Requires more disk space
+- Manual updates needed
 
 #### Clone Repository
 
@@ -123,13 +123,13 @@ git checkout v0.3.1  # or latest tag
 
 **Pros**:
 
-- ✅ Fastest installation
-- ✅ Standard pip workflow
-- ✅ Caching benefits
+- Fastest installation
+- Standard pip workflow
+- Caching benefits
 
 **Cons**:
 
-- ⚠️ Requires internal PyPI server setup
+- Requires internal PyPI server setup
 
 #### Configure Internal PyPI
 
@@ -154,14 +154,14 @@ pip install di-effect-data==0.3.0
 
 **Pros**:
 
-- ✅ Works offline
-- ✅ Fastest install
-- ✅ No network dependency
+- Works offline
+- Fastest install
+- No network dependency
 
 **Cons**:
 
-- ⚠️ Manual wheel distribution
-- ⚠️ Version management overhead
+- Manual wheel distribution
+- Version management overhead
 
 #### Download Wheels
 
@@ -231,7 +231,7 @@ package list.
 ### Verify Installation
 
 ```bash
-python -c "from di_effect_core import Injector, Result; print('✅ di-effect-core installed')"
+python -c "from di_effect_core import Injector, Result; print('di-effect-core installed')"
 ```
 
 ### Check Version
@@ -359,7 +359,7 @@ pip install git+ssh://...
 After installation:
 
 1. **Quick Start**: Read [QUICKSTART.md](QUICKSTART.md)
-2. **Examples**: Explore [examples](examples.md)
+2. **Examples**: Explore [EXAMPLES](EXAMPLES.md)
 3. **Architecture**: Review [ARCHITECTURE.md](ARCHITECTURE.md)
 4. **API Docs**: See [README.md](README.md) for detailed documentation
 

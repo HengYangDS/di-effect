@@ -7,6 +7,7 @@
   -> Fa -> Shu -> Yong)
 - **Doc ID**: DOC-ROOT-013
 - **Version**: 1.1
+- **Back**: [README.md](README.md)
 
 ---
 
@@ -248,7 +249,7 @@ Nice-to-have (non-blocking):
 ReadTheDocs support:
 
 - Documentation: [docs.readthedocs.io](https://docs.readthedocs.io/)
-- Community: [community.readthedocs.org](https://community.readthedocs.org/)
+- Community: [community.readthedocs.org](https://readthedocs.org/)
 - Status: [status.readthedocs.io](https://status.readthedocs.io/)
 
 Project contacts:

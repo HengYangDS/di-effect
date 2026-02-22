@@ -12,7 +12,7 @@ All Docs
    ../QUICKSTART
    ../README
    ../TESTING
-   ../examples
+   ../EXAMPLES
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE
    ../release/RELEASE_NOTES_v0.3.0

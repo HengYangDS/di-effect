@@ -1,16 +1,17 @@
 # DI+Effect Framework - SSOT Design Documentation
 
-- **Project**: di-effect-core DI+Effect framework
-- **Phase**: Design + implementation complete; release readiness in progress
-- **Last Updated**: 2026-02-21
 - **Status**: Active
+- **Last Updated**: 2026-02-21
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
-  → Fa → Shu → Yong)
+  -> Fa -> Shu -> Yong)
+- **Project**: di-effect-core DI+Effect framework
+- **Phase**: Design + implementation complete; release readiness in progress
+- **Back**: [../README.md](../README.md)
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 | Document                                                  | Purpose                  | Read Time |
 | --------------------------------------------------------- | ------------------------ | --------- |
@@ -18,11 +19,11 @@
 | [Project Status](core/00/00_STATUS.md)                    | Project status overview  | 15 min    |
 | [Quick Start Guide](core/00/01_QUICK_START.md)            | API reference + examples | 30 min    |
 
-**Recommended path**: Quick Reference → Status → Quick Start Guide → Explore by section
+**Recommended path**: Quick Reference -> Status -> Quick Start Guide -> Explore by section
 
 ---
 
-## 📚 Key Documents
+## Key Documents
 
 ### Essential References
 
@@ -40,7 +41,7 @@
 
 ---
 
-## 🗺️ Documentation Map
+## Documentation Map
 
 ### Core Design (18 documents)
 
@@ -107,7 +108,7 @@ Key ADRs:
 
 ---
 
-## 🧭 Navigation by Role
+## Navigation by Role
 
 ### New Developer
 
@@ -139,7 +140,7 @@ Key ADRs:
 
 ---
 
-## 📊 Documentation Statistics
+## Documentation Statistics
 
 - **Total Documents**: 144 markdown files
 - **Core Design**: 18 documents (architecture, types, implementation)
@@ -157,7 +158,7 @@ Key ADRs:
 
 ---
 
-## 🔨 Maintenance
+## Maintenance
 
 ### Autonomous Workflow
 
@@ -183,9 +184,9 @@ All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linkin
 
 ---
 
-## 🔗 Related Documentation
+## Related Documentation
 
-- **Repository Root**: See [../../README.md](../../README.md) for overall documentation hub
+- **Documentation Hub**: See [../README.md](../README.md) for overall documentation hub
 - **Research Documentation**: See [../research/README.md](../research/README.md) for exploratory
   findings
 - **QUICKSTART**: See [../QUICKSTART.md](../QUICKSTART.md) for environment setup
@@ -193,7 +194,7 @@ All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linkin
 
 ---
 
-## 📝 Recent Updates
+## Recent Updates
 
 | Date       | Update                                                                       |
 | ---------- | ---------------------------------------------------------------------------- |
@@ -203,5 +204,5 @@ All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linkin
 | 2026-02-13 | Update MapBackend ADR to v1.4                                                |
 
 **For detailed document structure**, see
-[guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md) **For reading
-guidance**, see [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md)
+[guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md). **For reading
+guidance**, see [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md).

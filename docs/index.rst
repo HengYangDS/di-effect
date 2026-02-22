@@ -1,7 +1,8 @@
 di-effect Documentation
 =======================
 
-Welcome to the DI+Effect documentation hub. This site provides a curated entry point into our comprehensive documentation suite.
+Welcome to the DI+Effect documentation hub. This site provides a curated entry point into our
+comprehensive documentation suite.
 
 Two Document Types
 ------------------
@@ -12,7 +13,7 @@ Location: ``docs/ssot/``
 **Research** - Exploratory investigation documentation with informal, evaluative, evolving research notes.
 Location: ``docs/research/``
 
-**Relationship**: Research findings generate evidence → SSOT captures binding decisions via ADRs.
+**Relationship**: Research findings generate evidence -> SSOT captures binding decisions via ADRs.
 
 Quick Start Paths
 -----------------
@@ -27,7 +28,7 @@ Quick Start Paths
 
    README
    QUICKSTART
-   examples
+   EXAMPLES
    ARCHITECTURE
    CONTRIBUTING
 
