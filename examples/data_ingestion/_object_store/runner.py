@@ -10,10 +10,8 @@ from typing import Dict
 
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline.plan import export_mermaid
-
 from examples.data_ingestion._object_store.constants import FTP_OBJECT_KEY
 from examples.data_ingestion._object_store.constants import OSS_OBJECT_KEY
-from examples.data_ingestion._object_store.constants import PIPELINE_NAME
 from examples.data_ingestion._object_store.constants import S3_BUCKET
 from examples.data_ingestion._object_store.constants import S3_KEY
 from examples.data_ingestion._object_store.io import _build_io_manager

@@ -55,6 +55,8 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
+
+
 @cache
 def _load_pipeline_components() -> Dict[str, object]:
     """Load pipeline components with optional path bootstrapping."""

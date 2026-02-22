@@ -11,7 +11,6 @@ from typing import Dict
 
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline.plan import export_mermaid
-
 from examples.data_ingestion._rdbms_connector.constants import DB_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import SINK_CSV_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import SINK_DDB_FILENAME

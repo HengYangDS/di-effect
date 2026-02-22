@@ -33,13 +33,10 @@ from di_effect_data.runtime import RunContext
 from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
 from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_dataeng.io_connectors.registry import register_rdbms_io
-from examples.solutions.data_platform._shared._io_utils import write_json
-from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
+from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _write_dolphindb
 from examples.quant_scenarios._daily_factor_pipeline.factors import _compute_factors
 from examples.quant_scenarios._daily_factor_pipeline.factors import _quality_factor_report
 from examples.quant_scenarios._daily_factor_pipeline.factors import _quality_snapshot_report
@@ -52,7 +49,9 @@ from examples.quant_scenarios._daily_factor_pipeline.types import Row
 from examples.quant_scenarios._daily_factor_pipeline.zipper import _expand_zipper_rows
 from examples.quant_scenarios._daily_factor_pipeline.zipper import _load_zipper_state
 from examples.quant_scenarios._daily_factor_pipeline.zipper import _save_zipper_state
-from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _write_dolphindb
+from examples.solutions.data_platform._shared._io_utils import write_json
+from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Helpers
@@ -472,5 +471,3 @@ def _build_quant_daily_cdc_pipeline(
         )
         .build()
     )
-
-

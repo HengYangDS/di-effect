@@ -14,8 +14,6 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.data_ingestion._hybrid_storage.constants import CURATED_KEY
 from examples.data_ingestion._hybrid_storage.constants import DB_FILENAME
 from examples.data_ingestion._hybrid_storage.constants import DEFAULT_TRADE_DATE
@@ -26,6 +24,7 @@ from examples.data_ingestion._hybrid_storage.constants import S3_BUCKET
 from examples.data_ingestion._hybrid_storage.steps import parse_fundamentals
 from examples.data_ingestion._hybrid_storage.steps import prepare_export
 from examples.data_ingestion._hybrid_storage.steps import transform_fundamentals
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

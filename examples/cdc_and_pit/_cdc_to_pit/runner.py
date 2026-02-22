@@ -9,9 +9,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.io_runtime import run_pipeline_with_io
-
+from di_effect_data.pipeline.plan import export_mermaid
 from examples.cdc_and_pit._cdc_to_pit.constants import CHECKPOINT_FILENAME
 from examples.cdc_and_pit._cdc_to_pit.constants import DB_FILENAME
 from examples.cdc_and_pit._cdc_to_pit.constants import ZIPPER_FILENAME

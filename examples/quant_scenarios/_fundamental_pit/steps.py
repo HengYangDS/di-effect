@@ -15,7 +15,6 @@ from di_effect_data.pipeline.steps import step
 from di_effect_dataeng.checks import check_drift_psi
 from di_effect_dataeng.checks import check_row_count
 from di_effect_dataeng.quality.core import run_quality_checks
-
 from examples.quant_scenarios._fundamental_pit.quality import _check_columns
 from examples.quant_scenarios._fundamental_pit.quality import _quality_report
 from examples.quant_scenarios._fundamental_pit.types import Row

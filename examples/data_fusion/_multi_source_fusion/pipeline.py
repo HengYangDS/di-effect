@@ -14,10 +14,6 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
-from examples.data_fusion._multi_source_fusion.constants import CSV_FILENAME
-from examples.data_fusion._multi_source_fusion.constants import DB_FILENAME
 from examples.data_fusion._multi_source_fusion.constants import DEFAULT_TRADE_DATE
 from examples.data_fusion._multi_source_fusion.constants import FUSED_CSV_FILENAME
 from examples.data_fusion._multi_source_fusion.constants import FUSED_DDB_FILENAME
@@ -26,6 +22,7 @@ from examples.data_fusion._multi_source_fusion.constants import SINK_DATABASE
 from examples.data_fusion._multi_source_fusion.constants import SINK_TABLE
 from examples.data_fusion._multi_source_fusion.constants import SQL_FILENAME
 from examples.data_fusion._multi_source_fusion.steps import merge_bars
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

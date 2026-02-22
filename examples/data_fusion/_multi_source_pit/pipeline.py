@@ -14,8 +14,6 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.data_fusion._multi_source_pit.constants import CHECKPOINT_FILENAME
 from examples.data_fusion._multi_source_pit.constants import CSV_FILENAME
 from examples.data_fusion._multi_source_pit.constants import DB_FILENAME
@@ -33,6 +31,7 @@ from examples.data_fusion._multi_source_pit.steps import select_checkpoint
 from examples.data_fusion._multi_source_pit.steps import select_events
 from examples.data_fusion._multi_source_pit.steps import select_metrics
 from examples.data_fusion._multi_source_pit.steps import select_zipper
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

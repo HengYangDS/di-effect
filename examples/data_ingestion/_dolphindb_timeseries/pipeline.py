@@ -10,8 +10,6 @@ from di_effect_data.io_spec.dolphindb import dolphindb_source
 from di_effect_data.memmap.steps import memmap_sink_step
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.data_ingestion._dolphindb_timeseries.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._dolphindb_timeseries.constants import MANIFEST_NAME
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DIRNAME
@@ -20,6 +18,7 @@ from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_FILES
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_SHAPE
 from examples.data_ingestion._dolphindb_timeseries.constants import PIPELINE_NAME
 from examples.data_ingestion._dolphindb_timeseries.steps import scale_factors
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

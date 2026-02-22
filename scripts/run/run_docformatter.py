@@ -1,0 +1,37 @@
+"""Run docformatter with environment guards."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib.util
+import subprocess
+import sys
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    if sys.version_info >= (3, 14):
+        print('Docformatter skipped: unsupported Python version >= 3.14')
+        return 0
+    if importlib.util.find_spec('docformatter') is None:
+        print('Docformatter not installed; install dev requirements to enable')
+        return 1
+    command = [
+        sys.executable,
+        '-m',
+        'docformatter',
+        '--in-place',
+        '--config',
+        'pyproject.toml',
+    ]
+    if len(sys.argv) > 1:
+        command.extend(sys.argv[1:])
+    return subprocess.call(command)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

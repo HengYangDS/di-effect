@@ -19,7 +19,6 @@ from typing import Tuple
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.sql import read_sql_file
 from di_effect_stdlib.config.env import get_env
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import ENV_REQUIRED_MYSQL
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _ensure_integration_env
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _trade_date

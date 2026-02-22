@@ -58,6 +58,7 @@ class Writer(Generic[E, T, W]):
         Returns:
             Writer that yields Success results.
         """
+
         def run() -> Result[Exception, Tuple[T, W]]:
             return Result.success(fn())
 
@@ -76,6 +77,7 @@ class Writer(Generic[E, T, W]):
         Returns:
             New Writer with mapped value.
         """
+
         def _mapped() -> Result[E, Tuple[U, W]]:
             return self._fn().map(lambda pair: (f(pair[0]), pair[1]))
 
@@ -90,6 +92,7 @@ class Writer(Generic[E, T, W]):
         Returns:
             New Writer that sequences the two computations.
         """
+
         def _chained() -> Result[E, Tuple[U, W]]:
             def _next(pair: Tuple[T, W]) -> Result[E, Tuple[U, W]]:
                 value, log = pair

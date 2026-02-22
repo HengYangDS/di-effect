@@ -11,7 +11,6 @@ from typing import Tuple
 from di_effect_dataeng.checks import check_row_count
 from di_effect_dataeng.quality.core import DataQualityCheck
 from di_effect_dataeng.quality.core import run_quality_checks
-
 from examples.quant_scenarios._fundamental_pit.types import Row
 
 # ============================================================================

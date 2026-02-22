@@ -10,7 +10,6 @@ from typing import List
 from typing import Tuple
 
 from di_effect_data.pipeline.steps import step
-
 from examples.quant_scenarios._minute_bars.types import Row
 
 # ============================================================================

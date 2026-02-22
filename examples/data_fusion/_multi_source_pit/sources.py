@@ -11,7 +11,6 @@ from typing import Tuple
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
-
 from examples.data_fusion._multi_source_pit.types import Row
 
 # ============================================================================

@@ -25,10 +25,9 @@ repos:
       # ------------------------------------------------------------------------
       - id: docformatter
         name: Docstring format (docformatter)
-        entry: python -m docformatter --in-place --config pyproject.toml
-        language: python
+        entry: python -m scripts.run.run_docformatter
+        language: system
         types: [python]
-        additional_dependencies: [docformatter==1.7.5, tomli]
       - id: ruff-check
         name: Ruff lint (changed files)
         entry: python -m ruff check
@@ -49,6 +48,7 @@ repos:
         name: Mypy type check (SSOT)
         entry: python -m scripts.run.run_mypy
         language: system
+        pass_filenames: false
         types: [python]
       - id: check-module-layout
         name: Check module layout (RUN-95)

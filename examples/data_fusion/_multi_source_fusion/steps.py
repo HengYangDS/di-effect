@@ -8,7 +8,6 @@ from typing import List
 
 from di_effect_data.fusion import merge_latest_rows
 from di_effect_data.pipeline.steps import step
-
 from examples.data_fusion._multi_source_fusion.types import Row
 
 # ============================================================================

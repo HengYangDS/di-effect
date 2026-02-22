@@ -9,7 +9,6 @@ from io import StringIO
 from typing import List
 
 from di_effect_data.pipeline.steps import step
-
 from examples.data_ingestion._hybrid_storage.types import Row
 
 # ============================================================================
@@ -42,7 +41,9 @@ def parse_fundamentals(raw: object) -> List[Row]:
     ]
 
 
-@step(name='transform_fundamentals', inputs=('fundamentals_rows',), outputs=('fundamentals_curated',))
+@step(
+    name='transform_fundamentals', inputs=('fundamentals_rows',), outputs=('fundamentals_curated',)
+)
 def transform_fundamentals(rows: List[Row]) -> List[Row]:
     """Transform fundamentals into curated metrics."""
     return [

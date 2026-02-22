@@ -12,14 +12,13 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.quant_scenarios._minute_bars.constants import DB_FILENAME
 from examples.quant_scenarios._minute_bars.constants import DEFAULT_TRADE_DATE
 from examples.quant_scenarios._minute_bars.constants import FEATURE_CSV_NAME
 from examples.quant_scenarios._minute_bars.constants import OUTPUT_DIRNAME
 from examples.quant_scenarios._minute_bars.constants import PIPELINE_NAME
 from examples.quant_scenarios._minute_bars.steps import compute_minute_features
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

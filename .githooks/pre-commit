@@ -144,6 +144,7 @@ def _check_violations() -> Dict[str, List[str]]:
 
 
 def main() -> int:
+    """Run staged-file validation and repo checks."""
     violations = _check_violations()
     if violations:
         print('ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.')

@@ -56,6 +56,7 @@ class State(Generic[S, E, T]):
         Returns:
             State that yields Success results.
         """
+
         def run(state: S) -> Result[Exception, Tuple[T, S]]:
             return Result.success(fn(state))
 
@@ -81,6 +82,7 @@ class State(Generic[S, E, T]):
         Returns:
             New State with mapped value.
         """
+
         def _mapped(state: S) -> Result[E, Tuple[U, S]]:
             return self._fn(state).map(lambda pair: (f(pair[0]), pair[1]))
 
@@ -95,6 +97,7 @@ class State(Generic[S, E, T]):
         Returns:
             New State that sequences the two computations.
         """
+
         def _chained(state: S) -> Result[E, Tuple[U, S]]:
             def _next(pair: Tuple[T, S]) -> Result[E, Tuple[U, S]]:
                 value, new_state = pair

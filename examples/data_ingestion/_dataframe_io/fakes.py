@@ -41,6 +41,7 @@ class _FakePandas:
     def read_feather(path: str, **kwargs: Any) -> Any:
         return ('pandas', 'feather', path, kwargs)
 
+
 class _FakePolarsFrame:
     def __init__(self, data: Any, **kwargs: Any) -> None:
         self.data = data
@@ -70,6 +71,7 @@ class _FakePolars:
     @staticmethod
     def read_ipc(path: str, **kwargs: Any) -> Any:
         return ('polars', 'feather', path, kwargs)
+
 
 class _FakeArrowParquet:
     @staticmethod

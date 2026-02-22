@@ -38,6 +38,7 @@ class _FakeRedis:
         def __init__(self, **kwargs: Any) -> None:
             self.kwargs = kwargs
 
+
 class _FakeKafkaConsumer:
     def __init__(self, *topics: str, **kwargs: Any) -> None:
         self.topics = topics
@@ -53,6 +54,7 @@ class _FakeKafka:
     KafkaConsumer = _FakeKafkaConsumer
     KafkaProducer = _FakeKafkaProducer
 
+
 class _FakePikaURLParameters:
     def __init__(self, url: str) -> None:
         self.url = url
@@ -66,6 +68,7 @@ class _FakePikaConnection:
 class _FakePika:
     URLParameters = _FakePikaURLParameters
     BlockingConnection = _FakePikaConnection
+
 
 class _FakeDolphinDbSession:
     def __init__(self) -> None:

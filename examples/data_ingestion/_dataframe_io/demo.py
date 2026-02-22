@@ -15,7 +15,6 @@ from di_effect_dataframe.io import read_parquet
 from di_effect_dataframe.io import write_csv
 from di_effect_dataframe.io import write_feather
 from di_effect_dataframe.io import write_parquet
-
 from examples.data_ingestion._dataframe_io.constants import CSV_INPUT
 from examples.data_ingestion._dataframe_io.constants import CSV_OUTPUT
 from examples.data_ingestion._dataframe_io.constants import FEATHER_COMPRESSION

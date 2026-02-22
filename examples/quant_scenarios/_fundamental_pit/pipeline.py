@@ -13,13 +13,11 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.quant_scenarios._fundamental_pit.constants import DEFAULT_TRADE_DATE
 from examples.quant_scenarios._fundamental_pit.constants import FACTOR_CSV_NAME
 from examples.quant_scenarios._fundamental_pit.constants import FACTOR_DDB_NAME
-from examples.quant_scenarios._fundamental_pit.constants import OUTPUT_DIRNAME
 from examples.quant_scenarios._fundamental_pit.constants import ORDERS_CSV_NAME
+from examples.quant_scenarios._fundamental_pit.constants import OUTPUT_DIRNAME
 from examples.quant_scenarios._fundamental_pit.constants import PIPELINE_NAME
 from examples.quant_scenarios._fundamental_pit.constants import PNL_JSON_NAME
 from examples.quant_scenarios._fundamental_pit.steps import build_fundamental_pit
@@ -30,6 +28,7 @@ from examples.quant_scenarios._fundamental_pit.steps import merge_fundamentals
 from examples.quant_scenarios._fundamental_pit.steps import simple_backtest
 from examples.quant_scenarios._fundamental_pit.steps import validate_factors_quality
 from examples.quant_scenarios._fundamental_pit.steps import validate_prices_quality
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

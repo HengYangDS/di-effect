@@ -22,9 +22,8 @@ from typing import Tuple
 from di_effect_orchestration.xcom import safe_path_component
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.loaders.files import load_env_file_fallback
-from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import ENV_FALLBACK_FILES
+from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
 
 # ============================================================================
 # Helpers

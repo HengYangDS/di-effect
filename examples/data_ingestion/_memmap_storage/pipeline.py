@@ -9,8 +9,6 @@ from pathlib import Path
 from di_effect_data.memmap.steps import memmap_sink_step
 from di_effect_data.memmap.steps import memmap_source_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.data_ingestion._memmap_storage.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._memmap_storage.constants import INPUT_FILENAME
 from examples.data_ingestion._memmap_storage.constants import MEMMAP_DTYPE
@@ -18,6 +16,7 @@ from examples.data_ingestion._memmap_storage.constants import MEMMAP_SHAPE
 from examples.data_ingestion._memmap_storage.constants import OUTPUT_FILENAME
 from examples.data_ingestion._memmap_storage.constants import PIPELINE_NAME
 from examples.data_ingestion._memmap_storage.steps import scale_array
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

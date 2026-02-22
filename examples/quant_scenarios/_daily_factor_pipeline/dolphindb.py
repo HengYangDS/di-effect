@@ -22,7 +22,6 @@ from di_effect_db.dolphindb.client import create_dolphindb_session
 from di_effect_db.dolphindb.client import run_dolphindb_script
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
-
 from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
 

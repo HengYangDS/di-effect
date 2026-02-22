@@ -55,6 +55,7 @@ class Reader(Generic[R, E, T]):
         Returns:
             Reader that yields Success results.
         """
+
         def run(ctx: R) -> Result[Exception, T]:
             return Result.success(fn(ctx))
 
@@ -91,6 +92,7 @@ class Reader(Generic[R, E, T]):
         Returns:
             New Reader that sequences the two computations.
         """
+
         def _lift(value: T) -> Effect[R, E, U]:
             return f(value).to_effect()
 

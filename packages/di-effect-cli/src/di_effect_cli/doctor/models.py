@@ -31,6 +31,7 @@ __all__ = [
 
 class PluginInfo(object):
     """Serializable view of a plugin's health and metadata."""
+
     __slots__ = (
         'app',
         'distribution',
@@ -106,6 +107,7 @@ class PluginInfo(object):
 
 class ConfigValue(object):
     """Serializable view of a resolved configuration value."""
+
     __slots__ = ('key', 'source', 'value')
 
     def __init__(self, key: str, value: object, source: str) -> None:

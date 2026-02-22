@@ -45,6 +45,7 @@ __all__ = [
 
 class BackpressureStrategy(str, Enum):
     """Backpressure strategies for bounded buffers."""
+
     BUFFER = 'buffer'
     DROP_OLDEST = 'drop_oldest'
     DROP_LATEST = 'drop_latest'

@@ -4,16 +4,12 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 from di_effect_data.io_spec.object_store import ftp_sink
 from di_effect_data.io_spec.object_store import oss_sink
 from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.data_ingestion._object_store.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._object_store.constants import FTP_URI
 from examples.data_ingestion._object_store.constants import OSS_URI
@@ -21,6 +17,7 @@ from examples.data_ingestion._object_store.constants import PIPELINE_NAME
 from examples.data_ingestion._object_store.constants import S3_BUCKET
 from examples.data_ingestion._object_store.constants import S3_KEY
 from examples.data_ingestion._object_store.steps import parse_bars
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

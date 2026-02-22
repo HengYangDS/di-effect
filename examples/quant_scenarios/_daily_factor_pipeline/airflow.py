@@ -36,32 +36,18 @@ from di_effect_orchestration.airflow import AirflowAdapter
 from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload
 from di_effect_orchestration.xcom import materialize_payload
-from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import DOS_PATH
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
-from examples.quant_scenarios._daily_factor_pipeline.factors import _compute_factors
-from examples.quant_scenarios._daily_factor_pipeline.factors import _factor_stats_from_rows
-from examples.quant_scenarios._daily_factor_pipeline.mysql import _connect_mysql_from_env
-from examples.quant_scenarios._daily_factor_pipeline.mysql import _seed_mysql_snapshots
-from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_run_id
-from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_trade_date
-from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_try_number
-from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_artifacts_dir
-from examples.quant_scenarios._daily_factor_pipeline.runtime import _trade_date
-from examples.quant_scenarios._daily_factor_pipeline.runtime import _ts_for
-from examples.quant_scenarios._daily_factor_pipeline.snapshot import _build_cdc_events
-from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
-from examples.quant_scenarios._daily_factor_pipeline.types import Row
-from examples.quant_scenarios._daily_factor_pipeline.zipper import _load_zipper_state
-from examples.quant_scenarios._daily_factor_pipeline.zipper import _save_zipper_state
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _connect_dolphindb_from_env
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _ddb_env_config
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _reset_dolphindb_tables
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _run_dolphindb_factor_script
+from examples.quant_scenarios._daily_factor_pipeline.factors import _compute_factors
+from examples.quant_scenarios._daily_factor_pipeline.factors import _factor_stats_from_rows
+from examples.quant_scenarios._daily_factor_pipeline.mysql import _connect_mysql_from_env
+from examples.quant_scenarios._daily_factor_pipeline.mysql import _seed_mysql_snapshots
 from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_io_manager
 from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_source
 from examples.quant_scenarios._daily_factor_pipeline.pipeline import _make_expand_zipper_step
@@ -73,6 +59,19 @@ from examples.quant_scenarios._daily_factor_pipeline.pipeline import _make_selec
 from examples.quant_scenarios._daily_factor_pipeline.pipeline import _make_select_factor_rows_step
 from examples.quant_scenarios._daily_factor_pipeline.pipeline import _make_select_factor_stats_step
 from examples.quant_scenarios._daily_factor_pipeline.pipeline import _make_select_watermark_step
+from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_run_id
+from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_trade_date
+from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_try_number
+from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_artifacts_dir
+from examples.quant_scenarios._daily_factor_pipeline.runtime import _trade_date
+from examples.quant_scenarios._daily_factor_pipeline.runtime import _ts_for
+from examples.quant_scenarios._daily_factor_pipeline.snapshot import _build_cdc_events
+from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
+from examples.quant_scenarios._daily_factor_pipeline.types import Row
+from examples.quant_scenarios._daily_factor_pipeline.zipper import _load_zipper_state
+from examples.quant_scenarios._daily_factor_pipeline.zipper import _save_zipper_state
+from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Helpers
@@ -512,4 +511,3 @@ def _build_quant_daily_airflow_pipeline(
         )
         .build()
     )
-

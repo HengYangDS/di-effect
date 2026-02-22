@@ -11,7 +11,6 @@ from typing import Dict
 
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline.plan import export_mermaid
-
 from examples.quant_scenarios._tick_snapshot.constants import FEATURES_FILENAME
 from examples.quant_scenarios._tick_snapshot.constants import OUTPUT_DIRNAME
 from examples.quant_scenarios._tick_snapshot.files import _bootstrap_files

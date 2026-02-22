@@ -16,7 +16,6 @@ from typing import List
 from typing import Mapping
 
 from di_effect_data.checkpoints import FileCheckpointStore
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import ZIPPER_STATE_KEY
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
 

@@ -9,7 +9,6 @@ from io import StringIO
 from typing import List
 
 from di_effect_data.pipeline.steps import step
-
 from examples.data_ingestion._object_store.types import Row
 
 # ============================================================================

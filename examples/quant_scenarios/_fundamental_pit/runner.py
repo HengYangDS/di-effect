@@ -18,7 +18,6 @@ from di_effect_governance.audit import build_audit_event
 from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.openlineage import openlineage_run_event
-
 from examples.quant_scenarios._fundamental_pit.constants import DB_FILENAME
 from examples.quant_scenarios._fundamental_pit.constants import FACTOR_CSV_NAME
 from examples.quant_scenarios._fundamental_pit.constants import FACTOR_DDB_NAME

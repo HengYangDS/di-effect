@@ -11,10 +11,9 @@ from typing import Dict
 
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline.plan import export_mermaid
-
-from examples.quant_scenarios._minute_bars.constants import OUTPUT_DIRNAME
-from examples.quant_scenarios._minute_bars.constants import FEATURE_CSV_NAME
 from examples.quant_scenarios._minute_bars.constants import DB_FILENAME
+from examples.quant_scenarios._minute_bars.constants import FEATURE_CSV_NAME
+from examples.quant_scenarios._minute_bars.constants import OUTPUT_DIRNAME
 from examples.quant_scenarios._minute_bars.io import _build_io_manager
 from examples.quant_scenarios._minute_bars.pipeline import build_a_share_minute_poc
 from examples.quant_scenarios._minute_bars.sqlite import _bootstrap_sqlite

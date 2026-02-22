@@ -14,7 +14,6 @@ from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline.plan import export_mermaid
-
 from examples.data_ingestion._memmap_storage.constants import INPUT_FILENAME
 from examples.data_ingestion._memmap_storage.constants import MEMMAP_DTYPE
 from examples.data_ingestion._memmap_storage.constants import MEMMAP_SHAPE

@@ -99,6 +99,7 @@ class Timer:
 
     def __call__(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Wrap a callable to time its execution."""
+
         @wraps(func, feature='stdlib.timer')
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             with self:

@@ -98,6 +98,7 @@ def _configure_benchmark_storage(config: pytest.Config) -> None:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config: pytest.Config) -> None:
+    """Prepare pytest runtime defaults and cleanup hooks."""
     _configure_basetemp(config)
     _configure_benchmark_storage(config)
     _cleanup_root_pycache()
@@ -105,5 +106,6 @@ def pytest_configure(config: pytest.Config) -> None:
 
 @pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
+    """Finalize pytest session and remove stray caches."""
     _ = (session, exitstatus)
     _cleanup_root_pycache()

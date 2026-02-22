@@ -58,6 +58,7 @@ class IO(Generic[E, T]):
         Returns:
             IO that yields Success or Failure results.
         """
+
         def run() -> Result[Exception, T]:
             try:
                 return Success(fn())
@@ -90,6 +91,7 @@ class IO(Generic[E, T]):
         Returns:
             New IO that sequences the two computations.
         """
+
         def _chained() -> Result[E, U]:
             return self._fn().flat_map(lambda value: f(value).run())
 

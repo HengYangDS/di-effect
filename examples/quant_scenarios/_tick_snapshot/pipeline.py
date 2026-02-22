@@ -12,8 +12,6 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.quant_scenarios._tick_snapshot.constants import DEFAULT_TRADE_DATE
 from examples.quant_scenarios._tick_snapshot.constants import FEATURES_FILENAME
 from examples.quant_scenarios._tick_snapshot.constants import OUTPUT_DIRNAME
@@ -21,6 +19,7 @@ from examples.quant_scenarios._tick_snapshot.constants import PIPELINE_NAME
 from examples.quant_scenarios._tick_snapshot.constants import SNAPSHOTS_FILENAME
 from examples.quant_scenarios._tick_snapshot.constants import TICKS_FILENAME
 from examples.quant_scenarios._tick_snapshot.steps import compute_micro_features
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

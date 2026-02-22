@@ -14,7 +14,6 @@ from di_effect_core.optional.core import optional_available
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.memmap.io import read_memmap_source
 from di_effect_data.pipeline.plan import export_mermaid
-
 from examples.data_ingestion._dolphindb_timeseries.constants import MANIFEST_NAME
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DIRNAME
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DTYPE
@@ -48,6 +47,7 @@ def _run_dolphindb_memmap_poc() -> Dict[str, object]:
         factors = np.arange(total_rows * MEMMAP_SHAPE[1], dtype=MEMMAP_DTYPE).reshape(
             (total_rows, MEMMAP_SHAPE[1])
         )
+
         def _read_ddb(_meta):
             return factors
 

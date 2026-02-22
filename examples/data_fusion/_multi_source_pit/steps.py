@@ -12,7 +12,6 @@ from di_effect_data.cdc.checkpoint import build_checkpoint
 from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.fusion import build_multi_source_cdc_payload
 from di_effect_data.pipeline.steps import step
-
 from examples.data_fusion._multi_source_pit.types import Event
 from examples.data_fusion._multi_source_pit.types import Row
 

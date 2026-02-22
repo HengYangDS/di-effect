@@ -12,14 +12,13 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
-
 from examples.data_fusion._multi_sink.constants import DEFAULT_TRADE_DATE
 from examples.data_fusion._multi_sink.constants import FEATURES_CSV_FILENAME
 from examples.data_fusion._multi_sink.constants import FEATURES_JSON_FILENAME
 from examples.data_fusion._multi_sink.constants import PIPELINE_NAME
 from examples.data_fusion._multi_sink.constants import SOURCE_FILENAME
 from examples.data_fusion._multi_sink.steps import transform_bars
+from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================
 # Public API

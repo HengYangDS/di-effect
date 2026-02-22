@@ -10,13 +10,12 @@ from typing import Dict
 
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.pipeline.plan import export_mermaid
-from examples.solutions.data_platform._shared._io_utils import write_csv
-
 from examples.data_fusion._multi_sink.constants import FEATURES_CSV_FILENAME
 from examples.data_fusion._multi_sink.constants import FEATURES_JSON_FILENAME
 from examples.data_fusion._multi_sink.constants import SOURCE_FILENAME
 from examples.data_fusion._multi_sink.io import _build_io_manager
 from examples.data_fusion._multi_sink.pipeline import build_multi_sink_poc
+from examples.solutions.data_platform._shared._io_utils import write_csv
 
 # ============================================================================
 # Public API
