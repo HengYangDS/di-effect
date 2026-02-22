@@ -45,12 +45,12 @@ def _build_io_manager(reader, np) -> IOManager:
     return manager
 
 
-@step(inputs=('factors_raw',), outputs=('factors_scaled',))
-def scale_factors(rows):
+@step(name='scale_factors', inputs=('factors_raw',), outputs=('factors_scaled',))
+def _scale_factors(rows):
     return rows * 2.0
 
 
-def run_dolphindb_memmap_poc() -> Dict[str, object]:
+def _run_dolphindb_memmap_poc() -> Dict[str, object]:
     np = _require_numpy()
     if np is None:
         return {'skipped': True, 'reason': 'numpy not installed'}
@@ -102,7 +102,7 @@ def run_dolphindb_memmap_poc() -> Dict[str, object]:
                 run_context=run_context,
                 require_run_context=True,
             )
-            .steps(extract, scale_factors, load)
+            .steps(extract, _scale_factors, load)
             .build()
         )
         result = run_pipeline_with_io(spec, io_manager)
@@ -139,8 +139,8 @@ def run_dolphindb_memmap_poc() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_dolphindb_memmap_payload() -> Dict[str, object]:
-    payload = run_dolphindb_memmap_poc()
+def _build_dolphindb_memmap_payload() -> Dict[str, object]:
+    payload = _run_dolphindb_memmap_poc()
     if payload.get('skipped'):
         return payload
     payload['steps'] = (
@@ -155,6 +155,10 @@ def build_dolphindb_memmap_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_dolphindb_memmap_payload()
+def main() -> None:
+    payload = _build_dolphindb_memmap_payload()
     print('payload:', payload)
+
+
+if __name__ == '__main__':
+    main()

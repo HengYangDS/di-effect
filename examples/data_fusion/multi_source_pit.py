@@ -158,7 +158,7 @@ def _build_io_manager() -> IOManager:
 
 
 @step(name='normalize_events', inputs=('bars_rdbms', 'bars_csv'), outputs=('cdc_payload',))
-def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, object]:
+def _normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, object]:
     return build_multi_source_cdc_payload(
         rdbms_rows,
         csv_rows,
@@ -178,17 +178,17 @@ def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, ob
 
 
 @step(name='select_events', inputs=('cdc_payload',), outputs=('bars_cdc',))
-def select_events(payload: Mapping[str, object]) -> List[Event]:
+def _select_events(payload: Mapping[str, object]) -> List[Event]:
     return list(payload.get('events') or [])
 
 
 @step(name='select_metrics', inputs=('cdc_payload',), outputs=('cdc_metrics',))
-def select_metrics(payload: Mapping[str, object]) -> Dict[str, object]:
+def _select_metrics(payload: Mapping[str, object]) -> Dict[str, object]:
     return dict(payload.get('metrics') or {})
 
 
 @step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
-def merge_zipper(events: List[Event]) -> Dict[str, object]:
+def _merge_zipper(events: List[Event]) -> Dict[str, object]:
     return {
         'zipper': merge_cdc_events(events),
         'checkpoint': build_checkpoint(events, table='a_share_daily_bars'),
@@ -196,16 +196,16 @@ def merge_zipper(events: List[Event]) -> Dict[str, object]:
 
 
 @step(name='select_zipper', inputs=('merge_output',), outputs=('bars_zipper',))
-def select_zipper(payload: Mapping[str, object]) -> List[Row]:
+def _select_zipper(payload: Mapping[str, object]) -> List[Row]:
     return list(payload.get('zipper') or [])
 
 
 @step(name='select_checkpoint', inputs=('merge_output',), outputs=('cdc_checkpoint',))
-def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+def _select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
     return dict(payload.get('checkpoint') or {})
 
 
-def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
+def _build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
     run_context = build_run_context(
         trade_date='2026-01-02',
         run_id='run_2026-01-02_multi_source',
@@ -273,12 +273,12 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
         .steps(
             extract_rdbms,
             extract_csv,
-            normalize_events,
-            select_events,
-            select_metrics,
-            merge_zipper,
-            select_zipper,
-            select_checkpoint,
+            _normalize_events,
+            _select_events,
+            _select_metrics,
+            _merge_zipper,
+            _select_zipper,
+            _select_checkpoint,
             load_zipper,
             load_checkpoint,
             load_metrics,
@@ -287,7 +287,7 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
-def run_multi_source_pit_etl() -> Dict[str, object]:
+def _run_multi_source_pit_etl() -> Dict[str, object]:
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
     try:
@@ -296,7 +296,7 @@ def run_multi_source_pit_etl() -> Dict[str, object]:
         write_csv(base_dir / 'a_share_daily_bars.csv', csv_rows)
 
         io_manager = _build_io_manager()
-        spec = build_multi_source_pit_poc(base_dir)
+        spec = _build_multi_source_pit_poc(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         zipper_rows = result.datasets.get('bars_zipper') or []
         metrics = result.datasets.get('cdc_metrics') or {}
@@ -324,8 +324,8 @@ def run_multi_source_pit_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_multi_source_pit_payload() -> Dict[str, object]:
-    payload = run_multi_source_pit_etl()
+def _build_multi_source_pit_payload() -> Dict[str, object]:
+    payload = _run_multi_source_pit_etl()
     payload['steps'] = (
         'extract_rdbms',
         'extract_csv',
@@ -346,8 +346,8 @@ def build_multi_source_pit_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_multi_source_pit_payload()
+def main() -> None:
+    payload = _build_multi_source_pit_payload()
     print('name:', payload['name'])
     print('steps:', payload['steps'])
     print('edges:', payload['edges'])
@@ -358,3 +358,7 @@ if __name__ == '__main__':
     print('sinks_written:', payload['sinks_written'])
     print('faker_used:', payload['faker_used'])
     print(payload['mermaid'])
+
+
+if __name__ == '__main__':
+    main()
