@@ -120,8 +120,8 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> li
     Returns:
         List of parsed items.
 
-    Raises:
-        ValueError: If the delimiter is invalid.
+    Notes:
+        Delimiters are validated via normalize_delimiter.
     """
     normalize_delimiter(delim)
     value = strip_or_none(s)
