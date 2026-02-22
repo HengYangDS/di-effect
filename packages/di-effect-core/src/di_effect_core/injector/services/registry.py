@@ -46,6 +46,11 @@ class RegistryOps:
     """Registry and graph mutation helpers bound to an injector context."""
 
     def __init__(self, ctx: InjectorContext) -> None:
+        """Initialize registry operations.
+
+        Args:
+            ctx: Injector context.
+        """
         self._ctx = ctx
 
     def add_dependency(

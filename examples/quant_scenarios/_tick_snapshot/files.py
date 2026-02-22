@@ -1,0 +1,61 @@
+"""File bootstrap helpers for the tick snapshot example."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+from typing import Iterable
+
+from examples.quant_scenarios._tick_snapshot.constants import SNAPSHOTS_FILENAME
+from examples.quant_scenarios._tick_snapshot.constants import TICKS_FILENAME
+from examples.quant_scenarios._tick_snapshot.types import Row
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write_jsonl(path: Path, rows: Iterable[Row]) -> None:
+    """Write jsonl."""
+    with path.open('w', encoding='utf-8') as handle:
+        for row in rows:
+            handle.write(json.dumps(row))
+            handle.write('\n')
+
+
+def _bootstrap_files(base_dir: Path) -> None:
+    """Bootstrap files."""
+    ticks = [
+        {
+            'ts': '2024-01-02 09:31:00',
+            'symbol': '000001.SZ',
+            'price': 10.0,
+            'volume': 100,
+            'bid': 9.99,
+            'ask': 10.01,
+        },
+        {
+            'ts': '2024-01-02 09:31:01',
+            'symbol': '000001.SZ',
+            'price': 10.02,
+            'volume': 200,
+            'bid': 10.01,
+            'ask': 10.03,
+        },
+        {
+            'ts': '2024-01-02 09:31:00',
+            'symbol': '600000.SH',
+            'price': 12.0,
+            'volume': 150,
+            'bid': 11.99,
+            'ask': 12.01,
+        },
+    ]
+    snapshots = [
+        {'ts': '2024-01-02 09:31:00', 'symbol': '000001.SZ', 'bid': 9.99, 'ask': 10.01},
+        {'ts': '2024-01-02 09:31:00', 'symbol': '600000.SH', 'bid': 11.99, 'ask': 12.01},
+    ]
+    _write_jsonl(base_dir / TICKS_FILENAME, ticks)
+    _write_jsonl(base_dir / SNAPSHOTS_FILENAME, snapshots)

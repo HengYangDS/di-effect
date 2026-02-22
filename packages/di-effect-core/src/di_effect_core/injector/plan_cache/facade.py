@@ -39,6 +39,11 @@ class PlanCacheFacade:
     """Expose plan cache operations bound to a context."""
 
     def __init__(self, ctx: InjectorContext) -> None:
+        """Initialize with an injector context.
+
+        Args:
+            ctx: Injector context used for cache operations.
+        """
         self._ctx = ctx
 
     def stats(self) -> PlanCacheStats:

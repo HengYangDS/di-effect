@@ -41,6 +41,11 @@ class AsyncRegistryOps:
     """Registry and graph mutation helpers bound to an async injector context."""
 
     def __init__(self, ctx: AsyncInjectorContext) -> None:
+        """Initialize registry operations.
+
+        Args:
+            ctx: Async injector context.
+        """
         self._ctx = ctx
 
     def add_dependency(

@@ -47,6 +47,12 @@ class AsyncExecutor:
         ctx: injector_protocols.AsyncInjectorContext,
         resolver: injector_protocols.AsyncResolveOps,
     ) -> None:
+        """Initialize the async executor.
+
+        Args:
+            ctx: Async injector context.
+            resolver: Async dependency resolver.
+        """
         self._ctx = ctx
         self._resolver = resolver
 

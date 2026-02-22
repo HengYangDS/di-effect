@@ -41,6 +41,11 @@ class Resolver:
     """Resolution helpers bound to an injector context."""
 
     def __init__(self, ctx: InjectorContext) -> None:
+        """Initialize resolution helpers.
+
+        Args:
+            ctx: Injector context.
+        """
         self._ctx = ctx
 
     def resolve(self, dep_key: DepKey) -> Any:

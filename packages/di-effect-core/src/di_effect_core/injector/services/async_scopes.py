@@ -39,6 +39,11 @@ class AsyncScopes:
     """Async scope helpers bound to an injector context."""
 
     def __init__(self, ctx: AsyncInjectorContext) -> None:
+        """Initialize async scope helpers.
+
+        Args:
+            ctx: Async injector context.
+        """
         self._ctx = ctx
 
     @asynccontextmanager

@@ -55,6 +55,11 @@ class Executor:
     """Plan execution helpers bound to an injector context."""
 
     def __init__(self, ctx: InjectorContext) -> None:
+        """Initialize execution helpers.
+
+        Args:
+            ctx: Injector context.
+        """
         self._ctx = ctx
 
     def run(
