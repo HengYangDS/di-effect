@@ -661,11 +661,11 @@ def _apply_fast_mode(args: SimpleNamespace) -> None:
     """Apply fast mode."""
     if not args.fast:
         return
-    if args.workers is None:
-        args.workers = 0
     if args.maxfail is None:
         args.maxfail = 1
     args.no_coverage = True
+    args.no_report = True
+    args.skip_registry_sync = True
 
 
 def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:

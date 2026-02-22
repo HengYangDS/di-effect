@@ -1,0 +1,53 @@
+"""Runner for the Redis snapshot example."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import shutil
+import tempfile
+from pathlib import Path
+from typing import Dict
+
+from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.pipeline.plan import export_mermaid
+
+from examples.data_ingestion._redis_snapshot.constants import SNAPSHOT_FILENAME
+from examples.data_ingestion._redis_snapshot.io import _build_io_manager
+from examples.data_ingestion._redis_snapshot.io import _build_store
+from examples.data_ingestion._redis_snapshot.pipeline import build_redis_snapshot_poc
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def _run_redis_snapshot_etl() -> Dict[str, object]:
+    tmpdir = tempfile.mkdtemp()
+    base_dir = Path(tmpdir)
+    try:
+        store = _build_store()
+        io_manager = _build_io_manager(store)
+        spec = build_redis_snapshot_poc(base_dir)
+        result = run_pipeline_with_io(spec, io_manager)
+        snapshot = result.datasets['snapshot']
+        sink_path = base_dir / SNAPSHOT_FILENAME
+        return {
+            'name': spec.name,
+            'edges': spec.edges,
+            'mermaid': export_mermaid(spec),
+            'snapshot_keys': sorted(snapshot.keys()),
+            'rows_out': result.results.get('load_snapshot'),
+            'sink_written': sink_path.exists(),
+        }
+    finally:
+        shutil.rmtree(str(base_dir), ignore_errors=True)
+
+
+def _build_redis_snapshot_payload() -> Dict[str, object]:
+    payload = _run_redis_snapshot_etl()
+    payload['steps'] = (
+        'extract_redis',
+        'load_snapshot',
+    )
+    return payload
