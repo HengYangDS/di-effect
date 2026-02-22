@@ -22,11 +22,11 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
-async def async_main() -> Result[str, dict]:
+async def _async_main() -> Result[str, dict]:
     """Async main function."""
     print('=' * 70)
     print('Contracts Layer: Concurrency - Async Injector')
@@ -75,7 +75,7 @@ async def async_main() -> Result[str, dict]:
     return Success(value=user)
 
 
-def run_async(coro: Awaitable[Result]) -> Result:
+def _run_async(coro: Awaitable[Result]) -> Result:
     """Run async coroutine."""
     runner = getattr(asyncio, 'run', None)
     if runner is not None:
@@ -88,14 +88,6 @@ def run_async(coro: Awaitable[Result]) -> Result:
         loop.close()
         asyncio.set_event_loop(None)
 
-
-def main() -> None:
-    """Entry point."""
-    run_async(async_main())
-
-
-if __name__ == '__main__':
-    main()
 
 # ============================================================================
 # Services
@@ -135,3 +127,18 @@ class AsyncUserRepository:
         """Find user asynchronously."""
         result = await self.db.query(f'SELECT * FROM users WHERE id={user_id}')
         return {'id': user_id, 'data': result}
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Entry point."""
+    _run_async(_async_main())
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
