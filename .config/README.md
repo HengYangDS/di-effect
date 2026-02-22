@@ -42,8 +42,7 @@ Local hooks:
 
 - `markdownlint-cli2`: `.config/markdown/.markdownlint-cli2.yaml`
 - `mermaid-cli`: `.config/markdown/mermaid.json`
-- `mdformat`: `.config/markdown/.mdformat.toml` (centralized config for
-  scripts/run_markdown_format.py)
+- `mdformat`: `.mdformat.toml` (root config for scripts/run_markdown_format.py)
 
 ---
 
