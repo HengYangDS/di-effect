@@ -82,7 +82,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
     )
 
     @doctor.command('plan')
-    def plan(  # noqa: C901, PLR0912, PLR0913
+    def plan(  # noqa: C901, PLR0912
         factory: Optional[str] = factory_option,
         import_path: Optional[str] = import_path_option,
         json_output: bool = json_output_option,

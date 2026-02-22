@@ -51,7 +51,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     artifacts_dir: str = typer.Option(
         _DEFAULTS.artifacts_dir,

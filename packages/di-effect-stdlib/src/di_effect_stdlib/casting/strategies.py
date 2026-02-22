@@ -371,7 +371,7 @@ class _FallbackStrategy:
 
 def _ensure_builtin_strategies() -> None:
     """Ensure builtin strategies."""
-    global _BUILTIN_STRATEGIES_READY  # noqa: PLW0603
+    global _BUILTIN_STRATEGIES_READY  # noqa: PLW0603 - module-level cache flag
     if _BUILTIN_STRATEGIES_READY:
         return
     _builtin_strategy_registry.reset(())

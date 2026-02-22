@@ -137,7 +137,7 @@ def create_kafka_consumer(
     driver = module or _KAFKA.require('kafka')
     consumer_class = getattr(driver, 'KafkaConsumer', None)
     if not callable(consumer_class):
-        raise AttributeError('kafka KafkaConsumer not found')  # noqa: TRY004
+        raise TypeError('kafka KafkaConsumer not found')
     return consumer_class(*topics_list, **kwargs)
 
 
@@ -180,7 +180,7 @@ def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None)
     register_source('kafka', _read)
 
 
-def kafka_source_step(  # noqa: PLR0913
+def kafka_source_step(
     *,
     name: str,
     topics: Sequence[str],

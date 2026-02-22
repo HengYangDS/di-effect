@@ -56,7 +56,7 @@ PYTEST_ARGS_OPTION = typer.Option(
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     envlist: str = typer.Option(
         _DEFAULTS.envlist,

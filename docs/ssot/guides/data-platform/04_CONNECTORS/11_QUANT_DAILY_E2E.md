@@ -221,11 +221,11 @@ RunContext drives as-of determinism; override by building a custom run_context:
 python - <<'PY'
 from pathlib import Path
 
-from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 run_context = build_run_context(trade_date='2026-01-02', as_of_ts='2026-01-02T15:00:00')
-spec = build_quant_daily_pipeline(
+spec = _build_quant_daily_pipeline(
     checkpoint_path=Path('var/artifacts/e2e/<trade_date>/snapshot_checkpoint.json'),
     trade_date='2026-01-02',
     run_context=run_context,
@@ -380,12 +380,12 @@ order (topological). For the fine-grained run, each step is executed as a task (
 
 ```python
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_airflow_pipeline
-from examples.quant_scenarios.daily_factor_pipeline import run_quant_daily_airflow_step
+from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_airflow_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import _run_quant_daily_airflow_step
 
-spec = build_quant_daily_airflow_pipeline()
+spec = _build_quant_daily_airflow_pipeline()
 def task_factory(_spec, step, _payload):
-    return {'python_callable': run_quant_daily_airflow_step, 'op_kwargs': {'step_name': step.name}}
+    return {'python_callable': _run_quant_daily_airflow_step, 'op_kwargs': {'step_name': step.name}}
 
 dag = AirflowAdapter(export_format='dag', task_factory=task_factory).export(spec)
 ```

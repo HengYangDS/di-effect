@@ -70,7 +70,7 @@ def create_redis_client(
 
     client_class = getattr(driver, 'Redis', None)
     if not callable(client_class):
-        raise AttributeError('redis Redis class not found')  # noqa: TRY004
+        raise TypeError('redis Redis class not found')
     options = dict(kwargs)
     if host_value:
         options['host'] = host_value
@@ -81,7 +81,7 @@ def create_redis_client(
     return client_class(**options)
 
 
-def read_redis_snapshot(  # noqa: PLR0913
+def read_redis_snapshot(
     *,
     client: Optional[Any] = None,
     url: Optional[str] = None,

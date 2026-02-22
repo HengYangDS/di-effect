@@ -123,7 +123,7 @@ def materialize_payload(value: object) -> object:
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-def cleanup_external_payloads(  # noqa: C901
+def cleanup_external_payloads(  # noqa: C901 - explicit cleanup paths
     *,
     base_dir: Path,
     run_id: str,

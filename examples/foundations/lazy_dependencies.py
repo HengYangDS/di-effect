@@ -107,7 +107,7 @@ class OrderService:
         self.user_service = user_service
         print('[OrderService] Initialized')
 
-    def count_orders(self, user_id: int) -> int:  # noqa: ARG002
+    def count_orders(self, _user_id: int) -> int:
         """Count orders for a user."""
         return 42
 
@@ -139,7 +139,7 @@ class LazyOrderService:
         self._user_service_lazy = user_service
         print('[LazyOrderService] Initialized (user_service is lazy)')
 
-    def count_orders(self, user_id: int) -> int:  # noqa: ARG002
+    def count_orders(self, _user_id: int) -> int:
         """Count orders for a user."""
         # Could access user_service if needed: self._user_service_lazy.get()
         return 42

@@ -45,7 +45,7 @@ FAR_FUTURE_TS = '2099-12-31T23:59:59'
 # ============================================================================
 
 
-def build_zipper_row(  # noqa: PLR0913
+def build_zipper_row(
     pk: str,
     payload: str,
     *,

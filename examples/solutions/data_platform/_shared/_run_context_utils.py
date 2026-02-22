@@ -35,7 +35,7 @@ DEFAULT_UNIVERSE_ID = 'ALL'
 # ============================================================================
 
 
-def build_run_context(  # noqa: PLR0913
+def build_run_context(  # noqa: PLR0913 - data-platform run context parameters
     *,
     trade_date: Union[str, datetime, date],
     run_id: Optional[str] = None,

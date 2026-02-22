@@ -29,10 +29,10 @@ class FakeClient:
         self.payload = payload
         self.put_calls = []
 
-    def get_object(self, Bucket, Key):  # noqa: N803
+    def get_object(self, Bucket, Key):  # noqa: N803 - S3-style args
         return {'Body': FakeBody(self.payload)}
 
-    def put_object(self, Bucket, Key, Body):  # noqa: N803
+    def put_object(self, Bucket, Key, Body):  # noqa: N803 - S3-style args
         self.put_calls.append((Bucket, Key, Body))
 
 

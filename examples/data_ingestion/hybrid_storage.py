@@ -51,10 +51,10 @@ class _FakeS3Client:
     def __init__(self, store):
         self.store = store
 
-    def get_object(self, *, Bucket, Key):  # noqa: N803
+    def get_object(self, *, Bucket, Key):  # noqa: N803 - S3-style args
         return {'Body': _FakeBody(self.store[(Bucket, Key)])}
 
-    def put_object(self, *, Bucket, Key, Body):  # noqa: N803
+    def put_object(self, *, Bucket, Key, Body):  # noqa: N803 - S3-style args
         self.store[(Bucket, Key)] = Body
 
 

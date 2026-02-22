@@ -87,7 +87,7 @@ def format_diagnostics(payload: dict) -> str:
     return '\n'.join(lines)
 
 
-def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901
+def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting flow
     """Format plan cache snapshot for CLI output.
 
     Args:

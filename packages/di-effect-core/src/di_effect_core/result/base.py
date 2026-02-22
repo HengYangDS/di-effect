@@ -352,7 +352,7 @@ def _resolve_outcomes():
     Uses a module-level cache to avoid repeated function-call overhead on
     hot paths (map, flat_map, unwrap, etc.).
     """
-    global _cached_outcomes  # noqa: PLW0603
+    global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes
     if cached is not None:
         return cached

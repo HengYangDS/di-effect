@@ -142,7 +142,7 @@ def format_memmap_shape(shape: Sequence[int]) -> str:
     return ','.join(values)
 
 
-def memmap_metadata(  # noqa: C901, PLR0913
+def memmap_metadata(  # noqa: C901 - explicit metadata assembly
     *,
     dtype: str,
     shape: Sequence[int],
@@ -278,7 +278,7 @@ def _coerce_shape(value: object) -> Tuple[int, ...]:
         parts = []
         for item in value:
             if not isinstance(item, int):
-                raise ValueError('memmap.shape values must be integers')  # noqa: TRY004
+                raise TypeError('memmap.shape values must be integers')
             parts.append(item)
         if not parts:
             raise ValueError('memmap.shape cannot be empty')

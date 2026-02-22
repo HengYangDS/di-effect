@@ -109,7 +109,7 @@ def _try_login(
     return _extract_token(response), _extract_user_id(response), response
 
 
-def _update_password(  # noqa: PLR0913
+def _update_password(  # noqa: PLR0913 - explicit API params
     base_url: str,
     *,
     token_header: str,

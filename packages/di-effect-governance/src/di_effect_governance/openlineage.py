@@ -62,7 +62,7 @@ def openlineage_dataset(
     return payload
 
 
-def openlineage_run_event(  # noqa: PLR0913
+def openlineage_run_event(
     event_type: str,
     *,
     run_id: str,
@@ -105,7 +105,7 @@ def emit_openlineage_event(
     )
     emit = getattr(active_client, 'emit', None)
     if not callable(emit):
-        raise AttributeError('OpenLineage client emit method not callable')  # noqa: TRY004
+        raise TypeError('OpenLineage client emit method not callable')
     emit(event)
     return event
 

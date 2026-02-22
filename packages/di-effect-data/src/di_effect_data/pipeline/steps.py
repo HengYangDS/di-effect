@@ -74,7 +74,7 @@ _SINK_ALIASES = {
 # ============================================================================
 
 
-def step(  # noqa: PLR0913
+def step(
     _fn: Optional[Callable[..., object]] = None,
     *,
     name: Optional[str] = None,
@@ -111,7 +111,7 @@ def step(  # noqa: PLR0913
     return decorator(_fn)
 
 
-def extract_step(  # noqa: PLR0913
+def extract_step(
     *,
     name: str,
     source: Mapping[str, object],
@@ -143,7 +143,7 @@ def extract_step(  # noqa: PLR0913
     )
 
 
-def load_step(  # noqa: PLR0913
+def load_step(
     *,
     name: str,
     sink: Mapping[str, object],
@@ -175,7 +175,7 @@ def load_step(  # noqa: PLR0913
     )
 
 
-def sql_step(  # noqa: PLR0913
+def sql_step(  # noqa: PLR0913 - pipeline step parameters
     *,
     name: str,
     path: str,
@@ -217,7 +217,7 @@ def sql_step(  # noqa: PLR0913
     )
 
 
-def dolphindb_step(  # noqa: PLR0913
+def dolphindb_step(  # noqa: PLR0913 - pipeline step parameters
     *,
     name: str,
     script_path: str,

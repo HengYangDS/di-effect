@@ -1,4 +1,3 @@
-# ruff: noqa: I001
 """Dagster repository for di-effect data platform demos."""
 
 # ============================================================================
@@ -9,16 +8,14 @@ import os
 import sys
 from datetime import datetime
 from datetime import timezone
+from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
 from typing import Sequence
 from typing import Tuple
-
-# ============================================================================
-# Local Imports
-# ============================================================================
 
 from dagster import Definitions
 from dagster import DependencyDefinition
@@ -28,13 +25,12 @@ from dagster import Nothing
 from dagster import Out
 from dagster import op
 
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_data.pipeline import PipelineSpec
-from di_effect_data.pipeline import pipeline
-from di_effect_data.pipeline import step
-from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
-from examples.solutions.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
-from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from di_effect_data.pipeline import PipelineSpec
 
 # ============================================================================
 # Helpers
@@ -53,6 +49,40 @@ def _bootstrap_pythonpath() -> None:
             src = entry / 'src'
             if src.is_dir():
                 sys.path.insert(0, str(src))
+
+
+@lru_cache(maxsize=1)
+def _load_pipeline_components() -> Dict[str, object]:
+    """Load pipeline components with optional path bootstrapping."""
+
+    def _import_components() -> Dict[str, object]:
+        from di_effect_data.data_map import build_data_map_snapshot
+        from di_effect_data.pipeline import PipelineSpec
+        from di_effect_data.pipeline import pipeline
+        from di_effect_data.pipeline import step
+        from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
+        from examples.solutions.data_platform._shared._health_snapshot_utils import (
+            apply_health_template,
+        )
+        from examples.solutions.data_platform._shared._health_snapshot_utils import (
+            write_data_map_snapshot,
+        )
+
+        return {
+            'PipelineSpec': PipelineSpec,
+            'apply_health_template': apply_health_template,
+            'build_data_map_snapshot': build_data_map_snapshot,
+            'pipeline': pipeline,
+            'step': step,
+            'write_data_map_snapshot': write_data_map_snapshot,
+            '_build_quant_daily_pipeline': _build_quant_daily_pipeline,
+        }
+
+    try:
+        return _import_components()
+    except ModuleNotFoundError:
+        _bootstrap_pythonpath()
+        return _import_components()
 
 
 def _build_upstream_map(edges: Iterable[Tuple[str, str]]) -> Dict[str, Tuple[str, ...]]:
@@ -78,7 +108,7 @@ def _build_step_op(step_name: str, upstreams: Sequence[str]):
     return _step_op
 
 
-def _job_from_spec(spec: PipelineSpec) -> GraphDefinition:
+def _job_from_spec(spec: 'PipelineSpec') -> GraphDefinition:
     """Build job from spec."""
     edges = spec.deterministic_edges()
     upstream_map = _build_upstream_map(edges)
@@ -101,6 +131,8 @@ def _job_from_spec(spec: PipelineSpec) -> GraphDefinition:
 
 
 def _quant_daily_skeleton_job():
+    components = _load_pipeline_components()
+    build_quant_daily_pipeline = components['_build_quant_daily_pipeline']
     spec = build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date='2026-01-02',
@@ -109,105 +141,126 @@ def _quant_daily_skeleton_job():
     return graph.to_job(name='a_share_daily_factor_skeleton')
 
 
-@step(
-    name='ingest_tick_events',
-    outputs=('ds://ods/market/tick_ods',),
-    metadata={
-        'source.type': 'kafka',
-        'source.params': {
-            'bootstrap_servers': 'kafka:9092',
-            'topics': ['market_ticks'],
-            'max_messages': 10000,
-            'timeout_s': 1.0,
-            'value.format': 'json',
+def _build_hot_path_steps():
+    components = _load_pipeline_components()
+    step = components['step']
+    build_data_map_snapshot = components['build_data_map_snapshot']
+    apply_health_template = components['apply_health_template']
+    write_data_map_snapshot = components['write_data_map_snapshot']
+
+    @step(
+        name='ingest_tick_events',
+        outputs=('ds://ods/market/tick_ods',),
+        metadata={
+            'source.type': 'kafka',
+            'source.params': {
+                'bootstrap_servers': 'kafka:9092',
+                'topics': ['market_ticks'],
+                'max_messages': 10000,
+                'timeout_s': 1.0,
+                'value.format': 'json',
+            },
+            'checkpoint.store.type': 'redis',
+            'checkpoint.store.uri': 'redis://redis:6379/0',
+            'checkpoint.key': 'market_ticks:offset',
+            'resource.queue': 'hot_path',
         },
-        'checkpoint.store.type': 'redis',
-        'checkpoint.store.uri': 'redis://redis:6379/0',
-        'checkpoint.key': 'market_ticks:offset',
-        'resource.queue': 'hot_path',
-    },
-)
-def _ingest_tick_events() -> None:
-    return None
+    )
+    def _ingest_tick_events() -> None:
+        return None
+
+    @step(
+        name='minute_base_v0',
+        inputs=('ds://ods/market/tick_ods',),
+        outputs=('ds://market/minute_base',),
+        metadata={
+            'sink.type': 'dolphindb',
+            'sink.database': 'dfs://market_hot',
+            'sink.table': 'minute_base',
+            'sink.mode': 'append',
+            'resource.queue': 'hot_path',
+        },
+    )
+    def _minute_base_v0() -> None:
+        return None
+
+    @step(
+        name='minute_patch',
+        inputs=('ds://market/minute_base',),
+        outputs=('ds://market/minute_patch',),
+        metadata={
+            'sink.type': 'dolphindb',
+            'sink.database': 'dfs://market_hot',
+            'sink.table': 'minute_patch',
+            'sink.mode': 'append',
+            'resource.queue': 'hot_path',
+        },
+    )
+    def _minute_patch() -> None:
+        return None
+
+    @step(
+        name='hot_sla_monitor',
+        inputs=('ds://market/minute_base',),
+        outputs=('ds://obs/hot_path_metrics',),
+        metadata={
+            'sink.type': 'metrics',
+            'resource.queue': 'hot_path',
+        },
+    )
+    def _hot_sla_monitor() -> None:
+        return None
+
+    @step(
+        name='hot_health_score',
+        inputs=('ds://obs/hot_path_metrics',),
+        outputs=('ds://obs/hot_path_health',),
+        metadata={
+            'resource.queue': 'hot_path',
+        },
+    )
+    def _hot_health_score() -> None:
+        return None
+
+    @step(
+        name='data_map_snapshot',
+        inputs=('ds://obs/hot_path_health',),
+        outputs=('ds://catalog/data_map_snapshot',),
+        metadata={
+            'sink.type': 'file',
+            'sink.path': 'var/tools/data_map/data_map.json',
+            'sink.format': 'json',
+            'resource.queue': 'hot_path',
+        },
+    )
+    def _data_map_snapshot() -> None:
+        spec = _build_hot_path_pipeline()
+        snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
+        apply_health_template(snapshot, 'ds://market/minute_rt')
+        write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
+
+    return (
+        _ingest_tick_events,
+        _minute_base_v0,
+        _minute_patch,
+        _hot_sla_monitor,
+        _hot_health_score,
+        _data_map_snapshot,
+    )
 
 
-@step(
-    name='minute_base_v0',
-    inputs=('ds://ods/market/tick_ods',),
-    outputs=('ds://market/minute_base',),
-    metadata={
-        'sink.type': 'dolphindb',
-        'sink.database': 'dfs://market_hot',
-        'sink.table': 'minute_base',
-        'sink.mode': 'append',
-        'resource.queue': 'hot_path',
-    },
-)
-def _minute_base_v0() -> None:
-    return None
-
-
-@step(
-    name='minute_patch',
-    inputs=('ds://market/minute_base',),
-    outputs=('ds://market/minute_patch',),
-    metadata={
-        'sink.type': 'dolphindb',
-        'sink.database': 'dfs://market_hot',
-        'sink.table': 'minute_patch',
-        'sink.mode': 'append',
-        'resource.queue': 'hot_path',
-    },
-)
-def _minute_patch() -> None:
-    return None
-
-
-@step(
-    name='hot_sla_monitor',
-    inputs=('ds://market/minute_base',),
-    outputs=('ds://obs/hot_path_metrics',),
-    metadata={
-        'sink.type': 'metrics',
-        'resource.queue': 'hot_path',
-    },
-)
-def _hot_sla_monitor() -> None:
-    return None
-
-
-@step(
-    name='hot_health_score',
-    inputs=('ds://obs/hot_path_metrics',),
-    outputs=('ds://obs/hot_path_health',),
-    metadata={
-        'resource.queue': 'hot_path',
-    },
-)
-def _hot_health_score() -> None:
-    return None
-
-
-@step(
-    name='data_map_snapshot',
-    inputs=('ds://obs/hot_path_health',),
-    outputs=('ds://catalog/data_map_snapshot',),
-    metadata={
-        'sink.type': 'file',
-        'sink.path': 'var/tools/data_map/data_map.json',
-        'sink.format': 'json',
-        'resource.queue': 'hot_path',
-    },
-)
-def _data_map_snapshot() -> None:
-    spec = _build_hot_path_pipeline()
-    snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
-    apply_health_template(snapshot, 'ds://market/minute_rt')
-    write_data_map_snapshot(Path('var/tools/data_map/data_map.json'), snapshot)
-
-
-def _build_hot_path_pipeline() -> PipelineSpec:
+def _build_hot_path_pipeline() -> 'PipelineSpec':
+    components = _load_pipeline_components()
+    pipeline = components['pipeline']
+    (
+        _ingest_tick_events,
+        _minute_base_v0,
+        _minute_patch,
+        _hot_sla_monitor,
+        _hot_health_score,
+        _data_map_snapshot,
+    ) = _build_hot_path_steps()
     return (
         pipeline(
             'hot_path_l1_skeleton',
@@ -248,11 +301,8 @@ def _hot_path_skeleton_job():
 
 
 # ============================================================================
-# Module State
+# Definitions
 # ============================================================================
-
-_BOOTSTRAP = _bootstrap_pythonpath()
-
 
 defs = Definitions(
     jobs=[

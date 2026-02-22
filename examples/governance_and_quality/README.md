@@ -89,9 +89,10 @@ from di_effect_dataeng.quality.core import run_quality_checks
 from di_effect_dataeng.quality.engines import run_great_expectations_checks
 from di_effect_dataeng.quality.engines import run_soda_checks
 from di_effect_governance.lineage import LineageGraph
+from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 
 # Step 1: Generate data map snapshot
-spec = build_quant_daily_pipeline(...)
+spec = _build_quant_daily_pipeline(...)
 snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-02T09:30:00')
 
 # Step 2: Extract lineage graph

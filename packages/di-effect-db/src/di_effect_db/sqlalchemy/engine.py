@@ -40,7 +40,7 @@ def create_sqlalchemy_engine(
     driver = module or _SQLALCHEMY.require('sqlalchemy')
     create_engine = getattr(driver, 'create_engine', None)
     if not callable(create_engine):
-        raise AttributeError('sqlalchemy create_engine not found')  # noqa: TRY004
+        raise TypeError('sqlalchemy create_engine not found')
     return create_engine(url, **kwargs)
 
 
@@ -57,5 +57,5 @@ def create_sqlalchemy_session_factory(
         raise AttributeError('sqlalchemy orm module not found')
     sessionmaker = getattr(orm, 'sessionmaker', None)
     if not callable(sessionmaker):
-        raise AttributeError('sqlalchemy sessionmaker not found')  # noqa: TRY004
+        raise TypeError('sqlalchemy sessionmaker not found')
     return sessionmaker(bind=engine, **kwargs)

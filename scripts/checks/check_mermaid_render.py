@@ -64,7 +64,7 @@ app = typer.Typer(help='Render Mermaid blocks to validate syntax.', add_completi
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     root: str = typer.Option(
         str(DEFAULT_ROOT),

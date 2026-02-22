@@ -50,7 +50,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
     action: str = typer.Argument(..., help='Action to run.'),
     compose_file: str = typer.Option(

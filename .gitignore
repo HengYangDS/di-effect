@@ -1,5 +1,11 @@
+# Repo Hygiene and Artifact Policy
 # ==============================================================================
-# Python Artifacts
+# Keep the repo root clean. All generated output lives under var/ (guidelines.md).
+# ==============================================================================
+/var/
+
+# ==============================================================================
+# Python Bytecode and Metadata
 # ==============================================================================
 __pycache__/
 *.py[cod]
@@ -13,37 +19,40 @@ __pycache__/
 venv/
 
 # ==============================================================================
+# Build Output
+# ==============================================================================
+.build/
+build/
+dist/
+docs/_build/
+
+# ==============================================================================
+# Root Artifact Drift (legacy; cleanup with scripts/maintenance/clean_artifacts.py)
+# ==============================================================================
+/.benchmarks/
+/benchmarks/
+/.pytest_cache/
+/.hypothesis/
+/.mypy_cache/
+/.ruff_cache/
+/.tox/
+/.coverage
+/.coverage.*
+/coverage.xml
+/coverage.json
+/htmlcov/
+/junit.xml
+/test-reports/
+/allure-results/
+/allure-report/
+
+# ==============================================================================
 # IDE / Editor Settings
 # ==============================================================================
 .idea/
 
 # ==============================================================================
-# Canonical Artifact Root
-# ==============================================================================
-/var/
-
-# ==============================================================================
-# Legacy Root Artifacts (cleanup with scripts/maintenance/clean_artifacts.py)
-# ==============================================================================
-/.benchmarks/
-.pytest_cache/
-.hypothesis/
-.mypy_cache/
-.ruff_cache/
-.tox/
-.coverage
-.coverage.*
-coverage.xml
-coverage.json
-htmlcov/
-junit.xml
-/benchmarks/
-test-reports/
-allure-results/
-allure-report/
-
-# ==============================================================================
-# Tool Binaries/State (legacy locations; prefer var/tools/*)
+# Tool State (legacy locations; prefer var/tools/*)
 # ==============================================================================
 tools/allure/
 tools/bi/metabase-data/
@@ -61,11 +70,3 @@ tools/datahub/.datahub/
 # Local Env Overrides (untracked)
 # ==============================================================================
 .config/env/.env.integration.local
-
-# ==============================================================================
-# Build Output
-# ==============================================================================
-.build/
-build/
-dist/
-docs/_build/

@@ -55,7 +55,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     host: str = typer.Option(
         _DEFAULTS.host,

@@ -1,11 +1,10 @@
-# ruff: noqa: I001
 """Prefect flow compiled from the quant daily pipeline spec."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import sys
+import sys  # noqa: I001 - keep section spacing aligned with module layout rules
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -22,7 +21,6 @@ from prefect import get_run_logger
 from prefect import task
 
 from di_effect_data.pipeline import PipelineSpec
-from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
 
 # ============================================================================
 # Helpers
@@ -81,7 +79,10 @@ def _build_tasks(spec: PipelineSpec) -> Mapping[str, object]:
 
 @flow(name='a_share_daily_e2e_skeleton')
 def _quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
-    spec = build_quant_daily_pipeline(
+    _bootstrap_pythonpath()
+    from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
+
+    spec = _build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date=trade_date,
     )
@@ -95,9 +96,3 @@ def _quant_daily_flow(trade_date: str = '2026-01-02') -> Mapping[str, object]:
 
 if __name__ == '__main__':
     _quant_daily_flow()
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_BOOTSTRAP = _bootstrap_pythonpath()

@@ -27,7 +27,7 @@ SCRIPT_ROOT = Path(__file__).resolve().parents[2]
 
 def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
     """Return collect specs."""
-    from examples.advanced_production.feature_store import build_stage5_feature_store_spec  # noqa: I001
+    from examples.advanced_production.feature_store import build_stage5_feature_store_spec
     from examples.advanced_production.governance import build_stage2_governance_spec
     from examples.advanced_production.monitoring import build_stage1_monitoring_spec
     from examples.advanced_production.streaming import build_stage3_streaming_spec
@@ -36,13 +36,11 @@ def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
     from examples.data_fusion.multi_sink import build_multi_sink_poc
     from examples.data_fusion.multi_source_fusion import build_multi_source_poc
     from examples.data_fusion.multi_source_pit import build_multi_source_pit_poc
-    from examples.data_ingestion.hybrid_storage import (
-        build_db_to_object_store_poc,
-        build_object_store_to_db_poc,
-    )
+    from examples.data_ingestion.hybrid_storage import build_db_to_object_store_poc
+    from examples.data_ingestion.hybrid_storage import build_object_store_to_db_poc
     from examples.data_ingestion.rdbms_connector import build_rdbms_poc
     from examples.dsl_and_pipelines.pipeline import build_spec
-    from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_airflow_pipeline
+    from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_airflow_pipeline
 
     db_path = base_dir / 'orders.db'
     csv_path = base_dir / 'orders.csv'
@@ -55,7 +53,7 @@ def _collect_specs(base_dir: Path) -> Tuple[Tuple[str, 'PipelineSpec'], ...]:
         ('multi_source_pit_poc', build_multi_source_pit_poc(base_dir)),
         ('cdc_pit_poc', build_cdc_pit_poc(base_dir)),
         ('binlog_cdc_pit_poc', build_binlog_cdc_poc(base_dir)),
-        ('quant_daily_airflow_pipeline', build_quant_daily_airflow_pipeline()),
+        ('quant_daily_airflow_pipeline', _build_quant_daily_airflow_pipeline()),
         ('stage1_monitoring_spec', build_stage1_monitoring_spec()),
         ('stage2_governance_spec', build_stage2_governance_spec()),
         ('stage3_streaming_spec', build_stage3_streaming_spec()),

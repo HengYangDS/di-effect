@@ -974,7 +974,7 @@ def _is_app_decorator(node: ast.AST) -> bool:
     return isinstance(value, ast.Name) and value.id == 'app'
 
 
-def _typer_command_placement_violations(  # noqa: C901
+def _typer_command_placement_violations(  # noqa: C901 - explicit lint reporting
     tree: ast.Module,
     lines: List[str],
     context: str,

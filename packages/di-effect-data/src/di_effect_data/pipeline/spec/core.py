@@ -195,7 +195,7 @@ class PipelineSpec:
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
 
     # Validation
-    def validate(  # noqa: C901, PLR0912
+    def validate(  # noqa: C901, PLR0912 - explicit validation phases
         self,
         *,
         registry: Optional[MetadataRegistry] = None,

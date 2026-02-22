@@ -30,7 +30,7 @@ __all__ = [
 # ============================================================================
 
 
-def dolphindb_sink(  # noqa: PLR0913
+def dolphindb_sink(
     *,
     database: str,
     table: str,

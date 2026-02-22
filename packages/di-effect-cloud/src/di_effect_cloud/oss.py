@@ -112,7 +112,7 @@ def create_oss_auth(
     else:
         auth_factory = getattr(module, 'Auth', None)
     if not callable(auth_factory):
-        raise AttributeError('oss2 Auth factory not callable')  # noqa: TRY004
+        raise TypeError('oss2 Auth factory not callable')
     if creds.security_token:
         return auth_factory(creds.access_key_id, creds.access_key_secret, creds.security_token)
     return auth_factory(creds.access_key_id, creds.access_key_secret)
@@ -138,7 +138,7 @@ def create_oss_bucket(
     module = oss2_module or _OSS2.require('oss2')
     bucket_factory = getattr(module, 'Bucket', None)
     if not callable(bucket_factory):
-        raise AttributeError('oss2 Bucket factory not callable')  # noqa: TRY004
+        raise TypeError('oss2 Bucket factory not callable')
     auth = create_oss_auth(credentials=creds, environ=environ, oss2_module=module)
     return bucket_factory(auth, resolved_endpoint, bucket_name)
 
@@ -161,7 +161,7 @@ def read_oss_object(
     )
     getter = getattr(active_bucket, 'get_object', None)
     if not callable(getter):
-        raise AttributeError('oss bucket get_object not callable')  # noqa: TRY004
+        raise TypeError('oss bucket get_object not callable')
     obj = getter(key)
     reader = getattr(obj, 'read', None)
     payload = reader() if callable(reader) else obj
@@ -188,7 +188,7 @@ def write_oss_object(
     )
     putter = getattr(active_bucket, 'put_object', None)
     if not callable(putter):
-        raise AttributeError('oss bucket put_object not callable')  # noqa: TRY004
+        raise TypeError('oss bucket put_object not callable')
     putter(key, payload)
     return len(payload)
 

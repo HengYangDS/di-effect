@@ -47,7 +47,7 @@ def create_mssql_connection(
     driver = module or _MSSQL.require('mssql')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('pyodbc connect function not found')  # noqa: TRY004
+        raise TypeError('pyodbc connect function not found')
     return connect(dsn, **kwargs)
 
 

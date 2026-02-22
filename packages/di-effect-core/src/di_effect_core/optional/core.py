@@ -114,7 +114,7 @@ def require_optional(
         raise DependencyError(f'Failed to import {label}: {exc}') from exc
 
 
-def optional(  # noqa: C901
+def optional(  # noqa: C901 - option resolution is intentionally explicit
     name: str,
     spec: Optional[str] = None,
     *,

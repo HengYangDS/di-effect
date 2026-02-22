@@ -98,17 +98,16 @@ def _stdlib_isoparse(value: str) -> Any:
             except ValueError as exc:
                 raise ValueError(f'Invalid isoformat: {value!r}') from exc
 
-    tzinfo = None
     if normalized.endswith('+00:00'):
-        tzinfo = datetime.timezone.utc
         normalized = normalized[:-6]
+    tz_suffix = '+00:00'
 
     for fmt in ('%Y-%m-%dT%H:%M:%S.%f', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
         try:
-            parsed = datetime.datetime.strptime(normalized, fmt)  # noqa: DTZ007
-            if tzinfo is not None:
-                parsed = parsed.replace(tzinfo=tzinfo)
-            return parsed
+            if fmt == '%Y-%m-%d':
+                parsed = datetime.datetime.strptime(f'{normalized}{tz_suffix}', f'{fmt}%z')
+                return parsed.date()
+            return datetime.datetime.strptime(f'{normalized}{tz_suffix}', f'{fmt}%z')
         except ValueError:
             continue
 

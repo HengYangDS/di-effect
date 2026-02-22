@@ -37,7 +37,7 @@ __all__ = [
 # ============================================================================
 
 
-def build_data_map_snapshot(  # noqa: C901
+def build_data_map_snapshot(  # noqa: C901 - explicit snapshot assembly
     specs: Sequence[PipelineSpec],
     *,
     snapshot_time: Optional[str] = None,
@@ -142,7 +142,7 @@ def index_data_map_snapshot(snapshot: Mapping[str, object]) -> Dict[str, Mapping
     return index
 
 
-def filter_data_map_snapshot(  # noqa: C901
+def filter_data_map_snapshot(  # noqa: C901 - explicit snapshot filtering
     snapshot: Mapping[str, object],
     *,
     owner: Optional[str] = None,

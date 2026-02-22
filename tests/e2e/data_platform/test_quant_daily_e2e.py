@@ -37,7 +37,7 @@ def _load_quant_daily_payload_builder():
         'examples.quant_scenarios.daily_factor_pipeline',
         reason=EXAMPLES_REASON,
     )
-    return module.build_quant_daily_e2e_payload
+    return module._build_quant_daily_e2e_payload
 
 
 # ============================================================================

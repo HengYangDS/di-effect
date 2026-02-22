@@ -41,7 +41,7 @@ __all__ = [
 # ============================================================================
 
 
-def validate_metadata(  # noqa: C901
+def validate_metadata(  # noqa: C901 - explicit validation path
     metadata: Optional[Mapping[object, object]],
     *,
     registry: Optional[MetadataRegistry] = None,

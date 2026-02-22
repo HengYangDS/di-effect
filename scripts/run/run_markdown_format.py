@@ -67,7 +67,7 @@ app = typer.Typer(help='Format Markdown files with mdformat.', add_completion=Fa
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     check: bool = typer.Option(
         _DEFAULTS.check,

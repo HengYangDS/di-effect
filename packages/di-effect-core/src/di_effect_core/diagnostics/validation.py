@@ -73,7 +73,7 @@ class ValidationIssue:
 
 
 @frozen
-class ValidationReport(Exception):  # noqa: N818
+class ValidationReport(Exception):  # noqa: N818 - report is not an error type
     """Aggregate validation report."""
 
     issues: Tuple[ValidationIssue, ...] = field(factory=tuple)

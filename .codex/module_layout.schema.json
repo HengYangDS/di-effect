@@ -4,6 +4,7 @@
     "library": {
       "order": [
         "Imports",
+        "Type Checking",
         "Dependency Guard",
         "Exports",
         "Types and Constants",
@@ -18,6 +19,7 @@
     "script": {
       "order": [
         "Imports",
+        "Type Checking",
         "Local Imports",
         "Exports",
         "Config",
@@ -25,6 +27,7 @@
         "Helpers",
         "Tests",
         "Main",
+        "Definitions",
         "Module State"
       ],
       "allow_unknown": false
@@ -32,6 +35,7 @@
     "test": {
       "order": [
         "Imports",
+        "Type Checking",
         "Helpers",
         "Tests"
       ],
@@ -40,6 +44,7 @@
     "example": {
       "order": [
         "Imports",
+        "Type Checking",
         "Local Imports",
         "Exports",
         "Config",
@@ -47,6 +52,7 @@
         "Helpers",
         "Tests",
         "Main",
+        "Definitions",
         "Module State"
       ],
       "allow_unknown": true

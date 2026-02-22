@@ -43,7 +43,7 @@ app = typer.Typer(help='Run data map snapshot generation locally.', add_completi
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
     datasets: str = typer.Option(
         '', '--datasets', help='Comma list of dataset ids for health overrides.'

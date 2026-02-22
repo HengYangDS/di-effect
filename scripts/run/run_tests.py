@@ -87,7 +87,7 @@ PYTEST_ARGS_OPTION = typer.Option(
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
     pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
     verbose_output: bool = typer.Option(

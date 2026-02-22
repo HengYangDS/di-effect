@@ -1,11 +1,10 @@
-# ruff: noqa: I001
 """Airflow DAG for quant daily CDC + factor computation (compiled from PipelineSpec)."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import os
+import os  # noqa: I001 - keep section spacing aligned with module layout rules
 import sys
 from pathlib import Path
 
@@ -14,8 +13,8 @@ from pathlib import Path
 # ============================================================================
 
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_airflow_pipeline
-from examples.quant_scenarios.daily_factor_pipeline import run_quant_daily_airflow_step
+from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_airflow_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import _run_quant_daily_airflow_step
 
 # ============================================================================
 # Helpers
@@ -41,7 +40,7 @@ def _bootstrap_repo_paths() -> None:
 def _task_factory(_spec, step, _payload):
     """Return task factory."""
     return {
-        'python_callable': run_quant_daily_airflow_step,
+        'python_callable': _run_quant_daily_airflow_step,
         'op_kwargs': {'step_name': step.name},
     }
 
@@ -52,7 +51,7 @@ def _task_factory(_spec, step, _payload):
 
 _BOOTSTRAP = _bootstrap_repo_paths()
 
-_SPEC = build_quant_daily_airflow_pipeline()
+_SPEC = _build_quant_daily_airflow_pipeline()
 
 
 dag = AirflowAdapter(export_format='dag', task_factory=_task_factory).export(_SPEC)

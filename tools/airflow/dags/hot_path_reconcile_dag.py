@@ -1,11 +1,10 @@
-# ruff: noqa: I001
 """Airflow DAG for hot path reconcile and PIT finalize (skeleton)."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import os
+import os  # noqa: I001 - keep section spacing aligned with module layout rules
 import sys
 from datetime import datetime
 from datetime import timezone

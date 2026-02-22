@@ -44,7 +44,7 @@ def mcp_client_session(
     module = mcp_module or _ensure_mcp()
     session_cls = getattr(module, 'ClientSession', None)
     if not callable(session_cls):
-        raise AttributeError('mcp ClientSession not callable')  # noqa: TRY004
+        raise TypeError('mcp ClientSession not callable')
     return session_cls(read_stream, write_stream)
 
 

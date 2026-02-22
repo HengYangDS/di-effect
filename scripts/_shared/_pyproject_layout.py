@@ -160,7 +160,7 @@ def _iter_package_table_rows(lines: Sequence[str]) -> Iterable[str]:
         continue
 
 
-def _merge_plan_order(plan_order: Sequence[str]) -> List[str]:  # noqa: C901
+def _merge_plan_order(plan_order: Sequence[str]) -> List[str]:  # noqa: C901 - explicit precedence handling
     if not plan_order:
         return list(DEFAULT_INTERNAL_ORDER)
     order = list(plan_order)

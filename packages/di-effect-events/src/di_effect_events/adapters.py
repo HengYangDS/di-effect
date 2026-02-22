@@ -91,7 +91,7 @@ def kafka_publish_event(
         payload = payload.encode('utf-8')
     send = getattr(active_producer, 'send', None)
     if not callable(send):
-        raise AttributeError('Kafka producer send method not found')  # noqa: TRY004
+        raise TypeError('Kafka producer send method not found')
     return send(normalized_topic, value=payload, key=key, headers=headers)
 
 
@@ -257,7 +257,7 @@ def _resolve_kafka_producer(
     module = require_optional(_KAFKA, feature='kafka', label='kafka', module=kafka_module)
     factory = getattr(module, 'KafkaProducer', None)
     if not callable(factory):
-        raise AttributeError('KafkaProducer not found')  # noqa: TRY004
+        raise TypeError('KafkaProducer not found')
     return factory(**dict(kwargs))
 
 
@@ -280,5 +280,5 @@ def _resolve_connection(
     module = require_optional(_PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)
     factory = getattr(module, 'connect', None)
     if not callable(factory):
-        raise AttributeError('psycopg2 connect not found')  # noqa: TRY004
+        raise TypeError('psycopg2 connect not found')
     return factory(**dict(kwargs))

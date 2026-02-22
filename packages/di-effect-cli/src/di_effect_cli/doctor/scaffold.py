@@ -31,7 +31,7 @@ __all__ = [
 # ============================================================================
 
 
-def scaffold_plugin(  # noqa: C901
+def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
     plugin_dir: Path,
     plugin_name: str,
     *,

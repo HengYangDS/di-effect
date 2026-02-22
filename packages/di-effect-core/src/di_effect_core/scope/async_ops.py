@@ -41,7 +41,7 @@ def _check_singleton_limit(singletons: Any, max_singletons: Optional[int]) -> No
         raise CacheSizeExceededError(cache_size=len(singletons) + 1, limit=max_singletons)
 
 
-async def _get_or_create_singleton_async(  # noqa: C901, PLR0912
+async def _get_or_create_singleton_async(  # noqa: C901, PLR0912 - explicit lifecycle handling
     *,
     key: DepKey,
     create_instance,
@@ -112,7 +112,7 @@ async def _get_or_create_singleton_async(  # noqa: C901, PLR0912
             waiters.pop(key, None)
 
 
-async def _get_or_create_scoped_async(  # noqa: C901, PLR0912, PLR0913
+async def _get_or_create_scoped_async(  # noqa: C901, PLR0912 - explicit lifecycle handling
     *,
     key: DepKey,
     create_instance,

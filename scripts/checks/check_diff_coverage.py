@@ -47,7 +47,7 @@ app = typer.Typer(help='Check diff coverage using coverage JSON.', add_completio
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     coverage_json: str = typer.Option(
         _DEFAULTS.coverage_json,

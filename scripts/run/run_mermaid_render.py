@@ -44,7 +44,7 @@ app = typer.Typer(help='Run Mermaid render checks.', add_completion=False)
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     root: str = typer.Option(
         _DEFAULTS.root,

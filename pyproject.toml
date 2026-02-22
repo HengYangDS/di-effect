@@ -462,7 +462,7 @@ known-first-party = [
 ]
 
 [tool.ruff.lint.pylint]
-max-args = 8
+max-args = 10
 max-branches = 15
 max-returns = 8
 max-statements = 60

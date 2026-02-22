@@ -69,7 +69,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
     verbose_output: bool = typer.Option(
         _DEFAULTS.verbose_output,
@@ -341,7 +341,7 @@ def _should_run_step(
     return any(flags.get(requirement, False) for requirement in requires)
 
 
-def _policy_steps(  # noqa: PLR0913
+def _policy_steps(
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],

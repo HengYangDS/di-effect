@@ -47,7 +47,7 @@ def create_postgres_connection(
     driver = module or _POSTGRES.require('postgres')
     connect = getattr(driver, 'connect', None)
     if not callable(connect):
-        raise AttributeError('psycopg2 connect function not found')  # noqa: TRY004
+        raise TypeError('psycopg2 connect function not found')
     return connect(dsn, **kwargs)
 
 
@@ -76,5 +76,5 @@ def create_postgres_pool(
             pool_module, 'SimpleConnectionPool', None
         )
     if not callable(factory):
-        raise AttributeError('psycopg2 pool factory not found')  # noqa: TRY004
+        raise TypeError('psycopg2 pool factory not found')
     return factory(min_size, max_size, dsn, **kwargs)

@@ -21,7 +21,7 @@ from di_effect_core.runtime.effect import Effect
 # ============================================================================
 
 
-def main() -> None:  # noqa: PLR0915 - Multiple examples needed for pedagogy
+def main() -> None:  # noqa: PLR0915 - narrative example
     """Demonstrate Effect[R, E, T] contract."""
     print('=' * 70)
     print('Contracts Layer: Effect Contract - Basics')

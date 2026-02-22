@@ -339,10 +339,13 @@ handling.
   of business logic.
 - If all imports are conditional, keep them inside the dependency guard and omit a separate Imports
   section.
+- Optional `Type Checking` section (for `if TYPE_CHECKING`) comes immediately after Imports and
+  before dependency guard/local imports.
 - Tests (tests/): imports -> fixtures/helpers -> tests grouped by behavior; do not interleave
   helpers between tests.
-- Scripts/examples (scripts/, examples/): imports (if any) -> config -> CLI -> helpers -> `main()`
-  -> `if __name__ == '__main__':`.
+- Scripts/examples (scripts/, examples/): imports -> type checking (optional) -> local imports (if
+  any) -> exports (if any) -> config -> CLI -> helpers -> `main()` -> `if __name__ == '__main__':`
+  -> definitions (optional) -> module state.
 - In scripts that use Typer, define `app = typer.Typer(...)` and CLI option/argument constants in
   the CLI section, never in Imports or Config.
 - In Typer scripts, place `@app.command`/`@app.callback` functions in the CLI section; keep helper
@@ -350,6 +353,8 @@ handling.
 - Script helper visibility: in scripts/examples/tools, only CLI command/callbacks and `main()` are
   public; all other helpers must be private (prefix `_`). Shared helpers must live under
   `scripts/_shared` with explicit exports.
+- Scripts/examples may include a `Definitions` section (for exported DAGs/graphs) immediately before
+  Module State; keep it limited to assembling exported definitions.
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public
   APIs.
 - Import-time side effects (I/O, network, filesystem, env mutation) are banned; keep them in

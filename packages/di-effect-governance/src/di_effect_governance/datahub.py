@@ -84,7 +84,7 @@ def build_datahub_catalog_payload(
     return payload
 
 
-def emit_datahub_catalog(  # noqa: PLR0913
+def emit_datahub_catalog(
     entry: CatalogEntry,
     *,
     platform: str,
@@ -115,7 +115,7 @@ def emit_datahub_catalog(  # noqa: PLR0913
     )
     emit = getattr(active_emitter, 'emit', None)
     if not callable(emit):
-        raise AttributeError('DataHub emitter emit method not callable')  # noqa: TRY004
+        raise TypeError('DataHub emitter emit method not callable')
     if emit_mce is None:
         emit_mce = emitter is None and emitter_factory is None and datahub_module is None
     if emit_mce:

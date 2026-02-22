@@ -43,7 +43,7 @@ app = typer.Typer(help='Apply the PyCharm IDE template to .idea.', add_completio
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     ide_dir: str = typer.Option(
         _DEFAULTS.ide_dir,

@@ -54,7 +54,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     tool: str = typer.Option(
         _DEFAULTS.tool,

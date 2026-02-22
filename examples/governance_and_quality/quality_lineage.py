@@ -18,7 +18,7 @@ from di_effect_dataeng.quality.engines import _SODA_CORE
 from di_effect_dataeng.quality.engines import run_great_expectations_checks
 from di_effect_dataeng.quality.engines import run_soda_checks
 from di_effect_governance.lineage import LineageGraph
-from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
 from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
 from examples.solutions.data_platform._shared._io_utils import write_json
@@ -100,7 +100,7 @@ def _soda_quality(rows: List[Row]) -> Dict[str, object]:
 
 
 def _build_quality_lineage_payload() -> Dict[str, object]:
-    spec = build_quant_daily_pipeline(
+    spec = _build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date='2026-01-02',
     )

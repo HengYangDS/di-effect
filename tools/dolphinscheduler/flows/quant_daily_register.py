@@ -389,7 +389,8 @@ def _release_definition(
 
 
 def main() -> int:
-    from examples.quant_scenarios.daily_factor_pipeline import build_quant_daily_pipeline
+    _bootstrap_pythonpath()
+    from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 
     base_url = (
         _env('DOLPHINSCHEDULER_BASE_URL', 'http://localhost:12345/dolphinscheduler') or ''
@@ -405,7 +406,7 @@ def main() -> int:
     user_info = _get_user_info(base_url, session_id)
     user_id = int(user_info.get('id', 1))
 
-    spec = build_quant_daily_pipeline(
+    spec = _build_quant_daily_pipeline(
         checkpoint_path=Path('snapshot_checkpoint.json'),
         trade_date=trade_date,
     )
@@ -442,9 +443,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_BOOTSTRAP = _bootstrap_pythonpath()

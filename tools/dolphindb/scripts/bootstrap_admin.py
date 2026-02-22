@@ -134,7 +134,7 @@ def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
         yield item
 
 
-def main() -> int:  # noqa: C901
+def main() -> int:  # noqa: C901 - explicit bootstrap flow
     url = _env('DOLPHINDB_URL', 'localhost:8848')
     user = _env('DOLPHINDB_USER', 'admin')
     new_password = _env('DOLPHINDB_NEW_PASSWORD', 'ChangeMe_123!')

@@ -103,7 +103,7 @@ def to_observable(iterable: Iterable[Any], *, rx_module: Optional[object] = None
     if module is not None:
         factory = getattr(module, 'from_iterable', None)
         if not callable(factory):
-            raise AttributeError('rx.from_iterable not found')
+            raise TypeError('rx.from_iterable not found')
         return factory(iterable)
     return SimpleObservable(iterable)
 
@@ -123,6 +123,6 @@ def collect_observable(observable: Any) -> list:
 
     subscribe = getattr(observable, 'subscribe', None)
     if not callable(subscribe):
-        raise AttributeError('observable subscribe method not callable')  # noqa: TRY004
+        raise TypeError('observable subscribe method not callable')
     subscribe(_on_next, _on_error, _on_completed)
     return items

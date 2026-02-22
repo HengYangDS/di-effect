@@ -44,7 +44,7 @@ class SqlAlchemyExecutor:
         driver = self.module or _SQLALCHEMY.require('sqlalchemy')
         text = getattr(driver, 'text', None)
         if not callable(text):
-            raise AttributeError('sqlalchemy text not found')  # noqa: TRY004
+            raise TypeError('sqlalchemy text not found')
         return text
 
     @staticmethod

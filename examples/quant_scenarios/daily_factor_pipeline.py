@@ -8,6 +8,7 @@ import json
 import os
 import random
 import shutil
+from dataclasses import dataclass
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -99,6 +100,9 @@ ENV_REQUIRED_MYSQL = (
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+# Environment Helpers
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -216,6 +220,9 @@ def _resolve_airflow_try_number(context: Mapping[str, object]) -> int:
     return 1
 
 
+# Time Helpers
+
+
 def _trade_date(base: datetime, days: int = 0) -> str:
     """Return trade date."""
     return (base + timedelta(days=days)).strftime('%Y-%m-%d')
@@ -224,6 +231,9 @@ def _trade_date(base: datetime, days: int = 0) -> str:
 def _ts_for(trade_date: str, minutes: int) -> str:
     """Return timestamp for."""
     return f'{trade_date}T16:{minutes:02d}:00'
+
+
+# Snapshot and CDC Helpers
 
 
 def _build_symbols() -> List[str]:
@@ -324,7 +334,7 @@ def _snapshot_map(rows: Iterable[Row]) -> Dict[str, Row]:
     return mapped
 
 
-def build_cdc_events(
+def _build_cdc_events(
     prev_rows: Iterable[Row],
     current_rows: Iterable[Row],
     *,
@@ -385,6 +395,9 @@ def _shift_ts(value: str, seconds: int) -> str:
         tzinfo=timezone.utc
     ) + timedelta(seconds=seconds)
     return shifted.strftime('%Y-%m-%dT%H:%M:%S')
+
+
+# MySQL Helpers
 
 
 def _connect_mysql_from_env():
@@ -497,6 +510,9 @@ def _seed_mysql_snapshots(conn, table: str, base_date: datetime) -> Tuple[List[R
     return prev_rows, curr_rows
 
 
+# Zipper Helpers
+
+
 def _expand_zipper_rows(rows: Iterable[Row]) -> List[Row]:
     """Expand zipper rows."""
     expanded = []
@@ -546,6 +562,9 @@ def _select_as_of_rows(rows: Iterable[Row], *, as_of_ts: str) -> List[Row]:
         if parse_ts(str(valid_from)) <= as_of < parse_ts(str(valid_to)):
             selected.append(row)
     return selected
+
+
+# Factor and Quality Helpers
 
 
 def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> Dict[str, object]:
@@ -627,9 +646,15 @@ def _quality_factor_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, ob
     return run_quality_checks(list(rows), checks).to_dict()
 
 
+# IO Helpers
+
+
 def _write_csv(path: Path, rows: Iterable[Mapping[str, object]]) -> None:
     """Write csv."""
     write_csv_rows(path, rows, encoding='utf-8')
+
+
+# MySQL Row Helpers
 
 
 def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> List[Row]:
@@ -658,6 +683,9 @@ def _maybe_normalize_mysql_rows(rows: List[Row]) -> List[Row]:
     if all(key in rows[0] for key in required):
         return _normalize_mysql_snapshot_rows(rows)
     return rows
+
+
+# MySQL IO Helpers
 
 
 class _MySQLExecutor:
@@ -694,6 +722,9 @@ class _MySQLExecutor:
 
     def execute_path(self, path: str, params: Mapping[str, object]) -> int:
         return self.execute_sql(read_sql_file(path), params)
+
+
+# DolphinDB Helpers
 
 
 def _ddb_schema_spec(schema: str) -> Dict[str, object]:
@@ -844,6 +875,9 @@ def _run_dolphindb_factor_script(
     return None
 
 
+# IO Manager
+
+
 def _build_io_manager(
     *,
     mysql_conn,
@@ -875,22 +909,14 @@ def _build_io_manager(
     return manager
 
 
-def build_quant_daily_pipeline(  # noqa: C901
-    *,
-    checkpoint_path: Path,
-    trade_date: str,
-    run_context: Optional[RunContext] = None,
-) -> PipelineSpec:
-    run_context = run_context or build_run_context(
-        trade_date=trade_date,
-        run_id=f'run_{trade_date}_e2e',
-        frequency='1d',
-        universe_id='CSI300',
-        calendar_id='SSE',
-        symbology_id='INTERNAL_V1',
-    )
+def _build_quant_daily_source() -> Mapping[str, object]:
+    """Build source spec."""
     source_mysql = rdbms_source(table=TABLE_NAME)
     source_mysql['pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
+    return source_mysql
+
+
+def _build_quant_daily_sinks(checkpoint_path: Path) -> Dict[str, object]:
     sink_zipper = dolphindb_sink(
         database='dfs://ods',
         table='a_share_daily_zipper',
@@ -928,8 +954,20 @@ def build_quant_daily_pipeline(  # noqa: C901
         path=str(checkpoint_path.parent / 'quality_factor.json'),
         fmt='json',
     )
+    return {
+        'zipper': sink_zipper,
+        'factor_ddb': sink_factor_ddb,
+        'factor_csv': sink_factor_csv,
+        'checkpoint': sink_checkpoint,
+        'watermark': sink_watermark,
+        'factor_stats': sink_factor_stats,
+        'quality_snapshot': sink_quality_snapshot,
+        'quality_factor': sink_quality_factor,
+    }
 
-    extract = extract_step(
+
+def _build_quant_daily_extract_step(source_mysql: Mapping[str, object], checkpoint_path: Path):
+    return extract_step(
         name='extract_mysql_snapshot',
         source=source_mysql,
         outputs=('daily_snapshot',),
@@ -942,22 +980,28 @@ def build_quant_daily_pipeline(  # noqa: C901
         },
     )
 
+
+def _make_quality_snapshot_step():
     @step(name='quality_snapshot', inputs=('daily_snapshot',), outputs=('quality_snapshot',))
     def quality_snapshot(rows: List[Row]) -> Dict[str, object]:
         return _quality_snapshot_report(rows)
 
+    return quality_snapshot
+
+
+def _make_build_cdc_step(*, checkpoint_path: Path, trade_date: str):
     @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
     def build_cdc(snapshot: List[Row]) -> Dict[str, object]:
         store = FileCheckpointStore(str(checkpoint_path))
         prev_payload = store.load(CHECKPOINT_KEY) or {}
         prev_rows = prev_payload.get('rows') or []
-        events = build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
+        events = _build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
         normalized = normalize_cdc_events(events)
         store.save(CHECKPOINT_KEY, {'rows': snapshot, 'updated_at': _ts_for(trade_date, 8)})
         zipper_state_path = checkpoint_path.parent / 'zipper_state.json'
         zipper_rows = _load_zipper_state(zipper_state_path)
         if not zipper_rows and prev_rows:
-            baseline_events = build_cdc_events([], prev_rows, table=TABLE_NAME)
+            baseline_events = _build_cdc_events([], prev_rows, table=TABLE_NAME)
             zipper_rows = apply_cdc_events(zipper_rows, baseline_events)
         zipper_rows = apply_cdc_events(zipper_rows, normalized)
         _save_zipper_state(zipper_state_path, zipper_rows, updated_at=_ts_for(trade_date, 9))
@@ -968,93 +1012,147 @@ def build_quant_daily_pipeline(  # noqa: C901
             'zipper_rows': zipper_rows,
         }
 
+    return build_cdc
+
+
+def _make_select_events_step():
     @step(name='select_events', inputs=('cdc_payload',), outputs=('cdc_events',))
     def select_events(payload: Mapping[str, object]) -> List[Event]:
         return list(payload.get('events') or [])
 
+    return select_events
+
+
+def _make_select_checkpoint_step():
     @step(name='select_checkpoint', inputs=('cdc_payload',), outputs=('cdc_checkpoint',))
     def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('checkpoint') or {})
 
+    return select_checkpoint
+
+
+def _make_select_watermark_step():
     @step(name='select_watermark', inputs=('cdc_payload',), outputs=('cdc_watermark',))
     def select_watermark(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('watermark') or {})
 
+    return select_watermark
+
+
+def _make_merge_zipper_step():
     @step(name='merge_zipper', inputs=('cdc_payload',), outputs=('zipper_rows',))
     def merge_zipper(payload: Mapping[str, object]) -> List[Row]:
         return list(payload.get('zipper_rows') or [])
 
+    return merge_zipper
+
+
+def _make_expand_zipper_step():
     @step(name='expand_zipper', inputs=('zipper_rows',), outputs=('zipper_expanded',))
     def expand_zipper(rows: List[Row]) -> List[Row]:
         return _expand_zipper_rows(rows)
 
+    return expand_zipper
+
+
+def _make_compute_factor_step(*, run_context: RunContext, trade_date: str):
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
         as_of_ts = as_of_ts_from_context(run_context)
         return _compute_factors(rows, trade_date=trade_date, as_of_ts=as_of_ts)
 
+    return compute_factor
+
+
+def _make_select_factor_rows_step():
     @step(name='select_factor_rows', inputs=('factor_payload',), outputs=('factor_rows',))
     def select_factor_rows(payload: Mapping[str, object]) -> List[FactorRow]:
         return list(payload.get('rows') or [])
 
+    return select_factor_rows
+
+
+def _make_quality_factor_step():
     @step(name='quality_factor', inputs=('factor_rows',), outputs=('quality_factor',))
     def quality_factor(rows: List[FactorRow]) -> Dict[str, object]:
         return _quality_factor_report(rows)
 
+    return quality_factor
+
+
+def _make_select_factor_stats_step():
     @step(name='select_factor_stats', inputs=('factor_payload',), outputs=('factor_stats',))
     def select_factor_stats(payload: Mapping[str, object]) -> Dict[str, object]:
         return dict(payload.get('stats') or {})
 
-    load_zipper = load_step(
-        name='load_zipper_ddb',
-        inputs=('zipper_expanded',),
-        sink=sink_zipper,
+    return select_factor_stats
+
+
+def _build_quant_daily_load_steps(sinks: Mapping[str, object]) -> Dict[str, object]:
+    return {
+        'zipper': load_step(
+            name='load_zipper_ddb', inputs=('zipper_expanded',), sink=sinks['zipper']
+        ),
+        'factor_ddb': load_step(
+            name='load_factor_ddb', inputs=('factor_rows',), sink=sinks['factor_ddb']
+        ),
+        'factor_csv': load_step(
+            name='load_factor_csv', inputs=('factor_rows',), sink=sinks['factor_csv']
+        ),
+        'checkpoint': load_step(
+            name='load_checkpoint', inputs=('cdc_checkpoint',), sink=sinks['checkpoint']
+        ),
+        'watermark': load_step(
+            name='load_watermark', inputs=('cdc_watermark',), sink=sinks['watermark']
+        ),
+        'factor_stats': load_step(
+            name='load_factor_stats', inputs=('factor_stats',), sink=sinks['factor_stats']
+        ),
+        'quality_snapshot': load_step(
+            name='load_quality_snapshot',
+            inputs=('quality_snapshot',),
+            sink=sinks['quality_snapshot'],
+        ),
+        'quality_factor': load_step(
+            name='load_quality_factor',
+            inputs=('quality_factor',),
+            sink=sinks['quality_factor'],
+        ),
+    }
+
+
+# Pipeline Builders
+
+
+def _build_quant_daily_pipeline(
+    *,
+    checkpoint_path: Path,
+    trade_date: str,
+    run_context: Optional[RunContext] = None,
+) -> PipelineSpec:
+    run_context = run_context or build_run_context(
+        trade_date=trade_date,
+        run_id=f'run_{trade_date}_e2e',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
     )
-    load_factor_ddb = load_step(
-        name='load_factor_ddb',
-        inputs=('factor_rows',),
-        sink=sink_factor_ddb,
-    )
-    load_factor_csv = load_step(
-        name='load_factor_csv',
-        inputs=('factor_rows',),
-        sink=sink_factor_csv,
-    )
-    load_checkpoint = load_step(
-        name='load_checkpoint',
-        inputs=('cdc_checkpoint',),
-        sink=sink_checkpoint,
-    )
-    load_watermark = load_step(
-        name='load_watermark',
-        inputs=('cdc_watermark',),
-        sink=sink_watermark,
-    )
-    load_factor_stats = load_step(
-        name='load_factor_stats',
-        inputs=('factor_stats',),
-        sink=sink_factor_stats,
-    )
-    load_quality_snapshot = load_step(
-        name='load_quality_snapshot',
-        inputs=('quality_snapshot',),
-        sink=sink_quality_snapshot,
-    )
-    load_quality_factor = load_step(
-        name='load_quality_factor',
-        inputs=('quality_factor',),
-        sink=sink_quality_factor,
-    )
-    load_quality_snapshot = load_step(
-        name='load_quality_snapshot',
-        inputs=('quality_snapshot',),
-        sink=sink_quality_snapshot,
-    )
-    load_quality_factor = load_step(
-        name='load_quality_factor',
-        inputs=('quality_factor',),
-        sink=sink_quality_factor,
-    )
+    source_mysql = _build_quant_daily_source()
+    sinks = _build_quant_daily_sinks(checkpoint_path)
+    extract = _build_quant_daily_extract_step(source_mysql, checkpoint_path)
+    quality_snapshot = _make_quality_snapshot_step()
+    build_cdc = _make_build_cdc_step(checkpoint_path=checkpoint_path, trade_date=trade_date)
+    select_events = _make_select_events_step()
+    select_checkpoint = _make_select_checkpoint_step()
+    select_watermark = _make_select_watermark_step()
+    merge_zipper = _make_merge_zipper_step()
+    expand_zipper = _make_expand_zipper_step()
+    compute_factor = _make_compute_factor_step(run_context=run_context, trade_date=trade_date)
+    select_factor_rows = _make_select_factor_rows_step()
+    quality_factor = _make_quality_factor_step()
+    select_factor_stats = _make_select_factor_stats_step()
+    load_steps = _build_quant_daily_load_steps(sinks)
 
     return (
         pipeline(
@@ -1084,20 +1182,20 @@ def build_quant_daily_pipeline(  # noqa: C901
             select_factor_rows,
             quality_factor,
             select_factor_stats,
-            load_zipper,
-            load_factor_ddb,
-            load_factor_csv,
-            load_checkpoint,
-            load_watermark,
-            load_factor_stats,
-            load_quality_snapshot,
-            load_quality_factor,
+            load_steps['zipper'],
+            load_steps['factor_ddb'],
+            load_steps['factor_csv'],
+            load_steps['checkpoint'],
+            load_steps['watermark'],
+            load_steps['factor_stats'],
+            load_steps['quality_snapshot'],
+            load_steps['quality_factor'],
         )
         .build()
     )
 
 
-def build_quant_daily_cdc_pipeline(
+def _build_quant_daily_cdc_pipeline(
     *,
     checkpoint_path: Path,
     trade_date: str,
@@ -1141,47 +1239,12 @@ def build_quant_daily_cdc_pipeline(
         },
     )
 
-    @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
-    def build_cdc(snapshot: List[Row]) -> Dict[str, object]:
-        store = FileCheckpointStore(str(checkpoint_path))
-        prev_payload = store.load(CHECKPOINT_KEY) or {}
-        prev_rows = prev_payload.get('rows') or []
-        events = build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
-        normalized = normalize_cdc_events(events)
-        store.save(CHECKPOINT_KEY, {'rows': snapshot, 'updated_at': _ts_for(trade_date, 8)})
-        zipper_state_path = checkpoint_path.parent / 'zipper_state.json'
-        zipper_rows = _load_zipper_state(zipper_state_path)
-        if not zipper_rows and prev_rows:
-            baseline_events = build_cdc_events([], prev_rows, table=TABLE_NAME)
-            zipper_rows = apply_cdc_events(zipper_rows, baseline_events)
-        zipper_rows = apply_cdc_events(zipper_rows, normalized)
-        _save_zipper_state(zipper_state_path, zipper_rows, updated_at=_ts_for(trade_date, 9))
-        return {
-            'events': normalized,
-            'checkpoint': build_checkpoint(normalized, table=TABLE_NAME),
-            'watermark': build_watermark(normalized, job='a_share_daily', table_name=TABLE_NAME),
-            'zipper_rows': zipper_rows,
-        }
-
-    @step(name='select_events', inputs=('cdc_payload',), outputs=('cdc_events',))
-    def select_events(payload: Mapping[str, object]) -> List[Event]:
-        return list(payload.get('events') or [])
-
-    @step(name='select_checkpoint', inputs=('cdc_payload',), outputs=('cdc_checkpoint',))
-    def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
-        return dict(payload.get('checkpoint') or {})
-
-    @step(name='select_watermark', inputs=('cdc_payload',), outputs=('cdc_watermark',))
-    def select_watermark(payload: Mapping[str, object]) -> Dict[str, object]:
-        return dict(payload.get('watermark') or {})
-
-    @step(name='merge_zipper', inputs=('cdc_payload',), outputs=('zipper_rows',))
-    def merge_zipper(payload: Mapping[str, object]) -> List[Row]:
-        return list(payload.get('zipper_rows') or [])
-
-    @step(name='expand_zipper', inputs=('zipper_rows',), outputs=('zipper_expanded',))
-    def expand_zipper(rows: List[Row]) -> List[Row]:
-        return _expand_zipper_rows(rows)
+    build_cdc = _make_build_cdc_step(checkpoint_path=checkpoint_path, trade_date=trade_date)
+    select_events = _make_select_events_step()
+    select_checkpoint = _make_select_checkpoint_step()
+    select_watermark = _make_select_watermark_step()
+    merge_zipper = _make_merge_zipper_step()
+    expand_zipper = _make_expand_zipper_step()
 
     load_zipper = load_step(
         name='load_zipper_ddb',
@@ -1261,6 +1324,9 @@ def _register_scripts(base_dir: Path) -> Dict[str, object]:
     }
 
 
+# Orchestration Helpers
+
+
 def _export_airflow_payload(spec: PipelineSpec) -> Dict[str, object]:
     """Build export airflow payload."""
     adapter = AirflowAdapter()
@@ -1292,6 +1358,101 @@ def _resolve_sink_meta(meta: Mapping[str, object], *, base_dir: Path) -> Dict[st
     return resolved
 
 
+@dataclass(frozen=True)
+class _AirflowStepContext:
+    trade_date: str
+    base_dir: Path
+    run_id: str
+    attempt: int
+
+
+def _build_airflow_step_context(context: Mapping[str, object]) -> _AirflowStepContext:
+    trade_date = _resolve_airflow_trade_date()
+    base_dir, _ = _resolve_artifacts_dir(trade_date)
+    return _AirflowStepContext(
+        trade_date=trade_date,
+        base_dir=base_dir,
+        run_id=_resolve_airflow_run_id(context),
+        attempt=_resolve_airflow_try_number(context),
+    )
+
+
+def _run_airflow_cleanup(step_ctx: _AirflowStepContext) -> Dict[str, object]:
+    removed = cleanup_external_payloads(base_dir=step_ctx.base_dir, run_id=step_ctx.run_id)
+    return {'removed': removed}
+
+
+def _run_airflow_io_step(
+    *,
+    step: StepSpec,
+    meta: Mapping[str, object],
+    dataset_producers: Mapping[str, str],
+    context: Mapping[str, object],
+    step_ctx: _AirflowStepContext,
+) -> object:
+    resolved_meta = _resolve_sink_meta(meta, base_dir=step_ctx.base_dir)
+    mysql_conn = None
+    ddb_session = None
+    ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
+    try:
+        if 'source.type' in resolved_meta:
+            mysql_conn = _connect_mysql_from_env()
+        if ddb_enabled and optional_available(DOLPHINDB):
+            ddb_session = create_dolphindb_session(
+                _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+                user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+                password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+            )
+        io_manager = _build_io_manager(
+            mysql_conn=mysql_conn,
+            ddb_session=ddb_session,
+            base_dir=step_ctx.base_dir,
+            ddb_enabled=ddb_enabled,
+        )
+        if 'source.type' in resolved_meta:
+            output = io_manager.read(resolved_meta)
+            return externalize_payload(
+                output,
+                base_dir=step_ctx.base_dir,
+                key=step.name,
+                run_id=step_ctx.run_id,
+                attempt=step_ctx.attempt,
+            )
+        inputs = _pull_inputs_from_xcom(
+            step=step, dataset_producers=dataset_producers, context=context
+        )
+        if not inputs:
+            raise ValueError('sink step requires inputs')
+        return io_manager.write(resolved_meta, inputs[0])
+    finally:
+        if mysql_conn is not None:
+            closer = getattr(mysql_conn, 'close', None)
+            if callable(closer):
+                closer()
+        if ddb_session is not None:
+            closer = getattr(ddb_session, 'close', None)
+            if callable(closer):
+                closer()
+
+
+def _run_airflow_python_step(
+    *,
+    step: StepSpec,
+    dataset_producers: Mapping[str, str],
+    context: Mapping[str, object],
+    step_ctx: _AirflowStepContext,
+) -> object:
+    inputs = _pull_inputs_from_xcom(step=step, dataset_producers=dataset_producers, context=context)
+    output = step.fn(*inputs)
+    return externalize_payload(
+        output,
+        base_dir=step_ctx.base_dir,
+        key=step.name,
+        run_id=step_ctx.run_id,
+        attempt=step_ctx.attempt,
+    )
+
+
 def _pull_inputs_from_xcom(
     *,
     step: StepSpec,
@@ -1311,90 +1472,65 @@ def _pull_inputs_from_xcom(
     return inputs
 
 
-def run_quant_daily_airflow_step(*, step_name: str, **context) -> object:  # noqa: C901
-    spec = build_quant_daily_airflow_pipeline()
+def _run_quant_daily_airflow_step(*, step_name: str, **context) -> object:
+    spec = _build_quant_daily_airflow_pipeline()
     dataset_producers = _build_dataset_producers(spec)
     step = spec.step(step_name)
     meta = step.metadata or {}
-    trade_date = _resolve_airflow_trade_date()
-    base_dir, _ = _resolve_artifacts_dir(trade_date)
-    run_id = _resolve_airflow_run_id(context)
-    attempt = _resolve_airflow_try_number(context)
+    step_ctx = _build_airflow_step_context(context)
 
     if step.name == 'cleanup_xcom':
-        removed = cleanup_external_payloads(base_dir=base_dir, run_id=run_id)
-        return {'removed': removed}
-
+        return _run_airflow_cleanup(step_ctx)
     if 'source.type' in meta or 'sink.type' in meta:
-        resolved_meta = _resolve_sink_meta(meta, base_dir=base_dir)
-        mysql_conn = None
-        ddb_session = None
-        ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
-        try:
-            if 'source.type' in resolved_meta:
-                mysql_conn = _connect_mysql_from_env()
-            if ddb_enabled and optional_available(DOLPHINDB):
-                ddb_session = create_dolphindb_session(
-                    _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                    user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                    password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-                )
-            io_manager = _build_io_manager(
-                mysql_conn=mysql_conn,
-                ddb_session=ddb_session,
-                base_dir=base_dir,
-                ddb_enabled=ddb_enabled,
-            )
-            if 'source.type' in resolved_meta:
-                output = io_manager.read(resolved_meta)
-                return externalize_payload(
-                    output,
-                    base_dir=base_dir,
-                    key=step.name,
-                    run_id=run_id,
-                    attempt=attempt,
-                )
-            inputs = _pull_inputs_from_xcom(
-                step=step, dataset_producers=dataset_producers, context=context
-            )
-            if not inputs:
-                raise ValueError('sink step requires inputs')
-            return io_manager.write(resolved_meta, inputs[0])
-        finally:
-            if mysql_conn is not None:
-                closer = getattr(mysql_conn, 'close', None)
-                if callable(closer):
-                    closer()
-            if ddb_session is not None:
-                closer = getattr(ddb_session, 'close', None)
-                if callable(closer):
-                    closer()
-
-    inputs = _pull_inputs_from_xcom(step=step, dataset_producers=dataset_producers, context=context)
-    output = step.fn(*inputs)
-    return externalize_payload(
-        output,
-        base_dir=base_dir,
-        key=step.name,
-        run_id=run_id,
-        attempt=attempt,
+        return _run_airflow_io_step(
+            step=step,
+            meta=meta,
+            dataset_producers=dataset_producers,
+            context=context,
+            step_ctx=step_ctx,
+        )
+    return _run_airflow_python_step(
+        step=step,
+        dataset_producers=dataset_producers,
+        context=context,
+        step_ctx=step_ctx,
     )
 
 
-def build_quant_daily_airflow_pipeline(  # noqa: C901, PLR0915
-    *,
-    run_context: Optional[RunContext] = None,
-) -> PipelineSpec:
-    trade_date_default = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
-    run_context = run_context or build_run_context(
-        trade_date=trade_date_default,
-        run_id=f'run_{trade_date_default}_airflow_detail',
-        frequency='1d',
-        universe_id='CSI300',
-        calendar_id='SSE',
-        symbology_id='INTERNAL_V1',
+def _build_airflow_sinks() -> Dict[str, object]:
+    sink_zipper = dolphindb_sink(
+        database='dfs://ods',
+        table='a_share_daily_zipper',
+        path='a_share_daily_zipper.json',
+    )
+    sink_zipper['sink.schema'] = 'zipper'
+    return {
+        'zipper': sink_zipper,
+        'factor_csv': file_sink(path='a_share_factor_daily.csv', fmt='csv'),
+        'checkpoint': file_sink(path='cdc_checkpoint.json', fmt='json'),
+        'watermark': file_sink(path='cdc_watermark.json', fmt='json'),
+        'factor_stats': file_sink(path='factor_stats.json', fmt='json'),
+        'quality_snapshot': file_sink(path='quality_snapshot.json', fmt='json'),
+        'quality_factor': file_sink(path='quality_factor.json', fmt='json'),
+    }
+
+
+def _build_airflow_extract_step(source_mysql: Mapping[str, object]):
+    return extract_step(
+        name='extract_mysql_snapshot',
+        source=source_mysql,
+        outputs=('daily_snapshot',),
+        metadata={
+            'sql.path': str(SQL_PATH),
+            'sql.dialect': 'mysql',
+            'checkpoint.key': CHECKPOINT_KEY,
+            'checkpoint.store.type': 'file',
+            'checkpoint.store.uri': 'snapshot_checkpoint.json',
+        },
     )
 
+
+def _make_airflow_seed_step(trade_date_default: str):
     @step(name='seed_mysql_snapshot', outputs=('seed_info',))
     def seed_mysql_snapshot() -> Dict[str, object]:
         trade_date = _resolve_airflow_trade_date(trade_date_default)
@@ -1429,38 +1565,10 @@ def build_quant_daily_airflow_pipeline(  # noqa: C901, PLR0915
 
         return {'trade_date': trade_date, 'seed_rows': len(prev_rows)}
 
-    source_mysql = rdbms_source(table=TABLE_NAME)
-    source_mysql['pk'] = {TABLE_NAME: ['trade_date', 'symbol']}
-    sink_zipper = dolphindb_sink(
-        database='dfs://ods',
-        table='a_share_daily_zipper',
-        path='a_share_daily_zipper.json',
-    )
-    sink_zipper['sink.schema'] = 'zipper'
-    sink_factor_csv = file_sink(path='a_share_factor_daily.csv', fmt='csv')
-    sink_checkpoint = file_sink(path='cdc_checkpoint.json', fmt='json')
-    sink_watermark = file_sink(path='cdc_watermark.json', fmt='json')
-    sink_factor_stats = file_sink(path='factor_stats.json', fmt='json')
-    sink_quality_snapshot = file_sink(path='quality_snapshot.json', fmt='json')
-    sink_quality_factor = file_sink(path='quality_factor.json', fmt='json')
+    return seed_mysql_snapshot
 
-    extract = extract_step(
-        name='extract_mysql_snapshot',
-        source=source_mysql,
-        outputs=('daily_snapshot',),
-        metadata={
-            'sql.path': str(SQL_PATH),
-            'sql.dialect': 'mysql',
-            'checkpoint.key': CHECKPOINT_KEY,
-            'checkpoint.store.type': 'file',
-            'checkpoint.store.uri': 'snapshot_checkpoint.json',
-        },
-    )
 
-    @step(name='quality_snapshot', inputs=('daily_snapshot',), outputs=('quality_snapshot',))
-    def quality_snapshot(rows: List[Row]) -> Dict[str, object]:
-        return _quality_snapshot_report(rows)
-
+def _make_airflow_build_cdc_step(trade_date_default: str):
     @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
     def build_cdc(snapshot: List[Row]) -> Dict[str, object]:
         trade_date = _resolve_airflow_trade_date(trade_date_default)
@@ -1469,13 +1577,13 @@ def build_quant_daily_airflow_pipeline(  # noqa: C901, PLR0915
         store = FileCheckpointStore(str(checkpoint_path))
         prev_payload = store.load(CHECKPOINT_KEY) or {}
         prev_rows = prev_payload.get('rows') or []
-        events = build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
+        events = _build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
         normalized = normalize_cdc_events(events)
         store.save(CHECKPOINT_KEY, {'rows': snapshot, 'updated_at': _ts_for(trade_date, 8)})
         zipper_state_path = checkpoint_path.parent / 'zipper_state.json'
         zipper_rows = _load_zipper_state(zipper_state_path)
         if not zipper_rows and prev_rows:
-            baseline_events = build_cdc_events([], prev_rows, table=TABLE_NAME)
+            baseline_events = _build_cdc_events([], prev_rows, table=TABLE_NAME)
             zipper_rows = apply_cdc_events(zipper_rows, baseline_events)
         zipper_rows = apply_cdc_events(zipper_rows, normalized)
         _save_zipper_state(zipper_state_path, zipper_rows, updated_at=_ts_for(trade_date, 9))
@@ -1486,26 +1594,10 @@ def build_quant_daily_airflow_pipeline(  # noqa: C901, PLR0915
             'zipper_rows': zipper_rows,
         }
 
-    @step(name='select_events', inputs=('cdc_payload',), outputs=('cdc_events',))
-    def select_events(payload: Mapping[str, object]) -> List[Event]:
-        return list(payload.get('events') or [])
+    return build_cdc
 
-    @step(name='select_checkpoint', inputs=('cdc_payload',), outputs=('cdc_checkpoint',))
-    def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
-        return dict(payload.get('checkpoint') or {})
 
-    @step(name='select_watermark', inputs=('cdc_payload',), outputs=('cdc_watermark',))
-    def select_watermark(payload: Mapping[str, object]) -> Dict[str, object]:
-        return dict(payload.get('watermark') or {})
-
-    @step(name='merge_zipper', inputs=('cdc_payload',), outputs=('zipper_rows',))
-    def merge_zipper(payload: Mapping[str, object]) -> List[Row]:
-        return list(payload.get('zipper_rows') or [])
-
-    @step(name='expand_zipper', inputs=('zipper_rows',), outputs=('zipper_expanded',))
-    def expand_zipper(rows: List[Row]) -> List[Row]:
-        return _expand_zipper_rows(rows)
-
+def _make_airflow_compute_factor_step(trade_date_default: str):
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
         trade_date = _resolve_airflow_trade_date(trade_date_default)
@@ -1554,56 +1646,82 @@ def build_quant_daily_airflow_pipeline(  # noqa: C901, PLR0915
             }
         return _compute_factors(rows, trade_date=trade_date, as_of_ts=as_of_ts)
 
-    @step(name='select_factor_rows', inputs=('factor_payload',), outputs=('factor_rows',))
-    def select_factor_rows(payload: Mapping[str, object]) -> List[FactorRow]:
-        return list(payload.get('rows') or [])
+    return compute_factor
 
-    @step(name='quality_factor', inputs=('factor_rows',), outputs=('quality_factor',))
-    def quality_factor(rows: List[FactorRow]) -> Dict[str, object]:
-        return _quality_factor_report(rows)
 
-    @step(name='select_factor_stats', inputs=('factor_payload',), outputs=('factor_stats',))
-    def select_factor_stats(payload: Mapping[str, object]) -> Dict[str, object]:
-        return dict(payload.get('stats') or {})
-
+def _make_airflow_cleanup_step():
     @step(name='cleanup_xcom')
     def cleanup_xcom() -> Dict[str, object]:
         return {'removed': 0}
 
+    return cleanup_xcom
+
+
+def _build_quant_daily_airflow_pipeline(
+    *,
+    run_context: Optional[RunContext] = None,
+) -> PipelineSpec:
+    trade_date_default = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    run_context = run_context or build_run_context(
+        trade_date=trade_date_default,
+        run_id=f'run_{trade_date_default}_airflow_detail',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
+
+    seed_mysql_snapshot = _make_airflow_seed_step(trade_date_default)
+    source_mysql = _build_quant_daily_source()
+    sinks = _build_airflow_sinks()
+    extract = _build_airflow_extract_step(source_mysql)
+    quality_snapshot = _make_quality_snapshot_step()
+    build_cdc = _make_airflow_build_cdc_step(trade_date_default)
+    select_events = _make_select_events_step()
+    select_checkpoint = _make_select_checkpoint_step()
+    select_watermark = _make_select_watermark_step()
+    merge_zipper = _make_merge_zipper_step()
+    expand_zipper = _make_expand_zipper_step()
+    compute_factor = _make_airflow_compute_factor_step(trade_date_default)
+    select_factor_rows = _make_select_factor_rows_step()
+    quality_factor = _make_quality_factor_step()
+    select_factor_stats = _make_select_factor_stats_step()
+    cleanup_xcom = _make_airflow_cleanup_step()
+
     load_zipper = load_step(
         name='load_zipper_ddb',
         inputs=('zipper_expanded',),
-        sink=sink_zipper,
+        sink=sinks['zipper'],
     )
     load_factor_csv = load_step(
         name='load_factor_csv',
         inputs=('factor_rows',),
-        sink=sink_factor_csv,
+        sink=sinks['factor_csv'],
     )
     load_checkpoint = load_step(
         name='load_checkpoint',
         inputs=('cdc_checkpoint',),
-        sink=sink_checkpoint,
+        sink=sinks['checkpoint'],
     )
     load_watermark = load_step(
         name='load_watermark',
         inputs=('cdc_watermark',),
-        sink=sink_watermark,
+        sink=sinks['watermark'],
     )
     load_factor_stats = load_step(
         name='load_factor_stats',
         inputs=('factor_stats',),
-        sink=sink_factor_stats,
+        sink=sinks['factor_stats'],
     )
     load_quality_snapshot = load_step(
         name='load_quality_snapshot',
         inputs=('quality_snapshot',),
-        sink=sink_quality_snapshot,
+        sink=sinks['quality_snapshot'],
     )
     load_quality_factor = load_step(
         name='load_quality_factor',
         inputs=('quality_factor',),
-        sink=sink_quality_factor,
+        sink=sinks['quality_factor'],
     )
 
     return (
@@ -1658,7 +1776,10 @@ def build_quant_daily_airflow_pipeline(  # noqa: C901, PLR0915
     )
 
 
-def run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, object]:
+# E2E Runners
+
+
+def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, object]:
     if not optional_available(optional('pymysql')):
         raise RuntimeError('pymysql is required to run the quant daily cdc demo')
     trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
@@ -1687,7 +1808,7 @@ def run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, ob
         else:
             ddb_enabled = False
 
-        spec = build_quant_daily_cdc_pipeline(
+        spec = _build_quant_daily_cdc_pipeline(
             checkpoint_path=checkpoint_path, trade_date=trade_date
         )
         io_manager = _build_io_manager(
@@ -1724,7 +1845,7 @@ def run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, ob
             shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str, object]:
+def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str, object]:
     trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     ddb_session = None
@@ -1778,51 +1899,170 @@ def run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str,
             shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def run_quant_daily_e2e() -> Dict[str, object]:  # noqa: C901, PLR0912
+@dataclass
+class _E2ERunState:
+    trade_date: str
+    base_dir: Path
+    keep_artifacts: bool
+    checkpoint_path: Path
+    run_context: RunContext
+    as_of_ts: str
+    mysql_conn: object
+    ddb_session: Optional[object]
+    ddb_enabled: bool
+    ddb_error: Optional[str]
+
+
+@dataclass(frozen=True)
+class _E2EPayloadParts:
+    spec: PipelineSpec
+    result: object
+    expanded_zipper: List[Row]
+    factor_rows: List[FactorRow]
+    factor_stats: Mapping[str, object]
+    quality_snapshot: Mapping[str, object]
+    quality_factor: Mapping[str, object]
+    airflow_payload: Mapping[str, object]
+    script_registry_info: Mapping[str, object]
+    ddb_error: Optional[str]
+
+
+def _ensure_pymysql_available() -> None:
     if not optional_available(optional('pymysql')):
         raise RuntimeError('pymysql is required to run the quant daily e2e demo')
+
+
+def _prepare_e2e_state() -> _E2ERunState:
     trade_date = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     checkpoint_path = base_dir / 'snapshot_checkpoint.json'
-    mysql_conn = None
-    ddb_session = None
+    mysql_conn = _connect_mysql_from_env()
+    run_context = build_run_context(
+        trade_date=trade_date,
+        run_id=f'run_{trade_date}_e2e',
+        frequency='1d',
+        universe_id='CSI300',
+        calendar_id='SSE',
+        symbology_id='INTERNAL_V1',
+    )
+    as_of_ts = as_of_ts_from_context(run_context)
+    prev_rows, _ = _seed_mysql_snapshots(
+        mysql_conn, TABLE_NAME, datetime(2026, 1, 2, tzinfo=timezone.utc)
+    )
+    store = FileCheckpointStore(str(checkpoint_path))
+    store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
+
     ddb_enabled = _env_bool('DI_EFFECT_E2E_USE_DOLPHINDB', default=False)
     reset_ddb = _env_bool('DI_EFFECT_E2E_RESET_DOLPHINDB', default=True)
-    ddb_error = None
+    ddb_session = None
+    if ddb_enabled and optional_available(DOLPHINDB):
+        ddb_session = create_dolphindb_session(
+            _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
+            user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
+            password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
+        )
+        if reset_ddb:
+            _reset_dolphindb_tables(ddb_session)
+    else:
+        ddb_enabled = False
+
+    return _E2ERunState(
+        trade_date=trade_date,
+        base_dir=base_dir,
+        keep_artifacts=keep_artifacts,
+        checkpoint_path=checkpoint_path,
+        run_context=run_context,
+        as_of_ts=as_of_ts,
+        mysql_conn=mysql_conn,
+        ddb_session=ddb_session,
+        ddb_enabled=ddb_enabled,
+        ddb_error=None,
+    )
+
+
+def _resolve_dos_script_path(script_registry_info: Mapping[str, object]) -> Path:
+    dos_script_path = DOS_PATH
+    for script in script_registry_info.get('scripts', []):
+        if script.get('script.id') == 'quant_factor_daily':
+            path_value = script.get('script.path')
+            if path_value:
+                dos_script_path = Path(str(path_value))
+            break
+    return dos_script_path
+
+
+def _maybe_run_e2e_dolphindb_factor(
+    *,
+    state: _E2ERunState,
+    script_path: Path,
+    factor_rows: List[FactorRow],
+) -> Tuple[List[FactorRow], Optional[str]]:
+    if not (state.ddb_enabled and state.ddb_session is not None):
+        return factor_rows, state.ddb_error
+    ddb_error = state.ddb_error
     try:
-        mysql_conn = _connect_mysql_from_env()
-        run_context = build_run_context(
-            trade_date=trade_date,
-            run_id=f'run_{trade_date}_e2e',
-            frequency='1d',
-            universe_id='CSI300',
-            calendar_id='SSE',
-            symbology_id='INTERNAL_V1',
+        ddb_result = _run_dolphindb_factor_script(
+            state.ddb_session,
+            script_path=script_path,
+            trade_date=state.trade_date,
+            as_of_ts=state.as_of_ts,
+            source_table='a_share_daily_zipper',
+            target_table='a_share_factor_daily',
         )
-        as_of_ts = as_of_ts_from_context(run_context)
-        prev_rows, _ = _seed_mysql_snapshots(
-            mysql_conn, TABLE_NAME, datetime(2026, 1, 2, tzinfo=timezone.utc)
+        if ddb_result:
+            factor_rows = ddb_result
+            _write_csv(state.base_dir / 'a_share_factor_daily.csv', factor_rows)
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        ddb_error = str(exc)
+    return factor_rows, ddb_error
+
+
+def _build_e2e_payload(*, state: _E2ERunState, parts: _E2EPayloadParts) -> Dict[str, object]:
+    return {
+        'name': parts.spec.name,
+        'edges': parts.spec.edges,
+        'mermaid': export_mermaid(parts.spec),
+        'rows_in': len(parts.result.datasets.get('daily_snapshot') or []),
+        'cdc_events': len(parts.result.datasets.get('cdc_events') or []),
+        'zipper_rows': len(parts.expanded_zipper),
+        'factor_rows': len(parts.factor_rows),
+        'factor_stats': dict(parts.factor_stats),
+        'quality_snapshot': dict(parts.quality_snapshot),
+        'quality_factor': dict(parts.quality_factor),
+        'as_of_ts': state.as_of_ts,
+        'checkpoint': parts.result.datasets.get('cdc_checkpoint') or {},
+        'watermark': parts.result.datasets.get('cdc_watermark') or {},
+        'zipper_sample': parts.expanded_zipper[:3],
+        'factor_sample': parts.factor_rows[:3],
+        'sinks_written': {
+            'zipper': (state.base_dir / 'a_share_daily_zipper.json').exists() or state.ddb_enabled,
+            'factor_csv': (state.base_dir / 'a_share_factor_daily.csv').exists(),
+            'checkpoint': (state.base_dir / 'cdc_checkpoint.json').exists(),
+            'watermark': (state.base_dir / 'cdc_watermark.json').exists(),
+            'quality_snapshot': (state.base_dir / 'quality_snapshot.json').exists(),
+            'quality_factor': (state.base_dir / 'quality_factor.json').exists(),
+        },
+        'airflow_export': dict(parts.airflow_payload),
+        'script_registry': dict(parts.script_registry_info),
+        'dolphindb': {'enabled': state.ddb_enabled, 'error': parts.ddb_error},
+        'artifacts_dir': str(state.base_dir),
+    }
+
+
+def _run_quant_daily_e2e() -> Dict[str, object]:
+    _ensure_pymysql_available()
+    state = _prepare_e2e_state()
+    try:
+        spec = _build_quant_daily_pipeline(
+            checkpoint_path=state.checkpoint_path,
+            trade_date=state.trade_date,
+            run_context=state.run_context,
         )
-        store = FileCheckpointStore(str(checkpoint_path))
-        store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
-
-        if ddb_enabled and optional_available(DOLPHINDB):
-            ddb_session = create_dolphindb_session(
-                _env('DI_EFFECT_IT_DOLPHINDB_URL') or 'localhost:8848',
-                user=_env('DI_EFFECT_IT_DOLPHINDB_USER'),
-                password=_env('DI_EFFECT_IT_DOLPHINDB_PASSWORD'),
-            )
-            if reset_ddb:
-                _reset_dolphindb_tables(ddb_session)
-        else:
-            ddb_enabled = False
-
-        spec = build_quant_daily_pipeline(checkpoint_path=checkpoint_path, trade_date=trade_date)
         io_manager = _build_io_manager(
-            mysql_conn=mysql_conn,
-            ddb_session=ddb_session,
-            base_dir=base_dir,
-            ddb_enabled=ddb_enabled,
+            mysql_conn=state.mysql_conn,
+            ddb_session=state.ddb_session,
+            base_dir=state.base_dir,
+            ddb_enabled=state.ddb_enabled,
         )
         result = run_pipeline_with_io(spec, io_manager)
         expanded_zipper = result.datasets.get('zipper_expanded') or []
@@ -1831,77 +2071,43 @@ def run_quant_daily_e2e() -> Dict[str, object]:  # noqa: C901, PLR0912
         quality_snapshot = result.datasets.get('quality_snapshot') or {}
         quality_factor = result.datasets.get('quality_factor') or {}
 
-        script_registry_info = _register_scripts(base_dir)
-        dos_script_path = DOS_PATH
-        for script in script_registry_info.get('scripts', []):
-            if script.get('script.id') == 'quant_factor_daily':
-                path_value = script.get('script.path')
-                if path_value:
-                    dos_script_path = Path(str(path_value))
-                break
+        script_registry_info = _register_scripts(state.base_dir)
+        dos_script_path = _resolve_dos_script_path(script_registry_info)
         airflow_payload = _export_airflow_payload(spec)
+        factor_rows, ddb_error = _maybe_run_e2e_dolphindb_factor(
+            state=state,
+            script_path=dos_script_path,
+            factor_rows=factor_rows,
+        )
 
-        if ddb_enabled and ddb_session is not None:
-            try:
-                script_path = dos_script_path
-                ddb_result = _run_dolphindb_factor_script(
-                    ddb_session,
-                    script_path=script_path,
-                    trade_date=trade_date,
-                    as_of_ts=as_of_ts,
-                    source_table='a_share_daily_zipper',
-                    target_table='a_share_factor_daily',
-                )
-                if ddb_result:
-                    factor_rows = ddb_result
-                    _write_csv(base_dir / 'a_share_factor_daily.csv', factor_rows)
-            except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
-                ddb_error = str(exc)
-
-        return {
-            'name': spec.name,
-            'edges': spec.edges,
-            'mermaid': export_mermaid(spec),
-            'rows_in': len(result.datasets.get('daily_snapshot') or []),
-            'cdc_events': len(result.datasets.get('cdc_events') or []),
-            'zipper_rows': len(expanded_zipper),
-            'factor_rows': len(factor_rows),
-            'factor_stats': factor_stats,
-            'quality_snapshot': quality_snapshot,
-            'quality_factor': quality_factor,
-            'as_of_ts': as_of_ts,
-            'checkpoint': result.datasets.get('cdc_checkpoint') or {},
-            'watermark': result.datasets.get('cdc_watermark') or {},
-            'zipper_sample': expanded_zipper[:3],
-            'factor_sample': factor_rows[:3],
-            'sinks_written': {
-                'zipper': (base_dir / 'a_share_daily_zipper.json').exists() or ddb_enabled,
-                'factor_csv': (base_dir / 'a_share_factor_daily.csv').exists(),
-                'checkpoint': (base_dir / 'cdc_checkpoint.json').exists(),
-                'watermark': (base_dir / 'cdc_watermark.json').exists(),
-                'quality_snapshot': (base_dir / 'quality_snapshot.json').exists(),
-                'quality_factor': (base_dir / 'quality_factor.json').exists(),
-            },
-            'airflow_export': airflow_payload,
-            'script_registry': script_registry_info,
-            'dolphindb': {'enabled': ddb_enabled, 'error': ddb_error},
-            'artifacts_dir': str(base_dir),
-        }
+        parts = _E2EPayloadParts(
+            spec=spec,
+            result=result,
+            expanded_zipper=expanded_zipper,
+            factor_rows=factor_rows,
+            factor_stats=factor_stats,
+            quality_snapshot=quality_snapshot,
+            quality_factor=quality_factor,
+            airflow_payload=airflow_payload,
+            script_registry_info=script_registry_info,
+            ddb_error=ddb_error,
+        )
+        return _build_e2e_payload(state=state, parts=parts)
     finally:
-        if mysql_conn is not None:
-            closer = getattr(mysql_conn, 'close', None)
+        if state.mysql_conn is not None:
+            closer = getattr(state.mysql_conn, 'close', None)
             if callable(closer):
                 closer()
-        if ddb_session is not None:
-            closer = getattr(ddb_session, 'close', None)
+        if state.ddb_session is not None:
+            closer = getattr(state.ddb_session, 'close', None)
             if callable(closer):
                 closer()
-        if not keep_artifacts:
-            shutil.rmtree(str(base_dir), ignore_errors=True)
+        if not state.keep_artifacts:
+            shutil.rmtree(str(state.base_dir), ignore_errors=True)
 
 
-def build_quant_daily_e2e_payload() -> Dict[str, object]:
-    payload = run_quant_daily_e2e()
+def _build_quant_daily_e2e_payload() -> Dict[str, object]:
+    payload = _run_quant_daily_e2e()
     payload['steps'] = (
         'extract_mysql_snapshot',
         'quality_snapshot',
@@ -1931,8 +2137,9 @@ def build_quant_daily_e2e_payload() -> Dict[str, object]:
 # Main
 # ============================================================================
 
-if __name__ == '__main__':
-    payload = build_quant_daily_e2e_payload()
+
+def main() -> int:
+    payload = _build_quant_daily_e2e_payload()
     print('name:', payload['name'])
     print('rows_in:', payload['rows_in'])
     print('cdc_events:', payload['cdc_events'])
@@ -1941,3 +2148,8 @@ if __name__ == '__main__':
     print('sinks_written:', payload['sinks_written'])
     print('dolphindb:', payload['dolphindb'])
     print(payload['mermaid'])
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

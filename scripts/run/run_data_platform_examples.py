@@ -54,7 +54,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 @app.command()
-def run(  # noqa: PLR0913
+def run(
     ctx: typer.Context,
     include_e2e: bool = typer.Option(
         _DEFAULTS.include_e2e,
