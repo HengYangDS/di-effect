@@ -41,6 +41,7 @@ base = [
   "pytest-asyncio>=0.21",
   "allure-pytest>=2.13.0",
   "hypothesis>=6.0",
+  "interrogate>=1.5.0",
 ]
 "python_version < '3.8'" = [
   "tox<4",
@@ -501,3 +502,20 @@ docstring-code-line-length = "dynamic"
 [tool.docformatter]
 wrap-summaries = 100
 wrap-descriptions = 100
+
+[tool.interrogate]
+fail-under = 95
+ignore-init-module = true
+ignore-private = true
+ignore-semiprivate = true
+exclude = [
+  "tests",
+  "examples",
+  "scripts",
+  "tools",
+  "docs",
+  "var",
+  "build",
+  "dist",
+  ".venv",
+]
