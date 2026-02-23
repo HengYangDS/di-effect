@@ -1,7 +1,7 @@
 # Documentation Portal Deployment Checklist
 
 - **Status**: Ready for Deployment
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-23
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)

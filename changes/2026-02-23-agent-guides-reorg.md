@@ -33,7 +33,7 @@
 
 ## Spec Delta
 
-- Change log entry only; no SSOT updates required.
+- `docs/ssot/00_DEPLOYMENT_CHECKLIST.md`
 
 ---
 
