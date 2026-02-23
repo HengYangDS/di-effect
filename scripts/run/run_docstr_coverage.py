@@ -16,6 +16,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
 from scripts._shared._script_utils import format_path
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -25,7 +26,7 @@ from scripts._shared._typer import typer
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'python' / 'docstr-coverage.yaml'
+DEFAULT_CONFIG = SCRIPT_ROOT / DOCSTR_COVERAGE_CONFIG
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'quality' / 'docstr-coverage.txt'
 
 # ============================================================================

@@ -8,6 +8,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Optional
 
+from scripts._shared._lint_paths import LINT_MARKDOWN_DIR
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -41,7 +43,7 @@ def resolve_mdformat_config_dir(root: Path) -> Optional[Path]:
     if root_config.exists():
         return root
     for config_dir in (
-        root / '.config' / 'lint' / 'markdown',
+        root / LINT_MARKDOWN_DIR,
         root / '.config' / 'markdown',
     ):
         config_path = config_dir / '.mdformat.toml'

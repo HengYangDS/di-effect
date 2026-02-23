@@ -40,6 +40,11 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 app = typer.Typer(help='Smoke test CLI scripts.', add_completion=False)
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='CLI script files or directories to limit smoke checks.',
+)
+
 
 @app.command()
 def run(
@@ -63,8 +68,15 @@ def run(
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
+    paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
-    args = SimpleNamespace(verbose=verbose, jobs=jobs, timeout=timeout, check_version=check_version)
+    args = SimpleNamespace(
+        verbose=verbose,
+        jobs=jobs,
+        timeout=timeout,
+        check_version=check_version,
+        paths=paths,
+    )
     apply_cli_options(
         ctx,
         args,
@@ -172,6 +184,47 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     return min(requested, entry_count)
 
 
+def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
+    targets: List[Tuple[str, bool]] = []
+    include_cli_package = False
+    for raw in paths:
+        path = raw if raw.is_absolute() else (root / raw).resolve()
+        if not path.exists():
+            continue
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            continue
+        if rel.startswith('packages/di-effect-cli/'):
+            include_cli_package = True
+        if path.is_dir():
+            prefix = rel.rstrip('/') + '/'
+            targets.append((prefix, True))
+        else:
+            targets.append((rel, False))
+    return targets, include_cli_package
+
+
+def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
+    targets, include_cli_package = _normalize_targets(root, paths)
+    if not targets and not include_cli_package:
+        return entries
+    filtered = []
+    for entry in entries:
+        if entry.source == 'di_effect_cli.doctor':
+            if include_cli_package:
+                filtered.append(entry)
+            continue
+        for target, is_dir in targets:
+            if is_dir and entry.source.startswith(target):
+                filtered.append(entry)
+                break
+            if not is_dir and entry.source == target:
+                filtered.append(entry)
+                break
+    return filtered
+
+
 def _run_serial(entries, env: dict, root: Path, args) -> Tuple[List, List[str]]:
     failures = []
     logs: List[str] = []
@@ -244,6 +297,11 @@ def _run(args) -> int:
     root = repo_root()
     env = apply_pythonpath()
     entries = build_cli_inventory(root)
+    if args.paths:
+        entries = _filter_entries(entries, root, args.paths)
+    if not entries:
+        emit_line('No CLI entries to check.')
+        return 0
     jobs = _resolve_jobs(len(entries), args.jobs)
     if jobs == 1:
         failures, logs = _run_serial(entries, env, root, args)

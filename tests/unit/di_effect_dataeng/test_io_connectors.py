@@ -249,8 +249,13 @@ def test_read_rdbms_source_sql_file():
                 'sql.params': {'min_id': 1},
             }
         )
-        assert len(rows) == 1
-        assert rows[0]['order_id'] == 2
+    assert len(rows) == 1
+    assert rows[0]['order_id'] == 2
+
+
+def test_read_rdbms_source_requires_table_or_sql():
+    with pytest.raises(ValueError, match='source.table or sql.path'):
+        read_rdbms_source({'source.type': 'rdbms', 'source.params': {'database': ':memory:'}})
 
 
 def test_write_rdbms_sink_rejects_invalid_table():
@@ -726,6 +731,11 @@ def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):
         }
     )
     assert result[0]['order_id'] == 1
+
+
+def test_read_duckdb_source_requires_table_or_sql():
+    with pytest.raises(ValueError, match='source.table or sql.path'):
+        read_duckdb_source({'source.type': 'duckdb', 'source.params': {'database': ':memory:'}})
 
 
 def test_write_duckdb_sink_rejects_invalid_table():

@@ -284,6 +284,7 @@ def _build_change_flags(paths: List[str]) -> dict:
         'python': _has_suffix(normalized, ['.py']),
         'markdown': _has_suffix(normalized, ['.md']),
         'toml': _has_suffix(normalized, ['.toml']),
+        'lint_config': _has_prefix(normalized, ['.config/lint/']),
     }
     flags['policy'] = flags['data']
     return flags
@@ -324,6 +325,52 @@ def _collect_ruff_targets(
     if flags and flags.get('pyproject'):
         return _ruff_default_paths()
     return []
+
+
+def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+    """Return changed Markdown targets."""
+    if not changed_files:
+        return []
+    normalized = _normalize_changed(changed_files)
+    targets: List[str] = []
+    seen = set()
+    for path in normalized:
+        if not path.lower().endswith('.md'):
+            continue
+        full_path = (root / Path(path)).resolve()
+        if not full_path.is_file():
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        targets.append(path)
+    return targets
+
+
+def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+    """Return changed CLI targets."""
+    if not changed_files:
+        return []
+    normalized = _normalize_changed(changed_files)
+    targets: List[str] = []
+    seen = set()
+    include_cli_package = False
+    cli_prefix = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/'
+    for path in normalized:
+        if path.startswith(cli_prefix):
+            include_cli_package = True
+            continue
+        if not path.startswith((f'{SCRIPTS_DIRNAME}/', f'{TOOLS_DIRNAME}/')):
+            continue
+        full_path = (root / Path(path)).resolve()
+        if not full_path.exists():
+            continue
+        if path not in seen:
+            seen.add(path)
+            targets.append(path)
+    if include_cli_package:
+        targets.append(f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}')
+    return targets
 
 
 def _make_step(label: str, command: List[str], requires: Optional[List[str]] = None) -> dict:
@@ -376,6 +423,16 @@ def _policy_steps(
         mermaid_command.append('--cache' if mermaid_cache else '--no-cache')
     if mermaid_config is not None:
         mermaid_command.extend(['--mermaid-config', mermaid_config])
+    markdown_targets = _collect_markdown_targets(root, changed_files)
+    docs_targets = [path for path in markdown_targets if path.startswith(f'{DOCS_DIRNAME}/')]
+    if docs_targets:
+        mermaid_command.extend(docs_targets)
+    cli_targets = _collect_cli_smoke_targets(root, changed_files)
+    cli_smoke_command = (
+        [sys.executable, 'scripts/checks/check_cli_smoke.py', *cli_targets]
+        if cli_targets
+        else [sys.executable, 'scripts/checks/check_cli_smoke.py']
+    )
     steps = [
         _make_step(
             'Validate policy registry',
@@ -464,7 +521,7 @@ def _policy_steps(
         ),
         _make_step(
             'Check CLI smoke',
-            [sys.executable, 'scripts/checks/check_cli_smoke.py'],
+            cli_smoke_command,
             requires=['cli'],
         ),
         _make_step(
@@ -587,33 +644,72 @@ def _policy_steps(
         ),
         _make_step(
             'Check markdown line breaks',
-            [sys.executable, 'scripts/checks/check_markdown_line_breaks.py'],
-            requires=['markdown'],
+            [
+                sys.executable,
+                'scripts/checks/check_markdown_line_breaks.py',
+                *markdown_targets,
+            ]
+            if markdown_targets
+            else [sys.executable, 'scripts/checks/check_markdown_line_breaks.py'],
+            requires=['markdown', 'lint_config'],
         ),
         _make_step(
             'Check markdown format (mdformat)',
-            [sys.executable, '-m', 'scripts.run.run_markdown_format', '--check', '--include-ssot'],
-            requires=['markdown'],
+            [
+                sys.executable,
+                '-m',
+                'scripts.run.run_markdown_format',
+                '--check',
+                '--include-ssot',
+                *markdown_targets,
+            ]
+            if markdown_targets
+            else [
+                sys.executable,
+                '-m',
+                'scripts.run.run_markdown_format',
+                '--check',
+                '--include-ssot',
+            ],
+            requires=['markdown', 'lint_config'],
         ),
         _make_step(
             'Check markdown format',
-            [sys.executable, 'scripts/checks/check_markdown_format.py'],
-            requires=['markdown'],
+            [
+                sys.executable,
+                'scripts/checks/check_markdown_format.py',
+                *markdown_targets,
+            ]
+            if markdown_targets
+            else [sys.executable, 'scripts/checks/check_markdown_format.py'],
+            requires=['markdown', 'lint_config'],
         ),
         _make_step(
             'Check markdown structure',
-            [sys.executable, 'scripts/checks/check_markdown_structure.py'],
-            requires=['markdown'],
+            [
+                sys.executable,
+                'scripts/checks/check_markdown_structure.py',
+                *markdown_targets,
+            ]
+            if markdown_targets
+            else [sys.executable, 'scripts/checks/check_markdown_structure.py'],
+            requires=['markdown', 'lint_config'],
         ),
         _make_step(
             'Check markdown lint',
-            [sys.executable, 'scripts/checks/check_markdown_lint.py'],
-            requires=['markdown'],
+            [
+                sys.executable,
+                'scripts/checks/check_markdown_lint.py',
+                *markdown_targets,
+            ]
+            if markdown_targets
+            else [sys.executable, 'scripts/checks/check_markdown_lint.py'],
+            requires=['markdown', 'lint_config'],
         ),
         _make_step(
             'Check Mermaid render',
             mermaid_command,
-            requires=['docs'],
+            requires=['docs', 'lint_config'],
         ),
         _make_step(
             'Check SSOT metadata',

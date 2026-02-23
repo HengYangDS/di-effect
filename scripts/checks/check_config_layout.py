@@ -7,6 +7,17 @@
 from pathlib import Path
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._lint_paths import BANDIT_CONFIG
+from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
+from scripts._shared._lint_paths import IMPORT_LINTER_CONFIG
+from scripts._shared._lint_paths import LINT_DIR
+from scripts._shared._lint_paths import LINT_MARKDOWN_DIR
+from scripts._shared._lint_paths import LINT_PROSE_DIR
+from scripts._shared._lint_paths import LINT_PYTHON_DIR
+from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
+from scripts._shared._lint_paths import MDFORMAT_CONFIG
+from scripts._shared._lint_paths import MERMAID_CONFIG
+from scripts._shared._lint_paths import VALE_CONFIG
 from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
@@ -22,10 +33,28 @@ TOOLING_CONDA_ENV = Path('.config/tooling/conda/environment.yml')
 RUNTIME_ENV_DIR = Path('.config/env')
 RUNTIME_CONDA_DIR = RUNTIME_ENV_DIR / 'conda'
 RUNTIME_ENV_FILENAME = 'environment.yml'
-CONFIG_LINT_DIR = Path('.config/lint')
 LINT_BASELINE_PATTERN = '*-baseline.json'
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 LEGACY_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
+LINT_ALLOWED_FILES = {'README.md'}
+LINT_ALLOWED_DIRS = {LINT_MARKDOWN_DIR.name, LINT_PROSE_DIR.name, LINT_PYTHON_DIR.name}
+LINT_REQUIRED_FILES = [
+    BANDIT_CONFIG,
+    IMPORT_LINTER_CONFIG,
+    DOCSTR_COVERAGE_CONFIG,
+    VALE_CONFIG,
+    MARKDOWNLINT_CONFIG,
+    MERMAID_CONFIG,
+    MDFORMAT_CONFIG,
+]
+LINT_FORBIDDEN_PATHS = [
+    LINT_DIR / 'bandit.toml',
+    LINT_DIR / 'docstr-coverage.yaml',
+    LINT_DIR / 'import-linter',
+    LINT_DIR / 'vale.ini',
+    LINT_PROSE_DIR / 'vale',
+]
+LINT_FLAT_DIRS = [LINT_PYTHON_DIR, LINT_PROSE_DIR, LINT_MARKDOWN_DIR]
 
 # ============================================================================
 # Helpers
@@ -66,11 +95,48 @@ def _check_legacy_ide_module(root: Path) -> list:
 
 def _check_lint_baselines(root: Path) -> list:
     issues = []
-    lint_dir = root / CONFIG_LINT_DIR
+    lint_dir = root / LINT_DIR
     if lint_dir.is_dir():
         for path in lint_dir.rglob(LINT_BASELINE_PATTERN):
             rel_path = path.relative_to(root)
             issues.append(f'Lint baselines must live in rules/lint/baselines: {rel_path}')
+    return issues
+
+
+def _check_lint_layout(root: Path) -> list:
+    issues = []
+    lint_root = root / LINT_DIR
+    if not lint_root.exists():
+        issues.append('Missing lint config root: .config/lint')
+        return issues
+
+    for entry in lint_root.iterdir():
+        rel = entry.relative_to(root).as_posix()
+        if entry.is_dir():
+            if entry.name not in LINT_ALLOWED_DIRS:
+                issues.append(f'Unexpected lint subdirectory: {rel}')
+            continue
+        if entry.is_file() and entry.name not in LINT_ALLOWED_FILES:
+            issues.append(f'Unexpected lint file: {rel}')
+
+    for rel_path in LINT_REQUIRED_FILES:
+        if not (root / rel_path).is_file():
+            issues.append(f'Missing lint config: {rel_path.as_posix()}')
+
+    for rel_path in LINT_FORBIDDEN_PATHS:
+        if (root / rel_path).exists():
+            issues.append(f'Legacy lint path still exists: {rel_path.as_posix()}')
+
+    for rel_dir in LINT_FLAT_DIRS:
+        parent = root / rel_dir
+        if not parent.is_dir():
+            continue
+        for entry in parent.iterdir():
+            if entry.is_dir():
+                issues.append(
+                    f'Lint configs must be flat (no subdirs): {entry.relative_to(root).as_posix()}'
+                )
+
     return issues
 
 
@@ -86,12 +152,16 @@ def main() -> int:
     issues.extend(_check_runtime_env(root))
     issues.extend(_check_legacy_ide_module(root))
     issues.extend(_check_lint_baselines(root))
+    issues.extend(_check_lint_layout(root))
 
     if issues:
         emit_line('Config layout violations detected:')
         for issue in issues:
             emit_line(f'- {issue}')
-        emit_line('Keep runtime templates in .config/env and tooling envs in .config/tooling.')
+        emit_line(
+            'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs flat'
+            ' under .config/lint/{python,markdown,prose}.'
+        )
         return 1
 
     emit_line('Config layout check passed.')

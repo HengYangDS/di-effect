@@ -21,6 +21,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._lint_paths import VALE_CONFIG
 from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
@@ -32,7 +33,7 @@ from scripts._shared._typer import typer
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_CONFIG = Path('.config/lint/prose/vale.ini')
+DEFAULT_CONFIG = VALE_CONFIG
 DEFAULT_BASELINE = Path('rules/lint/baselines/vale-baseline.json')
 DOC_EXTENSIONS = ('.md',)
 EXCLUDE_PREFIXES = (
