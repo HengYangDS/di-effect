@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-22
+- **Last Updated**: 2026-02-23
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -23,7 +23,7 @@
 | `decisions/`              | Decisions         | Architecture decisions with context and consequences.                                                                                                                                                              |
 | `examples/`               | Examples          | Runtime artifacts go to `var/`.                                                                                                                                                                                    |
 | `packages/`               | Monorepo packages | src layout per package.                                                                                                                                                                                            |
-| `rules/`                  | Policy rules      | Guideline and checklists.                                                                                                                                                                                          |
+| `rules/`                  | Policy rules      | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                        |
 | `scripts/`                | Automation        | See RUN/ENV registry.                                                                                                                                                                                              |
 | `tests/`                  | Test suites       | Outputs go to `var/reports/tests/`.                                                                                                                                                                                |
 | `tools/`                  | Tool configs      | Compose files, templates; no state.                                                                                                                                                                                |

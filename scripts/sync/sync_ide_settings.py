@@ -383,8 +383,8 @@ def _run(args: SimpleNamespace) -> int:
         missing,
     )
     _sync_file(
-        idea_dir / 'di-effect.iml',
-        _sync_iml(idea_dir / 'di-effect.iml', sdk_name),
+        idea_dir / 'project.iml',
+        _sync_iml(idea_dir / 'project.iml', sdk_name),
         args.check,
         changed,
         missing,

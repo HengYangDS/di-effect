@@ -5,7 +5,8 @@ day-to-day work but required for policy gates and CI templates.
 
 ## Index
 
-- Lint configs: `.config/lint/` (docstrings, prose, Markdown; overview in `.config/lint/README.md`)
+- Lint configs: `.config/lint/` (prose, Markdown; overview in `.config/lint/README.md`)
+- Lint baselines + style rules: `rules/lint/`
 - CI templates: `.config/ci/`
 - Env templates: `.config/env/` (integration runtime; see `.config/env/README.md`)
 - IDE template: `.config/ide/pycharm`
@@ -18,6 +19,7 @@ day-to-day work but required for policy gates and CI templates.
 
 - Templates: `.config/ci/`, `.config/ide/pycharm`, `.config/env/` (runtime `.env` examples only).
 - Tooling configs: `.config/lint/`, `.config/tooling/` (developer tool definitions).
+- Policy rules: `rules/lint/` (lint baselines + Vale styles).
 - Generated manifests: `.config/requirements/` (regenerate via RUN-61/RUN-63/RUN-72/RUN-73).
 
 ---

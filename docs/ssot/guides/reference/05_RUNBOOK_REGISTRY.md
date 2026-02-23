@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-22
+- **Last Updated**: 2026-02-23
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -232,8 +232,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-94  | `python -m scripts.run.run_tests --pytest-args "--cov=packages/di-effect-core/src --cov-report=html"`                                           | Core coverage report                                              | `var/reports/tests/`                              | Produces `htmlcov/` under `var/reports/tests/`.                                                                                                      |
 | RUN-95  | `python -m scripts.checks.check_module_layout`                                                                                                  | Module layout lint (docstring/import/`__all__`/ordering/dividers) | stdout                                            | Best-effort scan for packages/tests/scripts/examples. RUN-01 uses changed-only by default; set `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans. |
 | RUN-99  | `python -m scripts.run.run_vale --include-ssot`                                                                                                 | Docs prose lint (vale)                                            | stdout                                            | Uses `.config/lint/prose/vale/vale.ini`; requires Vale CLI.                                                                                          |
-| RUN-100 | `python -m scripts.run.run_vale --include-ssot --refresh-baseline`                                                                              | Refresh Vale baseline                                             | `.config/lint/prose/vale/vale-baseline.json`      | Cadence: monthly or after large doc edits; shrink baseline each cycle.                                                                               |
-| RUN-101 | `python -m pydoclint.main --config pyproject.toml --baseline .config/lint/docstrings/pydoclint-baseline.json --generate-baseline true packages` | Refresh pydoclint baseline                                        | `.config/lint/docstrings/pydoclint-baseline.json` | Cadence: monthly or after docstring refactors; reduce baseline steadily.                                                                             |
+| RUN-100 | `python -m scripts.run.run_vale --include-ssot --refresh-baseline`                                                                                | Refresh Vale baseline                                             | `rules/lint/baselines/vale-baseline.json`      | Cadence: monthly or after large doc edits; shrink baseline each cycle.                                                                               |
+| RUN-101 | `python -m pydoclint.main --config pyproject.toml --baseline rules/lint/baselines/pydoclint-baseline.json --generate-baseline true packages` | Refresh pydoclint baseline                                        | `rules/lint/baselines/pydoclint-baseline.json` | Cadence: monthly or after docstring refactors; reduce baseline steadily.                                                                             |
 
 ---
 

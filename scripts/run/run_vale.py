@@ -26,7 +26,7 @@ from scripts._shared._script_utils import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_CONFIG = Path('.config/lint/prose/vale/vale.ini')
-DEFAULT_BASELINE = Path('.config/lint/prose/vale/vale-baseline.json')
+DEFAULT_BASELINE = Path('rules/lint/baselines/vale-baseline.json')
 DOC_EXTENSIONS = ('.md',)
 EXCLUDE_PREFIXES = (
     '.git/',
