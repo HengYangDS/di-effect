@@ -36,9 +36,7 @@
 
 ## Validation
 
-- `python -m pre_commit run --all-files`
-- `python -m scripts.run.run_policy`
-- `python -m scripts.run.run_tests`
+- Not run (not requested).
 
 ---
 
