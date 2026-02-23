@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.advanced_production._streaming.pipeline import build_stage3_streaming_spec
 from examples.advanced_production._streaming.runner import _build_stage3_streaming_payload_summary
 
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.streaming')
+    output = ConsoleOutput('di-effect.examples.streaming')
     output.payload(
         payload,
         (

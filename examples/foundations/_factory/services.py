@@ -7,7 +7,7 @@
 import functools
 
 from di_effect_core.markers.injection import Inject
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._factory.interfaces import Database
 
 # ============================================================================
@@ -35,5 +35,5 @@ class DataService:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.factory')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.factory')

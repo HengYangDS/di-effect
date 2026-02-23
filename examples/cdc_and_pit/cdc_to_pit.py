@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.cdc_and_pit._cdc_to_pit.pipeline import build_cdc_pit_poc
 from examples.cdc_and_pit._cdc_to_pit.runner import _build_cdc_pit_payload
 
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.cdc_to_pit')
+    output = ConsoleOutput('di-effect.examples.cdc_to_pit')
     output.payload(
         payload,
         (

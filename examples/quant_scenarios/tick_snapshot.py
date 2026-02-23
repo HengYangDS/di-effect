@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.quant_scenarios._tick_snapshot.pipeline import build_a_share_tick_snapshot_poc
 from examples.quant_scenarios._tick_snapshot.runner import build_a_share_tick_snapshot_payload
 from examples.quant_scenarios._tick_snapshot.runner import run_a_share_tick_snapshot_poc
@@ -27,7 +27,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.tick_snapshot')
+    output = ConsoleOutput('di-effect.examples.tick_snapshot')
     output.items(tuple(payload.items()))
 
 

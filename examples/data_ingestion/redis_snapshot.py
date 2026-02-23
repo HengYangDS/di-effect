@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.data_ingestion._redis_snapshot.pipeline import build_redis_snapshot_poc
 from examples.data_ingestion._redis_snapshot.runner import _build_redis_snapshot_payload
 
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.data_ingestion.redis_snapshot')
+    output = ConsoleOutput('di-effect.examples.data_ingestion.redis_snapshot')
     output.payload(
         payload,
         (

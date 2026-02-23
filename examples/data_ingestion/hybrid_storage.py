@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.data_ingestion._hybrid_storage.pipeline import build_db_to_object_store_poc
 from examples.data_ingestion._hybrid_storage.pipeline import build_object_store_to_db_poc
 from examples.data_ingestion._hybrid_storage.runner import _build_db_object_store_payload
@@ -27,7 +27,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.data_ingestion.hybrid_storage')
+    output = ConsoleOutput('di-effect.examples.data_ingestion.hybrid_storage')
     output.payload(payload, ('object_to_db', 'db_to_object'))
 
 

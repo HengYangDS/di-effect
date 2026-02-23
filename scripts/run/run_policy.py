@@ -327,6 +327,53 @@ def _collect_ruff_targets(
     return []
 
 
+def _collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+    """Return changed package Python targets for pydoclint."""
+    if not changed_files:
+        return []
+    normalized = _normalize_changed(changed_files)
+    targets: List[str] = []
+    seen = set()
+    for path in normalized:
+        if not path.startswith(f'{PACKAGES_DIRNAME}/'):
+            continue
+        if not path.endswith(('.py', '.pyi')):
+            continue
+        full_path = (root / Path(path)).resolve()
+        if not full_path.is_file():
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        targets.append(path)
+    return targets
+
+
+def _append_pydoclint_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+) -> None:
+    """Append the pydoclint policy step when applicable."""
+    pydoclint_targets: Optional[List[str]] = None
+    if changed_only and changed_files is not None:
+        pydoclint_targets = _collect_pydoclint_targets(root, changed_files)
+        if not pydoclint_targets:
+            return
+    command = [sys.executable, 'scripts/run/run_pydoclint.py']
+    if pydoclint_targets:
+        command.extend(pydoclint_targets)
+    steps.append(
+        _make_step(
+            'Check pydoclint',
+            command,
+            requires=['packages'],
+        )
+    )
+
+
 def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed Markdown targets."""
     if not changed_files:
@@ -753,6 +800,12 @@ def _policy_steps(
                 ),
             ]
         )
+    _append_pydoclint_step(
+        steps,
+        root=root,
+        changed_only=changed_only,
+        changed_files=changed_files,
+    )
     steps.append(
         _make_step(
             'Check docstring coverage',

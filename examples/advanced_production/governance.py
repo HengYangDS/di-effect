@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.advanced_production._governance.pipeline import build_stage2_governance_spec
 from examples.advanced_production._governance.runner import _build_stage2_governance_payload_summary
 
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.governance')
+    output = ConsoleOutput('di-effect.examples.governance')
     output.payload(
         payload,
         (

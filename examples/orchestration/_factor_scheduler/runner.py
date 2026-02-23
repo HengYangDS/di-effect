@@ -8,7 +8,7 @@ import functools
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.orchestration._factor_scheduler.calculator import FactorCalculator
 from examples.orchestration._factor_scheduler.constants import DEFAULT_FACTORS
 from examples.orchestration._factor_scheduler.constants import DEFAULT_LOOKBACK_DAYS
@@ -110,5 +110,5 @@ def _related_examples() -> None:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.factor_scheduler')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.factor_scheduler')

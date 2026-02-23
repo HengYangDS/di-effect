@@ -17,7 +17,7 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.runtime.effect import Effect
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
 # Helpers
@@ -25,8 +25,8 @@ from examples._shared.output import ExampleOutput
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.effect_basics')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.effect_basics')
 
 
 # ============================================================================

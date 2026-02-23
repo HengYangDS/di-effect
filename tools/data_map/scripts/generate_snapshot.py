@@ -8,17 +8,17 @@ Optional:
 # Imports
 # ============================================================================
 
-import json
+import json  # noqa: I001 - keep section spacing aligned with module layout rules
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Mapping
 
-from di_effect_stdlib.config.env import get_env
-
 # ============================================================================
 # Local Imports
 # ============================================================================
+
+from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_repo_paths
 
 # ============================================================================

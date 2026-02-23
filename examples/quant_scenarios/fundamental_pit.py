@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.quant_scenarios._fundamental_pit.pipeline import build_a_share_fundamental_pit_poc
 from examples.quant_scenarios._fundamental_pit.runner import build_a_share_fundamental_payload
 from examples.quant_scenarios._fundamental_pit.runner import run_a_share_fundamental_pit
@@ -27,7 +27,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.fundamental_pit')
+    output = ConsoleOutput('di-effect.examples.fundamental_pit')
     output.items(tuple(payload.items()))
 
 

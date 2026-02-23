@@ -7,7 +7,7 @@
 import functools
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.orchestration._web_flask.app import app
 
 # ============================================================================
@@ -50,5 +50,5 @@ def _build_environ(path: str) -> Dict[str, str]:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.web_flask')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.web_flask')

@@ -6,7 +6,7 @@
 
 import functools
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._factory.interfaces import DatabaseConfig
 
 # ============================================================================
@@ -70,5 +70,5 @@ class MySQLDatabase:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.factory')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.factory')

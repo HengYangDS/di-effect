@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._factory.factories import _create_database_injector
 from examples.foundations._factory.implementations import MySQLConfig
 from examples.foundations._factory.implementations import MySQLDatabase
@@ -19,7 +19,7 @@ from examples.foundations._factory.services import DataService
 
 def run_factory_demo() -> int:
     """Demonstrate factory pattern with DI."""
-    output = ExampleOutput('di-effect.examples.factory')
+    output = ConsoleOutput('di-effect.examples.factory')
     output.section('Tools Layer: Factory Pattern with DI')
     output.blank()
 

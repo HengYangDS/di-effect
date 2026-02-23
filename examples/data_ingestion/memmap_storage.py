@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.data_ingestion._memmap_storage.pipeline import build_memmap_poc
 from examples.data_ingestion._memmap_storage.runner import _build_memmap_payload
 
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.data_ingestion.memmap_storage')
+    output = ConsoleOutput('di-effect.examples.data_ingestion.memmap_storage')
     output.kv('payload', payload)
 
 

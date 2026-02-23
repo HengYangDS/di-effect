@@ -7,7 +7,7 @@
 import functools
 
 from di_effect_core.markers.injection import Inject
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._injector_providers.services import Cache
 from examples.foundations._injector_providers.services import ConnectionPool
 from examples.foundations._injector_providers.services import DatabaseConfig
@@ -68,5 +68,5 @@ def provide_connection_pool(config: Inject[DatabaseConfig]) -> ConnectionPool:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.injector_providers')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.injector_providers')

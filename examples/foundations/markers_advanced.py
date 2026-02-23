@@ -20,7 +20,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.keys import ConfigKey
 from di_effect_core.markers.keys import Param
 from di_effect_core.markers.keys import Value
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
 # Public API
@@ -71,8 +71,8 @@ class Repository:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.markers_advanced')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.markers_advanced')
 
 
 # ============================================================================

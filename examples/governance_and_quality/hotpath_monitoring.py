@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.governance_and_quality._hotpath_monitoring.pipeline import build_hot_path_health_spec
 from examples.governance_and_quality._hotpath_monitoring.runner import (
     _build_hot_path_health_payload,
@@ -28,7 +28,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.hotpath_monitoring')
+    output = ConsoleOutput('di-effect.examples.hotpath_monitoring')
     output.payload(payload, ('name', 'datasets', 'artifacts_dir'))
 
 

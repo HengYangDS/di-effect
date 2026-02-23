@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.cdc_and_pit._binlog_realtime.pipeline import build_binlog_cdc_poc
 from examples.cdc_and_pit._binlog_realtime.runner import _build_binlog_cdc_payload
 from examples.cdc_and_pit._binlog_realtime.runner import run_binlog_cdc_demo
@@ -27,7 +27,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.binlog_realtime')
+    output = ConsoleOutput('di-effect.examples.binlog_realtime')
     output.kv('sinks_written', payload['sinks_written'])
     output.block(payload['mermaid'])
 

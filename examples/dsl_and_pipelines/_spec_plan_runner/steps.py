@@ -9,7 +9,7 @@ from typing import Dict
 from typing import List
 
 from di_effect_data.pipeline.steps import step
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
 # Public API
@@ -58,5 +58,5 @@ def load_data(records: List[Dict[str, object]], destination: str) -> int:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.spec_plan_runner')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.spec_plan_runner')

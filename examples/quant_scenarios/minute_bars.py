@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.quant_scenarios._minute_bars.pipeline import build_a_share_minute_poc
 from examples.quant_scenarios._minute_bars.runner import build_a_share_minute_payload
 from examples.quant_scenarios._minute_bars.runner import run_a_share_minute_poc
@@ -27,7 +27,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.minute_bars')
+    output = ConsoleOutput('di-effect.examples.minute_bars')
     output.items(tuple(payload.items()))
 
 

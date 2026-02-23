@@ -85,9 +85,9 @@ class Config:
 # Core Implementation
 # ============================================================================
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
-output = ExampleOutput()
+output = ConsoleOutput()
 
 
 def example_function() -> Result[str, int]:
@@ -377,9 +377,9 @@ def divide(a: float, b: float) -> float:
 
 ```python
 # ✅ Good - clear pedagogical output
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
-output = ExampleOutput()
+output = ConsoleOutput()
 
 output.info("Example 1: Basic dependency injection")
 output.info(f"  Service type: {type(service).__name__}")
@@ -485,9 +485,9 @@ injector.register(DatabaseConnection)
 Within a file, order examples by increasing complexity:
 
 ```python
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
-output = ExampleOutput()
+output = ConsoleOutput()
 
 
 def main() -> None:
@@ -538,9 +538,9 @@ service = injector.resolve(UserService)
 user = service.get_user(123)
 
 # ✅ Good
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
-output = ExampleOutput()
+output = ConsoleOutput()
 
 output.info("Resolving UserService from injector...")
 service = injector.resolve(UserService)
@@ -560,9 +560,9 @@ output.info(f"✓ User fetched: {user.name}")
 
 ```python
 # ✅ Follow this pattern for all examples
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
-output = ExampleOutput()
+output = ConsoleOutput()
 
 output.section("[Category]: [Title]")
 output.blank()

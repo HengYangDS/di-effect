@@ -13,7 +13,7 @@ Run: python -m examples.data_ingestion.database
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.data_ingestion._database.demo import build_connector_demo
 
 # ============================================================================
@@ -28,7 +28,7 @@ __all__ = ['build_connector_demo']
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.data_ingestion.database')
+    output = ConsoleOutput('di-effect.examples.data_ingestion.database')
     output.items(tuple(payload.items()))
 
 

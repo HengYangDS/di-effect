@@ -14,7 +14,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.orchestration._factor_scheduler.constants import CACHE_TTL_SECONDS
 from examples.orchestration._factor_scheduler.constants import CALCULATION_SLEEP_S
 from examples.orchestration._factor_scheduler.services import CacheService
@@ -132,5 +132,5 @@ class FactorCalculator:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.factor_scheduler')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.factor_scheduler')

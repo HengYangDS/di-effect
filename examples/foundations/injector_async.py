@@ -21,7 +21,7 @@ from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
 # Services
@@ -69,8 +69,8 @@ class AsyncUserRepository:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.injector_async')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.injector_async')
 
 
 async def _async_main() -> Result[str, dict]:

@@ -42,3 +42,5 @@ remain authoritative; this folder records local decisions and references them.
 - `decisions/0003-architecture-tooling-likec4.md` - Adopt LikeC4 CLI for architecture modeling
   (Mermaid export).
 - `decisions/0004-architecture-checks-python.md` - Import Linter and Pyreverse architecture checks.
+- `decisions/0005-spec-tooling-speckit.md` - Adopt SpecKit for repo-local spec workflows; keep
+  SpecFact optional for enforcement.

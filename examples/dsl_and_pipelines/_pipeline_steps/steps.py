@@ -9,7 +9,7 @@ from typing import Dict
 from typing import Optional
 
 from di_effect_data.pipeline.steps import step
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
 # Public API
@@ -86,5 +86,5 @@ def generate_recommendation(
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.pipeline_steps')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.pipeline_steps')

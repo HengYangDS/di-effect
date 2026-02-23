@@ -18,7 +18,7 @@ Run: python -m examples.dsl_and_pipelines.pipeline_hello_world
 import di_effect_data.runtime as runtime_module
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
 # Step Definition
@@ -75,7 +75,7 @@ def build_hello_pipeline():
 
 def main() -> int:
     """Run the hello world pipeline."""
-    output = ExampleOutput('di-effect.examples.pipeline_hello_world')
+    output = ConsoleOutput('di-effect.examples.pipeline_hello_world')
     output.section('Pipeline Hello World - The Simplest Pipeline')
     output.blank()
 

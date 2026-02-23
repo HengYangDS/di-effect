@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.governance_and_quality._datahub_integration.runner import _run_datahub_emit_poc
 
 # ============================================================================
@@ -21,7 +21,7 @@ __all__ = ['_run_datahub_emit_poc']
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.datahub_integration')
+    output = ConsoleOutput('di-effect.examples.datahub_integration')
     output.payload(
         payload,
         (

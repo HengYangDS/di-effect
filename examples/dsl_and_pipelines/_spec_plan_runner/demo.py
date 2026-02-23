@@ -11,7 +11,7 @@ from di_effect_data.pipeline.plan import compile_spec
 from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.pipeline.plan import run_plan
 from di_effect_data.pipeline.steps import pipeline
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.dsl_and_pipelines._spec_plan_runner.steps import extract_data
 from examples.dsl_and_pipelines._spec_plan_runner.steps import filter_category
 from examples.dsl_and_pipelines._spec_plan_runner.steps import load_data
@@ -117,5 +117,5 @@ def demonstrate_plan_execution(plan):
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.spec_plan_runner')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.spec_plan_runner')

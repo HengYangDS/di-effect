@@ -13,7 +13,7 @@ Run: python -m examples.data_ingestion.dataframe_io
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.data_ingestion._dataframe_io.demo import build_dataframe_io_demo
 
 # ============================================================================
@@ -28,7 +28,7 @@ __all__ = ['build_dataframe_io_demo']
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.data_ingestion.dataframe_io')
+    output = ConsoleOutput('di-effect.examples.data_ingestion.dataframe_io')
     output.items(tuple(payload.items()))
 
 

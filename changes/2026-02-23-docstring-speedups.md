@@ -12,6 +12,7 @@
 - Added `DI_EFFECT_TEST_WORKERS` to opt into test parallelism in `run_tests`.
 - Centralized Markdown path expansion for Markdown checks to keep skip roots consistent.
 - Refactored the config layout check to stay within complexity limits.
+- Added a policy gate for pydoclint (changed-only targeting when possible).
 - Documented the docstring toolchain and environment flag.
 - Synced the CLI inventory after adding a new run script.
 
@@ -25,6 +26,7 @@
 - `scripts/checks/check_markdown_line_breaks.py`
 - `scripts/checks/check_markdown_structure.py`
 - `scripts/checks/check_config_layout.py`
+- `scripts/run/run_policy.py`
 - `.pre-commit-config.yaml`
 - `scripts/run/run_tests.py`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`

@@ -18,7 +18,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
 # Helpers
@@ -26,8 +26,8 @@ from examples._shared.output import ExampleOutput
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.computation_basics')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.computation_basics')
 
 
 # ============================================================================

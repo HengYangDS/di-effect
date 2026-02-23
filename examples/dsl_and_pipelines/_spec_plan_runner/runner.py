@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.dsl_and_pipelines._spec_plan_runner.demo import build_etl_spec
 from examples.dsl_and_pipelines._spec_plan_runner.demo import demonstrate_direct_execution
 from examples.dsl_and_pipelines._spec_plan_runner.demo import demonstrate_plan_compilation
@@ -18,7 +18,7 @@ from examples.dsl_and_pipelines._spec_plan_runner.demo import demonstrate_visual
 
 def run_spec_plan_demo() -> None:
     """Demonstrate Spec/Plan/Runner separation."""
-    output = ExampleOutput('di-effect.examples.spec_plan_runner')
+    output = ConsoleOutput('di-effect.examples.spec_plan_runner')
     output.section('Spec/Plan/Runner - Separation of Concerns')
     output.blank()
 

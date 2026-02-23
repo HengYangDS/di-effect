@@ -8,13 +8,14 @@
 
 ## Summary
 
-Standardize example output using shared `ExampleOutput` helper for structured, consistent logs.
+Standardize example output using shared `ConsoleOutput` helper for structured, consistent logs.
 
 ---
 
 ## Impacted Modules
 
-- examples/
+- `examples/**`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py`
 
 ---
 
@@ -32,7 +33,7 @@ Standardize example output using shared `ExampleOutput` helper for structured, c
 
 ## Validation
 
-- Run example scripts as needed.
+- Not run (not requested).
 
 ---
 

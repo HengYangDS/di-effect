@@ -6,7 +6,7 @@
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._injector_providers.providers import provide_cache
 from examples.foundations._injector_providers.providers import provide_connection_pool
 from examples.foundations._injector_providers.providers import provide_database_config
@@ -24,7 +24,7 @@ from examples.foundations._injector_providers.services import DataService
 
 def run_injector_providers_demo() -> int:
     """Demonstrate provider pattern."""
-    output = ExampleOutput('di-effect.examples.injector_providers')
+    output = ConsoleOutput('di-effect.examples.injector_providers')
     output.section('Injector Providers - Factory Functions')
     output.blank()
 

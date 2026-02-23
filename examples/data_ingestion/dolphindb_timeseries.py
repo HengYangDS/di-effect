@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.data_ingestion._dolphindb_timeseries.pipeline import build_dolphindb_memmap_poc
 from examples.data_ingestion._dolphindb_timeseries.runner import _build_dolphindb_memmap_payload
 
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.data_ingestion.dolphindb_timeseries')
+    output = ConsoleOutput('di-effect.examples.data_ingestion.dolphindb_timeseries')
     if payload.get('skipped'):
         output.kv('payload', payload)
         return

@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.advanced_production._feature_store.pipeline import build_stage5_feature_store_spec
 from examples.advanced_production._feature_store.runner import (
     _build_stage5_feature_store_payload_summary,
@@ -27,7 +27,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.feature_store')
+    output = ConsoleOutput('di-effect.examples.feature_store')
     output.payload(
         payload,
         (

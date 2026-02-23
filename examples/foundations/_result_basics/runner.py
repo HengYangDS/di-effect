@@ -6,7 +6,7 @@
 
 import functools
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._result_basics.operations import divide
 from examples.foundations._result_basics.operations import parse_int
 
@@ -134,5 +134,5 @@ def _related_examples() -> None:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.result_basics')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.result_basics')

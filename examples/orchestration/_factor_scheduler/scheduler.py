@@ -12,7 +12,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.orchestration._factor_scheduler.calculator import FactorCalculator
 from examples.orchestration._factor_scheduler.constants import PRINT_WIDTH
 from examples.orchestration._factor_scheduler.types import FactorConfig
@@ -116,5 +116,5 @@ class FactorScheduler:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.factor_scheduler')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.factor_scheduler')

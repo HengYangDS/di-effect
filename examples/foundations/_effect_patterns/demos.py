@@ -7,7 +7,7 @@
 import functools
 
 from di_effect_core.injector.core import Injector
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._effect_patterns.effects import send_welcome_email
 from examples.foundations._effect_patterns.effects import send_welcome_email_functional
 from examples.foundations._effect_patterns.services import Database
@@ -99,5 +99,5 @@ def example_di_integration() -> None:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.effect_patterns')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.effect_patterns')

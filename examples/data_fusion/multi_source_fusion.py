@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.data_fusion._multi_source_fusion.pipeline import build_multi_source_poc
 from examples.data_fusion._multi_source_fusion.runner import _build_multi_source_payload
 
@@ -25,7 +25,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.multi_source_fusion')
+    output = ConsoleOutput('di-effect.examples.multi_source_fusion')
     output.payload(
         payload,
         (

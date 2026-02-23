@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.quant_scenarios._daily_factor_pipeline.e2e import _build_quant_daily_e2e_payload
 
 # ============================================================================
@@ -15,7 +15,7 @@ from examples.quant_scenarios._daily_factor_pipeline.e2e import _build_quant_dai
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.daily_factor_pipeline')
+    output = ConsoleOutput('di-effect.examples.daily_factor_pipeline')
     output.payload(
         payload,
         (

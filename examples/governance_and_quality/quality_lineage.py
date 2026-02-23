@@ -6,7 +6,7 @@
 
 from typing import Dict
 
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.governance_and_quality._quality_lineage.runner import _build_quality_lineage_payload
 from examples.governance_and_quality._quality_lineage.runner import _run_quality_lineage_poc
 
@@ -24,7 +24,7 @@ __all__ = [
 
 
 def _emit_summary(payload: Dict[str, object]) -> None:
-    output = ExampleOutput('di-effect.examples.quality_lineage')
+    output = ConsoleOutput('di-effect.examples.quality_lineage')
     output.payload(payload, ('name', 'datasets', 'lineage_edges'))
     quality = payload['quality']
     output.kv('quality_builtin_ok', quality['builtin']['ok'])

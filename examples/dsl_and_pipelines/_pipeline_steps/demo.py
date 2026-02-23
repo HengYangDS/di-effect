@@ -8,7 +8,7 @@ import functools
 
 import di_effect_data.runtime as runtime_module
 from di_effect_data.pipeline.steps import pipeline
-from examples._shared.output import ExampleOutput
+from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.dsl_and_pipelines._pipeline_steps.steps import calculate_pe_ratio
 from examples.dsl_and_pipelines._pipeline_steps.steps import calculate_relative_strength
 from examples.dsl_and_pipelines._pipeline_steps.steps import fetch_market_index
@@ -90,5 +90,5 @@ def run_examples(spec) -> None:
 
 
 @functools.lru_cache(maxsize=1)
-def _output() -> ExampleOutput:
-    return ExampleOutput('di-effect.examples.pipeline_steps')
+def _output() -> ConsoleOutput:
+    return ConsoleOutput('di-effect.examples.pipeline_steps')
