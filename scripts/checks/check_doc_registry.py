@@ -28,6 +28,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
@@ -52,6 +53,11 @@ REGISTRY_COLS = 5
 
 app = typer.Typer(help='Validate REGISTRY coverage.', add_completion=False)
 
+_PATHS_ARG = typer.Argument(
+    None,
+    help='Markdown files or directories to scan.',
+)
+
 # Helpers
 
 
@@ -64,11 +70,12 @@ def run(
         '--registry',
         help='Registry file path.',
     ),
+    paths: List[Path] = _PATHS_ARG,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(root=root, registry=registry)
+    args = SimpleNamespace(root=root, registry=registry, paths=paths)
     apply_cli_options(
         ctx,
         args,
@@ -117,8 +124,19 @@ def _resolve_root(root_value: str) -> Path:
     return (repo_root() / candidate).resolve()
 
 
-def _iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
-    for path in root.rglob('*.md'):
+def _iter_md_files(
+    root: Path,
+    exclude_dirs: Set[str],
+    *,
+    paths: Optional[List[Path]],
+    repo: Path,
+) -> Iterable[Path]:
+    candidates = iter_markdown_paths(repo, paths) if paths else iter_markdown_paths(repo, [root])
+    for path in candidates:
+        try:
+            path.relative_to(root)
+        except ValueError:
+            continue
         if exclude_dirs and any(part in exclude_dirs for part in path.parts):
             continue
         if _is_translation_backup(path):
@@ -232,10 +250,16 @@ def _validate_registry(
     return errors
 
 
-def _validate_coverage(entries: List[_RegistryEntry], root: Path) -> List[str]:
+def _validate_coverage(
+    entries: List[_RegistryEntry],
+    root: Path,
+    *,
+    paths: Optional[List[Path]],
+    repo: Path,
+) -> List[str]:
     errors: List[str] = []
     registry_paths = {entry.path for entry in entries}
-    for path in _iter_md_files(root, exclude_dirs={'archives'}):
+    for path in _iter_md_files(root, exclude_dirs={'archives'}, paths=paths, repo=repo):
         rel = path.relative_to(root).as_posix()
         if rel not in registry_paths:
             errors.append(f'Missing registry entry for: {rel}')
@@ -265,7 +289,7 @@ def _run(args) -> int:
 
     errors = []
     errors.extend(_validate_registry(entries, domain_map))
-    errors.extend(_validate_coverage(entries, root))
+    errors.extend(_validate_coverage(entries, root, paths=args.paths, repo=repo_root()))
 
     if errors:
         emit_line('REGISTRY validation errors:')

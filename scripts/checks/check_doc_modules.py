@@ -19,6 +19,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -68,7 +69,7 @@ def run(
     )
     root = repo_root()
     raw_paths = [Path(item) for item in (args.paths or [])]
-    md_paths = _expand_paths(raw_paths or _default_paths(root), root)
+    md_paths = iter_markdown_paths(root, raw_paths or _default_paths(root))
     if not md_paths:
         emit_line('No markdown files to check.')
         return 0
@@ -85,30 +86,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _normalize_path(path: Path, root: Path) -> Path:
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
-
-
-def _expand_paths(paths: Sequence[Path], root: Path) -> List[Path]:
-    expanded: List[Path] = []
-    seen = set()
-    for raw in paths:
-        path = _normalize_path(raw, root)
-        if path.is_dir():
-            for md_path in path.rglob('*.md'):
-                if md_path in seen:
-                    continue
-                seen.add(md_path)
-                expanded.append(md_path)
-            continue
-        if path.is_file() and path.suffix.lower() == '.md' and path not in seen:
-            seen.add(path)
-            expanded.append(path)
-    return sorted(expanded)
 
 
 def _default_paths(root: Path) -> List[Path]:

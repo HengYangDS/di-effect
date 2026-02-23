@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
+from typing import List
 from typing import Optional
 from typing import Tuple
 
@@ -24,6 +25,8 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
+from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -53,17 +56,23 @@ LABEL_PATTERNS = [
 
 app = typer.Typer(help='Mermaid label length lint', add_completion=False)
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to scan.',
+)
+
 
 @app.command()
 def run(
     ctx: typer.Context,
     root: str = typer.Option('.', '--root', help='Root directory to scan.'),
     max_len: int = typer.Option(18, '--max-len', help='Max label length.'),
+    paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(root=root, max_len=max_len)
+    args = SimpleNamespace(root=root, max_len=max_len, paths=paths)
     apply_cli_options(
         ctx,
         args,
@@ -78,12 +87,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _iter_md_files(root: Path):
-    for path in root.rglob('*.md'):
-        if path.is_file():
-            yield path
 
 
 def _toggle_mermaid_state(stripped: str, in_mermaid: bool) -> Tuple[bool, bool]:
@@ -128,9 +131,21 @@ def _scan_file(path: Path, max_len: int):
 
 def _run(args) -> int:
     """Run."""
+    repo = repo_root()
     root = Path(args.root)
+    if not root.is_absolute():
+        root = (repo / root).resolve()
     total = 0
-    for md in _iter_md_files(root):
+    raw_paths = [Path(item) for item in (args.paths or [])]
+    candidates = iter_markdown_paths(repo, raw_paths or [root])
+    if not candidates:
+        emit_line('No markdown files to check.')
+        return 0
+    for md in candidates:
+        try:
+            md.relative_to(root)
+        except ValueError:
+            continue
         hits = _scan_file(md, args.max_len)
         if not hits:
             continue

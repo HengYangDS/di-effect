@@ -20,6 +20,14 @@ authoritative; specs should link to relevant SSOT/ADR entries.
 
 ---
 
+## SpecKit Workflow
+
+- Follow the repo-local SpecKit workflow and phases in
+  `docs/ssot/guides/reference/12_SPEC_WORKFLOW.md`.
+- Use the SpecKit checkpoints section in `specs/template.md`.
+
+---
+
 ## Review Expectations
 
 - Specs are the source of truth for intent at the repo level.

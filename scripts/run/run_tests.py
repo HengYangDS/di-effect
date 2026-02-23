@@ -40,6 +40,7 @@ from scripts._shared._typer import typer
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_ADDOPTS_ENV = 'DI_EFFECT_TEST_ADDOPTS'
 
 _DEFAULTS = SimpleNamespace(
     pytest_args=None,
@@ -275,6 +276,8 @@ def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSes
 
 def _load_pytest_addopts(root: Path) -> Optional[str]:
     """Load pytest addopts."""
+    if _ADDOPTS_ENV in os.environ:
+        return os.environ.get(_ADDOPTS_ENV)
     pyproject_path = root / 'pyproject.toml'
     if not pyproject_path.exists():
         return None
@@ -290,6 +293,10 @@ def _load_pytest_addopts(root: Path) -> Optional[str]:
         return None
     addopts = ini_options.get('addopts')
     return addopts if isinstance(addopts, str) else None
+
+
+def _has_addopts_override() -> bool:
+    return _ADDOPTS_ENV in os.environ
 
 
 def _strip_addopts(
@@ -478,10 +485,15 @@ def _apply_addopts_overrides(
     strip_cov = args.no_coverage
     strip_xdist = args.workers is not None or args.allure
     strip_basetemp = True
-    if not (strip_cov or strip_xdist or strip_basetemp):
-        return pytest_args
     addopts = _load_pytest_addopts(root)
-    if not addopts:
+    if addopts is None:
+        return pytest_args
+    force_override = _has_addopts_override()
+    if force_override and addopts == '':
+        return ['-o', 'addopts=', *pytest_args]
+    if not (strip_cov or strip_xdist or strip_basetemp):
+        if force_override:
+            return ['-o', f'addopts={addopts}', *pytest_args]
         return pytest_args
     cleaned = _strip_addopts(
         addopts,
@@ -489,7 +501,7 @@ def _apply_addopts_overrides(
         strip_xdist=strip_xdist,
         strip_basetemp=strip_basetemp,
     )
-    if cleaned == addopts:
+    if cleaned == addopts and not force_override:
         return pytest_args
     return ['-o', f'addopts={cleaned}', *pytest_args]
 

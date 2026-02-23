@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-23
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -193,6 +193,7 @@ Rules:
 | DOC-GUIDE-022 | guides/reference/09_AUTONOMOUS_EXECUTION.md      | Guide  | Active |                                               |
 | DOC-GUIDE-023 | guides/reference/10_IDE_TOOLING.md               | Guide  | Active |                                               |
 | DOC-GUIDE-036 | guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md | Guide  | Active | Documentation style guide                     |
+| DOC-GUIDE-037 | guides/reference/12_SPEC_WORKFLOW.md             | Guide  | Active | SpecKit workflow                              |
 | DOC-GUIDE-024 | guides/perf/02_RESOURCE_LIMITS_TUNING.md         | Guide  | Active |                                               |
 | DOC-GUIDE-025 | guides/perf/03_METRICS_AGGREGATION.md            | Guide  | Active |                                               |
 | DOC-GUIDE-026 | guides/perf/04_CI_INTEGRATION.md                 | Guide  | Active |                                               |
@@ -276,6 +277,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 3.3     | 2026-02-23 | Register SpecKit workflow guide.                                                                                      |
 | 3.2     | 2026-02-21 | Register appendices (roadmap, ecosystem plan, examples FAQ, core types, CDC merge) and documentation style guide.     |
 | 3.1     | 2026-02-20 | **MAJOR**: Remove intermediate process docs from registry after cleanup (retire DOC-ROOT-006..015, DOC-GUIDE-034).    |
 | 3.0     | 2026-02-20 | **MAJOR**: Archive intermediate phase reports under .archive and retain audit/progress summaries (DOC-ROOT-006..015). |

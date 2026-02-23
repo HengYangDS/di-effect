@@ -28,6 +28,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -60,6 +61,11 @@ _DEFAULTS = SimpleNamespace(
 
 app = typer.Typer(help='Check internal markdown anchors.', add_completion=False)
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to scan.',
+)
+
 
 @app.command()
 def run(
@@ -89,6 +95,7 @@ def run(
         '--only-readmes',
         help='Scan only README.md files under root.',
     ),
+    paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -99,6 +106,7 @@ def run(
         include_translation_backup=include_translation_backup,
         exclude_dirs=exclude_dirs,
         only_readmes=only_readmes,
+        paths=paths,
     )
     apply_cli_options(
         ctx,
@@ -131,8 +139,15 @@ def _iter_md_files(
     include_archives: bool,
     include_translation_backup: bool,
     exclude_dirs: Set[str],
+    paths: Optional[List[Path]],
+    repo: Path,
 ) -> Iterable[Path]:
-    for path in root.rglob('*.md'):
+    candidates = iter_markdown_paths(repo, paths) if paths else iter_markdown_paths(repo, [root])
+    for path in candidates:
+        try:
+            path.relative_to(root)
+        except ValueError:
+            continue
         if exclude_dirs and any(part in exclude_dirs for part in path.parts):
             continue
         if not include_archives and 'archives' in path.parts:
@@ -148,21 +163,25 @@ def _build_heading_slugs(
 ) -> Dict[Path, Set[str]]:
     heading_slugs: Dict[Path, Set[str]] = {}
     for path in md_files:
-        used: Dict[str, int] = {}
-        slugs: Set[str] = set()
-        for line in read_text(path, encoding='utf-8-sig').splitlines():
-            match = HEADING_RE.match(line)
-            if not match:
-                continue
-            slug = _slugify_heading(match.group(2), slugify)
-            base = slug
-            count = used.get(base, 0)
-            if count:
-                slug = f'{base}-{count}'
-            used[base] = count + 1
-            slugs.add(slug)
-        heading_slugs[path.resolve()] = slugs
+        heading_slugs[path.resolve()] = _load_heading_slugs(path, slugify)
     return heading_slugs
+
+
+def _load_heading_slugs(path: Path, slugify: Callable[[str], str]) -> Set[str]:
+    used: Dict[str, int] = {}
+    slugs: Set[str] = set()
+    for line in read_text(path, encoding='utf-8-sig').splitlines():
+        match = HEADING_RE.match(line)
+        if not match:
+            continue
+        slug = _slugify_heading(match.group(2), slugify)
+        base = slug
+        count = used.get(base, 0)
+        if count:
+            slug = f'{base}-{count}'
+        used[base] = count + 1
+        slugs.add(slug)
+    return slugs
 
 
 def _is_external(target: str) -> bool:
@@ -177,35 +196,128 @@ def _is_translation_backup(path: Path) -> bool:
     return any(part.startswith('translation-backup') for part in path.parts)
 
 
+def _is_under_root(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
+def _is_anchor_target_allowed(
+    path: Path,
+    root: Path,
+    *,
+    exclude_dirs: Set[str],
+    include_archives: bool,
+    include_translation_backup: bool,
+) -> bool:
+    if not _is_under_root(path, root):
+        return False
+    if exclude_dirs and any(part in exclude_dirs for part in path.parts):
+        return False
+    if not include_archives and 'archives' in path.parts:
+        return False
+    return not (_is_translation_backup(path) and not include_translation_backup)
+
+
+def _split_target(target: str) -> Tuple[str, str]:
+    if '#' in target:
+        file_part, anchor = target.split('#', 1)
+    else:
+        file_part, anchor = target, ''
+    if file_part and '?' in file_part:
+        file_part = file_part.split('?', 1)[0]
+    return file_part, anchor
+
+
+def _resolve_target_path(path: Path, file_part: str) -> Path:
+    return path.resolve() if file_part == '' else (path.parent / file_part).resolve()
+
+
+def _ensure_heading_slugs(
+    target_path: Path,
+    heading_slugs: Dict[Path, Set[str]],
+    slugify: Callable[[str], str],
+    *,
+    root: Path,
+    exclude_dirs: Set[str],
+    include_archives: bool,
+    include_translation_backup: bool,
+) -> Set[str]:
+    if target_path not in heading_slugs and _is_anchor_target_allowed(
+        target_path,
+        root,
+        exclude_dirs=exclude_dirs,
+        include_archives=include_archives,
+        include_translation_backup=include_translation_backup,
+    ):
+        heading_slugs[target_path] = _load_heading_slugs(target_path, slugify)
+    return heading_slugs.get(target_path, set())
+
+
+def _check_link_target(
+    *,
+    path: Path,
+    target: str,
+    heading_slugs: Dict[Path, Set[str]],
+    slugify: Callable[[str], str],
+    root: Path,
+    exclude_dirs: Set[str],
+    include_archives: bool,
+    include_translation_backup: bool,
+) -> Optional[Tuple[Path, str, str]]:
+    if not target or _is_external(target):
+        return None
+    file_part, anchor = _split_target(target)
+    if _should_skip_file_target(file_part):
+        return None
+    target_path = _resolve_target_path(path, file_part)
+    if not target_path.exists():
+        return (path, target, 'missing file')
+    if not anchor:
+        return None
+    slugs = _ensure_heading_slugs(
+        target_path,
+        heading_slugs,
+        slugify,
+        root=root,
+        exclude_dirs=exclude_dirs,
+        include_archives=include_archives,
+        include_translation_backup=include_translation_backup,
+    )
+    if anchor.lower() not in slugs:
+        return (path, target, f'missing anchor in {target_path}')
+    return None
+
+
 def _find_broken_links(
     md_files: Iterable[Path],
     heading_slugs: Dict[Path, Set[str]],
+    slugify: Callable[[str], str],
+    *,
+    root: Path,
+    exclude_dirs: Set[str],
+    include_archives: bool,
+    include_translation_backup: bool,
 ) -> List[Tuple[Path, str, str]]:
     broken: List[Tuple[Path, str, str]] = []
     for path in md_files:
         text = _strip_code_fences(read_text(path, encoding='utf-8-sig'))
         for match in LINK_RE.finditer(text):
             target = match.group(1).strip()
-            if not target or _is_external(target):
-                continue
-            if '#' in target:
-                file_part, anchor = target.split('#', 1)
-            else:
-                file_part, anchor = target, ''
-            if file_part and '?' in file_part:
-                file_part = file_part.split('?', 1)[0]
-            if _should_skip_file_target(file_part):
-                continue
-
-            target_path = path.resolve() if file_part == '' else (path.parent / file_part).resolve()
-
-            if not target_path.exists():
-                broken.append((path, target, 'missing file'))
-                continue
-            if anchor:
-                anchor_norm = anchor.lower()
-                if anchor_norm not in heading_slugs.get(target_path, set()):
-                    broken.append((path, target, f'missing anchor in {target_path}'))
+            result = _check_link_target(
+                path=path,
+                target=target,
+                heading_slugs=heading_slugs,
+                slugify=slugify,
+                root=root,
+                exclude_dirs=exclude_dirs,
+                include_archives=include_archives,
+                include_translation_backup=include_translation_backup,
+            )
+            if result:
+                broken.append(result)
     return broken
 
 
@@ -230,14 +342,22 @@ def _run(args) -> int:
     slugify = default_slugify
 
     exclude_dirs = {part for part in (p.strip() for p in args.exclude_dirs.split(',')) if part}
+    repo = repo_root()
 
     if args.only_readmes:
+        candidates = (
+            iter_markdown_paths(repo, args.paths)
+            if args.paths
+            else iter_markdown_paths(repo, [root])
+        )
         md_files = [
             path
-            for path in root.rglob('README.md')
-            if (args.include_archives or 'archives' not in path.parts)
+            for path in candidates
+            if path.name == 'README.md'
+            and (args.include_archives or 'archives' not in path.parts)
             and (args.include_translation_backup or not _is_translation_backup(path))
             and not (exclude_dirs and any(part in exclude_dirs for part in path.parts))
+            and _is_under_root(path, root)
         ]
     else:
         md_files = list(
@@ -246,11 +366,21 @@ def _run(args) -> int:
                 args.include_archives,
                 args.include_translation_backup,
                 exclude_dirs,
+                args.paths,
+                repo,
             )
         )
 
     heading_slugs = _build_heading_slugs(md_files, slugify)
-    broken = _find_broken_links(md_files, heading_slugs)
+    broken = _find_broken_links(
+        md_files,
+        heading_slugs,
+        slugify,
+        root=root,
+        exclude_dirs=exclude_dirs,
+        include_archives=args.include_archives,
+        include_translation_backup=args.include_translation_backup,
+    )
 
     if not broken:
         emit_line('No broken anchors found.')

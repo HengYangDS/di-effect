@@ -6,11 +6,21 @@
 
 import re
 from pathlib import Path
+from types import SimpleNamespace
+from typing import List
+from typing import Optional
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
@@ -21,6 +31,38 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 KEY_RE = re.compile(r'^\s*-\s*\*\*([^*]+)\*\*:\s*')
 SSOT_ADR_PARTS_MIN = 3
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Validate SSOT metadata blocks.', add_completion=False)
+
+_PATHS_ARG = typer.Argument(
+    None,
+    help='Markdown files or directories to scan.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: List[Path] = _PATHS_ARG,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(paths=paths)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
 
 # ============================================================================
 # Helpers
@@ -129,17 +171,29 @@ def _scan_ssot_file(path: Path, root: Path) -> list:
     return _validate_fields(fields, rel_path=rel_path, h1_idx=h1_idx, is_adr=_is_adr_path(rel_path))
 
 
-# ============================================================================
-# Main
-# ============================================================================
+def _collect_ssot_files(root: Path, ssot_root: Path, raw_paths: list) -> list:
+    candidates = iter_markdown_paths(root, raw_paths or [ssot_root])
+    ssot_files = []
+    for path in candidates:
+        try:
+            path.relative_to(ssot_root)
+        except ValueError:
+            continue
+        ssot_files.append(path)
+    return ssot_files
 
 
-def main() -> int:
+def _run(args) -> int:
     root = repo_root()
     ssot_root = root / 'docs' / 'ssot'
     errors = []
 
-    for path in sorted(ssot_root.rglob('*.md')):
+    ssot_files = _collect_ssot_files(root, ssot_root, args.paths)
+    if not ssot_files:
+        emit_line('No SSOT markdown files to check.')
+        return 0
+
+    for path in sorted(ssot_files):
         errors.extend(_scan_ssot_file(path, root))
 
     if errors:
@@ -154,6 +208,15 @@ def main() -> int:
 
     emit_line('SSOT metadata check passed.')
     return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

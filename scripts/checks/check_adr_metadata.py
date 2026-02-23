@@ -6,14 +6,22 @@
 
 import re
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
@@ -25,6 +33,41 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 LATEST_RE = re.compile(r'^- \*\*Latest Version\*\*:\s*(\d+\.\d+)\s*$')
 UPDATED_RE = re.compile(r'^- \*\*Updated\*\*:\s*(\d{4}-\d{2}-\d{2})\s*$')
 HISTORY_HEADING_RE = re.compile(r'^##\s+Version History\b', re.IGNORECASE)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Validate ADR metadata against the Version History table.',
+    add_completion=False,
+)
+
+_PATHS_ARG = typer.Argument(
+    None,
+    help='ADR files or directories to scan.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: List[Path] = _PATHS_ARG,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(paths=paths)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
 
 # ============================================================================
 # Helpers
@@ -118,37 +161,59 @@ def _find_version_row(
     return None, None
 
 
-# ============================================================================
-# Main
-# ============================================================================
+def _collect_adr_files(root: Path, adr_root: Path, raw_paths: List[Path]) -> List[Path]:
+    candidates = iter_markdown_paths(root, raw_paths or [adr_root])
+    adr_files: List[Path] = []
+    for path in candidates:
+        try:
+            path.relative_to(adr_root)
+        except ValueError:
+            continue
+        if not path.name.startswith('ADR-') or path.suffix.lower() != '.md':
+            continue
+        adr_files.append(path)
+    return adr_files
 
 
-def main() -> int:
+def _validate_adr_file(path: Path) -> List[str]:
+    errors: List[str] = []
+    lines = read_text(path, encoding='utf-8-sig').splitlines()
+    latest, updated = _find_metadata(lines)
+    top_version, top_date = _find_version_history(lines)
+
+    if latest is None:
+        errors.append(f'{path}: missing Latest Version metadata')
+    if updated is None:
+        errors.append(f'{path}: missing Updated metadata')
+    if top_version is None or top_date is None:
+        errors.append(f'{path}: missing Version History table data')
+        return errors
+    if latest is not None and latest != top_version:
+        errors.append(
+            f'{path}: Latest Version {latest} does not match Version History {top_version}'
+        )
+    if updated is not None and updated != top_date:
+        errors.append(f'{path}: Updated {updated} does not match Version History date {top_date}')
+    return errors
+
+
+def _validate_adr_files(paths: List[Path]) -> List[str]:
+    errors: List[str] = []
+    for path in sorted(paths):
+        errors.extend(_validate_adr_file(path))
+    return errors
+
+
+def _run(args) -> int:
     root = repo_root()
     adr_root = root / 'docs' / 'ssot' / 'adr'
-    errors = []
 
-    for path in sorted(adr_root.glob('ADR-*.md')):
-        lines = read_text(path, encoding='utf-8-sig').splitlines()
-        latest, updated = _find_metadata(lines)
-        top_version, top_date = _find_version_history(lines)
+    adr_files = _collect_adr_files(root, adr_root, args.paths)
+    if not adr_files:
+        emit_line('No ADR files to check.')
+        return 0
 
-        if latest is None:
-            errors.append(f'{path}: missing Latest Version metadata')
-        if updated is None:
-            errors.append(f'{path}: missing Updated metadata')
-        if top_version is None or top_date is None:
-            errors.append(f'{path}: missing Version History table data')
-            continue
-        if latest is not None and latest != top_version:
-            errors.append(
-                f'{path}: Latest Version {latest} does not match Version History {top_version}'
-            )
-        if updated is not None and updated != top_date:
-            errors.append(
-                f'{path}: Updated {updated} does not match Version History date {top_date}'
-            )
-
+    errors = _validate_adr_files(adr_files)
     if errors:
         emit_line('ADR metadata mismatches detected:')
         for err in errors:
@@ -157,6 +222,15 @@ def main() -> int:
 
     emit_line('ADR metadata check passed.')
     return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

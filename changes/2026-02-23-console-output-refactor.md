@@ -14,6 +14,7 @@
 - Migrated examples and documentation to import ConsoleOutput from stdlib and removed the
   examples-only output helper.
 - Added rich to the stdlib logging extra to enable RichHandler output when available.
+- Added unit coverage for ConsoleOutput helpers and formatting paths.
 
 ---
 
@@ -25,6 +26,7 @@
 - `examples/**`
 - `docs/**`
 - `examples/_shared/output.py` (removed)
+- `tests/unit/di_effect_stdlib/test_logging_output.py`
 
 ---
 

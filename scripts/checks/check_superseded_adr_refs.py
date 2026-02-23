@@ -9,6 +9,7 @@ import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 from typing import Optional
 
 from scripts._shared._bootstrap import bootstrap_script
@@ -17,6 +18,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -38,17 +40,23 @@ SUPERSEDED_LINE_RE = re.compile(r'\|\s*(ADR-\d+)\s*\|.*\|\s*Superseded\s*\|', re
 
 app = typer.Typer(help='Check superseded ADR references.', add_completion=False)
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to scan.',
+)
+
 
 @app.command()
 def run(
     ctx: typer.Context,
     root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
     index: str = typer.Option('docs/ssot/adr/ADR_INDEX.md', '--index', help='ADR index path.'),
+    paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(root=root, index=index)
+    args = SimpleNamespace(root=root, index=index, paths=paths)
     apply_cli_options(
         ctx,
         args,
@@ -103,10 +111,19 @@ def _scan_file(path: Path, superseded_ids: list) -> list:
     return issues
 
 
-def _collect_issues(scan_root: Path, superseded_ids: list) -> list:
+def _collect_issues(scan_root: Path, superseded_ids: list, paths: Optional[List[Path]]) -> list:
     """Return collect issues."""
     issues = []
-    for path in scan_root.rglob('*.md'):
+    candidates = (
+        iter_markdown_paths(repo_root(), paths)
+        if paths
+        else iter_markdown_paths(repo_root(), [scan_root])
+    )
+    for path in candidates:
+        try:
+            path.relative_to(scan_root)
+        except ValueError:
+            continue
         if _is_excluded(path):
             continue
         issues.extend(_scan_file(path, superseded_ids))
@@ -129,7 +146,7 @@ def _run(args) -> int:
         emit_line('[superseded-adr] No superseded ADRs found; skip.')
         return 0
 
-    issues = _collect_issues(scan_root, superseded_ids)
+    issues = _collect_issues(scan_root, superseded_ids, args.paths)
 
     if issues:
         emit_line('[superseded-adr] Superseded ADR references without annotation:')

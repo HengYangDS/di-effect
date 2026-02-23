@@ -16,10 +16,8 @@ import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Set
 
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -27,6 +25,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -57,16 +56,22 @@ ALLOW_ADR = {
 
 app = typer.Typer(help='Validate SSOT doc naming conventions.', add_completion=False)
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to scan.',
+)
+
 
 @app.command()
 def run(
     ctx: typer.Context,
     root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+    paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(root=root)
+    args = SimpleNamespace(root=root, paths=paths)
     apply_cli_options(
         ctx,
         args,
@@ -81,15 +86,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _iter_md_files(root: Path, exclude_dirs: Set[str]) -> Iterable[Path]:
-    for path in root.rglob('*.md'):
-        if exclude_dirs and any(part in exclude_dirs for part in path.parts):
-            continue
-        if _is_translation_backup(path):
-            continue
-        yield path
 
 
 def _is_translation_backup(path: Path) -> bool:
@@ -119,15 +115,28 @@ def _validate_naming(path: Path, root: Path) -> List[str]:
 
 def _run(args) -> int:
     """Run."""
+    repo = repo_root()
     root = Path(args.root)
     if not root.is_absolute():
-        root = (repo_root() / root).resolve()
+        root = (repo / root).resolve()
     if not root.exists():
         emit_line(f'Root not found: {root}', file=sys.stderr)
         return 2
 
     errors: List[str] = []
-    for path in _iter_md_files(root, exclude_dirs={'archives'}):
+    if args.paths:
+        candidates = iter_markdown_paths(repo, args.paths)
+    else:
+        candidates = iter_markdown_paths(repo, [root])
+    for path in candidates:
+        try:
+            rel = path.relative_to(root)
+        except ValueError:
+            continue
+        if 'archives' in rel.parts:
+            continue
+        if _is_translation_backup(path):
+            continue
         errors.extend(_validate_naming(path, root))
 
     if errors:

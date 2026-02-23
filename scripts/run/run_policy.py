@@ -283,6 +283,13 @@ def _build_change_flags(paths: List[str]) -> dict:
         'pyproject': _has_suffix(normalized, ['pyproject.toml']),
         'python': _has_suffix(normalized, ['.py']),
         'markdown': _has_suffix(normalized, ['.md']),
+        'docs_ssot_md': any(
+            path.startswith(f'{DOCS_DIRNAME}/ssot/') and path.endswith('.md') for path in normalized
+        ),
+        'docs_ssot_adr': any(
+            path.startswith(f'{DOCS_DIRNAME}/ssot/adr/') and path.endswith('.md')
+            for path in normalized
+        ),
         'toml': _has_suffix(normalized, ['.toml']),
         'lint_config': _has_prefix(normalized, ['.config/lint/']),
     }
@@ -474,6 +481,8 @@ def _policy_steps(
     docs_targets = [path for path in markdown_targets if path.startswith(f'{DOCS_DIRNAME}/')]
     if docs_targets:
         mermaid_command.extend(docs_targets)
+    ssot_targets = [path for path in markdown_targets if path.startswith(f'{DOCS_DIRNAME}/ssot/')]
+    adr_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/ssot/adr/')]
     cli_targets = _collect_cli_smoke_targets(root, changed_files)
     cli_smoke_command = (
         [sys.executable, 'scripts/checks/check_cli_smoke.py', *cli_targets]
@@ -643,8 +652,10 @@ def _policy_steps(
         ),
         _make_step(
             'Check doc naming',
-            [sys.executable, 'scripts/checks/check_doc_naming.py'],
-            requires=['docs_ssot'],
+            [sys.executable, 'scripts/checks/check_doc_naming.py', *ssot_targets]
+            if ssot_targets
+            else [sys.executable, 'scripts/checks/check_doc_naming.py'],
+            requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']
@@ -666,28 +677,49 @@ def _policy_steps(
         ),
         _make_step(
             'Check Mermaid label length',
-            [sys.executable, 'scripts/checks/check_mermaid_label_len.py', '--root', 'docs/ssot'],
-            requires=['docs_ssot'],
+            [
+                sys.executable,
+                'scripts/checks/check_mermaid_label_len.py',
+                '--root',
+                'docs/ssot',
+                *ssot_targets,
+            ]
+            if ssot_targets
+            else [
+                sys.executable,
+                'scripts/checks/check_mermaid_label_len.py',
+                '--root',
+                'docs/ssot',
+            ],
+            requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check doc anchors',
-            [sys.executable, 'scripts/checks/check_doc_anchors.py'],
-            requires=['docs_ssot'],
+            [sys.executable, 'scripts/checks/check_doc_anchors.py', *ssot_targets]
+            if ssot_targets
+            else [sys.executable, 'scripts/checks/check_doc_anchors.py'],
+            requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check doc registry',
-            [sys.executable, 'scripts/checks/check_doc_registry.py'],
-            requires=['docs_ssot'],
+            [sys.executable, 'scripts/checks/check_doc_registry.py', *ssot_targets]
+            if ssot_targets
+            else [sys.executable, 'scripts/checks/check_doc_registry.py'],
+            requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check ADR metadata',
-            [sys.executable, 'scripts/checks/check_adr_metadata.py'],
-            requires=['docs_ssot'],
+            [sys.executable, 'scripts/checks/check_adr_metadata.py', *adr_targets]
+            if adr_targets
+            else [sys.executable, 'scripts/checks/check_adr_metadata.py'],
+            requires=['docs_ssot_adr'],
         ),
         _make_step(
             'Check superseded ADR references',
-            [sys.executable, 'scripts/checks/check_superseded_adr_refs.py'],
-            requires=['docs_ssot'],
+            [sys.executable, 'scripts/checks/check_superseded_adr_refs.py', *ssot_targets]
+            if ssot_targets
+            else [sys.executable, 'scripts/checks/check_superseded_adr_refs.py'],
+            requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check markdown line breaks',
@@ -760,8 +792,10 @@ def _policy_steps(
         ),
         _make_step(
             'Check SSOT metadata',
-            [sys.executable, 'scripts/checks/check_ssot_metadata.py'],
-            requires=['docs_ssot'],
+            [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_targets]
+            if ssot_targets
+            else [sys.executable, 'scripts/checks/check_ssot_metadata.py'],
+            requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check pipeline specs',
@@ -770,18 +804,22 @@ def _policy_steps(
         ),
         _make_step(
             'Check version history',
-            [sys.executable, 'scripts/checks/check_version_history.py'],
-            requires=['docs_ssot'],
+            [sys.executable, 'scripts/checks/check_version_history.py', *ssot_targets]
+            if ssot_targets
+            else [sys.executable, 'scripts/checks/check_version_history.py'],
+            requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check CJK in SSOT docs',
-            [sys.executable, 'scripts/checks/check_no_cjk.py'],
-            requires=['docs_ssot'],
+            [sys.executable, 'scripts/checks/check_no_cjk.py', *ssot_targets]
+            if ssot_targets
+            else [sys.executable, 'scripts/checks/check_no_cjk.py'],
+            requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check design doc counts',
             [sys.executable, 'scripts/sync/update_design_doc_counts.py', '--check'],
-            requires=['docs_ssot'],
+            requires=['docs_ssot_md'],
         ),
     ]
     ruff_targets = _collect_ruff_targets(root, changed_files, flags)

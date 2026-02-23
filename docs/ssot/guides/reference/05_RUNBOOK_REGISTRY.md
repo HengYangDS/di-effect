@@ -37,6 +37,7 @@ and assumption schema.
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
 | `python -m scripts.benchmarks.baseline`                            | Manage benchmark baseline snapshots.                                     | `scripts/benchmarks/baseline.py`                            |
 | `python -m scripts.benchmarks.compare`                             | Compare benchmark results against baseline.                              | `scripts/benchmarks/compare.py`                             |
+| `python -m scripts.checks.check_adr_metadata`                      | Validate ADR metadata against the Version History table.                 | `scripts/checks/check_adr_metadata.py`                      |
 | `python -m scripts.checks.check_cli_completions`                   | Check that CLI completion scripts are up to date.                        | `scripts/checks/check_cli_completions.py`                   |
 | `python -m scripts.checks.check_cli_config`                        | Check CLI scripts for config option wiring.                              | `scripts/checks/check_cli_config.py`                        |
 | `python -m scripts.checks.check_cli_framework`                     | Ensure repo CLI scripts do not use argparse.                             | `scripts/checks/check_cli_framework.py`                     |
@@ -54,11 +55,14 @@ and assumption schema.
 | `python -m scripts.checks.check_mermaid_label_len`                 | Scan Markdown files for Mermaid labels longer than a threshold.          | `scripts/checks/check_mermaid_label_len.py`                 |
 | `python -m scripts.checks.check_mermaid_render`                    | Validate Mermaid blocks by rendering with mermaid-cli.                   | `scripts/checks/check_mermaid_render.py`                    |
 | `python -m scripts.checks.check_module_layout`                     | Fail if module layout rules are violated in key paths.                   | `scripts/checks/check_module_layout.py`                     |
+| `python -m scripts.checks.check_no_cjk`                            | Check SSOT docs for CJK characters.                                      | `scripts/checks/check_no_cjk.py`                            |
 | `python -m scripts.checks.check_optional_dependencies`             | Validate optional() usage against package optional-dependencies.         | `scripts/checks/check_optional_dependencies.py`             |
 | `python -m scripts.checks.check_optional_extras`                   | Validate optional dependency groups for SSOT/MECE.                       | `scripts/checks/check_optional_extras.py`                   |
 | `python -m scripts.checks.check_pyproject_layout`                  | Check pyproject.                                                         | `scripts/checks/check_pyproject_layout.py`                  |
+| `python -m scripts.checks.check_ssot_metadata`                     | Validate SSOT metadata blocks include required fields.                   | `scripts/checks/check_ssot_metadata.py`                     |
 | `python -m scripts.checks.check_superseded_adr_refs`               | Fail if superseded ADRs are referenced without annotation.               | `scripts/checks/check_superseded_adr_refs.py`               |
 | `python -m scripts.checks.check_typevar_imports`                   | Lint script to ensure canonical TypeVars are imported from types.        | `scripts/checks/check_typevar_imports.py`                   |
+| `python -m scripts.checks.check_version_history`                   | Check SSOT docs for version history sections.                            | `scripts/checks/check_version_history.py`                   |
 | `python -m scripts.checks.validate_policy_registry`                | Validate the policy registry TOML.                                       | `scripts/checks/validate_policy_registry.py`                |
 | `python -m scripts.env.bootstrap_env`                              | Print environment bootstrap commands for common tooling.                 | `scripts/env/bootstrap_env.py`                              |
 | `python -m scripts.generate.generate_completions`                  | Generate shell completion scripts for repo CLI apps.                     | `scripts/generate/generate_completions.py`                  |
@@ -394,6 +398,7 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 - `DI_EFFECT_DIFF_BASE`: base ref for `run_changed_tests.py`.
 - `DI_EFFECT_TEST_WORKERS`: override test worker count in `run_tests` (integer or `auto`).
+- `DI_EFFECT_TEST_ADDOPTS`: override pytest addopts in `run_tests` (set empty to disable).
 - `DI_EFFECT_PROPERTY_TESTS`: enable property tests (default off).
 - `DI_EFFECT_LEGACY_TESTS`: enable legacy tests (default off).
 - `DI_EFFECT_IT_REAL`: enable real connector integration (also gates E2E runs).
