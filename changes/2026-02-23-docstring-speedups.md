@@ -1,0 +1,50 @@
+# Docstring Tooling And Test Speedups
+
+## Date
+
+2026-02-23
+
+---
+
+## Summary
+
+- Added a pydoclint runner that targets changed Python files in pre-commit.
+- Added `DI_EFFECT_TEST_WORKERS` to opt into test parallelism in `run_tests`.
+- Centralized Markdown path expansion for Markdown checks to keep skip roots consistent.
+- Refactored the config layout check to stay within complexity limits.
+- Documented the docstring toolchain and environment flag.
+- Synced the CLI inventory after adding a new run script.
+
+---
+
+## Impacted Modules
+
+- `scripts/run/run_pydoclint.py`
+- `scripts/_shared/_markdown_paths.py`
+- `scripts/checks/check_markdown_format.py`
+- `scripts/checks/check_markdown_line_breaks.py`
+- `scripts/checks/check_markdown_structure.py`
+- `scripts/checks/check_config_layout.py`
+- `.pre-commit-config.yaml`
+- `scripts/run/run_tests.py`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `.config/lint/python/README.md`
+
+---
+
+## Spec Delta
+
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+
+---
+
+## Risks
+
+- Pydoclint now runs on changed files in pre-commit; full runs remain available via RUN-101.
+- `DI_EFFECT_TEST_WORKERS` may increase parallelism; keep it unset when xdist is unavailable.
+
+---
+
+## Validation
+
+- Not run (not requested).

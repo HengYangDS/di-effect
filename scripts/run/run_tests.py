@@ -668,6 +668,33 @@ def _apply_fast_mode(args: SimpleNamespace) -> None:
     args.skip_registry_sync = True
 
 
+def _apply_env_workers(args: SimpleNamespace, evidence: EvidenceSession) -> None:
+    """Apply DI_EFFECT_TEST_WORKERS env override."""
+    if args.workers is not None:
+        return
+    raw = os.environ.get('DI_EFFECT_TEST_WORKERS')
+    if not raw:
+        return
+    value = raw.strip()
+    if not value:
+        return
+    if value.lower() == 'auto':
+        resolved = os.cpu_count() or 1
+        args.workers = max(1, resolved)
+        evidence.emit(f'Using DI_EFFECT_TEST_WORKERS=auto -> {args.workers}')
+        return
+    try:
+        resolved = int(value)
+    except ValueError:
+        evidence.emit(f'Ignoring DI_EFFECT_TEST_WORKERS={raw!r} (not an integer)')
+        return
+    if resolved < 1:
+        evidence.emit(f'Ignoring DI_EFFECT_TEST_WORKERS={raw!r} (must be >= 1)')
+        return
+    args.workers = resolved
+    evidence.emit(f'Using DI_EFFECT_TEST_WORKERS={resolved}')
+
+
 def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:
     """Return absolute path."""
     if not raw:
@@ -776,6 +803,7 @@ def _run(args, remainder: List[str]) -> int:
     )
     exit_code = 0
     _apply_fast_mode(args)
+    _apply_env_workers(args, evidence)
     _normalize_paths(args, root)
     env = apply_pythonpath()
     _load_env_file(args, root, env, evidence)

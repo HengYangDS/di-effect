@@ -110,6 +110,16 @@ def _check_lint_layout(root: Path) -> list:
         issues.append('Missing lint config root: .config/lint')
         return issues
 
+    issues.extend(_check_lint_root_entries(root, lint_root))
+    issues.extend(_check_lint_required_files(root))
+    issues.extend(_check_lint_forbidden_paths(root))
+    issues.extend(_check_lint_flat_dirs(root))
+
+    return issues
+
+
+def _check_lint_root_entries(root: Path, lint_root: Path) -> list:
+    issues = []
     for entry in lint_root.iterdir():
         rel = entry.relative_to(root).as_posix()
         if entry.is_dir():
@@ -118,15 +128,27 @@ def _check_lint_layout(root: Path) -> list:
             continue
         if entry.is_file() and entry.name not in LINT_ALLOWED_FILES:
             issues.append(f'Unexpected lint file: {rel}')
+    return issues
 
+
+def _check_lint_required_files(root: Path) -> list:
+    issues = []
     for rel_path in LINT_REQUIRED_FILES:
         if not (root / rel_path).is_file():
             issues.append(f'Missing lint config: {rel_path.as_posix()}')
+    return issues
 
+
+def _check_lint_forbidden_paths(root: Path) -> list:
+    issues = []
     for rel_path in LINT_FORBIDDEN_PATHS:
         if (root / rel_path).exists():
             issues.append(f'Legacy lint path still exists: {rel_path.as_posix()}')
+    return issues
 
+
+def _check_lint_flat_dirs(root: Path) -> list:
+    issues = []
     for rel_dir in LINT_FLAT_DIRS:
         parent = root / rel_dir
         if not parent.is_dir():
@@ -136,7 +158,6 @@ def _check_lint_layout(root: Path) -> list:
                 issues.append(
                     f'Lint configs must be flat (no subdirs): {entry.relative_to(root).as_posix()}'
                 )
-
     return issues
 
 

@@ -30,9 +30,9 @@ repos:
         types: [python]
       - id: pydoclint
         name: Docstring signature lint (pydoclint)
-        entry: python -m pydoclint.main --config pyproject.toml packages
+        entry: python -m scripts.run.run_pydoclint
         language: system
-        pass_filenames: false
+        types: [python]
         files: ^packages/
       - id: ruff-check
         name: Ruff lint (changed files)

@@ -7,7 +7,6 @@
 import re
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Iterable
 from typing import List
 from typing import Optional
 
@@ -17,8 +16,8 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import PACKAGES_DIRNAME
-from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -38,7 +37,6 @@ CORE_PARTS_MIN = 5
 PACKAGE_README_PARTS = 3
 MAX_HEADING_LEVEL = 6
 NON_CANONICAL_BREAK_RE = re.compile(r'^\s*([*_=-])\1{2,}\s*$')
-SKIP_ROOTS = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
 
 # ============================================================================
 # CLI
@@ -72,7 +70,7 @@ def run(
     root = repo_root()
     errors = []
 
-    candidates = list(_iter_markdown_files(root, _coerce_paths(args.paths)))
+    candidates = iter_markdown_paths(root, args.paths)
     if not candidates:
         emit_line('No markdown files to check.')
         return 0
@@ -93,6 +91,7 @@ def run(
 
     emit_line('Markdown format check passed.')
     return 0
+
 
 # ============================================================================
 # Helpers
@@ -291,60 +290,6 @@ def _check_canonical_breaks(lines: list, rel_path: Path) -> list:
             f'{rel_path}:{idx} use "---" for thematic breaks; remove long separators',
         )
     return errors
-
-
-def _is_excluded(rel_path: Path) -> bool:
-    return rel_path.parts and rel_path.parts[0] in SKIP_ROOTS
-
-
-def _expand_paths(root: Path, paths: Iterable[Path]) -> Iterable[Path]:
-    seen = set()
-    for raw in paths:
-        path = normalize_path(raw, root)
-        try:
-            rel_path = path.relative_to(root)
-        except ValueError:
-            continue
-        if path.is_dir():
-            for md_path in sorted(path.rglob('*.md')):
-                if not md_path.is_file():
-                    continue
-                try:
-                    rel_md = md_path.relative_to(root)
-                except ValueError:
-                    continue
-                if _is_excluded(rel_md):
-                    continue
-                if md_path not in seen:
-                    seen.add(md_path)
-                    yield md_path
-            continue
-        if path.is_file() and path.suffix.lower() == '.md' and not _is_excluded(rel_path):
-            if path not in seen:
-                seen.add(path)
-                yield path
-
-
-def _iter_markdown_files(root: Path, paths: Optional[Iterable[Path]] = None) -> Iterable[Path]:
-    """Return iter markdown files."""
-    if paths:
-        yield from _expand_paths(root, paths)
-        return
-    for path in sorted(root.rglob('*.md')):
-        if not path.is_file():
-            continue
-        rel_path = path.relative_to(root)
-        if _is_excluded(rel_path):
-            continue
-        yield path
-
-
-def _coerce_paths(raw) -> List[Path]:
-    if raw is None:
-        return []
-    if isinstance(raw, (str, Path)):
-        return [Path(raw)]
-    return [Path(item) for item in raw]
 
 
 # ============================================================================

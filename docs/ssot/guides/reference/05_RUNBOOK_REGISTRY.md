@@ -47,7 +47,10 @@ and assumption schema.
 | `python -m scripts.checks.check_doc_modules`                       | Validate doc commands that invoke local modules.                         | `scripts/checks/check_doc_modules.py`                       |
 | `python -m scripts.checks.check_doc_naming`                        | Validate SSOT doc naming conventions.                                    | `scripts/checks/check_doc_naming.py`                        |
 | `python -m scripts.checks.check_doc_registry`                      | Validate REGISTRY coverage and consistency.                              | `scripts/checks/check_doc_registry.py`                      |
+| `python -m scripts.checks.check_markdown_format`                   | Validate common Markdown formatting pitfalls.                            | `scripts/checks/check_markdown_format.py`                   |
+| `python -m scripts.checks.check_markdown_line_breaks`              | Fail if disallowed Markdown line-breaks or metadata formatting are used. | `scripts/checks/check_markdown_line_breaks.py`              |
 | `python -m scripts.checks.check_markdown_lint`                     | Run markdownlint-cli2 against Markdown files.                            | `scripts/checks/check_markdown_lint.py`                     |
+| `python -m scripts.checks.check_markdown_structure`                | Validate Markdown structure rules (headings, tables).                    | `scripts/checks/check_markdown_structure.py`                |
 | `python -m scripts.checks.check_mermaid_label_len`                 | Scan Markdown files for Mermaid labels longer than a threshold.          | `scripts/checks/check_mermaid_label_len.py`                 |
 | `python -m scripts.checks.check_mermaid_render`                    | Validate Mermaid blocks by rendering with mermaid-cli.                   | `scripts/checks/check_mermaid_render.py`                    |
 | `python -m scripts.checks.check_module_layout`                     | Fail if module layout rules are violated in key paths.                   | `scripts/checks/check_module_layout.py`                     |
@@ -390,6 +393,7 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 ## Environment Flags (Selected)
 
 - `DI_EFFECT_DIFF_BASE`: base ref for `run_changed_tests.py`.
+- `DI_EFFECT_TEST_WORKERS`: override test worker count in `run_tests` (integer or `auto`).
 - `DI_EFFECT_PROPERTY_TESTS`: enable property tests (default off).
 - `DI_EFFECT_LEGACY_TESTS`: enable legacy tests (default off).
 - `DI_EFFECT_IT_REAL`: enable real connector integration (also gates E2E runs).

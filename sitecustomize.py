@@ -1,7 +1,8 @@
-"""Startup hooks for cache placement and coverage.
+"""Repo startup hooks for cache placement and coverage.
 
-Configures pycache and Hypothesis storage under var/cache and starts coverage when
-COVERAGE_PROCESS_START is set.
+Responsibility: configure cache directories, sys.path, and coverage startup.
+Usage: auto-imported by Python as sitecustomize during interpreter startup.
+Boundary: does not perform network I/O or user-facing logging.
 """
 
 # ============================================================================
@@ -17,7 +18,7 @@ from pathlib import Path
 from typing import Optional
 
 # ============================================================================
-# Module State
+# Config
 # ============================================================================
 
 _REPO_ROOT = Path(__file__).resolve().parent
@@ -28,8 +29,11 @@ _HYPOTHESIS_ENV = 'HYPOTHESIS_STORAGE_DIRECTORY'
 _PYCACHE_ENV = 'PYTHONPYCACHEPREFIX'
 
 # ============================================================================
-# Configuration
+# Helpers
 # ============================================================================
+
+
+# Cache Setup
 
 
 def _ensure_cache_dir(subpath: str) -> Optional[Path]:
@@ -74,6 +78,9 @@ def _configure_pycache_prefix() -> None:
     sys.pycache_prefix = str(target)
 
 
+# Repo Paths
+
+
 def _configure_repo_paths() -> None:
     """Ensure repo root and package src paths are on sys.path."""
     root_value = str(_REPO_ROOT)
@@ -91,15 +98,21 @@ def _configure_repo_paths() -> None:
             sys.path.insert(0, src_value)
 
 
+# Logging
+
+
 def _configure_emit_line() -> None:
     """Expose emit_line globally for repo scripts."""
     if hasattr(builtins, 'emit_line'):
         return
     try:
         from scripts._shared._logging import emit_line
-    except Exception:
+    except ImportError:
         return
     builtins.emit_line = emit_line
+
+
+# Hypothesis Storage
 
 
 def _needs_hypothesis_override(value: str) -> bool:
@@ -120,6 +133,9 @@ def _configure_hypothesis_storage() -> None:
     os.environ[_HYPOTHESIS_ENV] = str(target)
 
 
+# Warnings
+
+
 def _suppress_third_party_warnings() -> None:
     """Suppress noisy third-party warnings under newer runtimes."""
     if sys.version_info < (3, 14):
@@ -132,9 +148,7 @@ def _suppress_third_party_warnings() -> None:
     )
 
 
-# ============================================================================
 # Cleanup
-# ============================================================================
 
 
 def _cleanup_pycache_dir(pycache_dir: Path, *, remove_all: bool) -> None:
@@ -187,9 +201,7 @@ def _register_pycache_cleanup() -> None:
     atexit.register(_cleanup)
 
 
-# ============================================================================
 # Coverage
-# ============================================================================
 
 
 def _start_coverage() -> None:
@@ -208,16 +220,24 @@ def _start_coverage() -> None:
         return
 
 
-# ============================================================================
 # Startup
+
+
+def _run_startup() -> None:
+    """Run the sitecustomize startup sequence."""
+    _configure_bytecode_policy()
+    _configure_pycache_prefix()
+    _configure_repo_paths()
+    _configure_emit_line()
+    _configure_hypothesis_storage()
+    _suppress_third_party_warnings()
+    _cleanup_self_pycache()
+    _register_pycache_cleanup()
+    _start_coverage()
+
+
+# ============================================================================
+# Module State
 # ============================================================================
 
-_configure_bytecode_policy()
-_configure_pycache_prefix()
-_configure_repo_paths()
-_configure_emit_line()
-_configure_hypothesis_storage()
-_suppress_third_party_warnings()
-_cleanup_self_pycache()
-_register_pycache_cleanup()
-_start_coverage()
+_run_startup()

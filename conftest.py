@@ -56,12 +56,14 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     _ = (session, exitstatus)
     _cleanup_root_pycache()
 
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 # Basetemp
+
 
 def _configure_basetemp(config: pytest.Config) -> None:
     """Configure basetemp."""
@@ -79,6 +81,7 @@ def _configure_basetemp(config: pytest.Config) -> None:
 
 
 # Benchmark Storage
+
 
 def _benchmark_storage_path(storage: str) -> Optional[Path]:
     """Resolve a benchmark storage string to a local path."""
@@ -111,7 +114,9 @@ def _configure_benchmark_storage(config: pytest.Config) -> None:
         return
     target.mkdir(parents=True, exist_ok=True)
 
+
 # Cache Cleanup
+
 
 def _cleanup_root_pycache() -> None:
     """Clean up root pycache."""

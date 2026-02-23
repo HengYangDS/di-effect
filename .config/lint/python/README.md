@@ -12,6 +12,16 @@ Configs for Python-focused linting and architecture checks.
 
 ---
 
+## Docstring Toolchain
+
+- Reformat: docformatter (`scripts.run.run_docformatter`), config in `pyproject.toml` under
+  `tool.docformatter`.
+- Style lint: ruff pydocstyle/pydoclint (`python -m ruff check`), Google convention.
+- Signature lint: pydoclint (`scripts.run.run_pydoclint`), Google style + baseline.
+- Coverage: docstr-coverage (`scripts.run.run_docstr_coverage`).
+
+---
+
 ## Runbook
 
 - Refresh docstring baseline: RUN-101.

@@ -16,7 +16,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
-from scripts._shared._script_utils import normalize_path
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -35,7 +35,6 @@ SETEXT_RE = re.compile(r'^\s*=+\s*$')
 MAX_HEADING_LEVEL = 6
 THEMATIC_BREAK_MARKERS = {'-'}
 MIN_BREAK_LEN = 3
-SKIP_ROOTS = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
 
 # ============================================================================
 # CLI
@@ -46,7 +45,9 @@ PATHS_ARGUMENT = typer.Argument(
     help='Markdown files or directories to scan.',
 )
 
-app = typer.Typer(help='Validate Markdown structure rules (headings, tables).', add_completion=False)
+app = typer.Typer(
+    help='Validate Markdown structure rules (headings, tables).', add_completion=False
+)
 
 
 @app.command()
@@ -69,7 +70,7 @@ def run(
     root = repo_root()
     issues = []
 
-    candidates = _iter_markdown_files(root, _coerce_paths(args.paths))
+    candidates = iter_markdown_paths(root, args.paths)
     if not candidates:
         emit_line('No markdown files to check.')
         return 0
@@ -87,6 +88,7 @@ def run(
 
     emit_line('Markdown structure check passed.')
     return 0
+
 
 # ============================================================================
 # Helpers
@@ -316,62 +318,6 @@ def _check_file(path: Path, rel_path: str) -> list:
     errors.extend(_check_tables(lines, flags, rel_path))
 
     return errors
-
-
-def _is_excluded(rel_path: Path) -> bool:
-    return rel_path.parts and rel_path.parts[0] in SKIP_ROOTS
-
-
-def _expand_paths(root: Path, paths: List[Path]) -> List[Path]:
-    expanded: List[Path] = []
-    seen = set()
-    for raw in paths:
-        path = normalize_path(raw, root)
-        try:
-            rel_path = path.relative_to(root)
-        except ValueError:
-            continue
-        if path.is_dir():
-            for md_path in sorted(path.rglob('*.md')):
-                if not md_path.is_file():
-                    continue
-                try:
-                    rel_md = md_path.relative_to(root)
-                except ValueError:
-                    continue
-                if _is_excluded(rel_md):
-                    continue
-                if md_path not in seen:
-                    seen.add(md_path)
-                    expanded.append(md_path)
-            continue
-        if path.is_file() and path.suffix.lower() == '.md' and not _is_excluded(rel_path):
-            if path not in seen:
-                seen.add(path)
-                expanded.append(path)
-    return expanded
-
-
-def _iter_markdown_files(root: Path, paths: Optional[List[Path]] = None) -> List[Path]:
-    if paths:
-        return _expand_paths(root, paths)
-    candidates: List[Path] = []
-    for path in sorted(root.rglob('*.md')):
-        if not path.is_file():
-            continue
-        rel_path = path.relative_to(root)
-        if _is_excluded(rel_path):
-            continue
-        candidates.append(path)
-    return candidates
-
-
-def _coerce_paths(raw) -> List[Path]:
-    if raw is None:
-        return []
-    if isinstance(raw, (str, Path)):
-        return [Path(raw)]
-    return [Path(item) for item in raw]
 
 
 # ============================================================================

@@ -259,13 +259,21 @@ def test_postgres_checkpoint_store_load_none_payload():
     assert store.load('orders') is None
 
 
-def test_postgres_checkpoint_store_rejects_invalid_payload():
+@pytest.mark.parametrize(
+    'payload',
+    [
+        b'{"last_source_seq": 12}',
+        bytearray(b'{"last_source_seq": 12}'),
+        memoryview(b'{"last_source_seq": 12}'),
+    ],
+)
+def test_postgres_checkpoint_store_load_bytes_payload(payload):
     class _Cursor:
         def execute(self, query, params=None):
             return None
 
         def fetchone(self):
-            return ('[1, 2]',)
+            return (payload,)
 
         def close(self):
             return None
@@ -275,8 +283,7 @@ def test_postgres_checkpoint_store_rejects_invalid_payload():
             return _Cursor()
 
     store = PostgresCheckpointStore(connection=_Conn())
-    with pytest.raises(TypeError):
-        store.load('orders')
+    assert store.load('orders') == {'last_source_seq': 12}
 
 
 def test_postgres_checkpoint_store_rejects_non_mapping_payload():
