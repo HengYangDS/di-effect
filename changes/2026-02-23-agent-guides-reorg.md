@@ -11,6 +11,7 @@
 - Moved agent guidance from `.codex/` to `rules/agents/`.
 - Relocated `module_layout.schema.json` to `rules/lint/` and updated references.
 - Removed stale tool-specific artifacts (`.ai/mcp/mcp.json`, `documentation-quality.yml`).
+- Updated the deployment checklist to reflect CI doc checks after workflow removal.
 
 ---
 
@@ -21,6 +22,7 @@
 - `rules/lint/module_layout.schema.json`
 - `rules/guidelines.md`
 - `rules/lint/README.md`
+- `docs/ssot/00_DEPLOYMENT_CHECKLIST.md`
 - `scripts/checks/check_module_layout.py`
 - `scripts/maintenance/normalize_module_layout.py`
 - `scripts/checks/check_spec_deltas.py`
