@@ -99,10 +99,9 @@ class MemoryCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When checkpoint is not a mapping.
-        """
-        if not isinstance(checkpoint, Mapping):
-            raise TypeError('checkpoint must be a mapping')
-        self._items[normalize_non_empty_str(key, field='key')] = dict(checkpoint)
+        """  # noqa: DOC502
+        payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
+        self._items[normalize_non_empty_str(key, field='key')] = dict(payload)
 
 
 class FileCheckpointStore(CheckpointStore):
@@ -139,14 +138,12 @@ class FileCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When the checkpoint payload is not a mapping.
-        """
+        """  # noqa: DOC502
         path = self._resolve_path(key)
         if not path.exists():
             return None
         payload = json.loads(path.read_text(encoding='utf-8'))
-        if not isinstance(payload, Mapping):
-            raise TypeError('checkpoint file must contain a mapping')
-        return payload
+        return _require_mapping(payload, message='checkpoint file must contain a mapping')
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to disk.
@@ -157,12 +154,11 @@ class FileCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When checkpoint is not a mapping.
-        """
-        if not isinstance(checkpoint, Mapping):
-            raise TypeError('checkpoint must be a mapping')
+        """  # noqa: DOC502
+        payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         path = self._resolve_path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(checkpoint, indent=2, sort_keys=True), encoding='utf-8')
+        path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding='utf-8')
 
 
 class RedisCheckpointStore(CheckpointStore):
@@ -208,7 +204,7 @@ class RedisCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When the checkpoint payload is not a mapping.
-        """
+        """  # noqa: DOC502
         key = normalize_non_empty_str(key, field='key')
         raw = self._client.get(key)
         if raw is None:
@@ -216,9 +212,7 @@ class RedisCheckpointStore(CheckpointStore):
         if isinstance(raw, bytes):
             raw = raw.decode('utf-8')
         payload = json.loads(raw)
-        if not isinstance(payload, Mapping):
-            raise TypeError('checkpoint payload must be a mapping')
-        return payload
+        return _require_mapping(payload, message='checkpoint payload must be a mapping')
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to Redis.
@@ -229,11 +223,10 @@ class RedisCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When checkpoint is not a mapping.
-        """
-        if not isinstance(checkpoint, Mapping):
-            raise TypeError('checkpoint must be a mapping')
+        """  # noqa: DOC502
+        payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
-        self._client.set(key, json.dumps(checkpoint, sort_keys=True))
+        self._client.set(key, json.dumps(payload, sort_keys=True))
 
 
 class PostgresCheckpointStore(CheckpointStore):
@@ -297,7 +290,7 @@ class PostgresCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When the stored payload is not a mapping.
-        """
+        """  # noqa: DOC502
         key = normalize_non_empty_str(key, field='key')
         cursor = self._connection.cursor()
         try:
@@ -318,10 +311,10 @@ class PostgresCheckpointStore(CheckpointStore):
             return None
         if isinstance(payload, Mapping):
             return payload
+        if isinstance(payload, (bytes, bytearray, memoryview)):
+            payload = bytes(payload).decode('utf-8')
         payload = json.loads(payload)
-        if not isinstance(payload, Mapping):
-            raise TypeError('checkpoint payload must be a mapping')
-        return payload
+        return _require_mapping(payload, message='checkpoint payload must be a mapping')
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to Postgres.
@@ -332,11 +325,10 @@ class PostgresCheckpointStore(CheckpointStore):
 
         Raises:
             TypeError: When checkpoint is not a mapping.
-        """
-        if not isinstance(checkpoint, Mapping):
-            raise TypeError('checkpoint must be a mapping')
+        """  # noqa: DOC502
+        payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
-        payload_json = json.dumps(checkpoint, sort_keys=True)
+        payload_json = json.dumps(payload, sort_keys=True)
         cursor = self._connection.cursor()
         try:
             # Table name validated by _normalize_table_name.
@@ -410,3 +402,21 @@ def _normalize_table_name(table: str) -> str:
     if not _TABLE_NAME_RE.match(normalized):
         raise ValueError('table must be a valid identifier (optionally schema-qualified)')
     return normalized
+
+
+def _require_mapping(value: object, *, message: str) -> Mapping[str, object]:
+    """Ensure a value is a mapping.
+
+    Args:
+        value (object): Value to validate.
+        message (str): Error message for invalid values.
+
+    Returns:
+        Mapping[str, object]: Validated mapping.
+
+    Raises:
+        TypeError: If value is not a mapping.
+    """
+    if not isinstance(value, Mapping):
+        raise TypeError(message)
+    return value
