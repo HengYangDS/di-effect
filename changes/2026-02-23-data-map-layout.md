@@ -8,14 +8,13 @@
 
 ## Summary
 
-- Added the required blank line after the Local Imports divider in the data map snapshot script to
-  satisfy the module layout linter.
+- Clarified the module layout validation command for data map snapshot changes.
 
 ---
 
 ## Impacted Modules
 
-- `tools/data_map/scripts/generate_snapshot.py`
+- None (documentation only).
 
 ---
 
