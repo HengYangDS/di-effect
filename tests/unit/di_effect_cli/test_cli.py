@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import sys
+
 import di_effect_cli.cli as cli_module
 
 # ============================================================================
@@ -70,3 +72,29 @@ def test_require_typer(monkeypatch):
     sentinel = object()
     monkeypatch.setattr(cli_module, '_typer', sentinel)
     assert cli_module.require_typer('cli') is sentinel
+
+
+def test_echo_writes_to_stderr(monkeypatch):
+    captured = {}
+
+    def fake_echo(message, nl=False, err=False, **kwargs):
+        captured['message'] = message
+        captured['err'] = err
+
+    monkeypatch.setattr(cli_module._typer, 'echo', fake_echo)
+    cli_module._echo('boom', file=sys.stderr)
+    assert captured['err'] is True
+    assert 'boom' in captured['message']
+
+
+def test_echo_writes_to_file():
+    class DummyFile:
+        def __init__(self):
+            self.data = ''
+
+        def write(self, message):
+            self.data += message
+
+    dummy = DummyFile()
+    cli_module._echo('hi', file=dummy, end='!')
+    assert dummy.data == 'hi!'
