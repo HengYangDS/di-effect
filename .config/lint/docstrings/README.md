@@ -1,11 +1,11 @@
 # Docstring Lint
 
-Docstring lint artifacts for pydoclint.
+Docstring lint configuration for pydoclint.
 
 ## Files
 
-- `pydoclint-baseline.json`: baseline for pydoclint signature checks.
 - Config lives in `pyproject.toml` under `tool.pydoclint`.
+- Baseline lives in `rules/lint/baselines/pydoclint-baseline.json`.
 
 ## Runbook
 

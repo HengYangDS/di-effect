@@ -6,19 +6,19 @@ This folder centralizes linting and formatting configs used by repo tooling and 
 
 ## Layout
 
-- `docstrings/pydoclint-baseline.json`: pydoclint baseline for docstring signature checks.
 - `prose/codespell.ini`: codespell config (pre-commit codespell hook).
-- `prose/vale/vale.ini`: Vale config (prose lint).
-- `prose/vale/vale-baseline.json`: Vale baseline for prose lint.
-- `prose/vale/styles/`: Vale style rules.
+- `prose/vale/vale.ini`: Vale config (prose lint; styles live under `rules/lint/vale/styles/`).
 - `markdown/.markdownlint-cli2.yaml`: markdownlint config (scripts.checks.check_markdown_lint).
 - `markdown/mermaid.json`: Mermaid CLI config (scripts.checks.check_mermaid_render).
+- `markdown/.mdformat.toml`: mdformat config (scripts.run.run_markdown_format).
+
+Baselines live under `rules/lint/baselines/` (Vale + pydoclint). Docstring lint config lives in
+`pyproject.toml` under `tool.pydoclint`.
 
 ---
 
 ## Sub-Readmes
 
-- `docstrings/README.md`
 - `prose/README.md`
 - `markdown/README.md`
 
