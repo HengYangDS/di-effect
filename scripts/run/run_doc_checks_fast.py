@@ -4,8 +4,11 @@
 # Imports
 # ============================================================================
 
+import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
@@ -316,12 +319,38 @@ def _build_commands(
     return commands
 
 
+def _resolve_parallelism(task_count: int) -> int:
+    if task_count <= 1:
+        return 1
+    cpu_count = os.cpu_count() or 4
+    return min(4, cpu_count, task_count)
+
+
 def _run_commands(commands: Sequence[Tuple[str, List[str]]], *, root: Path) -> int:
-    for label, command in commands:
+    if not commands:
+        return 0
+    primary = list(commands[:2])
+    secondary = list(commands[2:])
+
+    for label, command in primary:
         exit_code = _run_command(label, command, root=root)
         if exit_code != 0:
             return exit_code
-    return 0
+
+    if not secondary:
+        return 0
+
+    failures = False
+    max_workers = _resolve_parallelism(len(secondary))
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        future_map = {
+            executor.submit(_run_command, label, command, root=root): label
+            for label, command in secondary
+        }
+        for future in as_completed(future_map):
+            if future.result() != 0:
+                failures = True
+    return 1 if failures else 0
 
 
 # ============================================================================

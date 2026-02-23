@@ -129,6 +129,7 @@ repos:
         name: Documentation checks (fast)
         entry: python -m scripts.run.run_doc_checks_fast
         language: system
+        pass_filenames: false
         files: \.md$
 
       # ------------------------------------------------------------------------

@@ -9,7 +9,9 @@
 ## Summary
 
 - Parallelize CLI smoke checks and add optional timeout/version flags.
-- Consolidate doc checks in pre-commit via run_doc_checks_fast; move doc metrics to manual stage.
+- Consolidate doc checks in pre-commit via run_doc_checks_fast, using git diff inputs and parallel
+  secondary checks.
+- Move doc metrics to manual pre-commit stage.
 - Use lockfile installs for Python 3.12 CI jobs and set Mermaid/CLI smoke concurrency hints.
 - Align documentation-quality workflow with lockfile installs.
 
@@ -34,13 +36,15 @@
 
 ## Risks
 
-- Low: pre-commit doc checks now run through a consolidated fast hook.
+- Low: pre-commit doc checks now run through a consolidated fast hook and diff-based inputs.
 
 ---
 
 ## Validation
 
-- Not run (config/workflow changes only).
+- `python -m pre_commit run --all-files`
+- `python -m scripts.run.run_policy`
+- `python -m scripts.run.run_tests`
 
 ---
 
