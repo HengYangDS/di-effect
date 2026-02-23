@@ -368,7 +368,7 @@ def load_checkpoint() -> BinlogPosition:
 
 **Quant Use Case**: Build value factors (P/E, P/B, ROE) using PIT fundamentals for backtest
 
-**Run**: `python -m examples.cdc_and_pit.fundamental_pit`
+**Run**: `python -m examples.quant_scenarios.fundamental_pit`
 
 **Schema Design**:
 

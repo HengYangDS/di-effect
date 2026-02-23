@@ -193,6 +193,10 @@ def _uv_section(
             venv_cmd,
             'uv pip sync .config/requirements/requirements-dev.lock',
             '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2.txt',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-db.txt',
+            '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt',
             '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic1.txt',
             f'# optional: uv pip compile --python {target_python} .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock',
         ],
@@ -208,6 +212,10 @@ def _conda_section() -> Tuple[str, List[str]]:
             '# activate the env before installing optional deps',
             '# conda activate di-effect',
             '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt',
+            '# optional: python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt',
         ],
     )
 

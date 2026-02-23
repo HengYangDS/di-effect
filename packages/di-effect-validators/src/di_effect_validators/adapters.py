@@ -29,6 +29,7 @@ from di_effect_core.result.outcomes import Success
 
 _PYDANTIC = optional('pydantic', '<2')
 _PYDANTIC_V2 = optional('pydantic', '>=2')
+_PYDANTIC_ANY = optional('pydantic')
 _MARSHMALLOW = optional('marshmallow')
 
 # ============================================================================
@@ -38,6 +39,7 @@ _MARSHMALLOW = optional('marshmallow')
 __all__ = [
     'validate_pydantic',
     'validate_pydantic2',
+    'validate_pydantic_any',
     'validate_marshmallow',
     'report_from_pydantic_error',
     'report_from_pydantic2_error',
@@ -128,6 +130,40 @@ def validate_pydantic2(model_cls: Any, data: Mapping[str, Any]) -> Result[Valida
     except (pydantic_error, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_pydantic2_error(exc))
     return Success(model)
+
+
+def validate_pydantic_any(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
+    """Validate input mapping using pydantic v1 or v2.
+
+    Args:
+        model_cls (Any): Pydantic model class.
+        data (Mapping[str, Any]): Input data mapping.
+
+    Returns:
+        Result[ValidationReport, Any]: Validation result or failure report.
+
+    Raises:
+        AttributeError: When the model lacks pydantic validation methods.
+    """
+    pydantic = _PYDANTIC_ANY.require('di_effect_validators.pydantic_any')
+    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    errors = (pydantic_error, RuntimeError, TypeError, ValueError)
+
+    if hasattr(model_cls, 'model_validate'):
+        try:
+            model = model_cls.model_validate(dict(data))
+        except errors as exc:
+            return Failure(report_from_pydantic2_error(exc))
+        return Success(model)
+
+    if hasattr(model_cls, 'parse_obj'):
+        try:
+            model = model_cls.parse_obj(dict(data))
+        except errors as exc:
+            return Failure(report_from_pydantic_error(exc))
+        return Success(model)
+
+    raise AttributeError('Pydantic model must define model_validate or parse_obj')
 
 
 def validate_marshmallow(schema: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:

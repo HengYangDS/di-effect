@@ -314,54 +314,153 @@ def _cast_generic(ctx: CastContext) -> Any:
 
 class _IdentityStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
+        """Return True when value already matches the target type.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            bool: True when the strategy can handle the context.
+        """
         if ctx.origin is not None:
             return False
         success, _ = _try_identity_cast(ctx.value, ctx.target)
         return success
 
     def cast(self, ctx: CastContext) -> Any:
+        """Return the input value unchanged when it matches the target.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            Any: Cast result.
+        """
         _success, result = _try_identity_cast(ctx.value, ctx.target)
         return result
 
 
 class _OptionalNoneStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
+        """Return True when target allows None and value is None.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            bool: True when the strategy can handle the context.
+        """
         return ctx.value is None and ctx.origin is Union and type(None) in ctx.args
 
     def cast(self, _ctx: CastContext) -> Any:
+        """Return None for optional targets.
+
+        Args:
+            _ctx (CastContext): Casting context.
+
+        Returns:
+            Any: Cast result.
+        """
         return None
 
 
 class _UnionStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
+        """Return True when target is a Union.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            bool: True when the strategy can handle the context.
+        """
         return ctx.origin is Union
 
     def cast(self, ctx: CastContext) -> Any:
+        """Attempt union casts until one succeeds.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            Any: Cast result.
+        """
         return _cast_union(ctx)
 
 
 class _GenericStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
+        """Return True when target is a supported generic.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            bool: True when the strategy can handle the context.
+        """
         return ctx.origin is not None and ctx.origin is not Union
 
     def cast(self, ctx: CastContext) -> Any:
+        """Cast generic collections using registered converters.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            Any: Cast result.
+        """
         return _cast_generic(ctx)
 
 
 class _ConverterStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
+        """Return True when a converter exists for the target type.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            bool: True when the strategy can handle the context.
+        """
         return ctx.target in _TYPE_CONVERTERS
 
     def cast(self, ctx: CastContext) -> Any:
+        """Convert value using a registered converter.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            Any: Cast result.
+        """
         converter = _TYPE_CONVERTERS[ctx.target]
         return converter(ctx.value, delim=ctx.delim, opts=ctx.opts)
 
 
 class _FallbackStrategy:
     def can_cast(self, _ctx: CastContext) -> bool:
+        """Always return True as a fallback strategy.
+
+        Args:
+            _ctx (CastContext): Casting context.
+
+        Returns:
+            bool: True when the strategy can handle the context.
+        """
         return True
 
     def cast(self, ctx: CastContext) -> Any:
+        """Attempt to call the target type as a constructor.
+
+        Args:
+            ctx (CastContext): Casting context.
+
+        Returns:
+            Any: Cast result.
+
+        Raises:
+            make_cast_value_error: When construction fails for the target type.
+        """
         try:
             return ctx.target(ctx.value)  # type: ignore[call-arg]
         except _CAST_STRATEGY_EXCEPTIONS as exc:

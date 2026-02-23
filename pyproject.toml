@@ -55,6 +55,7 @@ base = [
   "mdformat-frontmatter==2.0.10",
   "mdformat-black==0.1.1",
   "codespell==2.4.1",
+  "myst-parser==2.0.0",
 ]
 "python_version >= '3.10'" = [
   "pydoclint==0.8.3",
@@ -75,15 +76,34 @@ base = [
 # ------------------------------------------------------------------------------
 [tool.di_effect.optional_requirements_groups]
 pydantic2_extras = [
-  "airflow",
   "langchain",
-  "openai",
   "llama-index",
   "mcp",
-  "soda",
+  "openai",
 ]
 pydantic1_exclude_extras = [
+  "airflow",
+  "dagster",
+  "datahub",
+  "dolphindb",
   "openlineage",
+  "prefect",
+  "soda",
+]
+
+[tool.di_effect.optional_requirements_groups.pydantic2_profiles]
+orchestration = ["airflow", "dagster", "prefect"]
+governance = ["datahub"]
+db = ["dolphindb"]
+dataeng = ["soda"]
+
+# ------------------------------------------------------------------------------
+# Optional Requirements Constraints (SSOT)
+# ------------------------------------------------------------------------------
+[tool.di_effect.optional_requirements_constraints]
+pydantic2 = [
+  "markdown-it-py<4",
+  "packaging>=26",
 ]
 
 # ------------------------------------------------------------------------------
@@ -524,7 +544,7 @@ check-arg-order = true
 check-return-types = true
 arg-type-hints-in-docstring = true
 arg-type-hints-in-signature = true
-require-return-section-when-returning-nothing = true
+require-return-section-when-returning-nothing = false
 skip-checking-short-docstrings = false
 skip-checking-raises = false
 exclude = "\\.git|\\.venv|\\.tox|build|dist|var|docs|examples|scripts|tools|tests"

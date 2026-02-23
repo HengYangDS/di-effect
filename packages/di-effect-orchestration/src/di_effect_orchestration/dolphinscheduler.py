@@ -227,7 +227,7 @@ def _build_payload(
 
 def _stable_code(value: str) -> int:
     """Return stable code."""
-    digest = hashlib.sha1(value.encode('utf-8')).hexdigest()[:15]
+    digest = hashlib.sha256(value.encode('utf-8')).hexdigest()[:15]
     return int(digest, 16)
 
 

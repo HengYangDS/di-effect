@@ -659,6 +659,13 @@ def _policy_steps(
         )
     steps.append(
         _make_step(
+            'Check docstring coverage',
+            [sys.executable, 'scripts/run/run_docstr_coverage.py'],
+            requires=['python', 'packages'],
+        )
+    )
+    steps.append(
+        _make_step(
             'Check mypy',
             [sys.executable, 'scripts/run/run_mypy.py'],
             requires=['python', 'pyproject'],

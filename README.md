@@ -174,9 +174,14 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Conda environment: `.config/tooling/conda/environment.yml`.
 - Env bootstrap helper: `ENV-00` (see runbook for options).
 - Dev deps bundle: `ENV-04` (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
-- Optional deps: `.config/requirements/requirements-optional-pydantic1.txt` (pydantic\<2) or
-  `.config/requirements/requirements-optional-pydantic2.txt` (pydantic>=2). Use `RUN-73` for
-  lockfiles.
+- Optional deps: `.config/requirements/requirements-optional-pydantic1.txt` (pydantic\<2).
+- Optional deps (pydantic>=2 base): `.config/requirements/requirements-optional-pydantic2.txt`.
+- Optional deps (pydantic>=2 profiles, install in separate envs):
+  `.config/requirements/requirements-optional-pydantic2-orchestration.txt`,
+  `.config/requirements/requirements-optional-pydantic2-governance.txt`,
+  `.config/requirements/requirements-optional-pydantic2-db.txt`,
+  `.config/requirements/requirements-optional-pydantic2-dataeng.txt`.
+- Use `RUN-73` for optional lockfiles.
 - uv lockfiles: `.config/requirements/requirements-dev.lock` (plus optional lockfiles via `RUN-72`).
 - Build a package: `RUN-97`.
 - Install editable: `ENV-12`.

@@ -20,6 +20,7 @@ variables:
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
   DI_EFFECT_MERMAID_JOBS: "8"
+  ENABLE_PYDANTIC2_PROFILES: "0"
 
 cache:
   paths:
@@ -36,10 +37,18 @@ before_script:
     if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
       python -m pip install -r .config/requirements/requirements-dev.lock
       # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
       # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
     else
       python -m pip install -r .config/requirements/requirements-dev.txt
       # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
       # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
     fi
 
@@ -67,6 +76,38 @@ legacy:
       - PYTHON_VERSION: "3.13"
   script:
     - python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
+
+tests-pydantic1:
+  stage: test
+  variables:
+    PYTHON_VERSION: "3.12"
+  script:
+    - python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+    - python -m scripts.run.run_tests
+
+tests-pydantic2:
+  stage: test
+  variables:
+    PYTHON_VERSION: "3.12"
+  script:
+    - python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+    - python -m scripts.run.run_tests
+
+tests-pydantic2-profiles:
+  stage: test
+  variables:
+    PYTHON_VERSION: "3.12"
+  parallel:
+    matrix:
+      - PROFILE: "orchestration"
+      - PROFILE: "governance"
+      - PROFILE: "db"
+      - PROFILE: "dataeng"
+  rules:
+    - if: '$ENABLE_PYDANTIC2_PROFILES == "1"'
+  script:
+    - python -m pip install -r .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock
+    - python -m scripts.run.run_tests
 
 tests:
   stage: test

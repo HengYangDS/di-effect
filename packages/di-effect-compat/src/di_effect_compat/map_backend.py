@@ -99,43 +99,120 @@ class MapBackend(Protocol[KMap, V]):
     """
 
     @overload
-    def get(self, key: KMap) -> Optional[V]: ...  # pragma: no cover
+    def get(self, key: KMap) -> Optional[V]:
+        """Return the value for a key or None when missing.
+
+        Args:
+            key (KMap): Key to look up.
+
+        Returns:
+            Optional[V]: Value for the key or None.
+        """
 
     @overload
-    def get(self, key: KMap, default: D) -> Union[V, D]: ...  # pragma: no cover
+    def get(self, key: KMap, default: D) -> Union[V, D]:
+        """Return the value for a key or the provided default.
+
+        Args:
+            key (KMap): Key to look up.
+            default (D): Fallback value.
+
+        Returns:
+            Union[V, D]: Value for the key or the default.
+        """
 
     def get(self, key: KMap, default: object = _MISSING) -> object:
-        """Return the value for a key, falling back to the default."""
+        """Return the value for a key, falling back to the default.
+
+        Args:
+            key (KMap): Key to look up.
+            default (object): Fallback value when missing.
+
+        Returns:
+            object: Value for the key or the default.
+        """
 
     def set(self, key: KMap, value: V) -> 'MapBackend[KMap, V]':
-        """Return a new backend with the key set."""
+        """Return a new backend with the key set.
+
+        Args:
+            key (KMap): Key to set.
+            value (V): Value to store.
+
+        Returns:
+            MapBackend[KMap, V]: Updated backend instance.
+        """
 
     def delete(self, key: KMap) -> 'MapBackend[KMap, V]':
-        """Return a new backend with the key removed."""
+        """Return a new backend with the key removed.
+
+        Args:
+            key (KMap): Key to remove.
+
+        Returns:
+            MapBackend[KMap, V]: Updated backend instance.
+        """
 
     def update(
         self,
         values: Union[TypingMapping[KMap, V], 'MapBackend[KMap, V]'],
     ) -> 'MapBackend[KMap, V]':
-        """Return a new backend updated with provided values."""
+        """Return a new backend updated with provided values.
+
+        Args:
+            values (Union[TypingMapping[KMap, V], MapBackend[KMap, V]]): Values to merge.
+
+        Returns:
+            MapBackend[KMap, V]: Updated backend instance.
+        """
 
     def items(self) -> TypingItemsView[KMap, V]:
-        """Return an iterable over key/value pairs."""
+        """Return an iterable over key/value pairs.
+
+        Returns:
+            TypingItemsView[KMap, V]: Iterable of key/value pairs.
+        """
 
     def __contains__(self, key: object) -> bool:
-        """Return True if the key is present."""
+        """Return True if the key is present.
+
+        Args:
+            key (object): Key to check.
+
+        Returns:
+            bool: True when the key exists.
+        """
 
     def __getitem__(self, key: KMap) -> V:
-        """Return the value for a key or raise KeyError."""
+        """Return the value for a key or raise KeyError.
+
+        Args:
+            key (KMap): Key to look up.
+
+        Returns:
+            V: Stored value.
+        """
 
     def __iter__(self) -> TypingIterator[KMap]:
-        """Return an iterator over keys."""
+        """Return an iterator over keys.
+
+        Returns:
+            TypingIterator[KMap]: Iterator over keys.
+        """
 
     def __len__(self) -> int:
-        """Return the number of entries."""
+        """Return the number of entries.
+
+        Returns:
+            int: Number of entries in the backend.
+        """
 
     def to_dict(self) -> dict:
-        """Return a shallow dict copy of the backend data."""
+        """Return a shallow dict copy of the backend data.
+
+        Returns:
+            dict: Shallow copy of the backend data.
+        """
 
 
 # ============================================================================
@@ -284,20 +361,67 @@ class _MapBackend(Generic[KMap, V], MappingABC):
         object.__setattr__(self, '_delete', cast(Optional[Callable[[KMap], MapData]], delete))
 
     @overload
-    def get(self, key: KMap) -> Optional[V]: ...  # pragma: no cover
+    def get(self, key: KMap) -> Optional[V]:
+        """Return the value for a key or None when missing.
+
+        Args:
+            key (KMap): Key to look up.
+
+        Returns:
+            Optional[V]: Value for the key or None.
+        """
 
     @overload
-    def get(self, key: KMap, default: D) -> Union[V, D]: ...  # pragma: no cover
+    def get(self, key: KMap, default: D) -> Union[V, D]:
+        """Return the value for a key or the provided default.
+
+        Args:
+            key (KMap): Key to look up.
+            default (D): Fallback value.
+
+        Returns:
+            Union[V, D]: Value for the key or the default.
+        """
 
     def get(self, key: KMap, default: object = _MISSING) -> object:
+        """Return the value for a key, falling back to the default.
+
+        Args:
+            key (KMap): Key to look up.
+            default (object): Fallback value when missing.
+
+        Returns:
+            object: Value for the key or the default.
+        """
         if default is _MISSING:
             return self._data.get(key)
         return self._data.get(key, default)
 
     def set(self, key: KMap, value: V) -> '_MapBackend[KMap, V]':
+        """Return a new backend with the key set.
+
+        Args:
+            key (KMap): Key to set.
+            value (V): Value to store.
+
+        Returns:
+            _MapBackend[KMap, V]: Updated backend instance.
+        """
         return cast(_MapBackend[KMap, V], _MapBackend(self._data.set(key, value)))
 
     def delete(self, key: KMap) -> '_MapBackend[KMap, V]':
+        """Return a new backend with the key removed.
+
+        Args:
+            key (KMap): Key to remove.
+
+        Returns:
+            _MapBackend[KMap, V]: Updated backend instance.
+
+        Raises:
+            KeyError: When the key is not present.
+            TypeError: When the backend does not support deletion.
+        """
         if self._delete is None:
             raise TypeError('MapBackend data does not support delete or remove')
         if key not in self._data:
@@ -305,11 +429,24 @@ class _MapBackend(Generic[KMap, V], MappingABC):
         return cast(_MapBackend[KMap, V], _MapBackend(self._delete(key)))
 
     def update(self, values: TypingMapping[KMap, V]) -> '_MapBackend[KMap, V]':
+        """Return a new backend updated with provided values.
+
+        Args:
+            values (TypingMapping[KMap, V]): Values to merge.
+
+        Returns:
+            _MapBackend[KMap, V]: Updated backend instance.
+        """
         if _is_map_backend(values):
             values = cast(MapBackend[KMap, V], values).to_dict()
         return cast(_MapBackend[KMap, V], _MapBackend(self._data.update(values)))
 
     def items(self) -> TypingItemsView[KMap, V]:
+        """Return an iterable over key/value pairs.
+
+        Returns:
+            TypingItemsView[KMap, V]: Iterable of key/value pairs.
+        """
         return cast(TypingItemsView[KMap, V], self._data.items())
 
     def __contains__(self, key: object) -> bool:
@@ -325,6 +462,11 @@ class _MapBackend(Generic[KMap, V], MappingABC):
         return len(self._data)
 
     def to_dict(self) -> dict:
+        """Return a shallow dict copy of the backend data.
+
+        Returns:
+            dict: Shallow copy of the backend data.
+        """
         return dict(self._data)
 
 

@@ -35,6 +35,12 @@ Optional groups (pydantic split):
 
 - .config/requirements/requirements-optional-pydantic1.txt
 - .config/requirements/requirements-optional-pydantic2.txt
+- .config/requirements/requirements-optional-pydantic2-orchestration.txt
+- .config/requirements/requirements-optional-pydantic2-governance.txt
+- .config/requirements/requirements-optional-pydantic2-db.txt
+- .config/requirements/requirements-optional-pydantic2-dataeng.txt
+
+Use the pydantic2 base file plus at most one profile per environment.
 
 ### conda
 

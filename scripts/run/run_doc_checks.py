@@ -210,6 +210,10 @@ def _build_steps(args: SimpleNamespace) -> List[dict]:
             [sys.executable, '-m', 'scripts.checks.check_markdown_structure'],
         ),
         _make_step(
+            'Check doc module commands',
+            [sys.executable, '-m', 'scripts.checks.check_doc_modules'],
+        ),
+        _make_step(
             'Check markdown lint',
             [sys.executable, '-m', 'scripts.checks.check_markdown_lint'],
         ),

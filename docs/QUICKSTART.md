@@ -83,8 +83,20 @@ Optional dependency groups (pick one):
 
 - .config/requirements/requirements-optional-pydantic1.txt: optional deps that remain on
   pydantic\<2.
-- .config/requirements/requirements-optional-pydantic2.txt: deps that require pydantic>=2 (airflow,
-  langchain, mcp, etc).
+- .config/requirements/requirements-optional-pydantic2.txt: pydantic>=2 base (AI/LLM stack).
+- .config/requirements/requirements-optional-pydantic2-orchestration.txt: airflow/dagster/prefect
+  (install in a separate env).
+- .config/requirements/requirements-optional-pydantic2-governance.txt: datahub (install in a
+  separate env).
+- .config/requirements/requirements-optional-pydantic2-db.txt: dolphindb (install in a separate
+  env).
+- .config/requirements/requirements-optional-pydantic2-dataeng.txt: soda (install in a separate
+  env).
+
+If you need a version-agnostic validation path, use the auto adapters:
+
+- Stdlib loader: `di_effect_stdlib.config.loaders.core.load_pydantic_any_model`
+- Validators: `di_effect_validators.adapters.validate_pydantic_any`
 
 Generate optional lockfiles: RUN-73.
 

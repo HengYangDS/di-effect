@@ -102,7 +102,8 @@ def _resolve_ftp_client(  # noqa: C901
     passive = params.get('passive')
     ftp_cls = ftp_class
     if ftp_cls is None:
-        import ftplib
+        import ftplib  # nosec B402
+        # FTP support is intentional for legacy systems; prefer SFTP in new code.
 
         ftp_cls = ftplib.FTP
     ftp = ftp_cls() if callable(ftp_cls) else ftp_cls

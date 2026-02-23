@@ -236,7 +236,7 @@ def _serialize_arg(arg: Any) -> str:
     try:
         if isinstance(arg, (str, int, float, bool, type(None))):
             return repr(arg)
-        return hashlib.md5(pickle.dumps(arg)).hexdigest()
+        return hashlib.sha256(pickle.dumps(arg)).hexdigest()
     except (AttributeError, TypeError, ValueError, pickle.PickleError):
         return type(arg).__name__
 

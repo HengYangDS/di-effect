@@ -4,10 +4,11 @@
 # Internal di-effect packages are excluded by default.
 # Group: optional-pydantic2
 
-apache-airflow>=2.6.0,<3.0; python_version >= '3.8' and python_version < '3.9'
-apache-airflow>=3.0.0; python_version >= '3.9'
+# Constraints (from pyproject.toml tool.di_effect.optional_requirements_constraints)
+markdown-it-py<4
+packaging>=26
+
 langchain>=1.0.0; python_version >= '3.10'
 llama-index>=0.14.0; python_version >= '3.9'
 mcp>=1.0.0; python_version >= '3.10'
 openai>=0.27.0; python_full_version >= '3.7.1'
-soda-core-pandas-dask>=3.5.0; python_version >= '3.8'

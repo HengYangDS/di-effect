@@ -71,7 +71,18 @@ class DiContext:
         *,
         scope: Scope = ...,
         override: bool = ...,
-    ) -> Callable[[Type[Any]], DepKey]: ...  # pragma: no cover
+    ) -> Callable[[Type[Any]], DepKey]:
+        """Return a decorator that registers the decorated class.
+
+        Args:
+            dep_key (None): Placeholder for decorator usage.
+            factory (None): Placeholder for decorator usage.
+            scope (Scope): Scope for the registration.
+            override (bool): Whether to override existing registration.
+
+        Returns:
+            Callable[[Type[Any]], DepKey]: Decorator that registers the class.
+        """
 
     @overload
     def register(
@@ -81,7 +92,18 @@ class DiContext:
         *,
         scope: Scope = ...,
         override: bool = ...,
-    ) -> DepKey: ...  # pragma: no cover
+    ) -> DepKey:
+        """Register a dependency directly and return its key.
+
+        Args:
+            dep_key (DepKey): Dependency key or type.
+            factory (Optional[Callable[[], Any]]): Optional factory for name-based registration.
+            scope (Scope): Scope for the registration.
+            override (bool): Whether to override existing registration.
+
+        Returns:
+            DepKey: Registered dependency key.
+        """
 
     def register(
         self,

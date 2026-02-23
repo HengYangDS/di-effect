@@ -279,6 +279,14 @@ def _plan_cache_prune(
         strict = injector._plan_cache_policy == 'compatible'
 
     def should_prune(entry: _PlanCacheEntry) -> bool:
+        """Return True when entry violates the current cache policy.
+
+        Args:
+            entry (_PlanCacheEntry): Cache entry to evaluate.
+
+        Returns:
+            bool: True when the entry should be pruned.
+        """
         if strict:
             return not entry.plan.is_compatible(
                 injector._registry,

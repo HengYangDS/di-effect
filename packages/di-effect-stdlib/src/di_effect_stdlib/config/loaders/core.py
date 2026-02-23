@@ -20,7 +20,7 @@ from typing import Type
 from typing import TypeVar
 from typing import cast
 
-from di_effect_core.exceptions.config import ConfigError as _ConfigError
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -36,6 +36,7 @@ from di_effect_stdlib.config.sources.types import LayerSpec
 _DYNACONF = optional('dynaconf')
 _PYDANTIC = optional('pydantic', '<2')
 _PYDANTIC_V2 = optional('pydantic', '>=2')
+_PYDANTIC_ANY = optional('pydantic')
 
 # ============================================================================
 # Exports
@@ -46,6 +47,7 @@ __all__ = [
     'load_dynaconf_settings',
     'load_pydantic_model',
     'load_pydantic2_model',
+    'load_pydantic_any_model',
 ]
 
 # ============================================================================
@@ -76,15 +78,15 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
         ConfigError: If dynaconf is unavailable or loading fails.
     """
     if not optional_available(_DYNACONF):
-        raise _ConfigError('dynaconf is required to load settings', dependency='dynaconf')
+        raise ConfigError('dynaconf is required to load settings', dependency='dynaconf')
     try:
         dynaconf = _DYNACONF.require('load_dynaconf_settings')
         settings = dynaconf.Dynaconf(settings_files=list(settings_files), **kwargs)
         data = settings.as_dict()
     except _CONFIG_OPTIONAL_EXCEPTIONS as exc:
-        raise _ConfigError('Failed to load dynaconf settings', dependency='dynaconf') from exc
+        raise ConfigError('Failed to load dynaconf settings', dependency='dynaconf') from exc
     if not isinstance(data, Mapping):
-        raise _ConfigError('Dynaconf settings must be a mapping')
+        raise ConfigError('Dynaconf settings must be a mapping')
     return dict(data)
 
 
@@ -102,7 +104,7 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
         ConfigError: If validation fails or pydantic is unavailable.
     """
     if not optional_available(_PYDANTIC):
-        raise _ConfigError('pydantic<2 is required for validation', dependency='pydantic')
+        raise ConfigError('pydantic<2 is required for validation', dependency='pydantic')
     pydantic = _PYDANTIC.require('load_pydantic_model')
     pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
@@ -110,7 +112,7 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     try:
         return model_cls.parse_obj(dict(data))
     except pydantic_exceptions as exc:
-        raise _ConfigError(
+        raise ConfigError(
             'Failed to validate config with pydantic',
             model=getattr(model_cls, '__name__', 'model'),
         ) from exc
@@ -130,7 +132,7 @@ def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
         ConfigError: If validation fails or pydantic is unavailable.
     """
     if not optional_available(_PYDANTIC_V2):
-        raise _ConfigError('pydantic>=2 is required for validation', dependency='pydantic')
+        raise ConfigError('pydantic>=2 is required for validation', dependency='pydantic')
     pydantic = _PYDANTIC_V2.require('load_pydantic2_model')
     pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
@@ -138,10 +140,57 @@ def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     try:
         return model_cls.model_validate(dict(data))
     except pydantic_exceptions as exc:
-        raise _ConfigError(
+        raise ConfigError(
             'Failed to validate config with pydantic',
             model=getattr(model_cls, '__name__', 'model'),
         ) from exc
+
+
+def load_pydantic_any_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
+    """Validate a config mapping with pydantic v1 or v2.
+
+    Uses model capabilities to select the validation method.
+
+    Args:
+        model_cls (Type[Any]): Pydantic model class.
+        data (Mapping[str, Any]): Mapping of config values.
+
+    Returns:
+        Any: Validated model instance.
+
+    Raises:
+        ConfigError: If validation fails, pydantic is unavailable, or the model is unsupported.
+    """
+    if not optional_available(_PYDANTIC_ANY):
+        raise ConfigError('pydantic is required for validation', dependency='pydantic')
+    pydantic = _PYDANTIC_ANY.require('load_pydantic_any_model')
+    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
+    model_name = getattr(model_cls, '__name__', 'model')
+
+    if hasattr(model_cls, 'model_validate'):
+        try:
+            return model_cls.model_validate(dict(data))
+        except pydantic_exceptions as exc:
+            raise ConfigError(
+                'Failed to validate config with pydantic',
+                model=model_name,
+            ) from exc
+
+    if hasattr(model_cls, 'parse_obj'):
+        try:
+            return model_cls.parse_obj(dict(data))
+        except pydantic_exceptions as exc:
+            raise ConfigError(
+                'Failed to validate config with pydantic',
+                model=model_name,
+            ) from exc
+
+    raise ConfigError(
+        'Unsupported pydantic model; expected model_validate or parse_obj',
+        model=model_name,
+        dependency='pydantic',
+    )
 
 
 def load_config(
@@ -177,7 +226,7 @@ def load_config(
     layers: List[LayerSpec] = []
     if files:
         if file_loaders is None:
-            raise _ConfigError('Config file loaders are required when files are provided')
+            raise ConfigError('Config file loaders are required when files are provided')
         for path in files:
             layers.append(('file:{0}'.format(path), load_config_file(path, loaders=file_loaders)))
     for idx, mapping in enumerate(mappings or ()):

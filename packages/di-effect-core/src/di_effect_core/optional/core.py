@@ -305,27 +305,68 @@ class _Missing:
         raise self._error
 
 
+def _optional_require(state: _State, feature: str) -> Any:
+    if state.available:
+        return state.module
+    error = state.error
+    if error is None:
+        message = f'Optional dependency {state.name} is unavailable'
+        raise DependencyError(message, package=state.name)
+    context = error.context.to_dict()
+    if feature:
+        context['feature'] = feature
+    raise DependencyError(error.message, code=error.code, **context)
+
+
+def _optional_repr(state: _State) -> str:
+    if not state.resolved:
+        status = 'lazy'
+    else:
+        status = state.status or ('available' if state.available else 'missing')
+    spec = f' {state.spec}' if state.spec else ''
+    ver = f' v{state.version}' if state.version else ''
+    return f"<optional '{state.name}'{spec} [{status}]{ver}>"
+
+
 def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
     """Build proxy."""
 
     class _P(Proxy):
         @property
         def available(self) -> bool:
+            """Return True when the optional dependency is available."""
             _ = self.__wrapped__
             return state.available
 
         @property
         def version(self) -> Optional[str]:
+            """Return resolved dependency version if available."""
             _ = self.__wrapped__
             return state.version
 
         def require(self, feature: str = '') -> Any:
+            """Return the resolved module or raise when missing.
+
+            Args:
+                feature (str): Optional feature name for error context.
+
+            Returns:
+                Any: Resolved optional module.
+
+            Raises:
+                DependencyError: When the dependency is unavailable.
+            """
             _ = self.__wrapped__
             if state.available:
                 return state.module
+            error = state.error
+            if error is None:
+                message = f'Optional dependency {state.name} is unavailable'
+                raise DependencyError(message, package=state.name)
+            context = error.context.to_dict()
             if feature:
-                raise state.error.with_context(feature=feature)  # type: ignore[union-attr]
-            raise state.error  # type: ignore[misc]
+                context['feature'] = feature
+            raise DependencyError(error.message, code=error.code, **context)
 
         def __enter__(self) -> Any:
             return self.require()
@@ -333,14 +374,8 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
         def __exit__(self, *_: Any) -> None:
             return None
 
-        def __repr__(self):  # type: ignore[override]
-            if not state.resolved:
-                status = 'lazy'
-            else:
-                status = state.status or ('available' if state.available else 'missing')
-            spec = f' {state.spec}' if state.spec else ''
-            ver = f' v{state.version}' if state.version else ''
-            return f"<optional '{state.name}'{spec} [{status}]{ver}>"
+        def __repr__(self) -> str:  # type: ignore[override]
+            return _optional_repr(state)
 
     return _P(factory)
 

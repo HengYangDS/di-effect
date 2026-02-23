@@ -55,7 +55,11 @@ class PlanCacheStats:
     maxsize: int
 
     def to_dict(self) -> dict:
-        """Serialize cache statistics to a dictionary."""
+        """Serialize cache statistics to a dictionary.
+
+        Returns:
+            dict: Snapshot of cache metrics.
+        """
         return {
             'hits': self.hits,
             'misses': self.misses,
@@ -138,6 +142,14 @@ class _PlanCache:
         self._cache = LRUCache(maxsize=self.maxsize)
 
     def get(self, key: object) -> Optional[_PlanCacheEntry]:
+        """Return cached entry and update hit metrics.
+
+        Args:
+            key (object): Cache key to look up.
+
+        Returns:
+            Optional[_PlanCacheEntry]: Cached entry or None.
+        """
         with self._lock:
             if key in self._cache:
                 self._hits += 1
@@ -149,12 +161,23 @@ class _PlanCache:
             return None
 
     def put(self, key: object, entry: _PlanCacheEntry) -> None:
+        """Store a cache entry and track evictions.
+
+        Args:
+            key (object): Cache key to store.
+            entry (_PlanCacheEntry): Cache entry payload.
+        """
         with self._lock:
             if key not in self._cache and len(self._cache) >= self.maxsize:
                 self._evictions += 1
             self._cache[key] = entry
 
     def stats(self) -> PlanCacheStats:
+        """Return cache statistics snapshot.
+
+        Returns:
+            PlanCacheStats: Snapshot of cache metrics.
+        """
         with self._lock:
             return PlanCacheStats(
                 hits=self._hits,
@@ -165,6 +188,7 @@ class _PlanCache:
             )
 
     def clear(self) -> None:
+        """Clear the cache and reset counters."""
         with self._lock:
             self._cache.clear()
             self._hits = 0
@@ -172,10 +196,23 @@ class _PlanCache:
             self._evictions = 0
 
     def entries(self) -> List[_PlanCacheEntry]:
+        """Return a list of cached entries.
+
+        Returns:
+            List[_PlanCacheEntry]: Cached entries snapshot.
+        """
         with self._lock:
             return list(self._cache.values())
 
     def prune(self, predicate: Callable[[_PlanCacheEntry], bool]) -> List[_PlanCacheEntry]:
+        """Remove entries matching predicate and return them.
+
+        Args:
+            predicate (Callable[[_PlanCacheEntry], bool]): Predicate to select entries.
+
+        Returns:
+            List[_PlanCacheEntry]: Pruned entries.
+        """
         with self._lock:
             removed: List[_PlanCacheEntry] = []
             for key, entry in list(self._cache.items()):

@@ -436,3 +436,57 @@ def test_pydantic2_loader_success(monkeypatch):
     monkeypatch.setattr(loaders_core, '_PYDANTIC_V2', stub)
     model = loaders_core.load_pydantic2_model(DummyModel, {'value': 3})
     assert model.value == 3
+
+
+def test_pydantic_any_loader_missing_dependency(monkeypatch):
+    class MissingPydantic:
+        available = False
+
+    class DummyModel:
+        @classmethod
+        def parse_obj(cls, _data):
+            return cls()
+
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_ANY', MissingPydantic())
+    with pytest.raises(ConfigError):
+        loaders_core.load_pydantic_any_model(DummyModel, {'value': 1})
+
+
+def test_pydantic_any_loader_prefers_model_validate(monkeypatch):
+    class DummyModel:
+        def __init__(self, value):
+            self.value = value
+
+        @classmethod
+        def model_validate(cls, data):
+            return cls(data['value'])
+
+    stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_ANY', stub)
+    model = loaders_core.load_pydantic_any_model(DummyModel, {'value': 4})
+    assert model.value == 4
+
+
+def test_pydantic_any_loader_falls_back_to_parse_obj(monkeypatch):
+    class DummyModel:
+        def __init__(self, value):
+            self.value = value
+
+        @classmethod
+        def parse_obj(cls, data):
+            return cls(data['value'])
+
+    stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_ANY', stub)
+    model = loaders_core.load_pydantic_any_model(DummyModel, {'value': 5})
+    assert model.value == 5
+
+
+def test_pydantic_any_loader_rejects_unknown_model(monkeypatch):
+    class DummyModel:
+        pass
+
+    stub = types.SimpleNamespace(available=True, require=lambda _feature: stub)
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_ANY', stub)
+    with pytest.raises(ConfigError):
+        loaders_core.load_pydantic_any_model(DummyModel, {'value': 6})

@@ -245,14 +245,14 @@ def _extract_blocks(path: Path) -> List[str]:
 
 
 def _artifact_paths(output_dir: Path, rel_path: Path, index: int) -> Tuple[Path, Path, Path]:
-    digest = hashlib.sha1(f'{rel_path.as_posix()}:{index}'.encode('utf-8')).hexdigest()[:12]
+    digest = hashlib.sha256(f'{rel_path.as_posix()}:{index}'.encode('utf-8')).hexdigest()[:12]
     stem = rel_path.stem.replace(' ', '_')
     base = f'{stem}_{index:02d}_{digest}'
-    return output_dir / f'{base}.mmd', output_dir / f'{base}.svg', output_dir / f'{base}.sha1'
+    return output_dir / f'{base}.mmd', output_dir / f'{base}.svg', output_dir / f'{base}.sha256'
 
 
 def _block_hash(block: str, config_hash: str) -> str:
-    digest = hashlib.sha1()
+    digest = hashlib.sha256()
     digest.update(config_hash.encode('utf-8'))
     digest.update(b'\n')
     digest.update(block.encode('utf-8'))
@@ -334,7 +334,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     ready_outputs: Dict[str, Path] = {}
 
     try:
-        config_hash = hashlib.sha1(config_path.read_bytes()).hexdigest()
+        config_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
     except OSError as exc:
         emit_line(f'Failed to read config file: {config_path} ({exc})', file=sys.stderr)
         return 2

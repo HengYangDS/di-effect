@@ -44,12 +44,6 @@ repos:
         entry: python -m ruff format --check
         language: system
         types: [python]
-      - id: interrogate
-        name: Docstring coverage (interrogate)
-        entry: python -m interrogate --config pyproject.toml packages
-        language: system
-        pass_filenames: false
-        files: ^packages/
       - id: mypy
         name: Mypy type check (SSOT)
         entry: python -m scripts.run.run_mypy

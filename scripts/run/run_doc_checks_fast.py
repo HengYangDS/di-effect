@@ -274,6 +274,14 @@ def _build_commands(
     ]
     commands.append(('Markdown lint', markdownlint_command))
 
+    doc_modules_command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_doc_modules',
+        *rel_all,
+    ]
+    commands.append(('Doc module commands', doc_modules_command))
+
     if rel_docs:
         doc_links_command = [sys.executable, '-m', 'scripts.lint.check_doc_links']
         if args.doc_jobs is not None:

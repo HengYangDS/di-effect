@@ -103,6 +103,57 @@ def test_validate_pydantic2_failure(monkeypatch):
     assert result.error.issues[0].message == 'bad'
 
 
+def test_validate_pydantic_any_missing_dependency(monkeypatch):
+    class Missing:
+        available = False
+
+        def require(self, _feature):
+            raise RuntimeError('missing')
+
+    monkeypatch.setattr(adapters_module, '_PYDANTIC_ANY', Missing())
+    with pytest.raises(RuntimeError):
+        adapters_module.validate_pydantic_any(object, {'x': 1})
+
+
+def test_validate_pydantic_any_prefers_model_validate(monkeypatch):
+    class DummyModel:
+        @classmethod
+        def model_validate(cls, data):
+            return dict(data)
+
+    stub = types.SimpleNamespace(available=True)
+    stub.require = lambda _feature: stub
+    monkeypatch.setattr(adapters_module, '_PYDANTIC_ANY', stub)
+    result = adapters_module.validate_pydantic_any(DummyModel, {'x': 3})
+    assert result.is_success()
+    assert result.value['x'] == 3
+
+
+def test_validate_pydantic_any_falls_back_to_parse_obj(monkeypatch):
+    class DummyModel:
+        @classmethod
+        def parse_obj(cls, data):
+            return dict(data)
+
+    stub = types.SimpleNamespace(available=True)
+    stub.require = lambda _feature: stub
+    monkeypatch.setattr(adapters_module, '_PYDANTIC_ANY', stub)
+    result = adapters_module.validate_pydantic_any(DummyModel, {'x': 4})
+    assert result.is_success()
+    assert result.value['x'] == 4
+
+
+def test_validate_pydantic_any_rejects_unknown_model(monkeypatch):
+    class DummyModel:
+        pass
+
+    stub = types.SimpleNamespace(available=True)
+    stub.require = lambda _feature: stub
+    monkeypatch.setattr(adapters_module, '_PYDANTIC_ANY', stub)
+    with pytest.raises(AttributeError):
+        adapters_module.validate_pydantic_any(DummyModel, {'x': 5})
+
+
 def test_report_from_pydantic2_error_fallback():
     class DummyError(Exception):
         def errors(self):

@@ -11,7 +11,9 @@
 Add Import Linter contracts (compat/core isolation), Grimp JSON + Mermaid/GraphViz export, Pyreverse
 diagrams, and dev-only security/dependency checks (Bandit, pip-audit, Pydeps, Pyan). Add docstring
 coverage via docstr-coverage (replacing interrogate to avoid the `py` dependency flagged by
-pip-audit). Add import smoke tests that reset modules before execution to keep runpy outputs stable.
+pip-audit), wire it into policy gates, and fill missing core API docstrings to meet the threshold.
+Add import smoke tests that reset modules before execution to keep runpy outputs stable. Add
+myst-parser as a dev dependency for SSOT anchor validation.
 
 ---
 
@@ -65,3 +67,8 @@ pip-audit). Add import smoke tests that reset modules before execution to keep r
 - Pyan applies a safety patch to skip unsupported inner scopes.
 - Docstring coverage now uses docstr-coverage; config lives at `.config/lint/docstr-coverage.yaml`.
 - Docstr-coverage writes to `var/reports/quality/docstr-coverage.txt` by default.
+- Docstr-coverage skips magic/init methods and ignores wrapper-style inner functions to reduce
+  noise.
+- Doc anchor checks require myst-parser via dev requirements.
+- Non-security hash usage in exports/cache tooling now uses SHA-256; expect cache and export
+  identifiers to change compared to prior SHA-1/MD5 values.

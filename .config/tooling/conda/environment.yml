@@ -24,4 +24,5 @@ dependencies:
 # ==============================================================================
 # Install .config/requirements/requirements-optional-pydantic1.txt or
 # .config/requirements/requirements-optional-pydantic2.txt after creation.
+# Pydantic2 profiles live in requirements-optional-pydantic2-*.txt; use one per env.
 # requirements*.txt files are generated from pyproject.toml (not SSOT).

@@ -76,32 +76,100 @@ _CAST_STRATEGY_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError
 if TYPE_CHECKING:
 
     @overload
-    def cast(
-        value: Any, target: Type[int], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> int: ...
+    def cast(value: Any, target: Type[int], *, delim: str = DEFAULT_DELIMITER, **opts: Any) -> int:
+        """Cast to int.
+
+        Args:
+            value (Any): Value to convert.
+            target (Type[int]): Target type.
+            delim (str): Delimiter for collection strings.
+            **opts (Any): Type-specific options.
+
+        Returns:
+            int: Converted value.
+        """
+        ...
 
     @overload
-    def cast(
-        value: Any, target: Type[str], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> str: ...
+    def cast(value: Any, target: Type[str], *, delim: str = DEFAULT_DELIMITER, **opts: Any) -> str:
+        """Cast to str.
+
+        Args:
+            value (Any): Value to convert.
+            target (Type[str]): Target type.
+            delim (str): Delimiter for collection strings.
+            **opts (Any): Type-specific options.
+
+        Returns:
+            str: Converted value.
+        """
+        ...
 
     @overload
     def cast(
         value: Any, target: Type[float], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> float: ...
+    ) -> float:
+        """Cast to float.
+
+        Args:
+            value (Any): Value to convert.
+            target (Type[float]): Target type.
+            delim (str): Delimiter for collection strings.
+            **opts (Any): Type-specific options.
+
+        Returns:
+            float: Converted value.
+        """
+        ...
 
     @overload
     def cast(
         value: Any, target: Type[List[Any]], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> List[Any]: ...
+    ) -> List[Any]:
+        """Cast to list.
+
+        Args:
+            value (Any): Value to convert.
+            target (Type[List[Any]]): Target type.
+            delim (str): Delimiter for collection strings.
+            **opts (Any): Type-specific options.
+
+        Returns:
+            List[Any]: Converted value.
+        """
+        ...
 
     @overload
     def cast(
         value: Any, target: Type[Dict[Any, Any]], *, delim: str = DEFAULT_DELIMITER, **opts: Any
-    ) -> Dict[Any, Any]: ...
+    ) -> Dict[Any, Any]:
+        """Cast to dict.
+
+        Args:
+            value (Any): Value to convert.
+            target (Type[Dict[Any, Any]]): Target type.
+            delim (str): Delimiter for collection strings.
+            **opts (Any): Type-specific options.
+
+        Returns:
+            Dict[Any, Any]: Converted value.
+        """
+        ...
 
     @overload
-    def cast(value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, **opts: Any) -> T: ...
+    def cast(value: Any, target: Type[T], *, delim: str = DEFAULT_DELIMITER, **opts: Any) -> T:
+        """Cast to a typed target.
+
+        Args:
+            value (Any): Value to convert.
+            target (Type[T]): Target type.
+            delim (str): Delimiter for collection strings.
+            **opts (Any): Type-specific options.
+
+        Returns:
+            T: Converted value.
+        """
+        ...
 
 
 def cast(

@@ -22,8 +22,8 @@ help:
 	@echo "Benchmarks: benchmark-baseline benchmark-compare"
 	@echo "Docs: docs doc-checks-fast"
 	@echo "Examples: examples data-platform"
-	@echo "Env: dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry"
-	@echo "Lockfiles: lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2"
+	@echo "Env: dev-install optional-install-pydantic1 optional-install-pydantic2 optional-install-pydantic2-orchestration optional-install-pydantic2-governance optional-install-pydantic2-db optional-install-pydantic2-dataeng env-help env-uv env-conda env-poetry"
+	@echo "Lockfiles: lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng"
 	@echo "Maintenance: clean-artifacts clean-artifacts-dry"
 	@echo "Airflow: airflow-pause airflow-unpause airflow-trigger airflow-clean"
 
@@ -135,7 +135,7 @@ data-platform:
 # ------------------------------------------------------------------------------
 # Environment and Installs
 # ------------------------------------------------------------------------------
-.PHONY: dev-install optional-install-pydantic1 optional-install-pydantic2 env-help env-uv env-conda env-poetry
+.PHONY: dev-install optional-install-pydantic1 optional-install-pydantic2 optional-install-pydantic2-orchestration optional-install-pydantic2-governance optional-install-pydantic2-db optional-install-pydantic2-dataeng env-help env-uv env-conda env-poetry
 dev-install:
 	python -c "import subprocess, sys; spec = 'pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
 	python -m pip install -r .config/requirements/requirements-dev.txt
@@ -145,6 +145,18 @@ optional-install-pydantic1:
 
 optional-install-pydantic2:
 	python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
+
+optional-install-pydantic2-orchestration:
+	python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+
+optional-install-pydantic2-governance:
+	python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
+
+optional-install-pydantic2-db:
+	python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
+
+optional-install-pydantic2-dataeng:
+	python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
 
 env-help:
 	python -m scripts.env.bootstrap_env
@@ -161,19 +173,31 @@ env-poetry:
 # ------------------------------------------------------------------------------
 # Lockfiles
 # ------------------------------------------------------------------------------
-.PHONY: lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2
+.PHONY: lock lock-dev lock-optional lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng
 lock: lock-dev lock-optional
 
 lock-dev:
 	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock
 
-lock-optional: lock-optional-pydantic1 lock-optional-pydantic2
+lock-optional: lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng
 
 lock-optional-pydantic1:
 	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic1.txt -o .config/requirements/requirements-optional-pydantic1.lock
 
 lock-optional-pydantic2:
 	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2.txt -o .config/requirements/requirements-optional-pydantic2.lock
+
+lock-optional-pydantic2-orchestration:
+	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-orchestration.txt -o .config/requirements/requirements-optional-pydantic2-orchestration.lock
+
+lock-optional-pydantic2-governance:
+	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-governance.txt -o .config/requirements/requirements-optional-pydantic2-governance.lock
+
+lock-optional-pydantic2-db:
+	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-db.txt -o .config/requirements/requirements-optional-pydantic2-db.lock
+
+lock-optional-pydantic2-dataeng:
+	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-dataeng.txt -o .config/requirements/requirements-optional-pydantic2-dataeng.lock
 
 # ------------------------------------------------------------------------------
 # Maintenance

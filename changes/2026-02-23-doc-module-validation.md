@@ -1,0 +1,48 @@
+# Doc Module Command Validation
+
+## Date
+
+2026-02-23
+
+---
+
+## Summary
+
+- Added a doc check to validate `python -m` commands that reference local modules in docs/examples.
+- Corrected the CDC/PIT README to point at the existing fundamental PIT example module.
+
+---
+
+## Impacted Modules
+
+- scripts/checks/check_doc_modules.py
+- scripts/run/run_doc_checks.py
+- scripts/run/run_doc_checks_fast.py
+- examples/cdc_and_pit/README.md
+
+---
+
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- Low: module validation is scoped to local prefixes with placeholder filtering.
+
+---
+
+## Validation
+
+- python -m scripts.checks.check_doc_modules
+- python -m pre_commit run --all-files
+- python -m scripts.run.run_policy
+- python -m scripts.run.run_tests
+
+---
+
+## Migration Notes
+
+- None.
