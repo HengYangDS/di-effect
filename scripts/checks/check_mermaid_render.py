@@ -30,6 +30,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._lint_paths import MERMAID_CONFIG
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
@@ -183,25 +184,16 @@ def _is_excluded(path: Path) -> bool:
     return any(part in EXCLUDE_DIRS for part in path.parts)
 
 
-def _expand_paths(paths: List[Path]) -> List[Path]:
+def _expand_paths(paths: List[Path], repo: Path) -> List[Path]:
     expanded: List[Path] = []
     seen: Set[Path] = set()
-    for path in paths:
-        if path.is_dir():
-            for md_path in path.rglob('*.md'):
-                if _is_excluded(md_path):
-                    continue
-                if md_path not in seen:
-                    seen.add(md_path)
-                    expanded.append(md_path)
-            continue
-        if path.suffix.lower() != '.md':
-            continue
+    for path in iter_markdown_paths(repo, paths, skip_roots=EXCLUDE_DIRS):
         if _is_excluded(path):
             continue
-        if path not in seen:
-            seen.add(path)
-            expanded.append(path)
+        if path in seen:
+            continue
+        seen.add(path)
+        expanded.append(path)
     return expanded
 
 
@@ -320,7 +312,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     normalized_paths = [normalize_path(path, repo) for path in args.paths] if args.paths else []
     if not normalized_paths:
         normalized_paths = [root_path]
-    normalized_paths = _expand_paths(normalized_paths)
+    normalized_paths = _expand_paths(normalized_paths, repo)
 
     if not normalized_paths:
         emit_line('No Markdown files to scan.')

@@ -1,0 +1,23 @@
+"""Tests for core type helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+
+from di_effect_core import types
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_types_module_reload_and_exports():
+    module = importlib.reload(types)
+    assert 'T' in module.__all__
+    assert module.T.__name__ == 'T'
+    assert module.E.__bound__ is Exception
+    assert module.K.__name__ == 'K'
+    assert module.E_contra.__contravariant__ is True
+    assert module.T_contra.__contravariant__ is True

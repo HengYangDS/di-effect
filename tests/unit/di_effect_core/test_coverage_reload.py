@@ -1,0 +1,98 @@
+"""Coverage reload tests for core modules."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+import importlib.util
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _load_module(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_core_package_reload():
+    import di_effect_core as core_pkg
+    import di_effect_core.collections as collections_pkg
+    import di_effect_core.config as config_pkg
+    import di_effect_core.diagnostics as diagnostics_pkg
+    import di_effect_core.exceptions as exceptions_pkg
+
+    for module in (core_pkg, collections_pkg, config_pkg, diagnostics_pkg, exceptions_pkg):
+        reloaded = importlib.reload(module)
+        assert reloaded.__all__ == []
+
+
+def test_core_constants_reload():
+    from di_effect_core import constants as core_constants
+
+    core_constants = importlib.reload(core_constants)
+    assert core_constants.DEFAULT_ENCODING == 'utf-8'
+    assert core_constants.DEFAULT_MAX_COLLECTION_SIZE > 0
+    assert core_constants.DEFAULT_MAX_RECURSION_DEPTH > 0
+    assert core_constants.JSON_MAX_SIZE > 0
+    assert core_constants.MAX_DELIMITER_LENGTH > 0
+    assert core_constants.MAX_RESOLUTION_DEPTH >= 1
+    assert core_constants.MAX_DEPENDENCY_GRAPH_SIZE >= 1
+    assert core_constants.DEFAULT_RESOLUTION_TIMEOUT_MS >= 1
+    assert core_constants.MAX_FACTORY_EXECUTION_TIME_MS >= 1
+    assert core_constants.MAX_SINGLETON_CACHE_SIZE >= 1
+
+
+def test_pmap_reload_roundtrip():
+    from di_effect_core.collections import pmap as pmap_mod
+
+    pmap_mod = importlib.reload(pmap_mod)
+    result = pmap_mod.pmap({'alpha': 1})
+    assert result['alpha'] == 1
+    assert result.to_dict() == {'alpha': 1}
+    empty = pmap_mod.to_pmap(None)
+    assert empty.to_dict() == {}
+
+
+def test_diagnostics_report_reload():
+    path = importlib.util.find_spec('di_effect_core.diagnostics.core').origin
+    diagnostics_core = _load_module(path, 'diagnostics_core_reload')
+    payload = {'code': 'C1', 'message': 'msg', 'extra': 1}
+    report = diagnostics_core.DiagnosticsReport.from_payload(payload)
+    assert report['extra'] == 1
+    assert report.to_dict()['code'] == 'C1'
+    assert len(report) >= 1
+    assert list(iter(report))
+
+
+def test_core_exceptions_reload():
+    base_path = importlib.util.find_spec('di_effect_core.exceptions.base').origin
+    config_path = importlib.util.find_spec('di_effect_core.exceptions.config').origin
+    optional_path = importlib.util.find_spec('di_effect_core.exceptions.optional').origin
+
+    base_exc = _load_module(base_path, 'exceptions_base_reload')
+    config_exc = _load_module(config_path, 'exceptions_config_reload')
+    optional_exc = _load_module(optional_path, 'exceptions_optional_reload')
+
+    err = base_exc.Error('boom', code='E1', answer=42, diagnostics={'extra': 9})
+    assert err.context['answer'] == 42
+    assert err.with_context(extra='value').context['extra'] == 'value'
+    assert err.with_code('E2').code == 'E2'
+    assert err.fingerprint == 'Error:E1'
+    log_dict = err.to_log_dict()
+    assert log_dict['context']['diagnostics']['extra'] == 9
+
+    config_error = config_exc.ConfigError('missing config')
+    assert isinstance(config_error, Exception)
+    dependency_error = optional_exc.DependencyError('missing optional')
+    assert dependency_error.default_code == 'DI-OPT-001'

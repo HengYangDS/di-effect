@@ -12,6 +12,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.config.env import get_env
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import normalize_path
 
 # ============================================================================
@@ -38,6 +39,9 @@ def resolve_doc_paths(
     """Resolve documentation paths under a root with optional filtering."""
     base = repo_root or docs_root
     normalized_exts = {ext.lower() for ext in extensions}
+    if normalized_exts == {'.md'}:
+        candidates = iter_markdown_paths(base, paths or [docs_root])
+        return _filter_under_root(candidates, docs_root)
     if not paths:
         return _rglob_by_extensions(docs_root, normalized_exts)
     expanded: List[Path] = []
@@ -50,15 +54,7 @@ def resolve_doc_paths(
             candidates = [resolved]
         else:
             continue
-        for candidate in candidates:
-            try:
-                candidate.relative_to(docs_root)
-            except ValueError:
-                continue
-            if candidate in seen:
-                continue
-            seen.add(candidate)
-            expanded.append(candidate)
+        expanded.extend(_filter_under_root(candidates, docs_root, seen=seen))
     return sorted(expanded)
 
 
@@ -85,6 +81,26 @@ def _rglob_by_extensions(root: Path, extensions: Iterable[str]) -> List[Path]:
     for ext in extensions:
         paths.extend(root.rglob(f'*{ext}'))
     return sorted(paths)
+
+
+def _filter_under_root(
+    candidates: Iterable[Path],
+    docs_root: Path,
+    *,
+    seen: Optional[set] = None,
+) -> List[Path]:
+    filtered: List[Path] = []
+    seen_paths = seen if seen is not None else set()
+    for candidate in candidates:
+        try:
+            candidate.relative_to(docs_root)
+        except ValueError:
+            continue
+        if candidate in seen_paths:
+            continue
+        seen_paths.add(candidate)
+        filtered.append(candidate)
+    return filtered
 
 
 def _read_env_jobs() -> Optional[int]:

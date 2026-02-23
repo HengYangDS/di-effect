@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import importlib
+
 import pytest
 
 from di_effect_core.result.base import Result
@@ -201,6 +203,22 @@ def test_to_log_dict_redacts_metadata():
     assert payload['tracing']['token'] == '***'
     assert payload['tracing']['ok'] is True
     assert payload['audit']['id'] == 3
+
+
+def test_outcomes_module_reload_and_variants():
+    from di_effect_core.result import outcomes
+
+    original_sealed = Result._sealed
+    Result._sealed = False
+    try:
+        module = importlib.reload(outcomes)
+    finally:
+        Result._sealed = original_sealed
+    success = module.Success(42)
+    failure = module.Failure(ValueError('boom'))
+    assert success.value == 42
+    assert isinstance(failure.error, ValueError)
+    assert module.Result._sealed is True
 
 
 def test_result_error_chain_with_cause_and_context():

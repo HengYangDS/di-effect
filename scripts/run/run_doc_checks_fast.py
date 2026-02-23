@@ -24,6 +24,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -160,32 +161,17 @@ def _is_excluded(path: Path) -> bool:
     return any(part in EXCLUDE_DIRS for part in path.parts)
 
 
-def _normalize_path(path: Path, root: Path) -> Path:
-    if path.is_absolute():
-        return path
-    return (root / path).resolve()
-
-
 def _expand_paths(paths: Iterable[Path], root: Path) -> List[Path]:
+    candidates = iter_markdown_paths(root, paths)
     expanded: List[Path] = []
     seen: Set[Path] = set()
-    for raw in paths:
-        path = _normalize_path(raw, root)
-        if path.is_dir():
-            for md_path in path.rglob('*.md'):
-                if _is_excluded(md_path):
-                    continue
-                if md_path in seen:
-                    continue
-                seen.add(md_path)
-                expanded.append(md_path)
+    for path in candidates:
+        if _is_excluded(path):
             continue
-        if path.is_file() and path.suffix.lower() == '.md':
-            if _is_excluded(path):
-                continue
-            if path not in seen:
-                seen.add(path)
-                expanded.append(path)
+        if path in seen:
+            continue
+        seen.add(path)
+        expanded.append(path)
     return sorted(expanded)
 
 

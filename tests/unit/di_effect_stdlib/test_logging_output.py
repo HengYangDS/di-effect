@@ -273,3 +273,41 @@ def test_output_module_reload_smoke(monkeypatch):
     assert module._format_fields({}) == ''
     assert 'message' in module._format_json_message('message', 'info', {})
     assert module._get_logger('name').name == 'name'
+
+
+def test_configure_output_structlog_exception_falls_back(monkeypatch):
+    logging_output._CONFIGURED['value'] = False
+    monkeypatch.setattr(logging_output, '_STRUCTLOG', SimpleNamespace(available=True))
+    monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
+
+    def _raise(*_args, **_kwargs):
+        raise RuntimeError('boom')
+
+    called = {}
+
+    def fake_configure_stdlib(level):
+        called['level'] = level
+
+    monkeypatch.setattr(logging_core, 'configure', _raise)
+    monkeypatch.setattr(logging_output, '_configure_stdlib_logging', fake_configure_stdlib)
+    logging_output._configure_output('info', json_output=False, pretty=False)
+    assert called['level'] == 'INFO'
+
+
+def test_configure_stdlib_logging_missing_rich_handler(monkeypatch):
+    calls = {}
+
+    def fake_basic_config(**kwargs):
+        calls['kwargs'] = kwargs
+
+    monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
+    monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
+    monkeypatch.setattr(logging_output.importlib, 'import_module', lambda name: SimpleNamespace())
+    logging_output._configure_stdlib_logging('WARNING')
+    assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
+    assert 'handlers' not in calls['kwargs']
+
+
+def test_format_message_format_exception_branch():
+    message = logging_output._format_message('Hello {name', {'name': 'Ada'})
+    assert message.endswith('name=Ada')

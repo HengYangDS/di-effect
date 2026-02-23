@@ -8,13 +8,21 @@
 
 ## Summary
 
-- Added unit tests covering core constants, pmap helpers, and stdlib constants/typeguards exports.
+- Added unit tests and reload coverage for core constants/types/pmap/parsing/outcomes and stdlib
+  constants/typeguards.
 
 ---
 
 ## Impacted Modules
 
+- `tests/unit/di_effect_core/test_constants.py`
 - `tests/unit/di_effect_core/test_constants_pmap.py`
+- `tests/unit/di_effect_core/test_diagnostics.py`
+- `tests/unit/di_effect_core/test_parsing.py`
+- `tests/unit/di_effect_core/test_pmap_utils.py`
+- `tests/unit/di_effect_core/test_result.py`
+- `tests/unit/di_effect_core/test_types.py`
+- `tests/unit/di_effect_stdlib/test_logging_output.py`
 - `tests/unit/di_effect_stdlib/test_typeguards_constants.py`
 
 ---
@@ -33,7 +41,9 @@
 
 ## Validation
 
-- Not run (not requested).
+- `python -m pre_commit run --all-files`
+- `python -m scripts.run.run_policy`
+- `python -m scripts.run.run_tests`
 
 ---
 

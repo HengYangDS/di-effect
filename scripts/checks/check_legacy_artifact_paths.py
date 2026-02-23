@@ -8,6 +8,7 @@ from pathlib import Path
 
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -37,7 +38,7 @@ def main() -> int:
         return 0
 
     offenders = []
-    for path in sorted(docs_root.rglob('*.md')):
+    for path in iter_markdown_paths(root, [docs_root]):
         try:
             lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
         except OSError:

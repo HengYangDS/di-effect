@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import importlib
+
 import pytest
 
 from di_effect_core.config import parsing
@@ -11,6 +13,11 @@ from di_effect_core.config import parsing
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_parsing_module_reload():
+    module = importlib.reload(parsing)
+    assert 'parse_json_safe' in module.__all__
 
 
 def test_strip_helpers():

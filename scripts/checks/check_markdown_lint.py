@@ -12,7 +12,6 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Set
 
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -21,6 +20,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
 from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
@@ -75,10 +75,10 @@ def run(
     if not config_path.exists():
         emit_line(f'Config file not found: {config_path}', file=sys.stderr)
         return 2
-    normalized_paths = [normalize_path(path, root) for path in args.paths] if args.paths else []
-    if normalized_paths:
-        normalized_paths = _expand_paths(normalized_paths)
-    return _run_markdownlint(config_path, normalized_paths, root)
+    if args.paths:
+        md_paths = iter_markdown_paths(root, args.paths)
+        return _run_markdownlint(config_path, md_paths, root)
+    return _run_markdownlint(config_path, [], root)
 
 
 # ============================================================================
@@ -118,24 +118,6 @@ def _select_command() -> Sequence[str]:
         file=sys.stderr,
     )
     raise SystemExit(1)
-
-
-def _expand_paths(paths: List[Path]) -> List[Path]:
-    expanded: List[Path] = []
-    seen: Set[Path] = set()
-    for path in paths:
-        if path.is_dir():
-            for md_path in path.rglob('*.md'):
-                if md_path not in seen:
-                    seen.add(md_path)
-                    expanded.append(md_path)
-            continue
-        if path.suffix.lower() != '.md':
-            continue
-        if path not in seen:
-            seen.add(path)
-            expanded.append(path)
-    return expanded
 
 
 def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:
