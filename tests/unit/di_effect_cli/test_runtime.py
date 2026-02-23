@@ -6,6 +6,9 @@
 
 import json
 
+import click
+import pytest
+
 import di_effect_cli.output as output_module
 import di_effect_cli.runtime as runtime_module
 
@@ -69,3 +72,77 @@ def test_run_app_returns_zero():
         return None
 
     assert runtime_module.run_app(app) == 0
+
+
+def test_evidence_pointer_prefers_log_env(monkeypatch):
+    monkeypatch.setenv(runtime_module.EVIDENCE_LOG_ENV, 'log-path')
+    monkeypatch.setenv(runtime_module.EVIDENCE_DIR_ENV, 'dir-path')
+    assert runtime_module.evidence_pointer() == 'log-path'
+
+
+def test_report_cli_error_uses_env_evidence(monkeypatch, capsys):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setenv(runtime_module.EVIDENCE_LOG_ENV, 'log-path')
+    runtime_module.report_cli_error('oops')
+    captured = capsys.readouterr().err
+    assert 'Evidence: log-path' in captured
+
+
+def test_run_app_handles_click_exception(capsys):
+    def app(standalone_mode=False):
+        raise click.ClickException('bad')
+
+    assert runtime_module.run_app(app) == 1
+    assert 'bad' in capsys.readouterr().err
+
+
+def test_run_app_handles_click_exit():
+    def app(standalone_mode=False):
+        raise click.exceptions.Exit(code=2)
+
+    assert runtime_module.run_app(app) == 2
+
+
+def test_run_app_handles_keyboard_interrupt(monkeypatch, capsys):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+
+    def app(standalone_mode=False):
+        raise KeyboardInterrupt
+
+    assert runtime_module.run_app(app) == 130
+    assert 'Interrupted.' in capsys.readouterr().err
+
+
+def test_run_app_handles_system_exit_none():
+    def app(standalone_mode=False):
+        raise SystemExit()
+
+    assert runtime_module.run_app(app) == 0
+
+
+def test_run_app_handles_system_exit_non_int():
+    def app(standalone_mode=False):
+        raise SystemExit('bad')
+
+    assert runtime_module.run_app(app) == 1
+
+
+def test_run_app_reraises_in_debug(monkeypatch):
+    monkeypatch.setenv(runtime_module.DEBUG_ENV, '1')
+
+    def app(standalone_mode=False):
+        raise ValueError('boom')
+
+    with pytest.raises(ValueError):
+        runtime_module.run_app(app)
+
+
+def test_run_app_reports_exception_when_not_debug(monkeypatch, capsys):
+    monkeypatch.delenv(runtime_module.DEBUG_ENV, raising=False)
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+
+    def app(standalone_mode=False):
+        raise ValueError('boom')
+
+    assert runtime_module.run_app(app) == 1
+    assert 'ERROR: boom' in capsys.readouterr().err
