@@ -35,14 +35,19 @@ def assert_functor_identity(
     run_fn: Callable[[Any, Any], Any],
     ctx: Any = None,
 ) -> None:
-    """Verify map(identity) == identity."""
+    """Verify map(identity) == identity.
+
+    Raises:
+        AssertionError: If the law is violated.
+    """
 
     def identity(value: Any) -> Any:
         return value
 
     left = run_fn(map_fn(instance, identity), ctx)
     right = run_fn(instance, ctx)
-    assert left == right
+    if left != right:
+        raise AssertionError('functor identity law violated')
 
 
 def assert_functor_composition(
@@ -53,10 +58,15 @@ def assert_functor_composition(
     g: Callable[[Any], Any],
     ctx: Any = None,
 ) -> None:
-    """Verify map(g) ∘ map(f) == map(g ∘ f)."""
+    """Verify map(g) ∘ map(f) == map(g ∘ f).
+
+    Raises:
+        AssertionError: If the law is violated.
+    """
     left = run_fn(map_fn(map_fn(instance, f), g), ctx)
     right = run_fn(map_fn(instance, lambda value: g(f(value))), ctx)
-    assert left == right
+    if left != right:
+        raise AssertionError('functor composition law violated')
 
 
 def assert_monad_left_identity(
@@ -67,10 +77,15 @@ def assert_monad_left_identity(
     f: Callable[[Any], Any],
     ctx: Any = None,
 ) -> None:
-    """Verify pure(a).flat_map(f) == f(a)."""
+    """Verify pure(a).flat_map(f) == f(a).
+
+    Raises:
+        AssertionError: If the law is violated.
+    """
     left = run_fn(bind(pure(value), f), ctx)
     right = run_fn(f(value), ctx)
-    assert left == right
+    if left != right:
+        raise AssertionError('monad left identity law violated')
 
 
 def assert_monad_right_identity(
@@ -80,10 +95,15 @@ def assert_monad_right_identity(
     run_fn: Callable[[Any, Any], Any],
     ctx: Any = None,
 ) -> None:
-    """Verify m.flat_map(pure) == m."""
+    """Verify m.flat_map(pure) == m.
+
+    Raises:
+        AssertionError: If the law is violated.
+    """
     left = run_fn(bind(instance, pure), ctx)
     right = run_fn(instance, ctx)
-    assert left == right
+    if left != right:
+        raise AssertionError('monad right identity law violated')
 
 
 def assert_monad_associativity(
@@ -94,7 +114,12 @@ def assert_monad_associativity(
     g: Callable[[Any], Any],
     ctx: Any = None,
 ) -> None:
-    """Verify (m.flat_map(f)).flat_map(g) == m.flat_map(lambda x: f(x).flat_map(g))."""
+    """Verify (m.flat_map(f)).flat_map(g) == m.flat_map(lambda x: f(x).flat_map(g)).
+
+    Raises:
+        AssertionError: If the law is violated.
+    """
     left = run_fn(bind(bind(instance, f), g), ctx)
     right = run_fn(bind(instance, lambda value: bind(f(value), g)), ctx)
-    assert left == right
+    if left != right:
+        raise AssertionError('monad associativity law violated')

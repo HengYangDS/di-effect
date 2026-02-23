@@ -9,6 +9,7 @@ Boundary: No client lifecycle management.
 # Imports
 # ============================================================================
 
+import re
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
@@ -32,6 +33,12 @@ __all__ = [
     'read_duckdb_source',
     'write_duckdb_sink',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_IDENTIFIER_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 # ============================================================================
 # Public API
@@ -76,7 +83,7 @@ def write_duckdb_sink(
     sink_table = metadata.get('sink.table')
     if sink_table is None:
         raise ValueError('sink.table is required for duckdb sink')
-    table = normalize_non_empty_str(str(sink_table), field='sink.table')
+    table = _normalize_identifier(str(sink_table), field='sink.table')
     mode = str(metadata.get('sink.mode') or 'append').lower()
     row_list, _ = _coerce_row_payload(rows)
     params = _resolve_params(metadata, 'sink.params')
@@ -117,8 +124,11 @@ def _read_duckdb_rows(
             sql_text = read_sql_file(sql_path)
             cursor = conn.execute(sql_text, dict(params))
         else:
-            table_name = normalize_non_empty_str(table, field='source.table')
-            cursor = conn.execute('SELECT * FROM "{}"'.format(table_name))
+            if table is None:
+                raise ValueError('source.table is required for duckdb source')
+            table_name = _normalize_identifier(table, field='source.table')
+            # Table name validated by _normalize_identifier.
+            cursor = conn.execute('SELECT * FROM "{}"'.format(table_name))  # nosec
         if mode == SQL_MODE_EXECUTE:
             committer = getattr(conn, 'commit', None)
             if callable(committer):
@@ -148,7 +158,9 @@ def _write_duckdb_rows(
         raise ValueError('sink.database is required for duckdb sink')
     if not rows:
         return 0
-    columns = list(rows[0].keys())
+    columns = [str(column) for column in rows[0]]
+    for column in columns:
+        _normalize_identifier(column, field='sink.columns')
     column_defs = ', '.join(
         '"{0}" {1}'.format(column, _sqlite_type(rows[0][column])) for column in columns
     )
@@ -159,19 +171,21 @@ def _write_duckdb_rows(
     conn = factory(database, module=module)
     try:
         if mode == 'overwrite':
+            # Table name validated by _normalize_identifier.
             conn.execute(f'DROP TABLE IF EXISTS "{table}"')
+        # Table name and columns validated by _normalize_identifier.
         conn.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({column_defs})')
         values = [[row.get(column) for column in columns] for row in rows]
         executemany = getattr(conn, 'executemany', None)
         if callable(executemany):
             executemany(
-                f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',
+                f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',  # nosec
                 values,
             )
         else:
             for row in values:
                 conn.execute(
-                    f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',
+                    f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',  # nosec
                     row,
                 )
     finally:
@@ -179,3 +193,22 @@ def _write_duckdb_rows(
         if callable(closer):
             closer()
     return len(rows)
+
+
+def _normalize_identifier(value: str, *, field: str) -> str:
+    """Normalize SQL identifier (table/column name).
+
+    Args:
+        value (str): Raw identifier value.
+        field (str): Metadata field name for error reporting.
+
+    Returns:
+        str: Normalized identifier.
+
+    Raises:
+        ValueError: If the identifier is invalid.
+    """
+    normalized = normalize_non_empty_str(value, field=field)
+    if not _IDENTIFIER_RE.match(normalized):
+        raise ValueError(f'{field} must be a valid SQL identifier')
+    return normalized

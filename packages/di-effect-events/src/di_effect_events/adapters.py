@@ -156,8 +156,9 @@ class PostgresEventStore:
         """
         cursor = self._connection.cursor()
         try:
+            # Table name validated by _validate_table_name.
             cursor.execute(
-                f'INSERT INTO {self._table} (event_id, event_type, payload, metadata, occurred_at) '
+                f'INSERT INTO {self._table} (event_id, event_type, payload, metadata, occurred_at) '  # nosec
                 'VALUES (%s, %s, %s, %s, %s)',
                 (
                     event.event_id,
@@ -185,18 +186,20 @@ class PostgresEventStore:
         cursor = self._connection.cursor()
         try:
             if event_type is None:
+                # Table name validated by _validate_table_name.
                 cursor.execute(
                     (
                         'SELECT event_id, event_type, payload, metadata, occurred_at '
-                        f'FROM {self._table}'
+                        f'FROM {self._table}'  # nosec
                     ),
                 )
             else:
                 normalized = normalize_non_empty_str(event_type, field='event_type')
+                # Table name validated by _validate_table_name.
                 cursor.execute(
                     (
                         'SELECT event_id, event_type, payload, metadata, occurred_at '
-                        f'FROM {self._table} WHERE event_type = %s'
+                        f'FROM {self._table} WHERE event_type = %s'  # nosec
                     ),
                     (normalized,),
                 )

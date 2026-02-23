@@ -26,7 +26,7 @@ from scripts._shared._typer import typer
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'import-linter' / 'import-linter.ini'
+DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'python' / 'import-linter.ini'
 DEFAULT_CACHE_DIR = SCRIPT_ROOT / 'var' / 'cache' / 'import-linter'
 
 # ============================================================================

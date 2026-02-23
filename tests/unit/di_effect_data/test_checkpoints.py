@@ -206,6 +206,11 @@ def test_postgres_checkpoint_store_requires_connection():
         PostgresCheckpointStore(connection=_FakeConnection(), extra=True)
 
 
+def test_postgres_checkpoint_store_rejects_invalid_table():
+    with pytest.raises(ValueError, match='table must be a valid'):
+        PostgresCheckpointStore(connection=_FakeConnection(), table='bad-table')
+
+
 def test_postgres_checkpoint_store_load_missing_and_mapping_payload():
     class _Cursor:
         def __init__(self, row):
@@ -252,6 +257,26 @@ def test_postgres_checkpoint_store_load_none_payload():
 
     store = PostgresCheckpointStore(connection=_Conn())
     assert store.load('orders') is None
+
+
+def test_postgres_checkpoint_store_rejects_non_mapping_payload():
+    class _Cursor:
+        def execute(self, query, params=None):
+            return None
+
+        def fetchone(self):
+            return ('[1, 2]',)
+
+        def close(self):
+            return None
+
+    class _Conn:
+        def cursor(self):
+            return _Cursor()
+
+    store = PostgresCheckpointStore(connection=_Conn())
+    with pytest.raises(TypeError):
+        store.load('orders')
 
 
 def test_postgres_checkpoint_store_save_requires_mapping():

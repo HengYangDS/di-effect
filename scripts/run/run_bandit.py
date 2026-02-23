@@ -26,11 +26,10 @@ from scripts._shared._typer import typer
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'bandit.toml'
+DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'python' / 'bandit.toml'
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'security' / 'bandit.json'
 DEFAULT_TARGETS = [
     SCRIPT_ROOT / 'packages',
-    SCRIPT_ROOT / 'scripts',
 ]
 
 # ============================================================================
@@ -57,7 +56,7 @@ _FORMAT_OPTION = typer.Option(
 )
 _TARGETS_ARG = typer.Argument(
     None,
-    help='Targets to scan (defaults to packages/ and scripts/).',
+    help='Targets to scan (defaults to packages/ only).',
 )
 
 

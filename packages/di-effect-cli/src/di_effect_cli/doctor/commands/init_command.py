@@ -9,7 +9,8 @@ Boundary: Does not implement scaffold generation logic.
 # Imports
 # ============================================================================
 
-import subprocess
+# Internal CLI invokes known scripts.
+import subprocess  # nosec B404
 import sys
 from pathlib import Path
 from typing import Any
@@ -243,7 +244,8 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
             if dry_run:
                 messages.append(f'Would run: {" ".join(command)}')
             else:
-                result = subprocess.run(command, cwd=str(root), check=False)
+                # Command built from repo paths and CLI options.
+                result = subprocess.run(command, cwd=str(root), check=False)  # nosec
                 if result.returncode != 0:
                     raise typer.Exit(code=result.returncode)
 

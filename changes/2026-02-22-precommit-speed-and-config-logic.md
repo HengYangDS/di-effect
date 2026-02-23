@@ -2,7 +2,7 @@
 
 ## Date
 
-2026-02-23
+2026-02-22
 
 ---
 
@@ -11,6 +11,10 @@
 - Add `make precommit-fast`, `make test-changed`, and `make test-changed-fast` for faster loops.
 - Increase parallelism for SSOT doc format/size checks in pre-commit.
 - Move lint baselines and Vale style rules into `rules/lint` to keep `.config` config-only.
+- Group Python lint configs under `.config/lint/python` (Bandit, Import Linter, docstrings).
+- Flatten lint configs under each domain to avoid nested per-tool subfolders.
+- Use `PYTHON_DATAENG_LOCK` to pin the dataeng optional lockfile (override default Python when
+  needed).
 - Rename the PyCharm module template to `project.iml` and update sync paths.
 - Expand `.config` documentation to clarify classification and env/tooling rules.
 
@@ -25,10 +29,15 @@
 - `.config/README.md`
 - `.config/env/README.md`
 - `.config/tooling/README.md`
+- `.config/requirements/README.md`
 - `.config/lint/README.md`
-- `.config/lint/docstrings/README.md`
+- `.config/lint/python/README.md`
+- `.config/lint/python/docstrings/README.md`
+- `.config/lint/python/bandit.toml`
+- `.config/lint/python/import-linter.ini`
+- `.config/lint/python/docstr-coverage.yaml`
 - `.config/lint/prose/README.md`
-- `.config/lint/prose/vale/vale.ini`
+- `.config/lint/prose/vale.ini`
 - `.config/ide/README.md`
 - `.config/ide/pycharm/project.iml`
 - `pyproject.toml`

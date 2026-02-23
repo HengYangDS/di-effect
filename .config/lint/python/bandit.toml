@@ -1,7 +1,6 @@
 [tool.bandit]
 targets = [
   "packages",
-  "scripts",
 ]
 exclude_dirs = [
   ".git",

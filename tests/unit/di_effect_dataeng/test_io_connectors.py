@@ -253,6 +253,22 @@ def test_read_rdbms_source_sql_file():
         assert rows[0]['order_id'] == 2
 
 
+def test_write_rdbms_sink_rejects_invalid_table():
+    with pytest.raises(ValueError, match='sink.table'):
+        write_rdbms_sink({'sink.table': 'bad-table'}, [{'order_id': 1}])
+
+
+def test_write_rdbms_sink_rejects_invalid_columns():
+    with pytest.raises(ValueError, match='sink.columns'):
+        write_rdbms_sink(
+            {
+                'sink.table': 'orders',
+                'sink.database': ':memory:',
+            },
+            [{'bad-column': 1}],
+        )
+
+
 def test_register_file_io_csv_roundtrip():
     with tempfile.TemporaryDirectory() as tmpdir:
         base_dir = Path(tmpdir)
@@ -499,6 +515,11 @@ def test_read_api_source_form_body_and_text(monkeypatch):
     assert request.data == b'x=y'
 
 
+def test_read_api_source_rejects_non_http_scheme():
+    with pytest.raises(ValueError, match='http or https'):
+        read_api_source({'source.url': 'file:///tmp/orders.json', 'source.format': 'json'})
+
+
 def test_read_file_source_json_jsonl_and_binlog(tmp_path):
     json_path = tmp_path / 'orders.json'
     json_path.write_text(json.dumps([{'order_id': 1}, {'order_id': 2}]), encoding='utf-8')
@@ -705,6 +726,22 @@ def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):
         }
     )
     assert result[0]['order_id'] == 1
+
+
+def test_write_duckdb_sink_rejects_invalid_table():
+    with pytest.raises(ValueError, match='sink.table'):
+        write_duckdb_sink({'sink.table': 'bad-table'}, [{'order_id': 1}])
+
+
+def test_write_duckdb_sink_rejects_invalid_columns():
+    with pytest.raises(ValueError, match='sink.columns'):
+        write_duckdb_sink(
+            {
+                'sink.table': 'orders',
+                'sink.database': ':memory:',
+            },
+            [{'bad-column': 1}],
+        )
 
 
 def test_register_object_store_io_jsonl_roundtrip():

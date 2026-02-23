@@ -106,6 +106,9 @@ class Lazy(Generic[T]):
 
         Returns:
             Resolved dependency instance.
+
+        Raises:
+            ContractError: When async resolution state is invalid.
         """
         if self._instance is not _LAZY_UNRESOLVED:
             return self._instance
@@ -114,7 +117,8 @@ class Lazy(Generic[T]):
         if value is not _LAZY_UNRESOLVED:
             return value
 
-        assert pending is not None
+        if pending is None:
+            raise ContractError('Lazy pending task missing')
 
         result = await self._await_pending(pending)
         await self._finalize_pending(pending, result)

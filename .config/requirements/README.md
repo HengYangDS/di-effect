@@ -33,7 +33,8 @@ Generated dependency snapshots derived from `pyproject.toml`.
 - Optional splits are mutually exclusive; choose one per environment.
 - Pydantic2 profiles are isolated to avoid dependency conflicts. Use the base file plus at most one
   profile per environment.
-- Pydantic2 manifests include constraints from `tool.di_effect.optional_requirements_constraints`
-  to keep dev tooling compatible (for example `markdown-it-py<4`, `packaging>=26`).
-- The dataeng profile (soda) can require a Rust toolchain when `dask-sql` wheels are unavailable
-  (for example, Windows + Python 3.12).
+- Pydantic2 manifests include constraints from `tool.di_effect.optional_requirements_constraints` to
+  keep dev tooling compatible (for example `markdown-it-py<4`, `packaging>=26`).
+- The dataeng profile (soda) is limited to Python >=3.9,\<3.12 because `dask-sql` wheels are
+  unavailable for Python 3.12 on Windows. The py312 dataeng lock includes only shared constraints;
+  recompile with Python 3.11 to pin soda dependencies for supported versions.

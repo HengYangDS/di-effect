@@ -6,14 +6,20 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 
 ## Layout
 
-- `prose/codespell.ini`: codespell config (pre-commit codespell hook).
-- `prose/vale/vale.ini`: Vale config (styles in `rules/lint/vale/styles/`).
+### Python
+
+- `python/README.md`: Entry point for Python lint configs.
+- `python/bandit.toml`: Bandit config (`scripts.run.run_bandit`).
+- `python/import-linter.ini`: Import Linter config (`scripts.run.run_import_linter`).
+- `python/docstr-coverage.yaml`: Docstring coverage config (`scripts.run.run_docstr_coverage`).
+
+### Markdown + Prose
+
 - `markdown/.markdownlint-cli2.yaml`: markdownlint config (`scripts.checks.check_markdown_lint`).
 - `markdown/mermaid.json`: Mermaid CLI config (`scripts.checks.check_mermaid_render`).
 - `markdown/.mdformat.toml`: mdformat config (`scripts.run.run_markdown_format`).
-- `import-linter/import-linter.ini`: Import Linter config (`scripts.run.run_import_linter`).
-- `bandit.toml`: Bandit config (`scripts.run.run_bandit`).
-- `docstr-coverage.yaml`: docstr-coverage config (`scripts.run.run_docstr_coverage`).
+- `prose/codespell.ini`: codespell config (pre-commit codespell hook).
+- `prose/vale.ini`: Vale config (styles in `rules/lint/vale/styles/`).
 
 ---
 
@@ -29,3 +35,4 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 
 - Pre-commit config lives at repo root: `.pre-commit-config.yaml`.
 - Markdown sub-readmes: `prose/README.md`, `markdown/README.md`.
+- Docstrings guidance: `python/docstrings/README.md`.

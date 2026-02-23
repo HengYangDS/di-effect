@@ -9,6 +9,8 @@ DAG_ID ?=
 RUN_ID ?=
 STATES ?= failed,queued
 PYTHON_DEFAULT ?= $(shell python -m scripts._shared.print_python_default)
+# Dataeng optional deps exclude py312; override to 3.11 to pin soda deps.
+PYTHON_DATAENG_LOCK ?= $(PYTHON_DEFAULT)
 RUFF_PATHS = packages scripts tests examples tools docs conftest.py sitecustomize.py
 
 # ------------------------------------------------------------------------------
@@ -197,7 +199,7 @@ lock-optional-pydantic2-db:
 	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-db.txt -o .config/requirements/requirements-optional-pydantic2-db.lock
 
 lock-optional-pydantic2-dataeng:
-	uv pip compile --python $(PYTHON_DEFAULT) .config/requirements/requirements-optional-pydantic2-dataeng.txt -o .config/requirements/requirements-optional-pydantic2-dataeng.lock
+	uv pip compile --python $(PYTHON_DATAENG_LOCK) .config/requirements/requirements-optional-pydantic2-dataeng.txt -o .config/requirements/requirements-optional-pydantic2-dataeng.lock
 
 # ------------------------------------------------------------------------------
 # Maintenance

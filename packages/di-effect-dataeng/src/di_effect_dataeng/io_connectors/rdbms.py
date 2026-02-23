@@ -9,6 +9,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
+import re
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -39,6 +40,12 @@ __all__ = [
     'read_rdbms_source',
     'write_rdbms_sink',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_IDENTIFIER_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 # ============================================================================
 # Public API
@@ -94,14 +101,20 @@ def read_rdbms_source(
 
     if hasattr(active_executor, 'fetch_sql') and sql_mode != SQL_MODE_EXECUTE:
         fetch_sql = active_executor.fetch_sql
-        result = fetch_sql('SELECT * FROM "{}"'.format(table), sql_params)
+        table_name = _normalize_identifier(str(table), field='source.table')
+        # Table name validated by _normalize_identifier.
+        result = fetch_sql('SELECT * FROM "{}"'.format(table_name), sql_params)  # nosec
         return _normalize_rows(result)
 
     if hasattr(active_executor, 'execute_sql'):
         execute_sql = active_executor.execute_sql
-        return execute_sql('SELECT * FROM "{}"'.format(table), sql_params)
+        table_name = _normalize_identifier(str(table), field='source.table')
+        # Table name validated by _normalize_identifier.
+        return execute_sql('SELECT * FROM "{}"'.format(table_name), sql_params)  # nosec
 
-    temp_sql = 'SELECT * FROM "{}"'.format(table)
+    table_name = _normalize_identifier(str(table), field='source.table')
+    # Table name validated by _normalize_identifier.
+    temp_sql = 'SELECT * FROM "{}"'.format(table_name)  # nosec
     with tempfile.NamedTemporaryFile(delete=False, suffix='.sql') as temp_handle:
         temp_handle.write(temp_sql.encode('utf-8'))
         temp_path = Path(temp_handle.name)
@@ -115,7 +128,7 @@ def read_rdbms_source(
             temp_path.unlink()
 
 
-def write_rdbms_sink(
+def write_rdbms_sink(  # noqa: C901 - explicit sink flow and backend branching
     metadata: Mapping[str, object],
     rows: object,
     *,
@@ -126,7 +139,7 @@ def write_rdbms_sink(
     sink_table = metadata.get('sink.table')
     if sink_table is None:
         raise ValueError('sink.table is required for rdbms sink')
-    table = normalize_non_empty_str(str(sink_table), field='sink.table')
+    table = _normalize_identifier(str(sink_table), field='sink.table')
     mode = str(metadata.get('sink.mode') or 'append').lower()
     row_list, row_count = _coerce_row_payload(rows)
 
@@ -160,16 +173,20 @@ def write_rdbms_sink(
 
     if mode == 'overwrite' and hasattr(active_executor, 'execute_sql'):
         execute_sql = active_executor.execute_sql
-        execute_sql(f'DELETE FROM "{table}"')
+        # Table name validated by _normalize_identifier.
+        execute_sql(f'DELETE FROM "{table}"')  # nosec
 
     if hasattr(active_executor, 'execute_sql'):
         execute_sql = active_executor.execute_sql
-        columns = list(row_list[0].keys()) if row_list else []
+        columns = [str(column) for column in row_list[0]] if row_list else []
+        for column in columns:
+            _normalize_identifier(column, field='sink.columns')
         if not columns:
             return 0
         insert_cols = ', '.join(f'"{column}"' for column in columns)
         placeholders = ', '.join(f':{column}' for column in columns)
-        sql = f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})'
+        # Table and column names validated by _normalize_identifier.
+        sql = f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})'  # nosec
         for row in row_list:
             execute_sql(sql, row)
         return row_count or 0
@@ -202,8 +219,11 @@ def _read_sqlite_rows(
             sql_text = read_sql_file(sql_path)
             cursor.execute(sql_text, dict(params))
         else:
-            table_name = normalize_non_empty_str(table, field='source.table')
-            cursor.execute('SELECT * FROM "{}"'.format(table_name))
+            if table is None:
+                raise ValueError('source.table is required for sqlite fallback')
+            table_name = _normalize_identifier(table, field='source.table')
+            # Table name validated by _normalize_identifier.
+            cursor.execute('SELECT * FROM "{}"'.format(table_name))  # nosec
         if mode == SQL_MODE_EXECUTE:
             conn.commit()
             return cursor.rowcount
@@ -226,7 +246,9 @@ def _write_sqlite_rows(
         raise ValueError('sink.database is required for sqlite fallback')
     if not rows:
         return 0
-    columns = list(rows[0].keys())
+    columns = [str(column) for column in rows[0]]
+    for column in columns:
+        _normalize_identifier(column, field='sink.columns')
     column_defs = ', '.join(
         '"{0}" {1}'.format(column, _sqlite_type(rows[0][column])) for column in columns
     )
@@ -237,11 +259,13 @@ def _write_sqlite_rows(
     try:
         cursor = conn.cursor()
         if mode == 'overwrite':
+            # Table name validated by _normalize_identifier.
             cursor.execute(f'DROP TABLE IF EXISTS "{table}"')
+        # Table and column names validated by _normalize_identifier.
         cursor.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({column_defs})')
         values = [[row.get(column) for column in columns] for row in rows]
         cursor.executemany(
-            f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',
+            f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',  # nosec
             values,
         )
         conn.commit()
@@ -250,3 +274,22 @@ def _write_sqlite_rows(
             cursor.close()
         conn.close()
     return len(rows)
+
+
+def _normalize_identifier(value: str, *, field: str) -> str:
+    """Normalize SQL identifier (table/column name).
+
+    Args:
+        value (str): Raw identifier value.
+        field (str): Metadata field name for error reporting.
+
+    Returns:
+        str: Normalized identifier.
+
+    Raises:
+        ValueError: If the identifier is invalid.
+    """
+    normalized = normalize_non_empty_str(value, field=field)
+    if not _IDENTIFIER_RE.match(normalized):
+        raise ValueError(f'{field} must be a valid SQL identifier')
+    return normalized

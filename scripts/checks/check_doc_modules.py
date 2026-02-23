@@ -4,18 +4,25 @@
 # Imports
 # ============================================================================
 
-import argparse
 import shlex
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterable
 from typing import List
+from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
@@ -31,17 +38,48 @@ PLACEHOLDER_TOKENS = ('path.to', 'your_example', 'your.example')
 # CLI
 # ============================================================================
 
+app = typer.Typer(
+    help='Validate python -m commands that reference local modules.',
+    add_completion=False,
+)
 
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description='Validate python -m commands that reference local modules.',
+_PATHS_ARG = typer.Argument(
+    None,
+    help='Markdown files or directories to scan (defaults to docs/examples/README).',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: Optional[List[str]] = _PATHS_ARG,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(paths=paths)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
     )
-    parser.add_argument(
-        'paths',
-        nargs='*',
-        help='Markdown files or directories to scan (defaults to docs/examples/README).',
-    )
-    return parser
+    root = repo_root()
+    raw_paths = [Path(item) for item in (args.paths or [])]
+    md_paths = _expand_paths(raw_paths or _default_paths(root), root)
+    if not md_paths:
+        emit_line('No markdown files to check.')
+        return 0
+    missing = _check_modules(md_paths, root)
+    if not missing:
+        emit_line('Doc module commands look valid.')
+        return 0
+    emit_line('Doc module commands not found:')
+    for line in _format_missing(missing, root):
+        emit_line(line)
+    return 1
 
 
 # ============================================================================
@@ -137,23 +175,8 @@ def _format_missing(entries: Sequence[Tuple[str, Path, int, str]], root: Path) -
 # ============================================================================
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = _build_parser()
-    args = parser.parse_args(argv)
-    root = repo_root()
-    raw_paths = [Path(item) for item in args.paths]
-    md_paths = _expand_paths(raw_paths or _default_paths(root), root)
-    if not md_paths:
-        emit_line('No markdown files to check.')
-        return 0
-    missing = _check_modules(md_paths, root)
-    if not missing:
-        emit_line('Doc module commands look valid.')
-        return 0
-    emit_line('Doc module commands not found:')
-    for line in _format_missing(missing, root):
-        emit_line(line)
-    return 1
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':

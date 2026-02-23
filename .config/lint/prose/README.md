@@ -7,7 +7,7 @@ Configs for prose linting (codespell and Vale).
 ## Files
 
 - `codespell.ini`: codespell config.
-- `vale/vale.ini`: Vale config (styles in `rules/lint/vale/styles/`).
+- `vale.ini`: Vale config (styles in `rules/lint/vale/styles/`).
 
 ---
 

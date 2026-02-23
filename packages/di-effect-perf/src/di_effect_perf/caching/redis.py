@@ -9,7 +9,8 @@ Boundary: No in-memory caching or persistence beyond Redis.
 # Imports
 # ============================================================================
 
-import pickle
+# Cache uses trusted in-process payloads.
+import pickle  # nosec B403
 from typing import Any
 from typing import Optional
 
@@ -45,6 +46,8 @@ class RedisCache(AsyncCacheBase):
         ...     return expensive_computation()
     """
 
+    cache_feature = 'perf.cached_redis'
+
     def __init__(self, host: str = 'localhost', port: int = 6379, db: int = 0, **kwargs):
         """Initialize Redis cache.
 
@@ -56,8 +59,6 @@ class RedisCache(AsyncCacheBase):
         """
         redis = _AIREDIS.require('RedisCache')
         self.redis = redis.Redis(host=host, port=port, db=db, **kwargs)
-
-    cache_feature = 'perf.cached_redis'
 
     async def get(self, key: str) -> Optional[Any]:
         """Get value from cache.
@@ -71,7 +72,7 @@ class RedisCache(AsyncCacheBase):
         value = await self.redis.get(key)
         if value is None:
             return None
-        return pickle.loads(value)
+        return pickle.loads(value)  # nosec B301
 
     async def set(self, key: str, value: Any, ttl: Optional[int] = None) -> None:
         """Set value in cache.
@@ -81,7 +82,7 @@ class RedisCache(AsyncCacheBase):
             value: Value to cache
             ttl: Time to live in seconds
         """
-        serialized = pickle.dumps(value)
+        serialized = pickle.dumps(value)  # nosec B301
         if ttl:
             await self.redis.setex(key, ttl, serialized)
         else:

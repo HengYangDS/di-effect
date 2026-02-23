@@ -8,4 +8,4 @@
 markdown-it-py<4
 packaging>=26
 
-soda-core-pandas-dask>=3.5.0; python_version >= '3.8'
+soda-core-pandas-dask>=3.5.0; python_version >= '3.9' and python_version < '3.12'

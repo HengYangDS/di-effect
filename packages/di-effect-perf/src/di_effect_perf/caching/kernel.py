@@ -11,7 +11,9 @@ Boundary: Does not select cache backends.
 
 import hashlib
 import inspect
-import pickle
+
+# Pickle is used only for cache key hashing.
+import pickle  # nosec B403
 from typing import Any
 from typing import Callable
 from typing import Optional
@@ -236,7 +238,7 @@ def _serialize_arg(arg: Any) -> str:
     try:
         if isinstance(arg, (str, int, float, bool, type(None))):
             return repr(arg)
-        return hashlib.sha256(pickle.dumps(arg)).hexdigest()
+        return hashlib.sha256(pickle.dumps(arg)).hexdigest()  # nosec B301
     except (AttributeError, TypeError, ValueError, pickle.PickleError):
         return type(arg).__name__
 

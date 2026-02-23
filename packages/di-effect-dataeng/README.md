@@ -31,7 +31,7 @@ Import explicit submodules; the package root exports no public API.
 
 - `great_expectations`
 - `pandas`
-- `soda`
+- `soda` (Python >=3.9,\<3.12)
 - `all` (union of extras)
 
 See pyproject.toml for exact requirements.

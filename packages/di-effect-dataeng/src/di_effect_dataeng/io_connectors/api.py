@@ -17,6 +17,7 @@ from typing import Optional
 from urllib.error import HTTPError
 from urllib.error import URLError
 from urllib.parse import urlencode
+from urllib.parse import urlparse
 from urllib.request import Request
 from urllib.request import urlopen
 
@@ -44,6 +45,9 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
     url = metadata.get('source.url') or metadata.get('source.uri')
     if not url:
         raise ValueError('source.url is required for api source')
+    parsed_url = urlparse(str(url))
+    if parsed_url.scheme and parsed_url.scheme not in ('http', 'https'):
+        raise ValueError('source.url must use http or https scheme')
     params = _resolve_params(metadata, 'source.params')
     method = str(params.pop('method', 'GET')).upper()
     headers = params.pop('headers', None)
@@ -116,7 +120,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
                 for key, value in headers.items():
                     request.add_header(str(key), str(value))
             timeout_value = _coerce_float(timeout) if timeout is not None else None
-            with urlopen(request, timeout=timeout_value) as response:
+            with urlopen(request, timeout=timeout_value) as response:  # nosec B310
                 payload = response.read()
             last_error = None
             break
@@ -140,7 +144,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
         if wait_s > 0:
             delay = min(max_wait_s, wait_s * (backoff ** max(attempt - 1, 0)))
             if jitter_s > 0:
-                delay += random.random() * jitter_s
+                delay += random.random() * jitter_s  # nosec B311
             time.sleep(delay)
     if last_error is not None:
         raise last_error

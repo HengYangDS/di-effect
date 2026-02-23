@@ -25,7 +25,7 @@ from scripts._shared._typer import typer
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'docstr-coverage.yaml'
+DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'python' / 'docstr-coverage.yaml'
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'quality' / 'docstr-coverage.txt'
 
 # ============================================================================

@@ -10,6 +10,7 @@ Boundary: Does not manage scheduler state or retries.
 # ============================================================================
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 from typing import Dict
@@ -31,6 +32,12 @@ __all__ = [
     'RedisCheckpointStore',
     'resolve_checkpoint_store',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_TABLE_NAME_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?$')
 
 # ============================================================================
 # Public API
@@ -226,8 +233,7 @@ class RedisCheckpointStore(CheckpointStore):
         if not isinstance(checkpoint, Mapping):
             raise TypeError('checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
-        payload = json.dumps(checkpoint, sort_keys=True)
-        self._client.set(key, payload)
+        self._client.set(key, json.dumps(checkpoint, sort_keys=True))
 
 
 class PostgresCheckpointStore(CheckpointStore):
@@ -288,12 +294,16 @@ class PostgresCheckpointStore(CheckpointStore):
 
         Returns:
             Stored checkpoint payload or None when missing.
+
+        Raises:
+            TypeError: When the stored payload is not a mapping.
         """
         key = normalize_non_empty_str(key, field='key')
         cursor = self._connection.cursor()
         try:
+            # Table name validated by _normalize_table_name.
             cursor.execute(
-                f'SELECT payload FROM {self._table} WHERE key = %s',
+                f'SELECT payload FROM {self._table} WHERE key = %s',  # nosec
                 (key,),
             )
             row = cursor.fetchone()
@@ -308,7 +318,10 @@ class PostgresCheckpointStore(CheckpointStore):
             return None
         if isinstance(payload, Mapping):
             return payload
-        return json.loads(payload)
+        payload = json.loads(payload)
+        if not isinstance(payload, Mapping):
+            raise TypeError('checkpoint payload must be a mapping')
+        return payload
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to Postgres.
@@ -323,15 +336,16 @@ class PostgresCheckpointStore(CheckpointStore):
         if not isinstance(checkpoint, Mapping):
             raise TypeError('checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
-        payload = json.dumps(checkpoint, sort_keys=True)
+        payload_json = json.dumps(checkpoint, sort_keys=True)
         cursor = self._connection.cursor()
         try:
+            # Table name validated by _normalize_table_name.
             cursor.execute(
-                f'INSERT INTO {self._table} (key, payload, updated_at) '
+                f'INSERT INTO {self._table} (key, payload, updated_at) '  # nosec
                 'VALUES (%s, %s, NOW()) '
                 'ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, '
                 'updated_at = EXCLUDED.updated_at',
-                (key, payload),
+                (key, payload_json),
             )
             if hasattr(self._connection, 'commit'):
                 self._connection.commit()
@@ -381,5 +395,18 @@ def resolve_checkpoint_store(
 
 
 def _normalize_table_name(table: str) -> str:
-    """Normalize table name."""
-    return normalize_non_empty_str(table, field='table')
+    """Normalize table name.
+
+    Args:
+        table (str): Table name to normalize.
+
+    Returns:
+        str: Normalized table name.
+
+    Raises:
+        ValueError: If the table name is not a valid identifier.
+    """
+    normalized = normalize_non_empty_str(table, field='table')
+    if not _TABLE_NAME_RE.match(normalized):
+        raise ValueError('table must be a valid identifier (optionally schema-qualified)')
+    return normalized

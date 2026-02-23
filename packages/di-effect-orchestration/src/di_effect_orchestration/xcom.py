@@ -10,7 +10,9 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # ============================================================================
 
 import json
-import pickle
+
+# Pickle is used only for trusted, internal payload serialization.
+import pickle  # nosec B403
 import shutil
 import time
 from pathlib import Path
@@ -131,7 +133,7 @@ def externalize_payload(
         path.write_text(serialized, encoding='utf-8')
         return {'__di_effect_ref__': 'file', 'format': 'json', 'path': str(path)}
     except (TypeError, ValueError):
-        data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+        data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)  # nosec B301
         if len(data) <= max_bytes:
             return payload
         path = run_dir / f'{safe_key}_try{attempt}.pickle'
@@ -160,7 +162,7 @@ def materialize_payload(value: object) -> object:
         raise FileNotFoundError(f'XCom external payload missing: {path}')
     fmt = str(value.get('format') or 'json').lower()
     if fmt == 'pickle':
-        return pickle.loads(path.read_bytes())
+        return pickle.loads(path.read_bytes())  # nosec B301
     return json.loads(path.read_text(encoding='utf-8'))
 
 
