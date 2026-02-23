@@ -15,6 +15,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -27,8 +29,6 @@ from scripts._shared._script_utils import ensure_duckdb_path
 from scripts._shared._script_utils import load_env_file
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
 
 # ============================================================================
 # Config

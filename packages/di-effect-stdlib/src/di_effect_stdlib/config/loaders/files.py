@@ -57,7 +57,7 @@ def load_json_file(path: str) -> Dict[str, Any]:
         path,
         json.load,
         mode='r',
-        encoding=DEFAULT_ENCODING,
+        encoding='utf-8-sig',
         read_error='Failed to read JSON config file',
         parse_error='Failed to parse JSON config file',
         mapping_error='JSON config must be a mapping',

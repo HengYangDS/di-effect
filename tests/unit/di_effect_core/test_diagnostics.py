@@ -66,9 +66,35 @@ def test_diagnostics_report_from_payload_report():
     assert module.DiagnosticsReport.from_payload(report) is report
 
 
+def test_diagnostics_report_from_payload_defaults_and_identity():
+    module = _reload_diagnostics()
+    report = module.DiagnosticsReport.from_payload({'message': 'hello'}, code='DI-TEST-006')
+    assert report.message == 'hello'
+    assert module.DiagnosticsReport.from_payload(report) is report
+
+
 def test_diagnostics_report_iter_and_len_with_payload_keys():
     module = _reload_diagnostics()
     payload = {'code': 'override', 'message': 'override', 'x': 1}
     report = module.DiagnosticsReport(code='DI-TEST-005', message='ok', payload=payload)
     assert set(iter(report)) == {'code', 'message', 'x'}
     assert len(report) == 3
+
+
+def test_diagnostics_report_payload_value_branch():
+    module = _reload_diagnostics()
+    report = module.DiagnosticsReport.from_payload('raw')
+    assert report.payload == {'value': 'raw'}
+    assert report.code is None
+    assert report.message is None
+
+
+def test_diagnostics_report_code_message_outside_payload():
+    module = _reload_diagnostics()
+    report = module.DiagnosticsReport(code='DI-TEST-006', message='ok', payload={})
+    data = report.to_dict()
+    assert data == {'code': 'DI-TEST-006', 'message': 'ok'}
+    assert report['code'] == 'DI-TEST-006'
+    assert report['message'] == 'ok'
+    assert set(iter(report)) == {'code', 'message'}
+    assert len(report) == 2

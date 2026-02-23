@@ -1,0 +1,180 @@
+"""CLI runtime helpers.
+
+Responsibility: Provide CLI execution wrappers and error reporting.
+Usage: Use run_app and CLIError in CLI entrypoints.
+Boundary: No command registration or side effects on import.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+import sys
+from typing import Callable
+from typing import Optional
+
+import click
+import typer
+
+from di_effect_cli.output import emit
+from di_effect_cli.output import is_log_json
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'CLIError',
+    'debug_enabled',
+    'evidence_pointer',
+    'report_cli_error',
+    'run_app',
+    'typer',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+DEBUG_ENV = 'DI_EFFECT_CLI_DEBUG'
+EVIDENCE_LOG_ENV = 'DI_EFFECT_EVIDENCE_LOG'
+EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
+
+_BOOL_TRUE = {'1', 'true', 'yes', 'y', 'on'}
+_BOOL_FALSE = {'0', 'false', 'no', 'n', 'off'}
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def debug_enabled() -> bool:
+    """Return True when CLI debug mode is enabled.
+
+    Returns:
+        bool: True when CLI debug mode is enabled.
+    """
+    return _parse_env_bool(os.environ.get(DEBUG_ENV), default=False)
+
+
+def evidence_pointer() -> Optional[str]:
+    """Return evidence path from environment, if available.
+
+    Returns:
+        Optional[str]: Evidence path when set.
+    """
+    return _get_env(EVIDENCE_LOG_ENV) or _get_env(EVIDENCE_DIR_ENV)
+
+
+class CLIError(Exception):
+    """User-facing CLI error with optional hint and exit code."""
+
+    def __init__(self, message: str, *, exit_code: int = 1, hint: Optional[str] = None) -> None:
+        """Initialize CLI error.
+
+        Args:
+            message (str): Error message to display.
+            exit_code (int): Exit code to return.
+            hint (Optional[str]): Optional hint for remediation.
+        """
+        super().__init__(message)
+        self.message = message
+        self.exit_code = exit_code
+        self.hint = hint
+
+
+def report_cli_error(
+    message: str,
+    *,
+    exit_code: int = 1,
+    hint: Optional[str] = None,
+    evidence: Optional[str] = None,
+) -> int:
+    """Report a CLI error and return the intended exit code.
+
+    Args:
+        message (str): Error message to report.
+        exit_code (int): Exit code to return.
+        hint (Optional[str]): Optional hint for remediation.
+        evidence (Optional[str]): Evidence pointer override.
+
+    Returns:
+        int: Exit code for the CLI.
+    """
+    evidence = evidence or evidence_pointer()
+    if is_log_json():
+        emit(
+            message,
+            level='error',
+            stream=sys.stderr,
+            exit_code=exit_code,
+            hint=hint,
+            evidence=evidence,
+        )
+        return exit_code
+    emit('ERROR: ' + message, level='error', stream=sys.stderr)
+    if hint:
+        emit('Hint: ' + hint, level='error', stream=sys.stderr)
+    if evidence:
+        emit('Evidence: ' + evidence, level='error', stream=sys.stderr)
+    return exit_code
+
+
+def run_app(app: Callable[..., Optional[int]]) -> int:
+    """Run a typer app and normalize exit codes.
+
+    Args:
+        app (Callable[..., Optional[int]]): Typer app callable.
+
+    Returns:
+        int: Normalized exit code.
+
+    Raises:
+        AttributeError: When debug mode is enabled and an attribute error occurs.
+        KeyError: When debug mode is enabled and a key error occurs.
+        OSError: When debug mode is enabled and an OS error occurs.
+        RuntimeError: When debug mode is enabled and a runtime error occurs.
+        TypeError: When debug mode is enabled and a type error occurs.
+        ValueError: When debug mode is enabled and a value error occurs.
+    """
+    try:
+        result = app(standalone_mode=False)
+        return 0 if result is None else result
+    except CLIError as exc:
+        return report_cli_error(exc.message, exit_code=exc.exit_code, hint=exc.hint)
+    except click.ClickException as exc:
+        exc.show()
+        return exc.exit_code
+    except click.exceptions.Exit as exc:
+        return exc.exit_code
+    except KeyboardInterrupt:
+        return report_cli_error('Interrupted.', exit_code=130)
+    except SystemExit as exc:
+        if exc.code is None:
+            return 0
+        return exc.code if isinstance(exc.code, int) else 1
+    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        if debug_enabled():
+            raise
+        return report_cli_error(str(exc))
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _get_env(key: str, default: Optional[str] = None) -> Optional[str]:
+    return os.environ.get(key, default)
+
+
+def _parse_env_bool(value: Optional[str], *, default: bool) -> bool:
+    if value is None:
+        return default
+    normalized = value.strip().lower()
+    if normalized in _BOOL_TRUE:
+        return True
+    if normalized in _BOOL_FALSE:
+        return False
+    return default

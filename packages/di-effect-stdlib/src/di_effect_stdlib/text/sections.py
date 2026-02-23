@@ -1,4 +1,9 @@
-"""Shared helpers for sectioned text files."""
+"""Section parsing helpers for text files.
+
+Responsibility: Locate INI-style [section] blocks in line lists.
+Usage: Use to find or require text sections in tooling files.
+Boundary: No file IO or parsing of nested structures.
+"""
 
 # ============================================================================
 # Imports

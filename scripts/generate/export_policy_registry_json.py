@@ -9,13 +9,13 @@ import sys
 from pathlib import Path
 from typing import Mapping
 
+from di_effect_cli.output import emit_line
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import DATA_PACKAGE
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
-from scripts._shared._text_io import read_text
+from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Config

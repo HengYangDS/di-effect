@@ -13,6 +13,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import EnvReader
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -22,14 +25,11 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import load_env_file
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
 
 # ============================================================================
 # Config

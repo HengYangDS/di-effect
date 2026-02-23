@@ -19,17 +19,18 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
-from scripts._shared._text_io import read_text
-from scripts._shared._text_io import write_text
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Config
@@ -225,10 +226,10 @@ def _process_file(filepath: pathlib.Path, check_only: bool = False) -> bool:
 
 
 def _iter_doc_files(docs_root: Path, *, include_archive: bool) -> list:
-    files = sorted(docs_root.rglob('*.md'))
+    candidates = iter_markdown_paths(REPO_ROOT, [docs_root])
     if include_archive:
-        return files
-    return [path for path in files if '.archive' not in path.parts]
+        return candidates
+    return [path for path in candidates if '.archive' not in path.parts]
 
 
 # ============================================================================

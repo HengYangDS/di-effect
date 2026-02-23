@@ -13,7 +13,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from scripts._shared._text_io import read_text
+from di_effect_stdlib.io.text import read_text
 
 from ._bootstrap import configure_pycache_prefix
 

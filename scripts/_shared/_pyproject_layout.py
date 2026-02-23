@@ -15,12 +15,13 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from scripts._shared._text_io import read_text
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.io.text import read_text
 
 from ._script_utils import packages_root
 from ._script_utils import parse_requirement_name
 from ._script_utils import repo_root
-from ._toml import load_toml_checked
 
 # ============================================================================
 # Config
@@ -152,7 +153,11 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
 
 def _load_toml(path: Path) -> Dict[str, object]:
     """Load TOML."""
-    return load_toml_checked(path)
+    try:
+        return load_toml_file(str(path))
+    except ConfigError as exc:
+        message = f'Failed to parse {path}: {exc.message}'
+        raise ValueError(message) from exc
 
 
 def _is_table_separator(line: str) -> bool:

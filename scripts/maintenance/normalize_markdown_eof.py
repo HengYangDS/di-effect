@@ -9,16 +9,17 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._logging import emit_line
-from scripts._shared._text_io import read_text
-from scripts._shared._text_io import write_text
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
+from scripts._shared._markdown_paths import iter_markdown_paths
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Config
@@ -78,38 +79,8 @@ def run(
 
 
 def _iter_markdown_files(paths: List[Path]) -> List[Path]:
-    if paths:
-        return _expand_paths(paths)
-    paths: List[Path] = []
-    for path in ROOT.rglob('*.md'):
-        rel = path.relative_to(ROOT)
-        if any(part in EXCLUDE_DIRS for part in rel.parts):
-            continue
-        paths.append(path)
-    return paths
-
-
-def _expand_paths(paths: List[Path]) -> List[Path]:
-    expanded: List[Path] = []
-    seen = set()
-    for path in paths:
-        resolved = path if path.is_absolute() else (ROOT / path).resolve()
-        if resolved.is_dir():
-            for md_path in resolved.rglob('*.md'):
-                if _is_excluded(md_path):
-                    continue
-                if md_path not in seen:
-                    seen.add(md_path)
-                    expanded.append(md_path)
-            continue
-        if resolved.suffix.lower() != '.md':
-            continue
-        if _is_excluded(resolved):
-            continue
-        if resolved not in seen:
-            seen.add(resolved)
-            expanded.append(resolved)
-    return expanded
+    candidates = iter_markdown_paths(ROOT, paths or [ROOT], skip_roots=EXCLUDE_DIRS)
+    return [path for path in candidates if not _is_excluded(path)]
 
 
 def _is_excluded(path: Path) -> bool:

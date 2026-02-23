@@ -18,8 +18,8 @@ from urllib import error
 from urllib import parse
 from urllib import request
 
+from di_effect_cli.output import emit_line
 from di_effect_stdlib.config.env import get_env
-from scripts._shared._logging import emit_line
 
 # ============================================================================
 # Helpers

@@ -10,10 +10,7 @@ Boundary: No filesystem or network I/O beyond logger configuration.
 # ============================================================================
 
 import importlib
-import json
 import logging
-from datetime import datetime
-from datetime import timezone
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -22,9 +19,11 @@ from typing import Tuple
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
-from di_effect_core.serde.core import safe_encode
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.logging._shared import _level_to_int
+from di_effect_stdlib.logging.formatting import format_fields
+from di_effect_stdlib.logging.formatting import format_json_message
+from di_effect_stdlib.logging.formatting import format_message
 
 # ============================================================================
 # Dependency Guard
@@ -93,11 +92,11 @@ class ConsoleOutput:
             method(message, **fields)
             return
         if self._json_output:
-            payload = _format_json_message(message, normalized.lower(), fields)
+            payload = format_json_message(message, normalized.lower(), fields)
             self._logger.log(_level_to_int(normalized), payload)
             return
         if fields:
-            message = _format_message(message, fields)
+            message = format_message(message, fields)
         self._logger.log(_level_to_int(normalized), message)
 
     def info(self, message: str, **fields: Any) -> None:
@@ -187,6 +186,18 @@ class ConsoleOutput:
 # ============================================================================
 
 
+def _format_fields(fields: Mapping[str, Any]) -> str:
+    return format_fields(fields)
+
+
+def _format_message(message: str, fields: Mapping[str, Any]) -> str:
+    return format_message(message, fields)
+
+
+def _format_json_message(message: str, level: str, fields: Mapping[str, Any]) -> str:
+    return format_json_message(message, level, fields)
+
+
 def _configure_output(level: str, json_output: bool, pretty: bool) -> None:
     if _CONFIGURED['value']:
         return
@@ -241,40 +252,3 @@ def _normalize_level(level: str) -> str:
     if not level:
         return _DEFAULT_LEVEL
     return str(level).upper()
-
-
-def _format_message(message: str, fields: Mapping[str, Any]) -> str:
-    if not fields:
-        return message
-    if '{' in message:
-        try:
-            return message.format(**fields)
-        except Exception:
-            pass
-    suffix = _format_fields(fields)
-    if not suffix:
-        return message
-    return '{0} {1}'.format(message, suffix)
-
-
-def _format_fields(fields: Mapping[str, Any]) -> str:
-    parts = []
-    for key, value in fields.items():
-        parts.append('{0}={1}'.format(key, value))
-    return ' '.join(parts)
-
-
-def _format_json_message(message: str, level: str, fields: Mapping[str, Any]) -> str:
-    payload = {
-        'ts': _utc_now(),
-        'level': level,
-        'message': message,
-    }
-    if fields:
-        for key, value in fields.items():
-            payload[key] = safe_encode(value)
-    return json.dumps(payload, ensure_ascii=True)
-
-
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

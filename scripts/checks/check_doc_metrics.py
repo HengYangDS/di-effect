@@ -27,10 +27,10 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
 from scripts._shared._doc_utils import resolve_doc_paths
-from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
-from scripts._shared._text_io import read_text
+from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Config

@@ -14,12 +14,13 @@ from typing import Iterable
 from typing import Optional
 from typing import Sequence
 
-from scripts._shared._cli import CLIError
-from scripts._shared._logging import configure_logging
+from di_effect_cli.output import configure_logging
+from di_effect_cli.runtime import CLIError
+from di_effect_cli.runtime import typer
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_toml_file
 from scripts._shared._script_utils import repo_root
-from scripts._shared._text_io import read_text
-from scripts._shared._toml import load_toml
-from scripts._shared._typer import typer
 
 # ============================================================================
 # Exports
@@ -177,18 +178,14 @@ def _load_config_file(path: Path, *, section: Optional[str]) -> Dict[str, Any]:
     suffix = path.suffix.lower()
     if suffix in ('.toml', '.tml'):
         try:
-            data = load_toml(path)
-        except OSError as exc:
-            raise CLIError(f'Failed to read config file: {path}', exit_code=2) from exc
+            data = load_toml_file(str(path))
+        except ConfigError as exc:
+            raise CLIError(exc.message, exit_code=2) from exc
     elif suffix in ('.json',):
         try:
-            content = read_text(path, encoding='utf-8-sig')
-        except OSError as exc:
-            raise CLIError(f'Failed to read config file: {path}', exit_code=2) from exc
-        try:
-            data = json.loads(content)
-        except json.JSONDecodeError as exc:
-            raise CLIError(f'Invalid JSON in config file: {path}', exit_code=2) from exc
+            data = load_json_file(str(path))
+        except ConfigError as exc:
+            raise CLIError(exc.message, exit_code=2) from exc
     else:
         raise CLIError('Config file must be .toml or .json', exit_code=2)
     return _resolve_config_section(data, section)

@@ -9,8 +9,6 @@ import os
 import platform
 import subprocess
 import sys
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -19,12 +17,13 @@ from typing import Optional
 from typing import Sequence
 from typing import TextIO
 
-from scripts._shared._cli import EVIDENCE_DIR_ENV
-from scripts._shared._cli import EVIDENCE_LOG_ENV
-from scripts._shared._logging import emit_line
-from scripts._shared._text_io import read_text
-from scripts._shared._text_io import write_text
-from scripts._shared._typer import typer
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import EVIDENCE_DIR_ENV
+from di_effect_cli.runtime import EVIDENCE_LOG_ENV
+from di_effect_cli.runtime import typer
+from di_effect_stdlib.logging.formatting import utc_now
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Exports
@@ -308,7 +307,7 @@ class EvidenceSession:
 
 def _utc_now() -> str:
     """Return utc now."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return utc_now()
 
 
 def _git_sha(root: Path) -> Optional[str]:

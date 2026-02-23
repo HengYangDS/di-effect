@@ -10,6 +10,7 @@ import logging
 from types import SimpleNamespace
 
 import di_effect_stdlib.logging.core as logging_core
+import di_effect_stdlib.logging.formatting as logging_formatting
 import di_effect_stdlib.logging.output as logging_output
 
 # ============================================================================
@@ -33,13 +34,13 @@ def test_normalize_level_defaults():
 
 
 def test_format_message_and_fields():
-    assert logging_output._format_message('Hello {name}', {'name': 'Ada'}) == 'Hello Ada'
-    fallback = logging_output._format_message('Hello {name', {'name': 'Ada'})
+    assert logging_formatting.format_message('Hello {name}', {'name': 'Ada'}) == 'Hello Ada'
+    fallback = logging_formatting.format_message('Hello {name', {'name': 'Ada'})
     assert fallback.endswith('name=Ada')
 
 
 def test_format_json_message_payload():
-    payload = json.loads(logging_output._format_json_message('hello', 'info', {'count': 2}))
+    payload = json.loads(logging_formatting.format_json_message('hello', 'info', {'count': 2}))
     assert payload['level'] == 'info'
     assert payload['message'] == 'hello'
     assert payload['count'] == 2

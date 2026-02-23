@@ -109,7 +109,7 @@ def _bootstrap() -> Path:
 
 def main() -> int:
     script_root = _bootstrap()
-    from scripts._shared._logging import emit_line
+    from di_effect_cli.output import emit_line
     from scripts._shared._script_utils import apply_sys_path
 
     apply_sys_path(script_root)

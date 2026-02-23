@@ -12,8 +12,8 @@ from typing import List
 from typing import Optional
 from typing import Set
 
+from di_effect_cli.output import emit_line
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import COMPAT_PACKAGE
@@ -22,7 +22,7 @@ from scripts._shared._script_utils import DATA_PACKAGE
 from scripts._shared._script_utils import iter_package_pyprojects
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
-from scripts._shared._text_io import read_text
+from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Config

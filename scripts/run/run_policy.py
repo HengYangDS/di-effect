@@ -11,6 +11,9 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
@@ -22,7 +25,6 @@ from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._git_utils import git_changed_files
-from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import COMPAT_PACKAGE
 from scripts._shared._script_utils import CORE_PACKAGE
@@ -36,8 +38,6 @@ from scripts._shared._script_utils import TOOLS_DIRNAME
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
@@ -356,6 +356,28 @@ def _collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -
     return targets
 
 
+def _collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+    """Return changed package Python targets for docstring coverage."""
+    if not changed_files:
+        return []
+    normalized = _normalize_changed(changed_files)
+    targets: List[str] = []
+    seen = set()
+    for path in normalized:
+        if not path.startswith(f'{PACKAGES_DIRNAME}/'):
+            continue
+        if not path.endswith(('.py', '.pyi')):
+            continue
+        full_path = (root / Path(path)).resolve()
+        if not full_path.is_file():
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        targets.append(path)
+    return targets
+
+
 def _append_pydoclint_step(
     steps: List[dict],
     *,
@@ -375,6 +397,31 @@ def _append_pydoclint_step(
     steps.append(
         _make_step(
             'Check pydoclint',
+            command,
+            requires=['packages'],
+        )
+    )
+
+
+def _append_docstr_coverage_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+) -> None:
+    """Append the docstring coverage policy step when applicable."""
+    docstr_targets: Optional[List[str]] = None
+    if changed_only and changed_files is not None:
+        docstr_targets = _collect_docstr_targets(root, changed_files)
+        if not docstr_targets:
+            return
+    command = [sys.executable, 'scripts/run/run_docstr_coverage.py']
+    if docstr_targets:
+        command.extend(docstr_targets)
+    steps.append(
+        _make_step(
+            'Check docstring coverage',
             command,
             requires=['packages'],
         )
@@ -844,12 +891,11 @@ def _policy_steps(
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    steps.append(
-        _make_step(
-            'Check docstring coverage',
-            [sys.executable, 'scripts/run/run_docstr_coverage.py'],
-            requires=['python', 'packages'],
-        )
+    _append_docstr_coverage_step(
+        steps,
+        root=root,
+        changed_only=changed_only,
+        changed_files=changed_files,
     )
     steps.append(
         _make_step(

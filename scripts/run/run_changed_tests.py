@@ -15,6 +15,8 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -30,8 +32,6 @@ from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import TESTS_DIRNAME
 from scripts._shared._script_utils import as_list
 from scripts._shared._script_utils import repo_root
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
 
 # ============================================================================
 # Config

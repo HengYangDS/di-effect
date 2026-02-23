@@ -13,11 +13,11 @@ from typing import Optional
 from urllib import parse
 from urllib import request
 
+from di_effect_cli.output import emit_line
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_repo_paths
-from scripts._shared._logging import emit_line
 
 # ============================================================================
 # Config

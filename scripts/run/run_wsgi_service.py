@@ -12,6 +12,8 @@ from types import SimpleNamespace
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -22,8 +24,6 @@ from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
 
 # ============================================================================
 # Config

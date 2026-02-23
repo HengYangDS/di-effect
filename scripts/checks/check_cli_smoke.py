@@ -16,17 +16,17 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._cli_inventory import build_cli_inventory
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import repo_root
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
@@ -184,6 +184,25 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     return min(requested, entry_count)
 
 
+def _resolve_timeout(value: Optional[float]) -> Optional[float]:
+    if value is not None:
+        return value
+    raw = os.environ.get('DI_EFFECT_CLI_SMOKE_TIMEOUT')
+    if not raw:
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
+def _resolve_check_version(value: bool) -> bool:
+    raw = os.environ.get('DI_EFFECT_CLI_SMOKE_VERSION')
+    if raw is None:
+        return value
+    return raw.strip().lower() not in {'0', 'false', 'no', 'off'}
+
+
 def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
     targets: List[Tuple[str, bool]] = []
     include_cli_package = False
@@ -296,6 +315,8 @@ def _run(args) -> int:
     """Run."""
     root = repo_root()
     env = apply_pythonpath()
+    args.timeout = _resolve_timeout(args.timeout)
+    args.check_version = _resolve_check_version(args.check_version)
     entries = build_cli_inventory(root)
     if args.paths:
         entries = _filter_entries(entries, root, args.paths)

@@ -106,7 +106,7 @@ def _configure_emit_line() -> None:
     if hasattr(builtins, 'emit_line'):
         return
     try:
-        from scripts._shared._logging import emit_line
+        from di_effect_cli.output import emit_line
     except ImportError:
         return
     builtins.emit_line = emit_line

@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Any
 from typing import Optional
 
+from di_effect_cli.output import emit_line
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.env import require_env
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_sys_path
 
 # ============================================================================

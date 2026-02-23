@@ -15,17 +15,18 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._logging import emit_line
+from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import repo_root
-from scripts._shared._text_io import read_text
-from scripts._shared._text_io import write_text
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Config
@@ -370,10 +371,10 @@ def _run(args) -> int:
     if not archives_dir.exists():
         archives_dir = final_dir.parent / 'archives' / 'final'
 
-    core_files = list(core_dir.rglob('*.md')) if core_dir.exists() else []
+    core_files = iter_markdown_paths(root, [core_dir]) if core_dir.exists() else []
     core_counts = {path.relative_to(core_dir).as_posix(): _line_count(path) for path in core_files}
     core_counts_by_name = {Path(name).name: count for name, count in core_counts.items()}
-    guide_files = list(guides_dir.rglob('*.md')) if guides_dir.exists() else []
+    guide_files = iter_markdown_paths(root, [guides_dir]) if guides_dir.exists() else []
     guide_counts = {
         path.relative_to(guides_dir).as_posix(): _line_count(path) for path in guide_files
     }
@@ -382,13 +383,13 @@ def _run(args) -> int:
     adr_lines = _sum_lines(adr_files)
     adr_files_count = len(adr_files)
 
-    planning_files = list(planning_dir.rglob('*.md'))
+    planning_files = iter_markdown_paths(root, [planning_dir])
     planning_lines = _sum_lines(planning_files)
     planning_files_count = len(planning_files)
     planning_readme = planning_dir / 'README.md'
     planning_readme_lines = _line_count(planning_readme) if planning_readme.exists() else 0
 
-    archives_files = list(archives_dir.rglob('*.md')) if archives_dir.exists() else []
+    archives_files = iter_markdown_paths(root, [archives_dir]) if archives_dir.exists() else []
     archives_lines = _sum_lines(archives_files)
     archives_files_count = len(archives_files)
 

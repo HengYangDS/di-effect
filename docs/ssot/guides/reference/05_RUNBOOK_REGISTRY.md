@@ -399,6 +399,9 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 - `DI_EFFECT_DIFF_BASE`: base ref for `run_changed_tests.py`.
 - `DI_EFFECT_TEST_WORKERS`: override test worker count in `run_tests` (integer or `auto`).
 - `DI_EFFECT_TEST_ADDOPTS`: override pytest addopts in `run_tests` (set empty to disable).
+- `DI_EFFECT_CLI_SMOKE_JOBS`: override CLI smoke parallelism in `check_cli_smoke`.
+- `DI_EFFECT_CLI_SMOKE_TIMEOUT`: default timeout (seconds) per CLI invocation in `check_cli_smoke`.
+- `DI_EFFECT_CLI_SMOKE_VERSION`: set `0` to skip `--version` checks in `check_cli_smoke`.
 - `DI_EFFECT_PROPERTY_TESTS`: enable property tests (default off).
 - `DI_EFFECT_LEGACY_TESTS`: enable legacy tests (default off).
 - `DI_EFFECT_IT_REAL`: enable real connector integration (also gates E2E runs).

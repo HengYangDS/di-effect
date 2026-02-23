@@ -1,4 +1,9 @@
-"""Shared text IO helpers for repo scripts."""
+"""Text IO helpers.
+
+Responsibility: Read and write text files with consistent defaults.
+Usage: Use for small text file IO helpers across scripts and tools.
+Boundary: No format parsing or validation.
+"""
 
 # ============================================================================
 # Imports
@@ -6,6 +11,8 @@
 
 from pathlib import Path
 from typing import Optional
+
+from di_effect_core.constants import DEFAULT_ENCODING
 
 # ============================================================================
 # Exports
@@ -22,7 +29,7 @@ __all__ = [
 # ============================================================================
 
 
-def read_text(path: Path, *, encoding: str = 'utf-8', errors: Optional[str] = None) -> str:
+def read_text(path: Path, *, encoding: str = DEFAULT_ENCODING, errors: Optional[str] = None) -> str:
     """Read text from path."""
     if errors is None:
         return path.read_text(encoding=encoding)
@@ -32,7 +39,7 @@ def read_text(path: Path, *, encoding: str = 'utf-8', errors: Optional[str] = No
 def read_text_optional(
     path: Path,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = DEFAULT_ENCODING,
     errors: Optional[str] = None,
     default: str = '',
 ) -> str:
@@ -46,7 +53,7 @@ def write_text(
     path: Path,
     content: str,
     *,
-    encoding: str = 'utf-8',
+    encoding: str = DEFAULT_ENCODING,
     newline: str = '\n',
     ensure_parent: bool = False,
 ) -> None:

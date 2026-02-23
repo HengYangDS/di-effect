@@ -8,7 +8,7 @@ import importlib.util
 import subprocess
 import sys
 
-from scripts._shared._logging import emit_line
+from di_effect_cli.output import emit_line
 
 # ============================================================================
 # Main

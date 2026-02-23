@@ -11,11 +11,11 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
+from di_effect_cli.output import emit_line
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
-from scripts._shared._text_io import read_text
+from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Config
@@ -142,7 +142,7 @@ def main() -> int:
         emit_line('Do not import backport packages directly outside compat.', file=sys.stderr)
         emit_line('Do not use dataclasses; use di_effect_compat.attrs instead.', file=sys.stderr)
         emit_line(
-            'Scripts must use scripts._shared._toml.load_toml or load_toml_checked for TOML parsing.',
+            'Scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing.',
             file=sys.stderr,
         )
         return 1

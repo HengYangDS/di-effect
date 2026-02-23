@@ -7,9 +7,9 @@
 from pathlib import Path
 from typing import List
 
+from di_effect_cli.output import emit_line
 from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================

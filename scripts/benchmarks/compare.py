@@ -21,15 +21,15 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import CLIError
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._cli import CLIError
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._logging import emit_line
-from scripts._shared._typer import run_app
-from scripts._shared._typer import typer
 
 # ============================================================================
 # Config

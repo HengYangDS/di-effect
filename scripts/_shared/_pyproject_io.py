@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import Dict
 from typing import Optional
 
-from ._toml import load_toml_checked
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import load_toml_file
 
 # ============================================================================
 # Exports
@@ -26,7 +27,11 @@ __all__ = [
 
 def load_pyproject(path: Path) -> Dict[str, object]:
     """Load pyproject.toml data."""
-    return load_toml_checked(path, context='pyproject.toml')
+    try:
+        return load_toml_file(str(path))
+    except ConfigError as exc:
+        message = f'pyproject.toml: {exc.message}'
+        raise ValueError(message) from exc
 
 
 def load_project_table(path: Path) -> Optional[Dict[str, object]]:
