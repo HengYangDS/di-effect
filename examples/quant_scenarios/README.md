@@ -468,13 +468,21 @@ fundamentals = db.query("""
 **Validation**:
 
 ```python
+# Logger used for validation output.
+import logging
+
+logger = logging.getLogger(__name__)
+
 # Compare backtest with/without PIT
-backtest_nop it = BacktestEngine(use_pit=False).run()
+backtest_no_pit = BacktestEngine(use_pit=False).run()
 backtest_with_pit = BacktestEngine(use_pit=True).run()
 
-print(f"Without PIT: {backtest_no_pit.annual_return:.1%}")  # 35% (WRONG)
-print(f"With PIT: {backtest_with_pit.annual_return:.1%}")    # 22% (CORRECT)
-print(f"Look-ahead bias: {(backtest_no_pit.annual_return - backtest_with_pit.annual_return):.1%}")
+logger.info("Without PIT: %.1f%%", backtest_no_pit.annual_return * 100)  # 35% (WRONG)
+logger.info("With PIT: %.1f%%", backtest_with_pit.annual_return * 100)   # 22% (CORRECT)
+logger.info(
+    "Look-ahead bias: %.1f%%",
+    (backtest_no_pit.annual_return - backtest_with_pit.annual_return) * 100,
+)
 # Output: 13% overstatement due to look-ahead bias
 ```
 
@@ -719,18 +727,22 @@ CREATE INDEX idx_prices_symbol_date ON stock_prices (symbol, date);
 **Debug**:
 
 ```python
+import logging
+
+logger = logging.getLogger(__name__)
+
 # Check factor distribution
-print(factors.describe())  # Should have mean≈0, std≈1
+logger.info("Factor distribution:\n%s", factors.describe())  # Should have mean≈0, std≈1
 
 # Check data completeness
-print(f"Completeness: {len(factors) / 5000:.1%}")  # Should be >99%
+logger.info("Completeness: %.1f%%", (len(factors) / 5000) * 100)  # Should be >99%
 
 # Check PIT semantics
-print(fundamentals['publish_date'].max())  # Should be ≤ backtest_date
+logger.info("Latest publish date: %s", fundamentals['publish_date'].max())  # Should be ≤ backtest_date
 
 # Compare with previous day
 corr = factors['value_pe'].corr(factors_yesterday['value_pe'])
-print(f"Correlation with yesterday: {corr:.2f}")  # Should be >0.9
+logger.info("Correlation with yesterday: %.2f", corr)  # Should be >0.9
 ```
 
 ### Q: Pipeline taking 5 minutes instead of 1 minute
@@ -745,13 +757,16 @@ print(f"Correlation with yesterday: {corr:.2f}")  # Should be >0.9
 **Profile**:
 
 ```python
+import logging
 import time
+
+logger = logging.getLogger(__name__)
 
 def profile_step(step_name, func):
     start = time.time()
     result = func()
     elapsed = time.time() - start
-    print(f"{step_name}: {elapsed:.1f}s")
+    logger.info("%s: %.1fs", step_name, elapsed)
     return result
 
 # Profile each step

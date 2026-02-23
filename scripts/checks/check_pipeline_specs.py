@@ -109,6 +109,7 @@ def _bootstrap() -> Path:
 
 def main() -> int:
     script_root = _bootstrap()
+    from scripts._shared._logging import emit_line
     from scripts._shared._script_utils import apply_sys_path
 
     apply_sys_path(script_root)
@@ -116,11 +117,11 @@ def main() -> int:
         specs = _collect_specs(Path(tmpdir))
     ok, errors = _validate_specs(specs)
     if ok:
-        print('OK: pipeline specs validated under strict profile.')
+        emit_line('OK: pipeline specs validated under strict profile.')
         return 0
-    print('ERROR: pipeline spec validation failed:', file=sys.stderr)
+    emit_line('ERROR: pipeline spec validation failed:', file=sys.stderr)
     for item in errors:
-        print(f' - {item}', file=sys.stderr)
+        emit_line(f' - {item}', file=sys.stderr)
     return 1
 
 

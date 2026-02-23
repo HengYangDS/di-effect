@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -142,16 +143,16 @@ def main() -> int:
         errors.extend(_scan_ssot_file(path, root))
 
     if errors:
-        print('SSOT metadata issues detected:')
+        emit_line('SSOT metadata issues detected:')
         for item in errors:
-            print(f'- {item}')
-        print(
+            emit_line(f'- {item}')
+        emit_line(
             'Add metadata bullets after the H1 with Status, Last Updated (or Date),'
             ' and Reference map.'
         )
         return 1
 
-    print('SSOT metadata check passed.')
+    emit_line('SSOT metadata check passed.')
     return 0
 
 

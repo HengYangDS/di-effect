@@ -20,6 +20,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import SCRIPTS_DIRNAME
@@ -159,11 +160,11 @@ def _run(args) -> int:
     candidates = _collect_candidates(root, pathspecs)
     violations = _scan_files(root, candidates)
     if violations:
-        print('argparse imports found in CLI paths:')
+        emit_line('argparse imports found in CLI paths:')
         for rel_path, lineno, line in violations:
-            print(f'- {rel_path}:{lineno}: {line}')
+            emit_line(f'- {rel_path}:{lineno}: {line}')
         return 1
-    print('CLI framework check passed.')
+    emit_line('CLI framework check passed.')
     return 0
 
 

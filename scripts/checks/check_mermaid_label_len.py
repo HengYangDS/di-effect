@@ -24,6 +24,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -137,12 +138,12 @@ def _run(args) -> int:
         rel = md.relative_to(root) if md.is_absolute() or str(md).startswith(str(root)) else md
         for line_no, label in hits:
             total += 1
-            print(f'{rel}:{line_no}: {len(label)} :: {label}')
+            emit_line(f'{rel}:{line_no}: {len(label)} :: {label}')
 
     if total:
-        print(f'\nFound {total} label(s) over {args.max_len} chars.')
+        emit_line(f'\nFound {total} label(s) over {args.max_len} chars.')
         return 1
-    print('No Mermaid label length issues found.')
+    emit_line('No Mermaid label length issues found.')
     return 0
 
 

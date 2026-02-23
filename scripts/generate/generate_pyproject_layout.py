@@ -16,6 +16,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_layout import iter_package_pyprojects
 from scripts._shared._pyproject_layout import load_ecosystem_order
 from scripts._shared._pyproject_layout import render_pyproject
@@ -116,14 +117,14 @@ def _run(args: SimpleNamespace) -> int:
             continue
 
         write_text(pyproject, expected, encoding='utf-8', newline='\n')
-        print(f'Wrote {pyproject}')
+        emit_line(f'Wrote {pyproject}')
 
     if args.check:
         if failures:
             for failure in failures:
-                print(f'{failure} is out of date.', file=sys.stderr)
+                emit_line(f'{failure} is out of date.', file=sys.stderr)
             return 1
-        print('All pyproject layouts are up to date.')
+        emit_line('All pyproject layouts are up to date.')
 
     return 0
 

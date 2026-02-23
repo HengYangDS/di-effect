@@ -1554,12 +1554,13 @@ profiler.disable()
 pstats.Stats(profiler).sort_stats('cumulative').print_stats(10)
 
 # Memory: tracemalloc
+import sys
 import tracemalloc
 tracemalloc.start()
 # ... run code ...
 snapshot = tracemalloc.take_snapshot()
 for stat in snapshot.statistics('lineno')[:10]:
-    print(f"{stat.filename}:{stat.lineno} - {stat.size / 1024:.1f} KB")
+    sys.stdout.write(f"{stat.filename}:{stat.lineno} - {stat.size / 1024:.1f} KB\n")
 ```
 
 ### Appendix F: Full Decision Matrix (Reference)
@@ -1627,7 +1628,7 @@ detail.
 | Failure path coverage?          | P1-5 critical                                   | Add tests                                                          | > 80%                                                            | [Section 3.3](#33-quality)                                                   |
 | Mutation tests?                 | Opt-in                                          | Mutation gate (Appendix D)                                         | Opt-in                                                           | [Section 3.3](#33-quality)                                                   |
 | Doc?                            | Public API                                      | Always                                                             | Behavior+usage                                                   | [Section 3.3](#33-quality)                                                   |
-| Doc?                            | Trivial                                         | Skip                                                               | `__eq__`/getters                                                 | [Section 3.3](#33-quality)                                                   |
+| Doc?                            | Boilerplate                                     | Skip                                                               | `__eq__`/getters                                                 | [Section 3.3](#33-quality)                                                   |
 | **Testing & Gates**             |                                                 |                                                                    |                                                                  |                                                                              |
 | Canonical commands?             | Run/test ops                                    | Runbook registry (Appendix D)                                      | Always                                                           | [Section 1.2](#12-before-commit-checklist)                                   |
 | Policy gate?                    | Pre-merge                                       | Policy gate (Appendix D)                                           | Always                                                           | [Section 1.2](#12-before-commit-checklist)                                   |

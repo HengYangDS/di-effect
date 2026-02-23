@@ -28,6 +28,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -220,12 +221,12 @@ def _run(args) -> int:
     """Run."""
     root = _resolve_root(args.root)
     if not root.exists():
-        print(f'Root not found: {root}')
+        emit_line(f'Root not found: {root}')
         return 2
     try:
         from myst_parser.mdit_to_docutils.base import default_slugify
     except ImportError:
-        print('myst_parser is required to check doc anchors.')
+        emit_line('myst_parser is required to check doc anchors.')
         return 2
     slugify = default_slugify
 
@@ -253,12 +254,12 @@ def _run(args) -> int:
     broken = _find_broken_links(md_files, heading_slugs)
 
     if not broken:
-        print('No broken anchors found.')
+        emit_line('No broken anchors found.')
         return 0
 
-    print('Broken anchor references:')
+    emit_line('Broken anchor references:')
     for src, target, reason in broken:
-        print(f'- {src} -> {target} ({reason})')
+        emit_line(f'- {src} -> {target} ({reason})')
     return 1
 
 

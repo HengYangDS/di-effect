@@ -12,6 +12,7 @@ from typing import List
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import COMPAT_PACKAGE
 from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
@@ -100,14 +101,14 @@ def main() -> int:
             violations.append((path, line_no, issue))
 
     if violations:
-        print('Compat public export violations detected:', file=sys.stderr)
+        emit_line('Compat public export violations detected:', file=sys.stderr)
         for path, line_no, issue in violations:
             rel = path.relative_to(root)
-            print(f'- {rel}:{line_no}: {issue}', file=sys.stderr)
-        print('Export public names directly; avoid private alias re-exports.', file=sys.stderr)
+            emit_line(f'- {rel}:{line_no}: {issue}', file=sys.stderr)
+        emit_line('Export public names directly; avoid private alias re-exports.', file=sys.stderr)
         return 1
 
-    print('Compat public export check passed.')
+    emit_line('Compat public export check passed.')
     return 0
 
 

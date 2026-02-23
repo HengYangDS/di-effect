@@ -29,6 +29,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._doc_utils import resolve_worker_count
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
@@ -278,10 +279,10 @@ def _write_baseline(path: Path, issues: List[str]) -> None:
 
 
 def _print_header() -> None:
-    print('=' * 80)
-    print('DOCUMENTATION FORMAT CHECK')
-    print('=' * 80)
-    print()
+    emit_line('=' * 80)
+    emit_line('DOCUMENTATION FORMAT CHECK')
+    emit_line('=' * 80)
+    emit_line()
 
 
 def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) -> List[str]:
@@ -309,7 +310,7 @@ def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) ->
             try:
                 all_issues.extend(future.result())
             except Exception as exc:
-                print(f'Error processing {md_file}: {exc}')
+                emit_line(f'Error processing {md_file}: {exc}')
     return all_issues
 
 
@@ -330,10 +331,10 @@ def _collect_file_issues(md_file: Path, docs_dir: Path) -> List[str]:
 
 def _update_baseline(baseline_path: Optional[Path], issues: List[str]) -> int:
     if baseline_path is None:
-        print('ERROR: --update-baseline requires a baseline path.')
+        emit_line('ERROR: --update-baseline requires a baseline path.')
         return 2
     _write_baseline(baseline_path, issues)
-    print(f'Baseline updated: {baseline_path.as_posix()}')
+    emit_line(f'Baseline updated: {baseline_path.as_posix()}')
     return 0
 
 
@@ -348,26 +349,26 @@ def _group_issues(issues: List[str]) -> Dict[str, List[str]]:
 def _report_issues(filtered_issues: List[str], ignored: int) -> int:
     if not filtered_issues:
         if ignored:
-            print(f'[OK] All format checks passed! (ignored {ignored} baseline issues)')
+            emit_line(f'[OK] All format checks passed! (ignored {ignored} baseline issues)')
             return 0
-        print('[OK] All format checks passed!')
+        emit_line('[OK] All format checks passed!')
         return 0
 
     by_file = _group_issues(filtered_issues)
-    print(f'Found {len(filtered_issues)} formatting issues in {len(by_file)} files:\n')
+    emit_line(f'Found {len(filtered_issues)} formatting issues in {len(by_file)} files:\n')
 
     for file in sorted(by_file.keys())[:MAX_FILES]:
-        print(f'\n{file}:')
+        emit_line(f'\n{file}:')
         for issue in by_file[file][:MAX_ISSUES_PER_FILE]:
-            print(f'  {issue.split(":", 1)[1]}')
+            emit_line(f'  {issue.split(":", 1)[1]}')
         if len(by_file[file]) > MAX_ISSUES_PER_FILE:
-            print(f'  ... and {len(by_file[file]) - MAX_ISSUES_PER_FILE} more')
+            emit_line(f'  ... and {len(by_file[file]) - MAX_ISSUES_PER_FILE} more')
 
     if len(by_file) > MAX_FILES:
-        print(f'\n... and {len(by_file) - MAX_FILES} more files')
+        emit_line(f'\n... and {len(by_file) - MAX_FILES} more files')
 
     if ignored:
-        print(f'\nIgnored {ignored} baseline issues.')
+        emit_line(f'\nIgnored {ignored} baseline issues.')
     return 1
 
 

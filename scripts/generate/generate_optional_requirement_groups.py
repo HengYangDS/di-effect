@@ -18,6 +18,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
 from scripts._shared._script_utils import parse_requirement_name
@@ -243,10 +244,10 @@ def _check_outputs(outputs: List[Tuple[Path, str, List[str]]]) -> int:
         content = _format_requirements(payload, group_label)
         existing = read_text_optional(path, encoding='utf-8')
         if existing != content:
-            print(f'{path} is out of date.', file=sys.stderr)
+            emit_line(f'{path} is out of date.', file=sys.stderr)
             mismatched = True
         else:
-            print(f'{path} is up to date.')
+            emit_line(f'{path} is up to date.')
     return 1 if mismatched else 0
 
 
@@ -255,7 +256,7 @@ def _write_outputs(outputs: List[Tuple[Path, str, List[str]]]) -> int:
     for path, group_label, payload in outputs:
         content = _format_requirements(payload, group_label)
         write_text(path, content, encoding='utf-8', newline='\n', ensure_parent=True)
-        print(f'Wrote {path}')
+        emit_line(f'Wrote {path}')
     return 0
 
 

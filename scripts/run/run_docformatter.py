@@ -8,6 +8,8 @@ import importlib.util
 import subprocess
 import sys
 
+from scripts._shared._logging import emit_line
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -15,10 +17,10 @@ import sys
 
 def main() -> int:
     if sys.version_info >= (3, 14):
-        print('Docformatter skipped: unsupported Python version >= 3.14')
+        emit_line('Docformatter skipped: unsupported Python version >= 3.14')
         return 0
     if importlib.util.find_spec('docformatter') is None:
-        print('Docformatter not installed; install dev requirements to enable')
+        emit_line('Docformatter not installed; install dev requirements to enable')
         return 1
     command = [
         sys.executable,

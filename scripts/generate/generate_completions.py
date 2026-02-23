@@ -26,6 +26,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
@@ -213,17 +214,17 @@ def _resolve_shells(values: Optional[List[str]]) -> Tuple[Optional[List[str]], i
     shells = _normalize_shells(values)
     invalid = [shell for shell in shells if shell not in SHELL_SUFFIXES]
     if invalid:
-        print(f'Unsupported shells: {", ".join(sorted(invalid))}', file=sys.stderr)
+        emit_line(f'Unsupported shells: {", ".join(sorted(invalid))}', file=sys.stderr)
         return None, 2
     if explicit:
         unavailable = [shell for shell in shells if not _shell_available(shell)]
         if unavailable:
-            print(f'Shell not available: {", ".join(sorted(unavailable))}', file=sys.stderr)
+            emit_line(f'Shell not available: {", ".join(sorted(unavailable))}', file=sys.stderr)
             return None, 2
         return shells, 0
     available = [shell for shell in shells if _shell_available(shell)]
     if not available:
-        print('No supported shells available for completion generation.', file=sys.stderr)
+        emit_line('No supported shells available for completion generation.', file=sys.stderr)
         return None, 2
     return available, 0
 
@@ -268,11 +269,11 @@ def _check_pending(pending: List[Tuple[Path, str]]) -> int:
         if existing != content:
             out_of_date.append(path)
     if out_of_date:
-        print('Completion scripts are out of date:')
+        emit_line('Completion scripts are out of date:')
         for path in out_of_date:
-            print(f'- {path}')
+            emit_line(f'- {path}')
         return 1
-    print('Completion scripts are up to date.')
+    emit_line('Completion scripts are up to date.')
     return 0
 
 
@@ -280,7 +281,7 @@ def _write_pending(pending: List[Tuple[Path, str]], output_root: Path) -> None:
     """Write pending."""
     for path, content in pending:
         write_text(path, content, encoding='utf-8', newline='\n', ensure_parent=True)
-    print(f'Wrote {len(pending)} completion script(s) to {output_root}')
+    emit_line(f'Wrote {len(pending)} completion script(s) to {output_root}')
 
 
 def _run(args) -> int:
@@ -296,9 +297,9 @@ def _run(args) -> int:
     pending, errors = _collect_completions(root, entries, shells, output_root)
 
     if errors:
-        print('Completion generation errors:')
+        emit_line('Completion generation errors:')
         for message in errors:
-            print(f'- {message}')
+            emit_line(f'- {message}')
         if args.check:
             return 1
 

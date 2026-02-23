@@ -16,6 +16,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
@@ -196,14 +197,14 @@ def _run(args) -> int:
             continue
 
         write_text(output_path, content, encoding='utf-8', newline='\n', ensure_parent=True)
-        print(f'Wrote {output_path}')
+        emit_line(f'Wrote {output_path}')
 
     if args.check:
         if failures:
             for failure in failures:
-                print(f'{failure} is out of date.', file=sys.stderr)
+                emit_line(f'{failure} is out of date.', file=sys.stderr)
             return 1
-        print('All package requirements are up to date.')
+        emit_line('All package requirements are up to date.')
     return 0
 
 

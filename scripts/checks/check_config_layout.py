@@ -7,6 +7,7 @@
 from pathlib import Path
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -87,13 +88,13 @@ def main() -> int:
     issues.extend(_check_lint_baselines(root))
 
     if issues:
-        print('Config layout violations detected:')
+        emit_line('Config layout violations detected:')
         for issue in issues:
-            print(f'- {issue}')
-        print('Keep runtime templates in .config/env and tooling envs in .config/tooling.')
+            emit_line(f'- {issue}')
+        emit_line('Keep runtime templates in .config/env and tooling envs in .config/tooling.')
         return 1
 
-    print('Config layout check passed.')
+    emit_line('Config layout check passed.')
     return 0
 
 

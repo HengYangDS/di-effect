@@ -20,6 +20,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -124,11 +125,11 @@ def run(
     root = repo_root()
     md_paths = _resolve_markdown_paths(args, root)
     if md_paths is None:
-        print('Unable to resolve git diff; run scripts.run.run_doc_checks for full scan.')
+        emit_line('Unable to resolve git diff; run scripts.run.run_doc_checks for full scan.')
         return 1
 
     if not md_paths:
-        print('No markdown files to check.')
+        emit_line('No markdown files to check.')
         return 0
 
     docs_paths, ssot_paths = _partition_docs(root, md_paths)
@@ -143,7 +144,7 @@ def run(
     if exit_code != 0:
         return exit_code
 
-    print('Fast doc checks completed successfully.')
+    emit_line('Fast doc checks completed successfully.')
     return 0
 
 
@@ -229,10 +230,10 @@ def _rel_paths(root: Path, paths: Sequence[Path]) -> List[str]:
 
 
 def _run_command(label: str, command: List[str], *, root: Path) -> int:
-    print(f'{label}...')
+    emit_line(f'{label}...')
     result = subprocess.run(command, cwd=str(root), check=False)
     if result.returncode != 0:
-        print(f'Failed: {label}')
+        emit_line(f'Failed: {label}')
     return result.returncode
 
 

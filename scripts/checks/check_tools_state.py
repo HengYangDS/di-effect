@@ -11,6 +11,7 @@ from typing import List
 from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -55,19 +56,19 @@ def main() -> int:
     state_targets = _expand_patterns(root, TOOLS_STATE_PATTERNS)
     cache_targets = _expand_patterns(root, TOOLS_CACHE_PATTERNS)
     if not state_targets and not cache_targets:
-        print('Tools state check passed.')
+        emit_line('Tools state check passed.')
         return 0
 
     if state_targets:
-        print('Tool state detected under tools/:')
+        emit_line('Tool state detected under tools/:')
         for path in state_targets:
-            print(f'- {path.relative_to(root)}')
-        print('Move tool state under var/tools or run RUN-52 to normalize tool state.')
+            emit_line(f'- {path.relative_to(root)}')
+        emit_line('Move tool state under var/tools or run RUN-52 to normalize tool state.')
     if cache_targets:
-        print('Tool cache detected under tools/:')
+        emit_line('Tool cache detected under tools/:')
         for path in cache_targets:
-            print(f'- {path.relative_to(root)}')
-        print('Remove tool cache directories (use RUN-51).')
+            emit_line(f'- {path.relative_to(root)}')
+        emit_line('Remove tool cache directories (use RUN-51).')
     return 1
 
 

@@ -16,6 +16,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._python_config import get_python_default
 from scripts._shared._script_utils import repo_root
@@ -357,7 +358,7 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     idea_dir = (root / args.ide_dir).resolve()
     if not idea_dir.exists():
-        print('IDE settings directory not found: {0}'.format(idea_dir))
+        emit_line('IDE settings directory not found: {0}'.format(idea_dir))
         return 2
 
     pyproject = root / 'pyproject.toml'
@@ -433,22 +434,22 @@ def _run(args: SimpleNamespace) -> int:
     )
 
     if missing:
-        print('Missing IDE files:')
+        emit_line('Missing IDE files:')
         for item in missing:
-            print(f'- {item}')
+            emit_line(f'- {item}')
         return 2
 
     if not changed:
-        print('IDE settings already aligned.')
+        emit_line('IDE settings already aligned.')
         return 0
 
     if args.check:
-        print('IDE settings are out of date. Run scripts/sync/sync_ide_settings.py')
+        emit_line('IDE settings are out of date. Run scripts/sync/sync_ide_settings.py')
         return 1
 
-    print('Updated IDE settings:')
+    emit_line('Updated IDE settings:')
     for item in changed:
-        print(f'- {item}')
+        emit_line(f'- {item}')
     return 0
 
 

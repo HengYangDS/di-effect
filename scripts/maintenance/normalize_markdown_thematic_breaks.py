@@ -16,6 +16,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
@@ -161,6 +162,37 @@ def _update_fence_state(
     return fence, fence_len, True
 
 
+def _is_h2_heading(line: str) -> bool:
+    stripped = line.lstrip()
+    return stripped.startswith('## ')
+
+
+def _normalize_content_line(
+    line: str,
+    *,
+    seen_first_h2: bool,
+    prev_non_empty_break: bool,
+) -> Tuple[List[str], bool, bool, bool]:
+    updated_lines: List[str] = []
+    changed = False
+    if _is_h2_heading(line):
+        if seen_first_h2 and not prev_non_empty_break:
+            leading_ws = line[: len(line) - len(line.lstrip())]
+            updated_lines.append(f'{leading_ws}{CANONICAL_THEMATIC_BREAK}')
+            changed = True
+            prev_non_empty_break = True
+        seen_first_h2 = True
+    updated, updated_flag, is_break = _normalize_line(line)
+    if is_break:
+        if prev_non_empty_break:
+            return updated_lines, True, seen_first_h2, prev_non_empty_break
+        prev_non_empty_break = True
+    elif line.strip():
+        prev_non_empty_break = False
+    updated_lines.append(updated)
+    return updated_lines, changed or updated_flag, seen_first_h2, prev_non_empty_break
+
+
 def _normalize(text: str) -> Tuple[str, bool]:
     lines = text.splitlines()
     changed = False
@@ -168,35 +200,30 @@ def _normalize(text: str) -> Tuple[str, bool]:
     in_frontmatter = False
     fence = None
     fence_len = 0
-    last_break = False
+    seen_first_h2 = False
+    prev_non_empty_break = False
     for idx, line in enumerate(lines):
         stripped = line.strip()
         if idx == 0 and stripped == '---':
             in_frontmatter = True
             normalized.append(line)
-            last_break = False
             continue
         if in_frontmatter:
             normalized.append(line)
             if stripped == '---':
                 in_frontmatter = False
-            last_break = False
             continue
         fence, fence_len, is_fence = _update_fence_state(line, fence, fence_len)
-        if is_fence:
+        if is_fence or fence is not None:
             normalized.append(line)
-            last_break = False
             continue
-        updated, updated_flag, is_break = _normalize_line(line)
-        if is_break:
-            if last_break:
-                changed = True
-                continue
-            last_break = True
-        elif stripped:
-            last_break = False
-        normalized.append(updated)
-        changed = changed or updated_flag
+        updated_lines, updated, seen_first_h2, prev_non_empty_break = _normalize_content_line(
+            line,
+            seen_first_h2=seen_first_h2,
+            prev_non_empty_break=prev_non_empty_break,
+        )
+        normalized.extend(updated_lines)
+        changed = changed or updated
     if not changed:
         return text, False
     suffix = '\n' if text.endswith('\n') else ''
@@ -216,10 +243,10 @@ def _run(args: SimpleNamespace) -> int:
     if changed:
         if args.check:
             for path in changed:
-                print(f'Needs thematic break normalization: {path.relative_to(ROOT)}')
+                emit_line(f'Needs thematic break normalization: {path.relative_to(ROOT)}')
             return 1
         for path in changed:
-            print(f'Normalized thematic breaks: {path.relative_to(ROOT)}')
+            emit_line(f'Normalized thematic breaks: {path.relative_to(ROOT)}')
         return 0
     return 0
 

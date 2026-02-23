@@ -167,7 +167,11 @@ def resolve(self, dep_type: type[T]) -> T:
 ```python
 # examples/core/01_basic_usage.py
 """Basic dependency injection usage."""
+import logging
 from di_effect_core.injector.core import Injector
+
+logging.basicConfig(level='INFO', format='%(message)s')
+logger = logging.getLogger(__name__)
 
 # Define services
 class Database:
@@ -185,7 +189,7 @@ injector.register(UserService, lambda: UserService(injector.resolve(Database)))
 
 # Use services
 service = injector.resolve(UserService)
-print(service.db.query("SELECT * FROM users"))
+logger.info(service.db.query("SELECT * FROM users"))
 ```
 
 **Acceptance criteria**:

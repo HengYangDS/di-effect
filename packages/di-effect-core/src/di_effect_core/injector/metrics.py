@@ -107,8 +107,8 @@ class MetricsAggregator:
         ...     instance, metrics = resolve_with_metrics(injector, service)
         ...     aggregator.record(metrics)
         >>> summary = aggregator.summary()
-        >>> print(f'P99 latency: {summary.p99_resolution_time_ms:.2f}ms')
-        >>> print(f'Cache hit rate: {summary.avg_cache_hit_rate:.1%}')
+        >>> _ = summary.p99_resolution_time_ms
+        >>> _ = summary.avg_cache_hit_rate
     """
 
     def __init__(self) -> None:
@@ -170,8 +170,8 @@ class MetricsAggregator:
             ...     instance, metrics = resolve_with_metrics(injector, service)
             ...     aggregator.record(metrics)
             >>> summary = aggregator.summary()
-            >>> print(f'Operations: {summary.total_operations}')
-            >>> print(f'P99 latency: {summary.p99_resolution_time_ms:.2f}ms')
+            >>> _ = summary.total_operations
+            >>> _ = summary.p99_resolution_time_ms
         """
         if not self._metrics:
             raise ValueError('No metrics recorded; call record() before summary()')

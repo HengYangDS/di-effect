@@ -19,7 +19,12 @@ outliers.
 ### Basic Usage
 
 ```python
+import logging
+
 from di_effect_core.injector.metrics import MetricsAggregator
+
+logging.basicConfig(level='INFO', format='%(message)s')
+logger = logging.getLogger(__name__)
 
 # Initialize aggregator
 aggregator = MetricsAggregator()
@@ -33,10 +38,10 @@ for service_type in services:
 # Get aggregated statistics
 summary = aggregator.summary()
 
-print(f"Total operations: {summary.total_operations}")
-print(f"Average latency: {summary.avg_resolution_time_ms:.2f}ms")
-print(f"P99 latency: {summary.p99_resolution_time_ms:.2f}ms")
-print(f"Cache hit rate: {summary.avg_cache_hit_rate:.1%}")
+logger.info("Total operations: %s", summary.total_operations)
+logger.info("Average latency: %.2fms", summary.avg_resolution_time_ms)
+logger.info("P99 latency: %.2fms", summary.p99_resolution_time_ms)
+logger.info("Cache hit rate: %.1f%%", summary.avg_cache_hit_rate * 100)
 ```
 
 ---
@@ -226,8 +231,8 @@ Compute aggregated statistics.
 
 ```python
 summary = aggregator.summary()
-print(summary.total_operations)  # 10
-print(summary.p99_resolution_time_ms)  # 15.5
+summary.total_operations  # 10
+summary.p99_resolution_time_ms  # 15.5
 ```
 
 ##### `count() -> int`
@@ -235,7 +240,7 @@ print(summary.p99_resolution_time_ms)  # 15.5
 Get number of recorded metrics.
 
 ```python
-print(aggregator.count())  # 10
+aggregator.count()  # 10
 ```
 
 ##### `reset() -> None`
@@ -244,7 +249,7 @@ Clear all recorded metrics.
 
 ```python
 aggregator.reset()
-print(aggregator.count())  # 0
+aggregator.count()  # 0
 ```
 
 ### AggregatedMetrics
@@ -283,7 +288,7 @@ summary = aggregator.summary()
 data = summary.to_dict()
 
 import json
-print(json.dumps(data, indent=2))
+json.dumps(data, indent=2)
 ```
 
 Example output:

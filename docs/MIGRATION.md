@@ -708,6 +708,11 @@ pit_table = apply_cdc_events(current_state, events, pk_cols=["symbol"])
 ### 3. Structured Error Handling
 
 ```python
+import logging
+
+logging.basicConfig(level='INFO', format='%(message)s')
+logger = logging.getLogger(__name__)
+
 result = (
     parse_input(raw_data)
     .flat_map(validate_schema)
@@ -716,7 +721,7 @@ result = (
 )
 
 if result.is_success():
-    print(f"Saved {result.value} records")
+    logger.info("Saved %s records", result.value)
 else:
     logger.error(f"Pipeline failed: {result.error}")
 ```

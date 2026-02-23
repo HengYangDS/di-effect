@@ -29,6 +29,7 @@ from typing import List
 from typing import Optional
 
 from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -288,76 +289,76 @@ class _DocMetricsCollector:
         if not self.metrics:
             self.collect_all()
 
-        print('\n' + '=' * 80)
-        print('DOCUMENTATION METRICS DASHBOARD')
-        print('=' * 80)
+        emit_line('\n' + '=' * 80)
+        emit_line('DOCUMENTATION METRICS DASHBOARD')
+        emit_line('=' * 80)
 
         # File counts
-        print('\n[FILE COUNTS]')
-        print(f'  Total documents: {self.metrics["file_counts"]["total_docs"]}')
-        print(f'  SSOT docs: {self.metrics["file_counts"]["ssot_docs"]}')
-        print(f'  Research docs: {self.metrics["file_counts"]["research_docs"]}')
-        print(f'  README files: {self.metrics["file_counts"]["readme_files"]}')
+        emit_line('\n[FILE COUNTS]')
+        emit_line(f'  Total documents: {self.metrics["file_counts"]["total_docs"]}')
+        emit_line(f'  SSOT docs: {self.metrics["file_counts"]["ssot_docs"]}')
+        emit_line(f'  Research docs: {self.metrics["file_counts"]["research_docs"]}')
+        emit_line(f'  README files: {self.metrics["file_counts"]["readme_files"]}')
 
         # Size distribution
         if self.metrics['size_distribution']:
             sd = self.metrics['size_distribution']
-            print('\n[SIZE DISTRIBUTION]')
-            print(f'  Average: {sd["average"]:.0f} lines')
-            print(f'  Median: {sd["median"]} lines')
-            print(f'  Range: {sd["min"]}-{sd["max"]} lines')
-            print(
+            emit_line('\n[SIZE DISTRIBUTION]')
+            emit_line(f'  Average: {sd["average"]:.0f} lines')
+            emit_line(f'  Median: {sd["median"]} lines')
+            emit_line(f'  Range: {sd["min"]}-{sd["max"]} lines')
+            emit_line(
                 f'  < 500 lines: {sd["under_soft_threshold"]} docs ({sd["under_soft_threshold"] / sd["count"] * 100:.1f}%)'
             )
-            print(
+            emit_line(
                 f'  500-750 lines: {sd["soft_to_hard"]} docs ({sd["soft_to_hard"] / sd["count"] * 100:.1f}%)'
             )
-            print(
+            emit_line(
                 f'  > 750 lines: {sd["over_hard_threshold"]} docs ({sd["over_hard_threshold"] / sd["count"] * 100:.1f}%)'
             )
 
         # Metadata coverage
         if self.metrics['metadata_coverage']:
             mc = self.metrics['metadata_coverage']
-            print('\n[METADATA COVERAGE]')
-            print(f'  Status field: {mc["status_coverage_pct"]:.1f}%')
-            print(f'  Date field: {mc["date_coverage_pct"]:.1f}%')
-            print(f'  Reference map: {mc["reference_map_coverage_pct"]:.1f}%')
+            emit_line('\n[METADATA COVERAGE]')
+            emit_line(f'  Status field: {mc["status_coverage_pct"]:.1f}%')
+            emit_line(f'  Date field: {mc["date_coverage_pct"]:.1f}%')
+            emit_line(f'  Reference map: {mc["reference_map_coverage_pct"]:.1f}%')
 
         # Link density
         if self.metrics['link_density']:
             ld = self.metrics['link_density']
-            print('\n[LINK ANALYSIS]')
-            print(f'  Total links: {ld["total_links"]}')
-            print(
+            emit_line('\n[LINK ANALYSIS]')
+            emit_line(f'  Total links: {ld["total_links"]}')
+            emit_line(
                 f'  Internal: {ld["internal_links"]}, External: {ld["external_links"]}, Anchors: {ld["anchor_links"]}'
             )
-            print(f'  Avg links per doc: {ld["avg_links_per_doc"]:.1f}')
+            emit_line(f'  Avg links per doc: {ld["avg_links_per_doc"]:.1f}')
 
         # Heading distribution
         if self.metrics['heading_distribution']:
             hd = self.metrics['heading_distribution']
-            print('\n[HEADING DISTRIBUTION]')
-            print(f'  Total headings: {hd["total_headings"]}')
-            print(f'  Avg per doc: {hd["avg_per_doc"]:.1f}')
+            emit_line('\n[HEADING DISTRIBUTION]')
+            emit_line(f'  Total headings: {hd["total_headings"]}')
+            emit_line(f'  Avg per doc: {hd["avg_per_doc"]:.1f}')
             if hd['by_level']:
-                print(
+                emit_line(
                     f'  By level: H1={hd["by_level"].get("h1", 0)}, H2={hd["by_level"].get("h2", 0)}, H3={hd["by_level"].get("h3", 0)}'
                 )
 
         # Quality indicators
         qi = self.metrics['quality_indicators']
-        print('\n[QUALITY INDICATORS]')
-        print(f'  Overall health: {qi["documentation_health"].upper()}')
-        print(f'  Size compliance: {qi["size_compliance_pct"]:.1f}%')
-        print(f'  Metadata completeness: {qi["metadata_completeness"]:.1f}%')
-        print(f'  Oversized docs: {qi["oversized_docs_count"]}')
+        emit_line('\n[QUALITY INDICATORS]')
+        emit_line(f'  Overall health: {qi["documentation_health"].upper()}')
+        emit_line(f'  Size compliance: {qi["size_compliance_pct"]:.1f}%')
+        emit_line(f'  Metadata completeness: {qi["metadata_completeness"]:.1f}%')
+        emit_line(f'  Oversized docs: {qi["oversized_docs_count"]}')
 
         # Top 10 largest
         if self.metrics['largest_documents']:
-            print('\n[TOP 10 LARGEST DOCUMENTS]')
+            emit_line('\n[TOP 10 LARGEST DOCUMENTS]')
             for i, doc in enumerate(self.metrics['largest_documents'][:10], 1):
-                print(f'  {i:2d}. {doc["lines"]:4d} lines - {doc["path"]}')
+                emit_line(f'  {i:2d}. {doc["lines"]:4d} lines - {doc["path"]}')
 
 
 def _is_under(path: Path, root: Path) -> bool:
@@ -379,7 +380,7 @@ def main() -> int:
     docs_root = project_root / 'docs'
 
     if not docs_root.exists():
-        print(f'ERROR: docs/ directory not found at {docs_root}')
+        emit_line(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
     paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
@@ -387,7 +388,7 @@ def main() -> int:
     metrics = collector.collect_all()
 
     if '--json' in sys.argv:
-        print(json.dumps(metrics, indent=2))
+        emit_line(json.dumps(metrics, indent=2))
     else:
         collector.print_report()
 
@@ -396,7 +397,7 @@ def main() -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
     with open(output_dir / 'metrics.json', 'w', encoding='utf-8') as f:
         json.dump(metrics, f, indent=2)
-    print(f'\n[OK] Metrics saved to: {output_dir / "metrics.json"}')
+    emit_line(f'\n[OK] Metrics saved to: {output_dir / "metrics.json"}')
 
     return 0
 

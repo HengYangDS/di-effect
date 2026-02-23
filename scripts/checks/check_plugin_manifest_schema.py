@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import List
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_sys_path
 
 # ============================================================================
@@ -89,11 +90,11 @@ def main() -> int:
     _check_schema(errors)
     _check_validation(errors)
     if errors:
-        print('Plugin manifest schema check failed:')
+        emit_line('Plugin manifest schema check failed:')
         for message in errors:
-            print('- {0}'.format(message))
+            emit_line('- {0}'.format(message))
         return 1
-    print('Plugin manifest schema check passed.')
+    emit_line('Plugin manifest schema check passed.')
     return 0
 
 

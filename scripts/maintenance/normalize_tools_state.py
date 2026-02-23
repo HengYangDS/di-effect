@@ -17,6 +17,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -59,12 +60,12 @@ def run(
     actions: List[str] = []
 
     if not tools_root.exists():
-        print('tools/ directory not found.')
+        emit_line('tools/ directory not found.')
         return 0
 
     targets = _expand_patterns(root, TOOLS_STATE_PATTERNS)
     if not targets:
-        print('No tool state to normalize.')
+        emit_line('No tool state to normalize.')
         return 0
 
     for src in targets:
@@ -76,18 +77,18 @@ def run(
         _move_path(src, dst, actions, args.apply)
 
     if not actions:
-        print('No normalization needed.')
+        emit_line('No normalization needed.')
         return 0
 
     if not args.apply:
-        print('Planned moves (use --apply to execute):')
+        emit_line('Planned moves (use --apply to execute):')
         for action in actions:
-            print(f'- {action}')
+            emit_line(f'- {action}')
         return 0
 
-    print('Applied moves:')
+    emit_line('Applied moves:')
     for action in actions:
-        print(f'- {action}')
+        emit_line(f'- {action}')
     return 0
 
 

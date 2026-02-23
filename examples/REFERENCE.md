@@ -64,9 +64,9 @@ def divide(a: float, b: float) -> Result[str, float]:
 
 result = divide(10, 2)
 if result.is_success():
-    print(result.value)  # 5.0
+    result.value  # 5.0
 else:
-    print(result.error)
+    result.error
 ```
 
 **Key Points**:
@@ -92,7 +92,7 @@ def get_api_key() -> Effect[Config, str, str]:
 
 config = Config(api_key="secret123")
 result = get_api_key().run(config)
-print(result.value)  # "secret123"
+result.value  # "secret123"
 ```
 
 **Key Points**:
@@ -193,6 +193,7 @@ zipper_state = apply_cdc_events(
 
 ```python
 import json
+import sys
 from datetime import datetime
 
 def log(level, message, **context):
@@ -202,7 +203,7 @@ def log(level, message, **context):
         "message": message,
         **context
     }
-    print(json.dumps(entry))
+    sys.stdout.write(json.dumps(entry) + "\n")
 
 log("INFO", "Pipeline started", trade_date="2026-01-02", rows=1000)
 ```

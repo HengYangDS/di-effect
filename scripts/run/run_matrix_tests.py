@@ -711,7 +711,7 @@ def _check_ssl_module(
     evidence: Optional[EvidenceSession] = None,
 ) -> bool:
     """Return check ssl module."""
-    command = [python_exe, '-c', 'import ssl; print(ssl.OPENSSL_VERSION)']
+    command = [python_exe, '-c', 'import ssl, sys; sys.stdout.write(ssl.OPENSSL_VERSION)']
     try:
         result = subprocess.run(
             command,
@@ -760,7 +760,7 @@ def _get_python_version(
     command = [
         python_exe,
         '-c',
-        'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")',
+        'import sys; sys.stdout.write(f"{sys.version_info[0]}.{sys.version_info[1]}")',
     ]
     try:
         result = subprocess.run(

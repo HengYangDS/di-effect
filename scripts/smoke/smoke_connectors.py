@@ -12,6 +12,7 @@ from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.env import require_env
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_sys_path
 
 # ============================================================================
@@ -197,7 +198,7 @@ def main() -> int:
     from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
     if not _is_enabled():
-        print('DI_EFFECT_SMOKE_ENABLE not set; skipping connector smoke.')
+        emit_line('DI_EFFECT_SMOKE_ENABLE not set; skipping connector smoke.')
         return 0
 
     checks = (
@@ -217,10 +218,10 @@ def main() -> int:
 
     if errors:
         for error in errors:
-            print(f'error: {error}')
+            emit_line(f'error: {error}')
         return 1
 
-    print('connector smoke completed.')
+    emit_line('connector smoke completed.')
     return 0
 
 

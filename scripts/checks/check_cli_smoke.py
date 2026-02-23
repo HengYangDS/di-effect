@@ -19,6 +19,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
@@ -99,14 +100,14 @@ def _check_entry(entry, env: dict, root: Path, verbose: bool) -> List[Tuple[str,
     help_args = [*argv, '--help']
     code, output = _run_command(help_args, env, root)
     if verbose and output:
-        print(output.strip())
+        emit_line(output.strip())
     if code != 0:
         failures.append((entry.command, '--help', output.strip()))
         return failures
     if '--version' in output:
         code, version_output = _run_command([*argv, '--version'], env, root)
         if verbose and version_output:
-            print(version_output.strip())
+            emit_line(version_output.strip())
         if code != 0:
             failures.append((entry.command, '--version', version_output.strip()))
     return failures
@@ -123,13 +124,13 @@ def _run(args) -> int:
         failures.extend(_check_entry(entry, env, root, args.verbose))
 
     if failures:
-        print('CLI smoke failures:')
+        emit_line('CLI smoke failures:')
         for command, flag, message in failures:
-            print(f'- {command} {flag} failed')
+            emit_line(f'- {command} {flag} failed')
             if message:
-                print(f'  {message}')
+                emit_line(f'  {message}')
         return 1
-    print('CLI smoke checks passed.')
+    emit_line('CLI smoke checks passed.')
     return 0
 
 

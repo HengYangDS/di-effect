@@ -22,6 +22,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import EXAMPLES_DIRNAME
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import SCRIPTS_DIRNAME
@@ -103,11 +104,13 @@ def run(
     try:
         schema = _load_schema(SCHEMA_PATH)
     except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
-        print(str(exc))
+        emit_line(str(exc))
         return 1
     if not args.changed_only and not _full_scan_allowed():
         args.changed_only = True
-        print('Defaulting to --changed-only (set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan).')
+        emit_line(
+            'Defaulting to --changed-only (set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan).'
+        )
     targets = _resolve_targets(root)
 
     target_files = None
@@ -123,7 +126,7 @@ def run(
         _print_issue_block('Module layout check failed:', root, offenders)
         return 1
 
-    print('Module layout check passed.')
+    emit_line('Module layout check passed.')
     return 0
 
 
@@ -1368,7 +1371,7 @@ def _resolve_target_files(
     """Resolve target files."""
     changed = git_changed_files(root, base, head)
     if changed is None:
-        print('Unable to resolve git diff; falling back to full scan.')
+        emit_line('Unable to resolve git diff; falling back to full scan.')
         return None
     changed_paths = [root / path for path in changed if path.endswith('.py')]
     target_files = [
@@ -1379,7 +1382,7 @@ def _resolve_target_files(
         and path.relative_to(root).parts[0] in TARGET_DIRS
     ]
     if not target_files:
-        print('No changed Python files under target paths.')
+        emit_line('No changed Python files under target paths.')
         return []
     return target_files
 
@@ -1415,11 +1418,11 @@ def _print_issue_block(
     """Return print issue block."""
     if not items:
         return
-    print(title)
+    emit_line(title)
     for path, messages in items:
         rel = path.relative_to(root)
         for message in messages:
-            print(f'- {rel}: {message}')
+            emit_line(f'- {rel}: {message}')
 
 
 # ============================================================================

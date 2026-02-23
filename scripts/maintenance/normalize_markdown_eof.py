@@ -14,6 +14,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
 from scripts._shared._typer import run_app
@@ -141,10 +142,10 @@ def _run(args: SimpleNamespace) -> int:
     if changed:
         if args.check:
             for path in changed:
-                print(f'Needs EOF cleanup: {path.relative_to(ROOT)}')
+                emit_line(f'Needs EOF cleanup: {path.relative_to(ROOT)}')
             return 1
         for path in changed:
-            print(f'Normalized EOF: {path.relative_to(ROOT)}')
+            emit_line(f'Normalized EOF: {path.relative_to(ROOT)}')
         return 0
     return 0
 

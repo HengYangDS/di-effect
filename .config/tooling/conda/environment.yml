@@ -17,7 +17,7 @@ dependencies:
   - python=3.12 # SSOT: tool.di_effect.python.default
   - pip
   - pip:
-      - -r .config/requirements/requirements-dev.txt
+      - -r ../../requirements/requirements-dev.txt
 
 # ==============================================================================
 # Optional Extras

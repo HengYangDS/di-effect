@@ -21,6 +21,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -58,7 +59,7 @@ PATHS_ARGUMENT = typer.Argument(
 
 VALE_CONFIG_OPTION = typer.Option(
     str(DEFAULT_CONFIG),
-    '--config',
+    '--vale-config',
     help='Path to vale.ini',
 )
 
@@ -111,7 +112,7 @@ def run(
     root = repo_root()
     vale_bin = _resolve_vale_bin()
     if vale_bin is None:
-        print('Vale CLI not found. Install via winget/brew or set DI_EFFECT_VALE_BIN.')
+        emit_line('Vale CLI not found. Install via winget/brew or set DI_EFFECT_VALE_BIN.')
         return 1
 
     config_path = _normalize_path(Path(args.config), root)
@@ -121,17 +122,17 @@ def run(
         resolved_paths = [root / 'docs', root / 'rules']
     targets = _collect_targets(resolved_paths, root, args.include_ssot)
     if not targets:
-        print('No documentation files found for Vale.')
+        emit_line('No documentation files found for Vale.')
         return 0
 
     _, alerts = _run_vale(vale_bin, config_path, targets, root)
     if args.refresh_baseline:
         _write_baseline(baseline_path, alerts)
-        print(f'Vale baseline written to {baseline_path.as_posix()}')
+        emit_line(f'Vale baseline written to {baseline_path.as_posix()}')
         return 0
 
     if not baseline_path.exists():
-        print('Vale baseline missing. Run with --refresh-baseline to generate it.')
+        emit_line('Vale baseline missing. Run with --refresh-baseline to generate it.')
         return 1
 
     baseline = _load_baseline(baseline_path)
@@ -139,12 +140,12 @@ def run(
     if not new_alerts:
         return 0
 
-    print('Vale findings not in baseline:')
+    emit_line('Vale findings not in baseline:')
     for item in new_alerts:
         line = item.get('line') or 0
         check = item.get('check') or 'vale'
         message = item.get('message') or ''
-        print(f'- {item.get("path")}:{line} {check}: {message}')
+        emit_line(f'- {item.get("path")}:{line} {check}: {message}')
     return 1
 
 
@@ -215,7 +216,7 @@ def _maybe_print_stderr(result: subprocess.CompletedProcess[str]) -> None:
         return
     stderr = result.stderr.strip()
     if stderr:
-        print(stderr)
+        emit_line(stderr)
 
 
 def _run_vale(
@@ -251,10 +252,10 @@ def _run_vale(
         try:
             payload = json.loads(stdout)
         except json.JSONDecodeError:
-            print(stdout)
+            emit_line(stdout)
             stderr = result.stderr.strip()
             if stderr:
-                print(stderr)
+                emit_line(stderr)
             return 1, []
         alerts.extend(_normalize_alerts(payload, root))
     return exit_code, alerts

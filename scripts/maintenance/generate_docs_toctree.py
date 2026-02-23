@@ -7,6 +7,7 @@
 from pathlib import Path
 from typing import List
 
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import write_text
 
@@ -69,7 +70,7 @@ def main() -> None:
         newline='\n',
         ensure_parent=True,
     )
-    print(f'Generated {OUTPUT_PATH} with {len(docnames)} entries')
+    emit_line(f'Generated {OUTPUT_PATH} with {len(docnames)} entries')
 
 
 if __name__ == '__main__':

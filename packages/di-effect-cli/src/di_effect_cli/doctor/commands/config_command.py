@@ -16,6 +16,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_cli.cli import rich_print
 from di_effect_cli.doctor import config as config_ops
 from di_effect_cli.doctor import io_utils
 from di_effect_cli.doctor import scripts
@@ -235,5 +236,5 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
                     message = 'Config check failed.'
                     if missing:
                         message = f'Config check failed (defaults used: {", ".join(missing)}).'
-                    print(message, file=sys.stderr)
+                    rich_print(message, file=sys.stderr)
                 raise typer.Exit(code=1)

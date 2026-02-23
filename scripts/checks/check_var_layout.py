@@ -9,6 +9,7 @@ from typing import List
 
 from scripts._shared._artifact_policy import VAR_CANONICAL_DIRS
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -26,7 +27,7 @@ def main() -> int:
     root = repo_root()
     var_root = root / 'var'
     if not var_root.exists():
-        print('var/ directory not found.')
+        emit_line('var/ directory not found.')
         return 0
 
     offenders: List[Path] = []
@@ -39,13 +40,13 @@ def main() -> int:
         offenders.append(entry)
 
     if offenders:
-        print('Unexpected entries found under var/:')
+        emit_line('Unexpected entries found under var/:')
         for entry in offenders:
-            print(f'- {entry.relative_to(root)}')
-        print('Use RUN-50 to normalize the var/ layout.')
+            emit_line(f'- {entry.relative_to(root)}')
+        emit_line('Use RUN-50 to normalize the var/ layout.')
         return 1
 
-    print('var/ layout check passed.')
+    emit_line('var/ layout check passed.')
     return 0
 
 

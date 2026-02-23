@@ -15,6 +15,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -95,11 +96,11 @@ def _run() -> int:
             failures.append('{0} missing: {1}'.format(rel, ', '.join(missing)))
 
     if failures:
-        print('CLI config wiring issues:')
+        emit_line('CLI config wiring issues:')
         for message in failures:
-            print('- {0}'.format(message))
+            emit_line('- {0}'.format(message))
         return 1
-    print('CLI config wiring check passed.')
+    emit_line('CLI config wiring check passed.')
     return 0
 
 

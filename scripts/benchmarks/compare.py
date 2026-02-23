@@ -27,6 +27,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -105,7 +106,7 @@ def run(
     if fail and regressions:
         raise CLIError('Regression threshold exceeded.')
 
-    print('Comparison complete.')
+    emit_line('Comparison complete.')
     return 0
 
 
@@ -208,42 +209,42 @@ def _print_results(
         improvements: Improvement items.
         unchanged: Unchanged items.
     """
-    print('\n' + '=' * 80)
-    print('BENCHMARK COMPARISON')
-    print('=' * 80)
+    emit_line('\n' + '=' * 80)
+    emit_line('BENCHMARK COMPARISON')
+    emit_line('=' * 80)
 
     if regressions:
-        print(f'\nREGRESSIONS ({len(regressions)}):\n')
+        emit_line(f'\nREGRESSIONS ({len(regressions)}):\n')
         for item in sorted(regressions, key=lambda x: x['ratio'], reverse=True):
-            print(
+            emit_line(
                 f'  {item["name"]:<50} '
                 f'{item["baseline"]:>8.2f}ms -> {item["current"]:>8.2f}ms '
                 f'({item["ratio"]:>+6.1%})'
             )
 
     if improvements:
-        print(f'\nIMPROVEMENTS ({len(improvements)}):\n')
+        emit_line(f'\nIMPROVEMENTS ({len(improvements)}):\n')
         for item in sorted(improvements, key=lambda x: x['ratio']):
-            print(
+            emit_line(
                 f'  {item["name"]:<50} '
                 f'{item["baseline"]:>8.2f}ms -> {item["current"]:>8.2f}ms '
                 f'({item["ratio"]:>+6.1%})'
             )
 
     if unchanged:
-        print(f'\nUNCHANGED ({len(unchanged)}):\n')
+        emit_line(f'\nUNCHANGED ({len(unchanged)}):\n')
         for item in sorted(unchanged, key=lambda x: x['current']):
-            print(f'  {item["name"]:<50} {item["current"]:>8.2f}ms (~{item["ratio"]:>+5.1%})')
+            emit_line(f'  {item["name"]:<50} {item["current"]:>8.2f}ms (~{item["ratio"]:>+5.1%})')
 
     # Summary
     total = len(regressions) + len(improvements) + len(unchanged)
-    print('\n' + '=' * 80)
-    print(
+    emit_line('\n' + '=' * 80)
+    emit_line(
         f'SUMMARY: {len(improvements)} improved, '
         f'{len(regressions)} regressed, '
         f'{len(unchanged)} unchanged ({total} total)'
     )
-    print('=' * 80 + '\n')
+    emit_line('=' * 80 + '\n')
 
 
 # ============================================================================

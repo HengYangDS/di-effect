@@ -207,8 +207,13 @@ injector = Injector(config=config)
 Use `Injector.resolve_with_metrics()` to track resource utilization:
 
 ```python
+import logging
+
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
+
+logging.basicConfig(level='INFO', format='%(message)s')
+logger = logging.getLogger(__name__)
 
 config = DIConfig(
     limits=ResourceLimits(
@@ -220,14 +225,18 @@ config = DIConfig(
 injector = Injector(config=config)
 instance, metrics = injector.resolve_with_metrics(MyService)
 
-print(f"Resolution depth: {metrics.max_stack_depth}/{config.limits.max_resolution_depth}")
-print(f"Graph size: {metrics.graph_size}/{config.limits.max_graph_size}")
-print(f"Singletons: {metrics.singleton_count}/{config.limits.max_singletons}")
+logger.info(
+    "Resolution depth: %s/%s",
+    metrics.max_stack_depth,
+    config.limits.max_resolution_depth,
+)
+logger.info("Graph size: %s/%s", metrics.graph_size, config.limits.max_graph_size)
+logger.info("Singletons: %s/%s", metrics.singleton_count, config.limits.max_singletons)
 if metrics.max_singletons:
-    print(f"Cache pressure: {metrics.cache_pressure:.1%}")  # 0.0-1.0
+    logger.info("Cache pressure: %.1f%%", metrics.cache_pressure * 100)  # 0.0-1.0
 else:
-    print("Cache pressure: disabled (max_singletons=None)")
-print(f"Resolution time: {metrics.resolution_time_ms:.2f}ms")
+    logger.info("Cache pressure: disabled (max_singletons=None)")
+logger.info("Resolution time: %.2fms", metrics.resolution_time_ms)
 ```
 
 ### Alert Thresholds

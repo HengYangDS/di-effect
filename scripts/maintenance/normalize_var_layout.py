@@ -17,6 +17,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -32,6 +33,7 @@ LEGACY_DIR_MAP = {
     'airflow': 'tools/airflow',
     'airflow-artifacts': 'artifacts/e2e/airflow',
     'artifacts/evidence': 'evidence',
+    'diagrams': 'artifacts/diagrams',
     'e2e-artifacts': 'artifacts/e2e',
     'e2e-artifacts-py312': 'artifacts/e2e/py312',
     'pip-wheels': 'cache/pip/wheels',
@@ -200,16 +202,16 @@ def _move_remaining(var_root: Path, actions: List[str], apply: bool) -> None:
 def _emit_actions(actions: List[str], apply: bool) -> int:
     """Emit actions."""
     if not actions:
-        print('No normalization needed.')
+        emit_line('No normalization needed.')
         return 0
     if not apply:
-        print('Planned moves (use --apply to execute):')
+        emit_line('Planned moves (use --apply to execute):')
         for action in actions:
-            print(f'- {action}')
+            emit_line(f'- {action}')
         return 0
-    print('Applied moves:')
+    emit_line('Applied moves:')
     for action in actions:
-        print(f'- {action}')
+        emit_line(f'- {action}')
     return 0
 
 

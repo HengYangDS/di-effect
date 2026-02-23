@@ -13,6 +13,7 @@ from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._text_io import write_text
 
@@ -124,7 +125,7 @@ def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, A
 
 def main() -> int:
     if not _is_enabled():
-        print('DI_EFFECT_SMOKE_ENABLE not set; skipping dataframe IO smoke.')
+        emit_line('DI_EFFECT_SMOKE_ENABLE not set; skipping dataframe IO smoke.')
         return 0
 
     (
@@ -170,7 +171,7 @@ def main() -> int:
             newline='\n',
         )
 
-    print('dataframe IO smoke completed.')
+    emit_line('dataframe IO smoke completed.')
     return 0
 
 

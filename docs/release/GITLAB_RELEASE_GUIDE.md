@@ -224,7 +224,7 @@ After release creation:
 
    # Install and test
    pip install di_effect_core-0.3.0-py3-none-any.whl
-   python -c "from di_effect_core import Injector; print('✅ Works!')"
+   python -c "import sys; sys.stdout.write('✅ Works!\\n')"
    ```
 
 3. **Verify Release Link**

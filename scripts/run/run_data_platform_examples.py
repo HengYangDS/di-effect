@@ -22,6 +22,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import load_env_file
@@ -206,10 +207,10 @@ def _wait_for_dolphindb(env: dict) -> None:
         try:
             _probe_dolphindb(url, user, password)
             if attempt > 1:
-                print(f'DolphinDB ready after {attempt} attempts.')
+                emit_line(f'DolphinDB ready after {attempt} attempts.')
             return
         except ImportError:
-            print('DolphinDB client unavailable; skipping readiness wait.')
+            emit_line('DolphinDB client unavailable; skipping readiness wait.')
             return
         except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             last_error = exc

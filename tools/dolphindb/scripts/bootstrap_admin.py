@@ -15,6 +15,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
+from scripts._shared._logging import emit_line
 
 # ============================================================================
 # Helpers
@@ -144,7 +145,7 @@ def main() -> int:  # noqa: C901 - explicit bootstrap flow
 
     for attempt in _attempts(retries):
         if _try_login(url, user, new_password):
-            print('DolphinDB admin password already set.')
+            emit_line('DolphinDB admin password already set.')
             return 0
         try:
             for candidate in password_candidates:
@@ -161,7 +162,7 @@ def main() -> int:  # noqa: C901 - explicit bootstrap flow
                 if callable(closer):
                     closer()
                 if changed and _try_login(url, user, new_password):
-                    print('DolphinDB admin password updated to ChangeMe_123!.')
+                    emit_line('DolphinDB admin password updated to ChangeMe_123!.')
                     return 0
         except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
             if attempt < retries:
@@ -170,7 +171,7 @@ def main() -> int:  # noqa: C901 - explicit bootstrap flow
         if attempt < retries:
             time.sleep(sleep_s)
 
-    print('Failed to bootstrap DolphinDB admin password.', file=sys.stderr)
+    emit_line('Failed to bootstrap DolphinDB admin password.', file=sys.stderr)
     return 1
 
 

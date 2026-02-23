@@ -10,6 +10,7 @@ from typing import List
 from typing import Optional
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -276,13 +277,13 @@ def main() -> int:
         issues.extend(_check_file(path, str(rel_path)))
 
     if issues:
-        print('Markdown structure issues detected:')
+        emit_line('Markdown structure issues detected:')
         for item in issues:
-            print(f'- {item}')
-        print('Keep heading hierarchy (no jumps) and consistent table column counts.')
+            emit_line(f'- {item}')
+        emit_line('Keep heading hierarchy (no jumps) and consistent table column counts.')
         return 1
 
-    print('Markdown structure check passed.')
+    emit_line('Markdown structure check passed.')
     return 0
 
 

@@ -8,7 +8,7 @@
 
 ## Summary
 
-Add Import Linter and Pyreverse tooling for architecture checks and diagrams.
+Add Import Linter, Grimp, and Pyreverse tooling for architecture checks and diagrams.
 
 ---
 
@@ -40,6 +40,7 @@ Add Import Linter and Pyreverse tooling for architecture checks and diagrams.
 
 - `python -m scripts.run.run_import_linter`
 - `python -m scripts.run.run_pyreverse -- di_effect_core`
+- `python -m scripts.run.run_grimp -- di_effect_core`
 
 ---
 

@@ -639,8 +639,8 @@ merge_latest_rows(
 
 ```python
 # Check source data schema
-print(rdbms_rows[0].keys())  # Must include 'updated_at'
-print(csv_rows[0].keys())    # Must include 'updated_at'
+rdbms_rows[0].keys()  # Must include 'updated_at'
+csv_rows[0].keys()    # Must include 'updated_at'
 ```
 
 **Fix**: Add timestamp field during extraction:
@@ -689,8 +689,8 @@ required).
 ```python
 # Check sink output
 ddb_path = base_dir / 'a_share_daily_bars_fused.json'
-print(ddb_path.exists())  # True
-print(ddb_path.read_text())  # {"database": "dfs://warehouse", "table": "...", "rows": [...]}
+ddb_path.exists()  # True
+ddb_path.read_text()  # {"database": "dfs://warehouse", "table": "...", "rows": [...]}
 ```
 
 **Production Replacement**:

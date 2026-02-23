@@ -21,6 +21,7 @@ from di_effect_stdlib.config.env import get_env_bool
 __all__ = [
     'configure_logging',
     'emit',
+    'emit_line',
     'format_log_message',
     'is_log_json',
 ]
@@ -72,6 +73,27 @@ def emit(
     line = format_log_message(message, level=level, **fields)
     stream.write(line + '\n')
     stream.flush()
+
+
+def emit_line(
+    *values: Any,
+    sep: str = ' ',
+    end: str = '\n',
+    file: Any = None,
+    stream: Any = None,
+    flush: bool = True,
+    level: str = 'info',
+    **fields: Any,
+) -> None:
+    message = sep.join(str(value) for value in values)
+    line = format_log_message(message, level=level, **fields)
+    if stream is None and file is not None:
+        stream = file
+    if stream is None:
+        stream = sys.stdout
+    stream.write(line + end)
+    if flush:
+        stream.flush()
 
 
 # ============================================================================

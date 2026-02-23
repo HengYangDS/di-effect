@@ -20,6 +20,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._python_config import get_python_default
 from scripts._shared._script_utils import COMPAT_PACKAGE
 from scripts._shared._script_utils import CORE_PACKAGE
@@ -267,19 +268,19 @@ def _run(args) -> int:
         filtered.append((name, lines))
 
     if not filtered:
-        print('No matching tool sections found.')
+        emit_line('No matching tool sections found.')
         return 1
 
     for idx, (name, lines) in enumerate(filtered):
         if idx:
-            print('')
-        print(_format_header(name))
-        print(_format_lines(lines))
+            emit_line('')
+        emit_line(_format_header(name))
+        emit_line(_format_lines(lines))
 
     if args.apply:
         for name, lines in filtered:
-            print('')
-            print(f'Applying {name} commands...')
+            emit_line('')
+            emit_line(f'Applying {name} commands...')
             exit_code = _run_commands(lines, root)
             if exit_code != 0:
                 return exit_code

@@ -129,7 +129,11 @@ injector = Injector(config=config)
 ### Aggregate Metrics
 
 ```python
+import logging
+
 from di_effect_core.injector.metrics import MetricsAggregator
+
+logger = logging.getLogger(__name__)
 
 aggregator = MetricsAggregator()
 for service in services:
@@ -137,7 +141,7 @@ for service in services:
     aggregator.record(metrics)
 
 summary = aggregator.summary()
-print(f"P99 latency: {summary.p99_resolution_time_ms:.2f}ms")
+logger.info("P99 latency: %.2fms", summary.p99_resolution_time_ms)
 ```
 
 ---

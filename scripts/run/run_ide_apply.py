@@ -15,6 +15,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -107,7 +108,7 @@ def _run(args: SimpleNamespace) -> int:
     """Run."""
     root = repo_root()
     if args.run_on_save and args.no_run_on_save:
-        print('Cannot set both --run-on-save and --no-run-on-save.', file=sys.stderr)
+        emit_line('Cannot set both --run-on-save and --no-run-on-save.', file=sys.stderr)
         return 2
     command = [
         sys.executable,

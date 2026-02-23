@@ -30,6 +30,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -199,17 +200,17 @@ def _run(paths: List[str]) -> int:
     try:
         violations = _check_files(paths)
     except (FileNotFoundError, RuntimeError) as exc:
-        print(f'ERROR: {exc}', file=sys.stderr)
+        emit_line(f'ERROR: {exc}', file=sys.stderr)
         return 2
 
     if violations:
-        print('Found {} TypeVar violation(s):\n'.format(len(violations)))
+        emit_line('Found {} TypeVar violation(s):\n'.format(len(violations)))
         for violation in violations:
-            print(' {}:{}: {}'.format(violation.file, violation.line, violation.message))
-        print('\nCanonical TypeVars should be defined in types.py and imported from there.')
+            emit_line(' {}:{}: {}'.format(violation.file, violation.line, violation.message))
+        emit_line('\nCanonical TypeVars should be defined in types.py and imported from there.')
         return 1
 
-    print('OK: No canonical TypeVar violations found')
+    emit_line('OK: No canonical TypeVar violations found')
     return 0
 
 

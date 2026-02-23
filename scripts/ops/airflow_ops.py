@@ -28,6 +28,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -546,6 +547,7 @@ def _clean_runs_via_container(
     payload = json.dumps({'dag_id': dag_id, 'states': list(states), 'dry_run': dry_run})
     script = f"""
 import json
+import sys
 from airflow.utils.session import create_session
 from sqlalchemy import bindparam
 from sqlalchemy import inspect
@@ -580,7 +582,7 @@ with create_session() as session:
     ).bindparams(bindparam('states', expanding=True))
     rows = session.execute(stmt, {{'dag_id': dag_id, 'states': states}}).all()
     if not rows:
-        print('CLEAN_RESULT=' + json.dumps({{'removed': 0, 'run_ids': []}}))
+        sys.stdout.write('CLEAN_RESULT=' + json.dumps({{'removed': 0, 'run_ids': []}}) + '\\n')
     else:
         run_ids = [row[1] for row in rows]
         dag_run_ids = [row[0] for row in rows]
@@ -612,7 +614,9 @@ with create_session() as session:
             ).bindparams(bindparam('run_ids', expanding=True))
             session.execute(stmt_delete, {{'dag_id': dag_id, 'run_ids': run_ids}})
             session.commit()
-        print('CLEAN_RESULT=' + json.dumps({{'removed': len(run_ids), 'run_ids': run_ids}}))
+        sys.stdout.write(
+            'CLEAN_RESULT=' + json.dumps({{'removed': len(run_ids), 'run_ids': run_ids}}) + '\\n'
+        )
 """
     command = [*_compose_exec_base(compose_file), 'python', '-']
     result = subprocess.run(
@@ -647,6 +651,7 @@ def _clean_runs_by_logical_date_via_container(
     )
     script = f"""
 import json
+import sys
 from airflow.utils import timezone
 from airflow.utils.session import create_session
 from sqlalchemy import bindparam
@@ -690,7 +695,7 @@ with create_session() as session:
         {{'dag_id': dag_id, 'logical_date': logical_date}},
     ).all()
     if not rows:
-        print('CLEAN_RESULT=' + json.dumps({{'removed': 0, 'run_ids': []}}))
+        sys.stdout.write('CLEAN_RESULT=' + json.dumps({{'removed': 0, 'run_ids': []}}) + '\\n')
     else:
         run_ids = [row[1] for row in rows]
         dag_run_ids = [row[0] for row in rows]
@@ -722,7 +727,9 @@ with create_session() as session:
             ).bindparams(bindparam('run_ids', expanding=True))
             session.execute(stmt_delete, {{'dag_id': dag_id, 'run_ids': run_ids}})
             session.commit()
-        print('CLEAN_RESULT=' + json.dumps({{'removed': len(run_ids), 'run_ids': run_ids}}))
+        sys.stdout.write(
+            'CLEAN_RESULT=' + json.dumps({{'removed': len(run_ids), 'run_ids': run_ids}}) + '\\n'
+        )
 """
     command = [*_compose_exec_base(compose_file), 'python', '-']
     result = subprocess.run(
@@ -778,7 +785,7 @@ def _replace_runs(
     if not args.replace:
         return 0
     if not logical_date:
-        print('logical_date is required when using --replace.', file=sys.stderr)
+        emit_line('logical_date is required when using --replace.', file=sys.stderr)
         return 1
     db_url = _resolve_db_url(args, compose_file, env)
     if db_url and not db_url.startswith('sqlite'):
@@ -798,8 +805,8 @@ def _replace_runs(
             dry_run=False,
         )
     if removed:
-        print(f'replaced_runs={removed}')
-        print('replaced_run_ids=' + ','.join(run_ids))
+        emit_line(f'replaced_runs={removed}')
+        emit_line('replaced_run_ids=' + ','.join(run_ids))
     return 0
 
 
@@ -824,7 +831,7 @@ def _parse_wait_settings(args) -> Optional[Tuple[int, int]]:
     try:
         return int(args.wait_timeout), int(args.wait_interval)
     except ValueError:
-        print('wait-timeout and wait-interval must be integers.', file=sys.stderr)
+        emit_line('wait-timeout and wait-interval must be integers.', file=sys.stderr)
         return None
 
 
@@ -853,7 +860,7 @@ def _maybe_wait_for_run(
         timeout_s=timeout_s,
         interval_s=interval_s,
     )
-    print(f'wait_state={final_state}')
+    emit_line(f'wait_state={final_state}')
     return 0 if final_state == 'success' else 1
 
 
@@ -862,20 +869,20 @@ def _check_trigger_artifacts(args, logical_date: str) -> int:
     if not args.check_artifacts:
         return 0
     if not args.wait:
-        print('check-artifacts requires --wait.', file=sys.stderr)
+        emit_line('check-artifacts requires --wait.', file=sys.stderr)
         return 1
     if not logical_date:
-        print('logical_date is required when check-artifacts is enabled.', file=sys.stderr)
+        emit_line('logical_date is required when check-artifacts is enabled.', file=sys.stderr)
         return 1
     mode = args.artifacts_mode.strip().lower()
     if mode not in ('all', 'any'):
-        print('artifacts-mode must be all or any.', file=sys.stderr)
+        emit_line('artifacts-mode must be all or any.', file=sys.stderr)
         return 1
     artifacts_dir = _resolve_path(args.artifacts_dir, args.artifacts_dir)
     expected = _parse_artifact_files(args.artifacts_files)
     missing = _check_artifacts(artifacts_dir, logical_date, expected, mode=mode)
     if missing:
-        print('missing_artifacts=' + ','.join(missing))
+        emit_line('missing_artifacts=' + ','.join(missing))
         return 1
     return 0
 
@@ -925,7 +932,7 @@ def _run_cleanup_action(
     status = 0
     states = _parse_states(args.states)
     if not states and not args.skip_runs:
-        print('No states specified for cleanup.', file=sys.stderr)
+        emit_line('No states specified for cleanup.', file=sys.stderr)
         status = 1
 
     if status == 0 and not args.skip_runs:
@@ -944,15 +951,15 @@ def _run_cleanup_action(
             db_path = _resolve_path(args.db_path, args.db_path)
             removed, run_ids = _clean_runs(db_path, args.dag_id, states, dry_run=args.dry_run)
         if removed:
-            print(f'removed_runs={removed}')
-            print('removed_run_ids=' + ','.join(run_ids))
+            emit_line(f'removed_runs={removed}')
+            emit_line('removed_run_ids=' + ','.join(run_ids))
         else:
-            print('no_runs_removed')
+            emit_line('no_runs_removed')
 
     if status == 0 and not args.skip_logs:
         logs_dir = _resolve_path(args.logs_dir, args.logs_dir)
         removed_logs = _clean_logs(logs_dir, args.dag_id, dry_run=args.dry_run)
-        print('logs_removed' if removed_logs else 'no_logs_removed')
+        emit_line('logs_removed' if removed_logs else 'no_logs_removed')
 
     return status
 

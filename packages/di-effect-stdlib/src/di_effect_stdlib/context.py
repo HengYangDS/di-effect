@@ -74,8 +74,8 @@ def scoped_context(**kwargs: Any) -> Iterator[None]:
 
     Examples:
         >>> with scoped_context(precision=4):
-        ...     print(get_context_value('precision'))  # 4
-        >>> print(get_context_value('precision'))  # None
+        ...     _ = get_context_value('precision')  # 4
+        >>> _ = get_context_value('precision')  # None
     """
     ctx = _GLOBAL_CONTEXT.get()
     new_ctx = {**(ctx if ctx is not None else {}), **kwargs}

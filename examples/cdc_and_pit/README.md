@@ -691,13 +691,17 @@ with ThreadPoolExecutor(max_workers=NUM_SHARDS) as executor:
 **Debug**:
 
 ```python
+import logging
+
+logger = logging.getLogger(__name__)
+
 # Compare PIT vs non-PIT results
 factors_pit = calculate_factors(date='2023-06-30', use_pit=True)
 factors_latest = calculate_factors(date='2023-06-30', use_pit=False)
 
 diff = factors_latest - factors_pit
-print(f"Average difference: {diff.mean():.2%}")  # Should be ~0%
-print(f"Max difference: {diff.max():.2%}")       # Investigate if >5%
+logger.info("Average difference: %.2f%%", diff.mean() * 100)  # Should be ~0%
+logger.info("Max difference: %.2f%%", diff.max() * 100)       # Investigate if >5%
 ```
 
 ### Q: CDC replication lag increasing (>10 seconds)

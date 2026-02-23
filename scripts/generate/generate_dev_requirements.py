@@ -17,6 +17,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
 from scripts._shared._script_utils import parse_requirement_name
@@ -269,13 +270,13 @@ def _run(args) -> int:
     if args.check:
         existing = read_text_optional(output_path, encoding='utf-8')
         if existing != content:
-            print(f'{output_path} is out of date.', file=sys.stderr)
+            emit_line(f'{output_path} is out of date.', file=sys.stderr)
             return 1
-        print(f'{output_path} is up to date.')
+        emit_line(f'{output_path} is up to date.')
         return 0
 
     write_text(output_path, content, encoding='utf-8', newline='\n', ensure_parent=True)
-    print(f'Wrote {output_path}')
+    emit_line(f'Wrote {output_path}')
     return 0
 
 

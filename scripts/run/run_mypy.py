@@ -21,6 +21,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._python_config import load_python_config
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import normalize_path
@@ -92,7 +93,7 @@ def run(
     if os.environ.get(MYPY_ENV_OVERRIDE):
         _probe_mypy(python_exe)
         if _requires_typed_ast(target) and not _has_typed_ast(python_exe):
-            print(
+            emit_line(
                 'typed_ast is required for python_version {0}.{1}. '
                 'Install typed-ast or set {2} to a python with typed-ast installed.'.format(
                     target[0],
@@ -114,7 +115,7 @@ def run(
             selected = candidate
             break
         if selected is None:
-            print(
+            emit_line(
                 'No compatible python interpreter with mypy found. '
                 f'Set {MYPY_ENV_OVERRIDE} to a python with mypy and typed-ast installed.',
                 file=sys.stderr,
@@ -138,7 +139,7 @@ def _load_target(root: Path) -> str:
     config = load_python_config(root)
     target = config.get('mypy') or config.get('default')
     if not target:
-        print('tool.di_effect.python.mypy is required', file=sys.stderr)
+        emit_line('tool.di_effect.python.mypy is required', file=sys.stderr)
         raise SystemExit(1)
     return target
 
@@ -147,7 +148,7 @@ def _parse_python_version(value: str) -> Tuple[int, int]:
     """Parse python version."""
     parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
     if not parts:
-        print('Invalid python version in tool.di_effect.python.mypy', file=sys.stderr)
+        emit_line('Invalid python version in tool.di_effect.python.mypy', file=sys.stderr)
         raise SystemExit(1)
     if len(parts) == 1:
         parts.append(0)
@@ -195,7 +196,7 @@ def _select_python_exe() -> Path:
     if override:
         path = Path(override).expanduser()
         if not path.exists():
-            print(f'{MYPY_ENV_OVERRIDE}={override} does not exist', file=sys.stderr)
+            emit_line(f'{MYPY_ENV_OVERRIDE}={override} does not exist', file=sys.stderr)
             raise SystemExit(1)
         return path
     return Path(sys.executable)
@@ -213,7 +214,7 @@ def _probe_mypy(python_exe: Path) -> None:
         combined = (result.stdout or '') + (result.stderr or '')
         if 'typed_ast' in combined:
             return
-        print(
+        emit_line(
             'mypy is not available for the selected interpreter. '
             f'Set {MYPY_ENV_OVERRIDE} to a python with mypy installed.',
             file=sys.stderr,
@@ -244,11 +245,13 @@ def _run_mypy(
     """Run mypy."""
     if use_daemon:
         if not targets:
-            print('dmypy requested without targets; falling back to full mypy.', file=sys.stderr)
+            emit_line(
+                'dmypy requested without targets; falling back to full mypy.', file=sys.stderr
+            )
         elif _probe_dmypy(python_exe):
             return _run_dmypy(root, env, python_exe, targets)
         else:
-            print('dmypy not available; falling back to mypy.', file=sys.stderr)
+            emit_line('dmypy not available; falling back to mypy.', file=sys.stderr)
     result = subprocess.run(
         [str(python_exe), '-m', 'mypy', *targets],
         cwd=str(root),

@@ -28,6 +28,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
@@ -130,33 +131,33 @@ def _print_file_fixes(filepath: pathlib.Path, fixes: dict) -> None:
         display_path = filepath.relative_to(DOCS_ROOT)
     except ValueError:
         display_path = filepath
-    print(f'{display_path}:')
+    emit_line(f'{display_path}:')
     for fix_type, count in fixes.items():
         if count > 0:
-            print(f'  {fix_type}: {count}')
+            emit_line(f'  {fix_type}: {count}')
 
 
 def _print_summary(check: bool, files_fixed: int, total_fixes_by_type: dict) -> int:
     """Print summary and return exit code."""
-    print('\n' + '=' * 80)
-    print('SUMMARY')
-    print('=' * 80)
-    print(f'Files {"checked" if check else "fixed"}: {files_fixed}')
-    print('\nFixes by type:')
+    emit_line('\n' + '=' * 80)
+    emit_line('SUMMARY')
+    emit_line('=' * 80)
+    emit_line(f'Files {"checked" if check else "fixed"}: {files_fixed}')
+    emit_line('\nFixes by type:')
     for fix_type, count in sorted(total_fixes_by_type.items()):
         if count > 0:
-            print(f'  {fix_type}: {count}')
+            emit_line(f'  {fix_type}: {count}')
 
     total_all = sum(total_fixes_by_type.values())
-    print(f'\nTotal fixes: {total_all}')
+    emit_line(f'\nTotal fixes: {total_all}')
 
     if check and total_all > 0:
-        print('\n[CHECK MODE] Run without --check to apply fixes')
+        emit_line('\n[CHECK MODE] Run without --check to apply fixes')
         return 1
     if total_all > 0:
-        print('\n[OK] Formatting fixes applied successfully')
+        emit_line('\n[OK] Formatting fixes applied successfully')
         return 0
-    print('\n[OK] No formatting issues found')
+    emit_line('\n[OK] No formatting issues found')
     return 0
 
 
@@ -266,7 +267,7 @@ def _fix_file(filepath: pathlib.Path, check_only: bool = False) -> dict:
         return fixes
 
     except Exception as e:
-        print(f'Error processing {filepath}: {e}', file=sys.stderr)
+        emit_line(f'Error processing {filepath}: {e}', file=sys.stderr)
         return {}
 
 

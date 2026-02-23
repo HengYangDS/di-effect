@@ -17,6 +17,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._mdformat_utils import format_markdown
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._pyproject_io import load_pyproject
@@ -209,16 +210,16 @@ def _sync_doc(root: Path, check: bool) -> int:
 
     if check:
         if formatted != content:
-            print(f'{doc_path} is out of date.', file=sys.stderr)
+            emit_line(f'{doc_path} is out of date.', file=sys.stderr)
             return 1
-        print(f'{doc_path} is up to date.')
+        emit_line(f'{doc_path} is up to date.')
         return 0
 
     if formatted != content:
         write_text(doc_path, formatted, encoding='utf-8', newline='\n')
-        print(f'Updated {doc_path}')
+        emit_line(f'Updated {doc_path}')
     else:
-        print(f'No changes needed for {doc_path}')
+        emit_line(f'No changes needed for {doc_path}')
     return 0
 
 

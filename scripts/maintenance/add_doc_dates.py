@@ -24,6 +24,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
@@ -84,7 +85,7 @@ def run(
     docs_dir = REPO_ROOT / 'docs' / 'ssot'
     files = [file] if file else _iter_doc_files(docs_dir, include_archive=include_archive)
 
-    print(f'{"Checking" if check else "Processing"} {len(files)} files...\\n')
+    emit_line(f'{"Checking" if check else "Processing"} {len(files)} files...\\n')
 
     modified_files = []
 
@@ -98,14 +99,14 @@ def run(
                     display_path = filepath.relative_to(docs_dir)
                 except ValueError:
                     display_path = filepath
-                print(f'{action} date field: {display_path}')
+                emit_line(f'{action} date field: {display_path}')
 
     if modified_files:
         status = 'would be updated' if check else 'updated'
-        print(f'\\n{len(modified_files)} files {status}.')
+        emit_line(f'\\n{len(modified_files)} files {status}.')
         return 1 if check else 0
 
-    print('\\nNo files required updates.')
+    emit_line('\\nNo files required updates.')
     return 0
 
 
@@ -219,7 +220,7 @@ def _process_file(filepath: pathlib.Path, check_only: bool = False) -> bool:
         return True
 
     except Exception as e:
-        print(f'Error processing {filepath}: {e}', file=sys.stderr)
+        emit_line(f'Error processing {filepath}: {e}', file=sys.stderr)
         return False
 
 

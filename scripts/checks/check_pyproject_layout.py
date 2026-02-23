@@ -15,6 +15,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_layout import iter_package_pyprojects
 from scripts._shared._pyproject_layout import load_ecosystem_order
 from scripts._shared._pyproject_layout import render_pyproject
@@ -109,12 +110,12 @@ def _run(args: SimpleNamespace) -> int:
             failures.append(pyproject)
 
     if failures:
-        print('pyproject.toml layout mismatches detected:')
+        emit_line('pyproject.toml layout mismatches detected:')
         for failure in failures:
-            print(f'- {failure}')
+            emit_line(f'- {failure}')
         return 1
 
-    print('All pyproject layouts match the SSOT formatter.')
+    emit_line('All pyproject layouts match the SSOT formatter.')
     return 0
 
 

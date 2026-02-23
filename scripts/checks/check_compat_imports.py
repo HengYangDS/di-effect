@@ -12,6 +12,7 @@ from typing import List
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
@@ -133,20 +134,20 @@ def main() -> int:
                 violations.append((path, line_no, line))
 
     if violations:
-        print('Compat import violations detected:', file=sys.stderr)
+        emit_line('Compat import violations detected:', file=sys.stderr)
         for path, line_no, line in violations:
             rel = path.relative_to(root)
-            print(f'- {rel}:{line_no}: {line}', file=sys.stderr)
-        print('Use di_effect_compat.<capability> modules instead.', file=sys.stderr)
-        print('Do not import backport packages directly outside compat.', file=sys.stderr)
-        print('Do not use dataclasses; use di_effect_compat.attrs instead.', file=sys.stderr)
-        print(
+            emit_line(f'- {rel}:{line_no}: {line}', file=sys.stderr)
+        emit_line('Use di_effect_compat.<capability> modules instead.', file=sys.stderr)
+        emit_line('Do not import backport packages directly outside compat.', file=sys.stderr)
+        emit_line('Do not use dataclasses; use di_effect_compat.attrs instead.', file=sys.stderr)
+        emit_line(
             'Scripts must use scripts._shared._toml.load_toml or load_toml_checked for TOML parsing.',
             file=sys.stderr,
         )
         return 1
 
-    print('Compat import check passed.')
+    emit_line('Compat import check passed.')
     return 0
 
 

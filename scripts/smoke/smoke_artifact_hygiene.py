@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import List
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts.checks import check_root_artifacts
 
@@ -49,12 +50,12 @@ def main() -> int:
     root = repo_root()
     offenders = _collect_offenders(root)
     if offenders:
-        print('Artifact hygiene smoke failed:')
+        emit_line('Artifact hygiene smoke failed:')
         for path in offenders:
-            print(f'- {path.relative_to(root)}')
-        print('Use var/ for artifacts and clean root with RUN-51 when needed.')
+            emit_line(f'- {path.relative_to(root)}')
+        emit_line('Use var/ for artifacts and clean root with RUN-51 when needed.')
         return 1
-    print('Artifact hygiene smoke passed.')
+    emit_line('Artifact hygiene smoke passed.')
     return 0
 
 

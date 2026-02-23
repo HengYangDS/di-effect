@@ -9,6 +9,7 @@ when COVERAGE_PROCESS_START is set.
 # ============================================================================
 
 import atexit
+import builtins
 import os
 import sys
 import warnings
@@ -88,6 +89,17 @@ def _configure_repo_paths() -> None:
         src_value = str(src)
         if src_value not in sys.path:
             sys.path.insert(0, src_value)
+
+
+def _configure_emit_line() -> None:
+    """Expose emit_line globally for repo scripts."""
+    if hasattr(builtins, 'emit_line'):
+        return
+    try:
+        from scripts._shared._logging import emit_line
+    except Exception:
+        return
+    builtins.emit_line = emit_line
 
 
 def _needs_hypothesis_override(value: str) -> bool:
@@ -203,6 +215,7 @@ def _start_coverage() -> None:
 _configure_bytecode_policy()
 _configure_pycache_prefix()
 _configure_repo_paths()
+_configure_emit_line()
 _configure_hypothesis_storage()
 _suppress_third_party_warnings()
 _cleanup_self_pycache()

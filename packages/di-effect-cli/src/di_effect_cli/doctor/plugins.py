@@ -19,6 +19,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.cli import rich_print
 from di_effect_cli.doctor.constants import EVIDENCE_DIR_ENV
 from di_effect_cli.doctor.constants import PLUGIN_GROUP
 from di_effect_cli.doctor.constants import PLUGIN_SNAPSHOT_NAME
@@ -277,13 +278,13 @@ def _register_plugins(app, typer) -> None:
         if info.status == 'loaded' and info.app is not None:
             app.add_typer(info.app, name=info.name)
             if info.manifest_errors:
-                print(
+                rich_print(
                     'warning: plugin {0} manifest invalid'.format(info.name),
                     file=sys.stderr,
                 )
             continue
         message = info.message or info.status
-        print(
+        rich_print(
             'warning: plugin {0} {1}'.format(info.name, message),
             file=sys.stderr,
         )

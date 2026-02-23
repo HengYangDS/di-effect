@@ -20,6 +20,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -143,9 +144,9 @@ def _run_server(snapshot_path: Path, args) -> int:
     """Run server."""
     os.environ['DI_EFFECT_DATA_MAP_PATH'] = str(snapshot_path)
     if not snapshot_path.exists():
-        print(f'warning: snapshot not found at {snapshot_path}', file=sys.stderr)
+        emit_line(f'warning: snapshot not found at {snapshot_path}', file=sys.stderr)
     if importlib.util.find_spec('uvicorn') is None:
-        print('uvicorn is not installed; install it to run the server.', file=sys.stderr)
+        emit_line('uvicorn is not installed; install it to run the server.', file=sys.stderr)
         return 1
     import uvicorn
 
@@ -174,7 +175,7 @@ def _run(args) -> int:
         if args.serve:
             return _run_server(snapshot_path, args)
     except RuntimeError as exc:
-        print(str(exc), file=sys.stderr)
+        emit_line(str(exc), file=sys.stderr)
         return 1
     return 0
 

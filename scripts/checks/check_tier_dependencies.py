@@ -13,6 +13,7 @@ from typing import Optional
 from typing import Set
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import COMPAT_PACKAGE
@@ -236,16 +237,18 @@ def main() -> int:
 
     if missing:
         missing_sorted = ', '.join(sorted(missing))
-        print(f'ERROR: Missing packages in SSOT plan mapping: {missing_sorted}', file=sys.stderr)
+        emit_line(
+            f'ERROR: Missing packages in SSOT plan mapping: {missing_sorted}', file=sys.stderr
+        )
         return 1
 
     if violations:
-        print('ERROR: Internal dependency violations detected:', file=sys.stderr)
+        emit_line('ERROR: Internal dependency violations detected:', file=sys.stderr)
         for line in violations:
-            print(f'- {line}', file=sys.stderr)
+            emit_line(f'- {line}', file=sys.stderr)
         return 1
 
-    print('Tier dependency check passed.')
+    emit_line('Tier dependency check passed.')
     return 0
 
 

@@ -22,6 +22,7 @@ from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import COMPAT_PACKAGE
 from scripts._shared._script_utils import CORE_PACKAGE
@@ -670,12 +671,12 @@ def _print_steps(
     steps: List[dict], *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]
 ) -> None:
     """Return print steps."""
-    print('Policy gates:')
+    emit_line('Policy gates:')
     if changed_only:
         if changed_files is None:
-            print('changed_only=true (diff unavailable, showing all gates)')
+            emit_line('changed_only=true (diff unavailable, showing all gates)')
         else:
-            print('changed_only=true (changed_files={0})'.format(len(changed_files)))
+            emit_line('changed_only=true (changed_files={0})'.format(len(changed_files)))
     for step in steps:
         should_run = _should_run_step(
             step, changed_only=changed_only, flags=flags, changed_files=changed_files
@@ -683,8 +684,8 @@ def _print_steps(
         status = 'run' if should_run else 'skip'
         requires = step.get('requires') or []
         requires_label = ','.join(requires) if requires else '-'
-        print('[{0}] {1} (requires: {2})'.format(status, step['label'], requires_label))
-        print('  {0}'.format(' '.join(step['command'])))
+        emit_line('[{0}] {1} (requires: {2})'.format(status, step['label'], requires_label))
+        emit_line('  {0}'.format(' '.join(step['command'])))
 
 
 def _list_steps_payload(

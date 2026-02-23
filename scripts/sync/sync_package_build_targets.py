@@ -17,6 +17,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import format_path
 from scripts._shared._script_utils import iter_package_pyprojects
@@ -113,15 +114,15 @@ def _sync_targets(root: Path, check: bool) -> int:
             touched.append(path)
 
     if touched and check:
-        print('Package build targets out of sync:')
+        emit_line('Package build targets out of sync:')
         for path in touched:
-            print(f'- {format_path(path, root)}')
+            emit_line(f'- {format_path(path, root)}')
         return 1
     if touched:
         for path in touched:
-            print(f'Updated {format_path(path, root)}')
+            emit_line(f'Updated {format_path(path, root)}')
     else:
-        print('Package build targets already in sync.')
+        emit_line('Package build targets already in sync.')
     return 0
 
 

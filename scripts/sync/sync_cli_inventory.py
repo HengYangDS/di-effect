@@ -16,6 +16,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._mdformat_utils import format_markdown
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import repo_root
@@ -108,7 +109,7 @@ def _run(args) -> int:
     config_dir = resolve_mdformat_config_dir(root)
     runbook = root / 'docs' / 'ssot' / 'guides' / 'reference' / '05_RUNBOOK_REGISTRY.md'
     if not runbook.exists():
-        print('Runbook registry not found.', file=sys.stderr)
+        emit_line('Runbook registry not found.', file=sys.stderr)
         return 2
 
     content = read_text(runbook, encoding='utf-8-sig')
@@ -122,13 +123,13 @@ def _run(args) -> int:
     formatted = format_markdown(runbook, updated, config_dir=config_dir)
 
     if formatted == content:
-        print('CLI inventory already up to date.')
+        emit_line('CLI inventory already up to date.')
         return 0
     if args.check:
-        print('CLI inventory is out of date. Run python -m scripts.sync.sync_cli_inventory')
+        emit_line('CLI inventory is out of date. Run python -m scripts.sync.sync_cli_inventory')
         return 1
     write_text(runbook, formatted, encoding='utf-8', newline='\n')
-    print('Updated CLI inventory in runbook registry.')
+    emit_line('Updated CLI inventory in runbook registry.')
     return 0
 
 

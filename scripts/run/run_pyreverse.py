@@ -26,7 +26,7 @@ from scripts._shared._typer import typer
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'diagrams' / 'pyreverse'
+DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyreverse'
 
 # ============================================================================
 # CLI

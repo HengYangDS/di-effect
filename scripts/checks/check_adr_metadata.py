@@ -11,6 +11,7 @@ from typing import Optional
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -149,12 +150,12 @@ def main() -> int:
             )
 
     if errors:
-        print('ADR metadata mismatches detected:')
+        emit_line('ADR metadata mismatches detected:')
         for err in errors:
-            print(f'- {err}')
+            emit_line(f'- {err}')
         return 1
 
-    print('ADR metadata check passed.')
+    emit_line('ADR metadata check passed.')
     return 0
 
 

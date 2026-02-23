@@ -11,6 +11,7 @@ from typing import Optional
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -259,16 +260,16 @@ def main() -> int:
         offenders.extend(_scan_line_rules(lines, rel_path))
 
     if offenders:
-        print('Markdown line-break or metadata issues detected:')
+        emit_line('Markdown line-break or metadata issues detected:')
         for item in offenders:
-            print(f'- {item}')
-        print(
+            emit_line(f'- {item}')
+        emit_line(
             'Use bullet lists or blank lines; avoid <br>, trailing backslashes, and'
             ' unseparated thematic breaks.'
         )
         return 1
 
-    print('Markdown line-break and metadata check passed.')
+    emit_line('Markdown line-break and metadata check passed.')
     return 0
 
 

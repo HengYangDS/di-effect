@@ -14,6 +14,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
@@ -70,19 +71,19 @@ def _run(path: Optional[str]) -> int:
     try:
         from di_effect_data.metadata_registry.loader import load_policy_registry
     except ImportError as exc:
-        print(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
+        emit_line(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
         return 1
 
     try:
         registry = load_policy_registry(path)
     except (OSError, TypeError, ValueError) as exc:
         location = path or 'default registry'
-        print(f'ERROR: failed to load {location}: {exc}', file=sys.stderr)
+        emit_line(f'ERROR: failed to load {location}: {exc}', file=sys.stderr)
         return 1
 
-    print(f'OK: policy registry version {registry.version}')
-    print(f'Keys: {len(registry.keys)}')
-    print(f'Profiles: {len(registry.profiles)}')
+    emit_line(f'OK: policy registry version {registry.version}')
+    emit_line(f'Keys: {len(registry.keys)}')
+    emit_line(f'Profiles: {len(registry.profiles)}')
     return 0
 
 

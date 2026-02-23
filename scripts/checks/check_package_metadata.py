@@ -14,6 +14,7 @@ from typing import Optional
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import CORE_PACKAGE
 from scripts._shared._script_utils import iter_package_pyprojects
@@ -158,9 +159,9 @@ def _project_mismatches(
 
 def _print_mismatches(mismatches: List[str]) -> None:
     """Return print mismatches."""
-    print('Package metadata mismatches detected:')
+    emit_line('Package metadata mismatches detected:')
     for item in mismatches:
-        print(f'- {item}')
+        emit_line(f'- {item}')
 
 
 # ============================================================================
@@ -175,7 +176,7 @@ def main() -> int:
     try:
         canonical = _load_canonical_metadata(packages)
     except ValueError as exc:
-        print(str(exc), file=sys.stderr)
+        emit_line(str(exc), file=sys.stderr)
         return 1
 
     mismatches: List[str] = []
@@ -190,7 +191,7 @@ def main() -> int:
         _print_mismatches(mismatches)
         return 1
 
-    print('Package metadata consistency check passed.')
+    emit_line('Package metadata consistency check passed.')
     return 0
 
 

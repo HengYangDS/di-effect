@@ -82,6 +82,10 @@ class Config:
 # Core Implementation
 # ============================================================================
 
+from examples._shared.output import ExampleOutput
+
+output = ExampleOutput()
+
 def example_function() -> Result[str, int]:
     """Brief description.
 
@@ -106,24 +110,20 @@ def example_function() -> Result[str, int]:
 
 def main() -> None:
     """Demonstrate [concept being taught]."""
-    print('=' * 70)
-    print('[Category]: [Title]')
-    print('=' * 70)
-    print()
+    output.section('[Category]: [Title]')
+    output.blank()
 
     # Example 1: [Description]
-    print('Example 1: [Title]')
+    output.info('Example 1: [Title]')
     # Implementation
-    print()
+    output.blank()
 
     # Example 2: [Description]
-    print('Example 2: [Title]')
+    output.info('Example 2: [Title]')
     # Implementation
-    print()
+    output.blank()
 
-    print('=' * 70)
-    print('[OK] [Concept] demonstrated')
-    print('=' * 70)
+    output.section('[OK] [Concept] demonstrated')
 
 
 if __name__ == '__main__':
@@ -369,14 +369,18 @@ def divide(a: float, b: float) -> float:
 
 ```python
 # ✅ Good - clear pedagogical output
-print('Example 1: Basic dependency injection')
-print(f'  Service type: {type(service).__name__}')
-print(f'  Database injected: {service.db is not None}')
-print()
+from examples._shared.output import ExampleOutput
+
+output = ExampleOutput()
+
+output.info('Example 1: Basic dependency injection')
+output.info(f'  Service type: {type(service).__name__}')
+output.info(f'  Database injected: {service.db is not None}')
+output.blank()
 
 # ❌ Bad - no context
-print(service)
-print(service.db)
+output.info(service)
+output.info(service.db)
 ```
 
 ### Constants vs Magic Numbers
@@ -471,17 +475,21 @@ injector.register(DatabaseConnection)
 Within a file, order examples by increasing complexity:
 
 ```python
+from examples._shared.output import ExampleOutput
+
+output = ExampleOutput()
+
 def main() -> None:
     # Example 1: Simple case (foundation)
-    print('Example 1: Basic usage')
+    output.info('Example 1: Basic usage')
     basic_result = simple_function()
 
     # Example 2: Add one concept
-    print('Example 2: With error handling')
+    output.info('Example 2: With error handling')
     result_with_error = function_with_validation()
 
     # Example 3: Combine concepts
-    print('Example 3: Complete workflow')
+    output.info('Example 3: Complete workflow')
     workflow_result = complex_workflow()
 ```
 
@@ -518,14 +526,18 @@ service = injector.resolve(UserService)
 user = service.get_user(123)
 
 # ✅ Good
-print('Resolving UserService from injector...')
-service = injector.resolve(UserService)
-print(f'✓ Service resolved: {type(service).__name__}')
-print()
+from examples._shared.output import ExampleOutput
 
-print('Fetching user with ID 123...')
+output = ExampleOutput()
+
+output.info('Resolving UserService from injector...')
+service = injector.resolve(UserService)
+output.info(f'✓ Service resolved: {type(service).__name__}')
+output.blank()
+
+output.info('Fetching user with ID 123...')
 user = service.get_user(123)
-print(f'✓ User fetched: {user.name}')
+output.info(f'✓ User fetched: {user.name}')
 ```
 
 ### ❌ Pitfall 3: Inconsistent Style
@@ -536,14 +548,14 @@ print(f'✓ User fetched: {user.name}')
 
 ```python
 # ✅ Follow this pattern for all examples
-print('=' * 70)
-print('[Category]: [Title]')
-print('=' * 70)
-print()
+from examples._shared.output import ExampleOutput
+
+output = ExampleOutput()
+
+output.section('[Category]: [Title]')
+output.blank()
 # ... examples ...
-print('=' * 70)
-print('[OK] Concept demonstrated')
-print('=' * 70)
+output.section('[OK] Concept demonstrated')
 ```
 
 ---

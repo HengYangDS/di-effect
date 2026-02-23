@@ -18,6 +18,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import CORE_PACKAGE
 from scripts._shared._script_utils import format_path
@@ -157,15 +158,15 @@ def _sync_package(
 def _report_sync(touched: List[Path], root: Path, check: bool) -> int:
     """Return report sync."""
     if touched and check:
-        print('Package metadata out of sync:')
+        emit_line('Package metadata out of sync:')
         for path in touched:
-            print(f'- {format_path(path, root)}')
+            emit_line(f'- {format_path(path, root)}')
         return 1
     if touched:
         for path in touched:
-            print(f'Updated {format_path(path, root)}')
+            emit_line(f'Updated {format_path(path, root)}')
     else:
-        print('Package metadata already in sync.')
+        emit_line('Package metadata already in sync.')
     return 0
 
 

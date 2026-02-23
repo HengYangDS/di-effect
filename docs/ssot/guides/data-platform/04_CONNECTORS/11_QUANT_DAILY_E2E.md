@@ -220,10 +220,14 @@ Optional PIT as-of override:
 RunContext drives as-of determinism; override by building a custom run_context:
 
 python - <<'PY'
+import logging
 from pathlib import Path
 
 from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+
+logging.basicConfig(level='INFO', format='%(message)s')
+logger = logging.getLogger(__name__)
 
 run_context = build_run_context(trade_date='2026-01-02', as_of_ts='2026-01-02T15:00:00')
 spec = _build_quant_daily_pipeline(
@@ -231,7 +235,7 @@ spec = _build_quant_daily_pipeline(
     trade_date='2026-01-02',
     run_context=run_context,
 )
-print(spec.run_context)
+logger.info(spec.run_context)
 PY
 ```
 

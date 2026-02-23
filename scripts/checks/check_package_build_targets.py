@@ -12,6 +12,7 @@ from typing import Optional
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import iter_package_pyprojects
 from scripts._shared._script_utils import repo_root
@@ -111,12 +112,12 @@ def main() -> int:
         _validate_targets(data, project_name=name, rel_path=rel_path, errors=errors)
 
     if errors:
-        print('Package build target mismatches detected:')
+        emit_line('Package build target mismatches detected:')
         for error in errors:
-            print(f'- {error}')
+            emit_line(f'- {error}')
         return 1
 
-    print('Package build target check passed.')
+    emit_line('Package build target check passed.')
     return 0
 
 

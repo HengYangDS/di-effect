@@ -58,8 +58,13 @@ See [docs/INSTALL.md](docs/INSTALL.md) for detailed installation guidance.
 ## Quick Start
 
 ```python
+import logging
+
 from di_effect_core import Injector, Result
 from di_effect_core.markers import Inject
+
+logging.basicConfig(level='INFO', format='%(message)s')
+logger = logging.getLogger(__name__)
 
 # Define services
 class Database:
@@ -80,7 +85,7 @@ injector.register(UserService)
 
 # Resolve and use
 user_service = injector.resolve(UserService)
-print(user_service.get_user(1))
+logger.info(user_service.get_user(1))
 ```
 
 See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.

@@ -19,6 +19,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
@@ -71,7 +72,7 @@ def run(
     root = repo_root()
     config_path = normalize_path(Path(args.config), root)
     if not config_path.exists():
-        print(f'Config file not found: {config_path}', file=sys.stderr)
+        emit_line(f'Config file not found: {config_path}', file=sys.stderr)
         return 2
     normalized_paths = [normalize_path(path, root) for path in args.paths] if args.paths else []
     if normalized_paths:
@@ -111,7 +112,7 @@ def _select_command() -> Sequence[str]:
     if npx:
         cmd = _wrap_cmd(npx)
         return [*cmd, '--yes', 'markdownlint-cli2']
-    print(
+    emit_line(
         'markdownlint-cli2 is not available. Install it with npm or ensure npx can fetch it.',
         file=sys.stderr,
     )

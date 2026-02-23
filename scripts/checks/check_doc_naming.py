@@ -27,6 +27,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
@@ -123,7 +124,7 @@ def _run(args) -> int:
     if not root.is_absolute():
         root = (repo_root() / root).resolve()
     if not root.exists():
-        print(f'Root not found: {root}', file=sys.stderr)
+        emit_line(f'Root not found: {root}', file=sys.stderr)
         return 2
 
     errors: List[str] = []
@@ -131,12 +132,12 @@ def _run(args) -> int:
         errors.extend(_validate_naming(path, root))
 
     if errors:
-        print('Doc naming validation errors:')
+        emit_line('Doc naming validation errors:')
         for error in errors:
-            print(f'- {error}')
+            emit_line(f'- {error}')
         return 1
 
-    print('Doc naming validation passed.')
+    emit_line('Doc naming validation passed.')
     return 0
 
 

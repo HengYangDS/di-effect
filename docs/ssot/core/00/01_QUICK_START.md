@@ -44,6 +44,7 @@
 ```python
 # Manual dependency wiring (traditional approach)
 
+import sys
 from typing import Any
 class Config:
     db_url = 'postgres://'
@@ -191,7 +192,7 @@ class API:
 
 class Logger:
     def error(self, message: str) -> Any:
-        print(message)
+        sys.stderr.write(message + '\n')
 
 db = DB()
 api = API()
@@ -280,7 +281,7 @@ else:
 | ------------------------- | ------------------------ | ------------------------------------------------------------------- |
 | **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                          |
 | **Error handling**        | Nested try/except        | Result[E, T] monad                                                  |
-| **Testing**               | Hard (global state)      | Easy (overrides injection)                                          |
+| **Testing**               | Hard (global state)      | Isolated (override injection)                                       |
 | **Type safety**           | Partial                  | 100% (RUN-90)                                                       |
 | **Concurrency**           | Manual locks             | Three-tier model                                                    |
 | **Performance**           | N/A                      | Targets in `guides/perf/01_BENCHMARKS.md` (progressive compilation) |

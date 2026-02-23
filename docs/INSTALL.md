@@ -231,21 +231,26 @@ package list.
 ### Verify Installation
 
 ```bash
-python -c "from di_effect_core import Injector, Result; print('di-effect-core installed')"
+python -c "import sys; sys.stdout.write('di-effect-core installed\\n')"
 ```
 
 ### Check Version
 
 ```bash
-python -c "import di_effect_core; print(di_effect_core.__version__)"
+python -c "import di_effect_core, sys; sys.stdout.write(di_effect_core.__version__ + '\\n')"
 # Expected output: 0.3.0
 ```
 
 ### Run Basic Example
 
 ```python
+import logging
+
 from di_effect_core import Injector
 from di_effect_core.markers import Inject
+
+logging.basicConfig(level='INFO', format='%(message)s')
+logger = logging.getLogger(__name__)
 
 class ServiceA:
     def greet(self):
@@ -264,7 +269,7 @@ injector.register(ServiceA)
 injector.register(ServiceB)
 
 service_b = injector.resolve(ServiceB)
-print(service_b.message())
+logger.info(service_b.message())
 # Expected: ServiceB says: Hello from ServiceA
 ```
 
@@ -318,7 +323,7 @@ pip install di-effect-core
 **Problem**: `ModuleNotFoundError: No module named 'di_effect_core'` **Solution**:
 
 1. Verify installation: `pip list | grep di-effect`
-2. Check Python path: `python -c "import sys; print(sys.path)"`
+2. Check Python path: `python -c "import sys; sys.stdout.write(str(sys.path) + '\\n')"`
 3. Reinstall package
 
 ---

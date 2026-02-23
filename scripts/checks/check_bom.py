@@ -9,6 +9,7 @@ from typing import Iterable
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -83,9 +84,9 @@ def _scan_file(path: Path) -> Tuple[bool, bool]:
 
 
 def _print_offenders(title: str, offenders: Iterable[Path]) -> None:
-    print(title)
+    emit_line(title)
     for path in offenders:
-        print(f'- {path}')
+        emit_line(f'- {path}')
 
 
 # ============================================================================
@@ -114,7 +115,7 @@ def main() -> int:
     if failed:
         return 1
 
-    print('BOM/line ending check passed.')
+    emit_line('BOM/line ending check passed.')
     return 0
 
 

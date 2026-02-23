@@ -10,6 +10,7 @@ from typing import Iterable
 from typing import Optional
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
@@ -258,12 +259,12 @@ def main() -> int:
         errors.extend(_check_canonical_breaks(lines, rel_path))
 
     if errors:
-        print('Markdown format issues detected:')
+        emit_line('Markdown format issues detected:')
         for item in errors:
-            print(f'- {item}')
+            emit_line(f'- {item}')
         return 1
 
-    print('Markdown format check passed.')
+    emit_line('Markdown format check passed.')
     return 0
 
 

@@ -19,6 +19,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import COMPAT_PACKAGE
 from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
@@ -161,17 +162,17 @@ def _run(args) -> int:
             mismatches.append((package_dir.name, missing, unused))
 
     if not mismatches:
-        print('Optional dependency usage is consistent.')
+        emit_line('Optional dependency usage is consistent.')
         return 0
 
     for package_name, missing, unused in mismatches:
-        print(f'[{package_name}]')
+        emit_line(f'[{package_name}]')
         if missing:
-            print('  missing in optional-dependencies:', ', '.join(sorted(missing)))
+            emit_line('  missing in optional-dependencies:', ', '.join(sorted(missing)))
         if unused:
-            print('  unused optional-dependencies:', ', '.join(sorted(unused)))
+            emit_line('  unused optional-dependencies:', ', '.join(sorted(unused)))
         if args.verbose:
-            print('')
+            emit_line('')
 
     return 1
 

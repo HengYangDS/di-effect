@@ -36,7 +36,7 @@ app = typer.Typer(help='Run Import Linter with repo defaults.', add_completion=F
 
 _CONFIG_OPTION = typer.Option(
     DEFAULT_CONFIG,
-    '--config',
+    '--import-linter-config',
     help='Import Linter config path.',
 )
 _CONTRACT_OPTION = typer.Option(

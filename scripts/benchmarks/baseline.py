@@ -26,6 +26,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -99,14 +100,14 @@ def save_baseline(name: str) -> None:
         CURRENT_BASELINE.unlink()
     CURRENT_BASELINE.symlink_to(target.name)
 
-    print(f'OK: Baseline saved: {target.name}')
-    print(f'OK: Current baseline updated to: {filename}')
+    emit_line(f'OK: Baseline saved: {target.name}')
+    emit_line(f'OK: Current baseline updated to: {filename}')
 
     # Show summary
     with open(target) as f:
         data = json.load(f)
         benchmarks = data.get('benchmarks', [])
-        print(f'\nBaseline contains {len(benchmarks)} benchmarks')
+        emit_line(f'\nBaseline contains {len(benchmarks)} benchmarks')
 
 
 # ============================================================================
@@ -117,13 +118,13 @@ def save_baseline(name: str) -> None:
 def _list_baselines() -> None:
     """List all available baseline snapshots."""
     if not BASELINE_DIR.exists():
-        print('No baselines found.')
+        emit_line('No baselines found.')
         return
 
     baselines = sorted(BASELINE_DIR.glob('[0-9][0-9][0-9][0-9]_*.json'))
 
     if not baselines:
-        print('No baselines found.')
+        emit_line('No baselines found.')
         return
 
     # Find current
@@ -131,7 +132,7 @@ def _list_baselines() -> None:
     if CURRENT_BASELINE.exists() and CURRENT_BASELINE.is_symlink():
         current_target = CURRENT_BASELINE.resolve().name
 
-    print('Available baselines:\n')
+    emit_line('Available baselines:\n')
     for baseline in baselines:
         marker = ' (current)' if baseline.name == current_target else ''
         size_kb = baseline.stat().st_size / 1024
@@ -141,7 +142,7 @@ def _list_baselines() -> None:
             data = json.load(f)
             count = len(data.get('benchmarks', []))
 
-        print(f'  {baseline.name:<50} {count:>3} benchmarks, {size_kb:.1f}KB{marker}')
+        emit_line(f'  {baseline.name:<50} {count:>3} benchmarks, {size_kb:.1f}KB{marker}')
 
 
 def _set_baseline(number: int) -> None:
@@ -167,7 +168,7 @@ def _set_baseline(number: int) -> None:
         CURRENT_BASELINE.unlink()
     CURRENT_BASELINE.symlink_to(target.name)
 
-    print(f'OK: Current baseline set to: {target.name}')
+    emit_line(f'OK: Current baseline set to: {target.name}')
 
 
 def _save(name: str) -> None:

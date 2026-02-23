@@ -21,6 +21,7 @@ from typing import TextIO
 
 from scripts._shared._cli import EVIDENCE_DIR_ENV
 from scripts._shared._cli import EVIDENCE_LOG_ENV
+from scripts._shared._logging import emit_line
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
 from scripts._shared._typer import typer
@@ -203,7 +204,7 @@ class EvidenceSession:
         self._log_handle.flush()
 
     def emit(self, message: str) -> None:
-        print(message, flush=True)
+        emit_line(message, flush=True)
         self.write(message)
 
     def run_command(

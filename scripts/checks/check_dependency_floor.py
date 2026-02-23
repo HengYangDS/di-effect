@@ -9,6 +9,7 @@ from typing import Iterable
 from typing import List
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -85,21 +86,21 @@ def main() -> int:
                 missing_min_versions.append('{0}: {1}'.format(req_file.name, requirement))
 
     if invalid_requirements:
-        print('Invalid dependency entries detected:')
+        emit_line('Invalid dependency entries detected:')
         for entry in sorted(invalid_requirements):
-            print('- {0}'.format(entry))
-        print('')
+            emit_line('- {0}'.format(entry))
+        emit_line('')
 
     if missing_min_versions:
-        print('Dependencies missing minimum versions:')
+        emit_line('Dependencies missing minimum versions:')
         for entry in sorted(missing_min_versions):
-            print('- {0}'.format(entry))
-        print('')
+            emit_line('- {0}'.format(entry))
+        emit_line('')
 
     if invalid_requirements or missing_min_versions:
         return 1
 
-    print('Dependency floor check passed.')
+    emit_line('Dependency floor check passed.')
     return 0
 
 

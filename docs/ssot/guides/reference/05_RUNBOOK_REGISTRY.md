@@ -83,6 +83,7 @@ and assumption schema.
 | `python -m scripts.run.run_doc_checks_fast`                        | Run fast doc checks on changed Markdown files.                           | `scripts/run/run_doc_checks_fast.py`                        |
 | `python -m scripts.run.run_docs`                                   | Build documentation with Sphinx.                                         | `scripts/run/run_docs.py`                                   |
 | `python -m scripts.run.run_examples`                               | Run example scripts with the repo PYTHONPATH.                            | `scripts/run/run_examples.py`                               |
+| `python -m scripts.run.run_grimp`                                  | Build Grimp import graphs for repo modules.                              | `scripts/run/run_grimp.py`                                  |
 | `python -m scripts.run.run_ide_apply`                              | Apply the tracked PyCharm template to a local IDE settings directory.    | `scripts/run/run_ide_apply.py`                              |
 | `python -m scripts.run.run_import_linter`                          | Run Import Linter with repo-standard configuration.                      | `scripts/run/run_import_linter.py`                          |
 | `python -m scripts.run.run_integration_stack`                      | Manage the integration docker compose stack.                             | `scripts/run/run_integration_stack.py`                      |

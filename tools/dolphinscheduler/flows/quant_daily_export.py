@@ -16,6 +16,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -101,7 +102,7 @@ def _run(args) -> int:
         output_path = (REPO_ROOT / output_path).resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding='utf-8')
-    print(f'Wrote DolphinScheduler export to {output_path}')
+    emit_line(f'Wrote DolphinScheduler export to {output_path}')
     return 0
 
 

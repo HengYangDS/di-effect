@@ -18,6 +18,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_project_table
 from scripts._shared._script_utils import parse_requirement_name
 from scripts._shared._script_utils import repo_root
@@ -237,12 +238,12 @@ def _run(args) -> int:
         )
 
     if errors:
-        print('Optional extras validation errors:')
+        emit_line('Optional extras validation errors:')
         for error in errors:
-            print(f'- {error}')
+            emit_line(f'- {error}')
         return 1
 
-    print('Optional extras validation passed.')
+    emit_line('Optional extras validation passed.')
     return 0
 
 

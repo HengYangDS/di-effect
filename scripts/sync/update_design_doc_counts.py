@@ -20,6 +20,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._text_io import write_text
@@ -358,7 +359,7 @@ def _run(args) -> int:
     root = repo_root()
     final_dir = root / 'docs' / 'ssot'
     if not final_dir.exists():
-        print('docs/ssot dir not found.', file=sys.stderr)
+        emit_line('docs/ssot dir not found.', file=sys.stderr)
         return 2
 
     core_dir = final_dir / 'core'
@@ -463,16 +464,16 @@ def _run(args) -> int:
         core_dir / '00' / '00_STATUS.md', counts, write=not args.check
     )
 
-    print('Updated counts:')
-    print(f'  core lines: {core_lines}')
-    print(f'  guides lines: {guides_lines_total}')
-    print(f'  adr lines: {adr_lines}')
-    print(f'  planning lines: {planning_lines}')
-    print(f'  archives lines: {archives_lines}')
-    print(f'  active lines: {active_lines}')
+    emit_line('Updated counts:')
+    emit_line(f'  core lines: {core_lines}')
+    emit_line(f'  guides lines: {guides_lines_total}')
+    emit_line(f'  adr lines: {adr_lines}')
+    emit_line(f'  planning lines: {planning_lines}')
+    emit_line(f'  archives lines: {archives_lines}')
+    emit_line(f'  active lines: {active_lines}')
 
     if args.check and (readme_changed or status_changed):
-        print('Design doc counts are out of date. Run scripts/sync/update_design_doc_counts.py')
+        emit_line('Design doc counts are out of date. Run scripts/sync/update_design_doc_counts.py')
         return 1
     return 0
 

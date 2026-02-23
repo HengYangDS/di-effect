@@ -16,6 +16,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -121,22 +122,22 @@ def _run(args) -> int:
     try:
         superseded_ids = _load_superseded_ids(index_path)
     except FileNotFoundError as exc:
-        print(f'[superseded-adr] ERROR: {exc}', file=sys.stderr)
+        emit_line(f'[superseded-adr] ERROR: {exc}', file=sys.stderr)
         return 2
 
     if not superseded_ids:
-        print('[superseded-adr] No superseded ADRs found; skip.')
+        emit_line('[superseded-adr] No superseded ADRs found; skip.')
         return 0
 
     issues = _collect_issues(scan_root, superseded_ids)
 
     if issues:
-        print('[superseded-adr] Superseded ADR references without annotation:')
+        emit_line('[superseded-adr] Superseded ADR references without annotation:')
         for issue in issues:
-            print(f'  - {issue}')
+            emit_line(f'  - {issue}')
         return 1
 
-    print('[superseded-adr] PASS')
+    emit_line('[superseded-adr] PASS')
     return 0
 
 

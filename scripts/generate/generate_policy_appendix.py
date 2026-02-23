@@ -15,6 +15,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._mdformat_utils import format_markdown
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import apply_sys_path
@@ -132,9 +133,9 @@ def _update_target(path: Path, table: str, *, config_dir: Optional[Path]) -> str
     updated = format_markdown(path, updated, config_dir=config_dir)
     if updated != content:
         write_text(path, updated, encoding='utf-8', newline='\n', ensure_parent=True)
-        print(f'Updated policy appendix in {path}')
+        emit_line(f'Updated policy appendix in {path}')
     else:
-        print(f'Policy appendix already up to date in {path}')
+        emit_line(f'Policy appendix already up to date in {path}')
     return updated
 
 
@@ -144,14 +145,14 @@ def _run() -> int:
     try:
         from di_effect_data.metadata_registry.loader import load_policy_registry
     except ImportError as exc:
-        print(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
+        emit_line(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
         return 1
 
     root = repo_root()
     config_dir = resolve_mdformat_config_dir(root)
     guide_path = root / 'docs' / 'ssot' / 'guides' / 'data-platform' / '90_APPENDIX.md'
     if not guide_path.exists():
-        print(
+        emit_line(
             f'ERROR: appendix not found at {guide_path}',
             file=sys.stderr,
         )
@@ -160,14 +161,14 @@ def _run() -> int:
     try:
         registry = load_policy_registry()
     except (OSError, TypeError, ValueError) as exc:
-        print(f'ERROR: failed to load policy registry: {exc}', file=sys.stderr)
+        emit_line(f'ERROR: failed to load policy registry: {exc}', file=sys.stderr)
         return 1
 
     table = _build_table(registry.keys.values())
     try:
         _update_target(guide_path, table, config_dir=config_dir)
     except ValueError as exc:
-        print(f'ERROR: {exc}', file=sys.stderr)
+        emit_line(f'ERROR: {exc}', file=sys.stderr)
         return 1
 
     return 0

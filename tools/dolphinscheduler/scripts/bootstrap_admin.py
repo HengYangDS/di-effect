@@ -19,6 +19,7 @@ from urllib import parse
 from urllib import request
 
 from di_effect_stdlib.config.env import get_env
+from scripts._shared._logging import emit_line
 
 # ============================================================================
 # Helpers
@@ -160,7 +161,7 @@ def main() -> int:
         try:
             token, _, _ = _try_login(base_url, username, new_password)
             if token:
-                print('DolphinScheduler admin password already set.')
+                emit_line('DolphinScheduler admin password already set.')
                 return 0
 
             token, user_id, login_response = _try_login(base_url, username, password)
@@ -194,7 +195,7 @@ def main() -> int:
             if not token:
                 raise RuntimeError('Password update did not apply.')
 
-            print('DolphinScheduler admin password updated to ChangeMe_123!.')
+            emit_line('DolphinScheduler admin password updated to ChangeMe_123!.')
             return 0
         except (error.URLError, RuntimeError, ValueError) as exc:
             last_error = exc
@@ -203,7 +204,7 @@ def main() -> int:
                 continue
             break
 
-    print(f'Failed to bootstrap DolphinScheduler admin password: {last_error}', file=sys.stderr)
+    emit_line(f'Failed to bootstrap DolphinScheduler admin password: {last_error}', file=sys.stderr)
     return 1
 
 

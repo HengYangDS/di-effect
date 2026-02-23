@@ -21,6 +21,7 @@ from scripts._shared._evidence import EVIDENCE_DIR_OPTION
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._logging import emit_line
 from scripts._shared._mdformat_utils import override_thematic_break_renderer
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import normalize_path
@@ -129,7 +130,7 @@ def run(
     if not normalized_paths:
         normalized_paths = _collect_repo_markdown(root, include_ssot=args.include_ssot)
     if not normalized_paths:
-        print('No markdown files found.')
+        emit_line('No markdown files found.')
         return 0
 
     exit_code = 0

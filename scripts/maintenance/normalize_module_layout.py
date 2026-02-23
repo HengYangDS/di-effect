@@ -19,6 +19,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import EXAMPLES_DIRNAME
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import SCRIPTS_DIRNAME
@@ -92,14 +93,14 @@ def run(
     if targets is None:
         return 1
     if not targets:
-        print('No target files found.')
+        emit_line('No target files found.')
         return 0
 
     changes, warnings = _process_targets(root, targets, schema, args.apply)
     _emit_warnings(warnings)
 
     if not changes:
-        print('No normalization needed.')
+        emit_line('No normalization needed.')
         return 0
 
     _emit_changes(changes, args.apply)
@@ -434,7 +435,7 @@ def _load_schema_safe(path: Path) -> Optional[dict]:
     try:
         return _load_schema(path)
     except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
-        print(str(exc))
+        emit_line(str(exc))
         return None
 
 
@@ -448,7 +449,7 @@ def _collect_targets_safe(
     try:
         return _collect_targets(root, changed_only, base, head)
     except RuntimeError as exc:
-        print(str(exc))
+        emit_line(str(exc))
         return None
 
 
@@ -478,18 +479,18 @@ def _emit_warnings(warnings: Dict[str, List[str]]) -> None:
     """Emit warnings."""
     if not warnings:
         return
-    print('Skipped files with layout warnings:')
+    emit_line('Skipped files with layout warnings:')
     for rel, items in warnings.items():
         for item in items:
-            print(f'- {rel}: {item}')
+            emit_line(f'- {rel}: {item}')
 
 
 def _emit_changes(changes: List[str], apply: bool) -> None:
     """Emit changes."""
     label = 'Applied normalization:' if apply else 'Planned normalization (use --apply to write):'
-    print(label)
+    emit_line(label)
     for rel in changes:
-        print(f'- {rel}')
+        emit_line(f'- {rel}')
 
 
 # ============================================================================

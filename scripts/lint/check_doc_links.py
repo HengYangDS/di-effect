@@ -35,6 +35,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._doc_utils import resolve_worker_count
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -126,7 +127,7 @@ def run(
     docs_root = project_root / 'docs'
 
     if not docs_root.exists():
-        print(f'ERROR: docs/ directory not found at {docs_root}')
+        emit_line(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
     resolved_paths = list(args.paths or [])
@@ -143,9 +144,9 @@ def run(
             head=args.head,
         )
         if changed_docs is None:
-            print('Unable to resolve git diff; falling back to full scan.')
+            emit_line('Unable to resolve git diff; falling back to full scan.')
         elif not changed_docs:
-            print('No changed markdown files under docs/.')
+            emit_line('No changed markdown files under docs/.')
             return 0
         else:
             changed_set = {path.resolve() for path in changed_docs}
@@ -160,7 +161,7 @@ def run(
             else:
                 md_files = changed_docs
             if not md_files:
-                print('No changed markdown files under docs/.')
+                emit_line('No changed markdown files under docs/.')
                 return 0
 
     if md_files is None:
@@ -348,34 +349,34 @@ class _LinkChecker:
 
     def print_report(self) -> None:
         """Print link check report."""
-        print('\n' + '=' * 80)
-        print('DOCUMENTATION LINK CHECK REPORT')
-        print('=' * 80)
-        print(f'\nFiles checked: {self.checked_files}')
-        print(f'Links checked: {self.checked_links}')
-        print(f'Broken links: {self.broken_links}')
-        print(f'Broken anchors: {len(self.warnings)}')
+        emit_line('\n' + '=' * 80)
+        emit_line('DOCUMENTATION LINK CHECK REPORT')
+        emit_line('=' * 80)
+        emit_line(f'\nFiles checked: {self.checked_files}')
+        emit_line(f'Links checked: {self.checked_links}')
+        emit_line(f'Broken links: {self.broken_links}')
+        emit_line(f'Broken anchors: {len(self.warnings)}')
 
         if self.errors:
-            print(f'\n{"=" * 80}')
-            print(f'BROKEN LINKS ({len(self.errors)}):')
-            print('=' * 80)
+            emit_line(f'\n{"=" * 80}')
+            emit_line(f'BROKEN LINKS ({len(self.errors)}):')
+            emit_line('=' * 80)
             for error in self.errors:
-                print(f'\n{error}')
+                emit_line(f'\n{error}')
 
         if self.warnings:
-            print(f'\n{"=" * 80}')
-            print(f'BROKEN ANCHORS ({len(self.warnings)}):')
-            print('=' * 80)
+            emit_line(f'\n{"=" * 80}')
+            emit_line(f'BROKEN ANCHORS ({len(self.warnings)}):')
+            emit_line('=' * 80)
             for warning in self.warnings[:MAX_WARNINGS]:
-                print(f'\n{warning}')
+                emit_line(f'\n{warning}')
             if len(self.warnings) > MAX_WARNINGS:
-                print(f'\n... and {len(self.warnings) - MAX_WARNINGS} more')
+                emit_line(f'\n... and {len(self.warnings) - MAX_WARNINGS} more')
 
         if not self.errors and not self.warnings:
-            print('\n[OK] ALL LINKS VALID - No broken links or anchors found!')
+            emit_line('\n[OK] ALL LINKS VALID - No broken links or anchors found!')
         else:
-            print(
+            emit_line(
                 f'\n[WARNING] Found {len(self.errors)} broken links and {len(self.warnings)} broken anchors'
             )
 

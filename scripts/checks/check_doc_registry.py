@@ -28,6 +28,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
@@ -251,16 +252,16 @@ def _run(args) -> int:
     root = _resolve_root(args.root)
     registry = _resolve_root(args.registry)
     if not root.exists():
-        print(f'Root not found: {root}', file=sys.stderr)
+        emit_line(f'Root not found: {root}', file=sys.stderr)
         return 2
     if not registry.exists():
-        print(f'Registry not found: {registry}', file=sys.stderr)
+        emit_line(f'Registry not found: {registry}', file=sys.stderr)
         return 2
 
     entries = _parse_registry(registry)
     domain_map = _parse_domain_map(registry)
     if not entries:
-        print('Registry contains no entries.', file=sys.stderr)
+        emit_line('Registry contains no entries.', file=sys.stderr)
         return 1
 
     errors = []
@@ -268,12 +269,12 @@ def _run(args) -> int:
     errors.extend(_validate_coverage(entries, root))
 
     if errors:
-        print('REGISTRY validation errors:')
+        emit_line('REGISTRY validation errors:')
         for error in errors:
-            print(f'- {error}')
+            emit_line(f'- {error}')
         return 1
 
-    print('REGISTRY validation passed.')
+    emit_line('REGISTRY validation passed.')
     return 0
 
 

@@ -12,6 +12,7 @@ from typing import List
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -66,16 +67,16 @@ def main() -> int:
         for line_no, line in _scan_file(path):
             violations.append((path, line_no, line))
     if violations:
-        print('Require callable violations detected:', file=sys.stderr)
+        emit_line('Require callable violations detected:', file=sys.stderr)
         for path, line_no, line in violations:
             rel = path.relative_to(root)
-            print(f'- {rel}:{line_no}: {line}', file=sys.stderr)
-        print(
+            emit_line(f'- {rel}:{line_no}: {line}', file=sys.stderr)
+        emit_line(
             'Use di_effect_core.optional.core.require_callable for callability checks.',
             file=sys.stderr,
         )
         return 1
-    print('Require callable check passed.')
+    emit_line('Require callable check passed.')
     return 0
 
 

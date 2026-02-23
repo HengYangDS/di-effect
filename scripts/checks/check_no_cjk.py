@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import List
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -42,7 +43,7 @@ def _resolve_root() -> Path:
 def main() -> int:
     root = _resolve_root()
     if not root.exists():
-        print('docs/ssot dir not found.', file=sys.stderr)
+        emit_line('docs/ssot dir not found.', file=sys.stderr)
         return 2
 
     errors: List[str] = []
@@ -55,11 +56,11 @@ def main() -> int:
 
     if errors:
         for err in errors:
-            print(f'- {err}')
-        print('\nCJK check: FAIL')
+            emit_line(f'- {err}')
+        emit_line('\nCJK check: FAIL')
         return 1
 
-    print('CJK check: PASS')
+    emit_line('CJK check: PASS')
     return 0
 
 

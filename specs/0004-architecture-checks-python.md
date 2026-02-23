@@ -29,6 +29,7 @@
 
 - Import Linter contract(s) for core compatibility boundaries.
 - Pyreverse Mermaid diagram generation for code structure.
+- Grimp import graph analysis for ad-hoc dependency queries.
 
 ---
 
@@ -37,6 +38,7 @@
 - Config: `.config/lint/import-linter/import-linter.ini`.
 - Import Linter runner: `scripts/run/run_import_linter.py`.
 - Pyreverse runner: `scripts/run/run_pyreverse.py`.
+- Grimp runner: `scripts/run/run_grimp.py`.
 
 ---
 
@@ -65,6 +67,7 @@ Not applicable. Outputs are lint results and Mermaid diagrams.
 
 - Import Linter passes on baseline contracts.
 - Mermaid lint/render checks pass on generated diagrams.
+- Grimp export generates JSON import graph output when needed.
 
 ---
 

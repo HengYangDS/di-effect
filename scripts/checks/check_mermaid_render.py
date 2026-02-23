@@ -28,6 +28,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
@@ -121,7 +122,7 @@ def run(
         try:
             args.jobs = int(env_jobs)
         except ValueError:
-            print(f'Invalid DI_EFFECT_MERMAID_JOBS: {env_jobs}', file=sys.stderr)
+            emit_line(f'Invalid DI_EFFECT_MERMAID_JOBS: {env_jobs}', file=sys.stderr)
     env_cache = get_env('DI_EFFECT_MERMAID_CACHE', default=None)
     if env_cache:
         args.cache = get_env_bool('DI_EFFECT_MERMAID_CACHE', default=args.cache)
@@ -170,7 +171,7 @@ def _select_command(repo: Path) -> Sequence[str]:
     if npx:
         cmd = _wrap_cmd(npx)
         return [*cmd, '--yes', '@mermaid-js/mermaid-cli']
-    print(
+    emit_line(
         'mermaid-cli is not available. Install mmdc or ensure npx can fetch it.',
         file=sys.stderr,
     )
@@ -265,7 +266,7 @@ def _read_int_env(name: str, default: int) -> int:
     try:
         return int(raw)
     except ValueError:
-        print(f'Invalid {name}: {raw}', file=sys.stderr)
+        emit_line(f'Invalid {name}: {raw}', file=sys.stderr)
         return default
 
 
@@ -311,7 +312,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     output_dir_path: Path,
 ) -> int:
     if not config_path.exists():
-        print(f'Config file not found: {config_path}', file=sys.stderr)
+        emit_line(f'Config file not found: {config_path}', file=sys.stderr)
         return 2
     output_dir_path.mkdir(parents=True, exist_ok=True)
 
@@ -321,7 +322,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     normalized_paths = _expand_paths(normalized_paths)
 
     if not normalized_paths:
-        print('No Markdown files to scan.')
+        emit_line('No Markdown files to scan.')
         return 0
 
     cmd = _select_command(repo)
@@ -335,7 +336,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     try:
         config_hash = hashlib.sha1(config_path.read_bytes()).hexdigest()
     except OSError as exc:
-        print(f'Failed to read config file: {config_path} ({exc})', file=sys.stderr)
+        emit_line(f'Failed to read config file: {config_path} ({exc})', file=sys.stderr)
         return 2
 
     for md_path in normalized_paths:
@@ -362,7 +363,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
             )
 
     if total_blocks == 0:
-        print('No Mermaid blocks found.')
+        emit_line('No Mermaid blocks found.')
         return 0
 
     render_tasks: List[
@@ -377,12 +378,12 @@ def _run(  # noqa: C901, PLR0912, PLR0915
                         shutil.copyfile(cached_output, output_path)
                     except OSError as exc:
                         failures += 1
-                        print(f'{rel}:{idx} Mermaid render failed ({exc}).')
+                        emit_line(f'{rel}:{idx} Mermaid render failed ({exc}).')
                         continue
                 try:
                     write_text(hash_path, content_hash + '\n', encoding='utf-8', newline='\n')
                 except OSError as exc:
-                    print(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
+                    emit_line(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
                 deduped += 1
             continue
         primary = jobs[0]
@@ -406,16 +407,16 @@ def _run(  # noqa: C901, PLR0912, PLR0915
                     exit_code = future.result()
                 except Exception as exc:
                     failures += 1
-                    print(f'{rel}:{idx} Mermaid render failed ({exc}).')
+                    emit_line(f'{rel}:{idx} Mermaid render failed ({exc}).')
                     continue
                 if exit_code != 0:
                     failures += 1
-                    print(f'{rel}:{idx} Mermaid render failed.')
+                    emit_line(f'{rel}:{idx} Mermaid render failed.')
                     continue
                 try:
                     write_text(hash_path, content_hash + '\n', encoding='utf-8', newline='\n')
                 except OSError as exc:
-                    print(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
+                    emit_line(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
                 ready_outputs[content_hash] = output_path
                 for copy_rel, copy_idx, _copy_input, copy_output, copy_hash in copies:
                     if copy_output != output_path:
@@ -423,22 +424,22 @@ def _run(  # noqa: C901, PLR0912, PLR0915
                             shutil.copyfile(output_path, copy_output)
                         except OSError as exc:
                             failures += 1
-                            print(f'{copy_rel}:{copy_idx} Mermaid render failed ({exc}).')
+                            emit_line(f'{copy_rel}:{copy_idx} Mermaid render failed ({exc}).')
                             continue
                     try:
                         write_text(copy_hash, content_hash + '\n', encoding='utf-8', newline='\n')
                     except OSError as exc:
-                        print(f'Failed to write cache file {copy_hash}: {exc}', file=sys.stderr)
+                        emit_line(f'Failed to write cache file {copy_hash}: {exc}', file=sys.stderr)
                     deduped += 1
 
     if failures:
-        print(f'Failed to render {failures} Mermaid block(s).')
+        emit_line(f'Failed to render {failures} Mermaid block(s).')
         return 1
 
     rendered_blocks = total_blocks - skipped
     rendered_invocations = len(render_tasks)
     if skipped or deduped:
-        print(
+        emit_line(
             'Rendered {0} Mermaid block(s) using {1} render(s); skipped {2} unchanged block(s), '
             'reused {3} duplicate block(s).'.format(
                 rendered_blocks,
@@ -448,7 +449,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
             ),
         )
     else:
-        print(f'Rendered {rendered_blocks} Mermaid block(s) successfully.')
+        emit_line(f'Rendered {rendered_blocks} Mermaid block(s) successfully.')
     return 0
 
 

@@ -15,6 +15,7 @@ from typing import Set
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
 from scripts._shared._script_utils import parse_requirement_name
@@ -132,18 +133,18 @@ def _print_unused_deps(unused_deps: List[Tuple[str, List[str]]]) -> None:
     """Return print unused deps."""
     if not unused_deps:
         return
-    print('Internal dependency declarations include unused entries:')
+    emit_line('Internal dependency declarations include unused entries:')
     for package_name, unused in unused_deps:
-        print(f'- {package_name}: {", ".join(unused)}')
+        emit_line(f'- {package_name}: {", ".join(unused)}')
 
 
 def _print_violations(violations: List[Tuple[str, List[str]]]) -> None:
     """Return print violations."""
-    print('Internal dependency declaration mismatches detected:', file=sys.stderr)
+    emit_line('Internal dependency declaration mismatches detected:', file=sys.stderr)
     for package_name, missing in violations:
-        print(f'[{package_name}]', file=sys.stderr)
+        emit_line(f'[{package_name}]', file=sys.stderr)
         if missing:
-            print(f'  missing in pyproject: {", ".join(missing)}', file=sys.stderr)
+            emit_line(f'  missing in pyproject: {", ".join(missing)}', file=sys.stderr)
 
 
 # ============================================================================
@@ -167,7 +168,7 @@ def main() -> int:
 
     if not violations:
         _print_unused_deps(unused_deps)
-        print('Internal import check passed.')
+        emit_line('Internal import check passed.')
         return 0
 
     _print_violations(violations)

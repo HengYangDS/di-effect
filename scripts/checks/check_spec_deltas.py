@@ -11,6 +11,7 @@ from typing import Optional
 
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -76,7 +77,7 @@ def main() -> int:
     root = repo_root()
     changed = git_changed_files(root, base=None, head=None)
     if not changed:
-        print('No changed files detected.')
+        emit_line('No changed files detected.')
         return 0
 
     normalized = _normalize_paths(changed)
@@ -84,15 +85,15 @@ def main() -> int:
     code_touched = _has_prefix(normalized, CODE_PREFIXES, ignore=IGNORED_PREFIXES)
 
     if not code_touched:
-        print('No code changes detected.')
+        emit_line('No code changes detected.')
         return 0
 
     if spec_touched:
-        print('Spec delta detected.')
+        emit_line('Spec delta detected.')
         return 0
 
-    print('Spec delta required for code changes.')
-    print('Add a file under specs/, changes/, or decisions/.')
+    emit_line('Spec delta required for code changes.')
+    emit_line('Add a file under specs/, changes/, or decisions/.')
     return 1
 
 

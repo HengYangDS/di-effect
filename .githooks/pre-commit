@@ -147,9 +147,9 @@ def main() -> int:
     """Run staged-file validation and repo checks."""
     violations = _check_violations()
     if violations:
-        print('ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.')
+        sys.stderr.write('ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.\n')
         for path, issues in sorted(violations.items()):
-            print(f'  {path}: {", ".join(issues)}')
+            sys.stderr.write(f'  {path}: {", ".join(issues)}\n')
         return 1
 
     repo_root = _repo_root()

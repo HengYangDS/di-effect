@@ -20,6 +20,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import resolve_diff_base
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 from scripts._shared._typer import run_app
@@ -239,7 +240,7 @@ def _run(args) -> int:
     diff_text = _git_diff(root, base, args.head)
     changed = _parse_hunks(diff_text)
     if not changed:
-        print('No changed lines detected.')
+        emit_line('No changed lines detected.')
         return 0
     coverage_path = Path(args.coverage_json)
     if not coverage_path.is_absolute():
@@ -253,16 +254,16 @@ def _run(args) -> int:
         args.show_missing,
     )
     if total == 0:
-        print('No executable Python lines changed.')
+        emit_line('No executable Python lines changed.')
         return 0
     percentage = (covered / total) * 100.0
-    print(f'Diff coverage: {percentage:.2f}% ({covered}/{total} lines)')
+    emit_line(f'Diff coverage: {percentage:.2f}% ({covered}/{total} lines)')
     if missing_lines and args.show_missing:
-        print('Missing lines:')
+        emit_line('Missing lines:')
         for item in missing_lines:
-            print(f'- {item}')
+            emit_line(f'- {item}')
     if percentage < args.fail_under:
-        print(f'FAIL: diff coverage {percentage:.2f}% is below {args.fail_under:.2f}%')
+        emit_line(f'FAIL: diff coverage {percentage:.2f}% is below {args.fail_under:.2f}%')
         return 1
     return 0
 

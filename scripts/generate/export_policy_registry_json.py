@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Mapping
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import DATA_PACKAGE
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import package_module_path
@@ -48,7 +49,7 @@ def main() -> int:
     try:
         from di_effect_data.metadata_registry.loader import load_policy_registry
     except ImportError as exc:
-        print(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
+        emit_line(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
         return 1
 
     root = repo_root()
@@ -57,7 +58,7 @@ def main() -> int:
     try:
         registry = load_policy_registry()
     except (OSError, TypeError, ValueError) as exc:
-        print(f'ERROR: failed to load policy registry: {exc}', file=sys.stderr)
+        emit_line(f'ERROR: failed to load policy registry: {exc}', file=sys.stderr)
         return 1
 
     payload = {
@@ -86,12 +87,12 @@ def main() -> int:
         except OSError:
             existing = None
         if existing == rendered:
-            print(f'Policy registry JSON already up to date in {output_path}')
+            emit_line(f'Policy registry JSON already up to date in {output_path}')
             return 0
 
     with output_path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(rendered)
-    print(f'Wrote {output_path}')
+    emit_line(f'Wrote {output_path}')
     return 0
 
 

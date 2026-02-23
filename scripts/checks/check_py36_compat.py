@@ -13,6 +13,7 @@ from typing import Optional
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
@@ -96,13 +97,13 @@ def main() -> int:
                 violations.append((path, message))
 
     if violations:
-        print('Python 3.6 compatibility issues found:')
+        emit_line('Python 3.6 compatibility issues found:')
         for path, message in violations:
             rel = path.relative_to(root)
-            print(f'- {rel}: {message}')
+            emit_line(f'- {rel}: {message}')
         return 1
 
-    print('Python 3.6 compatibility check passed.')
+    emit_line('Python 3.6 compatibility check passed.')
     return 0
 
 

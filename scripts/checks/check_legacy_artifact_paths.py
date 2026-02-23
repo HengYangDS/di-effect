@@ -7,6 +7,7 @@
 from pathlib import Path
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -32,7 +33,7 @@ def main() -> int:
     root = repo_root()
     docs_root = root / 'docs'
     if not docs_root.exists():
-        print('docs/ directory not found.')
+        emit_line('docs/ directory not found.')
         return 0
 
     offenders = []
@@ -49,13 +50,13 @@ def main() -> int:
                     break
 
     if offenders:
-        print('Legacy artifact paths detected:')
+        emit_line('Legacy artifact paths detected:')
         for item in offenders:
-            print(f'- {item}')
-        print('Use var/evidence and var/artifacts/e2e/* instead.')
+            emit_line(f'- {item}')
+        emit_line('Use var/evidence and var/artifacts/e2e/* instead.')
         return 1
 
-    print('Legacy artifact path check passed.')
+    emit_line('Legacy artifact path check passed.')
     return 0
 
 

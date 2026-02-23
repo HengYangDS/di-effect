@@ -410,7 +410,11 @@ class ScopeManager:
 ```python
 # examples/core/async_di.py
 import asyncio
+import logging
 from di_effect_core.injector.async_injector import AsyncInjector
+
+logging.basicConfig(level='INFO', format='%(message)s')
+logger = logging.getLogger(__name__)
 
 class Database:
     async def connect(self):
@@ -433,7 +437,7 @@ async def main():
         injector.resolve_async(Cache),
     )
 
-    print(f"Connected: {db}, {cache}")
+    logger.info("Connected: %s, %s", db, cache)
 
 asyncio.run(main())
 ```

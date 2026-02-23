@@ -18,6 +18,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
@@ -283,15 +284,15 @@ def _run(args) -> int:
         updated += '\n'
 
     if updated == content:
-        print('Tooling lists already up to date.')
+        emit_line('Tooling lists already up to date.')
         return 0
 
     if args.check:
-        print('Tooling lists are out of date. Run scripts/sync/sync_tooling_lists.py')
+        emit_line('Tooling lists are out of date. Run scripts/sync/sync_tooling_lists.py')
         return 1
 
     write_text(pyproject_path, updated, encoding='utf-8', newline='\n')
-    print('Updated tooling lists in pyproject.toml.')
+    emit_line('Updated tooling lists in pyproject.toml.')
     return 0
 
 

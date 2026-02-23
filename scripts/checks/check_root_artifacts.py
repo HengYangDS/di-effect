@@ -7,6 +7,7 @@
 from pathlib import Path
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -58,12 +59,12 @@ def main() -> int:
         unique_offenders.append(path)
     offenders = unique_offenders
     if offenders:
-        print('Legacy root artifacts detected:')
+        emit_line('Legacy root artifacts detected:')
         for path in offenders:
-            print(f'- {path.relative_to(root)}')
-        print('Use var/ and RUN-51 to clean root artifacts.')
+            emit_line(f'- {path.relative_to(root)}')
+        emit_line('Use var/ and RUN-51 to clean root artifacts.')
         return 1
-    print('Root artifact check passed.')
+    emit_line('Root artifact check passed.')
     return 0
 
 

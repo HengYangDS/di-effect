@@ -18,6 +18,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import DOCS_DIRNAME
 from scripts._shared._script_utils import EXAMPLES_DIRNAME
 from scripts._shared._script_utils import PACKAGES_DIRNAME
@@ -125,18 +126,18 @@ def run(
     targets = _expand_patterns(root, patterns)
 
     if not targets:
-        print('No artifacts found.')
+        emit_line('No artifacts found.')
         return 0
 
     if not args.apply:
-        print('Dry-run (use --apply to remove):')
+        emit_line('Dry-run (use --apply to remove):')
         for path in targets:
-            print(f'- {path.relative_to(root)}')
+            emit_line(f'- {path.relative_to(root)}')
         return 0
 
     for path in targets:
         _remove_path(path)
-        print(f'Removed {path.relative_to(root)}')
+        emit_line(f'Removed {path.relative_to(root)}')
     return 0
 
 

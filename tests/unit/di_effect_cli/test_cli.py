@@ -44,8 +44,13 @@ def test_rich_print_available(monkeypatch):
     calls = []
 
     class DummyRich:
-        def print(self, *args, **kwargs):
+        def render(self, *args, **kwargs):
             calls.append((args, kwargs))
+
+        def __getattr__(self, name):
+            if name == 'print':
+                return self.render
+            raise AttributeError(name)
 
     monkeypatch.setattr(cli_module, '_RICH', FakeOptional(True, DummyRich()))
     cli_module.rich_print('ok')

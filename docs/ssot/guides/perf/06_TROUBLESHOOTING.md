@@ -19,12 +19,16 @@
 **Diagnosis**:
 
 ```python
+import logging
+
+logger = logging.getLogger(__name__)
+
 service, metrics = injector.resolve_with_metrics(MyService)
-print(f"Resolution time: {metrics.resolution_time_ms}ms")
-print(f"Cache hits: {metrics.cache_hits}")
-print(f"Cache misses: {metrics.cache_misses}")
-print(f"Dependencies resolved: {metrics.dependencies_resolved}")
-print(f"Max stack depth: {metrics.max_stack_depth}")
+logger.info("Resolution time: %sms", metrics.resolution_time_ms)
+logger.info("Cache hits: %s", metrics.cache_hits)
+logger.info("Cache misses: %s", metrics.cache_misses)
+logger.info("Dependencies resolved: %s", metrics.dependencies_resolved)
+logger.info("Max stack depth: %s", metrics.max_stack_depth)
 ```
 
 **Solutions**:
@@ -48,9 +52,14 @@ injector.resolve(MyService)
 #### C. Check for deep dependency chains
 
 ```python
+# Logger used for warnings in this snippet.
+import logging
+
+logger = logging.getLogger(__name__)
+
 # If max_stack_depth > 20, consider refactoring
 if metrics.max_stack_depth > 20:
-    print("WARNING: Very deep dependency chain")
+    logger.warning("Very deep dependency chain")
     # Refactor to flatten dependencies
 ```
 
@@ -65,11 +74,15 @@ if metrics.max_stack_depth > 20:
 **Diagnosis**:
 
 ```python
+import logging
+
+logger = logging.getLogger(__name__)
+
 hit_rate = metrics.cache_hits / (metrics.cache_hits + metrics.cache_misses)
-print(f"Cache hit rate: {hit_rate:.1%}")
+logger.info("Cache hit rate: %.1f%%", hit_rate * 100)
 
 if hit_rate < 0.8:
-    print("Low cache hit rate detected")
+    logger.warning("Low cache hit rate detected")
 ```
 
 **Solutions**:
@@ -119,14 +132,18 @@ class GoodService:
 **Diagnosis**:
 
 ```python
+import logging
+import gc
+
+logger = logging.getLogger(__name__)
+
 stats = injector.dependency_graph.get_statistics()
-print(f"Graph size: {stats.node_count}")
-print(f"Cache pressure: {metrics.cache_pressure:.1%}")
+logger.info("Graph size: %s", stats.node_count)
+logger.info("Cache pressure: %.1f%%", metrics.cache_pressure * 100)
 
 # Check for leaks
-import gc
 gc.collect()
-print(f"Objects: {len(gc.get_objects())}")
+logger.info("Objects: %s", len(gc.get_objects()))
 ```
 
 **Solutions**:
@@ -156,11 +173,16 @@ injector = Injector(config=config)
 #### C. Review circular dependencies
 
 ```python
+# Logger used for error reporting in this snippet.
+import logging
+
+logger = logging.getLogger(__name__)
+
 # Check for cycles
 try:
     injector.resolve(ServiceA)
 except DependencyCycleError as e:
-    print(f"Cycle detected: {e}")
+    logger.error("Cycle detected: %s", e)
     # Refactor to break cycle (use Lazy[T])
 ```
 
@@ -175,11 +197,15 @@ except DependencyCycleError as e:
 **Diagnosis**:
 
 ```python
-print(f"Compilation time: {metrics.compilation_time_ms}ms")
-print(f"Graph size: {metrics.graph_size}")
+import logging
+
+logger = logging.getLogger(__name__)
+
+logger.info("Compilation time: %sms", metrics.compilation_time_ms)
+logger.info("Graph size: %s", metrics.graph_size)
 
 if metrics.compilation_time_ms > 1000:
-    print("Compilation taking too long")
+    logger.warning("Compilation taking too long")
 ```
 
 **Solutions**:
@@ -228,10 +254,14 @@ pr.print_stats(sort='cumulative')
 **Diagnosis**:
 
 ```python
-print(f"Dependencies resolved: {metrics.dependencies_resolved}")
+import logging
+
+logger = logging.getLogger(__name__)
+
+logger.info("Dependencies resolved: %s", metrics.dependencies_resolved)
 
 if metrics.dependencies_resolved > 50:
-    print("Too many dependencies")
+    logger.warning("Too many dependencies")
 ```
 
 **Solutions**:
@@ -294,13 +324,16 @@ class Service:
 
 ```python
 from di_effect_core.exceptions.resource import ResourceLimitError
+import logging
+
+logger = logging.getLogger(__name__)
 
 try:
     service = injector.resolve(MyService)
 except ResourceLimitError as e:
-    print(f"Limit exceeded: {e.limit_name}")
-    print(f"Limit value: {e.limit_value}")
-    print(f"Actual value: {e.actual_value}")
+    logger.error("Limit exceeded: %s", e.limit_name)
+    logger.error("Limit value: %s", e.limit_value)
+    logger.error("Actual value: %s", e.actual_value)
 ```
 
 **Solutions**:
@@ -414,7 +447,11 @@ service = injector.resolve(MyService)
 ### 2. Metrics Aggregation
 
 ```python
+import logging
+
 from di_effect_core.injector.metrics import MetricsAggregator
+
+logger = logging.getLogger(__name__)
 
 aggregator = MetricsAggregator()
 
@@ -423,10 +460,10 @@ for i in range(100):
     aggregator.record(metrics)
 
 summary = aggregator.summary()
-print(f"P50: {summary.p50_resolution_time_ms}ms")
-print(f"P95: {summary.p95_resolution_time_ms}ms")
-print(f"P99: {summary.p99_resolution_time_ms}ms")
-print(f"Max: {summary.max_resolution_time_ms}ms")
+logger.info("P50: %sms", summary.p50_resolution_time_ms)
+logger.info("P95: %sms", summary.p95_resolution_time_ms)
+logger.info("P99: %sms", summary.p99_resolution_time_ms)
+logger.info("Max: %sms", summary.max_resolution_time_ms)
 ```
 
 ### 3. Profile Resolution
@@ -493,8 +530,12 @@ print_diagnostics(injector)
 ### 2. Share Metrics
 
 ```python
+import logging
+
+logger = logging.getLogger(__name__)
+
 service, metrics = injector.resolve_with_metrics(MyService)
-print(f"Metrics: {metrics}")
+logger.info("Metrics: %s", metrics)
 ```
 
 ### 3. Create Minimal Reproducer

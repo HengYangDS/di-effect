@@ -31,6 +31,7 @@ from typing import Tuple
 
 from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._doc_utils import resolve_worker_count
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
 
@@ -101,7 +102,7 @@ class _DocSizeChecker:
     def check_all(self, *, jobs: int = 0) -> bool:
         """Check all markdown files in docs/ssot."""
         if not self.ssot_root.exists():
-            print(f'ERROR: SSOT directory not found at {self.ssot_root}')
+            emit_line(f'ERROR: SSOT directory not found at {self.ssot_root}')
             return False
 
         md_files = resolve_doc_paths(
@@ -147,39 +148,39 @@ class _DocSizeChecker:
 
     def print_report(self) -> None:
         """Print size check report."""
-        print('\n' + '=' * 80)
-        print('DOCUMENTATION SIZE CHECK REPORT')
-        print('=' * 80)
-        print(f'\nFiles checked: {self.checked_files}')
-        print(f'Soft threshold: {SOFT_THRESHOLD} lines (warning)')
-        print(f'Hard threshold: {HARD_THRESHOLD} lines (error)')
-        print(f'\nExempt files: {len(SIZE_EXEMPTIONS) + len(self.path_exemptions)}')
+        emit_line('\n' + '=' * 80)
+        emit_line('DOCUMENTATION SIZE CHECK REPORT')
+        emit_line('=' * 80)
+        emit_line(f'\nFiles checked: {self.checked_files}')
+        emit_line(f'Soft threshold: {SOFT_THRESHOLD} lines (warning)')
+        emit_line(f'Hard threshold: {HARD_THRESHOLD} lines (error)')
+        emit_line(f'\nExempt files: {len(SIZE_EXEMPTIONS) + len(self.path_exemptions)}')
 
         if self.errors:
-            print(f'\n{"=" * 80}')
-            print(f'OVERSIZED DOCUMENTS - HARD LIMIT EXCEEDED ({len(self.errors)}):')
-            print('=' * 80)
-            print('\nThese documents exceed the 750-line hard threshold and MUST be split:')
+            emit_line(f'\n{"=" * 80}')
+            emit_line(f'OVERSIZED DOCUMENTS - HARD LIMIT EXCEEDED ({len(self.errors)}):')
+            emit_line('=' * 80)
+            emit_line('\nThese documents exceed the 750-line hard threshold and MUST be split:')
             for file_path, line_count in sorted(self.errors, key=lambda x: -x[1]):
                 rel_path = file_path.relative_to(self.docs_root)
-                print(f'  {line_count:4d} lines - {rel_path}')
+                emit_line(f'  {line_count:4d} lines - {rel_path}')
 
         if self.warnings:
-            print(f'\n{"=" * 80}')
-            print(f'LARGE DOCUMENTS - SOFT LIMIT EXCEEDED ({len(self.warnings)}):')
-            print('=' * 80)
-            print('\nThese documents exceed the 500-line soft threshold.')
-            print('Consider splitting for better maintainability:')
+            emit_line(f'\n{"=" * 80}')
+            emit_line(f'LARGE DOCUMENTS - SOFT LIMIT EXCEEDED ({len(self.warnings)}):')
+            emit_line('=' * 80)
+            emit_line('\nThese documents exceed the 500-line soft threshold.')
+            emit_line('Consider splitting for better maintainability:')
             for file_path, line_count in sorted(self.warnings, key=lambda x: -x[1]):
                 rel_path = file_path.relative_to(self.docs_root)
-                print(f'  {line_count:4d} lines - {rel_path}')
+                emit_line(f'  {line_count:4d} lines - {rel_path}')
 
         if not self.errors and not self.warnings:
-            print('\n[OK] ALL DOCUMENTS WITHIN SIZE LIMITS')
+            emit_line('\n[OK] ALL DOCUMENTS WITHIN SIZE LIMITS')
         elif not self.errors:
-            print(f'\n[WARNING] {len(self.warnings)} documents exceed soft threshold')
+            emit_line(f'\n[WARNING] {len(self.warnings)} documents exceed soft threshold')
         else:
-            print(f'\n[ERROR] {len(self.errors)} documents exceed hard threshold')
+            emit_line(f'\n[ERROR] {len(self.errors)} documents exceed hard threshold')
 
 
 def _classify_file(
@@ -223,7 +224,7 @@ def main() -> int:
     docs_root = repo_root() / 'docs'
 
     if not docs_root.exists():
-        print(f'ERROR: docs/ directory not found at {docs_root}')
+        emit_line(f'ERROR: docs/ directory not found at {docs_root}')
         return 1
 
     paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]

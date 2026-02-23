@@ -10,6 +10,7 @@ from typing import List
 from typing import Set
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -46,7 +47,7 @@ def main() -> int:
     root = repo_root()
     tests_root = root / 'tests'
     if not tests_root.exists():
-        print('tests/ directory not found.')
+        emit_line('tests/ directory not found.')
         return 0
 
     layers: Dict[str, Set[str]] = {
@@ -61,13 +62,13 @@ def main() -> int:
         offenders.extend(_check_layer(tests_root / layer, allowed))
 
     if offenders:
-        print('Unexpected test files found at layer root:')
+        emit_line('Unexpected test files found at layer root:')
         for entry in offenders:
-            print(f'- {entry.relative_to(root)}')
-        print('Move tests under tests/<layer>/<component>/ or tests/e2e/<domain>/.')
+            emit_line(f'- {entry.relative_to(root)}')
+        emit_line('Move tests under tests/<layer>/<component>/ or tests/e2e/<domain>/.')
         return 1
 
-    print('Test layout check passed.')
+    emit_line('Test layout check passed.')
     return 0
 
 

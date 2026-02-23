@@ -13,6 +13,7 @@ from typing import Set
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._logging import emit_line
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
 from scripts._shared._script_utils import parse_requirement_name
@@ -186,23 +187,23 @@ def _collect_dependency_state(
 
 
 def _print_conflicts(conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]]) -> None:
-    print('Dependency version mismatches detected:')
+    emit_line('Dependency version mismatches detected:')
     for (name, marker), specs in sorted(conflicts.items()):
         marker_label = marker if marker else 'no marker'
-        print(f'- {name} ({marker_label})')
+        emit_line(f'- {name} ({marker_label})')
         for spec, entries in sorted(specs.items()):
             spec_label = spec or '<none>'
-            print(f'  spec {spec_label}:')
+            emit_line(f'  spec {spec_label}:')
             for package_name, requirement in entries:
-                print(f'    - {package_name}: {requirement}')
-    print('')
+                emit_line(f'    - {package_name}: {requirement}')
+    emit_line('')
 
 
 def _print_issue_list(title: str, entries: List[str]) -> None:
-    print(title)
+    emit_line(title)
     for entry in sorted(entries):
-        print(f'- {entry}')
-    print('')
+        emit_line(f'- {entry}')
+    emit_line('')
 
 
 def _find_marker_mismatches(
@@ -219,16 +220,16 @@ def _find_marker_mismatches(
 
 
 def _print_marker_mismatches(mismatches: Dict[str, Dict[str, MarkerSet]]) -> None:
-    print('Dependency marker variants must be consistent across packages:')
+    emit_line('Dependency marker variants must be consistent across packages:')
     for name, usage in sorted(mismatches.items()):
-        print(f'- {name}:')
+        emit_line(f'- {name}:')
         for package_name, markers in sorted(usage.items()):
             marker_labels = sorted(
                 marker if marker is not None else '<no marker>' for marker in markers
             )
             label = ', '.join(marker_labels) if marker_labels else '<none>'
-            print(f'  - {package_name}: {label}')
-    print('')
+            emit_line(f'  - {package_name}: {label}')
+    emit_line('')
 
 
 def _find_group_marker_mismatches(group_usage: GroupMarkerUsage) -> GroupMarkerUsage:
@@ -244,18 +245,18 @@ def _find_group_marker_mismatches(group_usage: GroupMarkerUsage) -> GroupMarkerU
 
 
 def _print_group_marker_mismatches(mismatches: GroupMarkerUsage) -> None:
-    print('Dependency marker variants must match within each package:')
+    emit_line('Dependency marker variants must match within each package:')
     for name, packages in sorted(mismatches.items()):
-        print(f'- {name}:')
+        emit_line(f'- {name}:')
         for package_name, groups in sorted(packages.items()):
-            print(f'  - {package_name}:')
+            emit_line(f'  - {package_name}:')
             for group, markers in sorted(groups.items()):
                 marker_labels = sorted(
                     marker if marker is not None else '<no marker>' for marker in markers
                 )
                 label = ', '.join(marker_labels) if marker_labels else '<none>'
-                print(f'    - {group}: {label}')
-    print('')
+                emit_line(f'    - {group}: {label}')
+    emit_line('')
 
 
 # ============================================================================
@@ -295,7 +296,7 @@ def main() -> int:
     ):
         return 1
 
-    print('Dependency consistency check passed.')
+    emit_line('Dependency consistency check passed.')
     return 0
 
 
