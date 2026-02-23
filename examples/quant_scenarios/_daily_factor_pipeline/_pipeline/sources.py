@@ -12,7 +12,6 @@ from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import extract_step
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME

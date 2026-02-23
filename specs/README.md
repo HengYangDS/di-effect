@@ -24,4 +24,5 @@ authoritative; specs should link to relevant SSOT/ADR entries.
 ## Index
 
 - `specs/0001-open-spec-process.md` - OpenSPEC workflow and promotion path to SSOT/ADR.
-- `specs/0002-architecture-tooling-structurizr.md` - Architecture tooling baseline (Structurizr DSL + Mermaid export).
+- `specs/0002-architecture-tooling-structurizr.md` - Architecture tooling baseline (Structurizr DSL
+  \+ Mermaid export).

@@ -7,7 +7,6 @@
 from typing import Dict
 
 from di_effect_data.pipeline.plan import export_mermaid
-
 from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _E2EPayloadParts
 from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _E2ERunState
 

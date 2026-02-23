@@ -5,7 +5,6 @@
 # ============================================================================
 
 from di_effect_core.markers.injection import Inject
-
 from examples.foundations._injector_providers.services import Cache
 from examples.foundations._injector_providers.services import ConnectionPool
 from examples.foundations._injector_providers.services import DatabaseConfig

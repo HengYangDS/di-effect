@@ -3,8 +3,7 @@
 ## Context
 
 - The repo standardizes diagrams on Mermaid 9.1.7 with lint/render gates.
-- Architecture documentation needs a source-of-truth model that can export to Mermaid without
-  drift.
+- Architecture documentation needs a source-of-truth model that can export to Mermaid without drift.
 - OpenSPEC should remain repo-local and defer architecture boundary changes to ADRs.
 
 ## Goals

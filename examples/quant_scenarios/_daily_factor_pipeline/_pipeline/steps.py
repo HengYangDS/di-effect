@@ -16,7 +16,6 @@ from di_effect_data.cdc.zipper import apply_cdc_events
 from di_effect_data.checkpoints import FileCheckpointStore
 from di_effect_data.pipeline.steps import step
 from di_effect_data.runtime import RunContext
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.factors import _compute_factors

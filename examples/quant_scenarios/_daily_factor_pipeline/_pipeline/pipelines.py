@@ -17,21 +17,27 @@ from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.runtime import RunContext
-
-from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
-from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
-from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import (
     _build_quant_daily_extract_step,
 )
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import _build_quant_daily_sinks
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import _build_quant_daily_source
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import (
+    _build_quant_daily_sinks,
+)
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import (
+    _build_quant_daily_source,
+)
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import _make_build_cdc_step
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import _make_compute_factor_step
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
+    _make_compute_factor_step,
+)
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import _make_expand_zipper_step
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import _make_merge_zipper_step
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import _make_quality_factor_step
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import _make_quality_snapshot_step
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
+    _make_quality_factor_step,
+)
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
+    _make_quality_snapshot_step,
+)
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
     _make_select_checkpoint_step,
 )
@@ -45,6 +51,9 @@ from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
     _make_select_watermark_step,
 )
+from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
+from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
+from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
 # ============================================================================

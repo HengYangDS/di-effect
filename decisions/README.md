@@ -27,5 +27,7 @@ remain authoritative; this folder records local decisions and references them.
 
 ## Index
 
-- `decisions/0001-open-spec-governance.md` - OpenSPEC governance for repo-local specs/decisions/changes.
-- `decisions/0002-architecture-tooling-structurizr.md` - Adopt Structurizr DSL + CLI for architecture modeling (Mermaid export).
+- `decisions/0001-open-spec-governance.md` - OpenSPEC governance for repo-local
+  specs/decisions/changes.
+- `decisions/0002-architecture-tooling-structurizr.md` - Adopt Structurizr DSL + CLI for
+  architecture modeling (Mermaid export).

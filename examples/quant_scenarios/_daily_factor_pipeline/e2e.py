@@ -10,8 +10,12 @@ Boundary: Example-only; not part of library APIs.
 # ============================================================================
 
 from examples.quant_scenarios._daily_factor_pipeline._e2e.payload import _build_e2e_payload
-from examples.quant_scenarios._daily_factor_pipeline._e2e.runners import _build_quant_daily_e2e_payload
-from examples.quant_scenarios._daily_factor_pipeline._e2e.runners import _maybe_run_e2e_dolphindb_factor
+from examples.quant_scenarios._daily_factor_pipeline._e2e.runners import (
+    _build_quant_daily_e2e_payload,
+)
+from examples.quant_scenarios._daily_factor_pipeline._e2e.runners import (
+    _maybe_run_e2e_dolphindb_factor,
+)
 from examples.quant_scenarios._daily_factor_pipeline._e2e.runners import _run_quant_daily_cdc_pit
 from examples.quant_scenarios._daily_factor_pipeline._e2e.runners import _run_quant_daily_e2e
 from examples.quant_scenarios._daily_factor_pipeline._e2e.runners import _run_quant_daily_factor_ddb

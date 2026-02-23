@@ -11,7 +11,6 @@ from typing import Mapping
 from di_effect_data.script_registry import ScriptArtifact
 from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import DOS_PATH
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME

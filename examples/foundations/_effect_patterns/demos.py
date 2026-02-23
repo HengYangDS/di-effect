@@ -5,7 +5,6 @@
 # ============================================================================
 
 from di_effect_core.injector.core import Injector
-
 from examples.foundations._effect_patterns.effects import send_welcome_email
 from examples.foundations._effect_patterns.effects import send_welcome_email_functional
 from examples.foundations._effect_patterns.services import Database

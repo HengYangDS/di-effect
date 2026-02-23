@@ -18,7 +18,6 @@ from di_effect_core.optional.core import optional_available
 from di_effect_data.checkpoints import FileCheckpointStore
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime import RunContext
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _connect_dolphindb_from_env

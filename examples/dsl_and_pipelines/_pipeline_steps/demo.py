@@ -6,7 +6,6 @@
 
 import di_effect_data.runtime as runtime_module
 from di_effect_data.pipeline.steps import pipeline
-
 from examples.dsl_and_pipelines._pipeline_steps.steps import calculate_pe_ratio
 from examples.dsl_and_pipelines._pipeline_steps.steps import calculate_relative_strength
 from examples.dsl_and_pipelines._pipeline_steps.steps import fetch_market_index

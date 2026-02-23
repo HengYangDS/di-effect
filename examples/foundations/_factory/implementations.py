@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-from examples.foundations._factory.interfaces import Database
 from examples.foundations._factory.interfaces import DatabaseConfig
 
 # ============================================================================

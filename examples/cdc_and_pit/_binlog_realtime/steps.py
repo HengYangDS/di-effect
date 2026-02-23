@@ -11,7 +11,6 @@ from typing import Mapping
 from di_effect_data.cdc.checkpoint import build_checkpoint
 from di_effect_data.cdc.metrics import compute_cdc_metrics
 from di_effect_data.pipeline.steps import step
-
 from examples.cdc_and_pit._binlog_realtime.events import _filter_table_events
 from examples.cdc_and_pit._binlog_realtime.events import _merge_table_events
 from examples.cdc_and_pit._binlog_realtime.events import _select_checkpoint

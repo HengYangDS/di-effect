@@ -24,8 +24,7 @@ __all__ = [
 
 
 def main() -> Dict[str, object]:
-    payload = run_binlog_cdc_demo()
-    return payload
+    return run_binlog_cdc_demo()
 
 
 if __name__ == '__main__':

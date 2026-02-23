@@ -24,7 +24,6 @@ from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 from di_effect_data.runtime import RunContext
-
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import DOS_PATH
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH

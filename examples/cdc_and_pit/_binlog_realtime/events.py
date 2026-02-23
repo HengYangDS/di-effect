@@ -11,7 +11,6 @@ from typing import Mapping
 
 from di_effect_data.cdc.checkpoint import build_checkpoint
 from di_effect_data.cdc.zipper import merge_cdc_events
-
 from examples.cdc_and_pit._binlog_realtime.types import Event
 from examples.cdc_and_pit._binlog_realtime.types import Row
 

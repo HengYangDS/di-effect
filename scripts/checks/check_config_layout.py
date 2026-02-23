@@ -27,23 +27,23 @@ IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 LEGACY_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 
 # ============================================================================
-# Main
+# Helpers
 # ============================================================================
 
 
-def main() -> int:
-    root = repo_root()
+def _check_root_files(root: Path) -> list:
     issues = []
-
     if not (root / ROOT_PRE_COMMIT).is_file():
         issues.append('Missing root pre-commit config: .pre-commit-config.yaml')
-
     if (root / LEGACY_PRE_COMMIT).exists():
         issues.append('Legacy pre-commit config still exists: .config/lint/pre-commit-config.yaml')
-
     if not (root / TOOLING_CONDA_ENV).is_file():
         issues.append('Missing tooling conda env file: .config/tooling/conda/environment.yml')
+    return issues
 
+
+def _check_runtime_env(root: Path) -> list:
+    issues = []
     if (root / RUNTIME_CONDA_DIR).exists():
         issues.append('Runtime env templates must not include conda: .config/env/conda')
 
@@ -54,15 +54,37 @@ def main() -> int:
             issues.append(
                 f'Runtime env templates must not include {RUNTIME_ENV_FILENAME}: {rel_path}'
             )
+    return issues
 
+
+def _check_legacy_ide_module(root: Path) -> list:
     if (root / LEGACY_IDE_MODULE).exists():
-        issues.append('Legacy PyCharm module template still exists: .config/ide/pycharm/di-effect.iml')
+        return ['Legacy PyCharm module template still exists: .config/ide/pycharm/di-effect.iml']
+    return []
 
+
+def _check_lint_baselines(root: Path) -> list:
+    issues = []
     lint_dir = root / CONFIG_LINT_DIR
     if lint_dir.is_dir():
         for path in lint_dir.rglob(LINT_BASELINE_PATTERN):
             rel_path = path.relative_to(root)
             issues.append(f'Lint baselines must live in rules/lint/baselines: {rel_path}')
+    return issues
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    root = repo_root()
+    issues = []
+    issues.extend(_check_root_files(root))
+    issues.extend(_check_runtime_env(root))
+    issues.extend(_check_legacy_ide_module(root))
+    issues.extend(_check_lint_baselines(root))
 
     if issues:
         print('Config layout violations detected:')

@@ -13,7 +13,6 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-
 from examples.cdc_and_pit._binlog_realtime.events import _build_binlog_events
 from examples.cdc_and_pit._binlog_realtime.steps import _merge_daily_bars_zipper
 from examples.cdc_and_pit._binlog_realtime.steps import _merge_fundamentals_zipper

@@ -9,7 +9,6 @@ from typing import Type
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
-
 from examples.foundations._factory.implementations import MySQLConfig
 from examples.foundations._factory.implementations import MySQLDatabase
 from examples.foundations._factory.implementations import PostgresConfig

@@ -21,9 +21,9 @@ from examples.foundations._injector_providers.providers import provide_database_
 from examples.foundations._injector_providers.runner import run_injector_providers_demo
 from examples.foundations._injector_providers.services import Cache
 from examples.foundations._injector_providers.services import ConnectionPool
-from examples.foundations._injector_providers.services import DataService
 from examples.foundations._injector_providers.services import DatabaseConfig
 from examples.foundations._injector_providers.services import DatabaseConnection
+from examples.foundations._injector_providers.services import DataService
 
 # ============================================================================
 # Exports

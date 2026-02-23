@@ -15,7 +15,6 @@ from di_effect_orchestration.airflow import AirflowAdapter
 from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload
 from di_effect_orchestration.xcom import materialize_payload
-
 from examples.quant_scenarios._daily_factor_pipeline._airflow.context import _AirflowStepContext
 from examples.quant_scenarios._daily_factor_pipeline._airflow.context import (
     _build_airflow_step_context,

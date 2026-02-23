@@ -22,8 +22,12 @@ from examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines import 
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import (
     _build_quant_daily_extract_step,
 )
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import _build_quant_daily_sinks
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import _build_quant_daily_source
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import (
+    _build_quant_daily_sinks,
+)
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import (
+    _build_quant_daily_source,
+)
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import _make_build_cdc_step
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
     _make_compute_factor_step,

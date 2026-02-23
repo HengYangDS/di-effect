@@ -9,7 +9,6 @@ from di_effect_data.pipeline.plan import compile_spec
 from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.pipeline.plan import run_plan
 from di_effect_data.pipeline.steps import pipeline
-
 from examples.dsl_and_pipelines._spec_plan_runner.steps import extract_data
 from examples.dsl_and_pipelines._spec_plan_runner.steps import filter_category
 from examples.dsl_and_pipelines._spec_plan_runner.steps import load_data

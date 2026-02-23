@@ -6,16 +6,15 @@
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
-
 from examples.foundations._injector_providers.providers import provide_cache
 from examples.foundations._injector_providers.providers import provide_connection_pool
 from examples.foundations._injector_providers.providers import provide_database_config
 from examples.foundations._injector_providers.providers import provide_database_connection
 from examples.foundations._injector_providers.services import Cache
 from examples.foundations._injector_providers.services import ConnectionPool
-from examples.foundations._injector_providers.services import DataService
 from examples.foundations._injector_providers.services import DatabaseConfig
 from examples.foundations._injector_providers.services import DatabaseConnection
+from examples.foundations._injector_providers.services import DataService
 
 # ============================================================================
 # Public API

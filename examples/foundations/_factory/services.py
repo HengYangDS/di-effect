@@ -5,7 +5,6 @@
 # ============================================================================
 
 from di_effect_core.markers.injection import Inject
-
 from examples.foundations._factory.interfaces import Database
 
 # ============================================================================
