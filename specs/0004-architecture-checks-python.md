@@ -13,6 +13,7 @@
 
 - Add an import-boundary check aligned with core/compat separation.
 - Add a code-structure diagram generator that outputs Mermaid.
+- Export Grimp import graphs to Mermaid/GraphViz for dependency review.
 - Keep tooling reproducible and gated by existing lint/diagram rules.
 
 ---
@@ -27,9 +28,9 @@
 
 ## Scope
 
-- Import Linter contract(s) for core compatibility boundaries.
+- Import Linter contract(s) for core compatibility boundaries and extension isolation.
 - Pyreverse Mermaid diagram generation for code structure.
-- Grimp import graph analysis for ad-hoc dependency queries.
+- Grimp import graph analysis with JSON + Mermaid/GraphViz export.
 
 ---
 
@@ -67,7 +68,7 @@ Not applicable. Outputs are lint results and Mermaid diagrams.
 
 - Import Linter passes on baseline contracts.
 - Mermaid lint/render checks pass on generated diagrams.
-- Grimp export generates JSON import graph output when needed.
+- Grimp export generates JSON and optional Mermaid/GraphViz output when needed.
 
 ---
 

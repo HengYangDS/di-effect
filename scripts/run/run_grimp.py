@@ -64,10 +64,21 @@ _CACHE_DIR_OPTION = typer.Option(
     '--cache-dir',
     help='Cache directory (when --cache).',
 )
+_MERMAID_OPTION = typer.Option(
+    None,
+    '--mermaid',
+    help='Optional Mermaid output file path.',
+)
+_GRAPHVIZ_OPTION = typer.Option(
+    None,
+    '--graphviz',
+    '--dot',
+    help='Optional GraphViz output file path.',
+)
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
     packages: List[str] = _PACKAGES_ARG,
     output: Path = _OUTPUT_OPTION,
@@ -75,6 +86,8 @@ def run(
     include_type_checking: bool = _INCLUDE_TYPE_CHECKING_OPTION,
     cache: bool = _CACHE_OPTION,
     cache_dir: Path = _CACHE_DIR_OPTION,
+    mermaid: Optional[Path] = _MERMAID_OPTION,
+    graphviz: Optional[Path] = _GRAPHVIZ_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -86,6 +99,8 @@ def run(
         include_type_checking=include_type_checking,
         cache=cache,
         cache_dir=cache_dir,
+        mermaid=mermaid,
+        graphviz=graphviz,
     )
     apply_cli_options(
         ctx,
@@ -108,7 +123,7 @@ def run(
         cache_root.mkdir(parents=True, exist_ok=True)
 
     graph = grimp.build_graph(
-        args.packages,
+        *args.packages,
         include_external_packages=args.include_external,
         exclude_type_checking_imports=not args.include_type_checking,
         cache_dir=str(cache_root) if cache_root else None,
@@ -119,6 +134,24 @@ def run(
         json.dumps(payload, indent=2, sort_keys=True) + '\n',
         encoding='utf-8',
     )
+
+    if args.mermaid:
+        mermaid_path = Path(args.mermaid).resolve()
+        mermaid_path.parent.mkdir(parents=True, exist_ok=True)
+        mermaid_path.write_text(
+            _render_mermaid(payload['modules'], payload['edges']),
+            encoding='utf-8',
+        )
+        typer.echo(f'Mermaid: {format_path(mermaid_path, SCRIPT_ROOT)}')
+
+    if args.graphviz:
+        graphviz_path = Path(args.graphviz).resolve()
+        graphviz_path.parent.mkdir(parents=True, exist_ok=True)
+        graphviz_path.write_text(
+            _render_dot(payload['modules'], payload['edges']),
+            encoding='utf-8',
+        )
+        typer.echo(f'GraphViz: {format_path(graphviz_path, SCRIPT_ROOT)}')
 
     typer.echo(f'Modules: {payload["module_count"]}')
     typer.echo(f'Imports: {graph.count_imports()}')
@@ -158,6 +191,34 @@ def _build_payload(graph, args: SimpleNamespace) -> Dict[str, Any]:
         'modules': modules,
         'edges': _build_edges(graph),
     }
+
+
+def _escape_mermaid_label(label: str) -> str:
+    return label.replace('"', '\\"')
+
+
+def _render_mermaid(modules: List[str], edges: List[Dict[str, str]]) -> str:
+    node_map = {module: f'm{index}' for index, module in enumerate(modules, start=1)}
+    lines = ['flowchart LR']
+    for module in modules:
+        node_id = node_map[module]
+        label = _escape_mermaid_label(module)
+        lines.append(f'    {node_id}["{label}"]')
+    for edge in edges:
+        importer = node_map[edge['importer']]
+        imported = node_map[edge['imported']]
+        lines.append(f'    {importer} --> {imported}')
+    return '\n'.join(lines) + '\n'
+
+
+def _render_dot(modules: List[str], edges: List[Dict[str, str]]) -> str:
+    lines = ['digraph import_graph {', '  rankdir=LR;', '  node [shape=box];']
+    for module in modules:
+        lines.append(f'  "{module}";')
+    for edge in edges:
+        lines.append(f'  "{edge["importer"]}" -> "{edge["imported"]}";')
+    lines.append('}')
+    return '\n'.join(lines) + '\n'
 
 
 # ============================================================================

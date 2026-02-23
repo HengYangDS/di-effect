@@ -387,3 +387,67 @@ def test_cast_unsupported_target_raises():
             casting_module.cast('x', int)
     finally:
         casting_module._builtin_strategy_registry = original_registry
+
+
+def test_iso_helpers_compact_timezone_paths():
+    base, suffix = converters_module._split_iso_tz('2024-01-01T01:02:03+02:30')
+    assert base == '2024-01-01T01:02:03'
+    assert suffix == '+02:30'
+
+    base, suffix = converters_module._split_iso_tz('2024-01-01T01:02:03-0230')
+    assert base == '2024-01-01T01:02:03'
+    assert suffix == '-0230'
+    assert converters_module._normalize_tz_suffix(suffix) == '-02:30'
+
+
+def test_parse_iso_with_format_date():
+    parsed = converters_module._parse_iso_with_format('2024-01-02', '+00:00', '%Y-%m-%d')
+    assert isinstance(parsed, datetime.date)
+
+
+def test_parse_iso_manual_strips_timezone_for_naive():
+    parsed = converters_module._parse_iso_manual('2024-01-02T03:04:05')
+    assert isinstance(parsed, datetime.datetime)
+    assert parsed.tzinfo is None
+
+
+def test_cast_union_collects_errors():
+    def _caster(_value, _target, _delim, _depth, _opts):
+        raise TypeError('boom')
+
+    ctx = strategies_module.CastContext(
+        value='x',
+        target=object,
+        origin=Union,
+        args=(int, float),
+        delim=',',
+        depth=0,
+        opts={},
+        caster=_caster,
+    )
+
+    with pytest.raises(TypeError) as excinfo:
+        strategies_module._cast_union(ctx)
+    message = str(excinfo.value)
+    assert 'Errors:' in message
+    assert 'int' in message
+    assert 'float' in message
+
+
+def test_cast_union_single_non_none_uses_caster():
+    def _caster(value, target, _delim, _depth, _opts):
+        return value, target
+
+    ctx = strategies_module.CastContext(
+        value='1',
+        target=object,
+        origin=Union,
+        args=(int, type(None)),
+        delim=',',
+        depth=0,
+        opts={},
+        caster=_caster,
+    )
+
+    result = strategies_module._cast_union(ctx)
+    assert result == ('1', int)

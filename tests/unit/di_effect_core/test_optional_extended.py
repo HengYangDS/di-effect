@@ -227,3 +227,24 @@ def test_optional_on_resolve_swallow_errors():
     opt = optional_module.optional('json', on_resolve=on_resolve)
     assert opt.available is True
     assert calls
+
+
+def test_optional_repr_lazy_and_available():
+    opt = optional_module.optional('json')
+    assert '[lazy]' in repr(opt)
+    _ = opt.available
+    assert '[available]' in repr(opt)
+
+
+def test_optional_repr_missing_and_version_spec(monkeypatch):
+    monkeypatch.setattr(optional_module, '_get_version', lambda _name: Version('1.0.0'))
+    opt = optional_module.optional('json', '>=99.0', import_path='json')
+    _ = opt.available
+    text = repr(opt)
+    assert '[version_mismatch]' in text
+    assert '>=99.0' in text
+    assert 'v1.0.0' in text
+
+    missing = optional_module.optional('missing_pkg_repr')
+    _ = missing.available
+    assert '[missing]' in repr(missing)

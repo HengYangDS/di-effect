@@ -99,13 +99,10 @@ def _split_iso_tz(value: str) -> Tuple[str, Optional[str]]:
         and value[-TZ_COLON_INDEX] == ':'
     ):
         return value[:-TZ_SUFFIX_LEN], value[-TZ_SUFFIX_LEN:]
-    if (
-        len(value) >= TZ_SUFFIX_LEN_COMPACT
-        and value[-TZ_SUFFIX_LEN_COMPACT] in '+-'
-        and value[-TZ_SUFFIX_LEN_COMPACT:-2].isdigit()
-        and value[-2:].isdigit()
-    ):
-        return value[:-TZ_SUFFIX_LEN_COMPACT], value[-TZ_SUFFIX_LEN_COMPACT:]
+    if len(value) >= TZ_SUFFIX_LEN_COMPACT:
+        suffix = value[-TZ_SUFFIX_LEN_COMPACT:]
+        if suffix[0] in '+-' and suffix[1:3].isdigit() and suffix[3:].isdigit():
+            return value[:-TZ_SUFFIX_LEN_COMPACT], suffix
     return value, None
 
 

@@ -27,6 +27,7 @@ from scripts._shared._typer import typer
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'import-linter' / 'import-linter.ini'
+DEFAULT_CACHE_DIR = SCRIPT_ROOT / 'var' / 'cache' / 'import-linter'
 
 # ============================================================================
 # CLI
@@ -44,6 +45,16 @@ _CONTRACT_OPTION = typer.Option(
     '--contract',
     help='Limit to specific contract(s).',
 )
+_CACHE_DIR_OPTION = typer.Option(
+    DEFAULT_CACHE_DIR,
+    '--cache-dir',
+    help='Cache directory for Import Linter.',
+)
+_CACHE_OPTION = typer.Option(
+    True,
+    '--cache/--no-cache',
+    help='Enable Import Linter cache.',
+)
 
 
 @app.command()
@@ -51,6 +62,8 @@ def run(
     ctx: typer.Context,
     config: Path = _CONFIG_OPTION,
     contract: Optional[List[str]] = _CONTRACT_OPTION,
+    cache_dir: Path = _CACHE_DIR_OPTION,
+    cache: bool = _CACHE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -58,6 +71,8 @@ def run(
     args = SimpleNamespace(
         config=config,
         contract=contract,
+        cache_dir=cache_dir,
+        cache=cache,
     )
     apply_cli_options(
         ctx,
@@ -79,6 +94,12 @@ def run(
 
     env = apply_pythonpath()
     args_list = [command, '--config', str(config_file)]
+    if args.cache:
+        cache_root = Path(args.cache_dir).resolve()
+        cache_root.mkdir(parents=True, exist_ok=True)
+        args_list.extend(['--cache-dir', str(cache_root)])
+    else:
+        args_list.append('--no-cache')
     if args.contract:
         for name in args.contract:
             args_list.extend(['--contract', name])

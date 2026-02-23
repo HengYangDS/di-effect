@@ -8,7 +8,8 @@
 
 ## Summary
 
-Add Import Linter, Grimp, and Pyreverse tooling for architecture checks and diagrams.
+Add Import Linter contracts (compat/core isolation), Grimp JSON + Mermaid/GraphViz export, and
+Pyreverse diagrams.
 
 ---
 
@@ -33,6 +34,7 @@ Add Import Linter, Grimp, and Pyreverse tooling for architecture checks and diag
 ## Risks
 
 - Import contracts may require iteration to avoid false positives.
+- Grimp diagrams can grow large for broad package scopes.
 
 ---
 
@@ -41,9 +43,12 @@ Add Import Linter, Grimp, and Pyreverse tooling for architecture checks and diag
 - `python -m scripts.run.run_import_linter`
 - `python -m scripts.run.run_pyreverse -- di_effect_core`
 - `python -m scripts.run.run_grimp -- di_effect_core`
+- `python -m scripts.run.run_grimp -- di_effect_core --mermaid var/artifacts/diagrams/grimp/import-graph.mmd`
+- `python -m scripts.run.run_grimp -- di_effect_core --graphviz var/artifacts/diagrams/grimp/import-graph.dot`
 
 ---
 
 ## Migration Notes
 
-- None.
+- Import Linter cache now defaults to `var/cache/import-linter` (root cache removed).
+- Import Linter includes external packages to enable extension isolation checks.
