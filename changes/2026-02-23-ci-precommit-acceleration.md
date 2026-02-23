@@ -13,7 +13,8 @@
 - Add pydantic1/2 CI test jobs and auto pydantic adapters to validate cross-version behavior.
 - Drop interrogate from pre-commit (docstring coverage is handled by docstr-coverage).
 - Use lockfile installs for Python 3.12 CI jobs and set Mermaid/CLI smoke concurrency hints.
-- Align documentation-quality workflow with lockfile installs.
+- Align documentation-quality workflow with lockfile installs (later removed; doc checks now run via
+  RUN-01/RUN-74A).
 - Align pydoclint return-section rules with Google style to avoid DOC202 conflicts.
 - Rewrite .config documentation for clearer layout, rules, and workflows.
 
@@ -37,7 +38,7 @@
 - .config/lint/markdown/README.md
 - .config/requirements/README.md
 - .config/tooling/README.md
-- .github/workflows/documentation-quality.yml
+- .github/workflows/documentation-quality.yml (removed in 2026-02-23 agent guide reorg)
 - pyproject.toml
 - rules/lint/baselines/pydoclint-baseline.json
 
