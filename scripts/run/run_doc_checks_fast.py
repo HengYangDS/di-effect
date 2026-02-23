@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
-import argparse
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
@@ -15,8 +15,14 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
@@ -37,60 +43,113 @@ DOCS_DIR = 'docs'
 SSOT_DIR = 'ssot'
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
 
+app = typer.Typer(help='Run fast doc checks on changed Markdown files.', add_completion=False)
 
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description='Run fast doc checks on changed Markdown files.',
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to scan (defaults to git diff).',
+)
+
+BASE_OPTION = typer.Option(
+    None,
+    '--base',
+    help='Git base ref for diff when no paths are provided.',
+)
+
+HEAD_OPTION = typer.Option(
+    None,
+    '--head',
+    help='Git head ref for diff when no paths are provided.',
+)
+
+DOC_JOBS_OPTION = typer.Option(
+    None,
+    '--doc-jobs',
+    help='Override doc link check parallelism.',
+)
+
+MERMAID_JOBS_OPTION = typer.Option(
+    None,
+    '--mermaid-jobs',
+    help='Override Mermaid render parallelism.',
+)
+
+MERMAID_CACHE_OPTION = typer.Option(
+    None,
+    '--mermaid-cache/--no-mermaid-cache',
+    help='Enable/disable Mermaid render cache.',
+)
+
+MERMAID_CONFIG_OPTION = typer.Option(
+    None,
+    '--mermaid-config',
+    help='Mermaid CLI config file path override.',
+)
+
+
+@app.command()
+def run(
+    paths: List[Path] = PATHS_ARGUMENT,
+    base: Optional[str] = BASE_OPTION,
+    head: Optional[str] = HEAD_OPTION,
+    doc_jobs: Optional[int] = DOC_JOBS_OPTION,
+    mermaid_jobs: Optional[int] = MERMAID_JOBS_OPTION,
+    mermaid_cache: Optional[bool] = MERMAID_CACHE_OPTION,
+    mermaid_config: Optional[str] = MERMAID_CONFIG_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    ctx = typer.get_current_context()
+    args = SimpleNamespace(
+        paths=paths,
+        base=base,
+        head=head,
+        doc_jobs=doc_jobs,
+        mermaid_jobs=mermaid_jobs,
+        mermaid_cache=mermaid_cache,
+        mermaid_config=mermaid_config,
     )
-    parser.add_argument(
-        'paths',
-        nargs='*',
-        help='Markdown files or directories to scan (defaults to git diff).',
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
     )
-    parser.add_argument(
-        '--base',
-        default=None,
-        help='Git base ref for diff when no paths are provided.',
+    root = repo_root()
+    md_paths = _resolve_markdown_paths(args, root)
+    if md_paths is None:
+        print('Unable to resolve git diff; run scripts.run.run_doc_checks for full scan.')
+        return 1
+
+    if not md_paths:
+        print('No markdown files to check.')
+        return 0
+
+    docs_paths, ssot_paths = _partition_docs(root, md_paths)
+    commands = _build_commands(
+        args,
+        root,
+        md_paths=md_paths,
+        docs_paths=docs_paths,
+        ssot_paths=ssot_paths,
     )
-    parser.add_argument(
-        '--head',
-        default=None,
-        help='Git head ref for diff when no paths are provided.',
-    )
-    parser.add_argument(
-        '--doc-jobs',
-        type=int,
-        default=None,
-        help='Override doc link check parallelism.',
-    )
-    parser.add_argument(
-        '--mermaid-jobs',
-        type=int,
-        default=None,
-        help='Override Mermaid render parallelism.',
-    )
-    parser.add_argument(
-        '--mermaid-cache',
-        dest='mermaid_cache',
-        action='store_true',
-        help='Enable Mermaid render cache.',
-    )
-    parser.add_argument(
-        '--no-mermaid-cache',
-        dest='mermaid_cache',
-        action='store_false',
-        help='Disable Mermaid render cache.',
-    )
-    parser.add_argument(
-        '--mermaid-config',
-        default=None,
-        help='Mermaid CLI config file path override.',
-    )
-    parser.set_defaults(mermaid_cache=None)
-    return parser
+    exit_code = _run_commands(commands, root=root)
+    if exit_code != 0:
+        return exit_code
+
+    print('Fast doc checks completed successfully.')
+    return 0
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _is_excluded(path: Path) -> bool:
@@ -177,15 +236,15 @@ def _run_command(label: str, command: List[str], *, root: Path) -> int:
     return result.returncode
 
 
-def _resolve_markdown_paths(args: argparse.Namespace, root: Path) -> Optional[List[Path]]:
-    raw_paths = [Path(item) for item in args.paths]
+def _resolve_markdown_paths(args: SimpleNamespace, root: Path) -> Optional[List[Path]]:
+    raw_paths = [Path(item) for item in (args.paths or [])]
     if raw_paths:
         return _expand_paths(raw_paths, root)
     return _collect_changed_markdown(root, base=args.base, head=args.head)
 
 
 def _build_commands(
-    args: argparse.Namespace,
+    args: SimpleNamespace,
     root: Path,
     *,
     md_paths: Sequence[Path],
@@ -270,31 +329,7 @@ def _run_commands(commands: Sequence[Tuple[str, List[str]]], *, root: Path) -> i
 
 
 def main() -> int:
-    args = _build_parser().parse_args()
-    root = repo_root()
-    md_paths = _resolve_markdown_paths(args, root)
-    if md_paths is None:
-        print('Unable to resolve git diff; run scripts.run.run_doc_checks for full scan.')
-        return 1
-
-    if not md_paths:
-        print('No markdown files to check.')
-        return 0
-
-    docs_paths, ssot_paths = _partition_docs(root, md_paths)
-    commands = _build_commands(
-        args,
-        root,
-        md_paths=md_paths,
-        docs_paths=docs_paths,
-        ssot_paths=ssot_paths,
-    )
-    exit_code = _run_commands(commands, root=root)
-    if exit_code != 0:
-        return exit_code
-
-    print('Fast doc checks completed successfully.')
-    return 0
+    return run_app(app)
 
 
 if __name__ == '__main__':

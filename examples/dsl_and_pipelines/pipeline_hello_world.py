@@ -18,6 +18,7 @@ Run: python -m examples.dsl_and_pipelines.pipeline_hello_world
 import di_effect_data.runtime as runtime_module
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
+from examples._shared.output import ExampleOutput
 
 # ============================================================================
 # Step Definition
@@ -77,38 +78,34 @@ def build_hello_pipeline():
 
 def main() -> int:
     """Run the hello world pipeline."""
-
-    print('=' * 70)
-    print('Pipeline Hello World - The Simplest Pipeline')
-    print('=' * 70)
-    print()
+    output = ExampleOutput('di-effect.examples.pipeline_hello_world')
+    output.section('Pipeline Hello World - The Simplest Pipeline')
+    output.blank()
 
     # Step 1: Build the pipeline specification
-    print('[1] Building pipeline specification...')
+    output.info('[1] Building pipeline specification...')
     spec = build_hello_pipeline()
-    print(f'    Pipeline: {spec.name}')
-    print(f'    Steps: {len(spec.steps)} step(s)')
-    print()
+    output.kv('Pipeline', spec.name)
+    output.kv('Steps', '{0} step(s)'.format(len(spec.steps)))
+    output.blank()
 
     # Step 2: Run the pipeline with input arguments
-    print('[2] Running pipeline with name="World"...')
+    output.info('[2] Running pipeline with name="World"...')
     result = runtime_module.run(spec, name='World')
-    print(f'    Result: {result}')
-    print()
+    output.kv('Result', result)
+    output.blank()
 
     # Step 3: Run again with different input
-    print('[3] Running pipeline with name="Developer"...')
+    output.info('[3] Running pipeline with name="Developer"...')
     result = runtime_module.run(spec, name='Developer')
-    print(f'    Result: {result}')
-    print()
+    output.kv('Result', result)
+    output.blank()
 
-    print('=' * 70)
-    print('Key Takeaways:')
-    print('  1. Use @step decorator to mark functions as pipeline steps')
-    print('  2. Use pipeline().steps(...).build() to create a PipelineSpec')
-    print('  3. Use runtime.run(spec, **inputs) to execute')
-    print('  4. Steps are automatically wired based on type signatures')
-    print('=' * 70)
+    output.section('Key Takeaways')
+    output.info('1. Use @step decorator to mark functions as pipeline steps')
+    output.info('2. Use pipeline().steps(...).build() to create a PipelineSpec')
+    output.info('3. Use runtime.run(spec, **inputs) to execute')
+    output.info('4. Steps are automatically wired based on type signatures')
     return 0
 
 

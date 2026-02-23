@@ -13,82 +13,15 @@ Run: python -m examples.foundations.injector_scopes
 # Imports
 # ============================================================================
 
+import functools
+
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
+from examples._shared.output import ExampleOutput
 
 # ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> None:
-    """Demonstrate scope contract."""
-    print('=' * 70)
-    print('Contracts Layer: Injector Contract - Scopes')
-    print('=' * 70)
-    print()
-    print('Contract: SINGLETON (shared) vs TRANSIENT (per-resolution)')
-    print('Reference: ADR-010 (Concurrency), ADR-016 (Cache)')
-    print()
-
-    injector = Injector()
-
-    # Register with explicit scopes
-    print('Step 1: Register services with scopes')
-    injector.register(Config, scope=Scope.SINGLETON)
-    injector.register(ConnectionPool, scope=Scope.SINGLETON)
-    injector.register(RequestHandler, scope=Scope.TRANSIENT)  # Default
-    print()
-
-    # Demonstrate SINGLETON
-    print('Step 2: Resolve Config (SINGLETON) twice')
-    config1 = injector.resolve(Config)
-    config2 = injector.resolve(Config)
-    print(f'  Same instance? {config1 is config2}')
-    print()
-
-    # Demonstrate SINGLETON with dependencies
-    print('Step 3: Resolve ConnectionPool (SINGLETON) twice')
-    pool1 = injector.resolve(ConnectionPool)
-    pool2 = injector.resolve(ConnectionPool)
-    print(f'  Same instance? {pool1 is pool2}')
-    print()
-
-    # Demonstrate TRANSIENT
-    print('Step 4: Resolve RequestHandler (TRANSIENT) twice')
-    handler1 = injector.resolve(RequestHandler)
-    handler2 = injector.resolve(RequestHandler)
-    print(f'  Same instance? {handler1 is handler2}')
-    print(f'  Both use same pool? {handler1.pool is handler2.pool}')
-    print()
-
-    # Demonstrate mixed scopes
-    print('Step 5: Resolve 3 more handlers (all share pool)')
-    for _ in range(3):
-        handler = injector.resolve(RequestHandler)
-        print(f'  Handler #{handler.id} -> Pool #{handler.pool.id}')
-    print()
-
-    print('=' * 70)
-    print('[OK] Scope contract demonstrated')
-    print('=' * 70)
-    print()
-    print('Key Contract Points:')
-    print('  - SINGLETON: One shared instance (config, pools, caches)')
-    print('  - TRANSIENT: New instance per resolve (handlers, requests)')
-    print('  - Mixed scopes work correctly in dependency trees')
-    print('  - Scope controls service lifetime')
-    print()
-    print('Next: Read tools/ for composition utilities')
-    print('=' * 70)
-
-
-if __name__ == '__main__':
-    main()
-
-# ============================================================================
-# Services
+# Public API
 # ============================================================================
 
 
@@ -101,7 +34,7 @@ class Config:
         Config._count += 1
         self.id = Config._count
         self.db_url = 'postgresql://localhost/db'
-        print(f'[Config #{self.id}] Created')
+        _output().info('[Config #{config_id}] Created', config_id=self.id)
 
 
 class ConnectionPool:
@@ -113,7 +46,11 @@ class ConnectionPool:
         ConnectionPool._count += 1
         self.id = ConnectionPool._count
         self.config = config
-        print(f'[Pool #{self.id}] Created with Config #{config.id}')
+        _output().info(
+            '[Pool #{pool_id}] Created with Config #{config_id}',
+            pool_id=self.id,
+            config_id=config.id,
+        )
 
 
 class RequestHandler:
@@ -125,4 +62,90 @@ class RequestHandler:
         RequestHandler._count += 1
         self.id = RequestHandler._count
         self.pool = pool
-        print(f'[Handler #{self.id}] Created with Pool #{pool.id}')
+        _output().info(
+            '[Handler #{handler_id}] Created with Pool #{pool_id}',
+            handler_id=self.id,
+            pool_id=pool.id,
+        )
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.injector_scopes')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> None:
+    """Demonstrate scope contract."""
+    output = _output()
+    output.section('Contracts Layer: Injector Contract - Scopes')
+    output.blank()
+    output.info('Contract: SINGLETON (shared) vs TRANSIENT (per-resolution)')
+    output.info('Reference: ADR-010 (Concurrency), ADR-016 (Cache)')
+    output.blank()
+
+    injector = Injector()
+
+    # Register with explicit scopes
+    output.section('Step 1: Register services with scopes', char='-')
+    injector.register(Config, scope=Scope.SINGLETON)
+    injector.register(ConnectionPool, scope=Scope.SINGLETON)
+    injector.register(RequestHandler, scope=Scope.TRANSIENT)  # Default
+    output.blank()
+
+    # Demonstrate SINGLETON
+    output.section('Step 2: Resolve Config (SINGLETON) twice', char='-')
+    config1 = injector.resolve(Config)
+    config2 = injector.resolve(Config)
+    output.kv('Same instance?', config1 is config2)
+    output.blank()
+
+    # Demonstrate SINGLETON with dependencies
+    output.section('Step 3: Resolve ConnectionPool (SINGLETON) twice', char='-')
+    pool1 = injector.resolve(ConnectionPool)
+    pool2 = injector.resolve(ConnectionPool)
+    output.kv('Same instance?', pool1 is pool2)
+    output.blank()
+
+    # Demonstrate TRANSIENT
+    output.section('Step 4: Resolve RequestHandler (TRANSIENT) twice', char='-')
+    handler1 = injector.resolve(RequestHandler)
+    handler2 = injector.resolve(RequestHandler)
+    output.kv('Same instance?', handler1 is handler2)
+    output.kv('Both use same pool?', handler1.pool is handler2.pool)
+    output.blank()
+
+    # Demonstrate mixed scopes
+    output.section('Step 5: Resolve 3 more handlers (all share pool)', char='-')
+    for _ in range(3):
+        handler = injector.resolve(RequestHandler)
+        output.info(
+            '  Handler #{handler_id} -> Pool #{pool_id}',
+            handler_id=handler.id,
+            pool_id=handler.pool.id,
+        )
+    output.blank()
+
+    output.section('[OK] Scope contract demonstrated')
+    output.blank()
+    output.section('Key Contract Points')
+    output.info('SINGLETON: One shared instance (config, pools, caches)')
+    output.info('TRANSIENT: New instance per resolve (handlers, requests)')
+    output.info('Mixed scopes work correctly in dependency trees')
+    output.info('Scope controls service lifetime')
+    output.blank()
+    output.info('Next: Read tools/ for composition utilities')
+    output.section('End')
+
+
+if __name__ == '__main__':
+    main()

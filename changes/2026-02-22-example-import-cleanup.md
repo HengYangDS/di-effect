@@ -4,9 +4,13 @@
 
 2026-02-22
 
+---
+
 ## Summary
 
 Normalize import ordering and remove unused typing imports in governance example helpers.
+
+---
 
 ## Impacted Modules
 
@@ -14,17 +18,25 @@ Normalize import ordering and remove unused typing imports in governance example
 - examples/advanced_production/\_governance/steps.py
 - examples/advanced_production/\_governance/pipeline.py
 
+---
+
 ## Spec Delta
 
 - No behavior changes; import cleanup only.
+
+---
 
 ## Risks
 
 - None.
 
+---
+
 ## Validation
 
 - Pre-commit (RUN-96).
+
+---
 
 ## Migration Notes
 

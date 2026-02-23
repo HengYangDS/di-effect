@@ -13,6 +13,8 @@ python -m scripts.run.run_likec4 -- gen mermaid
 
 Pass `--cwd <dir>` to point at a directory containing `.c4` models.
 
+---
+
 ## State
 
 - npm cache: `var/tools/npm-cache`

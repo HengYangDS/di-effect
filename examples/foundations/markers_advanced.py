@@ -9,71 +9,21 @@ Demonstrates the different types of dependency markers beyond Inject[T]:
 Run: python -m examples.foundations.markers_advanced
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
+import functools
+
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.keys import ConfigKey
 from di_effect_core.markers.keys import Param
 from di_effect_core.markers.keys import Value
+from examples._shared.output import ExampleOutput
 
 # ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> None:
-    """Demonstrate advanced dependency markers."""
-    print('=' * 70)
-    print('Advanced Dependency Markers')
-    print('=' * 70)
-    print()
-
-    # Create injector
-    injector = Injector()
-
-    # Register services
-    injector.register(Database)
-    injector.register(Repository)
-
-    # Provide named values (for Value[T] markers)
-    injector.provide_value('host', 'localhost')
-    injector.provide_value('port', 5432)
-    injector.provide_value('timeout', 30)
-
-    # Provide config values (for ConfigKey[T] markers)
-    injector.provide_value('config.max_connections', 100)
-
-    print('Step 1: Resolve Database (uses Value and ConfigKey)')
-    db = injector.resolve(Database)
-    print(f'  Resolved: {db}')
-    print(f'  Host: {db.host}, Port: {db.port}')
-    print()
-
-    print('Step 2: Resolve Repository with runtime parameter')
-    print('  Note: Param[T] must be provided at resolution time')
-    repo = injector.resolve(Repository, table_name='users')
-    print(f'  Resolved: {repo}')
-    print()
-
-    print('Step 3: Use the repository')
-    result = repo.query('SELECT * FROM users WHERE id = 1')
-    print(f'  Query result: {result}')
-    print()
-
-    print('=' * 70)
-    print('Marker Types Summary:')
-    print('=' * 70)
-    print('  Inject[T]:    Type-based DI (resolved by type)')
-    print('  Param[T]:     Runtime parameter (passed at resolve time)')
-    print('  Value[str]:   Named value (resolved by parameter name)')
-    print('  ConfigKey[str]: Config value (resolved with "config." prefix)')
-    print('=' * 70)
-
-
-if __name__ == '__main__':
-    main()
-
-# ============================================================================
-# Services
+# Public API
 # ============================================================================
 
 
@@ -89,7 +39,12 @@ class Database:
         self.host = host
         self.port = port
         self.max_connections = max_connections
-        print(f'[Database] Initialized: {host}:{port} (max_conn={max_connections})')
+        _output().info(
+            '[Database] Initialized: {host}:{port} (max_conn={max_conn})',
+            host=host,
+            port=port,
+            max_conn=max_connections,
+        )
 
 
 class Repository:
@@ -108,3 +63,68 @@ class Repository:
     def query(self, sql: str) -> str:
         """Execute query."""
         return f'[{self.table_name}] {sql} (timeout={self.timeout}s)'
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.markers_advanced')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> None:
+    """Demonstrate advanced dependency markers."""
+    output = _output()
+    output.section('Advanced Dependency Markers')
+    output.blank()
+
+    # Create injector
+    injector = Injector()
+
+    # Register services
+    injector.register(Database)
+    injector.register(Repository)
+
+    # Provide named values (for Value[T] markers)
+    injector.provide_value('host', 'localhost')
+    injector.provide_value('port', 5432)
+    injector.provide_value('timeout', 30)
+
+    # Provide config values (for ConfigKey[T] markers)
+    injector.provide_value('config.max_connections', 100)
+
+    output.section('Step 1: Resolve Database (uses Value and ConfigKey)', char='-')
+    db = injector.resolve(Database)
+    output.info('Resolved: {db}', db=db)
+    output.info('Host: {host}, Port: {port}', host=db.host, port=db.port)
+    output.blank()
+
+    output.section('Step 2: Resolve Repository with runtime parameter', char='-')
+    output.info('Note: Param[T] must be provided at resolution time')
+    repo = injector.resolve(Repository, table_name='users')
+    output.info('Resolved: {repo}', repo=repo)
+    output.blank()
+
+    output.section('Step 3: Use the repository', char='-')
+    result = repo.query('SELECT * FROM users WHERE id = 1')
+    output.info('Query result: {result}', result=result)
+    output.blank()
+
+    output.section('Marker Types Summary')
+    output.info('Inject[T]: Type-based DI (resolved by type)')
+    output.info('Param[T]: Runtime parameter (passed at resolve time)')
+    output.info('Value[str]: Named value (resolved by parameter name)')
+    output.info('ConfigKey[str]: Config value (resolved with "config." prefix)')
+    output.section('End')
+
+
+if __name__ == '__main__':
+    main()

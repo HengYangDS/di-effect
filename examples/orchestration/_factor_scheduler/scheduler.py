@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import functools
 from typing import Dict
 from typing import List
 
@@ -11,6 +12,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
+from examples._shared.output import ExampleOutput
 from examples.orchestration._factor_scheduler.calculator import FactorCalculator
 from examples.orchestration._factor_scheduler.constants import PRINT_WIDTH
 from examples.orchestration._factor_scheduler.types import FactorConfig
@@ -40,7 +42,7 @@ class FactorScheduler:
             Injector resolves the entire dependency tree automatically.
         """
         self.calculator = calculator
-        print('[FactorScheduler] Initialized')
+        _output().info('[FactorScheduler] Initialized')
 
     def run_daily_job(self, config: FactorConfig) -> Result[str, Dict[str, List[FactorResult]]]:
         """Run daily factor calculation job for all configured factors.
@@ -63,11 +65,13 @@ class FactorScheduler:
             >>> len(result.value['results'])
             2
         """
-        print(f'\n{"=" * PRINT_WIDTH}')
-        print(f'[FactorScheduler] Starting daily job: {config.target_date}')
-        print(f'Universe: {config.universe}')
-        print(f'Factors: {", ".join(config.factors)}')
-        print(f'{"=" * PRINT_WIDTH}')
+        output = _output()
+        output.blank()
+        output.info('=' * PRINT_WIDTH)
+        output.info('[FactorScheduler] Starting daily job: {date}', date=config.target_date)
+        output.info('Universe: {universe}', universe=config.universe)
+        output.info('Factors: {factors}', factors=', '.join(config.factors))
+        output.info('=' * PRINT_WIDTH)
 
         results: List[FactorResult] = []
         errors: List[str] = []
@@ -79,25 +83,38 @@ class FactorScheduler:
             else:
                 error_msg = f'{factor_name}: {result.error}'
                 errors.append(error_msg)
-                print(f'[FactorScheduler] ERROR: {error_msg}')
+                output.info('[FactorScheduler] ERROR: {error}', error=error_msg)
 
-        print(f'\n{"=" * PRINT_WIDTH}')
-        print('[FactorScheduler] Job Summary:')
-        print(f'  Total factors: {len(config.factors)}')
-        print(f'  Success: {len(results)}')
-        print(f'  Failed: {len(errors)}')
+        output.blank()
+        output.info('=' * PRINT_WIDTH)
+        output.info('[FactorScheduler] Job Summary:')
+        output.info('  Total factors: {count}', count=len(config.factors))
+        output.info('  Success: {count}', count=len(results))
+        output.info('  Failed: {count}', count=len(errors))
 
         for result in results:
-            print(
-                f'  - {result.factor_name}: '
-                f'{result.stock_count} stocks, '
-                f'{result.calculation_time_ms:.1f}ms, '
-                f'status={result.status}'
+            output.info(
+                '  - {factor}: {stocks} stocks, {ms:.1f}ms, status={status}',
+                factor=result.factor_name,
+                stocks=result.stock_count,
+                ms=result.calculation_time_ms,
+                status=result.status,
             )
 
-        print(f'{"=" * PRINT_WIDTH}\n')
+        output.info('=' * PRINT_WIDTH)
+        output.blank()
 
         if errors:
             return Failure(error=f'Job completed with {len(errors)} error(s): {errors}')
 
         return Success(value={'results': results, 'errors': errors})
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.factor_scheduler')

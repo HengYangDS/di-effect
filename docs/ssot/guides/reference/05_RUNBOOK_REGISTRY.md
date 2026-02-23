@@ -63,6 +63,7 @@ and assumption schema.
 | `python -m scripts.generate.generate_package_requirements`         | Generate package requirements.                                           | `scripts/generate/generate_package_requirements.py`         |
 | `python -m scripts.generate.generate_policy_appendix`              | Generate the policy appendix table from the registry.                    | `scripts/generate/generate_policy_appendix.py`              |
 | `python -m scripts.generate.generate_pyproject_layout`             | Generate canonical pyproject.                                            | `scripts/generate/generate_pyproject_layout.py`             |
+| `python -m scripts.lint.check_doc_links`                           | Check documentation internal links for broken references.                | `scripts/lint/check_doc_links.py`                           |
 | `python -m scripts.maintenance.add_doc_dates`                      | Add 'Last Updated' field to documents missing it.                        | `scripts/maintenance/add_doc_dates.py`                      |
 | `python -m scripts.maintenance.autonomous_evolve`                  | Run an unattended auto-repair and evolution cycle.                       | `scripts/maintenance/autonomous_evolve.py`                  |
 | `python -m scripts.maintenance.clean_artifacts`                    | Clean legacy artifacts from the repository root.                         | `scripts/maintenance/clean_artifacts.py`                    |
@@ -79,6 +80,7 @@ and assumption schema.
 | `python -m scripts.run.run_data_platform_examples`                 | Run data platform example scripts with the repo PYTHONPATH.              | `scripts/run/run_data_platform_examples.py`                 |
 | `python -m scripts.run.run_data_platform_golden_path`              | Run the data platform golden path scenario.                              | `scripts/run/run_data_platform_golden_path.py`              |
 | `python -m scripts.run.run_doc_checks`                             | Run documentation checks (repo-wide Markdown + SSOT + Sphinx linkcheck). | `scripts/run/run_doc_checks.py`                             |
+| `python -m scripts.run.run_doc_checks_fast`                        | Run fast doc checks on changed Markdown files.                           | `scripts/run/run_doc_checks_fast.py`                        |
 | `python -m scripts.run.run_docs`                                   | Build documentation with Sphinx.                                         | `scripts/run/run_docs.py`                                   |
 | `python -m scripts.run.run_examples`                               | Run example scripts with the repo PYTHONPATH.                            | `scripts/run/run_examples.py`                               |
 | `python -m scripts.run.run_ide_apply`                              | Apply the tracked PyCharm template to a local IDE settings directory.    | `scripts/run/run_ide_apply.py`                              |
@@ -95,6 +97,7 @@ and assumption schema.
 | `python -m scripts.run.run_policy`                                 | Run policy gates for SSOT alignment and dependency hygiene.              | `scripts/run/run_policy.py`                                 |
 | `python -m scripts.run.run_pyreverse`                              | Run Pyreverse for architecture diagrams.                                 | `scripts/run/run_pyreverse.py`                              |
 | `python -m scripts.run.run_tests`                                  | Cross-platform test runner for di-effect.                                | `scripts/run/run_tests.py`                                  |
+| `python -m scripts.run.run_vale`                                   | Run Vale prose lint with baseline support.                               | `scripts/run/run_vale.py`                                   |
 | `python -m scripts.run.run_wsgi_service`                           | Run or smoke-test the WSGI service example with repo PYTHONPATH.         | `scripts/run/run_wsgi_service.py`                           |
 | `python -m scripts.sync.sync_cli_inventory`                        | Sync CLI inventory block in the runbook registry.                        | `scripts/sync/sync_cli_inventory.py`                        |
 | `python -m scripts.sync.sync_ide_settings`                         | Sync PyCharm IDE settings from SSOT (template in config/ide/pycharm).    | `scripts/sync/sync_ide_settings.py`                         |

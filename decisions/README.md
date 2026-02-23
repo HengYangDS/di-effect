@@ -9,14 +9,20 @@ remain authoritative; this folder records local decisions and references them.
 - Any choice that affects multiple packages but stays within existing ADR/SSOT constraints.
 - Any OpenSPEC workflow definition or governance change.
 
+---
+
 ## Naming
 
 - Use `0001-short-title.md` and increment.
+
+---
 
 ## Structure
 
 - Use `decisions/template.md` as the baseline.
 - Include references to relevant SSOT/ADR entries instead of duplicating content.
+
+---
 
 ## Workflow
 
@@ -24,6 +30,8 @@ remain authoritative; this folder records local decisions and references them.
 2. Record the durable choice here when it is accepted.
 3. Add a change note in `changes/` for the implementation delta.
 4. Promote to SSOT/ADR when the decision crosses architecture boundaries.
+
+---
 
 ## Index
 

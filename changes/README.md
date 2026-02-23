@@ -7,9 +7,13 @@ Change notes capture spec deltas and implementation impacts.
 - Any code change that affects behavior or module responsibilities.
 - Any refactor that alters ownership boundaries.
 
+---
+
 ## Naming
 
 - Use `YYYY-MM-DD-short-topic.md` (UTC date).
+
+---
 
 ## Structure
 

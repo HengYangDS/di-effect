@@ -4,8 +4,10 @@
 # Imports
 # ============================================================================
 
+import functools
 from typing import Dict
 
+from examples._shared.output import ExampleOutput
 from examples.orchestration._web_flask.app import app
 
 # ============================================================================
@@ -15,10 +17,11 @@ from examples.orchestration._web_flask.app import app
 
 def run_web_flask_demo() -> int:
     """Exercise the app without a server."""
+    output = _output()
     for path in ('/health', '/'):
         environ = _build_environ(path)
         body = b''.join(app(environ, _start))
-        print(body.decode('utf-8'))
+        output.block(body.decode('utf-8'))
     return 0
 
 
@@ -28,8 +31,9 @@ def run_web_flask_demo() -> int:
 
 
 def _start(status, headers) -> None:
-    print(f'Status: {status}')
-    print(f'Headers: {dict(headers)}')
+    output = _output()
+    output.info('Status: {status}', status=status)
+    output.info('Headers: {headers}', headers=dict(headers))
 
 
 def _build_environ(path: str) -> Dict[str, str]:
@@ -43,3 +47,8 @@ def _build_environ(path: str) -> Dict[str, str]:
             }
         )
     return environ
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.web_flask')

@@ -8,6 +8,7 @@ from typing import Dict
 
 from examples._shared.output import ExampleOutput
 from examples.cdc_and_pit._binlog_realtime.pipeline import build_binlog_cdc_poc
+from examples.cdc_and_pit._binlog_realtime.runner import _build_binlog_cdc_payload
 from examples.cdc_and_pit._binlog_realtime.runner import run_binlog_cdc_demo
 
 # ============================================================================
@@ -15,6 +16,7 @@ from examples.cdc_and_pit._binlog_realtime.runner import run_binlog_cdc_demo
 # ============================================================================
 
 __all__ = [
+    '_build_binlog_cdc_payload',
     'build_binlog_cdc_poc',
     'run_binlog_cdc_demo',
 ]

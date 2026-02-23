@@ -4,11 +4,15 @@
 
 Superseded by `specs/0003-architecture-tooling-likec4.md`.
 
+---
+
 ## Context
 
 - The repo standardizes diagrams on Mermaid 9.1.7 with lint/render gates.
 - Architecture documentation needs a source-of-truth model that can export to Mermaid without drift.
 - OpenSPEC should remain repo-local and defer architecture boundary changes to ADRs.
+
+---
 
 ## Goals
 
@@ -16,16 +20,22 @@ Superseded by `specs/0003-architecture-tooling-likec4.md`.
 - Keep the tooling CLI-friendly and compatible with Windows and CI usage.
 - Preserve existing Mermaid lint/render gates without new diagram types.
 
+---
+
 ## Non-Goals
 
 - Replacing SSOT/ADR workflows.
 - Introducing new diagram grammars into SSOT documents.
 - Auto-generating diagrams for every package without explicit spec demand.
 
+---
+
 ## Scope
 
 - Architecture modeling for repo-level views and cross-package boundaries.
 - Diagrams used in specs/decisions/changes and (when promoted) SSOT/ADR.
+
+---
 
 ## Interfaces
 
@@ -33,9 +43,13 @@ Superseded by `specs/0003-architecture-tooling-likec4.md`.
 - Export: Structurizr CLI export to Mermaid flowcharts.
 - Render/lint: existing Mermaid checks in `scripts/checks/check_mermaid_*`.
 
+---
+
 ## Data Contracts
 
 Not applicable. Outputs are Mermaid diagrams for documentation.
+
+---
 
 ## Constraints
 
@@ -43,16 +57,22 @@ Not applicable. Outputs are Mermaid diagrams for documentation.
 - Do not introduce new top-level folders; future assets belong under `docs/`.
 - SSOT remains authoritative; any architecture boundary change requires an ADR.
 
+---
+
 ## Risks
 
 - Exported diagrams may exceed Mermaid label limits.
 - Structurizr model drift if not reviewed alongside code changes.
 - Structurizr CLI is in maintenance mode; we may need to migrate to new tooling when stable.
 
+---
+
 ## Validation
 
 - Mermaid lint and render checks pass on exported diagrams.
 - Reviewers confirm alignment with SSOT/ADR before promotion.
+
+---
 
 ## Rollout
 

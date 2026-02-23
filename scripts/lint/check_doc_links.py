@@ -17,23 +17,28 @@ Usage:
 # Imports
 # ============================================================================
 
-import argparse
 import re
-import sys
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from functools import lru_cache
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Set
 from urllib.parse import unquote
 
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._doc_utils import resolve_worker_count
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._script_utils import repo_root
 from scripts._shared._text_io import read_text
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
@@ -41,6 +46,140 @@ from scripts._shared._text_io import read_text
 
 MAX_WARNINGS = 10
 DEFAULT_MAX_JOBS = 8
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Check documentation internal links for broken references.',
+    add_completion=False,
+)
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to scan (defaults to docs/).',
+)
+
+ROOT_OPTION = typer.Option(
+    None,
+    '--root',
+    help='Root path to scan (added to explicit paths).',
+)
+
+JOBS_OPTION = typer.Option(
+    0,
+    '--jobs',
+    '-j',
+    help='Number of parallel workers (0 = auto).',
+)
+
+CHANGED_ONLY_OPTION = typer.Option(
+    False,
+    '--changed-only',
+    help='Check only changed markdown files under docs/.',
+)
+
+BASE_OPTION = typer.Option(
+    None,
+    '--base',
+    help='Git base ref for changed-only diff.',
+)
+
+HEAD_OPTION = typer.Option(
+    None,
+    '--head',
+    help='Git head ref for changed-only diff.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: List[Path] = PATHS_ARGUMENT,
+    root: Optional[Path] = ROOT_OPTION,
+    jobs: int = JOBS_OPTION,
+    changed_only: bool = CHANGED_ONLY_OPTION,
+    base: Optional[str] = BASE_OPTION,
+    head: Optional[str] = HEAD_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        paths=paths,
+        root=root,
+        jobs=jobs,
+        changed_only=changed_only,
+        base=base,
+        head=head,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    project_root = repo_root()
+    docs_root = project_root / 'docs'
+
+    if not docs_root.exists():
+        print(f'ERROR: docs/ directory not found at {docs_root}')
+        return 1
+
+    resolved_paths = list(args.paths or [])
+    if args.root:
+        resolved_paths.append(args.root)
+    jobs = max(0, int(args.jobs or 0))
+    checker = _LinkChecker(docs_root)
+    md_files = None
+    if args.changed_only:
+        changed_docs = _resolve_changed_docs(
+            project_root,
+            docs_root,
+            base=args.base,
+            head=args.head,
+        )
+        if changed_docs is None:
+            print('Unable to resolve git diff; falling back to full scan.')
+        elif not changed_docs:
+            print('No changed markdown files under docs/.')
+            return 0
+        else:
+            changed_set = {path.resolve() for path in changed_docs}
+            if resolved_paths:
+                scoped = resolve_doc_paths(
+                    docs_root,
+                    paths=resolved_paths,
+                    repo_root=project_root,
+                    extensions=('.md',),
+                )
+                md_files = [path for path in scoped if path.resolve() in changed_set]
+            else:
+                md_files = changed_docs
+            if not md_files:
+                print('No changed markdown files under docs/.')
+                return 0
+
+    if md_files is None:
+        if resolved_paths:
+            md_files = resolve_doc_paths(
+                docs_root,
+                paths=resolved_paths,
+                repo_root=project_root,
+                extensions=('.md',),
+            )
+            success = checker.check_files(md_files, jobs=jobs)
+        else:
+            success = checker.check_all(jobs=jobs)
+    else:
+        success = checker.check_files(md_files, jobs=jobs)
+    checker.print_report()
+
+    return 0 if success else 1
+
 
 # ============================================================================
 # Helpers
@@ -241,44 +380,6 @@ class _LinkChecker:
             )
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description='Check documentation internal links for broken references.',
-    )
-    parser.add_argument(
-        'paths',
-        nargs='*',
-        help='Files or directories to scan (defaults to docs/).',
-    )
-    parser.add_argument(
-        '--root',
-        help='Root path to scan (added to explicit paths).',
-    )
-    parser.add_argument(
-        '--jobs',
-        '-j',
-        type=int,
-        default=0,
-        help='Number of parallel workers (0 = auto).',
-    )
-    parser.add_argument(
-        '--changed-only',
-        action='store_true',
-        help='Check only changed markdown files under docs/.',
-    )
-    parser.add_argument(
-        '--base',
-        default=None,
-        help='Git base ref for changed-only diff.',
-    )
-    parser.add_argument(
-        '--head',
-        default=None,
-        help='Git head ref for changed-only diff.',
-    )
-    return parser
-
-
 def _resolve_changed_docs(
     root: Path,
     docs_root: Path,
@@ -327,65 +428,8 @@ def _load_anchors(path: Path) -> Set[str]:
 
 def main() -> int:
     """Main entry point."""
-    project_root = repo_root()
-    docs_root = project_root / 'docs'
-
-    if not docs_root.exists():
-        print(f'ERROR: docs/ directory not found at {docs_root}')
-        return 1
-
-    args = _build_parser().parse_args()
-    paths = [Path(item) for item in args.paths]
-    if args.root:
-        paths.append(Path(args.root))
-    jobs = max(0, int(args.jobs or 0))
-    checker = _LinkChecker(docs_root)
-    md_files = None
-    if args.changed_only:
-        changed_docs = _resolve_changed_docs(
-            project_root,
-            docs_root,
-            base=args.base,
-            head=args.head,
-        )
-        if changed_docs is None:
-            print('Unable to resolve git diff; falling back to full scan.')
-        elif not changed_docs:
-            print('No changed markdown files under docs/.')
-            return 0
-        else:
-            changed_set = {path.resolve() for path in changed_docs}
-            if paths:
-                scoped = resolve_doc_paths(
-                    docs_root,
-                    paths=paths,
-                    repo_root=project_root,
-                    extensions=('.md',),
-                )
-                md_files = [path for path in scoped if path.resolve() in changed_set]
-            else:
-                md_files = changed_docs
-            if not md_files:
-                print('No changed markdown files under docs/.')
-                return 0
-
-    if md_files is None:
-        if paths:
-            md_files = resolve_doc_paths(
-                docs_root,
-                paths=paths,
-                repo_root=project_root,
-                extensions=('.md',),
-            )
-            success = checker.check_files(md_files, jobs=jobs)
-        else:
-            success = checker.check_all(jobs=jobs)
-    else:
-        success = checker.check_files(md_files, jobs=jobs)
-    checker.print_report()
-
-    return 0 if success else 1
+    return run_app(app)
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    raise SystemExit(main())

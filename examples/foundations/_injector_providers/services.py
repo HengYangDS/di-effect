@@ -4,9 +4,11 @@
 # Imports
 # ============================================================================
 
+import functools
 from typing import Optional
 
 from di_effect_core.markers.injection import Inject
+from examples._shared.output import ExampleOutput
 
 # ============================================================================
 # Public API
@@ -32,12 +34,16 @@ class DatabaseConnection:
         """Create connection from config."""
         self.config = config
         self.connected = False
-        print(f'  [DatabaseConnection.__init__] Creating connection to {config.host}:{config.port}')
+        _output().info(
+            'database_connection_created',
+            host=config.host,
+            port=config.port,
+        )
 
     def connect(self) -> None:
         """Establish connection."""
         if not self.connected:
-            print(f'  [DatabaseConnection.connect] Connecting to {self.config.database}...')
+            _output().info('database_connection_connect', database=self.config.database)
             self.connected = True
 
     def query(self, sql: str) -> str:
@@ -53,7 +59,7 @@ class Cache:
     def __init__(self, max_size: int = 1000) -> None:
         self.max_size = max_size
         self.data = {}
-        print(f'  [Cache.__init__] Created cache with max_size={max_size}')
+        _output().info('cache_created', max_size=max_size)
 
     def get(self, key: str) -> Optional[str]:
         """Get value from cache."""
@@ -71,16 +77,16 @@ class DataService:
     def __init__(self, db: Inject[DatabaseConnection], cache: Inject[Cache]) -> None:
         self.db = db
         self.cache = cache
-        print('  [DataService.__init__] Service created with db and cache')
+        _output().info('data_service_created')
 
     def get_data(self, key: str) -> str:
         """Get data with cache-aside pattern."""
         cached = self.cache.get(key)
         if cached:
-            print(f'  [DataService.get_data] Cache HIT for {key}')
+            _output().info('data_service_cache_hit', key=key)
             return cached
 
-        print(f'  [DataService.get_data] Cache MISS for {key}')
+        _output().info('data_service_cache_miss', key=key)
         result = self.db.query(f'SELECT * FROM data WHERE key = {key}')
         self.cache.set(key, result)
         return result
@@ -93,4 +99,19 @@ class ConnectionPool:
         self.host = host
         self.port = port
         self.max_connections = max_connections
-        print(f'  [Provider] ConnectionPool created: {host}:{port} (max={max_connections})')
+        _output().info(
+            'connection_pool_created',
+            host=host,
+            port=port,
+            max_connections=max_connections,
+        )
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.injector_providers')

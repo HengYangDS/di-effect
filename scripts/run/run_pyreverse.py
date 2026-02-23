@@ -7,9 +7,15 @@
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
+from typing import Optional
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import format_path
 from scripts._shared._typer import run_app
@@ -52,12 +58,30 @@ _FORMAT_OPTION = typer.Option(
 
 @app.command()
 def run(
+    ctx: typer.Context,
     packages: List[str] = _PACKAGES_ARG,
     output_dir: Path = _OUTPUT_DIR_OPTION,
     project: str = _PROJECT_OPTION,
     format: str = _FORMAT_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    output_path = output_dir.resolve()
+    args = SimpleNamespace(
+        packages=packages,
+        output_dir=output_dir,
+        project=project,
+        format=format,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    output_path = Path(args.output_dir).resolve()
     output_path.mkdir(parents=True, exist_ok=True)
 
     command = shutil.which('pyreverse')
@@ -69,12 +93,12 @@ def run(
     args = [
         command,
         '-o',
-        format,
+        args.format,
         '-p',
-        project,
+        args.project,
         '-d',
         str(output_path),
-        *packages,
+        *args.packages,
     ]
 
     typer.echo(f'Output: {format_path(output_path, SCRIPT_ROOT)}')

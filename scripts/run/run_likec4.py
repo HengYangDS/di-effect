@@ -8,10 +8,15 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._typer import run_app
 from scripts._shared._typer import typer
 
@@ -53,17 +58,35 @@ _COMMAND_ARG = typer.Argument(
 
 @app.command()
 def run(
+    ctx: typer.Context,
     cwd: Optional[Path] = _CWD_OPTION,
     install: bool = _INSTALL_OPTION,
     force_install: bool = _FORCE_INSTALL_OPTION,
     command: List[str] = _COMMAND_ARG,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    cwd_value = (cwd or SCRIPT_ROOT).resolve()
+    args = SimpleNamespace(
+        cwd=cwd,
+        install=install,
+        force_install=force_install,
+        command=command,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    cwd_value = (args.cwd or SCRIPT_ROOT).resolve()
     if not cwd_value.exists():
         typer.echo(f'Working directory does not exist: {cwd_value}')
         return 1
 
-    install_rc = _ensure_installed(install=install, force=force_install)
+    install_rc = _ensure_installed(install=args.install, force=args.force_install)
     if install_rc is not None:
         return install_rc
 
@@ -72,8 +95,12 @@ def run(
         typer.echo('LikeC4 binary not found after install.')
         return 1
 
-    args = command or ['--help']
-    return subprocess.run([str(tool_bin), *args], cwd=cwd_value, check=False).returncode
+    command_args = args.command or ['--help']
+    return subprocess.run(
+        [str(tool_bin), *command_args],
+        cwd=cwd_value,
+        check=False,
+    ).returncode
 
 
 # ============================================================================

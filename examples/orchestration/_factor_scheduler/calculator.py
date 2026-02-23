@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import functools
 import time
 from datetime import date
 from typing import Any
@@ -13,6 +14,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
+from examples._shared.output import ExampleOutput
 from examples.orchestration._factor_scheduler.constants import CACHE_TTL_SECONDS
 from examples.orchestration._factor_scheduler.constants import CALCULATION_SLEEP_S
 from examples.orchestration._factor_scheduler.services import CacheService
@@ -53,7 +55,7 @@ class FactorCalculator:
         self.db = db
         self.cache = cache
         self.storage = storage
-        print('[FactorCalculator] Initialized with 3 injected services')
+        _output().info('[FactorCalculator] Initialized with 3 injected services')
 
     def calculate_factor(self, factor_name: str, config: FactorConfig) -> Result[str, FactorResult]:
         """Calculate single factor with caching and storage.
@@ -75,7 +77,7 @@ class FactorCalculator:
         start_time = time.time()
         cache_key = f'factor:{factor_name}:{config.target_date}'
 
-        print(f'\n[FactorCalculator] Calculating {factor_name}...')
+        _output().info('[FactorCalculator] Calculating {factor}...', factor=factor_name)
         cache_result = self.cache.get(cache_key)
         if cache_result.is_success():
             elapsed_ms = (time.time() - start_time) * 1000
@@ -94,7 +96,11 @@ class FactorCalculator:
             return Failure(error=f'Database query failed: {data_result.error}')
 
         stock_count = data_result.value['records']
-        print(f'[FactorCalculator] Computing {factor_name} for {stock_count} stocks...')
+        _output().info(
+            '[FactorCalculator] Computing {factor} for {count} stocks...',
+            factor=factor_name,
+            count=stock_count,
+        )
         time.sleep(CALCULATION_SLEEP_S)
 
         factor_data: Dict[str, Any] = {
@@ -118,3 +124,13 @@ class FactorCalculator:
                 status='success',
             )
         )
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.factor_scheduler')

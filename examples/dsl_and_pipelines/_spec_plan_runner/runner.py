@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from examples._shared.output import ExampleOutput
 from examples.dsl_and_pipelines._spec_plan_runner.demo import build_etl_spec
 from examples.dsl_and_pipelines._spec_plan_runner.demo import demonstrate_direct_execution
 from examples.dsl_and_pipelines._spec_plan_runner.demo import demonstrate_plan_compilation
@@ -17,50 +18,45 @@ from examples.dsl_and_pipelines._spec_plan_runner.demo import demonstrate_visual
 
 def run_spec_plan_demo() -> None:
     """Demonstrate Spec/Plan/Runner separation."""
-    print('=' * 70)
-    print('Spec/Plan/Runner - Separation of Concerns')
-    print('=' * 70)
-    print()
+    output = ExampleOutput('di-effect.examples.spec_plan_runner')
+    output.section('Spec/Plan/Runner - Separation of Concerns')
+    output.blank()
 
-    print('[Step 1] Build PipelineSpec (WHAT)')
-    print('-' * 70)
+    output.section('Step 1: Build PipelineSpec (WHAT)')
     spec = build_etl_spec()
-    print(f'  Created spec: {spec.name}')
-    print(f'  Steps: {[step.name for step in spec.steps]}')
-    print(f'  Metadata: {spec.metadata}')
-    print()
+    output.kv('Created spec', spec.name)
+    output.kv('Steps', [step.name for step in spec.steps])
+    output.kv('Metadata', spec.metadata)
+    output.blank()
 
     demonstrate_visualization(spec)
 
     plan = demonstrate_plan_compilation(spec)
 
-    print('[Step 4] Execute')
-    print('=' * 70)
-    print()
+    output.section('Step 4: Execute')
+    output.blank()
 
     demonstrate_direct_execution(spec)
     demonstrate_plan_execution(plan)
 
-    print('=' * 70)
-    print('Key Takeaways:')
-    print('  1. Spec = Declarative description (WHAT)')
-    print('     - Serializable and portable')
-    print('     - Can be saved/loaded')
-    print('     - Runtime-independent')
-    print()
-    print('  2. Plan = Compiled execution plan (HOW)')
-    print('     - Validated and optimized')
-    print('     - Execution order determined')
-    print('     - Ready for runtime')
-    print()
-    print('  3. Runner = Execution engine (DO IT)')
-    print('     - runtime.run(spec) - High-level')
-    print('     - run_plan(plan) - Low-level')
-    print('     - Can target different runtimes (local, Airflow, Dagster)')
-    print()
-    print('  4. This separation enables:')
-    print('     - Testing without execution')
-    print('     - Multiple runtime targets')
-    print('     - Compile-time validation')
-    print('     - Pipeline visualization')
-    print('=' * 70)
+    output.section('Key Takeaways')
+    output.info('1. Spec = Declarative description (WHAT)')
+    output.info('- Serializable and portable')
+    output.info('- Can be saved/loaded')
+    output.info('- Runtime-independent')
+    output.blank()
+    output.info('2. Plan = Compiled execution plan (HOW)')
+    output.info('- Validated and optimized')
+    output.info('- Execution order determined')
+    output.info('- Ready for runtime')
+    output.blank()
+    output.info('3. Runner = Execution engine (DO IT)')
+    output.info('- runtime.run(spec) - High-level')
+    output.info('- run_plan(plan) - Low-level')
+    output.info('- Can target different runtimes (local, Airflow, Dagster)')
+    output.blank()
+    output.info('4. This separation enables:')
+    output.info('- Testing without execution')
+    output.info('- Multiple runtime targets')
+    output.info('- Compile-time validation')
+    output.info('- Pipeline visualization')

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import functools
 import time
 from datetime import date
 from typing import Any
@@ -12,6 +13,7 @@ from typing import Dict
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
+from examples._shared.output import ExampleOutput
 from examples.orchestration._factor_scheduler.constants import DB_QUERY_SLEEP_S
 from examples.orchestration._factor_scheduler.constants import UPLOAD_SLEEP_S
 
@@ -30,7 +32,9 @@ class DatabaseConnection:
     def __init__(self) -> None:
         """Initialize database connection."""
         self.connection_id = f'db_conn_{id(self)}'
-        print(f'[DatabaseConnection] Initialized: {self.connection_id}')
+        _output().info(
+            '[DatabaseConnection] Initialized: {connection_id}', connection_id=self.connection_id
+        )
 
     def query_ohlcv(
         self, universe: str, start_date: date, end_date: date
@@ -51,7 +55,12 @@ class DatabaseConnection:
             >>> result.value['records']
             300
         """
-        print(f'[DatabaseConnection] Query OHLCV: {universe} from {start_date} to {end_date}')
+        _output().info(
+            '[DatabaseConnection] Query OHLCV: {universe} from {start} to {end}',
+            universe=universe,
+            start=start_date,
+            end=end_date,
+        )
         time.sleep(DB_QUERY_SLEEP_S)
         return Success(
             value={
@@ -72,7 +81,7 @@ class CacheService:
     def __init__(self) -> None:
         """Initialize cache service."""
         self._cache: Dict[str, Any] = {}
-        print('[CacheService] Initialized in-memory cache')
+        _output().info('[CacheService] Initialized in-memory cache')
 
     def get(self, key: str) -> Result[str, Any]:
         """Get value from cache.
@@ -84,9 +93,9 @@ class CacheService:
             Result containing cached value or cache miss error.
         """
         if key in self._cache:
-            print(f'[CacheService] Cache HIT: {key}')
+            _output().info('[CacheService] Cache HIT: {key}', key=key)
             return Success(value=self._cache[key])
-        print(f'[CacheService] Cache MISS: {key}')
+        _output().info('[CacheService] Cache MISS: {key}', key=key)
         return Failure(error='cache_miss')
 
     def set(self, key: str, value: Any, ttl_seconds: int = 3600) -> Result[str, None]:
@@ -101,7 +110,7 @@ class CacheService:
             Result indicating success or error.
         """
         self._cache[key] = value
-        print(f'[CacheService] Cache SET: {key} (TTL: {ttl_seconds}s)')
+        _output().info('[CacheService] Cache SET: {key} (TTL: {ttl}s)', key=key, ttl=ttl_seconds)
         return Success(value=None)
 
 
@@ -114,7 +123,7 @@ class StorageService:
     def __init__(self) -> None:
         """Initialize storage service."""
         self.bucket = 'quant-factors'
-        print(f'[StorageService] Initialized bucket: {self.bucket}')
+        _output().info('[StorageService] Initialized bucket: {bucket}', bucket=self.bucket)
 
     def upload_factor(
         self, factor_name: str, target_date: date, data: Dict[str, Any]
@@ -136,6 +145,18 @@ class StorageService:
             's3://quant-factors/momentum_20d/2024-01-15.parquet'
         """
         path = f's3://{self.bucket}/{factor_name}/{target_date}.parquet'
-        print(f'[StorageService] Upload factor: {path} ({len(data)} records)')
+        _output().info(
+            '[StorageService] Upload factor: {path} ({count} records)', path=path, count=len(data)
+        )
         time.sleep(UPLOAD_SLEEP_S)
         return Success(value=path)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.factor_scheduler')

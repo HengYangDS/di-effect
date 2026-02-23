@@ -2,6 +2,30 @@
   "keys": [
     {
       "enum": [],
+      "example": "analyst",
+      "key": "access.actor",
+      "purpose": "Access actor or persona.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "prod",
+      "key": "access.env",
+      "purpose": "Access environment label.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "viewer",
+      "key": "access.role",
+      "purpose": "Access role for governed datasets.",
+      "scope": "pipeline",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": "openlineage",
       "key": "audit.sink",
       "purpose": "Audit sink identifier (adapter-specific).",

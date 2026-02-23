@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import functools
 from typing import Dict
 from typing import Union
 
@@ -11,6 +12,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure as Err
 from di_effect_core.result.outcomes import Success as Ok
+from examples._shared.output import ExampleOutput
 
 # ============================================================================
 # Public API
@@ -41,9 +43,10 @@ class EmailService:
         """Send email."""
         if '@' not in to:
             return Err(f'Invalid email: {to}')
-        print(f'[Email] To: {to}')
-        print(f'[Email] Subject: {subject}')
-        print(f'[Email] Body: {body}')
+        output = _output()
+        output.info('[Email] To: {to}', to=to)
+        output.info('[Email] Subject: {subject}', subject=subject)
+        output.info('[Email] Body: {body}', body=body)
         return Ok(True)
 
 
@@ -61,3 +64,13 @@ class NotificationService:
             .map(lambda user: user['email'])
             .flat_map(lambda email: self.email.send_email(email, 'Notification', message))
         )
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.effect_patterns')

@@ -4,6 +4,8 @@
 
 2026-02-23
 
+---
+
 ## Summary
 
 - Add `make precommit-fast`, `make test-changed`, and `make test-changed-fast` for faster loops.
@@ -11,6 +13,8 @@
 - Move lint baselines and Vale style rules into `rules/lint` to keep `.config` config-only.
 - Rename the PyCharm module template to `project.iml` and update sync paths.
 - Expand `.config` documentation to clarify classification and env/tooling rules.
+
+---
 
 ## Impacted Modules
 
@@ -36,17 +40,25 @@
 - `rules/lint/vale/styles/project/Terms.yml`
 - `rules/lint/vale/styles/project/Weasel.yml`
 
+---
+
 ## Spec Delta
 
 - Add RUN-71A/RUN-71B and RUN-74B to the runbook.
+
+---
 
 ## Risks
 
 - Low: config/layout refactor; verify lint baseline paths and IDE sync template name.
 
+---
+
 ## Validation
 
 - `python -m pre_commit run --all-files`
+
+---
 
 ## Migration Notes
 

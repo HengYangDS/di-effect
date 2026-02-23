@@ -123,6 +123,9 @@ Do not edit derived exports by hand. Update the policy registry
 | Pipeline | `governance.classification`                 | str       | Data classification (for example, pii).                     | `pii`                                                           |
 | Pipeline | `governance.legal_hold`                     | bool      | Legal hold flag to block purge/deletion.                    | `false`                                                         |
 | Pipeline | `governance.region`                         | str       | Primary data residency region.                              | `cn-hk`                                                         |
+| Pipeline | `access.role`                               | str       | Access role for governed datasets.                          | `viewer`                                                        |
+| Pipeline | `access.actor`                              | str       | Access actor or persona.                                    | `analyst`                                                       |
+| Pipeline | `access.env`                                | str       | Access environment label.                                   | `prod`                                                          |
 | Pipeline | `lifecycle.retention_days`                  | int       | Retention days.                                             | `90`                                                            |
 | Pipeline | `lifecycle.archive_uri`                     | str       | Archive URI.                                                | `s3://archive/orders`                                           |
 | Pipeline | `release.version`                           | str       | Release version.                                            | `2.1.0`                                                         |
@@ -825,7 +828,7 @@ Export formats (minimal):
 
 | Format            | Producer        | Consumer             | Use               | Notes                         |
 | ----------------- | --------------- | -------------------- | ----------------- | ----------------------------- |
-| JSON snapshot     | catalog adapter | UI/search/index      | data map snapshot | portable, easy diff           |
+| JSON snapshot     | catalog adapter | UI/search/index      | data map snapshot | portable, diff-friendly       |
 | OpenLineage event | lineage adapter | OpenLineage/DataHub  | run lineage       | dataset + job + run model     |
 | Catalog ingest    | catalog adapter | OpenMetadata/DataHub | metadata registry | map `catalog.*` + `schema.*`  |
 | Mermaid export    | graph exporter  | docs/reviews         | human review      | derived from `inputs/outputs` |

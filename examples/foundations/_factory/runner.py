@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from examples._shared.output import ExampleOutput
 from examples.foundations._factory.factories import _create_database_injector
 from examples.foundations._factory.implementations import MySQLConfig
 from examples.foundations._factory.implementations import MySQLDatabase
@@ -18,42 +19,35 @@ from examples.foundations._factory.services import DataService
 
 def run_factory_demo() -> int:
     """Demonstrate factory pattern with DI."""
-    print('=' * 70)
-    print('Tools Layer: Factory Pattern with DI')
-    print('=' * 70)
-    print()
+    output = ExampleOutput('di-effect.examples.factory')
+    output.section('Tools Layer: Factory Pattern with DI')
+    output.blank()
 
-    print('Example 1: Using PostgreSQL via Factory Lambda')
-    print('-' * 70)
+    output.section('Example 1: Using PostgreSQL via Factory Lambda', char='-')
     injector_pg = _create_database_injector(PostgresConfig, PostgresDatabase)
     service_pg = injector_pg.resolve(DataService)
-    print(f'Result:\n  {service_pg.process()}')
-    print()
+    output.block('Result:\n  {0}'.format(service_pg.process()))
+    output.blank()
 
-    print('Example 2: Using MySQL via Factory Lambda')
-    print('-' * 70)
+    output.section('Example 2: Using MySQL via Factory Lambda', char='-')
     injector_my = _create_database_injector(MySQLConfig, MySQLDatabase)
     service_my = injector_my.resolve(DataService)
-    print(f'Result:\n  {service_my.process()}')
-    print()
+    output.block('Result:\n  {0}'.format(service_my.process()))
+    output.blank()
 
-    print('Example 3: Runtime Configuration')
-    print('-' * 70)
-    print('  ✓ Same DataService code (depends on Database protocol)')
-    print('  ✓ Different database implementations (PostgreSQL vs MySQL)')
-    print('  ✓ Configured via register(Protocol, factory=lambda: ...)')
-    print('  ✓ Factory lambda resolves concrete implementation')
-    print()
+    output.section('Example 3: Runtime Configuration', char='-')
+    output.info('Same DataService code (depends on Database protocol)')
+    output.info('Different database implementations (PostgreSQL vs MySQL)')
+    output.info('Configured via register(Protocol, factory=lambda: ...)')
+    output.info('Factory lambda resolves concrete implementation')
+    output.blank()
 
-    print('=' * 70)
-    print('[OK] Factory Pattern with DI Demonstrated')
-    print('=' * 70)
-    print()
-    print('Key Takeaways:')
-    print('  1. Use Protocols to define interfaces')
-    print('  2. Use factories to create concrete implementations')
-    print('  3. DI container resolves Protocol to implementation')
-    print('  4. Factory pattern allows switching implementations')
-    print('  5. Keeps DataService decoupled from concrete DB')
-    print('=' * 70)
+    output.section('Factory Pattern with DI Demonstrated')
+    output.blank()
+    output.section('Key Takeaways')
+    output.info('1. Use Protocols to define interfaces')
+    output.info('2. Use factories to create concrete implementations')
+    output.info('3. DI container resolves Protocol to implementation')
+    output.info('4. Factory pattern allows switching implementations')
+    output.info('5. Keeps DataService decoupled from concrete DB')
     return 0

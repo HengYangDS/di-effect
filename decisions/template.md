@@ -2,8 +2,14 @@
 
 ## Status
 
+---
+
 ## Context
 
+---
+
 ## Decision
+
+---
 
 ## Consequences

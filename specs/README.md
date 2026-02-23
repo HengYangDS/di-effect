@@ -9,6 +9,8 @@ authoritative; specs should link to relevant SSOT/ADR entries.
 - Cross-module refactors that change ownership or dependencies.
 - Any change that would be hard to infer from code review alone.
 
+---
+
 ## Structure
 
 - Use `specs/template.md` as the baseline.
@@ -16,10 +18,14 @@ authoritative; specs should link to relevant SSOT/ADR entries.
 - Record constraints, risks, and validation steps.
 - Add references to SSOT/ADR entries instead of duplicating them.
 
+---
+
 ## Review Expectations
 
 - Specs are the source of truth for intent at the repo level.
 - Changes should include a spec delta in `changes/`.
+
+---
 
 ## Index
 

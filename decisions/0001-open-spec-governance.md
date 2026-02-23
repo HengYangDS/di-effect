@@ -4,12 +4,16 @@
 
 Accepted
 
+---
+
 ## Context
 
 - The repo already has SSOT ADRs under `docs/ssot/adr/` and a spec delta gate in
   `scripts/checks/check_spec_deltas.py`.
 - Repo-level `specs/`, `decisions/`, and `changes/` exist but require project-specific guidance.
 - We need a lightweight, repo-first process that aligns with SSOT and avoids duplication.
+
+---
 
 ## Decision
 
@@ -21,6 +25,8 @@ Accepted
   them.
 - Promote any decision that changes architecture boundaries or conflicts with SSOT into an ADR and
   update SSOT as needed.
+
+---
 
 ## Consequences
 

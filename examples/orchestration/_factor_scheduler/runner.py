@@ -4,8 +4,11 @@
 # Imports
 # ============================================================================
 
+import functools
+
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+from examples._shared.output import ExampleOutput
 from examples.orchestration._factor_scheduler.calculator import FactorCalculator
 from examples.orchestration._factor_scheduler.constants import DEFAULT_FACTORS
 from examples.orchestration._factor_scheduler.constants import DEFAULT_LOOKBACK_DAYS
@@ -46,11 +49,13 @@ def run_factor_scheduler_demo() -> int:
         - Add observability (metrics, tracing, structured logging)
         - Use async/await for concurrent factor calculation
     """
-    print('\n' + '=' * PRINT_WIDTH)
-    print('Factor Calculation Scheduler - Quantitative Platform Orchestration')
-    print('=' * PRINT_WIDTH + '\n')
+    output = _output()
+    output.section(
+        'Factor Calculation Scheduler - Quantitative Platform Orchestration', width=PRINT_WIDTH
+    )
+    output.blank()
 
-    print('[Setup] Creating Injector and registering services...')
+    output.section('Setup: Create Injector and register services', char='-')
     injector = Injector()
     injector.register(DatabaseConnection, scope=Scope.SINGLETON)
     injector.register(CacheService, scope=Scope.SINGLETON)
@@ -58,11 +63,13 @@ def run_factor_scheduler_demo() -> int:
     injector.register(FactorCalculator)
     injector.register(FactorScheduler)
 
-    print('[Setup] All services registered\n')
+    output.info('All services registered')
+    output.blank()
 
-    print('[Setup] Resolving FactorScheduler...')
+    output.section('Setup: Resolve FactorScheduler', char='-')
     scheduler = injector.resolve(FactorScheduler)
-    print('[Setup] Scheduler ready\n')
+    output.info('Scheduler ready')
+    output.blank()
 
     config = FactorConfig(
         universe=DEFAULT_UNIVERSE,
@@ -73,19 +80,17 @@ def run_factor_scheduler_demo() -> int:
 
     _ = scheduler.run_daily_job(config)
 
-    print('\n[Demo] Running same job again to demonstrate caching...\n')
+    output.section('Demo: Run same job again to demonstrate caching', char='-')
     result2 = scheduler.run_daily_job(config)
 
     if result2.is_success():
         total_time = sum(r.calculation_time_ms for r in result2.value['results'])
-        print('[Success] Daily factor calculation job completed successfully.')
-        print(f'[Success] Total calculation time: {total_time:.1f}ms')
+        output.info('Daily factor calculation job completed successfully')
+        output.info('Total calculation time: {ms:.1f}ms', ms=total_time)
     else:
-        print(f'[Failure] Job failed: {result2.error}')
+        output.info('Job failed: {error}', error=result2.error)
 
-    print('\n' + '=' * PRINT_WIDTH)
-    print('[Demo] Example completed')
-    print('=' * PRINT_WIDTH + '\n')
+    output.section('Example completed', width=PRINT_WIDTH)
     return 0
 
 
@@ -102,3 +107,8 @@ def _related_examples() -> None:
     See also: examples/advanced_production/monitoring.py - Add observability
     Pattern: Service orchestration with DI - real-world quantitative platform scenario
     """
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.factor_scheduler')

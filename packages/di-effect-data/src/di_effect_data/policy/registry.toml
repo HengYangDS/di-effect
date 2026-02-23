@@ -236,6 +236,27 @@ purpose = "Primary data residency region."
 example = "cn-hk"
 
 [[keys]]
+key = "access.role"
+scope = "pipeline"
+type = "str"
+purpose = "Access role for governed datasets."
+example = "viewer"
+
+[[keys]]
+key = "access.actor"
+scope = "pipeline"
+type = "str"
+purpose = "Access actor or persona."
+example = "analyst"
+
+[[keys]]
+key = "access.env"
+scope = "pipeline"
+type = "str"
+purpose = "Access environment label."
+example = "prod"
+
+[[keys]]
 key = "lifecycle.retention_days"
 scope = "pipeline"
 type = "int"

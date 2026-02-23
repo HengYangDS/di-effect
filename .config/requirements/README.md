@@ -11,6 +11,8 @@ Generated dependency snapshots derived from `pyproject.toml`.
 - `requirements-optional-pydantic2.txt`: optional pydantic>=2 (RUN-63).
 - `requirements-optional-pydantic2.lock`: optional pydantic>=2 lockfile (RUN-72).
 
+---
+
 ## Notes
 
 - Optional lists are generated from project optional-dependencies.

@@ -7,10 +7,15 @@
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import format_path
 from scripts._shared._typer import run_app
@@ -43,12 +48,28 @@ _CONTRACT_OPTION = typer.Option(
 
 @app.command()
 def run(
+    ctx: typer.Context,
     config: Path = _CONFIG_OPTION,
     contract: Optional[List[str]] = _CONTRACT_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    config_path = config.resolve()
-    if not config_path.exists():
-        typer.echo(f'Config not found: {format_path(config_path, SCRIPT_ROOT)}')
+    args = SimpleNamespace(
+        config=config,
+        contract=contract,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    config_file = Path(args.config).resolve()
+    if not config_file.exists():
+        typer.echo(f'Config not found: {format_path(config_file, SCRIPT_ROOT)}')
         return 1
 
     command = shutil.which('lint-imports')
@@ -57,12 +78,12 @@ def run(
         return 1
 
     env = apply_pythonpath()
-    args = [command, '--config', str(config_path)]
-    if contract:
-        for name in contract:
-            args.extend(['--contract', name])
+    args_list = [command, '--config', str(config_file)]
+    if args.contract:
+        for name in args.contract:
+            args_list.extend(['--contract', name])
 
-    return subprocess.run(args, check=False, env=env).returncode
+    return subprocess.run(args_list, check=False, env=env).returncode
 
 
 # ============================================================================

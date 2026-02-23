@@ -17,14 +17,16 @@ Run: python -m examples.foundations.injector_basics
 # Imports
 # ============================================================================
 
+import functools
 from typing import Any
 from typing import Dict
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
+from examples._shared.output import ExampleOutput
 
 # ============================================================================
-# Services Definition
+# Public API
 # ============================================================================
 
 
@@ -47,10 +49,10 @@ class Database:
         Example:
             >>> db = Database()
             >>> result = db.query('SELECT * FROM users')
-            >>> print(result)
-            Result for: SELECT * FROM users
+            >>> result
+            'Result for: SELECT * FROM users'
         """
-        print(f'[Database] Executing: {sql}')
+        _output().info('[Database] Executing: {sql}', sql=sql)
         return f'Result for: {sql}'
 
 
@@ -85,7 +87,7 @@ class UserRepository:
         Example:
             >>> repo = UserRepository(db)
             >>> user = repo.find_by_id(42)
-            >>> print(user['id'])
+            >>> user['id']
             42
         """
         result = self.db.query(f'SELECT * FROM users WHERE id={user_id}')
@@ -125,15 +127,15 @@ class UserService:
         Example:
             >>> service = UserService(repo)
             >>> result = service.get_user(42)
-            >>> print(result)
-            User 42: Result for: SELECT * FROM users WHERE id=42
+            >>> result
+            'User 42: Result for: SELECT * FROM users WHERE id=42'
         """
         user = self.repo.find_by_id(user_id)
         return f'User {user["id"]}: {user["data"]}'
 
 
 # ============================================================================
-# Related Examples
+# Helpers
 # ============================================================================
 
 
@@ -145,6 +147,11 @@ def _related_examples() -> None:
     See also: examples/notebooks/quickstart/hello_di.ipynb - Interactive learning with exercises
     Pattern: Dependency Injection basics - foundation for all other examples
     """
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.injector_basics')
 
 
 # ============================================================================
@@ -179,36 +186,36 @@ def main() -> int:
         [Database] Executing: SELECT * FROM users WHERE id=1
         [OK] Result: User 1: Result for: SELECT * FROM users WHERE id=1
     """
-    print('=' * 70)
-    print('Example 1: Basic Dependency Injection')
-    print('=' * 70)
-    print()
+    output = _output()
+    output.section('Example 1: Basic Dependency Injection')
+    output.blank()
 
     # Step 1: Create injector and register services (fluent API)
-    print('Step 1: Create injector and register services (fluent API)')
+    output.section('Step 1: Create injector and register services (fluent API)', char='-')
     injector = Injector().register(Database).register(UserRepository).register(UserService)
-    print('[OK] Created injector with 3 services registered\n')
+    output.info('[OK] Created injector with 3 services registered')
+    output.blank()
 
     # Step 2: Resolve services
-    print('Step 2: Resolve UserService (dependencies auto-injected)')
+    output.section('Step 2: Resolve UserService (dependencies auto-injected)', char='-')
     user_service = injector.resolve(UserService)
-    print(f'[OK] Resolved: {user_service}\n')
+    output.info('[OK] Resolved: {service}', service=user_service)
+    output.blank()
 
     # Step 3: Use the service
-    print('Step 3: Use the service')
+    output.section('Step 3: Use the service', char='-')
     result = user_service.get_user(1)
-    print(f'[OK] Result: {result}\n')
+    output.info('[OK] Result: {result}', result=result)
+    output.blank()
 
     # Additional: Show dependency chain
-    print('Dependency Chain:')
-    print('  UserService')
-    print('  +== UserRepository')
-    print('      +== Database')
-    print()
+    output.section('Dependency Chain', char='-')
+    output.info('  UserService')
+    output.info('  +== UserRepository')
+    output.info('      +== Database')
+    output.blank()
 
-    print('=' * 70)
-    print('[OK] Example 1 completed successfully!')
-    print('=' * 70)
+    output.section('[OK] Example 1 completed successfully!')
     return 0
 
 

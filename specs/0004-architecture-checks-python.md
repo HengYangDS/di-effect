@@ -7,11 +7,15 @@
 - Architecture diagrams are standardised on Mermaid.
 - We need lightweight, repo-local checks that work with the existing toolchain.
 
+---
+
 ## Goals
 
 - Add an import-boundary check aligned with core/compat separation.
 - Add a code-structure diagram generator that outputs Mermaid.
 - Keep tooling reproducible and gated by existing lint/diagram rules.
+
+---
 
 ## Non-Goals
 
@@ -19,10 +23,14 @@
 - Enforcing full package-tier policy via import analysis (future work).
 - Introducing new diagram grammars outside Mermaid.
 
+---
+
 ## Scope
 
 - Import Linter contract(s) for core compatibility boundaries.
 - Pyreverse Mermaid diagram generation for code structure.
+
+---
 
 ## Interfaces
 
@@ -30,9 +38,13 @@
 - Import Linter runner: `scripts/run/run_import_linter.py`.
 - Pyreverse runner: `scripts/run/run_pyreverse.py`.
 
+---
+
 ## Data Contracts
 
 Not applicable. Outputs are lint results and Mermaid diagrams.
+
+---
 
 ## Constraints
 
@@ -40,15 +52,21 @@ Not applicable. Outputs are lint results and Mermaid diagrams.
 - Import Linter config must remain minimal and MECE.
 - Mermaid output must respect SSOT diagram rules.
 
+---
+
 ## Risks
 
 - False positives if contracts are too strict.
 - Diagram generation noise if applied too broadly.
 
+---
+
 ## Validation
 
 - Import Linter passes on baseline contracts.
 - Mermaid lint/render checks pass on generated diagrams.
+
+---
 
 ## Rollout
 

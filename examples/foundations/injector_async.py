@@ -14,63 +14,107 @@ Run: python -m examples.foundations.injector_async
 # ============================================================================
 
 import asyncio
+import functools
 from typing import Awaitable
 
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
+from examples._shared.output import ExampleOutput
+
+# ============================================================================
+# Services
+# ============================================================================
+
+
+class DatabaseConfig:
+    """Database configuration."""
+
+    def __init__(self) -> None:
+        self.host = 'localhost'
+        self.port = 5432
+        _output().info('config_created')
+
+
+class AsyncDatabase:
+    """Async database connection."""
+
+    def __init__(self, config: Inject[DatabaseConfig]) -> None:
+        self.config = config
+        _output().info('database_connected', host=config.host, port=config.port)
+
+    async def query(self, sql: str) -> str:
+        """Execute async query."""
+        await asyncio.sleep(0.01)  # Simulate async IO
+        return f'[Result] {sql}'
+
+
+class AsyncUserRepository:
+    """Async user repository."""
+
+    def __init__(self, db: Inject[AsyncDatabase]) -> None:
+        self.db = db
+        _output().info('user_repo_created')
+
+    async def find_user(self, user_id: int) -> dict:
+        """Find user asynchronously."""
+        result = await self.db.query(f'SELECT * FROM users WHERE id={user_id}')
+        return {'id': user_id, 'data': result}
+
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.injector_async')
+
+
 async def _async_main() -> Result[str, dict]:
     """Async main function."""
-    print('=' * 70)
-    print('Contracts Layer: Concurrency - Async Injector')
-    print('=' * 70)
-    print()
-    print('Contract: AsyncInjector for concurrent dependency resolution')
-    print('Reference: ADR-010 (Concurrency), ADR-012 (DI boundaries)')
-    print()
+    output = _output()
+    output.section('Contracts Layer: Concurrency - Async Injector')
+    output.blank()
+    output.info('Contract: AsyncInjector for concurrent dependency resolution')
+    output.info('Reference: ADR-010 (Concurrency), ADR-012 (DI boundaries)')
+    output.blank()
 
     # Create async injector
-    print('Step 1: Create AsyncInjector')
+    output.section('Step 1: Create AsyncInjector', char='-')
     injector = AsyncInjector()
-    print()
+    output.blank()
 
     # Register services (classes auto-registered)
-    print('Step 2: Register services')
+    output.section('Step 2: Register services', char='-')
     injector.register(DatabaseConfig)
     injector.register(AsyncDatabase)
     injector.register(AsyncUserRepository)
-    print()
+    output.blank()
 
     # Resolve asynchronously
-    print('Step 3: Resolve AsyncUserRepository (async resolution)')
+    output.section('Step 3: Resolve AsyncUserRepository (async resolution)', char='-')
     repo = await injector.resolve(AsyncUserRepository)
-    print()
+    output.blank()
 
     # Use the async service
-    print('Step 4: Use async service')
+    output.section('Step 4: Use async service', char='-')
     user = await repo.find_user(123)
-    print(f'  User: {user}')
-    print()
+    output.kv('User', user)
+    output.blank()
 
-    print('=' * 70)
-    print('[OK] Async injector demonstrated')
-    print('=' * 70)
-    print()
-    print('Key Contract Points:')
-    print('  - AsyncInjector for async dependency resolution')
-    print('  - Services resolved with await injector.resolve(T)')
-    print('  - Dependencies injected via Inject[T] markers')
-    print('  - Supports async methods on services')
-    print()
-    print('Next: Read solutions/ for real-world applications')
-    print('=' * 70)
+    output.section('Async injector demonstrated')
+    output.blank()
+    output.section('Key Contract Points')
+    output.info('AsyncInjector for async dependency resolution')
+    output.info('Services resolved with await injector.resolve(T)')
+    output.info('Dependencies injected via Inject[T] markers')
+    output.info('Supports async methods on services')
+    output.blank()
+    output.info('Next: Read solutions/ for real-world applications')
+    output.section('End')
 
     return Success(value=user)
 
@@ -87,46 +131,6 @@ def _run_async(coro: Awaitable[Result]) -> Result:
     finally:
         loop.close()
         asyncio.set_event_loop(None)
-
-
-# ============================================================================
-# Services
-# ============================================================================
-
-
-class DatabaseConfig:
-    """Database configuration."""
-
-    def __init__(self) -> None:
-        self.host = 'localhost'
-        self.port = 5432
-        print('[Config] Created')
-
-
-class AsyncDatabase:
-    """Async database connection."""
-
-    def __init__(self, config: Inject[DatabaseConfig]) -> None:
-        self.config = config
-        print(f'[Database] Connected to {config.host}:{config.port}')
-
-    async def query(self, sql: str) -> str:
-        """Execute async query."""
-        await asyncio.sleep(0.01)  # Simulate async IO
-        return f'[Result] {sql}'
-
-
-class AsyncUserRepository:
-    """Async user repository."""
-
-    def __init__(self, db: Inject[AsyncDatabase]) -> None:
-        self.db = db
-        print('[UserRepo] Created')
-
-    async def find_user(self, user_id: int) -> dict:
-        """Find user asynchronously."""
-        result = await self.db.query(f'SELECT * FROM users WHERE id={user_id}')
-        return {'id': user_id, 'data': result}
 
 
 # ============================================================================

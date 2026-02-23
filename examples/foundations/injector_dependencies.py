@@ -13,72 +13,14 @@ Run: python -m examples.foundations.injector_dependencies
 # Imports
 # ============================================================================
 
+import functools
+
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
+from examples._shared.output import ExampleOutput
 
 # ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> None:
-    """Demonstrate Injector contract."""
-    print('=' * 70)
-    print('Contracts Layer: Injector Contract - Service Registration')
-    print('=' * 70)
-    print()
-    print('Contract: Injector resolves dependency graphs with Inject[T]')
-    print('Reference: ADR-010 (Concurrency), ADR-012 (DI boundaries)')
-    print()
-
-    # Step 1: Create injector
-    print('Step 1: Create Injector')
-    injector = Injector()
-    print('  [OK] Injector created')
-    print()
-
-    # Step 2: Register services
-    print('Step 2: Register services with Inject[T] markers')
-    print('  Notice: No manual factory functions needed')
-    injector.register(Config)
-    injector.register(Database)
-    injector.register(UserRepository)
-    print('  [OK] Services registered')
-    print()
-
-    # Step 3: Resolve with automatic wiring
-    print('Step 3: Resolve UserRepository')
-    print('  Dependencies resolved automatically:')
-    print('  UserRepository <- Database <- Config')
-    print()
-    repo = injector.resolve(UserRepository)
-    print()
-
-    # Step 4: Use resolved service
-    print('Step 4: Use resolved service')
-    user = repo.find_user(123)
-    print(f'  Result: {user}')
-    print()
-
-    print('=' * 70)
-    print('[OK] Injector contract demonstrated')
-    print('=' * 70)
-    print()
-    print('Key Contract Points:')
-    print('  - Injector manages dependency graph')
-    print('  - Inject[T] markers enable automatic wiring')
-    print('  - Dependencies resolved recursively')
-    print('  - No manual factory functions required')
-    print()
-    print('Next: scopes.py for SINGLETON/TRANSIENT')
-    print('=' * 70)
-
-
-if __name__ == '__main__':
-    main()
-
-# ============================================================================
-# Services
+# Public API
 # ============================================================================
 
 
@@ -87,7 +29,7 @@ class Config:
 
     def __init__(self) -> None:
         self.db_url = 'postgresql://localhost/mydb'
-        print('[Config] Initialized')
+        _output().info('[Config] Initialized')
 
 
 class Database:
@@ -95,7 +37,7 @@ class Database:
 
     def __init__(self, config: Inject[Config]) -> None:
         self.config = config
-        print(f'[Database] Connected to {config.db_url}')
+        _output().info('[Database] Connected to {db_url}', db_url=config.db_url)
 
     def query(self, sql: str) -> str:
         """Execute query."""
@@ -107,9 +49,78 @@ class UserRepository:
 
     def __init__(self, db: Inject[Database]) -> None:
         self.db = db
-        print('[UserRepository] Initialized')
+        _output().info('[UserRepository] Initialized')
 
     def find_user(self, user_id: int) -> dict:
         """Find user by ID."""
         result = self.db.query(f'SELECT * FROM users WHERE id={user_id}')
         return {'id': user_id, 'data': result}
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.injector_dependencies')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> None:
+    """Demonstrate Injector contract."""
+    output = _output()
+    output.section('Contracts Layer: Injector Contract - Service Registration')
+    output.blank()
+    output.info('Contract: Injector resolves dependency graphs with Inject[T]')
+    output.info('Reference: ADR-010 (Concurrency), ADR-012 (DI boundaries)')
+    output.blank()
+
+    # Step 1: Create injector
+    output.section('Step 1: Create Injector', char='-')
+    injector = Injector()
+    output.info('[OK] Injector created')
+    output.blank()
+
+    # Step 2: Register services
+    output.section('Step 2: Register services with Inject[T] markers', char='-')
+    output.info('Notice: No manual factory functions needed')
+    injector.register(Config)
+    injector.register(Database)
+    injector.register(UserRepository)
+    output.info('[OK] Services registered')
+    output.blank()
+
+    # Step 3: Resolve with automatic wiring
+    output.section('Step 3: Resolve UserRepository', char='-')
+    output.info('Dependencies resolved automatically:')
+    output.info('UserRepository <- Database <- Config')
+    repo = injector.resolve(UserRepository)
+    output.info('[OK] Resolved: {repo}', repo=repo)
+    output.blank()
+
+    # Step 4: Use resolved service
+    output.section('Step 4: Use resolved service', char='-')
+    user = repo.find_user(123)
+    output.kv('Result', user)
+    output.blank()
+
+    output.section('[OK] Injector contract demonstrated')
+    output.blank()
+    output.section('Key Contract Points')
+    output.info('Injector manages dependency graph')
+    output.info('Inject[T] markers enable automatic wiring')
+    output.info('Dependencies resolved recursively')
+    output.info('No manual factory functions required')
+    output.blank()
+    output.info('Next: scopes.py for SINGLETON/TRANSIENT')
+    output.section('End')
+
+
+if __name__ == '__main__':
+    main()

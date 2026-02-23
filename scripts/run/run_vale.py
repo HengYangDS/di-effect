@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import argparse
 import json
 import os
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -17,7 +17,13 @@ from typing import Optional
 from typing import Tuple
 
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
 
 # ============================================================================
 # Config
@@ -38,6 +44,109 @@ EXCLUDE_PREFIXES = (
     'build/',
     '.tox/',
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run Vale prose lint with baseline support.', add_completion=False)
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to lint.',
+)
+
+VALE_CONFIG_OPTION = typer.Option(
+    str(DEFAULT_CONFIG),
+    '--config',
+    help='Path to vale.ini',
+)
+
+BASELINE_OPTION = typer.Option(
+    str(DEFAULT_BASELINE),
+    '--baseline',
+    help='Baseline JSON path',
+)
+
+REFRESH_BASELINE_OPTION = typer.Option(
+    False,
+    '--refresh-baseline',
+    help='Rewrite baseline',
+)
+
+INCLUDE_SSOT_OPTION = typer.Option(
+    False,
+    '--include-ssot',
+    help='Include docs/ssot files',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: List[Path] = PATHS_ARGUMENT,
+    config: str = VALE_CONFIG_OPTION,
+    baseline: str = BASELINE_OPTION,
+    refresh_baseline: bool = REFRESH_BASELINE_OPTION,
+    include_ssot: bool = INCLUDE_SSOT_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        paths=paths or [],
+        config=config,
+        baseline=baseline,
+        refresh_baseline=refresh_baseline,
+        include_ssot=include_ssot,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = repo_root()
+    vale_bin = _resolve_vale_bin()
+    if vale_bin is None:
+        print('Vale CLI not found. Install via winget/brew or set DI_EFFECT_VALE_BIN.')
+        return 1
+
+    config_path = _normalize_path(Path(args.config), root)
+    baseline_path = _normalize_path(Path(args.baseline), root)
+    resolved_paths = list(args.paths)
+    if not resolved_paths:
+        resolved_paths = [root / 'docs', root / 'rules']
+    targets = _collect_targets(resolved_paths, root, args.include_ssot)
+    if not targets:
+        print('No documentation files found for Vale.')
+        return 0
+
+    _, alerts = _run_vale(vale_bin, config_path, targets, root)
+    if args.refresh_baseline:
+        _write_baseline(baseline_path, alerts)
+        print(f'Vale baseline written to {baseline_path.as_posix()}')
+        return 0
+
+    if not baseline_path.exists():
+        print('Vale baseline missing. Run with --refresh-baseline to generate it.')
+        return 1
+
+    baseline = _load_baseline(baseline_path)
+    new_alerts = _diff_alerts(alerts, baseline)
+    if not new_alerts:
+        return 0
+
+    print('Vale findings not in baseline:')
+    for item in new_alerts:
+        line = item.get('line') or 0
+        check = item.get('check') or 'vale'
+        message = item.get('message') or ''
+        print(f'- {item.get("path")}:{line} {check}: {message}')
+    return 1
+
 
 # ============================================================================
 # Helpers
@@ -211,52 +320,7 @@ def _diff_alerts(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='Run Vale prose lint with baseline support.')
-    parser.add_argument('paths', nargs='*', help='Files or directories to lint.')
-    parser.add_argument('--config', default=str(DEFAULT_CONFIG), help='Path to vale.ini')
-    parser.add_argument('--baseline', default=str(DEFAULT_BASELINE), help='Baseline JSON path')
-    parser.add_argument('--refresh-baseline', action='store_true', help='Rewrite baseline')
-    parser.add_argument('--include-ssot', action='store_true', help='Include docs/ssot files')
-    args = parser.parse_args()
-
-    root = repo_root()
-    vale_bin = _resolve_vale_bin()
-    if vale_bin is None:
-        print('Vale CLI not found. Install via winget/brew or set DI_EFFECT_VALE_BIN.')
-        return 1
-
-    config_path = _normalize_path(Path(args.config), root)
-    baseline_path = _normalize_path(Path(args.baseline), root)
-    paths = [Path(path) for path in args.paths]
-    if not paths:
-        paths = [root / 'docs', root / 'rules']
-    targets = _collect_targets(paths, root, args.include_ssot)
-    if not targets:
-        print('No documentation files found for Vale.')
-        return 0
-
-    _, alerts = _run_vale(vale_bin, config_path, targets, root)
-    if args.refresh_baseline:
-        _write_baseline(baseline_path, alerts)
-        print(f'Vale baseline written to {baseline_path.as_posix()}')
-        return 0
-
-    if not baseline_path.exists():
-        print('Vale baseline missing. Run with --refresh-baseline to generate it.')
-        return 1
-
-    baseline = _load_baseline(baseline_path)
-    new_alerts = _diff_alerts(alerts, baseline)
-    if not new_alerts:
-        return 0
-
-    print('Vale findings not in baseline:')
-    for item in new_alerts:
-        line = item.get('line') or 0
-        check = item.get('check') or 'vale'
-        message = item.get('message') or ''
-        print(f'- {item.get("path")}:{line} {check}: {message}')
-    return 1
+    return run_app(app)
 
 
 if __name__ == '__main__':

@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import functools
+
+from examples._shared.output import ExampleOutput
 from examples.foundations._factory.interfaces import DatabaseConfig
 
 # ============================================================================
@@ -38,7 +41,7 @@ class PostgresDatabase:
 
     def __init__(self, config: DatabaseConfig) -> None:
         self.config = config
-        print(f'[PostgresDB] Created with {config.connection_string}')
+        _output().info('postgres_db_created', connection_string=config.connection_string)
 
     def connect(self) -> str:
         return f'[PostgresDB] Connected to {self.config.connection_string}'
@@ -52,10 +55,20 @@ class MySQLDatabase:
 
     def __init__(self, config: DatabaseConfig) -> None:
         self.config = config
-        print(f'[MySQLDB] Created with {config.connection_string}')
+        _output().info('mysql_db_created', connection_string=config.connection_string)
 
     def connect(self) -> str:
         return f'[MySQLDB] Connected to {self.config.connection_string}'
 
     def query(self, sql: str) -> str:
         return f'[MySQLDB] Executed: {sql}'
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.factory')

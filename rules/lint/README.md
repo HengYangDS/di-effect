@@ -11,6 +11,8 @@ configs.
 
 Configs live under `.config/lint/` and `pyproject.toml`.
 
+---
+
 ## Runbook
 
 - Refresh baselines: RUN-100, RUN-101.

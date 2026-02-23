@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import functools
+
+from examples._shared.output import ExampleOutput
 from examples.foundations._result_basics.operations import divide
 from examples.foundations._result_basics.operations import parse_int
 
@@ -44,77 +47,75 @@ def run_result_basics_demo() -> None:
           is_failure: True
           error: Division by zero
     """
-    print('=' * 70)
-    print('Contracts Layer: Result Contract - Basics')
-    print('=' * 70)
-    print()
-    print('Contract: Result[E, T] separates business errors from exceptions')
-    print('Reference: ADR-023 (Result boundaries), ADR-028 (Error taxonomy)')
-    print()
+    output = _output()
+    output.section('Contracts Layer: Result Contract - Basics')
+    output.blank()
+    output.info('Contract: Result[E, T] separates business errors from exceptions')
+    output.info('Reference: ADR-023 (Result boundaries), ADR-028 (Error taxonomy)')
+    output.blank()
 
-    print('Example 1: Successful operation')
+    output.section('Example 1: Successful operation', char='-')
     result = divide(10, 2)
-    print(f'  divide(10, 2): {result}')
-    print(f'  is_success: {result.is_success()}')
-    print(f'  unwrap: {result.unwrap()}')
-    print()
+    output.kv('divide(10, 2)', result)
+    output.kv('is_success', result.is_success())
+    output.kv('unwrap', result.unwrap())
+    output.blank()
 
-    print('Example 2: Business error (not exception)')
+    output.section('Example 2: Business error (not exception)', char='-')
     result = divide(10, 0)
-    print(f'  divide(10, 0): {result}')
-    print(f'  is_failure: {result.is_failure()}')
-    print(f'  error: {result.error}')
-    print()
+    output.kv('divide(10, 0)', result)
+    output.kv('is_failure', result.is_failure())
+    output.kv('error', result.error)
+    output.blank()
 
-    print('Example 3: Safe parsing with Result')
+    output.section('Example 3: Safe parsing with Result', char='-')
     good_parse = parse_int('42')
     bad_parse = parse_int('abc')
 
-    print(f'  parse_int("42"): {good_parse}')
-    print(f'  parse_int("abc"): {bad_parse}')
-    print()
+    output.kv('parse_int("42")', good_parse)
+    output.kv('parse_int("abc")', bad_parse)
+    output.blank()
 
-    print('Example 4: Using fold() for explicit handling')
-    print('  fold(success_handler, failure_handler)')
+    output.section('Example 4: Using fold() for explicit handling', char='-')
+    output.info('fold(success_handler, failure_handler)')
 
     good_result = divide(20, 4)
     good_fold = good_result.fold(
         on_success=lambda value: f'Success! Result = {value}',
         on_failure=lambda error: f'Error: {error}',
     )
-    print(f'  divide(20, 4).fold(...): {good_fold}')
+    output.kv('divide(20, 4).fold(...)', good_fold)
 
     bad_result = divide(20, 0)
     bad_fold = bad_result.fold(
         on_success=lambda value: f'Success! Result = {value}',
         on_failure=lambda error: f'Error: {error}',
     )
-    print(f'  divide(20, 0).fold(...): {bad_fold}')
-    print()
+    output.kv('divide(20, 0).fold(...)', bad_fold)
+    output.blank()
 
-    print('Example 5: Pattern matching with if/else')
+    output.section('Example 5: Pattern matching with if/else', char='-')
     result = parse_int('999')
     if result.is_success():
-        print(f'  Success branch: {result.value}')
+        output.kv('Success branch', result.value)
     else:
-        print(f'  Failure branch: {result.error}')
-    print()
+        output.kv('Failure branch', result.error)
+    output.blank()
 
     result = parse_int('not-a-number')
     if result.is_success():
-        print(f'  Success branch: {result.value}')
+        output.kv('Success branch', result.value)
     else:
-        print(f'  Failure branch: {result.error}')
-    print()
+        output.kv('Failure branch', result.error)
+    output.blank()
 
-    print('=' * 70)
-    print('Key Takeaways:')
-    print('  1. Result forces explicit error handling')
-    print('  2. No try/catch needed for business errors')
-    print('  3. Success/Failure states are explicit')
-    print('  4. Composable with map/flat_map for pipelines')
-    print('  5. Safe handling with fold() and is_success() checks')
-    print('=' * 70)
+    output.section('Key Takeaways')
+    output.info('1. Result forces explicit error handling')
+    output.info('2. No try/catch needed for business errors')
+    output.info('3. Success/Failure states are explicit')
+    output.info('4. Composable with map/flat_map for pipelines')
+    output.info('5. Safe handling with fold() and is_success() checks')
+    output.section('End')
 
 
 # ============================================================================
@@ -130,3 +131,8 @@ def _related_examples() -> None:
     See also: examples/notebooks/quickstart/result_patterns.ipynb - Interactive learning
     Pattern: Railway-oriented programming - explicit error channels without exceptions
     """
+
+
+@functools.lru_cache(maxsize=1)
+def _output() -> ExampleOutput:
+    return ExampleOutput('di-effect.examples.result_basics')
