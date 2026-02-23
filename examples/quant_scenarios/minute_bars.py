@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.quant_scenarios._minute_bars.pipeline import build_a_share_minute_poc
 from examples.quant_scenarios._minute_bars.runner import build_a_share_minute_payload
 from examples.quant_scenarios._minute_bars.runner import run_a_share_minute_poc
@@ -19,16 +22,23 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.minute_bars')
+    output.items(tuple(payload.items()))
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> int:
-    payload = build_a_share_minute_payload()
-    for key, value in payload.items():
-        print(key, value)
-    return 0
+def main() -> Dict[str, object]:
+    return build_a_share_minute_payload()
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    _emit_summary(main())

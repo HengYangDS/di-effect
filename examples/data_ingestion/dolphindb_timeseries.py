@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.data_ingestion._dolphindb_timeseries.pipeline import build_dolphindb_memmap_poc
 from examples.data_ingestion._dolphindb_timeseries.runner import _build_dolphindb_memmap_payload
 
@@ -17,25 +20,38 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.data_ingestion.dolphindb_timeseries')
+    if payload.get('skipped'):
+        output.kv('payload', payload)
+        return
+    output.payload(
+        payload,
+        (
+            'name',
+            'steps',
+            'rows_in',
+            'rows_out',
+            'layout',
+            'files',
+            'output_sum',
+        ),
+    )
+    output.block(payload['mermaid'])
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_dolphindb_memmap_payload()
-    if payload.get('skipped'):
-        print('payload:', payload)
-        return
-
-    print('name:', payload['name'])
-    print('steps:', payload['steps'])
-    print('rows_in:', payload['rows_in'])
-    print('rows_out:', payload['rows_out'])
-    print('layout:', payload['layout'])
-    print('files:', payload['files'])
-    print('output_sum:', payload['output_sum'])
-    print(payload['mermaid'])
+def main() -> Dict[str, object]:
+    return _build_dolphindb_memmap_payload()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

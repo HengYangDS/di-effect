@@ -1,0 +1,19 @@
+# LikeC4
+
+Config-only home for LikeC4 models and configuration. Runtime state installs in `var/tools/likec4`.
+
+## Usage
+
+- Node version: see `.node-version` (LikeC4 requires Node >= 22.22; baseline is 24 LTS).
+- Run the CLI via the wrapper script:
+
+```bash
+python -m scripts.run.run_likec4 -- gen mermaid
+```
+
+Pass `--cwd <dir>` to point at a directory containing `.c4` models.
+
+## State
+
+- npm cache: `var/tools/npm-cache`
+- install root: `var/tools/likec4`

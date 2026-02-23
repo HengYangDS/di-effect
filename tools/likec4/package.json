@@ -1,0 +1,13 @@
+{
+  "name": "di-effect-likec4",
+  "private": true,
+  "version": "0.1.0",
+  "description": "LikeC4 tooling for di-effect architecture modeling.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "likec4": "1.50.0"
+  }
+}

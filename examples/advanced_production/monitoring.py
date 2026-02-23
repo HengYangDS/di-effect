@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.advanced_production._monitoring.pipeline import build_stage1_monitoring_spec
 from examples.advanced_production._monitoring.runner import _build_stage1_monitoring_payload_summary
 
@@ -17,21 +20,35 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.monitoring')
+    output.payload(
+        payload,
+        (
+            'name',
+            'datasets',
+            'lineage',
+            'zipper_rows',
+            'checkpoint',
+            'watermark',
+            'metrics',
+            'monitoring',
+        ),
+    )
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_stage1_monitoring_payload_summary()
-    print('name:', payload['name'])
-    print('datasets:', payload['datasets'])
-    print('lineage:', payload['lineage'])
-    print('zipper_rows:', payload['zipper_rows'])
-    print('checkpoint:', payload['checkpoint'])
-    print('watermark:', payload['watermark'])
-    print('metrics:', payload['metrics'])
-    print('monitoring:', payload['monitoring'])
+def main() -> Dict[str, object]:
+    return _build_stage1_monitoring_payload_summary()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

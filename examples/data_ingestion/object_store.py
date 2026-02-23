@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.data_ingestion._object_store.pipeline import build_object_store_poc
 from examples.data_ingestion._object_store.runner import build_object_store_payload
 
@@ -17,19 +20,32 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.data_ingestion.object_store')
+    output.payload(
+        payload,
+        (
+            'name',
+            'rows_in',
+            'rows_out',
+            'sinks_written',
+        ),
+    )
+    output.block(payload['mermaid'])
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> int:
-    payload = build_object_store_payload()
-    print('name:', payload['name'])
-    print('rows_in:', payload['rows_in'])
-    print('rows_out:', payload['rows_out'])
-    print('sinks_written:', payload['sinks_written'])
-    print(payload['mermaid'])
-    return 0
+def main() -> Dict[str, object]:
+    return build_object_store_payload()
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    _emit_summary(main())

@@ -5,7 +5,15 @@ allure-pytest==2.15.3
 allure-python-commons==2.15.3
     # via allure-pytest
 annotated-doc==0.0.4
-    # via typer
+    # via
+    #   fastapi
+    #   typer
+annotated-types==0.7.0
+    # via pydantic
+anyio==4.12.1
+    # via starlette
+astroid==4.0.4
+    # via pylint
 attrs==25.4.0
     # via
     #   -r .config/requirements/requirements-dev.txt
@@ -25,19 +33,24 @@ click==8.3.1
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   black
+    #   import-linter
     #   interrogate
     #   pydoclint
     #   typer
+    #   uvicorn
 codespell==2.4.1
     # via -r .config/requirements/requirements-dev.txt
 colorama==0.4.6
     # via
     #   click
     #   interrogate
+    #   pylint
     #   pytest
     #   tox
 coverage==7.13.4
     # via pytest-cov
+dill==0.4.1
+    # via pylint
 distlib==0.4.0
     # via virtualenv
 docformatter==1.7.5
@@ -48,16 +61,28 @@ execnet==2.1.2
     # via pytest-xdist
 faker==14.2.1
     # via -r .config/requirements/requirements-dev.txt
+fastapi==0.131.0
+    # via import-linter
 filelock==3.24.3
     # via
     #   tox
     #   virtualenv
+grimp==3.14
+    # via import-linter
+h11==0.16.0
+    # via uvicorn
 hypothesis==6.151.9
+    # via -r .config/requirements/requirements-dev.txt
+idna==3.11
+    # via anyio
+import-linter==2.10
     # via -r .config/requirements/requirements-dev.txt
 iniconfig==2.3.0
     # via pytest
 interrogate==1.7.0
     # via -r .config/requirements/requirements-dev.txt
+isort==8.0.0
+    # via pylint
 lazy-object-proxy==1.12.0
     # via -r .config/requirements/requirements-dev.txt
 markdown-it-py==3.0.0
@@ -66,6 +91,8 @@ markdown-it-py==3.0.0
     #   mdformat-gfm
     #   mdit-py-plugins
     #   rich
+mccabe==0.7.0
+    # via pylint
 mdformat==0.7.22
     # via
     #   -r .config/requirements/requirements-dev.txt
@@ -106,6 +133,7 @@ pathspec==1.0.4
 platformdirs==4.9.2
     # via
     #   black
+    #   pylint
     #   tox
     #   virtualenv
 pluggy==1.6.0
@@ -119,12 +147,18 @@ py==1.11.0
     # via interrogate
 py-cpuinfo==9.0.0
     # via pytest-benchmark
+pydantic==2.12.5
+    # via fastapi
+pydantic-core==2.41.5
+    # via pydantic
 pydoclint==0.8.3
     # via -r .config/requirements/requirements-dev.txt
 pygments==2.19.2
     # via
     #   pytest
     #   rich
+pylint==4.0.5
+    # via -r .config/requirements/requirements-dev.txt
 pyproject-api==1.10.0
     # via tox
 pyrsistent==0.20.0
@@ -158,7 +192,9 @@ python-dotenv==1.2.1
 pytokens==0.4.1
     # via black
 rich==14.3.3
-    # via typer
+    # via
+    #   import-linter
+    #   typer
 ruamel-yaml==0.19.1
     # via mdformat-frontmatter
 ruff==0.15.1
@@ -169,10 +205,14 @@ six==1.17.0
     # via python-dateutil
 sortedcontainers==2.4.0
     # via hypothesis
+starlette==0.52.1
+    # via fastapi
 tabulate==0.9.0
     # via interrogate
 tenacity==9.1.4
     # via -r .config/requirements/requirements-dev.txt
+tomlkit==0.14.0
+    # via pylint
 tox==4.44.0
     # via -r .config/requirements/requirements-dev.txt
 typer==0.24.1
@@ -180,10 +220,24 @@ typer==0.24.1
 typing-extensions==4.15.0
     # via
     #   -r .config/requirements/requirements-dev.txt
+    #   anyio
+    #   fastapi
+    #   grimp
+    #   import-linter
     #   mypy
+    #   pydantic
+    #   pydantic-core
     #   pytest-asyncio
+    #   starlette
+    #   typing-inspection
+typing-inspection==0.4.2
+    # via
+    #   fastapi
+    #   pydantic
 untokenize==0.1.1
     # via docformatter
+uvicorn==0.41.0
+    # via import-linter
 virtualenv==20.38.0
     # via tox
 wcwidth==0.6.0

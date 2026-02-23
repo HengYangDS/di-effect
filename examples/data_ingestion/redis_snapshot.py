@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.data_ingestion._redis_snapshot.pipeline import build_redis_snapshot_poc
 from examples.data_ingestion._redis_snapshot.runner import _build_redis_snapshot_payload
 
@@ -17,20 +20,34 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.data_ingestion.redis_snapshot')
+    output.payload(
+        payload,
+        (
+            'name',
+            'steps',
+            'edges',
+            'rows_out',
+            'snapshot_keys',
+            'sink_written',
+        ),
+    )
+    output.block(payload['mermaid'])
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_redis_snapshot_payload()
-    print('name:', payload['name'])
-    print('steps:', payload['steps'])
-    print('edges:', payload['edges'])
-    print('rows_out:', payload['rows_out'])
-    print('snapshot_keys:', payload['snapshot_keys'])
-    print('sink_written:', payload['sink_written'])
-    print(payload['mermaid'])
+def main() -> Dict[str, object]:
+    return _build_redis_snapshot_payload()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

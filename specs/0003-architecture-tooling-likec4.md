@@ -1,0 +1,59 @@
+# Architecture Tooling Baseline (LikeC4)
+
+## Context
+
+- The repo standardizes diagrams on Mermaid 9.1.7 with lint/render gates.
+- We need a source-of-truth architecture model that exports Mermaid without drift.
+- Team workflows require reproducible tooling with pinned versions.
+
+## Goals
+
+- Adopt LikeC4 CLI for architecture modeling with Mermaid export.
+- Keep tooling reproducible via lockfiles while storing runtime state under `var/`.
+- Preserve existing Mermaid lint/render gates and diagram rules.
+
+## Non-Goals
+
+- Replacing SSOT/ADR workflows.
+- Introducing new diagram grammars into SSOT documents.
+- Auto-generating diagrams for every package without explicit spec demand.
+
+## Scope
+
+- Architecture modeling for repo-level views and cross-package boundaries.
+- Diagrams used in specs/decisions/changes and (when promoted) SSOT/ADR.
+
+## Interfaces
+
+- Tool config: `tools/likec4/package.json` + `tools/likec4/package-lock.json`.
+- Wrapper script: `scripts/run/run_likec4.py`.
+- Node baseline: `.node-version` (Node 24 LTS).
+- Export: LikeC4 CLI `gen mermaid` (via wrapper).
+
+## Data Contracts
+
+Not applicable. Outputs are Mermaid diagrams for documentation.
+
+## Constraints
+
+- Mermaid must remain v9.1.7 compatible and use approved diagram types.
+- Tool runtime state belongs under `var/tools/likec4` and `var/tools/npm-cache`.
+- LikeC4 requires Node >= 22.22; baseline on Node 24 LTS via `.node-version`.
+- SSOT remains authoritative; any architecture boundary change requires an ADR.
+
+## Risks
+
+- Node toolchain adds operational overhead for Python-first contributors.
+- Exported diagrams may exceed Mermaid label limits without review.
+- LikeC4 CLI/DSL changes may require lockfile updates.
+
+## Validation
+
+- Mermaid lint and render checks pass on exported diagrams.
+- Reviewers confirm alignment with SSOT/ADR before promotion.
+
+## Rollout
+
+- Land tooling baseline and wrapper script.
+- Pilot on one cross-package architecture view.
+- If accepted, document model locations and export steps in a follow-up change note.

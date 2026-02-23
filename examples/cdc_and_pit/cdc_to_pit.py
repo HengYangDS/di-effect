@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.cdc_and_pit._cdc_to_pit.pipeline import build_cdc_pit_poc
 from examples.cdc_and_pit._cdc_to_pit.runner import _build_cdc_pit_payload
 
@@ -17,21 +20,35 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.cdc_to_pit')
+    output.payload(
+        payload,
+        (
+            'name',
+            'steps',
+            'edges',
+            'rows_in',
+            'zipper_rows',
+            'rows_out',
+            'sinks_written',
+        ),
+    )
+    output.block(payload['mermaid'])
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_cdc_pit_payload()
-    print('name:', payload['name'])
-    print('steps:', payload['steps'])
-    print('edges:', payload['edges'])
-    print('rows_in:', payload['rows_in'])
-    print('zipper_rows:', payload['zipper_rows'])
-    print('rows_out:', payload['rows_out'])
-    print('sinks_written:', payload['sinks_written'])
-    print(payload['mermaid'])
+def main() -> Dict[str, object]:
+    return _build_cdc_pit_payload()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.governance_and_quality._quality_lineage.runner import _build_quality_lineage_payload
 from examples.governance_and_quality._quality_lineage.runner import _run_quality_lineage_poc
 
@@ -16,20 +19,28 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.quality_lineage')
+    output.payload(payload, ('name', 'datasets', 'lineage_edges'))
+    quality = payload['quality']
+    output.kv('quality_builtin_ok', quality['builtin']['ok'])
+    output.kv('quality_ge_available', quality['great_expectations']['available'])
+    output.kv('quality_soda_available', quality['soda_core']['available'])
+    output.kv('artifacts_dir', payload['artifacts_dir'])
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _run_quality_lineage_poc()
-    print('name:', payload['name'])
-    print('datasets:', payload['datasets'])
-    print('lineage_edges:', payload['lineage_edges'])
-    print('quality_builtin_ok:', payload['quality']['builtin']['ok'])
-    print('quality_ge_available:', payload['quality']['great_expectations']['available'])
-    print('quality_soda_available:', payload['quality']['soda_core']['available'])
-    print('artifacts_dir:', payload['artifacts_dir'])
+def main() -> Dict[str, object]:
+    return _run_quality_lineage_poc()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

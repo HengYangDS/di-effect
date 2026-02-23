@@ -29,5 +29,8 @@ remain authoritative; this folder records local decisions and references them.
 
 - `decisions/0001-open-spec-governance.md` - OpenSPEC governance for repo-local
   specs/decisions/changes.
-- `decisions/0002-architecture-tooling-structurizr.md` - Adopt Structurizr DSL + CLI for
-  architecture modeling (Mermaid export).
+- `decisions/0002-architecture-tooling-structurizr.md` - Superseded by
+  `decisions/0003-architecture-tooling-likec4.md`.
+- `decisions/0003-architecture-tooling-likec4.md` - Adopt LikeC4 CLI for architecture modeling
+  (Mermaid export).
+- `decisions/0004-architecture-checks-python.md` - Import Linter and Pyreverse architecture checks.

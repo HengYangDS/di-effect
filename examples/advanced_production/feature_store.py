@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.advanced_production._feature_store.pipeline import build_stage5_feature_store_spec
 from examples.advanced_production._feature_store.runner import (
     _build_stage5_feature_store_payload_summary,
@@ -19,23 +22,37 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.feature_store')
+    output.payload(
+        payload,
+        (
+            'name',
+            'training_rows',
+            'feature_rows',
+            'online_rows',
+            'training_dataset_rows',
+            'quality_report',
+            'catalog_entries',
+            'lineage_edges',
+            'data_map_datasets',
+            'data_map_lineage',
+        ),
+    )
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_stage5_feature_store_payload_summary()
-    print('name:', payload['name'])
-    print('training_rows:', payload['training_rows'])
-    print('feature_rows:', payload['feature_rows'])
-    print('online_rows:', payload['online_rows'])
-    print('training_dataset_rows:', payload['training_dataset_rows'])
-    print('quality_report:', payload['quality_report'])
-    print('catalog_entries:', payload['catalog_entries'])
-    print('lineage_edges:', payload['lineage_edges'])
-    print('data_map_datasets:', payload['data_map_datasets'])
-    print('data_map_lineage:', payload['data_map_lineage'])
+def main() -> Dict[str, object]:
+    return _build_stage5_feature_store_payload_summary()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

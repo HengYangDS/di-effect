@@ -21,17 +21,8 @@ from examples.cdc_and_pit._binlog_realtime.pipeline import build_binlog_cdc_poc
 
 
 def run_binlog_cdc_demo() -> Dict[str, object]:
-    """Run the binlog CDC PIT example and print key metrics."""
-    payload = _build_binlog_cdc_payload()
-    print('name:', payload['name'])
-    print('steps:', payload['steps'])
-    print('edges:', payload['edges'])
-    print('rows_in:', payload['rows_in'])
-    print('zipper_rows:', payload['zipper_rows'])
-    print('metrics:', payload['metrics'])
-    print('checkpoints:', payload['checkpoints'])
-    print('rows_out:', payload['rows_out'])
-    return payload
+    """Run the binlog CDC PIT example and return key metrics."""
+    return _build_binlog_cdc_payload()
 
 
 # ============================================================================

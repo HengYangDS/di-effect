@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.data_fusion._multi_source_pit.pipeline import build_multi_source_pit_poc
 from examples.data_fusion._multi_source_pit.runner import _build_multi_source_pit_payload
 
@@ -17,23 +20,37 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.multi_source_pit')
+    output.payload(
+        payload,
+        (
+            'name',
+            'steps',
+            'edges',
+            'rows_in',
+            'cdc_events',
+            'zipper_rows',
+            'rows_out',
+            'sinks_written',
+            'faker_used',
+        ),
+    )
+    output.block(payload['mermaid'])
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_multi_source_pit_payload()
-    print('name:', payload['name'])
-    print('steps:', payload['steps'])
-    print('edges:', payload['edges'])
-    print('rows_in:', payload['rows_in'])
-    print('cdc_events:', payload['cdc_events'])
-    print('zipper_rows:', payload['zipper_rows'])
-    print('rows_out:', payload['rows_out'])
-    print('sinks_written:', payload['sinks_written'])
-    print('faker_used:', payload['faker_used'])
-    print(payload['mermaid'])
+def main() -> Dict[str, object]:
+    return _build_multi_source_pit_payload()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

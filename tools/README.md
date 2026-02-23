@@ -25,6 +25,7 @@ under `var/tools/<tool>/`.
 - `tools/dolphinscheduler/`: DolphinScheduler config; state in `var/tools/dolphinscheduler/`.
 - `tools/integration/`: shared services (Postgres/MySQL/Redis/etc); state in
   `var/tools/integration/`.
+- `tools/likec4/`: LikeC4 config; state in `var/tools/likec4/`.
 - `tools/lineage/`: lineage utilities; state in `var/tools/lineage/`.
 - `tools/monitoring/`: monitoring stack; state in `var/tools/monitoring/`.
 - `tools/prefect/`: Prefect flows/config; state in `var/tools/prefect/`.

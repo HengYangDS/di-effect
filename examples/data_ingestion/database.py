@@ -11,6 +11,9 @@ Run: python -m examples.data_ingestion.database
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.data_ingestion._database.demo import build_connector_demo
 
 # ============================================================================
@@ -20,16 +23,23 @@ from examples.data_ingestion._database.demo import build_connector_demo
 __all__ = ['build_connector_demo']
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.data_ingestion.database')
+    output.items(tuple(payload.items()))
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> int:
-    payload = build_connector_demo()
-    for key, value in payload.items():
-        print(key, value)
-    return 0
+def main() -> Dict[str, object]:
+    return build_connector_demo()
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    _emit_summary(main())

@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.governance_and_quality._datahub_integration.runner import _run_datahub_emit_poc
 
 # ============================================================================
@@ -13,19 +16,33 @@ from examples.governance_and_quality._datahub_integration.runner import _run_dat
 __all__ = ['_run_datahub_emit_poc']
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.datahub_integration')
+    output.payload(
+        payload,
+        (
+            'entries',
+            'emit_requested',
+            'datahub_available',
+            'emitted_count',
+            'emit_error',
+            'artifacts_dir',
+        ),
+    )
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _run_datahub_emit_poc()
-    print('entries:', payload['entries'])
-    print('emit_requested:', payload['emit_requested'])
-    print('datahub_available:', payload['datahub_available'])
-    print('emitted_count:', payload['emitted_count'])
-    print('emit_error:', payload['emit_error'])
-    print('artifacts_dir:', payload['artifacts_dir'])
+def main() -> Dict[str, object]:
+    return _run_datahub_emit_poc()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

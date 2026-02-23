@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.advanced_production._compliance.runner import build_stage4_compliance_payload
 from examples.advanced_production._compliance.runner import build_stage4_compliance_payload_summary
 
@@ -17,18 +20,31 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.compliance')
+    output.payload(
+        payload,
+        (
+            'redacted_rows',
+            'access',
+            'cost',
+            'audit_events',
+        ),
+    )
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> int:
-    payload = build_stage4_compliance_payload_summary()
-    print('redacted_rows:', payload['redacted_rows'])
-    print('access:', payload['access'])
-    print('cost:', payload['cost'])
-    print('audit_events:', payload['audit_events'])
-    return 0
+def main() -> Dict[str, object]:
+    return build_stage4_compliance_payload_summary()
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    _emit_summary(main())

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded (see `decisions/0003-architecture-tooling-likec4.md`)
 
 ## Context
 

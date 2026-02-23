@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.governance_and_quality._hotpath_monitoring.pipeline import build_hot_path_health_spec
 from examples.governance_and_quality._hotpath_monitoring.runner import (
     _build_hot_path_health_payload,
@@ -20,16 +23,23 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.hotpath_monitoring')
+    output.payload(payload, ('name', 'datasets', 'artifacts_dir'))
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    result = _run_hot_path_health_poc()
-    print('name:', result['name'])
-    print('datasets:', result['datasets'])
-    print('artifacts_dir:', result['artifacts_dir'])
+def main() -> Dict[str, object]:
+    return _run_hot_path_health_poc()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

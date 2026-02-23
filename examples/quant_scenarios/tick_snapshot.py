@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.quant_scenarios._tick_snapshot.pipeline import build_a_share_tick_snapshot_poc
 from examples.quant_scenarios._tick_snapshot.runner import build_a_share_tick_snapshot_payload
 from examples.quant_scenarios._tick_snapshot.runner import run_a_share_tick_snapshot_poc
@@ -19,16 +22,23 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.tick_snapshot')
+    output.items(tuple(payload.items()))
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> int:
-    payload = build_a_share_tick_snapshot_payload()
-    for key, value in payload.items():
-        print(key, value)
-    return 0
+def main() -> Dict[str, object]:
+    return build_a_share_tick_snapshot_payload()
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    _emit_summary(main())

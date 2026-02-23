@@ -4,25 +4,41 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.quant_scenarios._daily_factor_pipeline.e2e import _build_quant_daily_e2e_payload
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.daily_factor_pipeline')
+    output.payload(
+        payload,
+        (
+            'name',
+            'rows_in',
+            'cdc_events',
+            'zipper_rows',
+            'factor_rows',
+            'sinks_written',
+            'dolphindb',
+        ),
+    )
+    output.block(payload['mermaid'])
+
 
 # ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> int:
-    payload = _build_quant_daily_e2e_payload()
-    print('name:', payload['name'])
-    print('rows_in:', payload['rows_in'])
-    print('cdc_events:', payload['cdc_events'])
-    print('zipper_rows:', payload['zipper_rows'])
-    print('factor_rows:', payload['factor_rows'])
-    print('sinks_written:', payload['sinks_written'])
-    print('dolphindb:', payload['dolphindb'])
-    print(payload['mermaid'])
-    return 0
+def main() -> Dict[str, object]:
+    return _build_quant_daily_e2e_payload()
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    _emit_summary(main())

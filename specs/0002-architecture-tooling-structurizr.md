@@ -1,5 +1,9 @@
 # Architecture Tooling Baseline (Structurizr)
 
+## Status
+
+Superseded by `specs/0003-architecture-tooling-likec4.md`.
+
 ## Context
 
 - The repo standardizes diagrams on Mermaid 9.1.7 with lint/render gates.

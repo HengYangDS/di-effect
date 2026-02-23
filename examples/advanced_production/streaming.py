@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.advanced_production._streaming.pipeline import build_stage3_streaming_spec
 from examples.advanced_production._streaming.runner import _build_stage3_streaming_payload_summary
 
@@ -17,21 +20,35 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.streaming')
+    output.payload(
+        payload,
+        (
+            'name',
+            'batches',
+            'zipper_rows',
+            'parity',
+            'checkpoint',
+            'watermark',
+            'monitoring',
+            'trigger',
+        ),
+    )
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_stage3_streaming_payload_summary()
-    print('name:', payload['name'])
-    print('batches:', payload['batches'])
-    print('zipper_rows:', payload['zipper_rows'])
-    print('parity:', payload['parity'])
-    print('checkpoint:', payload['checkpoint'])
-    print('watermark:', payload['watermark'])
-    print('monitoring:', payload['monitoring'])
-    print('trigger:', payload['trigger'])
+def main() -> Dict[str, object]:
+    return _build_stage3_streaming_payload_summary()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

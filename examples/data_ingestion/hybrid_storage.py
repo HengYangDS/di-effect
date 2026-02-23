@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.data_ingestion._hybrid_storage.pipeline import build_db_to_object_store_poc
 from examples.data_ingestion._hybrid_storage.pipeline import build_object_store_to_db_poc
 from examples.data_ingestion._hybrid_storage.runner import _build_db_object_store_payload
@@ -19,15 +22,23 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.data_ingestion.hybrid_storage')
+    output.payload(payload, ('object_to_db', 'db_to_object'))
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_db_object_store_payload()
-    print('object_to_db:', payload['object_to_db'])
-    print('db_to_object:', payload['db_to_object'])
+def main() -> Dict[str, object]:
+    return _build_db_object_store_payload()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

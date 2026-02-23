@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.data_fusion._multi_sink.pipeline import build_multi_sink_poc
 from examples.data_fusion._multi_sink.runner import _build_multi_sink_payload
 
@@ -17,20 +20,34 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.multi_sink')
+    output.payload(
+        payload,
+        (
+            'name',
+            'steps',
+            'edges',
+            'rows_in',
+            'rows_out',
+            'sinks_written',
+        ),
+    )
+    output.block(payload['mermaid'])
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_multi_sink_payload()
-    print('name:', payload['name'])
-    print('steps:', payload['steps'])
-    print('edges:', payload['edges'])
-    print('rows_in:', payload['rows_in'])
-    print('rows_out:', payload['rows_out'])
-    print('sinks_written:', payload['sinks_written'])
-    print(payload['mermaid'])
+def main() -> Dict[str, object]:
+    return _build_multi_sink_payload()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())

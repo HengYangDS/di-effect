@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Dict
+
+from examples._shared.output import ExampleOutput
 from examples.data_ingestion._memmap_storage.pipeline import build_memmap_poc
 from examples.data_ingestion._memmap_storage.runner import _build_memmap_payload
 
@@ -17,14 +20,23 @@ __all__ = [
 ]
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_summary(payload: Dict[str, object]) -> None:
+    output = ExampleOutput('di-effect.examples.data_ingestion.memmap_storage')
+    output.kv('payload', payload)
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> None:
-    payload = _build_memmap_payload()
-    print('payload:', payload)
+def main() -> Dict[str, object]:
+    return _build_memmap_payload()
 
 
 if __name__ == '__main__':
-    main()
+    _emit_summary(main())
