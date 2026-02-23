@@ -1,4 +1,4 @@
-# Autonomy Defaults
+# Agent Autonomy Defaults
 
 Purpose: reduce agent back-and-forth by codifying safe defaults for execution. See
 `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for the SSOT protocol.
@@ -9,7 +9,8 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 
 - Proceed without confirmation for doc edits, refactors, sync scripts, and evidence updates.
 - Prefer existing files over new ones; only add new files when required by policy.
-- Place normative guidance in SSOT, exploratory notes in research, and agent policy in `.codex`.
+- Place normative guidance in SSOT, exploratory notes in research, and agent defaults in
+  `rules/agents/`.
 - Use existing naming conventions; otherwise use snake_case for filenames and Title Case for H1.
 - Write evidence under `var/evidence/<tag>/` when producing logs or snapshots.
 - Run SSOT-09 after SSOT or guidelines changes to keep counts current.

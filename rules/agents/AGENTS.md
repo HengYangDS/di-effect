@@ -1,6 +1,6 @@
-# di-effect AGENTS
+# di-effect Agent Guide
 
-This file is the execution guide for AI agents working on the di-effect monorepo.
+This file is the execution guide for agents working on the di-effect monorepo.
 
 ## Scope
 
@@ -15,8 +15,8 @@ This file is the execution guide for AI agents working on the di-effect monorepo
 
 ## Primary references (SSOT order)
 
-1. `.codex/AGENTS.md` (this file)
-2. `.codex/AUTONOMY_DEFAULTS.md`
+1. `rules/agents/AGENTS.md` (this file)
+2. `rules/agents/AUTONOMY_DEFAULTS.md`
 3. `rules/guidelines.md`
 4. `docs/ssot/README.md`
 5. `docs/ssot/adr/ADR_INDEX.md`
@@ -43,7 +43,7 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 ## Skills
 
 - Repo-local skills: none registered yet.
-- If `.codex/skills/SKILLS_INDEX.md` exists, follow it and use skills by name.
+- If `rules/agents/skills/SKILLS_INDEX.md` exists, follow it and use skills by name.
 
 ---
 
@@ -133,21 +133,6 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 
 ---
 
-## Autonomous execution protocol
-
-- Guardrails above take precedence over autonomy defaults.
-- Default to continue without confirmation for safe changes such as doc edits, refactors, sync
-  scripts, and evidence updates.
-- Ask for confirmation only when changes alter design/architecture or override ADR/SSOT guidance.
-- Ask only when actions are destructive, security sensitive, or ambiguous in target scope.
-- If multiple options exist, pick the safest default and note alternatives in the final summary
-  without stopping progress.
-- Make and state assumptions briefly when needed; do not pause execution.
-- Batch related work to avoid micro-iterations; prefer fewer, larger passes.
-- If blocked on a decision, continue with other independent work first.
-
----
-
 ## Testing and quality gates
 
 - Canonical commands are in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`.
@@ -174,28 +159,3 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Never hand-reorder dependency groups in package `pyproject.toml`; always run
   `python -m scripts.generate.generate_pyproject_layout -p <package>` and verify with
   `python -m scripts.checks.check_pyproject_layout -p <package>`.
-
----
-
-## Autonomous evolution
-
-- Use RUN-53 for unattended sync, maintenance, and policy/test cycles.
-- Store evidence under `var/evidence/` and review `autonomous-evolve.json`.
-- Review `assumptions-summary.txt` and resolve any `revisit=true` entries.
-
----
-
-## Autonomy checklist
-
-- Assumptions logged in `assumptions.json`.
-- Summaries generated via RUN-54 (or RUN-53 with `--fail-on-revisit`).
-- Evidence stored under `var/evidence/<tag>/`.
-- SSOT counts updated (SSOT-09) after doc changes.
-
----
-
-## Change checklist
-
-- Update docs if you change behavior, names, or APIs.
-- Add or update ADRs when introducing new architecture decisions.
-- Keep examples aligned with public APIs and core contracts.

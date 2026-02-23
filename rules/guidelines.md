@@ -370,8 +370,8 @@ handling.
   `main()`/CLI or definition builders, and keep the block \<= 10 lines with no other logic or
   imports.
 - Omit any section that has no content; never create empty divider sections.
-- Section ordering is schema-driven; update `.codex/module_layout.schema.json` when introducing new
-  section headers.
+- Section ordering is schema-driven; update `rules/lint/module_layout.schema.json` when introducing
+  new section headers.
 
 #### Public vs Private Ordering (Enforced)
 
@@ -1090,7 +1090,7 @@ Stable, high-value pointers for policies and registries referenced in this guide
 - CLI Config Precedence: `docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md`
 - Runbook Registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
 - Module layout check: RUN-95 (`scripts/checks/check_module_layout.py`)
-- Autonomy defaults registry: `.codex/AUTONOMY_DEFAULTS.md`
+- Autonomy defaults registry: `rules/agents/AUTONOMY_DEFAULTS.md`
 - Ecosystem Plan (tier boundaries): `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
 - REGISTRY: `docs/ssot/REGISTRY.md`
 - Design Style Guide: `docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE.md`

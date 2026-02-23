@@ -36,7 +36,6 @@ IGNORED_PREFIXES = (
     '.config/',
     '.github/',
     '.idea/',
-    '.codex/',
     '.githooks/',
     '.git/',
     'docs/',

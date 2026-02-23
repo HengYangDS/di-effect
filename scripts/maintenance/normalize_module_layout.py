@@ -38,7 +38,7 @@ from scripts._shared._typer import typer
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DIVIDER_LINE = '# ============================================================================'
-SCHEMA_PATH = SCRIPT_ROOT / '.codex' / 'module_layout.schema.json'
+SCHEMA_PATH = SCRIPT_ROOT / 'rules' / 'lint' / 'module_layout.schema.json'
 TARGET_DIRS = (
     PACKAGES_DIRNAME,
     TESTS_DIRNAME,
