@@ -32,7 +32,6 @@
 - `.config/requirements/README.md`
 - `.config/lint/README.md`
 - `.config/lint/python/README.md`
-- `.config/lint/python/docstrings/README.md`
 - `.config/lint/python/bandit.toml`
 - `.config/lint/python/import-linter.ini`
 - `.config/lint/python/docstr-coverage.yaml`

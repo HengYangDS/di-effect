@@ -35,4 +35,4 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 
 - Pre-commit config lives at repo root: `.pre-commit-config.yaml`.
 - Markdown sub-readmes: `prose/README.md`, `markdown/README.md`.
-- Docstrings guidance: `python/docstrings/README.md`.
+- Docstrings guidance: `python/README.md`.
