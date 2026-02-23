@@ -645,23 +645,30 @@ Dagster (L1 hot path, micro-batch):
 ```python
 from dagster import asset, Definitions
 
+
 @asset
 def ingest_tick_events(context):
     context.log.info("Read tick stream, write tick_ods")
+
 
 @asset
 def minute_base_v0(ingest_tick_events):
     return "minute_base written"
 
+
 @asset
 def minute_patch(minute_base_v0):
     return "minute_patch written"
+
 
 @asset
 def hot_sla_monitor(minute_base_v0):
     return {"hot.e2e_latency_ms": 0}
 
-defs = Definitions(assets=[ingest_tick_events, minute_base_v0, minute_patch, hot_sla_monitor])
+
+defs = Definitions(
+    assets=[ingest_tick_events, minute_base_v0, minute_patch, hot_sla_monitor]
+)
 ```
 
 Airflow (L3 nightly reconcile and PIT final):
@@ -671,14 +678,21 @@ from airflow import DAG
 from airflow.operators.python import PythonOperator
 from datetime import datetime
 
+
 def reconcile_minute_patch():
     pass
+
 
 def pit_finalize():
     pass
 
-with DAG("hot_path_reconcile", start_date=datetime(2026, 1, 1), schedule="0 3 * * *") as dag:
-    t1 = PythonOperator(task_id="reconcile_minute_patch", python_callable=reconcile_minute_patch)
+
+with DAG(
+    "hot_path_reconcile", start_date=datetime(2026, 1, 1), schedule="0 3 * * *"
+) as dag:
+    t1 = PythonOperator(
+        task_id="reconcile_minute_patch", python_callable=reconcile_minute_patch
+    )
     t2 = PythonOperator(task_id="pit_finalize", python_callable=pit_finalize)
     t1 >> t2
 ```
@@ -715,7 +729,7 @@ Lineage:
 Data map:
 
 - Catalog of datasets, ownership, SLAs, and quality status.
-- Searchable metadata, not just schema.
+- Searchable metadata, not only schema.
 - Used by analysts, risk, and data services.
 
 ---

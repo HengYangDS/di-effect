@@ -356,10 +356,10 @@ from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
 
 artifact = ScriptArtifact(
-    script_id='orders.sql',
-    path='sql/orders.sql',
-    hash=compute_hash_path('sql/orders.sql'),
-    owner='data-platform',
+    script_id="orders.sql",
+    path="sql/orders.sql",
+    hash=compute_hash_path("sql/orders.sql"),
+    owner="data-platform",
 )
 registry = ScriptRegistry([artifact])
 ```
@@ -470,6 +470,7 @@ from typing_extensions import Protocol
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
 
+
 @frozen(slots=True)
 class AdapterContext:
     run_id: Optional[str] = None
@@ -478,12 +479,15 @@ class AdapterContext:
     attempt: int = 1
     upstream_tasks: Tuple[str, ...] = ()
 
+
 class OrchestrationAdapter(Protocol):
     def validate(self, spec: PipelineSpec, strict: bool = True) -> List[str]:
-        raise NotImplementedError('OrchestrationAdapter.validate must be implemented')
+        raise NotImplementedError("OrchestrationAdapter.validate must be implemented")
 
-    def export(self, spec: PipelineSpec, context: Optional[AdapterContext] = None) -> Mapping[str, object]:
-        raise NotImplementedError('OrchestrationAdapter.export must be implemented')
+    def export(
+        self, spec: PipelineSpec, context: Optional[AdapterContext] = None
+    ) -> Mapping[str, object]:
+        raise NotImplementedError("OrchestrationAdapter.export must be implemented")
 ```
 
 Rules:

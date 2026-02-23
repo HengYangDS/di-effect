@@ -97,17 +97,17 @@ from di_effect_data.monitoring import build_monitoring_snapshot
 
 # Layer 1: Data map snapshot (what datasets exist)
 spec = build_stage1_monitoring_spec()
-data_map = build_data_map_snapshot(spec, snapshot_time='2026-01-02T00:00:00')
+data_map = build_data_map_snapshot(spec, snapshot_time="2026-01-02T00:00:00")
 
 # Layer 2: CDC zipper (historical changes)
 events = _sample_events()  # CDC events (create, update, delete)
 zipper = merge_cdc_events(events)
 
 # Layer 3: Checkpoint (incremental processing)
-checkpoint = build_checkpoint(events, table='a_share_daily_bars')
+checkpoint = build_checkpoint(events, table="a_share_daily_bars")
 
 # Layer 4: Watermark (exactly-once semantics)
-watermark = build_watermark(events, job='cdc', table_name='a_share_daily_bars')
+watermark = build_watermark(events, job="cdc", table_name="a_share_daily_bars")
 
 # Layer 5: CDC metrics (operational health)
 metrics = compute_cdc_metrics(events)
@@ -116,8 +116,8 @@ metrics = compute_cdc_metrics(events)
 # Layer 6: Monitoring snapshot (unified view)
 monitoring = build_monitoring_snapshot(
     cdc_events=events,
-    merge_start_ts='2026-01-02T09:00:00',
-    merge_end_ts='2026-01-02T10:10:05',
+    merge_start_ts="2026-01-02T09:00:00",
+    merge_end_ts="2026-01-02T10:10:05",
     runs_total=10,
     runs_failed=1,
 )
@@ -183,28 +183,28 @@ spec = build_stage2_governance_spec()
 snapshot = build_data_map_snapshot(spec)
 
 catalog = Catalog()
-for dataset in snapshot['datasets']:
+for dataset in snapshot["datasets"]:
     entry = CatalogEntry(
-        asset=DataAssetRef(name=dataset['id'], owner=dataset['owner']),
-        schema=dataset['schema'],
-        metadata={'tier': dataset['tier'], 'classification': dataset['classification']},
+        asset=DataAssetRef(name=dataset["id"], owner=dataset["owner"]),
+        schema=dataset["schema"],
+        metadata={"tier": dataset["tier"], "classification": dataset["classification"]},
     )
     catalog.register(entry)
 
 # Step 2: Extract lineage
 lineage = LineageGraph()
-for edge in snapshot['lineage']:
-    lineage.add(edge['from'], edge['to'], metadata={'pipeline': spec.name})
+for edge in snapshot["lineage"]:
+    lineage.add(edge["from"], edge["to"], metadata={"pipeline": spec.name})
 
 # Step 3: Define access policy
 access_policy = AccessPolicy(
     allow=(
         AccessRule(
             allow=True,
-            roles=('viewer',),
-            tiers=('gold',),
-            classifications=('internal',),
-            regions=('cn-hk',),
+            roles=("viewer",),
+            tiers=("gold",),
+            classifications=("internal",),
+            regions=("cn-hk",),
         ),
     ),
     default_allow=False,
@@ -213,26 +213,26 @@ access_policy = AccessPolicy(
 # Step 4: Generate role-specific view with redaction
 data_map_view = build_data_map_view(
     snapshot,
-    role='viewer',
-    actor='analyst',
+    role="viewer",
+    actor="analyst",
     access_policy=access_policy,
-    env='prod',
-    redaction_keys=('ownership.contact',),  # Hide sensitive fields
+    env="prod",
+    redaction_keys=("ownership.contact",),  # Hide sensitive fields
 )
 
 # Step 5: Emit to DataHub
 datahub_payloads = [
-    build_datahub_catalog_payload(entry, platform='dolphindb', env='PROD')
+    build_datahub_catalog_payload(entry, platform="dolphindb", env="PROD")
     for entry in catalog.list_entries()
 ]
 
 # Step 6: Emit OpenLineage event
 run_event = openlineage_run_event(
-    'COMPLETE',
-    run_id='run-2026-01-03',
+    "COMPLETE",
+    run_id="run-2026-01-03",
     job_name=spec.name,
-    inputs=('ds://raw/a_share/daily_bars',),
-    outputs=('ds://mart/a_share/factors',),
+    inputs=("ds://raw/a_share/daily_bars",),
+    outputs=("ds://mart/a_share/factors",),
 )
 ```
 
@@ -296,27 +296,29 @@ from di_effect_data.streaming import register_kafka_io
 from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.cdc.checkpoint import build_checkpoint, build_watermark
 
+
 # Define streaming step with Kafka metadata
 @step(
-    name='apply_stream_events',
-    inputs=('ds://stream/a_share/ticks',),
-    outputs=('ds://pit/a_share/ticks_zipper',),
+    name="apply_stream_events",
+    inputs=("ds://stream/a_share/ticks",),
+    outputs=("ds://pit/a_share/ticks_zipper",),
     metadata={
-        'source.type': 'kafka',
-        'source.params': {
-            'bootstrap_servers': 'localhost:9092',
-            'topics': ['a_share_ticks'],
-            'max_messages': 100,  # Micro-batch size
-            'timeout_s': 1.0,
-            'value.format': 'json',
+        "source.type": "kafka",
+        "source.params": {
+            "bootstrap_servers": "localhost:9092",
+            "topics": ["a_share_ticks"],
+            "max_messages": 100,  # Micro-batch size
+            "timeout_s": 1.0,
+            "value.format": "json",
         },
-        'checkpoint.store.type': 'redis',
-        'checkpoint.store.uri': 'redis://localhost:6379/0',
-        'checkpoint.key': 'a_share_ticks:offset',
+        "checkpoint.store.type": "redis",
+        "checkpoint.store.uri": "redis://localhost:6379/0",
+        "checkpoint.key": "a_share_ticks:offset",
     },
 )
 def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
     return merge_cdc_events(events)  # Build PIT zipper
+
 
 # Process in micro-batches
 events = load_from_kafka(...)  # 4 events total
@@ -327,8 +329,8 @@ log = []
 for batch in batches:
     log.extend(batch)
     zipper = merge_cdc_events(log)  # Incremental zipper update
-    checkpoint = build_checkpoint(log, table='a_share_ticks')
-    watermark = build_watermark(log, job='stream', table_name='a_share_ticks')
+    checkpoint = build_checkpoint(log, table="a_share_ticks")
+    watermark = build_watermark(log, job="stream", table_name="a_share_ticks")
 
     # Persist checkpoint for crash recovery
     save_checkpoint(checkpoint)
@@ -417,25 +419,25 @@ from di_effect_governance.audit import build_audit_event
 
 # Step 1: Auto-redact PII based on metadata
 metadata = {
-    'governance.classification': 'pii',
-    'governance.redact_keys': ['id_card', 'account_id'],
+    "governance.classification": "pii",
+    "governance.redact_keys": ["id_card", "account_id"],
 }
 rows = [
-    {'account_id': 'acc-001', 'id_card': '110101', 'pnl': 1200.0},
+    {"account_id": "acc-001", "id_card": "110101", "pnl": 1200.0},
 ]
 redacted = redact_from_metadata(rows, metadata)
 # [{'account_id': '***', 'id_card': '***', 'pnl': 1200.0}]
 
 # Step 2: Evaluate access policy
 policy = AccessPolicy(
-    allow=(AccessRule(True, roles=('platform',), tiers=('gold',)),),
-    deny=(AccessRule(False, roles=('analyst',), classifications=('pii',)),),
+    allow=(AccessRule(True, roles=("platform",), tiers=("gold",)),),
+    deny=(AccessRule(False, roles=("analyst",), classifications=("pii",)),),
     default_allow=False,
 )
-analyst_access = evaluate_access(policy, metadata=metadata, role='analyst')
+analyst_access = evaluate_access(policy, metadata=metadata, role="analyst")
 # analyst_access.allowed = False, reason='pii_block'
 
-platform_access = evaluate_access(policy, metadata=metadata, role='platform')
+platform_access = evaluate_access(policy, metadata=metadata, role="platform")
 # platform_access.allowed = True, reason='platform'
 
 # Step 3: Estimate run cost
@@ -455,11 +457,11 @@ decision = evaluate_budget(cost, budget=10.0)
 
 # Step 5: Audit logging
 audit_event = build_audit_event(
-    'access.check',
-    actor='analyst',
-    asset=DataAssetRef(name='ds://mart/a_share/portfolio_pnl'),
-    run_id='run-2026-01-04',
-    metadata={'decision': analyst_access.allowed, 'reason': analyst_access.reason},
+    "access.check",
+    actor="analyst",
+    asset=DataAssetRef(name="ds://mart/a_share/portfolio_pnl"),
+    run_id="run-2026-01-04",
+    metadata={"decision": analyst_access.allowed, "reason": analyst_access.reason},
 )
 ```
 
@@ -521,64 +523,71 @@ from di_effect_dataeng.transforms.runner import run_transforms
 from di_effect_dataeng.transforms.step import TransformStep
 from di_effect_governance.lineage import LineageGraph
 
+
 # Step 1: Build training snapshot from PIT zipper
 @step(
-    name='build_training_snapshot',
-    inputs=('ds://pit/a_share/daily_bars_zipper',),
-    outputs=('ds://feature_store/a_share/training_snapshot',),
+    name="build_training_snapshot",
+    inputs=("ds://pit/a_share/daily_bars_zipper",),
+    outputs=("ds://feature_store/a_share/training_snapshot",),
 )
 def build_training_snapshot(rows):
     return rows  # Filter for training window (e.g., last 3 years)
 
+
 # Step 2: Generate factor features
 def _add_return(rows):
-    return [{**row, 'ret': row['close'] / row['open'] - 1.0} for row in rows]
+    return [{**row, "ret": row["close"] / row["open"] - 1.0} for row in rows]
+
 
 def _add_turnover(rows):
-    return [{**row, 'turnover': row['close'] * row['volume']} for row in rows]
+    return [{**row, "turnover": row["close"] * row["volume"]} for row in rows]
+
 
 report = run_transforms(
     training_rows,
     (
-        TransformStep('return', _add_return, metadata={'feature': 'ret'}),
-        TransformStep('turnover', _add_turnover, metadata={'feature': 'turnover'}),
+        TransformStep("return", _add_return, metadata={"feature": "ret"}),
+        TransformStep("turnover", _add_turnover, metadata={"feature": "turnover"}),
     ),
 )
 feature_rows = report.output
 
+
 # Step 3: Publish online features (latest-only for serving)
-@step(name='publish_online_features', ...)
+@step(name="publish_online_features", ...)
 def publish_online_features(rows):
     latest = {}
     for row in rows:
-        latest[row['symbol']] = row  # Keep only latest
+        latest[row["symbol"]] = row  # Keep only latest
     return list(latest.values())
 
+
 # Step 4: Build training dataset with labels
-@step(name='build_training_dataset', ...)
+@step(name="build_training_dataset", ...)
 def build_training_dataset(rows):
     return [
         {
-            'trade_date': row['trade_date'],
-            'symbol': row['symbol'],
-            'ret': row['ret'],
-            'turnover': row['turnover'],
-            'label': row.get('next_ret', 0.0),  # Target for prediction
+            "trade_date": row["trade_date"],
+            "symbol": row["symbol"],
+            "ret": row["ret"],
+            "turnover": row["turnover"],
+            "label": row.get("next_ret", 0.0),  # Target for prediction
         }
         for row in rows
     ]
 
+
 # Step 5: Track lineage from features to raw data
 lineage = LineageGraph()
 lineage.add(
-    'ds://pit/a_share/daily_bars_zipper',
-    'ds://feature_store/a_share/training_snapshot',
-    metadata={'transform': 'pit_filter'},
+    "ds://pit/a_share/daily_bars_zipper",
+    "ds://feature_store/a_share/training_snapshot",
+    metadata={"transform": "pit_filter"},
 )
 lineage.add(
-    'ds://feature_store/a_share/training_snapshot',
-    'ds://feature_store/a_share/factor_features',
-    metadata={'transform': 'feature_engineering'},
+    "ds://feature_store/a_share/training_snapshot",
+    "ds://feature_store/a_share/factor_features",
+    metadata={"transform": "feature_engineering"},
 )
 ```
 
@@ -666,22 +675,22 @@ If you've mastered all previous examples:
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 
-with DAG('quant_daily_pipeline', schedule_interval='@daily') as dag:
+with DAG("quant_daily_pipeline", schedule_interval="@daily") as dag:
     # Stage 1: Run pipeline with monitoring
     monitor_task = PythonOperator(
-        task_id='monitor',
+        task_id="monitor",
         python_callable=run_stage1_monitoring,
     )
 
     # Stage 2: Check governance compliance
     governance_task = PythonOperator(
-        task_id='governance',
+        task_id="governance",
         python_callable=run_stage2_governance,
     )
 
     # Stage 4: Validate cost budget
     compliance_task = PythonOperator(
-        task_id='compliance',
+        task_id="compliance",
         python_callable=run_stage4_compliance,
     )
 
@@ -694,14 +703,19 @@ with DAG('quant_daily_pipeline', schedule_interval='@daily') as dag:
 
 ```python
 # Streaming ingestion
-streaming_spec = pipeline(
-    'realtime_ticks',
-    metadata={
-        'source.type': 'kafka',
-        'source.params': {'topics': ['ticks'], ...},
-        'checkpoint.store': 'redis://prod:6379/0',
-    }
-).steps(apply_stream_events).build()
+streaming_spec = (
+    pipeline(
+        "realtime_ticks",
+        metadata={
+            "source.type": "kafka",
+            "source.params": {"topics": ["ticks"], "group_id": "ticks-consumer"},
+            "checkpoint.store": "redis://prod:6379/0",
+            # ...
+        },
+    )
+    .steps(apply_stream_events)
+    .build()
+)
 
 # Run every 100ms (micro-batches)
 scheduler.run_every(streaming_spec, interval_ms=100)
@@ -778,17 +792,19 @@ scheduler.run_every(streaming_spec, interval_ms=100)
 ```python
 # Per-pipeline budget allocation
 budgets = {
-    'daily_factor_pipeline': 1000.0,  # $1000/day
-    'realtime_ticks': 500.0,          # $500/day
-    'feature_engineering': 800.0,     # $800/day
+    "daily_factor_pipeline": 1000.0,  # $1000/day
+    "realtime_ticks": 500.0,  # $500/day
+    "feature_engineering": 800.0,  # $800/day
 }
 
 # Pre-execution cost check
-estimated_cost = estimate_run_cost(duration_s=3600, cpu=8, memory_mb=16384, rows=10M)
+estimated_cost = estimate_run_cost(
+    duration_s=3600, cpu=8, memory_mb=16384, rows=10_000_000
+)
 decision = evaluate_budget(estimated_cost, budget=budgets[pipeline_name])
 
-if decision.status != 'APPROVED':
-    alert_oncall(f'Budget exceeded: {pipeline_name} cost {estimated_cost:.2f}')
+if decision.status != "APPROVED":
+    alert_oncall(f"Budget exceeded: {pipeline_name} cost {estimated_cost:.2f}")
     raise BudgetExceededError(decision.reason)
 ```
 
@@ -813,12 +829,12 @@ if decision.status != 'APPROVED':
 ```python
 # Define PII fields once in metadata
 PORTFOLIO_PNL_METADATA = {
-    'governance.classification': 'pii',
-    'governance.redact_keys': ['account_id', 'id_card', 'broker_id'],
+    "governance.classification": "pii",
+    "governance.redact_keys": ["account_id", "id_card", "broker_id"],
 }
 
 # Automatic redaction in all non-prod environments
-if env != 'production':
+if env != "production":
     rows = redact_from_metadata(rows, PORTFOLIO_PNL_METADATA)
 ```
 
@@ -865,11 +881,12 @@ if env != 'production':
 
 ```python
 # ❌ WRONG: Uses latest data (look-ahead bias)
-@step(inputs=('ds://raw/a_share/daily_bars',), ...)
+@step(inputs=("ds://raw/a_share/daily_bars",), ...)
 def build_features(rows): ...
 
+
 # ✅ CORRECT: Uses PIT zipper (no look-ahead)
-@step(inputs=('ds://pit/a_share/daily_bars_zipper',), ...)
+@step(inputs=("ds://pit/a_share/daily_bars_zipper",), ...)
 def build_features(rows): ...
 ```
 
@@ -903,11 +920,11 @@ policy = AccessPolicy(default_allow=False)
 # ✅ CORRECT: Allow analysts to view gold-tier internal data
 policy = AccessPolicy(
     allow=(
-        AccessRule(True, roles=('analyst',), tiers=('gold',), classifications=('internal',)),
+        AccessRule(
+            True, roles=("analyst",), tiers=("gold",), classifications=("internal",)
+        ),
     ),
-    deny=(
-        AccessRule(False, roles=('analyst',), classifications=('pii',)),
-    ),
+    deny=(AccessRule(False, roles=("analyst",), classifications=("pii",)),),
     default_allow=False,
 )
 ```
@@ -938,9 +955,9 @@ python -m examples.advanced_production.streaming
 
 ```python
 profile = CostProfile(
-    cpu_per_s=0.01,     # $0.01 per CPU-second
+    cpu_per_s=0.01,  # $0.01 per CPU-second
     memory_mb_per_s=0.001,  # $0.001 per MB-second
-    row_cost=0.0001,    # $0.0001 per row
+    row_cost=0.0001,  # $0.0001 per row
 )
 ```
 
@@ -952,7 +969,7 @@ profile = CostProfile(
 
 ```python
 # Sort CDC events by (op_ts, source_seq) before merging
-events_sorted = sorted(events, key=lambda e: (e['op_ts'], e['source_seq']))
+events_sorted = sorted(events, key=lambda e: (e["op_ts"], e["source_seq"]))
 zipper = merge_cdc_events(events_sorted)
 ```
 

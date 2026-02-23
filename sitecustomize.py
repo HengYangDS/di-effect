@@ -1,7 +1,7 @@
 """Startup hooks for cache placement and coverage.
 
-Configures pycache and Hypothesis storage under var/cache and starts coverage
-when COVERAGE_PROCESS_START is set.
+Configures pycache and Hypothesis storage under var/cache and starts coverage when
+COVERAGE_PROCESS_START is set.
 """
 
 # ============================================================================

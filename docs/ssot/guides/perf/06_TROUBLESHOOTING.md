@@ -95,8 +95,9 @@ if hit_rate < 0.8:
 class MyService:
     pass
 
+
 # Register as singleton (default)
-injector.register(MyService, MyService, scope='singleton')
+injector.register(MyService, MyService, scope="singleton")
 ```
 
 #### B. Verify registration order
@@ -114,6 +115,7 @@ injector.register(Repository, Repository)  # Then dependent
 class BadService:
     def get_dependency(self):
         return injector.resolve(SomeService)  # Not cached
+
 
 # Use this pattern instead
 @attrs.define
@@ -164,9 +166,7 @@ with injector.scope() as scoped_injector:
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
 
-config = DIConfig(
-    limits=ResourceLimits(max_singletons=10000)  # Limit cache size
-)
+config = DIConfig(limits=ResourceLimits(max_singletons=10000))  # Limit cache size
 injector = Injector(config=config)
 ```
 
@@ -240,7 +240,7 @@ pr.enable()
 injector.compile_spec(computation)
 
 pr.disable()
-pr.print_stats(sort='cumulative')
+pr.print_stats(sort="cumulative")
 ```
 
 ### 5. Excessive Dependencies
@@ -274,6 +274,7 @@ class ServiceA:
     def __init__(self, db: Database, cache: Cache, logger: Logger):  # Not recommended
         ...
 
+
 # Depend on interfaces/protocols
 class ServiceB:
     def __init__(self, storage: StorageProtocol):  # Recommended
@@ -291,6 +292,7 @@ class AppContext:
     cache: Cache
     logger: Logger
 
+
 # Depend on context
 class Service:
     def __init__(self, context: AppContext):
@@ -301,6 +303,7 @@ class Service:
 
 ```python
 from di_effect_core.runtime.lazy import Lazy
+
 
 @attrs.define
 class Service:
@@ -355,11 +358,13 @@ injector = Injector(config=config)
 # Use Lazy[T] to break cycles
 @attrs.define
 class ServiceA:
-    b: Lazy['ServiceB']  # Lazy reference
+    b: Lazy["ServiceB"]  # Lazy reference
+
 
 @attrs.define
 class ServiceB:
     a: ServiceA  # Direct reference
+
 
 # This works - no cycle
 ```
@@ -420,11 +425,7 @@ def test_resolution(benchmark):
         # Fresh state
         return (injector,), {}
 
-    benchmark.pedantic(
-        lambda inj: inj.resolve(Service),
-        setup=setup,
-        rounds=100
-    )
+    benchmark.pedantic(lambda inj: inj.resolve(Service), setup=setup, rounds=100)
 ```
 
 ---
@@ -437,7 +438,7 @@ def test_resolution(benchmark):
 import logging
 
 logging.basicConfig(level=logging.DEBUG)
-logger = logging.getLogger('di_effect')
+logger = logging.getLogger("di_effect")
 logger.setLevel(logging.DEBUG)
 
 # Now resolution will log detailed info
@@ -481,7 +482,7 @@ for _ in range(1000):
 pr.disable()
 
 stats = pstats.Stats(pr)
-stats.sort_stats('cumulative')
+stats.sort_stats("cumulative")
 stats.print_stats(20)  # Top 20 functions
 ```
 
@@ -490,10 +491,12 @@ stats.print_stats(20)  # Top 20 functions
 ```python
 from memory_profiler import profile
 
+
 @profile
 def resolve_many():
     for _ in range(1000):
         service = injector.resolve(MyService)
+
 
 resolve_many()
 ```
@@ -545,10 +548,12 @@ logger.info("Metrics: %s", metrics)
 from di_effect_core.injector.core import Injector
 import attrs
 
+
 @attrs.define
 class SlowService:
     # ... minimal code to reproduce
     pass
+
 
 injector = Injector()
 injector.register(SlowService, SlowService)

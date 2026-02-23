@@ -129,7 +129,6 @@ def cast(
         [1, 2, 3]
         >>> cast(None, Union[int, None])
         None
-
     """
     _validate_cast_inputs(delim, _depth)
 

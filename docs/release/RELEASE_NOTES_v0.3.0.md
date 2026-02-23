@@ -149,7 +149,7 @@ All packages use new structure. Update imports:
 
 ```python
 # Before (old structure)
-from di_effect import ...
+from di_effect import Effect, Injector, Result
 
 # After (new structure)
 from di_effect_core import Result, Effect, Injector
@@ -163,13 +163,19 @@ Explicit binding now required:
 ```python
 # Before (implicit global)
 from di_effect import di
+
+
 @di.register
 class Service: ...
 
+
 # After (explicit binding)
 from di_effect_core.dsl import di
+
 injector = Injector()
 di = di.use(injector)  # ← Required!
+
+
 @di.register
 class Service: ...
 ```
@@ -287,6 +293,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
 
    ```python
    from di_effect_core.dsl import di
+
    injector = Injector()
    di = di.use(injector)  # Add this line
    ```

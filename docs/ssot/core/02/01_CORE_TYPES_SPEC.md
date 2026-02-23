@@ -90,7 +90,7 @@ from typing_extensions import TypeAlias
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
-Effect: TypeAlias = Callable[[R], Result[E, T]] # ctx + Result composition
+Effect: TypeAlias = Callable[[R], Result[E, T]]  # ctx + Result composition
 ```
 
 ```mermaid
@@ -158,35 +158,43 @@ ADR-002: separate Effect architecture
 ADR-001: frozen for immutability
 ADR-023: Result semantics
 """
+
 from typing import Generic, Callable, TypeVar
 from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
-U = TypeVar('U')
+
+U = TypeVar("U")
+
 
 @frozen(slots=True)
 class Effect(Generic[R, E, T]):
     """Pure composition of ctx + Result."""
+
     _fn: Callable[[R], Result[E, T]]
 
     @classmethod
-    def pure(cls, value: T) -> 'Effect[R, E, T]':
+    def pure(cls, value: T) -> "Effect[R, E, T]":
         """Value lift: T -> Effect[R, E, T]."""
         return cls(lambda _ctx: Result.success(value))
 
-    def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
+    def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         """Functor map: (T -> U) -> Effect[R, E, U]."""
+
         def _mapped(ctx: R) -> Result[E, U]:
             return self._fn(ctx).map(f)
+
         return Effect(_mapped)
 
-    def flat_map(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
+    def flat_map(self, f: Callable[[T], "Effect[R, E, U]"]) -> "Effect[R, E, U]":
         """Monad flat_map: (T -> Effect[R, E, U]) -> Effect[R, E, U]."""
+
         def _chained(ctx: R) -> Result[E, U]:
             result = self._fn(ctx)
             if result.is_success():
                 return f(result.value)._fn(ctx)
             return result
+
         return Effect(_chained)
 
     def run(self, ctx: R) -> Result[E, T]:
@@ -217,24 +225,31 @@ class Effect(Generic[R, E, T]):
 from typing import Any
 from di_effect_core.runtime.effect import Effect
 
+
 def test_left_identity() -> Any:
     ctx: dict = {}
+
     def f(x: int) -> Effect[dict, Exception, int]:
         return Effect.pure(x * 2)
 
     assert Effect.pure(10).flat_map(f).run(ctx) == f(10).run(ctx)
 
+
 # Right identity
+
 
 def test_right_identity() -> Any:
     ctx: dict = {}
     m = Effect.pure(42)
     assert m.flat_map(Effect.pure).run(ctx) == m.run(ctx)
 
+
 # Associativity
+
 
 def test_associativity() -> Any:
     ctx: dict = {}
+
     def f(x: int) -> Effect[dict, Exception, int]:
         return Effect.pure(x + 1)
 
@@ -266,12 +281,14 @@ from typing import Generic, Tuple, TypeVar
 from di_effect_compat.map_backend import MapBackend, map_backend
 from di_effect_core.runtime.effect import Effect
 
-R = TypeVar('R')
-E = TypeVar('E')
-T = TypeVar('T')
+R = TypeVar("R")
+E = TypeVar("E")
+T = TypeVar("T")
+
 
 class Computation(Generic[R, E, T]):
     """Effect + dependency metadata + extensions."""
+
     effect: Effect[R, E, T]
     dep: MapBackend
     extensions: Tuple[object, ...]
@@ -358,11 +375,17 @@ ADR-002: separate Effect/Computation layers
 ADR-008: compat.cache.cached_property
 ADR-023: Result semantics
 """
+
 from typing import Generic, Callable, Dict, Any, Tuple
 import inspect
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property
-from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
+from di_effect_compat.map_backend import (
+    MapBackend,
+    MapBackendSelection,
+    map_backend,
+    select_map_backend,
+)
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
@@ -370,13 +393,15 @@ from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
+
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
     """Policy wrapper over Effect + dependency metadata + extension hooks."""
+
     _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
     map_backend_selection: MapBackendSelection = field(
-        factory=lambda: select_map_backend('auto'),
+        factory=lambda: select_map_backend("auto"),
         kw_only=True,
         repr=False,
     )
@@ -385,19 +410,24 @@ class Computation(Generic[R, E, T]):
     hooks: Tuple[Any, ...] = ()
 
     @classmethod
-    def from_function(cls, fn: Callable[..., Result[E, T]]) -> 'Computation[Dict[str, Any], E, T]':
+    def from_function(
+        cls, fn: Callable[..., Result[E, T]]
+    ) -> "Computation[Dict[str, Any], E, T]":
         """Create Computation from user function (must return Result)."""
+
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
             if not isinstance(value, Result):
-                raise ContractError('Computation must return Result')
+                raise ContractError("Computation must return Result")
             return value
+
         return cls(_fn=fn, effect=Effect(_run))
 
     @cached_property
     def dep(self) -> MapBackend:
         """Lazy dependency analysis (explicit markers only)."""
         from typing import get_type_hints
+
         sig = inspect.signature(self._fn)
         hints = get_type_hints(self._fn)
 
@@ -406,7 +436,10 @@ class Computation(Generic[R, E, T]):
             if name not in hints:
                 continue
             spec = parse_param_annotation(name, hints[name])
-            if spec.kind in (KIND_INJECT, KIND_VALUE, KIND_CONFIG) and spec.target is not None:
+            if (
+                spec.kind in (KIND_INJECT, KIND_VALUE, KIND_CONFIG)
+                and spec.target is not None
+            ):
                 dep_map = dep_map.set(name, spec.target)
         return dep_map
 ```
@@ -517,19 +550,23 @@ flowchart LR
 
 ```python
 """Scope - dependency lifecycle strategy (ADR-005)."""
+
 from enum import Enum
 from di_effect_compat.attrs import frozen
 from typing import Any, Callable
 
+
 class Scope(Enum):
-    SINGLETON = 'singleton'
-    TRANSIENT = 'transient'
-    REQUEST = 'request'
-    SESSION = 'session'
+    SINGLETON = "singleton"
+    TRANSIENT = "transient"
+    REQUEST = "request"
+    SESSION = "session"
+
 
 @frozen(slots=True)
 class Registration:
     """Dependency registration info (ADR-001)."""
+
     factory: Callable[[], Any]
     scope: Scope
 ```
@@ -548,6 +585,7 @@ class Registration:
 
 ```python
 """DependencyGraph - dependency graph (ADR-001/ADR-033)."""
+
 from typing import List
 from graphlib import CycleError, TopologicalSorter
 
@@ -557,6 +595,7 @@ from pyrsistent import pmap, pset, PMap, PSet
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
 
+
 @frozen(slots=True)
 class DependencyGraph:
     """Immutable graph with structural sharing."""
@@ -564,7 +603,7 @@ class DependencyGraph:
     _nodes: PSet[DepKey] = field(factory=pset)
     _edges: PMap[DepKey, PSet[DepKey]] = field(factory=pmap)
 
-    def add_edge(self, dependent: DepKey, dependency: DepKey) -> 'DependencyGraph':
+    def add_edge(self, dependent: DepKey, dependency: DepKey) -> "DependencyGraph":
         """Add edge: dependency -> dependent (returns new graph)."""
         dependencies = self._edges.get(dependent, pset()).add(dependency)
         return evolve(
@@ -603,14 +642,19 @@ class DependencyGraph:
 
 ```python
 """DI errors (inherit di_effect_core.exceptions.Error)."""
+
 from di_effect_core.exceptions.base import Error
+
 
 class DependencyNotFoundError(Error):
     """Dependency not registered (with suggestions)."""
+
     pass
+
 
 class DependencyCycleError(Error):
     """Cycle detection."""
+
     pass
 ```
 
@@ -618,6 +662,7 @@ class DependencyCycleError(Error):
 
 ```python
 """Injector - DI injector (ADR-003, ADR-005)."""
+
 from typing import Callable, List, Type
 
 from di_effect_core.computation.core import Computation
@@ -630,8 +675,10 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
 
+
 class DIConfig:
     pass
+
 
 class Injector:
     """Single-thread DI injector."""
@@ -642,8 +689,12 @@ class Injector:
         self._version = self._registry.get_global_version()
         self._scope = ScopeManager(self._version)
 
-    def register(self, dep_type: Type[T], factory: Callable[[], T],
-        scope: Scope = Scope.SINGLETON) -> None:
+    def register(
+        self,
+        dep_type: Type[T],
+        factory: Callable[[], T],
+        scope: Scope = Scope.SINGLETON,
+    ) -> None:
         """Register dependency."""
         self._registry.register(dep_type, factory, scope=scope)
         self._graph.add_node(self._type_to_key(dep_type))
@@ -682,20 +733,25 @@ class Injector:
 
 ```python
 """ThreadSafeInjector - thread-safe injector (ADR-012)."""
+
 import threading
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.scope.manager import ScopeManager
 
+
 class DIConfig:
     pass
+
 
 class ThreadSafeInjector(Injector):
     """Lock-free reads, locked Scope writes."""
 
     def __init__(self, config: DIConfig = None) -> None:
         super().__init__(config)
-        self._scope = ScopeManager(self._registry.get_global_version(), lock=threading.Lock())
+        self._scope = ScopeManager(
+            self._registry.get_global_version(), lock=threading.Lock()
+        )
 ```
 
 #### 3.2.5 AsyncInjector - ADR-010
@@ -712,24 +768,31 @@ class ThreadSafeInjector(Injector):
 
 ```python
 """AsyncInjector - async DI injector (ADR-010)."""
+
 import asyncio
 from typing import Any, Dict, List, Mapping, Type, TypeVar
 from di_effect_core.concurrency.asyncio import to_thread
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.scope.manager import ScopeManager
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class DIConfig:
     pass
+
+
 from di_effect_core.registry.registry import Registry
+
 
 class AsyncInjector:
     """Full async support."""
 
     def __init__(self, config: DIConfig = None) -> None:
         self._registry = Registry()
-        self._scope = ScopeManager(self._registry.get_global_version(), lock=asyncio.Lock())
+        self._scope = ScopeManager(
+            self._registry.get_global_version(), lock=asyncio.Lock()
+        )
 
     async def resolve(self, dep_type: Type[T], path: List[Type] = None) -> T:
         """Async resolve (supports sync/async factories)."""
@@ -738,9 +801,13 @@ class AsyncInjector:
             raise DependencyNotFoundError(dep_type, [], self._registry)
         if asyncio.iscoroutinefunction(reg.factory):
             return await self._scope.get_instance_async(dep_type, reg, reg.factory)
-        return await self._scope.get_instance_async(dep_type, reg, lambda: to_thread(reg.factory))
+        return await self._scope.get_instance_async(
+            dep_type, reg, lambda: to_thread(reg.factory)
+        )
 
-    async def resolve_all(self, dep: Mapping[str, Type], overrides: Dict[str, Any] = None) -> Dict[str, Any]:
+    async def resolve_all(
+        self, dep: Mapping[str, Type], overrides: Dict[str, Any] = None
+    ) -> Dict[str, Any]:
         """Concurrent resolution (asyncio.gather)."""
         overrides = overrides or {}
         to_resolve = {k: v for k, v in dep.items() if k not in overrides}
@@ -778,27 +845,32 @@ class AsyncInjector:
 
 ```python
 """DIConfig - injector configuration (ADR-013, ADR-016, ADR-036)."""
+
 from typing import Optional, Union
 
 from di_effect_compat.attrs import frozen
 
+
 @frozen(slots=True)
 class ResourceLimits:
     """Resource limit settings (ADR-036)."""
+
     max_resolution_depth: Optional[int] = 100
     max_graph_size: Optional[int] = 10000
     max_singletons: Optional[int] = 10000
     resolution_timeout_ms: Optional[int] = 30000
     factory_timeout_ms: Optional[int] = 5000
 
+
 @frozen(slots=True)
 class DIConfig:
     """Injector configuration."""
+
     # Compilation config (ADR-013)
     auto_compile: bool = True
     compile_threshold: int = 2
     compile_cache_size: int = 1000
-    plan_cache_policy: str = 'valid'
+    plan_cache_policy: str = "valid"
     plan_cache_auto_prune: bool = False
     share_plan_cache: bool = False
 
@@ -809,7 +881,7 @@ class DIConfig:
 
     # Validation/diagnostics config
     strict_markers: Union[bool, str] = True  # True / False / 'warn'
-    diagnostics_level: str = 'summary'
+    diagnostics_level: str = "summary"
     map_backend_mode: Optional[str] = None
 
     # Resource limits (ADR-036)
@@ -848,11 +920,13 @@ flowchart LR
 
 ```python
 """Lazy[T] - lazy proxy (dependency: lazy-object-proxy)."""
+
 from typing import Callable, Generic, Optional, Type, TypeVar, Any
 from lazy_object_proxy import Proxy
 from di_effect_core.markers.injection import Inject
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class Lazy(Generic[T]):
     """Create a lazy proxy to break cycles.
@@ -866,6 +940,7 @@ class Lazy(Generic[T]):
         def __init__(self, a: Lazy[Inject[A]]) -> None: # Lazy breaks the cycle
             self.a = a
     """
+
     def __init__(self, dep_type: Type[T], resolver: Callable[[], T]) -> None:
         self._dep_type = dep_type
         self._resolver = resolver
@@ -896,6 +971,7 @@ order). **ExecutionPlan structure**:
 
 ```python
 """ExecutionPlan - compiled execution plan (ADR-013)."""
+
 from typing import Any, Optional, Tuple
 
 from di_effect_compat.attrs import frozen
@@ -905,11 +981,13 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.result.core import Result
 
+
 @frozen(slots=True)
 class ExecutionPlan:
     """Compiled execution plan (immutable)."""
+
     computation: Computation
-    dependencies: Tuple['PlanDependency', ...]
+    dependencies: Tuple["PlanDependency", ...]
     precompiled: Tuple[Tuple[str, DepKey, Registration], ...]
     lazy: Tuple[Tuple[str, DepKey], ...]
     dynamic: Tuple[Tuple[str, Any], ...]
@@ -918,7 +996,10 @@ class ExecutionPlan:
 
     def is_valid(self, registry_version: int, graph_version: int) -> bool:
         """Check plan validity (version match)."""
-        return self.registry_version == registry_version and self.graph_version == graph_version
+        return (
+            self.registry_version == registry_version
+            and self.graph_version == graph_version
+        )
 
     def run(self, injector: Injector, overrides: dict) -> Result:
         resolve_precompiled = injector._resolve_precompiled
@@ -942,12 +1023,18 @@ class ExecutionPlan:
             resolved.update(overrides)
             return self.computation.effect.run(resolved)
 
-        resolved = {name: resolve_precompiled(dep_key, reg) for name, dep_key, reg in self.precompiled}
+        resolved = {
+            name: resolve_precompiled(dep_key, reg)
+            for name, dep_key, reg in self.precompiled
+        }
         if self.lazy:
             resolved.update({name: make_lazy(dep_key) for name, dep_key in self.lazy})
         if self.dynamic:
-            resolved.update({name: resolve_dependency(dep_type) for name, dep_type in self.dynamic})
+            resolved.update(
+                {name: resolve_dependency(dep_type) for name, dep_type in self.dynamic}
+            )
         return self.computation.effect.run(resolved)
+
 
 @frozen(slots=True)
 class PlanDependency:

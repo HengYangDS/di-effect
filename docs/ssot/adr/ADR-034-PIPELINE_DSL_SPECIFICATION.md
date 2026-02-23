@@ -273,6 +273,7 @@ from pyrsistent.typing import PMap
 from di_effect_core.computation.core import Computation
 from di_effect_core.runtime.effect import Effect
 
+
 @frozen
 class StepSpec:
     name: str
@@ -280,6 +281,7 @@ class StepSpec:
     inputs: Tuple[str, ...] = ()
     outputs: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
+
 
 @frozen
 class PipelineSpec:

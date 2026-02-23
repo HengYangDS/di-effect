@@ -41,7 +41,7 @@ base = [
   "pytest-asyncio>=0.21",
   "allure-pytest>=2.13.0",
   "hypothesis>=6.0",
-  "interrogate>=1.5.0",
+  "docstr-coverage>=2.3.2",
 ]
 "python_version < '3.8'" = [
   "tox<4",
@@ -61,6 +61,10 @@ base = [
   "import-linter==2.10",
   "grimp==3.14",
   "pylint==4.0.5",
+  "bandit[toml]==1.9.3",
+  "pip-audit==2.10.0",
+  "pydeps==3.0.2",
+  "pyan3==1.2.0",
 ]
 "python_version < '3.14'" = [
   "docformatter==1.7.5",
@@ -512,23 +516,6 @@ docstring-code-line-length = "dynamic"
 [tool.docformatter]
 wrap-summaries = 100
 wrap-descriptions = 100
-
-[tool.interrogate]
-fail-under = 95
-ignore-init-module = true
-ignore-private = true
-ignore-semiprivate = true
-exclude = [
-  "tests",
-  "examples",
-  "scripts",
-  "tools",
-  "docs",
-  "var",
-  "build",
-  "dist",
-  ".venv",
-]
 
 [tool.pydoclint]
 style = "google"

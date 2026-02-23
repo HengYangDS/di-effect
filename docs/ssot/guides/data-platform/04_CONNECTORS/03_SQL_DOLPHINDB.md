@@ -31,15 +31,12 @@ Key takeaways:
 ```python
 from di_effect_data.pipeline.steps import pipeline, sql_step
 
-etl = (
-    pipeline('orders_etl')
-    .steps(
-        sql_step(
-            name='extract_orders',
-            path='sql/orders_extract.sql',
-            dialect='postgres',
-            outputs=('orders_raw',),
-        )
+etl = pipeline("orders_etl").steps(
+    sql_step(
+        name="extract_orders",
+        path="sql/orders_extract.sql",
+        dialect="postgres",
+        outputs=("orders_raw",),
     )
 )
 ```
@@ -54,10 +51,13 @@ from di_effect_db.sql import build_sql_params
 from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
 
-def run_step(executor: SqlExecutor, meta: Mapping[str, object], runtime_ctx: Mapping[str, object]) -> object:
+
+def run_step(
+    executor: SqlExecutor, meta: Mapping[str, object], runtime_ctx: Mapping[str, object]
+) -> object:
     params = build_sql_params(meta, runtime_ctx)
     mode = resolve_sql_mode(meta)
-    return run_sql_step(executor, path=meta['sql.path'], params=params, mode=mode)
+    return run_sql_step(executor, path=meta["sql.path"], params=params, mode=mode)
 ```
 
 Notes:
@@ -87,9 +87,11 @@ from di_effect_db.sql import SqlExecutor
 from di_effect_db.sqlalchemy.executor import SqlAlchemyExecutor
 from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
 
+
 @frozen(slots=True)
 class DbConfig:
     dsn: str
+
 
 @di.pure
 def sql_executor(configuration: Inject[DbConfig]) -> SqlExecutor:
@@ -108,10 +110,14 @@ from di_effect_db.sqlalchemy.providers import sqlalchemy_session_factory
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.sessions.scope import connection_scope
 
-engine = create_sqlalchemy_engine('postgresql://admin:ChangeMe_123!@localhost/db')
-session_factory = create_sqlalchemy_session_factory(engine, autoflush=False, expire_on_commit=False)
+engine = create_sqlalchemy_engine("postgresql://admin:ChangeMe_123!@localhost/db")
+session_factory = create_sqlalchemy_session_factory(
+    engine, autoflush=False, expire_on_commit=False
+)
 
-pool = create_postgres_pool('postgres://admin:ChangeMe_123!@localhost/db', min_size=1, max_size=10)
+pool = create_postgres_pool(
+    "postgres://admin:ChangeMe_123!@localhost/db", min_size=1, max_size=10
+)
 
 with connection_scope(pool) as conn:
     # run SQL with conn
@@ -119,8 +125,8 @@ with connection_scope(pool) as conn:
 
 # DI provider wiring (optional)
 session_factory = sqlalchemy_session_factory(
-    SqlAlchemyEngineConfig(url='postgresql://admin:ChangeMe_123!@localhost/db'),
-    SqlAlchemySessionConfig(session_kwargs={'autoflush': False}),
+    SqlAlchemyEngineConfig(url="postgresql://admin:ChangeMe_123!@localhost/db"),
+    SqlAlchemySessionConfig(session_kwargs={"autoflush": False}),
 )
 ```
 
@@ -135,8 +141,8 @@ Notes:
 
 ```python
 DATASETS = {
-    'orders_snapshot': {'uri': 's3://warehouse/orders_snapshot', 'format': 'parquet'},
-    'orders_raw': {'uri': '/data/orders_raw.csv', 'format': 'csv'},
+    "orders_snapshot": {"uri": "s3://warehouse/orders_snapshot", "format": "parquet"},
+    "orders_raw": {"uri": "/data/orders_raw.csv", "format": "csv"},
 }
 ```
 
@@ -159,31 +165,30 @@ from di_effect_data.io_spec.duckdb import duckdb_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import pipeline, step, extract_step, load_step
 
-SRC = rdbms_source(table='orders')
+SRC = rdbms_source(table="orders")
 SRC.update(
     {
-        'sql.path': 'sql/orders_extract.sql',
-        'sql.dialect': 'postgres',
-        'sql.params': {'ds': '2024-01-01'},
+        "sql.path": "sql/orders_extract.sql",
+        "sql.dialect": "postgres",
+        "sql.params": {"ds": "2024-01-01"},
     }
 )
 SINK = duckdb_sink(
-    table='orders',
-    database='/data/warehouse.duckdb',
-    mode='append',
+    table="orders",
+    database="/data/warehouse.duckdb",
+    mode="append",
 )
+
 
 @step
 def transform(rows: object) -> object:
     return rows
 
-etl = (
-    pipeline('orders_unified')
-    .steps(
-        extract_step(name='extract_orders', source=SRC, outputs=('orders_stage',)),
-        transform,
-        load_step(name='load_orders', inputs=('orders_stage',), sink=SINK),
-    )
+
+etl = pipeline("orders_unified").steps(
+    extract_step(name="extract_orders", source=SRC, outputs=("orders_stage",)),
+    transform,
+    load_step(name="load_orders", inputs=("orders_stage",), sink=SINK),
 )
 ```
 
@@ -199,13 +204,15 @@ from typing import Mapping
 
 from typing_extensions import Protocol
 
+
 class SourceConnector(Protocol):
     def extract(self, meta: Mapping[str, object]) -> object:
-        raise NotImplementedError('SourceConnector.extract must be implemented')
+        raise NotImplementedError("SourceConnector.extract must be implemented")
+
 
 class SinkConnector(Protocol):
     def load(self, data: object, meta: Mapping[str, object]) -> object:
-        raise NotImplementedError('SinkConnector.load must be implemented')
+        raise NotImplementedError("SinkConnector.load must be implemented")
 ```
 
 Notes:
@@ -257,11 +264,11 @@ Example (TSDB target):
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 
 sink = dolphindb_sink(
-    database='dfs://warehouse',
-    table='a_share_daily',
-    table_type='tsdb',
-    table_partition={'type': 'hash', 'columns': ['symbol'], 'buckets': 32},
-    table_options={'compression': 'lz4', 'sort_cols': ['symbol', 'trade_date']},
+    database="dfs://warehouse",
+    table="a_share_daily",
+    table_type="tsdb",
+    table_partition={"type": "hash", "columns": ["symbol"], "buckets": 32},
+    table_options={"compression": "lz4", "sort_cols": ["symbol", "trade_date"]},
 )
 ```
 
@@ -323,20 +330,20 @@ Example:
 
 ```python
 extract_step(
-    name='extract_api',
+    name="extract_api",
     source={
-        'type': 'api',
-        'url': 'https://api.example.com/orders',
-        'params': {'timeout_s': 10},
+        "type": "api",
+        "url": "https://api.example.com/orders",
+        "params": {"timeout_s": 10},
     },
     metadata={
-        'source.retry.attempts': 3,
-        'source.retry.wait_s': 1.0,
-        'source.retry.backoff': 2.0,
-        'source.retry.max_wait_s': 8.0,
-        'source.retry.on_status': '429,500,502,503,504',
+        "source.retry.attempts": 3,
+        "source.retry.wait_s": 1.0,
+        "source.retry.backoff": 2.0,
+        "source.retry.max_wait_s": 8.0,
+        "source.retry.on_status": "429,500,502,503,504",
     },
-    outputs=('orders_raw',),
+    outputs=("orders_raw",),
 )
 ```
 
@@ -345,23 +352,20 @@ extract_step(
 ```python
 from di_effect_data.pipeline.steps import pipeline, sql_step, dolphindb_step
 
-sql_to_ddb = (
-    pipeline('orders_elt')
-    .steps(
-        sql_step(
-            name='extract_orders',
-            path='sql/orders_extract.sql',
-            dialect='postgres',
-            outputs=('orders_stage',),
-        ),
-        dolphindb_step(
-            name='load_orders',
-            script_path='ddb/load_orders.dos',
-            inputs=('orders_stage',),
-            outputs=('dwd_orders_detail',),
-            metadata={'ddb.target.table': 'orders_detail'},
-        ),
-    )
+sql_to_ddb = pipeline("orders_elt").steps(
+    sql_step(
+        name="extract_orders",
+        path="sql/orders_extract.sql",
+        dialect="postgres",
+        outputs=("orders_stage",),
+    ),
+    dolphindb_step(
+        name="load_orders",
+        script_path="ddb/load_orders.dos",
+        inputs=("orders_stage",),
+        outputs=("dwd_orders_detail",),
+        metadata={"ddb.target.table": "orders_detail"},
+    ),
 )
 ```
 
@@ -379,9 +383,10 @@ from typing import Mapping
 
 from typing_extensions import Protocol
 
+
 class DolphinDbClient(Protocol):
     def run_script(self, path: str, params: Mapping[str, object]) -> object:
-        raise NotImplementedError('DolphinDbClient.run_script must be implemented')
+        raise NotImplementedError("DolphinDbClient.run_script must be implemented")
 ```
 
 Notes:
@@ -406,43 +411,40 @@ from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
-PRIMARY = rdbms_source(table='orders')
+PRIMARY = rdbms_source(table="orders")
 PRIMARY.update(
     {
-        'sql.path': 'sql/orders_primary.sql',
-        'sql.dialect': 'postgres',
-        'source.candidates': ['s3://raw/orders_backup'],
-        'source.failover.mode': 'auto',
-        'source.degrade.policy': 'last_success',
-        'source.degrade.max_staleness_s': 86400,
+        "sql.path": "sql/orders_primary.sql",
+        "sql.dialect": "postgres",
+        "source.candidates": ["s3://raw/orders_backup"],
+        "source.failover.mode": "auto",
+        "source.degrade.policy": "last_success",
+        "source.degrade.max_staleness_s": 86400,
     }
 )
 
-BACKUP = s3_source(uri='s3://raw/orders_backup', fmt='parquet')
+BACKUP = s3_source(uri="s3://raw/orders_backup", fmt="parquet")
 
-fusion = (
-    pipeline('orders_fusion')
-    .steps(
-        extract_step(name='extract_primary', source=PRIMARY, outputs=('orders_a',)),
-        extract_step(name='extract_backup', source=BACKUP, outputs=('orders_b',)),
-        sql_step(
-            name='merge_orders',
-            path='sql/merge_orders.sql',
-            dialect='postgres',
-            inputs=('orders_a', 'orders_b'),
-            outputs=('orders_curated',),
-            metadata={
-                'sql.mode': 'execute',
-                'sink.mode': 'merge',
-                'backfill.dedup_key': 'order_id',
-                'source.params': {
-                    'merge_key': 'order_id',
-                    'merge_ts': 'updated_at',
-                    'source_priority': ['orders_a', 'orders_b'],
-                },
+fusion = pipeline("orders_fusion").steps(
+    extract_step(name="extract_primary", source=PRIMARY, outputs=("orders_a",)),
+    extract_step(name="extract_backup", source=BACKUP, outputs=("orders_b",)),
+    sql_step(
+        name="merge_orders",
+        path="sql/merge_orders.sql",
+        dialect="postgres",
+        inputs=("orders_a", "orders_b"),
+        outputs=("orders_curated",),
+        metadata={
+            "sql.mode": "execute",
+            "sink.mode": "merge",
+            "backfill.dedup_key": "order_id",
+            "source.params": {
+                "merge_key": "order_id",
+                "merge_ts": "updated_at",
+                "source_priority": ["orders_a", "orders_b"],
             },
-        ),
-    )
+        },
+    ),
 )
 ```
 
@@ -610,23 +612,20 @@ DSL example (multi-source merge):
 ```python
 from di_effect_data.pipeline.steps import pipeline, merge_step
 
-merge_orders = (
-    pipeline('orders_merge')
-    .steps(
-        merge_step(
-            name='merge_orders',
-            inputs=('ds://raw/orders_a', 'ds://raw/orders_b'),
-            outputs=('ds://curated/orders',),
-            metadata={
-                'sink.mode': 'merge',
-                'backfill.dedup_key': 'order_id',
-                'source.params': {
-                    'merge_key': 'order_id',
-                    'merge_ts': 'updated_at',
-                    'source_priority': ['orders_a', 'orders_b'],
-                },
+merge_orders = pipeline("orders_merge").steps(
+    merge_step(
+        name="merge_orders",
+        inputs=("ds://raw/orders_a", "ds://raw/orders_b"),
+        outputs=("ds://curated/orders",),
+        metadata={
+            "sink.mode": "merge",
+            "backfill.dedup_key": "order_id",
+            "source.params": {
+                "merge_key": "order_id",
+                "merge_ts": "updated_at",
+                "source_priority": ["orders_a", "orders_b"],
             },
-        )
+        },
     )
 )
 ```
@@ -663,20 +662,17 @@ Key takeaways:
 ```python
 from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
-ddb = (
-    pipeline('orders_dwd')
-    .steps(
-        dolphindb_step(
-            name='derive_orders',
-            script_path='ddb/derive_orders.dos',
-            params={'src_db': 'dfs://ods', 'src_table': 'orders'},
-            metadata={
-                'ddb.database': 'dfs://dwd',
-                'ddb.target.table': 'orders_detail',
-            },
-            inputs=('ods_orders',),
-            outputs=('dwd_orders_detail',),
-        )
+ddb = pipeline("orders_dwd").steps(
+    dolphindb_step(
+        name="derive_orders",
+        script_path="ddb/derive_orders.dos",
+        params={"src_db": "dfs://ods", "src_table": "orders"},
+        metadata={
+            "ddb.database": "dfs://dwd",
+            "ddb.target.table": "orders_detail",
+        },
+        inputs=("ods_orders",),
+        outputs=("dwd_orders_detail",),
     )
 )
 ```
@@ -698,15 +694,18 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
+
 class DolphinDbClient:
     def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
         return None
+
 
 class DolphinDbSession(DolphinDbClient):
     def __init__(self, url: str, user: str, password: str) -> None:
         self.url = url
         self.user = user
         self.password = password
+
 
 def run_ddb_step(
     client: DolphinDbClient,
@@ -715,15 +714,19 @@ def run_ddb_step(
 ) -> object:
     return client.run_script(script_path, params)
 
+
 @frozen(slots=True)
 class DdbConfig:
     url: str
     user: str
     password: str
 
+
 @di.pure
 def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
-    return DolphinDbSession(configuration.url, configuration.user, configuration.password)
+    return DolphinDbSession(
+        configuration.url, configuration.user, configuration.password
+    )
 ```
 
 Notes:
@@ -741,6 +744,7 @@ Pooling (optional):
 from di_effect_db.dolphindb.pool import DolphinDbSessionPool
 from di_effect_db.dolphindb.pool import DolphinDbPooledClient
 
+
 @frozen(slots=True)
 class DdbPoolConfig:
     url: str
@@ -748,6 +752,7 @@ class DdbPoolConfig:
     password: str
     pool_size: int = 5
     keepalive_s: float = 0.0
+
 
 @di.pure
 def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
@@ -758,6 +763,7 @@ def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool
         max_size=configuration.pool_size,
         keepalive_s=configuration.keepalive_s,
     )
+
 
 @di.pure
 def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
@@ -778,24 +784,21 @@ def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClie
 ```python
 from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
-layered = (
-    pipeline('orders_layers')
-    .steps(
-        dolphindb_step(
-            name='ods_to_dwd',
-            script_path='ddb/ods_to_dwd.dos',
-            inputs=('ods_orders',),
-            outputs=('dwd_orders_detail',),
-            metadata={'ddb.target.table': 'orders_detail'},
-        ),
-        dolphindb_step(
-            name='dwd_to_dm',
-            script_path='ddb/dwd_to_dm.dos',
-            inputs=('dwd_orders_detail',),
-            outputs=('dm_orders_summary',),
-            metadata={'ddb.target.table': 'orders_summary'},
-        ),
-    )
+layered = pipeline("orders_layers").steps(
+    dolphindb_step(
+        name="ods_to_dwd",
+        script_path="ddb/ods_to_dwd.dos",
+        inputs=("ods_orders",),
+        outputs=("dwd_orders_detail",),
+        metadata={"ddb.target.table": "orders_detail"},
+    ),
+    dolphindb_step(
+        name="dwd_to_dm",
+        script_path="ddb/dwd_to_dm.dos",
+        inputs=("dwd_orders_detail",),
+        outputs=("dm_orders_summary",),
+        metadata={"ddb.target.table": "orders_summary"},
+    ),
 )
 ```
 
@@ -808,13 +811,16 @@ Notes:
 
 ```python
 pipeline_meta = {
-    'release.version': '2.1.0',
+    "release.version": "2.1.0",
 }
 
 script_registry = {
-    'extract': {'path': 'sql/orders_extract.sql', 'hash': 'sha256:0123456789abcdef'},
-    'transform': {'path': 'sql/transform_orders.sql', 'hash': 'sha256:abcdef0123456789'},
-    'load': {'path': 'sql/load_orders.sql', 'hash': 'sha256:fedcba9876543210'},
+    "extract": {"path": "sql/orders_extract.sql", "hash": "sha256:0123456789abcdef"},
+    "transform": {
+        "path": "sql/transform_orders.sql",
+        "hash": "sha256:abcdef0123456789",
+    },
+    "load": {"path": "sql/load_orders.sql", "hash": "sha256:fedcba9876543210"},
 }
 ```
 

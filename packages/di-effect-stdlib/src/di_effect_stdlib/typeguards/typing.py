@@ -55,6 +55,5 @@ def has_type_args(args: tuple) -> bool:
         False
         >>> has_type_args(())
         False
-
     """
     return bool(args) and not _is_any_type(args[0])

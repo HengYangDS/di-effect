@@ -26,8 +26,8 @@ from examples.orchestration._factor_scheduler.types import FactorResult
 class FactorScheduler:
     """Daily factor calculation scheduler.
 
-    Orchestrates multi-factor calculation jobs with proper error handling.
-    Demonstrates high-level business orchestration with DI.
+    Orchestrates multi-factor calculation jobs with proper error handling. Demonstrates high-level
+    business orchestration with DI.
     """
 
     def __init__(self, calculator: Inject[FactorCalculator]) -> None:

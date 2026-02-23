@@ -92,11 +92,14 @@ steps:
 ```python
 from typing import Callable, Iterable, List
 
+
 def dask_map(client, fns: Iterable[Callable[..., object]]) -> List[object]:
     return client.gather([client.submit(fn) for fn in fns])
 
+
 def ray_map(fns: Iterable[Callable[..., object]]) -> List[object]:
     import ray
+
     return ray.get([ray.remote(fn).remote() for fn in fns])
 ```
 
@@ -131,11 +134,11 @@ from di_effect_dataframe.io import read_parquet
 from di_effect_dataframe.io import write_csv
 from di_effect_dataframe.io import write_parquet
 
-df = read_csv('data.csv')  # pandas or polars (if installed)
-write_csv(df, 'snapshot.csv', index=False)
+df = read_csv("data.csv")  # pandas or polars (if installed)
+write_csv(df, "snapshot.csv", index=False)
 
-table = read_parquet('data.parquet')  # pyarrow fallback if installed
-write_parquet(table, 'snapshot.parquet')
+table = read_parquet("data.parquet")  # pyarrow fallback if installed
+write_parquet(table, "snapshot.parquet")
 ```
 
 Example (Polars to Arrow):
@@ -143,6 +146,7 @@ Example (Polars to Arrow):
 ```python
 from typing import Any
 import polars as pl
+
 
 def load_arrow(path: str) -> Any:
     lf = pl.scan_parquet(path)  # lazy scan with pushdown
@@ -520,6 +524,7 @@ from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
+
 @frozen(slots=True)
 class StepSpec:
     name: str
@@ -531,12 +536,13 @@ class StepSpec:
     tags: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 
+
 @frozen(slots=True)
 class PipelineSpec:
     name: str
     steps: Tuple[StepSpec, ...]
     edges: Tuple[Tuple[str, str], ...]
     schedule: Optional[str] = None
-    mode: str = 'batch'
+    mode: str = "batch"
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 ```

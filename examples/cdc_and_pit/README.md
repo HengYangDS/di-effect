@@ -132,48 +132,49 @@ Step 3: Generate PIT Snapshots
 def normalize_cdc_event(event: Dict) -> CDCEvent:
     """Parse raw CDC event into normalized structure"""
     return CDCEvent(
-        operation=event['op'],  # INSERT/UPDATE/DELETE
-        table=event['table'],
-        before=event['before'],
-        after=event['after'],
-        timestamp=parse_timestamp(event['ts']),
-        watermark=event.get('watermark', event['ts'])
+        operation=event["op"],  # INSERT/UPDATE/DELETE
+        table=event["table"],
+        before=event["before"],
+        after=event["after"],
+        timestamp=parse_timestamp(event["ts"]),
+        watermark=event.get("watermark", event["ts"]),
     )
+
 
 @step
 def build_zipper_table(events: List[CDCEvent]) -> List[ZipperRow]:
     """Convert CDC events to SCD Type 2 zipper table"""
     zipper = []
     for event in sorted(events, key=lambda e: e.timestamp):
-        if event.operation == 'INSERT':
-            zipper.append(ZipperRow(
-                data=event.after,
-                valid_from=event.timestamp,
-                valid_to=MAX_TIMESTAMP  # Open-ended
-            ))
-        elif event.operation == 'UPDATE':
+        if event.operation == "INSERT":
+            zipper.append(
+                ZipperRow(
+                    data=event.after,
+                    valid_from=event.timestamp,
+                    valid_to=MAX_TIMESTAMP,  # Open-ended
+                )
+            )
+        elif event.operation == "UPDATE":
             # Close previous row
-            prev = find_current_row(zipper, event.after['id'])
+            prev = find_current_row(zipper, event.after["id"])
             prev.valid_to = event.timestamp
             # Open new row
-            zipper.append(ZipperRow(
-                data=event.after,
-                valid_from=event.timestamp,
-                valid_to=MAX_TIMESTAMP
-            ))
-        elif event.operation == 'DELETE':
+            zipper.append(
+                ZipperRow(
+                    data=event.after, valid_from=event.timestamp, valid_to=MAX_TIMESTAMP
+                )
+            )
+        elif event.operation == "DELETE":
             # Close row
-            prev = find_current_row(zipper, event.before['id'])
+            prev = find_current_row(zipper, event.before["id"])
             prev.valid_to = event.timestamp
     return zipper
+
 
 @step
 def query_pit(zipper: List[ZipperRow], as_of_date: datetime) -> Dict:
     """Query PIT snapshot at specific date"""
-    return [
-        row.data for row in zipper
-        if row.valid_from <= as_of_date < row.valid_to
-    ]
+    return [row.data for row in zipper if row.valid_from <= as_of_date < row.valid_to]
 ```
 
 **Output Example**:
@@ -234,12 +235,16 @@ Target Database (Replica with PIT semantics)
 
 ```python
 from pymysqlreplication import BinLogStreamReader
-from pymysqlreplication.row_event import WriteRowsEvent, UpdateRowsEvent, DeleteRowsEvent
+from pymysqlreplication.row_event import (
+    WriteRowsEvent,
+    UpdateRowsEvent,
+    DeleteRowsEvent,
+)
+
 
 @step
 def stream_binlog_events(
-    connection_settings: Dict,
-    start_position: BinlogPosition
+    connection_settings: Dict, start_position: BinlogPosition
 ) -> Iterator[CDCEvent]:
     """Stream CDC events from MySQL binlog"""
     stream = BinLogStreamReader(
@@ -249,7 +254,7 @@ def stream_binlog_events(
         resume_stream=True,  # Resume from checkpoint
         log_file=start_position.log_file,
         log_pos=start_position.log_pos,
-        only_events=[WriteRowsEvent, UpdateRowsEvent, DeleteRowsEvent]
+        only_events=[WriteRowsEvent, UpdateRowsEvent, DeleteRowsEvent],
     )
 
     for binlog_event in stream:
@@ -258,40 +263,40 @@ def stream_binlog_events(
 
         # Update checkpoint every 1000 events
         if binlog_event.packet.log_pos % 1000 == 0:
-            save_checkpoint(BinlogPosition(
-                log_file=stream.log_file,
-                log_pos=stream.log_pos
-            ))
+            save_checkpoint(
+                BinlogPosition(log_file=stream.log_file, log_pos=stream.log_pos)
+            )
+
 
 @step
 def normalize_binlog_event(event, row) -> CDCEvent:
     """Convert binlog event to normalized CDC event"""
     if isinstance(event, WriteRowsEvent):
         return CDCEvent(
-            operation='INSERT',
+            operation="INSERT",
             table=event.table,
             before=None,
-            after=row['values'],
+            after=row["values"],
             timestamp=datetime.fromtimestamp(event.timestamp),
-            watermark=event.timestamp
+            watermark=event.timestamp,
         )
     elif isinstance(event, UpdateRowsEvent):
         return CDCEvent(
-            operation='UPDATE',
+            operation="UPDATE",
             table=event.table,
-            before=row['before_values'],
-            after=row['after_values'],
+            before=row["before_values"],
+            after=row["after_values"],
             timestamp=datetime.fromtimestamp(event.timestamp),
-            watermark=event.timestamp
+            watermark=event.timestamp,
         )
     elif isinstance(event, DeleteRowsEvent):
         return CDCEvent(
-            operation='DELETE',
+            operation="DELETE",
             table=event.table,
-            before=row['values'],
+            before=row["values"],
             after=None,
             timestamp=datetime.fromtimestamp(event.timestamp),
-            watermark=event.timestamp
+            watermark=event.timestamp,
         )
 ```
 
@@ -304,28 +309,34 @@ from di_effect_compat.attrs import frozen
 @frozen
 class BinlogPosition:
     log_file: str  # e.g., 'mysql-bin.000042'
-    log_pos: int   # e.g., 1847362
+    log_pos: int  # e.g., 1847362
+
 
 def save_checkpoint(position: BinlogPosition):
     """Save checkpoint to Redis for crash recovery"""
-    redis.set('binlog:checkpoint', json.dumps({
-        'log_file': position.log_file,
-        'log_pos': position.log_pos,
-        'timestamp': datetime.utcnow().isoformat()
-    }))
+    redis.set(
+        "binlog:checkpoint",
+        json.dumps(
+            {
+                "log_file": position.log_file,
+                "log_pos": position.log_pos,
+                "timestamp": datetime.utcnow().isoformat(),
+            }
+        ),
+    )
+
 
 def load_checkpoint() -> BinlogPosition:
     """Load last checkpoint, or start from beginning"""
-    data = redis.get('binlog:checkpoint')
+    data = redis.get("binlog:checkpoint")
     if data:
         checkpoint = json.loads(data)
         return BinlogPosition(
-            log_file=checkpoint['log_file'],
-            log_pos=checkpoint['log_pos']
+            log_file=checkpoint["log_file"], log_pos=checkpoint["log_pos"]
         )
     else:
         # Start from beginning of current log file
-        return BinlogPosition(log_file='mysql-bin.000001', log_pos=4)
+        return BinlogPosition(log_file="mysql-bin.000001", log_pos=4)
 ```
 
 **Performance**:
@@ -404,6 +415,7 @@ def wrong_pit_query(as_of_date: date) -> DataFrame:
     # This includes Q4 2023 data (report_date=2023-12-31) on 2024-01-01
     # But it wasn't published until 2024-03-15! → Look-ahead bias
 
+
 # ✅ CORRECT: Uses publish_date (no look-ahead bias)
 def correct_pit_query(as_of_date: date) -> DataFrame:
     return db.query(f"""
@@ -419,10 +431,7 @@ def correct_pit_query(as_of_date: date) -> DataFrame:
 
 ```python
 @step
-def calculate_value_factors_pit(
-    symbols: List[str],
-    as_of_date: date
-) -> DataFrame:
+def calculate_value_factors_pit(symbols: List[str], as_of_date: date) -> DataFrame:
     """Calculate value factors (P/E, P/B) using PIT fundamentals"""
 
     # Step 1: Get PIT fundamentals (no look-ahead bias)
@@ -449,19 +458,19 @@ def calculate_value_factors_pit(
     """)
 
     # Step 3: Calculate factors
-    merged = fundamentals.merge(prices, on='symbol')
-    merged['pe_ratio'] = merged['price'] / (merged['net_income'] / shares_outstanding)
-    merged['pb_ratio'] = merged['price'] / (merged['total_equity'] / shares_outstanding)
-    merged['roe'] = merged['net_income'] / merged['total_equity']
+    merged = fundamentals.merge(prices, on="symbol")
+    merged["pe_ratio"] = merged["price"] / (merged["net_income"] / shares_outstanding)
+    merged["pb_ratio"] = merged["price"] / (merged["total_equity"] / shares_outstanding)
+    merged["roe"] = merged["net_income"] / merged["total_equity"]
 
-    return merged[['symbol', 'pe_ratio', 'pb_ratio', 'roe']]
+    return merged[["symbol", "pe_ratio", "pb_ratio", "roe"]]
 ```
 
 **Output Example**:
 
 ```python
 # Backtest date: 2024-01-31 (before Q4 2023 earnings published)
-factors = calculate_value_factors_pit(['AAPL', 'MSFT'], date(2024, 1, 31))
+factors = calculate_value_factors_pit(["AAPL", "MSFT"], date(2024, 1, 31))
 
 # Result uses Q3 2023 data (most recent available on 2024-01-31)
 # symbol | pe_ratio | pb_ratio | roe   | data_as_of
@@ -469,7 +478,7 @@ factors = calculate_value_factors_pit(['AAPL', 'MSFT'], date(2024, 1, 31))
 # MSFT   | 32.1     | 12.8     | 0.387 | 2023-09-30  ← Q3 2023
 
 # Backtest date: 2024-03-20 (after Q4 2023 earnings published)
-factors = calculate_value_factors_pit(['AAPL', 'MSFT'], date(2024, 3, 20))
+factors = calculate_value_factors_pit(["AAPL", "MSFT"], date(2024, 3, 20))
 
 # Result uses Q4 2023 data (now available)
 # symbol | pe_ratio | pb_ratio | roe   | data_as_of
@@ -484,7 +493,7 @@ factors = calculate_value_factors_pit(['AAPL', 'MSFT'], date(2024, 3, 20))
 returns_wrong = backtest_without_pit()  # 35% annualized return
 
 # With PIT (correct)
-returns_correct = backtest_with_pit()   # 22% annualized return
+returns_correct = backtest_with_pit()  # 22% annualized return
 
 # Difference: 13% overstated due to look-ahead bias!
 ```
@@ -558,7 +567,7 @@ Backtest Engine (uses PIT data)
 
 ### ❌ Pitfall 1: Using report_date instead of publish_date
 
-```python
+```sql
 # WRONG: Look-ahead bias
 WHERE report_date <= '2024-01-15'
 # Includes Q4 2023 data (report_date=2023-12-31) that wasn't published until Mar 2024
@@ -599,9 +608,7 @@ stream = BinLogStreamReader(connection_settings)
 # CORRECT: Resume from last checkpoint
 last_pos = load_checkpoint()
 stream = BinLogStreamReader(
-    connection_settings,
-    log_file=last_pos.log_file,
-    log_pos=last_pos.log_pos
+    connection_settings, log_file=last_pos.log_file, log_pos=last_pos.log_pos
 )
 ```
 
@@ -661,7 +668,8 @@ CREATE INDEX idx_pit_lookup ON fundamentals_pit (publish_date, valid_from, valid
 ```python
 # Partition events by symbol hash
 def shard_key(event):
-    return hash(event['symbol']) % NUM_SHARDS
+    return hash(event["symbol"]) % NUM_SHARDS
+
 
 # Process each shard in parallel
 with ThreadPoolExecutor(max_workers=NUM_SHARDS) as executor:
@@ -696,12 +704,12 @@ import logging
 logger = logging.getLogger(__name__)
 
 # Compare PIT vs non-PIT results
-factors_pit = calculate_factors(date='2023-06-30', use_pit=True)
-factors_latest = calculate_factors(date='2023-06-30', use_pit=False)
+factors_pit = calculate_factors(date="2023-06-30", use_pit=True)
+factors_latest = calculate_factors(date="2023-06-30", use_pit=False)
 
 diff = factors_latest - factors_pit
 logger.info("Average difference: %.2f%%", diff.mean() * 100)  # Should be ~0%
-logger.info("Max difference: %.2f%%", diff.max() * 100)       # Investigate if >5%
+logger.info("Max difference: %.2f%%", diff.max() * 100)  # Investigate if >5%
 ```
 
 ### Q: CDC replication lag increasing (>10 seconds)
@@ -718,7 +726,7 @@ logger.info("Max difference: %.2f%%", diff.max() * 100)       # Investigate if >
 ```python
 lag = datetime.now() - last_event_timestamp
 if lag > timedelta(seconds=10):
-    alert('CDC replication lag high', lag_seconds=lag.total_seconds())
+    alert("CDC replication lag high", lag_seconds=lag.total_seconds())
 ```
 
 ### Q: Binlog stream disconnected, how to resume?
@@ -734,9 +742,7 @@ except Exception as e:
     # Resume from last checkpoint
     last_pos = load_checkpoint()
     stream = BinLogStreamReader(
-        connection_settings,
-        log_file=last_pos.log_file,
-        log_pos=last_pos.log_pos
+        connection_settings, log_file=last_pos.log_file, log_pos=last_pos.log_pos
     )
     # Continue processing
 ```

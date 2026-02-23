@@ -92,7 +92,8 @@ MERMAID_CONFIG_OPTION = typer.Option(
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913 - CLI options surface
+    ctx: typer.Context,
     paths: List[Path] = PATHS_ARGUMENT,
     base: Optional[str] = BASE_OPTION,
     head: Optional[str] = HEAD_OPTION,
@@ -104,7 +105,6 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    ctx = typer.get_current_context()
     args = SimpleNamespace(
         paths=paths,
         base=base,

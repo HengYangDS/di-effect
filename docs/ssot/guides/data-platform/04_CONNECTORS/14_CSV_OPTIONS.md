@@ -86,17 +86,17 @@ from di_effect_data.io_spec.files import file_source
 from di_effect_data.pipeline.steps import extract_step
 
 extract_step(
-    name='extract_daily',
+    name="extract_daily",
     source=file_source(
-        path='/data/daily.csv',
-        fmt='csv',
+        path="/data/daily.csv",
+        fmt="csv",
         params={
-            'csv.quoting': 'none',
-            'csv.escapechar': '\\',
-            'csv.delimiter': ',',
+            "csv.quoting": "none",
+            "csv.escapechar": "\\",
+            "csv.delimiter": ",",
         },
     ),
-    outputs=('bars_daily',),
+    outputs=("bars_daily",),
 )
 ```
 

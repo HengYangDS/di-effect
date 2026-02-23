@@ -50,35 +50,40 @@ from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-@step(inputs=('orders_raw',), outputs=('orders_curated',))
-def transform_orders(rows):
-    ...
+
+@step(inputs=("orders_raw",), outputs=("orders_curated",))
+def transform_orders(rows): ...
+
 
 extract = extract_step(
-    name='extract_rdbms',
-    source=rdbms_source(table='orders', database='/tmp/orders.db'),
-    outputs=('orders_raw',),
-    metadata={'sql.path': '/tmp/orders.sql', 'sql.dialect': 'mysql'},
+    name="extract_rdbms",
+    source=rdbms_source(table="orders", database="/tmp/orders.db"),
+    outputs=("orders_raw",),
+    metadata={"sql.path": "/tmp/orders.sql", "sql.dialect": "mysql"},
 )
 
 load_ddb = load_step(
-    name='load_ddb',
-    inputs=('orders_curated',),
-    sink=dolphindb_sink(database='dfs://warehouse', table='orders'),
+    name="load_ddb",
+    inputs=("orders_curated",),
+    sink=dolphindb_sink(database="dfs://warehouse", table="orders"),
 )
 
 load_csv = load_step(
-    name='load_csv',
-    inputs=('orders_curated',),
-    sink=file_sink(path='/tmp/orders.csv', fmt='csv'),
+    name="load_csv",
+    inputs=("orders_curated",),
+    sink=file_sink(path="/tmp/orders.csv", fmt="csv"),
 )
 
-spec = pipeline('orders_rdbms_to_ddb_csv').steps(
-    extract,
-    transform_orders,
-    load_ddb,
-    load_csv,
-).build()
+spec = (
+    pipeline("orders_rdbms_to_ddb_csv")
+    .steps(
+        extract,
+        transform_orders,
+        load_ddb,
+        load_csv,
+    )
+    .build()
+)
 ```
 
 ---

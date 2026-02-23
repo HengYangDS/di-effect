@@ -305,7 +305,8 @@ flowchart LR
 from pluggy import HookspecMarker
 from di_effect_core.events.envelope import EventEnvelope
 
-hookspec = HookspecMarker('di_effect_core')
+hookspec = HookspecMarker("di_effect_core")
+
 
 class HookSpecs:
     @hookspec
@@ -321,7 +322,7 @@ class HookSpecs:
 
 ```python
 def emit_event(pm, event) -> None:
-    hook = getattr(pm.hook, 'on_event', None)
+    hook = getattr(pm.hook, "on_event", None)
     if not hook:
         return
     try:

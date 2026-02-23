@@ -1,6 +1,5 @@
 #!/usr/bin/env python
-"""
-Lint script to ensure canonical TypeVars are imported from types.py.
+"""Lint script to ensure canonical TypeVars are imported from types.py.
 
 Usage:
     python -m scripts.checks.check_typevar_imports <path> [path ...]

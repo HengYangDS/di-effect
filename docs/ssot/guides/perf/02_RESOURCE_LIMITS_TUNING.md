@@ -67,14 +67,16 @@ from di_effect_core.injector.core import Injector
 
 config = DIConfig(
     limits=ResourceLimits(
-        max_resolution_depth=int(os.getenv('DI_MAX_RESOLUTION_DEPTH', MAX_RESOLUTION_DEPTH)),
-        max_graph_size=int(os.getenv('DI_MAX_GRAPH_SIZE', MAX_DEPENDENCY_GRAPH_SIZE)),
-        max_singletons=int(os.getenv('DI_MAX_CACHE_SIZE', MAX_SINGLETON_CACHE_SIZE)),
+        max_resolution_depth=int(
+            os.getenv("DI_MAX_RESOLUTION_DEPTH", MAX_RESOLUTION_DEPTH)
+        ),
+        max_graph_size=int(os.getenv("DI_MAX_GRAPH_SIZE", MAX_DEPENDENCY_GRAPH_SIZE)),
+        max_singletons=int(os.getenv("DI_MAX_CACHE_SIZE", MAX_SINGLETON_CACHE_SIZE)),
         resolution_timeout_ms=int(
-            os.getenv('DI_RESOLUTION_TIMEOUT_MS', DEFAULT_RESOLUTION_TIMEOUT_MS)
+            os.getenv("DI_RESOLUTION_TIMEOUT_MS", DEFAULT_RESOLUTION_TIMEOUT_MS)
         ),
         factory_timeout_ms=int(
-            os.getenv('DI_MAX_FACTORY_TIME_MS', MAX_FACTORY_EXECUTION_TIME_MS)
+            os.getenv("DI_MAX_FACTORY_TIME_MS", MAX_FACTORY_EXECUTION_TIME_MS)
         ),
     )
 )
@@ -212,7 +214,7 @@ import logging
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 
-logging.basicConfig(level='INFO', format='%(message)s')
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
 config = DIConfig(
@@ -252,7 +254,10 @@ def check_resource_pressure(metrics: ResolutionMetrics, config: DIConfig) -> Non
     ):
         log.warning("Resolution depth at 80% of limit")
 
-    if config.limits.max_graph_size and metrics.graph_size / config.limits.max_graph_size > 0.8:
+    if (
+        config.limits.max_graph_size
+        and metrics.graph_size / config.limits.max_graph_size > 0.8
+    ):
         log.warning("Graph size at 80% of limit")
 
     if (

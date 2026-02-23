@@ -46,33 +46,42 @@
 
 import sys
 from typing import Any
+
+
 class Config:
-    db_url = 'postgres://'
-    redis_url = 'redis://'
+    db_url = "postgres://"
+    redis_url = "redis://"
+
 
 def load_config() -> Config:
     return Config()
+
 
 class PostgresDB:
     def __init__(self, url: str) -> None:
         self.url = url
 
+
 class RedisCache:
     def __init__(self, url: str) -> None:
         self.url = url
 
+
 class OrderRepository:
     def __init__(self, db: PostgresDB) -> None:
         self.db = db
+
 
 class OrderService:
     def __init__(self, repo: OrderRepository, cache: RedisCache) -> None:
         self.repo = repo
         self.cache = cache
 
+
 class OrderHandler:
     def __init__(self, service: OrderService) -> None:
         self.service = service
+
 
 def create_order_handler() -> Any:
     config = load_config()
@@ -81,6 +90,7 @@ def create_order_handler() -> Any:
     repo = OrderRepository(db)
     service = OrderService(repo, cache)
     return OrderHandler(service)
+
 
 # Problems:
 # - Explosion of code with 10+ dependencies (20-level nesting)
@@ -97,28 +107,34 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
+
 class Config:
-    db_url = 'postgres://'
-    redis_url = 'redis://'
+    db_url = "postgres://"
+    redis_url = "redis://"
+
 
 def load_config() -> Config:
     return Config()
 
+
 class Database:
-    def save(self, order: 'Order') -> None:
-        raise NotImplementedError('Implement in a concrete database')
+    def save(self, order: "Order") -> None:
+        raise NotImplementedError("Implement in a concrete database")
+
 
 class Cache:
     def invalidate(self, key: str) -> None:
-        raise NotImplementedError('Implement in a concrete cache')
+        raise NotImplementedError("Implement in a concrete cache")
+
 
 class PostgresDB(Database):
     def __init__(self, url: str) -> None:
         self.url = url
         self.saved = []
 
-    def save(self, order: 'Order') -> None:
+    def save(self, order: "Order") -> None:
         self.saved.append(order)
+
 
 class RedisCache(Cache):
     def __init__(self, url: str) -> None:
@@ -128,9 +144,11 @@ class RedisCache(Cache):
     def invalidate(self, key: str) -> None:
         self.invalidated.append(key)
 
+
 class Order:
     def __init__(self, **data: object) -> None:
-        self.id = data.get('id', 0)
+        self.id = data.get("id", 0)
+
 
 config = load_config()
 
@@ -140,6 +158,7 @@ injector = Injector()
 # Declare dependencies
 injector.register(Database, lambda: PostgresDB(config.db_url))
 injector.register(Cache, lambda: RedisCache(config.redis_url))
+
 
 @di.injectable
 def create_order(
@@ -153,8 +172,9 @@ def create_order(
     cache.invalidate(f"order:{order.id}")
     return Result.success(order)
 
+
 # Execute (db and cache are resolved automatically)
-result = injector.run(create_order, order_data={'item': 'laptop'})
+result = injector.run(create_order, order_data={"item": "laptop"})
 if result.is_success():
     order = result.value
 else:
@@ -170,15 +190,20 @@ within core Redis commands.
 # Traditional exception handling
 
 from typing import Any
+
+
 class NetworkError(Exception):
     pass
+
 
 class DatabaseError(Exception):
     pass
 
+
 class User:
     def __init__(self, user_id: Any) -> None:
         self.id = user_id
+
 
 class DB:
     def get_user(self, user_id: Any) -> Any:
@@ -186,34 +211,39 @@ class DB:
             return None
         return User(user_id)
 
+
 class API:
     def fetch_orders(self, user_id: Any) -> Any:
         return []
 
+
 class Logger:
     def error(self, message: str) -> Any:
-        sys.stderr.write(message + '\n')
+        sys.stderr.write(message + "\n")
+
 
 db = DB()
 api = API()
 logger = Logger()
 
+
 def process_user(user_id: Any) -> Any:
     try:
         user = db.get_user(user_id)
         if not user:
-            return None, 'User not found'
+            return None, "User not found"
 
         try:
             orders = api.fetch_orders(user.id)
         except NetworkError as e:
             logger.error(f"API failed: {e}")
-            return None, 'API error'
+            return None, "API error"
 
         return (user, orders), None
     except DatabaseError as e:
         logger.error(f"DB failed: {e}")
-        return None, 'Database error'
+        return None, "Database error"
+
 
 # Problems:
 # - Nested try/except is hard to maintain
@@ -231,24 +261,30 @@ from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 from di_effect_core.runtime.di import di
 
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
         self.name = f"user-{user_id}"
 
+
 class Orders(list):
     pass
+
 
 class Database:
     def get_user(self, user_id: int) -> Result[Exception, User]:
         return Result.success(User(user_id))
 
+
 class API:
     def fetch_orders(self, user_id: int) -> Result[Exception, Orders]:
         return Result.success(Orders())
 
+
 # Functional error handling with Result composition
 injector = Injector()
+
 
 @di.injectable
 def process_user(
@@ -258,21 +294,21 @@ def process_user(
 ) -> Result[Exception, Tuple[User, Orders]]:
     return (
         Result.success(user_id)
-        .flat_map(db.get_user) # Result[Exception, User]
+        .flat_map(db.get_user)  # Result[Exception, User]
         .flat_map(
-            lambda user: api.fetch_orders(user.id)
-            .map(lambda orders: (user, orders))
-        ) # Result[Exception, Tuple]
+            lambda user: api.fetch_orders(user.id).map(lambda orders: (user, orders))
+        )  # Result[Exception, Tuple]
     )
+
 
 # Use
 result = injector.run(process_user, user_id=1)
 
 if result.is_success():
     user, orders = result.value
-    message = f"Got {len(orders)} orders for {user.name}" # Dev/debug; use logger.info in production
+    message = f"Got {len(orders)} orders for {user.name}"  # Dev/debug; use logger.info in production
 else:
-    message = f"Error: {result.error}" # Type-safe; use logger.error in production
+    message = f"Error: {result.error}"  # Type-safe; use logger.error in production
 ```
 
 ### 1.2 Core Advantages
@@ -336,20 +372,23 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
+
 class Database:
     def __init__(self) -> None:
         self.last_saved = None
 
-    def save(self, order: 'Order') -> None:
+    def save(self, order: "Order") -> None:
         self.last_saved = order
+
 
 class Order:
     def __init__(self, order_id: int) -> None:
         self.id = order_id
 
+
 # Layer 1: pure Effect
 effect = Effect.pure(10).map(lambda x: x * 2)
-result = effect.run({}) # Result[Exception, int]
+result = effect.run({})  # Result[Exception, int]
 effect_message = result.fold(
     lambda error: f"Error: {error}",
     lambda value: f"Value: {value}",
@@ -358,13 +397,15 @@ effect_message = result.fold(
 # Layers 2-4: DI injection
 injector = Injector()
 
+
 @di.injectable
 def handler(db: Inject[Database]) -> Result[Exception, str]:
     order = Order(order_id=1)
     db.save(order)
     return Result.success(f"Saved order {order.id}")
 
-result = injector.run(handler) # Resolve db automatically and execute
+
+result = injector.run(handler)  # Resolve db automatically and execute
 handler_message = result.fold(
     lambda error: f"Error: {error}",
     lambda value: f"Value: {value}",
@@ -429,20 +470,27 @@ from di_effect_core.result.core import Result
 # 1. Create injector
 injector = Injector()
 
+
 # 2. Register dependencies
 class Database:
-    def query(self, sql: str) -> str: return f"Result of {sql}"
+    def query(self, sql: str) -> str:
+        return f"Result of {sql}"
+
 
 injector.register(Database, lambda: Database(), Scope.SINGLETON)
+
 
 # 3. Declare dependency function
 @di.injectable
 def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, str]:
     return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
 
+
 # 4. Execute (db is injected automatically)
 result = injector.run(get_users, limit=5)
-query_result = result.unwrap() # Example output; in production use logger.info('query_result', result=result)
+query_result = (
+    result.unwrap()
+)  # Example output; in production use logger.info('query_result', result=result)
 ```
 
 ### 3.3 Hello World - Effect
@@ -453,8 +501,8 @@ from di_effect_core.runtime.effect import Effect
 # 1. Create Effect
 effect = (
     Effect.pure(10)
-    .map(lambda x: x * 2) # 20
-    .map(lambda x: x + 5) # 25
+    .map(lambda x: x * 2)  # 20
+    .map(lambda x: x + 5)  # 25
     .map(lambda x: f"Result: {x}")
 )
 
@@ -473,14 +521,17 @@ from di_effect_core.runtime.di import di
 
 injector = Injector()
 
+
 # Example service
 class UserService:
     def get(self, user_id: int) -> Result[ValueError, dict]:
         if user_id > 0:
-            return Result.success({'id': user_id, 'name': 'Alice'})
-        return Result.failure(ValueError('Invalid user_id'))
+            return Result.success({"id": user_id, "name": "Alice"})
+        return Result.failure(ValueError("Invalid user_id"))
+
 
 injector.register(UserService, lambda: UserService())
+
 
 # Business logic (Result + DI)
 @di.injectable
@@ -496,12 +547,13 @@ def process_user(
     else:
         return Result.failure(result.error)
 
+
 # Execute
 result = injector.run(process_user, user_id=1)
-success_value = result.value # Example: success case
+success_value = result.value  # Example: success case
 
 result = injector.run(process_user, user_id=-1)
-failure_error = result.error # Example: error case
+failure_error = result.error  # Example: error case
 ```
 
 ---
@@ -605,19 +657,23 @@ from di_effect_core.result.core import Result
 
 di = di.use(Injector())
 
+
 class Database:
     def query(self, sql: str) -> list:
         return []
+
 
 @di.injectable
 def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, list]:
     """Explicit dependency markers on parameters declare dependencies."""
     return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
 
+
 # @di.register - decorate a class to register with injector
 @di.register(scope=Scope.SINGLETON)
 class UserRepository:
     """Explicit dependency markers on __init__ parameters declare dependencies."""
+
     def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 ```
@@ -632,8 +688,10 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
+
 class DIConfig:
     pass
+
 
 class Injector:
     """DI injector (single-threaded)."""
@@ -686,26 +744,30 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.types import R, E, T
 from di_effect_core.result.core import Result
 
-U = TypeVar('U')
+U = TypeVar("U")
+
 
 @frozen
 class Effect(Generic[R, E, T]):
     """Pure composition (ctx + Result). Variance rules in ADR-009."""
+
     _thunk: Callable[[R], Result[E, T]]
 
     @classmethod
-    def pure(cls, value: T) -> 'Effect[R, E, T]':
+    def pure(cls, value: T) -> "Effect[R, E, T]":
         """Lift a value into Effect."""
         return cls(lambda _: Result.success(value))
 
-    def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
+    def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         """Functor map (U is a local type variable)."""
         return Effect(lambda ctx: self._thunk(ctx).map(f))
 
-    def flat_map(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
+    def flat_map(self, f: Callable[[T], "Effect[R, E, U]"]) -> "Effect[R, E, U]":
         """Monad flat_map (preserve Effect structure)."""
+
         def _next(ctx: R) -> Result[E, U]:
             return self._thunk(ctx).flat_map(lambda value: f(value)._thunk(ctx))
+
         return Effect(_next)
 
     def run(self, ctx: R) -> Result[E, T]:
@@ -721,26 +783,27 @@ from typing import Callable, Generic, TypeVar
 from di_effect_compat.attrs import frozen
 from di_effect_core.types import E, T
 
-F = TypeVar('F', bound=Exception)
-U = TypeVar('U')
+F = TypeVar("F", bound=Exception)
+U = TypeVar("U")
+
 
 class Result(Generic[E, T]):
-    def map(self, f: Callable[[T], U]) -> 'Result[E, U]':
+    def map(self, f: Callable[[T], U]) -> "Result[E, U]":
         if isinstance(self, Success):
             return Success(f(self.value))
         return self
 
-    def flat_map(self, f: Callable[[T], 'Result[E, U]']) -> 'Result[E, U]':
+    def flat_map(self, f: Callable[[T], "Result[E, U]"]) -> "Result[E, U]":
         if isinstance(self, Success):
             return f(self.value)
         return self
 
-    def map_error(self, f: Callable[[E], F]) -> 'Result[F, T]':
+    def map_error(self, f: Callable[[E], F]) -> "Result[F, T]":
         if isinstance(self, Failure):
             return Failure(f(self.error))
         return self
 
-    def or_else(self, f: Callable[[E], 'Result[F, T]']) -> 'Result[F, T]':
+    def or_else(self, f: Callable[[E], "Result[F, T]"]) -> "Result[F, T]":
         if isinstance(self, Failure):
             return f(self.error)
         return self
@@ -755,14 +818,18 @@ class Result(Generic[E, T]):
             return self.value
         raise self.error
 
+
 @frozen(slots=True)
 class Success(Result[E, T]):
     """Success result."""
+
     value: T
+
 
 @frozen(slots=True)
 class Failure(Result[E, T]):
     """Failure result."""
+
     error: E
 ```
 
@@ -771,11 +838,12 @@ class Failure(Result[E, T]):
 ```python
 from enum import Enum
 
+
 class Scope(Enum):
-    SINGLETON = 'singleton' # One instance per process
-    TRANSIENT = 'transient' # New instance each time
-    REQUEST = 'request' # One instance per request/task
-    SESSION = 'session' # One instance per session/tenant
+    SINGLETON = "singleton"  # One instance per process
+    TRANSIENT = "transient"  # New instance each time
+    REQUEST = "request"  # One instance per request/task
+    SESSION = "session"  # One instance per session/tenant
 ```
 
 ---

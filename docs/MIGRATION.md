@@ -64,6 +64,7 @@ public class AppConfig {
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
+
 class DatabaseConnection:
     def __init__(self, url: str):
         self.url = url
@@ -72,6 +73,7 @@ class DatabaseConnection:
         # Implementation
         pass
 
+
 class UserService:
     def __init__(self, db: Inject[DatabaseConnection]):
         self.db = db
@@ -79,9 +81,12 @@ class UserService:
     def get_user(self, user_id: int):
         return self.db.query(f"SELECT * FROM users WHERE id = {user_id}")
 
+
 # Setup
 injector = Injector()
-injector.register(DatabaseConnection, factory=lambda: DatabaseConnection("jdbc:mysql://localhost"))
+injector.register(
+    DatabaseConnection, factory=lambda: DatabaseConnection("jdbc:mysql://localhost")
+)
 injector.register(UserService)
 
 # Usage
@@ -140,6 +145,7 @@ public class ServiceA {
 ```python
 from di_effect_core.runtime.lazy import Lazy
 
+
 class ServiceA:
     def __init__(self, service_b: Inject[Lazy[ServiceB]]):
         self._service_b = service_b
@@ -186,13 +192,16 @@ Injector injector = Guice.createInjector(new AppModule());
 ```python
 from typing import Protocol
 
+
 class DatabaseInterface(Protocol):
     def query(self, sql: str): ...
+
 
 class MySQLDatabase:
     def query(self, sql: str):
         # Implementation
         pass
+
 
 injector = Injector()
 injector.register(DatabaseInterface, factory=MySQLDatabase)
@@ -244,6 +253,7 @@ class Service:
 ```python
 from dependency_injector import containers, providers
 
+
 class Container(containers.DeclarativeContainer):
     config = providers.Configuration()
 
@@ -258,8 +268,9 @@ class Container(containers.DeclarativeContainer):
         db=database,
     )
 
+
 container = Container()
-container.config.from_yaml('config.yaml')
+container.config.from_yaml("config.yaml")
 service = container.user_service()
 ```
 
@@ -270,7 +281,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.injector.scope import Scope
 
 # Configuration
-config = {'db': {'host': 'localhost', 'port': 3306}}
+config = {"db": {"host": "localhost", "port": 3306}}
 
 injector = Injector()
 
@@ -278,10 +289,9 @@ injector = Injector()
 injector.register(
     DatabaseConnection,
     factory=lambda: DatabaseConnection(
-        host=config['db']['host'],
-        port=config['db']['port']
+        host=config["db"]["host"], port=config["db"]["port"]
     ),
-    scope=Scope.SINGLETON
+    scope=Scope.SINGLETON,
 )
 
 # Factory user service (TRANSIENT is default)
@@ -297,12 +307,11 @@ service = injector.resolve(UserService)
 ```python
 from dependency_injector.wiring import inject, Provide
 
+
 @inject
-def process_user(
-    user_id: int,
-    service: UserService = Provide[Container.user_service]
-):
+def process_user(user_id: int, service: UserService = Provide[Container.user_service]):
     return service.get_user(user_id)
+
 
 container.wire(modules=[__name__])
 ```
@@ -315,11 +324,14 @@ def process_user(user_id: int):
     service = injector.resolve(UserService)
     return service.get_user(user_id)
 
+
 # Option 2: Function wrapping with Computation
 from di_effect_core.runtime.computation import Computation
 
+
 def process_user(user_id: int, service: Inject[UserService]):
     return service.get_user(user_id)
+
 
 computation = Computation.from_function(process_user)
 result = computation.run(injector, user_id=123)
@@ -346,16 +358,19 @@ result = computation.run(injector, user_id=123)
 ```python
 from injector import Injector, inject, Module, provider, singleton
 
+
 class AppModule(Module):
     @singleton
     @provider
     def provide_database(self) -> DatabaseConnection:
         return DatabaseConnection("localhost")
 
+
 class UserService:
     @inject
     def __init__(self, db: DatabaseConnection):
         self.db = db
+
 
 injector = Injector([AppModule()])
 service = injector.get(UserService)
@@ -368,15 +383,17 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.injector.scope import Scope
 from di_effect_core.markers.injection import Inject
 
+
 class UserService:
     def __init__(self, db: Inject[DatabaseConnection]):
         self.db = db
+
 
 injector = Injector()
 injector.register(
     DatabaseConnection,
     factory=lambda: DatabaseConnection("localhost"),
-    scope=Scope.SINGLETON
+    scope=Scope.SINGLETON,
 )
 injector.register(UserService)
 
@@ -401,13 +418,16 @@ injector.register(DatabaseInterface, MySQLDatabase)
 ```python
 from typing import Protocol
 
+
 class DatabaseInterface(Protocol):
     def query(self, sql: str) -> list: ...
+
 
 class MySQLDatabase:
     def query(self, sql: str) -> list:
         # Implementation
         pass
+
 
 injector.register(DatabaseInterface, factory=MySQLDatabase)
 # ✅ Mypy will validate protocol compliance
@@ -430,6 +450,7 @@ def get_user(user_id: int) -> User:
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success, Failure
 
+
 def get_user(user_id: int) -> Result[str, User]:
     if not user_exists(user_id):
         return Failure(error="User not found")  # Explicit error
@@ -450,13 +471,16 @@ def get_user(user_id: int) -> Result[str, User]:
 ```python
 from di_effect_core.runtime.effect import Effect
 
+
 class Config:
     def __init__(self, api_key: str, timeout: int):
         self.api_key = api_key
         self.timeout = timeout
 
+
 def fetch_data(symbol: str) -> Effect[Config, str, dict]:
     """Computation that depends on Config context."""
+
     def _fetch(ctx: Config) -> Result[str, dict]:
         # Use ctx.api_key and ctx.timeout
         if not ctx.api_key:
@@ -465,6 +489,7 @@ def fetch_data(symbol: str) -> Effect[Config, str, dict]:
         return Success(value={"symbol": symbol, "price": 100.5})
 
     return Effect(_fetch)
+
 
 # Deferred execution
 effect = fetch_data("AAPL")
@@ -512,9 +537,11 @@ public class MyService {
 from di_effect_core.markers.injection import Inject
 from di_effect_core.injector.scope import Scope
 
+
 class MyService:
     def __init__(self, db: Inject[DatabaseConnection]):
         self.db = db
+
 
 # Registration
 injector.register(MyService, scope=Scope.SINGLETON)
@@ -530,7 +557,9 @@ def configure_injector() -> Injector:
     injector = Injector()
 
     # Infrastructure
-    injector.register(DatabaseConnection, factory=create_db_connection, scope=Scope.SINGLETON)
+    injector.register(
+        DatabaseConnection, factory=create_db_connection, scope=Scope.SINGLETON
+    )
     injector.register(CacheConnection, factory=create_cache, scope=Scope.SINGLETON)
 
     # Services
@@ -566,6 +595,7 @@ class B {
 ```python
 from di_effect_core.runtime.lazy import Lazy
 
+
 class A:
     def __init__(self, b: Inject[Lazy[B]]):
         self._b = b
@@ -574,9 +604,11 @@ class A:
     def b(self):
         return self._b.get()
 
+
 class B:
     def __init__(self, a: Inject[A]):
         self.a = a
+
 
 injector.register(A)
 injector.register(B)
@@ -617,6 +649,7 @@ def process_order(order_id: int) -> Result[str, Order]:
 ```python
 import pytest
 from di_effect_core.injector.core import Injector
+
 
 def test_user_service_injection():
     """Test DI works correctly."""
@@ -684,13 +717,16 @@ Once migrated, leverage di-effect's unique capabilities:
 ```python
 from di_effect_data.pipeline.steps import step, pipeline
 
+
 @step
 def extract(source: str) -> list:
     return [1, 2, 3]
 
+
 @step
 def transform(data: list) -> list:
     return [x * 2 for x in data]
+
 
 spec = pipeline("etl").steps(extract, transform).build()
 ```
@@ -710,7 +746,7 @@ pit_table = apply_cdc_events(current_state, events, pk_cols=["symbol"])
 ```python
 import logging
 
-logging.basicConfig(level='INFO', format='%(message)s')
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
 result = (

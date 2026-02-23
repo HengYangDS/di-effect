@@ -106,67 +106,74 @@ export or topological sorting.
 
 ```python
 """DependencyGraph - dependency graph + visualization."""
+
 from typing import Dict, Optional, Tuple
 import re
 
 from di_effect_compat.attrs import frozen
 
+
 # ADR-011: observability data object
 @frozen(slots=True)
 class GraphStatistics:
     """Dependency graph statistics (immutable)."""
+
     node_count: int
     edge_count: int
-    scope_distribution: Dict[str, int] # {scope_name: count}
+    scope_distribution: Dict[str, int]  # {scope_name: count}
     is_dag: bool
     avg_dependencies: float
-    max_dependencies: Optional[Tuple[str, str, int]] # (node_id, node_name, dep_count)
+    max_dependencies: Optional[Tuple[str, str, int]]  # (node_id, node_name, dep_count)
 
     def to_dict(self) -> dict:
         """Convert to dict (JSON serialization / structured logging)."""
         max_dep = self.max_dependencies
         return {
-            'node_count': self.node_count,
-            'edge_count': self.edge_count,
-            'scope_distribution': self.scope_distribution,
-            'is_dag': self.is_dag,
-            'avg_dependencies': self.avg_dependencies,
-            'max_dependencies': (
+            "node_count": self.node_count,
+            "edge_count": self.edge_count,
+            "scope_distribution": self.scope_distribution,
+            "is_dag": self.is_dag,
+            "avg_dependencies": self.avg_dependencies,
+            "max_dependencies": (
                 {
-                    'id': max_dep[0],
-                    'name': max_dep[1],
-                    'count': max_dep[2],
-                } if max_dep else None
+                    "id": max_dep[0],
+                    "name": max_dep[1],
+                    "count": max_dep[2],
+                }
+                if max_dep
+                else None
             ),
         }
 
+
 def _key_id(key: object) -> str:
     """Stable DepKey identifier (ADR-030/ADR-018)."""
-    kind = getattr(key, 'kind', None)
-    canonical = getattr(key, 'canonical', None)
+    kind = getattr(key, "kind", None)
+    canonical = getattr(key, "canonical", None)
     if kind and canonical:
         return f"{kind}:{canonical}"
     return f"type:{key.__module__}.{key.__qualname__}"
 
+
 def _key_meta(key: object) -> dict:
     """DepKey metadata payload for graph exports."""
-    kind = getattr(key, 'kind', None)
-    canonical = getattr(key, 'canonical', None)
+    kind = getattr(key, "kind", None)
+    canonical = getattr(key, "canonical", None)
     if kind and canonical:
-        display = getattr(key, 'display', canonical)
-        return {'kind': kind, 'canonical': canonical, 'display': display}
+        display = getattr(key, "display", canonical)
+        return {"kind": kind, "canonical": canonical, "display": display}
     canonical = f"{key.__module__}.{key.__qualname__}"
     return {
-        'kind': 'type',
-        'canonical': canonical,
-        'display': key.__qualname__,
-        'module': key.__module__,
-        'qualname': key.__qualname__,
+        "kind": "type",
+        "canonical": canonical,
+        "display": key.__qualname__,
+        "module": key.__module__,
+        "qualname": key.__qualname__,
     }
 
-def _mermaid_id(node: object) -> str:
-    return re.sub(r'[^0-9A-Za-z_]', '_', _key_id(node))
 
+def _mermaid_id(node: object) -> str:
+    return re.sub(r"[^0-9A-Za-z_]", "_", _key_id(node))
 ```
 
 Continued (DependencyGraph core):
@@ -181,6 +188,7 @@ from pyrsistent import pmap, pset, PMap, PSet
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
 
+
 @frozen(slots=True)
 class DependencyGraph:
     """Dependency graph.
@@ -194,10 +202,12 @@ class DependencyGraph:
     """
 
     _nodes: PSet[DepKey] = field(factory=pset)
-    _edges: PMap[DepKey, PSet[DepKey]] = field(factory=pmap) # dependent -> dependencies
+    _edges: PMap[DepKey, PSet[DepKey]] = field(
+        factory=pmap
+    )  # dependent -> dependencies
     _registry: PMap[DepKey, Registration] = field(factory=pmap)
 
-    def add_edge(self, dependent: DepKey, dependency: DepKey) -> 'DependencyGraph':
+    def add_edge(self, dependent: DepKey, dependency: DepKey) -> "DependencyGraph":
         """Add dependency edge (returns new graph)."""
         dependencies = self._edges.get(dependent, pset()).add(dependency)
         return evolve(
@@ -206,7 +216,9 @@ class DependencyGraph:
             _edges=self._edges.set(dependent, dependencies),
         )
 
-    def with_registration(self, dep_key: DepKey, reg: Registration) -> 'DependencyGraph':
+    def with_registration(
+        self, dep_key: DepKey, reg: Registration
+    ) -> "DependencyGraph":
         """Attach registration (returns new graph)."""
         return evolve(
             self,
@@ -229,7 +241,6 @@ class DependencyGraph:
         for dependent, dependencies in self._edges.items():
             sorter.add(dependent, *dependencies)
         return sorter
-
 ```
 
 Continued (sorting + cycle detection):
@@ -241,6 +252,7 @@ from graphlib import CycleError
 from di_effect_compat.attrs import frozen
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
+
 
 @frozen(slots=True)
 class DependencyGraph:
@@ -275,7 +287,6 @@ class DependencyGraph:
             graph.add_edge(dep, dependent)
         cycles = list(nx.simple_cycles(graph))
         return [cycle + [cycle[0]] for cycle in cycles if cycle]
-
 ```
 
 Continued (Mermaid export):
@@ -286,32 +297,36 @@ import re
 from di_effect_compat import attrs
 from pyrsistent import pmap, pset
 
+
 def _key_id(key: object) -> str:
     """Stable DepKey identifier (ADR-030/ADR-018)."""
-    kind = getattr(key, 'kind', None)
-    canonical = getattr(key, 'canonical', None)
+    kind = getattr(key, "kind", None)
+    canonical = getattr(key, "canonical", None)
     if kind and canonical:
         return f"{kind}:{canonical}"
     return f"type:{key.__module__}.{key.__qualname__}"
 
+
 def _key_meta(key: object) -> dict:
     """DepKey metadata payload for graph exports."""
-    kind = getattr(key, 'kind', None)
-    canonical = getattr(key, 'canonical', None)
+    kind = getattr(key, "kind", None)
+    canonical = getattr(key, "canonical", None)
     if kind and canonical:
-        display = getattr(key, 'display', canonical)
-        return {'kind': kind, 'canonical': canonical, 'display': display}
+        display = getattr(key, "display", canonical)
+        return {"kind": kind, "canonical": canonical, "display": display}
     canonical = f"{key.__module__}.{key.__qualname__}"
     return {
-        'kind': 'type',
-        'canonical': canonical,
-        'display': key.__qualname__,
-        'module': key.__module__,
-        'qualname': key.__qualname__,
+        "kind": "type",
+        "canonical": canonical,
+        "display": key.__qualname__,
+        "module": key.__module__,
+        "qualname": key.__qualname__,
     }
 
+
 def _mermaid_id(node: object) -> str:
-    return re.sub(r'[^0-9A-Za-z_]', '_', _key_id(node))
+    return re.sub(r"[^0-9A-Za-z_]", "_", _key_id(node))
+
 
 @attrs.frozen(slots=True)
 class DependencyGraph:
@@ -324,15 +339,15 @@ class DependencyGraph:
         """Generate Mermaid diagram."""
         lines = [
             '%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%',
-            'flowchart TD',
+            "flowchart TD",
         ]
         nodes = sorted(self._nodes, key=_key_id)
         for node in nodes:
             reg = self._registry.get(node)
-            scope = reg.scope.value if reg else 'unknown'
-            if scope == 'scoped':
-                scope = 'request'
-            label = _key_meta(node).get('display', _key_id(node))
+            scope = reg.scope.value if reg else "unknown"
+            if scope == "scoped":
+                scope = "request"
+            label = _key_meta(node).get("display", _key_id(node))
             lines.append(f' {_mermaid_id(node)}["{label}"]:::{scope}')
 
         edges = []
@@ -343,15 +358,16 @@ class DependencyGraph:
         for dep, dependent in edges:
             lines.append(f" {_mermaid_id(dep)} --> {_mermaid_id(dependent)}")
 
-        lines.extend([
-            '',
-            ' classDef singleton fill:#fafafa,stroke:#424242,stroke-width:2px',
-            ' classDef transient fill:#f5f5f5,stroke:#616161,stroke-width:2px',
-            ' classDef request fill:#eeeeee,stroke:#757575,stroke-width:2px',
-            ' classDef session fill:#e0e0e0,stroke:#616161,stroke-width:2px',
-        ])
-        return '\n'.join(lines)
-
+        lines.extend(
+            [
+                "",
+                " classDef singleton fill:#fafafa,stroke:#424242,stroke-width:2px",
+                " classDef transient fill:#f5f5f5,stroke:#616161,stroke-width:2px",
+                " classDef request fill:#eeeeee,stroke:#757575,stroke-width:2px",
+                " classDef session fill:#e0e0e0,stroke:#616161,stroke-width:2px",
+            ]
+        )
+        return "\n".join(lines)
 ```
 
 Continued (JSON + statistics):
@@ -364,9 +380,11 @@ import json
 from di_effect_compat import attrs
 from pyrsistent import pmap, pset
 
+
 @attrs.frozen(slots=True)
 class GraphStatistics:
     """Dependency graph statistics (immutable)."""
+
     node_count: int
     edge_count: int
     scope_distribution: Dict[str, int]
@@ -377,41 +395,46 @@ class GraphStatistics:
     def to_dict(self) -> dict:
         max_dep = self.max_dependencies
         return {
-            'node_count': self.node_count,
-            'edge_count': self.edge_count,
-            'scope_distribution': self.scope_distribution,
-            'is_dag': self.is_dag,
-            'avg_dependencies': self.avg_dependencies,
-            'max_dependencies': (
+            "node_count": self.node_count,
+            "edge_count": self.edge_count,
+            "scope_distribution": self.scope_distribution,
+            "is_dag": self.is_dag,
+            "avg_dependencies": self.avg_dependencies,
+            "max_dependencies": (
                 {
-                    'id': max_dep[0],
-                    'name': max_dep[1],
-                    'count': max_dep[2],
-                } if max_dep else None
+                    "id": max_dep[0],
+                    "name": max_dep[1],
+                    "count": max_dep[2],
+                }
+                if max_dep
+                else None
             ),
         }
 
+
 def _key_id(key: object) -> str:
-    kind = getattr(key, 'kind', None)
-    canonical = getattr(key, 'canonical', None)
+    kind = getattr(key, "kind", None)
+    canonical = getattr(key, "canonical", None)
     if kind and canonical:
-        return f'{kind}:{canonical}'
-    return f'type:{key.__module__}.{key.__qualname__}'
+        return f"{kind}:{canonical}"
+    return f"type:{key.__module__}.{key.__qualname__}"
+
 
 def _key_meta(key: object) -> dict:
-    kind = getattr(key, 'kind', None)
-    canonical = getattr(key, 'canonical', None)
+    kind = getattr(key, "kind", None)
+    canonical = getattr(key, "canonical", None)
     if kind and canonical:
-        display = getattr(key, 'display', canonical)
-        return {'kind': kind, 'canonical': canonical, 'display': display}
-    canonical = f'{key.__module__}.{key.__qualname__}'
+        display = getattr(key, "display", canonical)
+        return {"kind": kind, "canonical": canonical, "display": display}
+    canonical = f"{key.__module__}.{key.__qualname__}"
     return {
-        'kind': 'type',
-        'canonical': canonical,
-        'display': key.__qualname__,
-        'module': key.__module__,
-        'qualname': key.__qualname__,
+        "kind": "type",
+        "canonical": canonical,
+        "display": key.__qualname__,
+        "module": key.__module__,
+        "qualname": key.__qualname__,
     }
+
 
 @attrs.frozen(slots=True)
 class DependencyGraph:
@@ -451,31 +474,38 @@ class DependencyGraph:
             key=lambda edge: (_key_id(edge[0]), _key_id(edge[1])),
         )
         data = {
-            'schema_version': '1.1',
-            'nodes': [
+            "schema_version": "1.1",
+            "nodes": [
                 {
-                    'id': _key_id(node),
-                    'key_id': _key_id(node),
-                    'key': _key_meta(node),
-                    'name': _key_meta(node).get('display', _key_id(node)),
-                    'scope': (
-                        'request'
-                        if (node in self._registry and self._registry[node].scope.value == 'scoped')
-                        else (self._registry[node].scope.value if node in self._registry else 'unknown')
+                    "id": _key_id(node),
+                    "key_id": _key_id(node),
+                    "key": _key_meta(node),
+                    "name": _key_meta(node).get("display", _key_id(node)),
+                    "scope": (
+                        "request"
+                        if (
+                            node in self._registry
+                            and self._registry[node].scope.value == "scoped"
+                        )
+                        else (
+                            self._registry[node].scope.value
+                            if node in self._registry
+                            else "unknown"
+                        )
                     ),
-                    'dependencies': sorted(
+                    "dependencies": sorted(
                         _key_id(dep) for dep in self._edges.get(node, pset())
                     ),
                 }
                 for node in nodes
             ],
-            'edges': [
-                {'from': _key_id(dep), 'to': _key_id(dependent)}
+            "edges": [
+                {"from": _key_id(dep), "to": _key_id(dependent)}
                 for dep, dependent in edges
             ],
-            'metadata': {
-                'node_count': len(nodes),
-                'edge_count': len(edges),
+            "metadata": {
+                "node_count": len(nodes),
+                "edge_count": len(edges),
             },
         }
         return json.dumps(data, indent=2, sort_keys=True)
@@ -489,9 +519,9 @@ class DependencyGraph:
 
         for node in nodes:
             reg = self._registry.get(node)
-            scope = reg.scope.value if reg else 'unknown'
-            if scope == 'scoped':
-                scope = 'request'
+            scope = reg.scope.value if reg else "unknown"
+            if scope == "scoped":
+                scope = "request"
             scope_counts[scope] = scope_counts.get(scope, 0) + 1
 
         for dep, dependent in edges:
@@ -502,7 +532,7 @@ class DependencyGraph:
         max_node = max(dep_counts, key=dep_counts.get, default=None)
         max_complexity = None
         if max_node is not None:
-            display = _key_meta(max_node).get('display', _key_id(max_node))
+            display = _key_meta(max_node).get("display", _key_id(max_node))
             max_complexity = (_key_id(max_node), display, dep_counts[max_node])
 
         return GraphStatistics(
@@ -538,6 +568,8 @@ Minimal example:
 # 1. Dev/debug: simple print
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class TextFormatter:
     def format(self, stats) -> str:
         return (
@@ -547,36 +579,44 @@ class TextFormatter:
             f"DAG: {stats.is_dag}"
         )
 
+
 injector = Injector()
 graph = injector.dependency_graph
 stats = graph.get_statistics()
-output = TextFormatter().format(stats) # caller decides how to emit
+output = TextFormatter().format(stats)  # caller decides how to emit
 
 # 2. Production: structured logging
 import structlog
+
 logger = structlog.get_logger()
 
+
 class Request:
-    trace_id = 'trace-0001'
+    trace_id = "trace-0001"
+
 
 request = Request()
+
 
 class AlertService:
     def __init__(self) -> None:
         self.sent = []
 
-    def send(self, message: str, severity: str = 'warning') -> None:
+    def send(self, message: str, severity: str = "warning") -> None:
         self.sent.append((message, severity))
+
 
 alert_service = AlertService()
 
 stats = graph.get_statistics()
-logger.info('dependency_graph_stats', **stats.to_dict(), trace_id=request.trace_id)
+logger.info("dependency_graph_stats", **stats.to_dict(), trace_id=request.trace_id)
 
 # 3. Tests: assertions
 
+
 def test_dependency_graph() -> None:
     injector = Injector()
+
     class A:
         pass
 
@@ -596,14 +636,13 @@ def test_dependency_graph() -> None:
     stats = injector.dependency_graph.get_statistics()
     assert stats.node_count >= 3
     assert stats.is_dag is True
-    assert 'singleton' in stats.scope_distribution
+    assert "singleton" in stats.scope_distribution
 
     # 4. Monitoring: custom handling
     stats = graph.get_statistics()
     if stats.max_dependencies and stats.max_dependencies[2] > 10:
         alert_service.send(
-            f"Complex dependency: {stats.max_dependencies[1]}",
-            severity='warning'
+            f"Complex dependency: {stats.max_dependencies[1]}", severity="warning"
         )
 ```
 
@@ -619,6 +658,7 @@ def test_dependency_graph() -> None:
 
 ```python
 """Injector - base dependency injector."""
+
 from typing import Callable, Type, Union, Any
 from di_effect_core.result.core import Result
 from di_effect_core.registry.registry import Registry
@@ -630,6 +670,7 @@ from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.scope.manager import ScopeManager
+
 
 class Injector:
     """Base injector (single-threaded).
@@ -647,7 +688,12 @@ class Injector:
         """Normalize keys at API boundaries (ADR-030)."""
         return TypeKey(key) if isinstance(key, type) else key
 
-    def register(self, dep_key: Union[DepKey, Type[T]], factory: Callable[[], T], scope: Any = Scope.SINGLETON) -> Any:
+    def register(
+        self,
+        dep_key: Union[DepKey, Type[T]],
+        factory: Callable[[], T],
+        scope: Any = Scope.SINGLETON,
+    ) -> Any:
         """Register dependency."""
         key = self._as_key(dep_key)
         self._registry.register(key, factory, scope=scope)
@@ -700,9 +746,11 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.result.core import Result
 from di_effect_core.types import T
 
+
 @frozen(slots=True)
 class ResolutionMetrics:
     """Dependency resolution metrics (ADR-011 P1)."""
+
     resolution_time_ms: float
     cache_hits: int
     cache_misses: int
@@ -718,22 +766,24 @@ class ResolutionMetrics:
         total = self.cache_hits + self.cache_misses
         hit_rate = (self.cache_hits / total) if total else 0.0
         return {
-            'resolution_time_ms': self.resolution_time_ms,
-            'cache_hits': self.cache_hits,
-            'cache_misses': self.cache_misses,
-            'dependencies_resolved': self.dependencies_resolved,
-            'compilation_time_ms': self.compilation_time_ms,
-            'cache_hit_rate': hit_rate,
-            'max_stack_depth': self.max_stack_depth,
-            'graph_size': self.graph_size,
-            'cache_pressure': self.cache_pressure,
-            'singleton_count': self.singleton_count,
-            'max_singletons': self.max_singletons,
+            "resolution_time_ms": self.resolution_time_ms,
+            "cache_hits": self.cache_hits,
+            "cache_misses": self.cache_misses,
+            "dependencies_resolved": self.dependencies_resolved,
+            "compilation_time_ms": self.compilation_time_ms,
+            "cache_hit_rate": hit_rate,
+            "max_stack_depth": self.max_stack_depth,
+            "graph_size": self.graph_size,
+            "cache_pressure": self.cache_pressure,
+            "singleton_count": self.singleton_count,
+            "max_singletons": self.max_singletons,
         }
+
 
 @frozen(slots=True)
 class PlanCacheStats:
     """Compiled plan cache metrics."""
+
     hits: int
     misses: int
     evictions: int
@@ -742,17 +792,20 @@ class PlanCacheStats:
 
     def to_dict(self) -> dict:
         return {
-            'hits': self.hits,
-            'misses': self.misses,
-            'evictions': self.evictions,
-            'size': self.size,
-            'maxsize': self.maxsize,
+            "hits": self.hits,
+            "misses": self.misses,
+            "evictions": self.evictions,
+            "size": self.size,
+            "maxsize": self.maxsize,
         }
+
 
 class Injector:
     """Extension: observability methods (Phase 2)."""
 
-    def resolve_with_metrics(self, dep_key: Union[DepKey, Type[T]]) -> Tuple[T, ResolutionMetrics]:
+    def resolve_with_metrics(
+        self, dep_key: Union[DepKey, Type[T]]
+    ) -> Tuple[T, ResolutionMetrics]:
         """Resolve dependency and return metrics.
 
         Used for performance monitoring and debugging, can integrate with APM.
@@ -798,8 +851,8 @@ class Injector:
         result = self.run(computation, **overrides)
         duration_ms = (time.perf_counter() - start) * 1000
 
-        dep = getattr(computation, 'dep', None)
-        dep_count = len(dep) if hasattr(dep, '__len__') else 1
+        dep = getattr(computation, "dep", None)
+        dep_count = len(dep) if hasattr(dep, "__len__") else 1
 
         metrics = ResolutionMetrics(
             resolution_time_ms=duration_ms,
@@ -817,11 +870,11 @@ class Injector:
 
     def plan_cache_stats(self) -> PlanCacheStats:
         """Return plan cache stats for diagnostics."""
-        plan_cache = getattr(self, '_plan_cache', None)
+        plan_cache = getattr(self, "_plan_cache", None)
         if plan_cache is None:
             return PlanCacheStats(hits=0, misses=0, evictions=0, size=0, maxsize=0)
         size = len(plan_cache)
-        maxsize = getattr(plan_cache, 'maxsize', size)
+        maxsize = getattr(plan_cache, "maxsize", size)
         return PlanCacheStats(hits=0, misses=0, evictions=0, size=size, maxsize=maxsize)
 ```
 
@@ -836,8 +889,10 @@ from di_effect_core.injector.core import Injector
 logger = logging.getLogger(__name__)
 DEBUG = True
 
+
 class UserService:
     pass
+
 
 injector = Injector()
 computation = object()
@@ -845,15 +900,15 @@ computation = object()
 service, metrics = injector.resolve_with_metrics(UserService)
 
 # Execution example
-result, metrics = injector.run_with_metrics(computation, user_id='demo')
+result, metrics = injector.run_with_metrics(computation, user_id="demo")
 
 # Production: send to APM
-logger.info('dependency_resolved', **metrics.to_dict(), service=UserService.__name__)
+logger.info("dependency_resolved", **metrics.to_dict(), service=UserService.__name__)
 
 # Dev: quick inspection (return data, do not print)
 if DEBUG:
     diagnostics = metrics.to_dict()
-    logger.debug('dependency_resolved_debug', **diagnostics)
+    logger.debug("dependency_resolved_debug", **diagnostics)
 ```
 
 **Note**: This API is a Phase 2 optional feature. See
@@ -870,17 +925,21 @@ if DEBUG:
 
 ```python
 """ThreadSafeInjector - thread-safe injector (ADR-012)."""
+
 import threading
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.scope.manager import ScopeManager
+
 
 class ThreadSafeInjector(Injector):
     """Lock-free reads, locked Scope writes."""
 
     def __init__(self) -> None:
         super().__init__()
-        self._scope = ScopeManager(self._registry.get_global_version(), lock=threading.Lock())
+        self._scope = ScopeManager(
+            self._registry.get_global_version(), lock=threading.Lock()
+        )
 ```
 
 ---
@@ -894,11 +953,12 @@ class ThreadSafeInjector(Injector):
 
 ```python
 """AsyncInjector - async injector (ADR-010: asyncio.gather)."""
+
 import asyncio
 import time
 from typing import Any, Callable, Dict, Mapping, Type, Union
 from di_effect_core.concurrency.asyncio import to_thread
-from di_effect_compat.contextlib import asynccontextmanager # ADR-008
+from di_effect_compat.contextlib import asynccontextmanager  # ADR-008
 from di_effect_core.computation.core import Computation
 from di_effect_core.events.payloads import scope_event
 from di_effect_core.exceptions.missing import DependencyNotFoundError
@@ -909,6 +969,7 @@ from di_effect_core.result.core import Result
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
 
+
 class AsyncInjector(Injector):
     """Async injector.
 
@@ -918,7 +979,9 @@ class AsyncInjector(Injector):
 
     def __init__(self) -> None:
         super().__init__()
-        self._scope = ScopeManager(self._registry.get_global_version(), lock=asyncio.Lock())
+        self._scope = ScopeManager(
+            self._registry.get_global_version(), lock=asyncio.Lock()
+        )
 
     async def _call_factory(self, factory: Callable[[], Any]) -> Any:
         if asyncio.iscoroutinefunction(factory):
@@ -931,7 +994,9 @@ class AsyncInjector(Injector):
         reg = self._registry.get(key)
         if reg is None:
             raise DependencyNotFoundError(key, [], self._registry)
-        return await self._scope.get_instance_async(key, reg, lambda: self._call_factory(reg.factory))
+        return await self._scope.get_instance_async(
+            key, reg, lambda: self._call_factory(reg.factory)
+        )
 
     async def resolve_all(self, dep: Mapping[str, DepKey]) -> Dict[str, Any]:
         """Resolve all dependencies concurrently (ADR-010: asyncio.gather).
@@ -948,7 +1013,9 @@ class AsyncInjector(Injector):
         dep = computation.dep
 
         # Resolve dependencies concurrently
-        to_resolve = {name: dep_key for name, dep_key in dep.items() if name not in overrides}
+        to_resolve = {
+            name: dep_key for name, dep_key in dep.items() if name not in overrides
+        }
         resolved_dependencies = await self.resolve_all(to_resolve)
         ctx = {**resolved_dependencies, **overrides}
 
@@ -956,11 +1023,11 @@ class AsyncInjector(Injector):
         if asyncio.iscoroutinefunction(computation._fn):
             value = await computation._fn(**ctx)
             if not isinstance(value, Result):
-                raise ContractError('Computation must return Result')
+                raise ContractError("Computation must return Result")
             return value
         return computation.effect.run(ctx)
 
-    @asynccontextmanager # ADR-008: backports
+    @asynccontextmanager  # ADR-008: backports
     async def scope(self, **bindings: Any) -> Any:
         """Async Scope context manager.
 
@@ -980,9 +1047,9 @@ class AsyncInjector(Injector):
                 # Compute stats
                 duration_ms = (time.perf_counter() - start_time) * 1000
                 stats = {
-                    'duration_ms': duration_ms,
-                    'bindings_count': len(bindings),
-                    'instances_created': len(scope_context._instances)
+                    "duration_ms": duration_ms,
+                    "bindings_count": len(bindings),
+                    "instances_created": len(scope_context._instances),
                 }
 
                 # Trigger hooks via event envelope
@@ -990,12 +1057,12 @@ class AsyncInjector(Injector):
                     self._version,
                     self._graph_version,
                     [],
-                    'request',
+                    "request",
                 )
                 self._hooks.emit_event(
                     scope_event(
-                        'di.scope.exit',
-                        'request',
+                        "di.scope.exit",
+                        "request",
                         hook_context,
                         stats=stats,
                     )

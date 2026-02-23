@@ -97,20 +97,23 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
-U = TypeVar('U')
+U = TypeVar("U")
+
 
 @frozen
 class Effect(Generic[R, E, T]):
     """Pure function composition: ctx + Result"""
+
     _run: Callable[[R], Result[E, T]]
 
-    def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
+    def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         return Effect(lambda r: self._run(r).map(f))
 
-    def flat_map(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
+    def flat_map(self, f: Callable[[T], "Effect[R, E, U]"]) -> "Effect[R, E, U]":
         def run(r: Any) -> Any:
             result = self._run(r)
             return result.flat_map(lambda t: f(t)._run(r))
+
         return Effect(run)
 ```
 
@@ -132,28 +135,38 @@ import inspect
 from typing import Callable, Dict, Any, Union, Generic, get_type_hints
 from di_effect_compat.attrs import frozen, field
 from di_effect_compat.cache import cached_property
-from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
+from di_effect_compat.map_backend import (
+    MapBackend,
+    MapBackendSelection,
+    map_backend,
+    select_map_backend,
+)
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
+
 @frozen
 class Computation(Generic[R, E, T]):
     """Policy wrapper over Effect + dependency metadata."""
+
     _fn: Callable[..., Union[T, Result[E, T]]]
     effect: Effect[R, E, T]
     map_backend_selection: MapBackendSelection = field(
-        factory=lambda: select_map_backend('auto'),
+        factory=lambda: select_map_backend("auto"),
         kw_only=True,
         repr=False,
     )
     metadata: MapBackend = field(factory=map_backend)
 
     @classmethod
-    def from_function(cls, fn: Callable[..., Union[T, Result[E, T]]]) -> 'Computation[Dict[str, Any], E, T]':
+    def from_function(
+        cls, fn: Callable[..., Union[T, Result[E, T]]]
+    ) -> "Computation[Dict[str, Any], E, T]":
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
             return value if isinstance(value, Result) else Result.success(value)
+
         return cls(_fn=fn, effect=Effect(_run))
 
     @cached_property
@@ -197,6 +210,7 @@ import asyncio
 
 from di_effect_core.injector.core import Injector
 
+
 class AsyncInjector(Injector):
     async def resolve_async(self, dep_type: Any) -> Any:
         registration = self._registry.get(dep_type)
@@ -239,6 +253,7 @@ import threading
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
         super().__init__()
@@ -248,7 +263,9 @@ class ThreadSafeInjector(Injector):
         with self._lock:
             return super().resolve(dep_type)
 
-    def register(self, dep_type: Any, factory: Any, scope: Any = Scope.SINGLETON) -> Any:
+    def register(
+        self, dep_type: Any, factory: Any, scope: Any = Scope.SINGLETON
+    ) -> Any:
         with self._lock:
             super().register(dep_type, factory, scope)
 ```
@@ -260,8 +277,10 @@ from typing import Any
 import threading
 from di_effect_core.injector.threading import ThreadSafeInjector
 
+
 class Counter:
     pass
+
 
 def test_thread_safety() -> Any:
     injector = ThreadSafeInjector()
@@ -310,27 +329,30 @@ from di_effect_compat import attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.scope.context import ScopeContext
 
+
 @attrs.frozen
 class SessionToken:
-    _state: '_SessionState' = attrs.field(alias='_state')
+    _state: "_SessionState" = attrs.field(alias="_state")
 
     @property
     def scope(self) -> ScopeContext:
         return self._state.scope
 
+
 @attrs.mutable
 class _SessionState:
     scope: ScopeContext
+
 
 class ScopeManager:
     def __init__(self) -> None:
         self._singletons = map_backend()
         self._request_var = contextvars.ContextVar(
-            'request_scope',
+            "request_scope",
             default=None,
         )
         self._session_var = contextvars.ContextVar(
-            'session_scope',
+            "session_scope",
             default=None,
         )
 
@@ -350,7 +372,7 @@ class ScopeManager:
         finally:
             self._session_var.reset(token_var)
 
-    @asynccontextmanager # ADR-008
+    @asynccontextmanager  # ADR-008
     async def request_scope(self, **bindings: Any) -> Any:
         parent = self._request_var.get()
         scope_context = ScopeContext(_parent=parent)
@@ -363,7 +385,7 @@ class ScopeManager:
             self._request_var.reset(token)
             await self._cleanup()
 
-    @asynccontextmanager # ADR-008
+    @asynccontextmanager  # ADR-008
     async def session_scope(self, **bindings: Any) -> Any:
         token = self.new_session(**bindings)
         with self.bind_session(token):
@@ -413,18 +435,21 @@ import asyncio
 import logging
 from di_effect_core.injector.async_injector import AsyncInjector
 
-logging.basicConfig(level='INFO', format='%(message)s')
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
+
 
 class Database:
     async def connect(self):
         await asyncio.sleep(0.1)  # Simulate async operation
         return self
 
+
 class Cache:
     async def connect(self):
         await asyncio.sleep(0.1)
         return self
+
 
 async def main():
     injector = AsyncInjector()
@@ -438,6 +463,7 @@ async def main():
     )
 
     logger.info("Connected: %s, %s", db, cache)
+
 
 asyncio.run(main())
 ```

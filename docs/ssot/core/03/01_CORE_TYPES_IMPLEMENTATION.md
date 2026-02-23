@@ -99,22 +99,25 @@ exceptions -> result/core -> effect -> computation -> injector (see 03.02)
 
 ```python
 """DI exception system (ADR-007: unified Error base class)."""
+
 from typing import Type, List, Dict
 import difflib
 
 __all__ = [
-    'Error',
-    'DependencyNotFoundError',
-    'DependencyCycleError',
-    'InvalidScopeError',
-    'ContractError',
-    'InjectionError',
+    "Error",
+    "DependencyNotFoundError",
+    "DependencyCycleError",
+    "InvalidScopeError",
+    "ContractError",
+    "InjectionError",
 ]
+
 
 def _suggest(dep_type: Type, registry: Dict) -> List[str]:
     """Spelling suggestions."""
     names = [t.__name__ for t in registry.keys()]
     return difflib.get_close_matches(dep_type.__name__, names, n=3)
+
 
 class Error(Exception):
     """Framework-wide exception base class.
@@ -146,50 +149,65 @@ class Error(Exception):
     # Unpickling untrusted data
     error = pickle.loads(untrusted_data) # can execute arbitrary code
     """
+
     pass
+
 
 class DependencyNotFoundError(Error):
     """Dependency not found with spelling suggestions."""
 
     def __init__(self, dep_type: Type, path: List[Type], registry: Dict) -> None:
         suggestions = _suggest(dep_type, registry)
-        path_str = ' -> '.join(t.__name__ for t in path)
+        path_str = " -> ".join(t.__name__ for t in path)
 
         msg = f"Cannot resolve: {dep_type.__name__}"
         if suggestions:
             msg += "\n\nDid you mean?\n ' + '\n ".join(suggestions)
 
         super().__init__(
-            msg, code='DI-REG-001',
+            msg,
+            code="DI-REG-001",
             dep_type=dep_type.__name__,
             path=path_str,
             suggestions=suggestions,
         )
 
+
 class DependencyCycleError(Error):
     """Circular dependency detection."""
 
     def __init__(self, cycle: List[Type]) -> None:
-        cycle_str = ' -> '.join(t.__name__ for t in cycle)
-        fix_hint = f"Fix: Use Lazy[{cycle[-2].__name__}] to break cycle" if len(cycle) > 1 else 'Fix: Use Lazy[T] to break cycle'
+        cycle_str = " -> ".join(t.__name__ for t in cycle)
+        fix_hint = (
+            f"Fix: Use Lazy[{cycle[-2].__name__}] to break cycle"
+            if len(cycle) > 1
+            else "Fix: Use Lazy[T] to break cycle"
+        )
         msg = f"Circular dependency: {cycle_str}\n\n{fix_hint}"
 
         super().__init__(
-            msg, code='DI-GRAPH-001',
+            msg,
+            code="DI-GRAPH-001",
             cycle=[t.__name__ for t in cycle],
         )
 
+
 class InvalidScopeError(Error):
     """Invalid scope."""
-    code = 'DI-SCOPE-001'
+
+    code = "DI-SCOPE-001"
+
 
 class ContractError(Error):
     """Contract violations (for example scope version mismatch)."""
-    code = 'DI-CONTRACT-001'
+
+    code = "DI-CONTRACT-001"
+
 
 class InjectionError(Error):
     """Injection/runtime errors."""
-    code = 'DI-INJECT-001'
+
+    code = "DI-INJECT-001"
 ```
 
 **Diagnostics integration**:
@@ -215,11 +233,14 @@ Moved to [06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md](06_CORE_TYPES_IMPLEMENTATION
 
 ```python
 """Effect[R, E, T] - ctx + Result composition (ADR-002: Layer 1)."""
+
 from typing import Callable, Generic, TypeVar
 from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
-U = TypeVar('U')
+
+U = TypeVar("U")
+
 
 @frozen(slots=True)
 class Effect(Generic[R, E, T]):
@@ -230,22 +251,25 @@ class Effect(Generic[R, E, T]):
     E: error type (Exception subclass)
     T: success value type
     """
+
     _fn: Callable[[R], Result[E, T]]
 
     @classmethod
-    def pure(cls, value: T) -> 'Effect[R, E, T]':
+    def pure(cls, value: T) -> "Effect[R, E, T]":
         return cls(lambda _ctx: Result.success(value))
 
-    def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
+    def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         return Effect(lambda ctx: self._fn(ctx).map(f))
 
-    def flat_map(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
+    def flat_map(self, f: Callable[[T], "Effect[R, E, U]"]) -> "Effect[R, E, U]":
         """Correct: return Effect[R, E, U]."""
+
         def _chained(ctx: R) -> Result[E, U]:
             result = self._fn(ctx)
             if result.is_success():
                 return f(result.value)._fn(ctx)
             return result
+
         return Effect(_chained)
 
     def run(self, ctx: R) -> Result[E, T]:
@@ -267,7 +291,9 @@ Moved to [06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md](06_CORE_TYPES_IMPLEMENTATION
 ```python
 from di_effect_core.diagnostics.core import DiagnosticsReport
 
-report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payload={'coverage': 0.75})
+report = DiagnosticsReport(
+    code="DI-COMP-DEP", message="Marker coverage", payload={"coverage": 0.75}
+)
 payload = report.to_dict()
 ```
 
@@ -278,9 +304,13 @@ payload = report.to_dict()
 > **Section Goal**: Provide reusable validation primitives for marker and config checks.
 
 ```python
-from di_effect_core.diagnostics.validation import ValidationIssue, ValidationReport, issue
+from di_effect_core.diagnostics.validation import (
+    ValidationIssue,
+    ValidationReport,
+    issue,
+)
 
-item = issue('Missing Inject marker', code='DI-COMP-DEP-002', path=('deps', 'db'))
+item = issue("Missing Inject marker", code="DI-COMP-DEP-002", path=("deps", "db"))
 report = ValidationReport((item,))
 assert report.ok is False
 ```

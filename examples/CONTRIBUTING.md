@@ -74,9 +74,12 @@ MAX_RETRIES = 3
 # Domain Types (if applicable)
 # ============================================================================
 
+
 class Config:
     """Configuration for the example."""
+
     pass
+
 
 # ============================================================================
 # Core Implementation
@@ -85,6 +88,7 @@ class Config:
 from examples._shared.output import ExampleOutput
 
 output = ExampleOutput()
+
 
 def example_function() -> Result[str, int]:
     """Brief description.
@@ -104,29 +108,31 @@ def example_function() -> Result[str, int]:
     """
     pass
 
+
 # ============================================================================
 # Main
 # ============================================================================
 
+
 def main() -> None:
     """Demonstrate [concept being taught]."""
-    output.section('[Category]: [Title]')
+    output.section("[Category]: [Title]")
     output.blank()
 
     # Example 1: [Description]
-    output.info('Example 1: [Title]')
+    output.info("Example 1: [Title]")
     # Implementation
     output.blank()
 
     # Example 2: [Description]
-    output.info('Example 2: [Title]')
+    output.info("Example 2: [Title]")
     # Implementation
     output.blank()
 
-    output.section('[OK] [Concept] demonstrated')
+    output.section("[OK] [Concept] demonstrated")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
 
 
@@ -344,6 +350,7 @@ At the end of your file:
 def process_data(input_data: list[dict], config: Config) -> Result[str, list[dict]]:
     pass
 
+
 # ❌ Bad - missing type hints
 def process_data(input_data, config):
     pass
@@ -357,6 +364,7 @@ def divide(a: float, b: float) -> Result[str, float]:
     if b == 0:
         return Failure(error="Division by zero")
     return Success(value=a / b)
+
 
 # ❌ Bad - hidden exception path
 def divide(a: float, b: float) -> float:
@@ -373,9 +381,9 @@ from examples._shared.output import ExampleOutput
 
 output = ExampleOutput()
 
-output.info('Example 1: Basic dependency injection')
-output.info(f'  Service type: {type(service).__name__}')
-output.info(f'  Database injected: {service.db is not None}')
+output.info("Example 1: Basic dependency injection")
+output.info(f"  Service type: {type(service).__name__}")
+output.info(f"  Database injected: {service.db is not None}")
 output.blank()
 
 # ❌ Bad - no context
@@ -390,8 +398,10 @@ output.info(service.db)
 DEFAULT_TIMEOUT = 30
 MAX_RETRIES = 3
 
+
 def connect(timeout: int = DEFAULT_TIMEOUT):
     pass
+
 
 # ❌ Bad
 def connect(timeout: int = 30):  # Magic number
@@ -479,17 +489,18 @@ from examples._shared.output import ExampleOutput
 
 output = ExampleOutput()
 
+
 def main() -> None:
     # Example 1: Simple case (foundation)
-    output.info('Example 1: Basic usage')
+    output.info("Example 1: Basic usage")
     basic_result = simple_function()
 
     # Example 2: Add one concept
-    output.info('Example 2: With error handling')
+    output.info("Example 2: With error handling")
     result_with_error = function_with_validation()
 
     # Example 3: Combine concepts
-    output.info('Example 3: Complete workflow')
+    output.info("Example 3: Complete workflow")
     workflow_result = complex_workflow()
 ```
 
@@ -507,6 +518,7 @@ def main() -> None:
 # ❌ Bad - teaches DI + Result + Effect + Pipeline in one file
 def mega_example():
     pass
+
 
 # ✅ Good - separate examples
 # - injector_basics.py (DI only)
@@ -530,14 +542,14 @@ from examples._shared.output import ExampleOutput
 
 output = ExampleOutput()
 
-output.info('Resolving UserService from injector...')
+output.info("Resolving UserService from injector...")
 service = injector.resolve(UserService)
-output.info(f'✓ Service resolved: {type(service).__name__}')
+output.info(f"✓ Service resolved: {type(service).__name__}")
 output.blank()
 
-output.info('Fetching user with ID 123...')
+output.info("Fetching user with ID 123...")
 user = service.get_user(123)
-output.info(f'✓ User fetched: {user.name}')
+output.info(f"✓ User fetched: {user.name}")
 ```
 
 ### ❌ Pitfall 3: Inconsistent Style
@@ -552,10 +564,10 @@ from examples._shared.output import ExampleOutput
 
 output = ExampleOutput()
 
-output.section('[Category]: [Title]')
+output.section("[Category]: [Title]")
 output.blank()
 # ... examples ...
-output.section('[OK] Concept demonstrated')
+output.section("[OK] Concept demonstrated")
 ```
 
 ---

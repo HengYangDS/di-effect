@@ -40,7 +40,7 @@ effect = Effect.pure(1)
 effect.flat_map(lambda x: Effect.pure(x * 2))
 
 # Incorrect (avoid)
-effect.flatMap(lambda x: Effect.pure(x * 2)) # Non-standard alias
+effect.flatMap(lambda x: Effect.pure(x * 2))  # Non-standard alias
 ```
 
 ---
@@ -59,24 +59,28 @@ from di_effect_core.types import R, E, T, E_contra, T_contra
 from typing import TypeVar, Generic, Callable
 from di_effect_core.result.core import Result
 
-U = TypeVar('U')
-V = TypeVar('V')
+U = TypeVar("U")
+V = TypeVar("V")
 
 # Contravariant callbacks (inputs only)
 ErrorHandler = Callable[[E_contra], None]
 ValueConsumer = Callable[[T_contra], None]
 
+
 class Effect(Generic[R, E, T]):
     """Effect - explicit ctx + Result composition (core TypeVars are invariant by default)."""
+
     def __init__(self, fn: Callable[[R], Result[E, T]]) -> None:
         self._fn = fn
 
-    def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
+    def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         return Effect(lambda ctx: self._fn(ctx).map(f))
+
 
 def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
     """Function composition using local TypeVars U, V, T."""
     return lambda x: g(f(x))
+
 
 # Incorrect: local definitions of core TypeVars (violates central registry)
 # R = TypeVar('R') # Do not do this; use R from types.py
@@ -98,10 +102,12 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 from di_effect_core.types import T, E_contra
 from typing import Generic, Callable
 
+
 # Scenario 1: parameter + return -> invariant T (default, safest)
 class Processor(Generic[T]):
     def process(self, data: T) -> T:
         return data
+
 
 # Scenario 2: callback input only -> use *_contra
 ErrorHandler = Callable[[E_contra], None]

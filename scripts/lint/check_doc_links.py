@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Check documentation internal links for broken references.
+"""Check documentation internal links for broken references.
 
 This script validates all markdown links in docs/ to ensure:
 1. Internal links point to existing files

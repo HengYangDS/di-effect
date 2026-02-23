@@ -295,14 +295,15 @@ flowchart LR
 # Example: flat_map implementation for Effect
 from typing import Callable, Generic, TypeVar
 
-R = TypeVar('R')
-S = TypeVar('S')
+R = TypeVar("R")
+S = TypeVar("S")
+
 
 class Effect(Generic[R]):
     def __init__(self, fn: Callable[[], R]) -> None:
         self._fn = fn
 
-    def flat_map(self, f: Callable[[R], 'Effect[S]']) -> 'Effect[S]':
+    def flat_map(self, f: Callable[[R], "Effect[S]"]) -> "Effect[S]":
         """Compose Effect values."""
         return Effect(lambda: f(self._fn())._fn())
 ```

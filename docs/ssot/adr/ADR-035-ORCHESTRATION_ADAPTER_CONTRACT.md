@@ -333,10 +333,12 @@ from typing import Mapping, Optional, Tuple
 from typing_extensions import Protocol
 from di_effect_compat.attrs import frozen
 
+
 @frozen
 class PipelineSpec:
     name: str
     steps: Tuple[str, ...] = ()
+
 
 @frozen
 class AdapterContext:
@@ -346,12 +348,15 @@ class AdapterContext:
     attempt: int = 1
     upstream_tasks: Tuple[str, ...] = ()
 
-class OrchestrationAdapter(Protocol):
-    def validate(self, spec: 'PipelineSpec', strict: bool = True) -> list:
-        raise NotImplementedError('OrchestrationAdapter.validate must be implemented')
 
-    def export(self, spec: 'PipelineSpec', context: Optional[AdapterContext] = None) -> Mapping[str, object]:
-        raise NotImplementedError('OrchestrationAdapter.export must be implemented')
+class OrchestrationAdapter(Protocol):
+    def validate(self, spec: "PipelineSpec", strict: bool = True) -> list:
+        raise NotImplementedError("OrchestrationAdapter.validate must be implemented")
+
+    def export(
+        self, spec: "PipelineSpec", context: Optional[AdapterContext] = None
+    ) -> Mapping[str, object]:
+        raise NotImplementedError("OrchestrationAdapter.export must be implemented")
 ```
 
 ### B. Policy Precedence Rules - Minimum Contract

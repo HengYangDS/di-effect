@@ -347,19 +347,19 @@ from di_effect_compat.zoneinfo import ZoneInfo, available_timezones
 from di_effect_compat.toml import tomllib
 
 __all__ = [
-    'cache',
-    'cached_property',
-    'singledispatchmethod',
-    'asynccontextmanager',
-    'nullcontext',
-    'metadata',
-    'entry_points',
-    'PackageNotFoundError',
-    'resources',
-    'files',
-    'ZoneInfo',
-    'available_timezones',
-    'tomllib',
+    "cache",
+    "cached_property",
+    "singledispatchmethod",
+    "asynccontextmanager",
+    "nullcontext",
+    "metadata",
+    "entry_points",
+    "PackageNotFoundError",
+    "resources",
+    "files",
+    "ZoneInfo",
+    "available_timezones",
+    "tomllib",
 ]
 
 _unused_imports = (
@@ -393,9 +393,10 @@ import inspect
 
 from di_effect_compat.metadata import metadata
 
+
 def entry_points(group: Any = None) -> Any:
     eps = metadata.entry_points
-    if 'group' in inspect.signature(eps).parameters:
+    if "group" in inspect.signature(eps).parameters:
         return eps(group=group) if group else eps()
     return eps().get(group, []) if group else eps()
 ```
@@ -408,10 +409,12 @@ from di_effect_compat.cache import cached_property
 from di_effect_compat.metadata import entry_points
 from di_effect_compat.zoneinfo import available_timezones as zoneinfo_timezones
 
+
 class Plugins:
     @cached_property
     def hooks(self) -> Any:
-        return list(entry_points(group='di_effect_core.runtime.effect.plugins'))
+        return list(entry_points(group="di_effect_core.runtime.effect.plugins"))
+
 
 def available_timezones() -> list:
     return sorted(zoneinfo_timezones())

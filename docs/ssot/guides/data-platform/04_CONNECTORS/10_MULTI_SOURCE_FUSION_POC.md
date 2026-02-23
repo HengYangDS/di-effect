@@ -53,41 +53,42 @@ from di_effect_data.io_spec.files import file_sink, file_source
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-@step(inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))
-def merge_bars(rdbms_rows, csv_rows):
-    ...
+
+@step(inputs=("bars_rdbms", "bars_csv"), outputs=("bars_fused",))
+def merge_bars(rdbms_rows, csv_rows): ...
+
 
 extract_rdbms = extract_step(
-    name='extract_rdbms',
-    source=rdbms_source(table='daily_bars', database='/tmp/a_share_daily_bars.db'),
-    outputs=('bars_rdbms',),
-    metadata={'sql.path': '/tmp/a_share_daily_bars.sql', 'sql.dialect': 'mysql'},
+    name="extract_rdbms",
+    source=rdbms_source(table="daily_bars", database="/tmp/a_share_daily_bars.db"),
+    outputs=("bars_rdbms",),
+    metadata={"sql.path": "/tmp/a_share_daily_bars.sql", "sql.dialect": "mysql"},
 )
 
 extract_csv = extract_step(
-    name='extract_csv',
+    name="extract_csv",
     source=file_source(
-        path='/tmp/a_share_daily_bars.csv',
-        fmt='csv',
-        params={'infer_types': True},
+        path="/tmp/a_share_daily_bars.csv",
+        fmt="csv",
+        params={"infer_types": True},
     ),
-    outputs=('bars_csv',),
+    outputs=("bars_csv",),
 )
 
 load_ddb = load_step(
-    name='load_ddb',
-    inputs=('bars_fused',),
-    sink=dolphindb_sink(database='dfs://warehouse', table='a_share_daily_bars_fused'),
+    name="load_ddb",
+    inputs=("bars_fused",),
+    sink=dolphindb_sink(database="dfs://warehouse", table="a_share_daily_bars_fused"),
 )
 
 load_csv = load_step(
-    name='load_csv',
-    inputs=('bars_fused',),
-    sink=file_sink(path='/tmp/a_share_daily_bars_fused.csv', fmt='csv'),
+    name="load_csv",
+    inputs=("bars_fused",),
+    sink=file_sink(path="/tmp/a_share_daily_bars_fused.csv", fmt="csv"),
 )
 
 spec = (
-    pipeline('a_share_daily_multi_source_fusion')
+    pipeline("a_share_daily_multi_source_fusion")
     .steps(extract_rdbms, extract_csv, merge_bars, load_ddb, load_csv)
     .build()
 )

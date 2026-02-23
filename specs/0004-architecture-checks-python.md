@@ -14,6 +14,9 @@
 - Add an import-boundary check aligned with core/compat separation.
 - Add a code-structure diagram generator that outputs Mermaid.
 - Export Grimp import graphs to Mermaid/GraphViz for dependency review.
+- Add dependency/call graph exports for deeper analysis.
+- Add security and dependency audit checks for dev workflows.
+- Add docstring coverage checks to track documentation completeness.
 - Keep tooling reproducible and gated by existing lint/diagram rules.
 
 ---
@@ -31,21 +34,32 @@
 - Import Linter contract(s) for core compatibility boundaries and extension isolation.
 - Pyreverse Mermaid diagram generation for code structure.
 - Grimp import graph analysis with JSON + Mermaid/GraphViz export.
+- Pydeps module dependency graphs (Dot output).
+- Pyan call graphs (Dot/SVG/HTML output).
+- Bandit and pip-audit checks for security/dependency audits.
+- Docstr-coverage docstring coverage checks.
 
 ---
 
 ## Interfaces
 
 - Config: `.config/lint/import-linter/import-linter.ini`.
+- Config: `.config/lint/bandit.toml`.
+- Config: `.config/lint/docstr-coverage.yaml`.
 - Import Linter runner: `scripts/run/run_import_linter.py`.
 - Pyreverse runner: `scripts/run/run_pyreverse.py`.
 - Grimp runner: `scripts/run/run_grimp.py`.
+- Bandit runner: `scripts/run/run_bandit.py`.
+- pip-audit runner: `scripts/run/run_pip_audit.py`.
+- Docstr-coverage runner: `scripts/run/run_docstr_coverage.py`.
+- Pydeps runner: `scripts/run/run_pydeps.py`.
+- Pyan runner: `scripts/run/run_pyan.py`.
 
 ---
 
 ## Data Contracts
 
-Not applicable. Outputs are lint results and Mermaid diagrams.
+Not applicable. Outputs are lint results, JSON reports, and diagram artifacts.
 
 ---
 
@@ -54,6 +68,7 @@ Not applicable. Outputs are lint results and Mermaid diagrams.
 - Tooling runs on Python >= 3.10 (dev-only requirement).
 - Import Linter config must remain minimal and MECE.
 - Mermaid output must respect SSOT diagram rules.
+- DOT outputs are stored under `var/` and rendered externally when needed.
 
 ---
 
@@ -61,6 +76,7 @@ Not applicable. Outputs are lint results and Mermaid diagrams.
 
 - False positives if contracts are too strict.
 - Diagram generation noise if applied too broadly.
+- Docstring coverage thresholds may need tuning.
 
 ---
 
@@ -69,6 +85,9 @@ Not applicable. Outputs are lint results and Mermaid diagrams.
 - Import Linter passes on baseline contracts.
 - Mermaid lint/render checks pass on generated diagrams.
 - Grimp export generates JSON and optional Mermaid/GraphViz output when needed.
+- Bandit and pip-audit run with repo defaults.
+- Docstr-coverage runs with repo defaults.
+- Pydeps and Pyan emit DOT artifacts when needed.
 
 ---
 

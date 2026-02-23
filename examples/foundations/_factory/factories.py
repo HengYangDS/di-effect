@@ -37,8 +37,7 @@ def _create_database_injector(
     config_type: Type[ConfigT],
     database_type: Type[DatabaseT],
 ) -> Injector:
-    """
-    Factory helper to create injector with specific database implementation.
+    """Factory helper to create injector with specific database implementation.
 
     This eliminates code duplication and demonstrates clean configuration patterns.
     """

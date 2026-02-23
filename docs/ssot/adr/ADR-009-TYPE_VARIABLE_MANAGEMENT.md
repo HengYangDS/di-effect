@@ -291,19 +291,19 @@ TypeVars but cannot shadow core names.
 # di_effect_core/types.py
 from typing import TypeVar
 
-R = TypeVar('R')
-E = TypeVar('E', bound=Exception)
-T = TypeVar('T')
+R = TypeVar("R")
+E = TypeVar("E", bound=Exception)
+T = TypeVar("T")
 
-E_contra = TypeVar('E_contra', bound=Exception, contravariant=True)
-T_contra = TypeVar('T_contra', contravariant=True)
+E_contra = TypeVar("E_contra", bound=Exception, contravariant=True)
+T_contra = TypeVar("T_contra", contravariant=True)
 
 __all__ = [
-    'R',
-    'E',
-    'T',
-    'E_contra',
-    'T_contra',
+    "R",
+    "E",
+    "T",
+    "E_contra",
+    "T_contra",
 ]
 ```
 
@@ -315,8 +315,9 @@ from typing import Callable, TypeVar
 from di_effect_core.result.core import Result
 from di_effect_core.types import E, T
 
-U = TypeVar('U')
-F = TypeVar('F', bound=Exception)
+U = TypeVar("U")
+F = TypeVar("F", bound=Exception)
+
 
 def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
     return result.map(f)

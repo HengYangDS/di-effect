@@ -19,12 +19,10 @@ from examples.foundations._injector_providers.services import DatabaseConnection
 
 
 def provide_database_config() -> DatabaseConfig:
-    """
-    Provider function for DatabaseConfig.
+    """Provider function for DatabaseConfig.
 
-    This is a simple provider that returns a configured instance.
-    In real applications, this might read from environment variables
-    or configuration files.
+    This is a simple provider that returns a configured instance. In real applications, this might
+    read from environment variables or configuration files.
     """
     _output().info('provider_database_config')
     return DatabaseConfig(
@@ -35,11 +33,10 @@ def provide_database_config() -> DatabaseConfig:
 
 
 def provide_database_connection(config: Inject[DatabaseConfig]) -> DatabaseConnection:
-    """
-    Provider function for DatabaseConnection.
+    """Provider function for DatabaseConnection.
 
-    This provider has dependencies (config) that will be injected.
-    The connection is created lazily when first requested.
+    This provider has dependencies (config) that will be injected. The connection is created lazily
+    when first requested.
     """
     _output().info('provider_database_connection')
     conn = DatabaseConnection(config)
@@ -48,8 +45,7 @@ def provide_database_connection(config: Inject[DatabaseConfig]) -> DatabaseConne
 
 
 def provide_cache() -> Cache:
-    """
-    Provider function for Cache.
+    """Provider function for Cache.
 
     This provider creates a cache with custom configuration.
     """

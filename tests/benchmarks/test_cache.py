@@ -24,8 +24,8 @@ from di_effect_core.registry.scope import Scope
 def test_singleton_cache_hits(benchmark, simple_services):
     """Benchmark singleton cache performance.
 
-    Singleton-scoped services should be cached after first resolution,
-    providing significant speedup on subsequent resolutions.
+    Singleton-scoped services should be cached after first resolution, providing significant speedup
+    on subsequent resolutions.
     """
     ServiceA, ServiceB, ServiceC = simple_services
 
@@ -74,8 +74,8 @@ def test_transient_no_cache(benchmark, simple_services):
 def test_registry_cache_lookup(benchmark, simple_services):
     """Benchmark registry key lookup performance.
 
-    Tests the performance of dependency registry lookups,
-    which should be optimized with internal caching.
+    Tests the performance of dependency registry lookups, which should be optimized with internal
+    caching.
     """
     ServiceA, ServiceB, ServiceC = simple_services
 

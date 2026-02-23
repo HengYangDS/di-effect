@@ -153,11 +153,11 @@ spec = pipeline(
 )
 compiled = compile_pipeline(spec)
 assert compiled.edges == [
-    ('extract', 'transform'),
-    ('transform', 'load_a'),
-    ('transform', 'load_b'),
+    ("extract", "transform"),
+    ("transform", "load_a"),
+    ("transform", "load_b"),
 ]
-assert compiled.edge_meta[('extract', 'transform')].origin == 'flow'
+assert compiled.edge_meta[("extract", "transform")].origin == "flow"
 ```
 
 **Result**: minimal author syntax, explicit canonical graph, deterministic compile, and stable

@@ -1,6 +1,5 @@
 #!/usr/bin/env python
-"""
-Scan Markdown files for Mermaid labels longer than a threshold.
+"""Scan Markdown files for Mermaid labels longer than a threshold.
 
 Usage:
   python -m scripts.checks.check_mermaid_label_len --root docs/ssot --max-len 18

@@ -1,6 +1,5 @@
 #!/usr/bin/env python
-"""
-Validate SSOT doc naming conventions.
+"""Validate SSOT doc naming conventions.
 
 Rules:
 - Non-ADR docs use a single numeric prefix: NN_TITLE.md.

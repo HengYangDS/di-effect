@@ -1,7 +1,6 @@
 """Benchmarks for dependency resolution performance.
 
-Tests the core dependency resolution mechanism,
-including cycle detection and depth limits.
+Tests the core dependency resolution mechanism, including cycle detection and depth limits.
 """
 
 # ============================================================================

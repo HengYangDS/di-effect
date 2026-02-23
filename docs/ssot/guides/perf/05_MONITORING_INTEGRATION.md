@@ -25,49 +25,39 @@ from di_effect_core.injector.config import ResolutionMetrics
 
 # Define metrics
 resolution_duration = Histogram(
-    'di_effect_resolution_duration_seconds',
-    'Time spent resolving dependencies',
-    ['service_name', 'success'],
-    buckets=(0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0)
+    "di_effect_resolution_duration_seconds",
+    "Time spent resolving dependencies",
+    ["service_name", "success"],
+    buckets=(0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0),
 )
 
-cache_hits = Counter(
-    'di_effect_cache_hits_total',
-    'Total cache hits',
-    ['cache_type']
-)
+cache_hits = Counter("di_effect_cache_hits_total", "Total cache hits", ["cache_type"])
 
 cache_misses = Counter(
-    'di_effect_cache_misses_total',
-    'Total cache misses',
-    ['cache_type']
+    "di_effect_cache_misses_total", "Total cache misses", ["cache_type"]
 )
 
-graph_size = Gauge(
-    'di_effect_graph_size',
-    'Current dependency graph size'
-)
+graph_size = Gauge("di_effect_graph_size", "Current dependency graph size")
 
 singleton_cache_size = Gauge(
-    'di_effect_singleton_cache_size',
-    'Current singleton cache size'
+    "di_effect_singleton_cache_size", "Current singleton cache size"
 )
 
 compilation_duration = Histogram(
-    'di_effect_compilation_duration_seconds',
-    'Time spent compiling dependency graph',
-    buckets=(0.01, 0.05, 0.1, 0.5, 1.0, 2.0, 5.0)
+    "di_effect_compilation_duration_seconds",
+    "Time spent compiling dependency graph",
+    buckets=(0.01, 0.05, 0.1, 0.5, 1.0, 2.0, 5.0),
 )
+
 
 def record_resolution(metrics: ResolutionMetrics, service_name: str, success: bool):
     """Record resolution metrics to Prometheus."""
-    resolution_duration.labels(
-        service_name=service_name,
-        success=str(success)
-    ).observe(metrics.resolution_time_ms / 1000.0)
+    resolution_duration.labels(service_name=service_name, success=str(success)).observe(
+        metrics.resolution_time_ms / 1000.0
+    )
 
-    cache_hits.labels(cache_type='singleton').inc(metrics.cache_hits)
-    cache_misses.labels(cache_type='singleton').inc(metrics.cache_misses)
+    cache_hits.labels(cache_type="singleton").inc(metrics.cache_hits)
+    cache_misses.labels(cache_type="singleton").inc(metrics.cache_misses)
 
     if metrics.graph_size > 0:
         graph_size.set(metrics.graph_size)
@@ -91,6 +81,7 @@ app = FastAPI()
 # Mount Prometheus metrics endpoint
 metrics_app = make_asgi_app()
 app.mount("/metrics", metrics_app)
+
 
 @app.get("/api/service")
 async def get_service():
@@ -144,40 +135,33 @@ rate(di_effect_compilation_duration_seconds_count[5m])
 from datadog import statsd
 from di_effect_core.injector.config import ResolutionMetrics
 
+
 def record_resolution_datadog(metrics: ResolutionMetrics, service_name: str):
     """Record resolution metrics to Datadog."""
     # Timing metrics
     statsd.timing(
-        'di_effect.resolution.duration',
+        "di_effect.resolution.duration",
         metrics.resolution_time_ms,
-        tags=[f'service:{service_name}']
+        tags=[f"service:{service_name}"],
     )
 
     # Cache metrics
     statsd.increment(
-        'di_effect.cache.hits',
-        value=metrics.cache_hits,
-        tags=['cache_type:singleton']
+        "di_effect.cache.hits", value=metrics.cache_hits, tags=["cache_type:singleton"]
     )
 
     statsd.increment(
-        'di_effect.cache.misses',
+        "di_effect.cache.misses",
         value=metrics.cache_misses,
-        tags=['cache_type:singleton']
+        tags=["cache_type:singleton"],
     )
 
     # Graph size
-    statsd.gauge(
-        'di_effect.graph.size',
-        metrics.graph_size
-    )
+    statsd.gauge("di_effect.graph.size", metrics.graph_size)
 
     # Compilation
     if metrics.compilation_time_ms > 0:
-        statsd.timing(
-            'di_effect.compilation.duration',
-            metrics.compilation_time_ms
-        )
+        statsd.timing("di_effect.compilation.duration", metrics.compilation_time_ms)
 ```
 
 ### Datadog Agent Config
@@ -238,35 +222,34 @@ import boto3
 from datetime import datetime
 from di_effect_core.injector.config import ResolutionMetrics
 
-cloudwatch = boto3.client('cloudwatch')
+cloudwatch = boto3.client("cloudwatch")
+
 
 def record_resolution_cloudwatch(metrics: ResolutionMetrics, service_name: str):
     """Record resolution metrics to CloudWatch."""
     cloudwatch.put_metric_data(
-        Namespace='DIEffect',
+        Namespace="DIEffect",
         MetricData=[
             {
-                'MetricName': 'ResolutionDuration',
-                'Value': metrics.resolution_time_ms,
-                'Unit': 'Milliseconds',
-                'Timestamp': datetime.utcnow(),
-                'Dimensions': [
-                    {'Name': 'ServiceName', 'Value': service_name}
-                ]
+                "MetricName": "ResolutionDuration",
+                "Value": metrics.resolution_time_ms,
+                "Unit": "Milliseconds",
+                "Timestamp": datetime.utcnow(),
+                "Dimensions": [{"Name": "ServiceName", "Value": service_name}],
             },
             {
-                'MetricName': 'CacheHits',
-                'Value': metrics.cache_hits,
-                'Unit': 'Count',
-                'Timestamp': datetime.utcnow()
+                "MetricName": "CacheHits",
+                "Value": metrics.cache_hits,
+                "Unit": "Count",
+                "Timestamp": datetime.utcnow(),
             },
             {
-                'MetricName': 'CacheMisses',
-                'Value': metrics.cache_misses,
-                'Unit': 'Count',
-                'Timestamp': datetime.utcnow()
-            }
-        ]
+                "MetricName": "CacheMisses",
+                "Value": metrics.cache_misses,
+                "Unit": "Count",
+                "Timestamp": datetime.utcnow(),
+            },
+        ],
     )
 ```
 
@@ -412,8 +395,10 @@ For high-volume applications, sample metrics:
 ```python
 import random
 
+
 def should_record_metric() -> bool:
     return random.random() < 0.1  # 10% sampling
+
 
 if should_record_metric():
     record_resolution(metrics, service_name, success)
@@ -443,7 +428,7 @@ try:
     service = injector.resolve(MyService)
     record_resolution(metrics, "MyService", success=True)
 except Exception as e:
-    statsd.increment('di_effect.errors', tags=[f'error:{type(e).__name__}'])
+    statsd.increment("di_effect.errors", tags=[f"error:{type(e).__name__}"])
     record_resolution(metrics, "MyService", success=False)
     raise
 ```

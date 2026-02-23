@@ -251,7 +251,8 @@ flowchart LR
 from typing import Iterable, List, Tuple
 from graphlib import CycleError, TopologicalSorter
 
-Edge = Tuple[object, object, bool] # (src, dst, is_lazy)
+Edge = Tuple[object, object, bool]  # (src, dst, is_lazy)
+
 
 def detect_cycles(edges: Iterable[Edge]) -> List[object]:
     ts = TopologicalSorter()

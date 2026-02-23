@@ -125,36 +125,11 @@ repos:
         entry: python -m scripts.run.run_vale --include-ssot
         language: system
         files: ^(docs/|rules/).*\.md$
-      - id: mdformat
-        name: Markdown format (check-only)
-        entry: python -m scripts.run.run_markdown_format --check --include-ssot
+      - id: doc-checks-fast
+        name: Documentation checks (fast)
+        entry: python -m scripts.run.run_doc_checks_fast
         language: system
         files: \.md$
-      - id: markdownlint
-        name: Markdown lint (markdownlint-cli2)
-        entry: python -m scripts.checks.check_markdown_lint
-        language: system
-        files: \.md$
-      - id: check-doc-format
-        name: Check documentation format (warnings only)
-        entry: python -m scripts.checks.check_doc_format --warn-only --jobs 8
-        language: system
-        files: ^docs/ssot/.*\.md$
-      - id: check-doc-size
-        name: Check documentation size limits (warnings only)
-        entry: python -m scripts.checks.check_doc_size --warn-only --jobs 8
-        language: system
-        files: ^docs/ssot/.*\.md$
-      - id: check-doc-links
-        name: Check documentation links
-        entry: python -m scripts.lint.check_doc_links --jobs 8
-        language: system
-        files: ^docs/.*\.md$
-      - id: mermaid-render
-        name: Mermaid render check
-        entry: python -m scripts.run.run_mermaid_render --root docs --jobs 8 --cache
-        language: system
-        files: ^docs/.*\.md$
 
       # ------------------------------------------------------------------------
       # Documentation Metrics
@@ -164,3 +139,4 @@ repos:
         entry: python -m scripts.checks.check_doc_metrics
         language: system
         files: ^docs/.*\.md$
+        stages: [manual]

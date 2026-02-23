@@ -133,7 +133,7 @@ docs/
 
 **Implementation**:
 
-```python
+```bash
 # In CI
 pytest --doctest-modules docs/
 ```

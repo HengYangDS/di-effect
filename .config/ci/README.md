@@ -25,10 +25,11 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 ## Usage Notes
 
 - Templates run on every push; narrow the push filter if you only want the default branch.
-- Install requirements from .config/requirements/requirements-dev.txt (and optionally
-  .config/requirements/requirements-optional-pydantic1.txt or
-  .config/requirements/requirements-optional-pydantic2.txt); all are generated from pyproject (not
-  SSOT).
+- For Python 3.12 jobs, prefer .config/requirements/requirements-dev.lock (and optional
+  requirements-optional-pydantic\*.lock) for faster, pinned installs.
+- For other Python versions, install from requirements-dev.txt (and optionally
+  requirements-optional-pydantic1.txt or requirements-optional-pydantic2.txt); all are generated
+  from pyproject (not SSOT).
 - Adjust the Python version matrix to your support policy.
 - Matrix jobs (py36-py313) run a fast test pass to enforce compatibility.
 - Policy job runs the IDE sync check (SSOT-29) against `.config/ide/pycharm`.

@@ -38,7 +38,7 @@ aligned with SSOT.
 
 | Document                                                                                                                                                                         | Lines | Content                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------- |
-| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 792   | Quick start, core concepts, API reference          |
+| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 860   | Quick start, core concepts, API reference          |
 | [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                                                                                             | 176   | Examples, performance, FAQ                         |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)                                                                | 1249  | Architecture, concurrency model, data flow         |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)                                                            | 1265  | Type system, five-layer architecture, generics     |

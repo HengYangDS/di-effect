@@ -217,6 +217,7 @@ from typing import Any
 from threading import Lock
 from cachetools import TTLCache
 
+
 class GlobalCache:
     def __init__(self, maxsize: int, ttl_s: int) -> None:
         self._cache = TTLCache(maxsize=maxsize, ttl=ttl_s)
@@ -241,8 +242,8 @@ Notes:
 ```python
 registry_version = 42
 graph_version = 7
-provider_id = 'type:app.Service'
-scope_name = 'singleton'
+provider_id = "type:app.Service"
+scope_name = "singleton"
 
 key = (
     registry_version,

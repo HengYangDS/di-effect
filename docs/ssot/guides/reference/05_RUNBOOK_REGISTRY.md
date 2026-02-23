@@ -75,6 +75,7 @@ and assumption schema.
 | `python -m scripts.maintenance.normalize_var_layout`               | Normalize var/ layout into canonical subdirectories.                     | `scripts/maintenance/normalize_var_layout.py`               |
 | `python -m scripts.maintenance.summarize_assumptions`              | Summarize assumption logs from evidence directories.                     | `scripts/maintenance/summarize_assumptions.py`              |
 | `python -m scripts.ops.airflow_ops`                                | Airflow docker-compose helper for pause/trigger/clean operations.        | `scripts/ops/airflow_ops.py`                                |
+| `python -m scripts.run.run_bandit`                                 | Run Bandit security checks with repo defaults.                           | `scripts/run/run_bandit.py`                                 |
 | `python -m scripts.run.run_changed_tests`                          | Run tests based on git changes.                                          | `scripts/run/run_changed_tests.py`                          |
 | `python -m scripts.run.run_daily_snapshots`                        | Run daily evidence snapshots for policy and data platform golden path.   | `scripts/run/run_daily_snapshots.py`                        |
 | `python -m scripts.run.run_data_platform_examples`                 | Run data platform example scripts with the repo PYTHONPATH.              | `scripts/run/run_data_platform_examples.py`                 |
@@ -82,6 +83,7 @@ and assumption schema.
 | `python -m scripts.run.run_doc_checks`                             | Run documentation checks (repo-wide Markdown + SSOT + Sphinx linkcheck). | `scripts/run/run_doc_checks.py`                             |
 | `python -m scripts.run.run_doc_checks_fast`                        | Run fast doc checks on changed Markdown files.                           | `scripts/run/run_doc_checks_fast.py`                        |
 | `python -m scripts.run.run_docs`                                   | Build documentation with Sphinx.                                         | `scripts/run/run_docs.py`                                   |
+| `python -m scripts.run.run_docstr_coverage`                        | Run docstr-coverage with repo defaults.                                  | `scripts/run/run_docstr_coverage.py`                        |
 | `python -m scripts.run.run_examples`                               | Run example scripts with the repo PYTHONPATH.                            | `scripts/run/run_examples.py`                               |
 | `python -m scripts.run.run_grimp`                                  | Build Grimp import graphs for repo modules.                              | `scripts/run/run_grimp.py`                                  |
 | `python -m scripts.run.run_ide_apply`                              | Apply the tracked PyCharm template to a local IDE settings directory.    | `scripts/run/run_ide_apply.py`                              |
@@ -95,7 +97,10 @@ and assumption schema.
 | `python -m scripts.run.run_mermaid_render`                         | Run Mermaid render checks with optional overrides.                       | `scripts/run/run_mermaid_render.py`                         |
 | `python -m scripts.run.run_mutation_tests`                         | Run mutation tests using mutmut (optional).                              | `scripts/run/run_mutation_tests.py`                         |
 | `python -m scripts.run.run_mypy`                                   | Run mypy with SSOT Python target.                                        | `scripts/run/run_mypy.py`                                   |
+| `python -m scripts.run.run_pip_audit`                              | Run pip-audit with repo defaults.                                        | `scripts/run/run_pip_audit.py`                              |
 | `python -m scripts.run.run_policy`                                 | Run policy gates for SSOT alignment and dependency hygiene.              | `scripts/run/run_policy.py`                                 |
+| `python -m scripts.run.run_pyan`                                   | Run pyan call graph generation with repo defaults.                       | `scripts/run/run_pyan.py`                                   |
+| `python -m scripts.run.run_pydeps`                                 | Run pydeps for module dependency graphs.                                 | `scripts/run/run_pydeps.py`                                 |
 | `python -m scripts.run.run_pyreverse`                              | Run Pyreverse for architecture diagrams.                                 | `scripts/run/run_pyreverse.py`                              |
 | `python -m scripts.run.run_tests`                                  | Cross-platform test runner for di-effect.                                | `scripts/run/run_tests.py`                                  |
 | `python -m scripts.run.run_vale`                                   | Run Vale prose lint with baseline support.                               | `scripts/run/run_vale.py`                                   |

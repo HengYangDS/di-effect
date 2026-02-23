@@ -31,8 +31,8 @@ from examples.orchestration._factor_scheduler.types import FactorResult
 class FactorCalculator:
     """Factor calculation engine.
 
-    Orchestrates factor calculation using injected infrastructure services.
-    Demonstrates multi-service dependency injection in business logic.
+    Orchestrates factor calculation using injected infrastructure services. Demonstrates multi-
+    service dependency injection in business logic.
     """
 
     def __init__(

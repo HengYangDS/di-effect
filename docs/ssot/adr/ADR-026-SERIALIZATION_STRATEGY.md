@@ -324,7 +324,7 @@ flowchart LR
 import json
 from di_effect_core.serde.core import safe_encode
 
-obj = {'error': 'Missing dependency', 'path': ['UserService', 'Database']}
+obj = {"error": "Missing dependency", "path": ["UserService", "Database"]}
 payload = safe_encode(obj)
 data = json.dumps(payload, sort_keys=True)
 ```
@@ -342,13 +342,14 @@ from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 
+
 @hookimpl
 def encode(obj: Any, obj_type: Any) -> Any:
-    orjson = optional('orjson')
+    orjson = optional("orjson")
     if not optional_available(orjson):
         return None
     try:
-        return orjson.dumps(obj).decode('utf-8')
+        return orjson.dumps(obj).decode("utf-8")
     except Exception:
         return None
 ```

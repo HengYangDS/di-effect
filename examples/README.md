@@ -358,12 +358,14 @@ for parallel execution
 
 ```python
 @step
-def fetch_prices() -> dict:     # Runs in parallel
+def fetch_prices() -> dict:  # Runs in parallel
     return {...}
+
 
 @step
 def fetch_fundamentals() -> dict:  # Runs in parallel
     return {...}
+
 
 @step
 def merge(prices: dict, fundamentals: dict) -> dict:  # Waits for both
@@ -384,6 +386,7 @@ breaking circular dependencies
 class Service:
     def __init__(self, logger: Inject[Lazy[Logger]]):
         self.logger = logger.get()  # Extra .get() call every time
+
 
 # ✅ Direct injection
 class Service:
@@ -406,7 +409,7 @@ for event in cdc_events:
 # ✅ Fast: Batch processing
 batch_size = 5000
 for i in range(0, len(cdc_events), batch_size):
-    batch = cdc_events[i:i+batch_size]
+    batch = cdc_events[i : i + batch_size]
     process_batch(batch)  # 10-50x faster
 ```
 
@@ -428,7 +431,7 @@ profiler.enable()
 result = run_pipeline()
 
 profiler.disable()
-stats = pstats.Stats(profiler).sort_stats('cumulative')
+stats = pstats.Stats(profiler).sort_stats("cumulative")
 stats.print_stats(20)  # Top 20 slowest functions
 ```
 

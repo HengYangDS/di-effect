@@ -66,6 +66,7 @@ import pytest
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
+
 def test_basic_service_resolution():
     """Test that services resolve with dependencies."""
 
@@ -98,6 +99,7 @@ def test_basic_service_resolution():
 
 ```python
 from di_effect_core.injector.scope import Scope
+
 
 def test_singleton_scope():
     """Test that SINGLETON scope returns same instance."""
@@ -167,6 +169,7 @@ def test_transient_scope():
 ```python
 from unittest.mock import Mock
 
+
 def test_mocking_dependencies():
     """Test service behavior with mocked dependencies."""
 
@@ -180,11 +183,11 @@ def test_mocking_dependencies():
 
         def get_user_name(self, user_id: int) -> str:
             user = self.repo.find_by_id(user_id)
-            return user['name'] if user else "Unknown"
+            return user["name"] if user else "Unknown"
 
     # Arrange
     mock_repo = Mock(spec=UserRepository)
-    mock_repo.find_by_id.return_value = {'id': 123, 'name': 'Alice'}
+    mock_repo.find_by_id.return_value = {"id": 123, "name": "Alice"}
 
     injector = Injector()
     injector.register(UserRepository, factory=lambda: mock_repo)
@@ -208,6 +211,7 @@ def test_mocking_dependencies():
 ```python
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success, Failure
+
 
 def test_result_success_path():
     """Test successful Result computation."""
@@ -262,11 +266,7 @@ def test_result_composition():
         return Success(value=x * 2)
 
     # Success path
-    result_success = (
-        parse_int("42")
-        .flat_map(double)
-        .map(lambda x: x + 1)
-    )
+    result_success = parse_int("42").flat_map(double).map(lambda x: x + 1)
     assert result_success.is_success()
     assert result_success.value == 85  # (42 * 2) + 1
 
@@ -288,6 +288,7 @@ def test_result_composition():
 
 ```python
 from di_effect_core.runtime.effect import Effect
+
 
 def test_effect_with_context():
     """Test Effect runs with provided context."""
@@ -376,6 +377,7 @@ def test_effect_composition():
 from di_effect_data.pipeline.steps import step, pipeline
 import di_effect_data.runtime as runtime
 
+
 def test_basic_pipeline_execution():
     """Test pipeline executes steps in correct order."""
 
@@ -383,12 +385,12 @@ def test_basic_pipeline_execution():
 
     @step
     def step1(value: int) -> int:
-        execution_order.append('step1')
+        execution_order.append("step1")
         return value + 1
 
     @step
     def step2(value: int) -> int:
-        execution_order.append('step2')
+        execution_order.append("step2")
         return value * 2
 
     # Arrange
@@ -399,7 +401,7 @@ def test_basic_pipeline_execution():
 
     # Assert
     assert result == 22  # (10 + 1) * 2
-    assert execution_order == ['step1', 'step2']
+    assert execution_order == ["step1", "step2"]
 ```
 
 ### Test 12: Pipeline with Error Handling
@@ -441,7 +443,9 @@ def test_end_to_end_user_workflow():
     # Mock implementations
     class MockDatabase:
         def __init__(self):
-            self.users = {123: {'id': 123, 'name': 'Alice', 'email': 'alice@example.com'}}
+            self.users = {
+                123: {"id": 123, "name": "Alice", "email": "alice@example.com"}
+            }
 
         def find_user(self, user_id: int):
             return self.users.get(user_id)
@@ -451,7 +455,7 @@ def test_end_to_end_user_workflow():
             self.sent_emails = []
 
         def send(self, to: str, subject: str, body: str):
-            self.sent_emails.append({'to': to, 'subject': subject, 'body': body})
+            self.sent_emails.append({"to": to, "subject": subject, "body": body})
 
     # Application services
     class UserRepository:
@@ -469,28 +473,23 @@ def test_end_to_end_user_workflow():
             self.email = email
 
         def notify_user(self, user: dict, message: str) -> Result[str, bool]:
-            self.email.send(
-                to=user['email'],
-                subject="Notification",
-                body=message
-            )
+            self.email.send(to=user["email"], subject="Notification", body=message)
             return Success(value=True)
 
     class UserWorkflowService:
         def __init__(
             self,
             user_repo: Inject[UserRepository],
-            notification: Inject[NotificationService]
+            notification: Inject[NotificationService],
         ):
             self.user_repo = user_repo
             self.notification = notification
 
         def send_welcome_email(self, user_id: int) -> Result[str, bool]:
-            return (
-                self.user_repo.get_user(user_id)
-                .flat_map(lambda user: self.notification.notify_user(
+            return self.user_repo.get_user(user_id).flat_map(
+                lambda user: self.notification.notify_user(
                     user, f"Welcome, {user['name']}!"
-                ))
+                )
             )
 
     # Arrange
@@ -512,8 +511,8 @@ def test_end_to_end_user_workflow():
     # Verify email was sent
     email_service = injector.resolve(MockEmailService)
     assert len(email_service.sent_emails) == 1
-    assert email_service.sent_emails[0]['to'] == 'alice@example.com'
-    assert "Welcome, Alice!" in email_service.sent_emails[0]['body']
+    assert email_service.sent_emails[0]["to"] == "alice@example.com"
+    assert "Welcome, Alice!" in email_service.sent_emails[0]["body"]
 ```
 
 ---
@@ -524,6 +523,7 @@ def test_end_to_end_user_workflow():
 
 ```python
 import pytest
+
 
 @pytest.fixture
 def injector_with_mocks():
@@ -542,7 +542,7 @@ def test_with_fixture(injector_with_mocks):
     """Use fixture for testing."""
     injector, mock_db, mock_cache = injector_with_mocks
 
-    mock_db.query.return_value = [{'id': 1, 'name': 'Test'}]
+    mock_db.query.return_value = [{"id": 1, "name": "Test"}]
 
     injector.register(UserService)
     service = injector.resolve(UserService)
@@ -568,8 +568,8 @@ def pipeline_test_helpers():
         assert actual_order == expected_order
 
     return {
-        'run': run_pipeline_with_data,
-        'assert_order': assert_pipeline_order,
+        "run": run_pipeline_with_data,
+        "assert_order": assert_pipeline_order,
     }
 ```
 
@@ -603,9 +603,11 @@ E2E Tests (10%)
 def test_user_service():
     pass
 
+
 # Good
 def test_user_service_returns_user_when_found():
     pass
+
 
 def test_user_service_returns_error_when_user_not_found():
     pass
@@ -625,7 +627,7 @@ def test_example():
 
     # Assert - Verify the outcome
     assert result.is_success()
-    assert result.value['id'] == 123
+    assert result.value["id"] == 123
 ```
 
 ### 4. Test Error Paths Explicitly
@@ -686,6 +688,7 @@ open htmlcov/index.html
 from hypothesis import given
 from hypothesis.strategies import integers, text
 
+
 @given(integers(), integers())
 def test_divide_properties(a, b):
     """Test divide function properties."""
@@ -702,6 +705,7 @@ def test_divide_properties(a, b):
 
 ```python
 import pytest
+
 
 @pytest.mark.asyncio
 async def test_async_injector():

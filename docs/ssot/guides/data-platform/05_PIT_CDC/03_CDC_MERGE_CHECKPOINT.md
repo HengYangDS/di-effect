@@ -40,11 +40,11 @@ from di_effect_data.checkpoints import FileCheckpointStore
 
 events = normalize_cdc_events(raw_events)
 zipper_rows = apply_cdc_events(existing_zipper_rows, events)
-checkpoint = build_checkpoint(events, table='orders')
-watermark = build_watermark(events, job='ods_zipper', table_name='orders')
+checkpoint = build_checkpoint(events, table="orders")
+watermark = build_watermark(events, job="ods_zipper", table_name="orders")
 
-store = FileCheckpointStore('checkpoints')
-store.save('orders:cdc', checkpoint)
+store = FileCheckpointStore("checkpoints")
+store.save("orders:cdc", checkpoint)
 ```
 
 Notes:

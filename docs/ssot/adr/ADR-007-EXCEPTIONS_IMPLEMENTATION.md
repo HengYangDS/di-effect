@@ -269,9 +269,10 @@ flowchart LR
 ```python
 from di_effect_core.exceptions.config import ConfigError
 
+
 def validate_config(config: dict) -> None:
-    if 'dsn' not in config:
-        raise ConfigError('Missing dsn', code='CFG001').with_context(section='database')
+    if "dsn" not in config:
+        raise ConfigError("Missing dsn", code="CFG001").with_context(section="database")
 ```
 
 Notes:
@@ -285,16 +286,19 @@ Notes:
 from typing import Mapping, Optional
 from pyrsistent import pmap
 
-class Error(Exception):
-    __slots__ = ('code', 'context', '_message')
 
-    def __init__(self, message: str, code: str, context: Optional[Mapping[str, object]] = None) -> None:
+class Error(Exception):
+    __slots__ = ("code", "context", "_message")
+
+    def __init__(
+        self, message: str, code: str, context: Optional[Mapping[str, object]] = None
+    ) -> None:
         super().__init__(message)
         self._message = message
         self.code = code
         self.context = pmap(context or {})
 
-    def with_context(self, **data: object) -> 'Error':
+    def with_context(self, **data: object) -> "Error":
         merged = self.context.update(data)
         return self.__class__(self._message, code=self.code, context=merged)
 ```

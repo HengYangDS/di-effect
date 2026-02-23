@@ -304,9 +304,12 @@ remains unconstrained.
 
 ```python
 from typing import Any
+
+
 class Effect:
     def __init__(self, run: Any) -> None:
         self._run = run
+
 
 class Computation:
     def __init__(self, effect: Any, metadata: Any = None, hooks: Any = None) -> None:
@@ -324,10 +327,12 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 
-def make_effect() -> Effect[dict, Exception, int]:
-    return Effect(lambda env: Result.success(env['value'] + 1))
 
-comp = Computation(effect=make_effect(), metadata={'tag': 'demo'})
+def make_effect() -> Effect[dict, Exception, int]:
+    return Effect(lambda env: Result.success(env["value"] + 1))
+
+
+comp = Computation(effect=make_effect(), metadata={"tag": "demo"})
 injector = Injector()
 result = injector.run(comp, value=1)
 ```

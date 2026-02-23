@@ -516,36 +516,44 @@ from typing import Dict, List, Any
 from di_effect_data.pipeline.steps import pipeline, step
 from di_effect_core.injector.core import Injector
 
+
 class AppConfig:
     pass
 
+
 Rows = List[Dict[str, object]]
+
 
 class AirflowAdapter:
     def __init__(self, injector: Injector) -> None:
         self.injector = injector
 
     def build(self, spec: Any) -> Any:
-        return {'dag': spec}
+        return {"dag": spec}
+
 
 injector = Injector()
 
 pipeline_meta = {
-    'audit.sink': 'openlineage',
-    'ownership.team': 'data-platform',
+    "audit.sink": "openlineage",
+    "ownership.team": "data-platform",
 }
 
 step_meta = {
-    'resource.cpu': 2,
-    'resource.memory_mb': 4096,
+    "resource.cpu": 2,
+    "resource.memory_mb": 4096,
 }
+
 
 @step(metadata=step_meta)
 def extract(configuration: AppConfig) -> Rows:
     _ = configuration
-    return [{'order_id': 1, 'amount': 10.0}]
+    return [{"order_id": 1, "amount": 10.0}]
 
-etl = pipeline('orders_etl', metadata=pipeline_meta).steps(extract).schedule('0 2 * * *')
+
+etl = (
+    pipeline("orders_etl", metadata=pipeline_meta).steps(extract).schedule("0 2 * * *")
+)
 dag = AirflowAdapter(injector).build(etl)
 ```
 
@@ -634,36 +642,44 @@ from typing import Dict, List, Any
 from di_effect_data.pipeline.steps import pipeline, step
 from di_effect_core.injector.core import Injector
 
+
 class AppConfig:
     pass
 
+
 Rows = List[Dict[str, object]]
+
 
 class AirflowAdapter:
     def __init__(self, injector: Injector) -> None:
         self.injector = injector
 
     def build(self, spec: Any) -> Any:
-        return {'dag': spec}
+        return {"dag": spec}
+
 
 injector = Injector()
 
 pipeline_meta = {
-    'audit.sink': 'openlineage',
-    'ownership.team': 'data-platform',
+    "audit.sink": "openlineage",
+    "ownership.team": "data-platform",
 }
 
 step_meta = {
-    'resource.cpu': 2,
-    'resource.memory_mb': 4096,
+    "resource.cpu": 2,
+    "resource.memory_mb": 4096,
 }
+
 
 @step(metadata=step_meta)
 def extract(configuration: AppConfig) -> Rows:
     _ = configuration
-    return [{'order_id': 1, 'amount': 10.0}]
+    return [{"order_id": 1, "amount": 10.0}]
 
-etl = pipeline('orders_etl', metadata=pipeline_meta).steps(extract).schedule('0 2 * * *')
+
+etl = (
+    pipeline("orders_etl", metadata=pipeline_meta).steps(extract).schedule("0 2 * * *")
+)
 dag = AirflowAdapter(injector).build(etl)
 ```
 
@@ -769,17 +785,25 @@ from typing import Dict, List
 
 from di_effect_data.pipeline.steps import pipeline, step
 
+
 class Config:
-    def __init__(self, source: str = 'orders.csv') -> None:
+    def __init__(self, source: str = "orders.csv") -> None:
         self.source = source
+
 
 Rows = List[Dict[str, object]]
 
-@step(metadata={'resource.concurrency': 2})
-def extract(configuration: Config) -> Rows:
-    return [{'order_id': 1, 'source': configuration.source}]
 
-etl = pipeline('orders_etl', metadata={'resource.concurrency': 8}).steps(extract).schedule('0 2 * * *')
+@step(metadata={"resource.concurrency": 2})
+def extract(configuration: Config) -> Rows:
+    return [{"order_id": 1, "source": configuration.source}]
+
+
+etl = (
+    pipeline("orders_etl", metadata={"resource.concurrency": 8})
+    .steps(extract)
+    .schedule("0 2 * * *")
+)
 ```
 
 ### L.2 AdapterContext - Minimal
@@ -788,11 +812,11 @@ etl = pipeline('orders_etl', metadata={'resource.concurrency': 8}).steps(extract
 from di_effect_data.runtime import AdapterContext
 
 ctx = AdapterContext(
-    run_id='run-2026-01-27T00:00:00Z',
-    task_id='extract',
-    schedule_time='2026-01-27T00:00:00Z',
+    run_id="run-2026-01-27T00:00:00Z",
+    task_id="extract",
+    schedule_time="2026-01-27T00:00:00Z",
     attempt=1,
-    upstream_tasks=('seed',),
+    upstream_tasks=("seed",),
 )
 ```
 
@@ -800,10 +824,10 @@ ctx = AdapterContext(
 
 ```python
 export = {
-    'pipeline': 'orders_etl',
-    'steps': ['extract'],
-    'edges': [],
-    'metadata': {'resource.concurrency': 8},
+    "pipeline": "orders_etl",
+    "steps": ["extract"],
+    "edges": [],
+    "metadata": {"resource.concurrency": 8},
 }
 ```
 

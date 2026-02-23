@@ -86,21 +86,26 @@ flowchart LR
 # 1. Define Error base class and extend framework exceptions
 import hashlib
 from typing import Any
+
+
 class Error(Exception):
-    def __init__(self, message: str, code: str = 'DI000', **context: object) -> None:
+    def __init__(self, message: str, code: str = "DI000", **context: object) -> None:
         super().__init__(message)
         self.code = code
         self.context = dict(context)
         self.fingerprint = self._fingerprint()
 
     def _fingerprint(self) -> str:
-        payload = f"{self.code}:{self.__class__.__name__}:{sorted(self.context.items())}"
-        return hashlib.sha256(payload.encode('utf-8')).hexdigest()[:12]
+        payload = (
+            f"{self.code}:{self.__class__.__name__}:{sorted(self.context.items())}"
+        )
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
-    def with_context(self, **context: object) -> 'Error':
+    def with_context(self, **context: object) -> "Error":
         merged = dict(self.context)
         merged.update(context)
         return self.__class__(str(self), code=self.code, **merged)
+
 
 class DependencyNotFoundError(Error):
     def __init__(self, dep_type: Any, path: Any, registry: Any) -> None:
@@ -110,24 +115,25 @@ class DependencyNotFoundError(Error):
         message = f"Cannot resolve dependency: {dep_type}"
         super().__init__(
             message,
-            code='DI001',
+            code="DI001",
             dep_type=str(dep_type),
             path=path,
             suggestions=self.suggestions,
         )
 
     def _suggest(self, dep_type: Any, registry: Any) -> list:
-        candidates = list(getattr(registry, 'keys', lambda: [])())
+        candidates = list(getattr(registry, "keys", lambda: [])())
         prefix = str(dep_type).lower()
         return [c for c in candidates if str(c).lower().startswith(prefix[:2])][:3]
+
 
 # 2. Test
 def test_error_inheritance() -> Any:
     """Verify Error features"""
-    error = Error('test', code='DI000', key='value')
-    assert 'key' in error.context
-    error2 = error.with_context(foo='bar')
-    assert 'foo' in error2.context
+    error = Error("test", code="DI000", key="value")
+    assert "key" in error.context
+    error2 = error.with_context(foo="bar")
+    assert "foo" in error2.context
     assert len(error.fingerprint) == 12
 ```
 
@@ -146,28 +152,37 @@ def test_error_inheritance() -> Any:
 from typing import Generic, TypeVar, Any
 from di_effect_compat.attrs import frozen
 
-E = TypeVar('E', bound=Exception)
-T = TypeVar('T')
+E = TypeVar("E", bound=Exception)
+T = TypeVar("T")
 
-@frozen # ADR-001
+
+@frozen  # ADR-001
 class Success(Generic[E, T]):
     value: T
+
     def map(self, f: Any) -> Any:
         return Success(f(self.value))
 
     def flat_map(self, f: Any) -> Any:
         return f(self.value)
 
+
 def value_or_raise(result: Any) -> Any:
     def raise_error(error: Any) -> Any:
         raise error
+
     return result.fold(raise_error, lambda value: value)
+
 
 # 2. Monad law tests
 def test_left_identity() -> Any:
     """Success(a).flat_map(f) == f(a)"""
-    def f(x: Any) -> Any: return Success(x * 2)
+
+    def f(x: Any) -> Any:
+        return Success(x * 2)
+
     assert value_or_raise(Success(10).flat_map(f)) == value_or_raise(f(10))
+
 
 def test_right_identity() -> Any:
     """m.flat_map(Success) == m"""
@@ -194,27 +209,32 @@ from enum import Enum
 
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
+
 class Scope(Enum):
-    SINGLETON = 'singleton'
-    TRANSIENT = 'transient'
+    SINGLETON = "singleton"
+    TRANSIENT = "transient"
+
 
 @frozen(slots=True)
 class Registration:
     factory: object
     scope: Scope
 
+
 # registry.py
 class Registry:
     def __init__(self) -> None:
-        self._registrations = map_backend() # ADR-029
+        self._registrations = map_backend()  # ADR-029
         self._version = 0
 
-    def register(self, dep_type: Any, factory: Any, scope: Any = Scope.SINGLETON) -> Any:
+    def register(
+        self, dep_type: Any, factory: Any, scope: Any = Scope.SINGLETON
+    ) -> Any:
         self._registrations = self._registrations.set(
-            dep_type,
-            Registration(factory, scope)
+            dep_type, Registration(factory, scope)
         )
         self._version += 1
+
 
 # injector.py
 class Injector:
@@ -234,16 +254,20 @@ from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 class Database:
     pass
 
+
 class Logger:
     pass
+
 
 def test_singleton_scope() -> Any:
     injector = Injector()
     injector.register(Database, lambda: Database())
     assert injector.resolve(Database) is injector.resolve(Database)
+
 
 def test_transient_scope() -> Any:
     injector = Injector()
@@ -270,6 +294,7 @@ try:
     import networkx as nx
 except ImportError:  # optional dependency
     nx = None
+
 
 class DependencyGraph:
     def __init__(self) -> None:
@@ -306,6 +331,7 @@ class DependencyGraph:
 from typing import Any
 from di_effect_core.graph.core import DependencyGraph
 
+
 def test_topological_sort() -> Any:
     class A:
         pass
@@ -321,6 +347,7 @@ def test_topological_sort() -> Any:
     graph.add_edge(B, C)
     sorted_nodes = graph.topological_sort()
     assert sorted_nodes.index(A) < sorted_nodes.index(B)
+
 
 def test_cycle_detection() -> Any:
     class A:
@@ -357,43 +384,54 @@ import pytest
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
 
+
 class Cache:
     pass
+
 
 class UserService:
     def __init__(self, db: Database, cache: Cache) -> None:
         self.db = db
         self.cache = cache
 
+
 class A:
-    def __init__(self, b: 'B') -> None:
+    def __init__(self, b: "B") -> None:
         self.b = b
 
+
 class B:
-    def __init__(self, c: 'C') -> None:
+    def __init__(self, c: "C") -> None:
         self.c = c
+
 
 class C:
     def __init__(self, a: A) -> None:
         self.a = a
 
+
 def test_complete_di_flow() -> Any:
     """Complete DI flow"""
     injector = Injector()
-    injector.register(Database, lambda: Database('conn'))
+    injector.register(Database, lambda: Database("conn"))
     injector.register(Cache, lambda: Cache())
-    injector.register(UserService, lambda: UserService(
-        db=injector.resolve(Database),
-        cache=injector.resolve(Cache),
-    ))
+    injector.register(
+        UserService,
+        lambda: UserService(
+            db=injector.resolve(Database),
+            cache=injector.resolve(Cache),
+        ),
+    )
 
     service = injector.resolve(UserService)
     assert isinstance(service.db, Database)
-    assert service is injector.resolve(UserService) # Singleton
+    assert service is injector.resolve(UserService)  # Singleton
+
 
 def test_circular_dependency_detection() -> Any:
     """Circular dependency detection A -> B -> C -> A"""
@@ -404,7 +442,7 @@ def test_circular_dependency_detection() -> Any:
 
     with pytest.raises(DependencyCycleError) as exc:
         injector.resolve(A)
-        assert 'A -> B -> C -> A' in str(exc.value)
+        assert "A -> B -> C -> A" in str(exc.value)
 ```
 
 **Acceptance criteria**:
@@ -431,9 +469,11 @@ def test_circular_dependency_detection() -> Any:
 from typing import Any
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     def query(self, sql: Any) -> Any:
         return f"Result: {sql}"
+
 
 class UserService:
     def __init__(self, db: Database) -> None:
@@ -441,6 +481,7 @@ class UserService:
 
     def get_user(self, user_id: Any) -> Any:
         return self.db.query(f"SELECT * WHERE id={user_id}")
+
 
 # Configure DI
 injector = Injector()

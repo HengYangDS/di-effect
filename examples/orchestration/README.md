@@ -63,20 +63,31 @@ All dependencies resolved automatically by Injector!
 # Infrastructure services (SINGLETON - shared across all operations)
 class DatabaseConnection:
     """Time-series database for OHLCV queries"""
-    def query_ohlcv(self, universe: str, start_date: date, end_date: date)
-        -> Result[str, Dict[str, Any]]:
+
+    def query_ohlcv(
+        self, universe: str, start_date: date, end_date: date
+    ) -> Result[str, Dict[str, Any]]:
         """Query historical data"""
+        ...
+
 
 class CacheService:
     """Redis cache for intermediate results"""
-    def get(self, key: str) -> Result[str, Any]:
-    def set(self, key: str, value: Any, ttl_seconds: int) -> Result[str, None]:
+
+    def get(self, key: str) -> Result[str, Any]: ...
+
+    def set(self, key: str, value: Any, ttl_seconds: int) -> Result[str, None]: ...
+
 
 class StorageService:
     """S3/OSS for storing final factor files"""
-    def upload_factor(self, factor_name: str, target_date: date, data: Dict)
-        -> Result[str, str]:
+
+    def upload_factor(
+        self, factor_name: str, target_date: date, data: Dict
+    ) -> Result[str, str]:
         """Upload factor to object storage"""
+        ...
+
 
 # Business logic (multi-service DI)
 class FactorCalculator:
@@ -91,11 +102,12 @@ class FactorCalculator:
         self.cache = cache
         self.storage = storage
 
-    def calculate_factor(self, factor_name: str, config: FactorConfig)
-        -> Result[str, FactorResult]:
+    def calculate_factor(
+        self, factor_name: str, config: FactorConfig
+    ) -> Result[str, FactorResult]:
         """Calculate factor with caching"""
         # 1. Check cache
-        cached = self.cache.get(f'factor:{factor_name}:{config.target_date}')
+        cached = self.cache.get(f"factor:{factor_name}:{config.target_date}")
         if cached.is_success():
             return Success(cached.value)
 
@@ -113,14 +125,16 @@ class FactorCalculator:
 
         return Success(factor_values)
 
+
 # Orchestrator (high-level workflow)
 class FactorScheduler:
     def __init__(self, calculator: Inject[FactorCalculator]) -> None:
         """Calculator injected with its own dependencies resolved"""
         self.calculator = calculator
 
-    def run_daily_job(self, config: FactorConfig)
-        -> Result[str, Dict[str, List[FactorResult]]]:
+    def run_daily_job(
+        self, config: FactorConfig
+    ) -> Result[str, Dict[str, List[FactorResult]]]:
         """Run daily factor calculation for all configured factors"""
         results = []
         for factor_name in config.factors:
@@ -129,9 +143,9 @@ class FactorScheduler:
                 results.append(result.value)
             else:
                 # Log error but continue with other factors
-                log_error(f'{factor_name} failed: {result.error}')
+                log_error(f"{factor_name} failed: {result.error}")
 
-        return Success({'results': results})
+        return Success({"results": results})
 ```
 
 **Setup (Dependency Injection)**:
@@ -155,10 +169,10 @@ def main():
 
     # Step 5: Run job
     config = FactorConfig(
-        universe='hs300',
-        factors=['momentum_20d', 'value_bp', 'volatility_60d'],
+        universe="hs300",
+        factors=["momentum_20d", "value_bp", "volatility_60d"],
         lookback_days=60,
-        target_date=date(2024, 1, 15)
+        target_date=date(2024, 1, 15),
     )
 
     result = scheduler.run_daily_job(config)
@@ -226,6 +240,7 @@ from airflow.operators.python import PythonOperator
 from di_effect_core.injector.core import Injector
 from examples.orchestration.factor_scheduler import FactorScheduler, FactorConfig
 
+
 def run_factor_calculation(**context):
     """Airflow task that uses di-effect orchestration"""
     # Setup DI container
@@ -236,31 +251,32 @@ def run_factor_calculation(**context):
 
     # Run job
     config = FactorConfig(
-        universe='hs300',
-        factors=context['params']['factors'],
+        universe="hs300",
+        factors=context["params"]["factors"],
         lookback_days=60,
-        target_date=context['execution_date'].date()
+        target_date=context["execution_date"].date(),
     )
 
     result = scheduler.run_daily_job(config)
 
     # Handle result
     if result.is_failure():
-        raise AirflowException(f'Factor calculation failed: {result.error}')
+        raise AirflowException(f"Factor calculation failed: {result.error}")
 
     return result.value
 
+
 # Define DAG
 with DAG(
-    'daily_factor_calculation',
-    schedule_interval='0 9 * * 1-5',  # 09:00 weekdays
-    catchup=False
+    "daily_factor_calculation",
+    schedule_interval="0 9 * * 1-5",  # 09:00 weekdays
+    catchup=False,
 ) as dag:
 
     factor_task = PythonOperator(
-        task_id='calculate_factors',
+        task_id="calculate_factors",
         python_callable=run_factor_calculation,
-        params={'factors': ['momentum_20d', 'value_bp', 'volatility_60d']}
+        params={"factors": ["momentum_20d", "value_bp", "volatility_60d"]},
     )
 ```
 
@@ -278,7 +294,8 @@ from dagster import job, op, In, Out
 from di_effect_core.injector.core import Injector
 from examples.orchestration.factor_scheduler import FactorScheduler, FactorConfig
 
-@op(ins={'config': In(dict)}, out=Out(dict))
+
+@op(ins={"config": In(dict)}, out=Out(dict))
 def calculate_factors_op(config: dict) -> dict:
     """Dagster op that uses di-effect orchestration"""
     injector = setup_injector()
@@ -288,19 +305,22 @@ def calculate_factors_op(config: dict) -> dict:
     result = scheduler.run_daily_job(factor_config)
 
     if result.is_failure():
-        raise Exception(f'Factor calculation failed: {result.error}')
+        raise Exception(f"Factor calculation failed: {result.error}")
 
     return result.value
+
 
 @job
 def daily_factor_job():
     """Dagster job"""
-    calculate_factors_op({
-        'universe': 'hs300',
-        'factors': ['momentum_20d', 'value_bp', 'volatility_60d'],
-        'lookback_days': 60,
-        'target_date': '2024-01-15'
-    })
+    calculate_factors_op(
+        {
+            "universe": "hs300",
+            "factors": ["momentum_20d", "value_bp", "volatility_60d"],
+            "lookback_days": 60,
+            "target_date": "2024-01-15",
+        }
+    )
 ```
 
 ---
@@ -381,24 +401,24 @@ class MultiStagePipeline:
         # Stage 1: Collect data
         data_result = self.collector.collect(date)
         if data_result.is_failure():
-            return Failure(f'Stage 1 failed: {data_result.error}')
+            return Failure(f"Stage 1 failed: {data_result.error}")
 
         # Stage 2: Validate data
         valid_result = self.validator.validate(data_result.value)
         if valid_result.is_failure():
-            return Failure(f'Stage 2 failed: {valid_result.error}')
+            return Failure(f"Stage 2 failed: {valid_result.error}")
 
         # Stage 3: Calculate factors
         factors_result = self.calculator.calculate(valid_result.value)
         if factors_result.is_failure():
-            return Failure(f'Stage 3 failed: {factors_result.error}')
+            return Failure(f"Stage 3 failed: {factors_result.error}")
 
         # Stage 4: Publish results
         publish_result = self.publisher.publish(factors_result.value)
         if publish_result.is_failure():
-            return Failure(f'Stage 4 failed: {publish_result.error}')
+            return Failure(f"Stage 4 failed: {publish_result.error}")
 
-        return Success({'stages_completed': 4, 'factors': publish_result.value})
+        return Success({"stages_completed": 4, "factors": publish_result.value})
 ```
 
 ### Pattern 2: Conditional Orchestration
@@ -417,7 +437,7 @@ class ConditionalOrchestrator:
 
     def run(self, date: date) -> Result[str, Dict]:
         """Choose calculation strategy based on cache status"""
-        cache_status = self.cache.get(f'factors:{date}')
+        cache_status = self.cache.get(f"factors:{date}")
 
         if cache_status.is_success():
             # Cache hit: Use incremental update
@@ -431,6 +451,7 @@ class ConditionalOrchestrator:
 
 ```python
 from concurrent.futures import ThreadPoolExecutor
+
 
 class ParallelOrchestrator:
     def __init__(
@@ -447,13 +468,15 @@ class ParallelOrchestrator:
         """Fetch data from 3 services in parallel"""
         with ThreadPoolExecutor(max_workers=3) as executor:
             price_future = executor.submit(self.price_service.fetch, symbols)
-            fundamental_future = executor.submit(self.fundamental_service.fetch, symbols)
+            fundamental_future = executor.submit(
+                self.fundamental_service.fetch, symbols
+            )
             sentiment_future = executor.submit(self.sentiment_service.fetch, symbols)
 
             return {
-                'prices': price_future.result(),
-                'fundamentals': fundamental_future.result(),
-                'sentiment': sentiment_future.result()
+                "prices": price_future.result(),
+                "fundamentals": fundamental_future.result(),
+                "sentiment": sentiment_future.result(),
             }
 ```
 
@@ -468,27 +491,28 @@ import pytest
 from unittest.mock import Mock
 from examples.orchestration.factor_scheduler import FactorScheduler, FactorCalculator
 
+
 def test_scheduler_handles_calculator_failure():
     """Test scheduler error handling when calculator fails"""
     # Mock calculator that returns failure
     mock_calculator = Mock(spec=FactorCalculator)
-    mock_calculator.calculate_factor.return_value = Failure('Database connection lost')
+    mock_calculator.calculate_factor.return_value = Failure("Database connection lost")
 
     # Create scheduler with mock (no DI container needed!)
     scheduler = FactorScheduler(calculator=mock_calculator)
 
     # Run job
     config = FactorConfig(
-        universe='test',
-        factors=['momentum_20d'],
+        universe="test",
+        factors=["momentum_20d"],
         lookback_days=20,
-        target_date=date(2024, 1, 15)
+        target_date=date(2024, 1, 15),
     )
     result = scheduler.run_daily_job(config)
 
     # Assert error handling
     assert result.is_failure()
-    assert 'Database connection lost' in result.error
+    assert "Database connection lost" in result.error
     mock_calculator.calculate_factor.assert_called_once()
 ```
 
@@ -523,9 +547,11 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 ```python
 from di_effect_core.markers.lazy import Lazy
 
+
 class ServiceA:
     def __init__(self, b: Inject[Lazy[ServiceB]]):
         self.b = b  # Lazy reference, resolved later
+
 
 class ServiceB:
     def __init__(self, a: Inject[ServiceA]):
@@ -552,13 +578,13 @@ class FactorScheduler:
 
     def run_daily_job(self, config: FactorConfig):
         start_time = time.time()
-        self.logger.info('Starting daily job', universe=config.universe)
+        self.logger.info("Starting daily job", universe=config.universe)
 
         result = self.calculator.calculate_factor(...)
 
         elapsed = time.time() - start_time
-        self.metrics.record('factor_calculation_duration_ms', elapsed * 1000)
-        self.logger.info('Completed daily job', duration_ms=elapsed * 1000)
+        self.metrics.record("factor_calculation_duration_ms", elapsed * 1000)
+        self.logger.info("Completed daily job", duration_ms=elapsed * 1000)
 
         return result
 ```

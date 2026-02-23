@@ -38,6 +38,7 @@ under `trigger.*` and mapped by adapters.
 ```python
 from typing import Optional
 
+
 def event_run_key(event_id: str, partition: Optional[str] = None) -> str:
     return f"{event_id}:{partition}" if partition else event_id
 ```
@@ -85,12 +86,15 @@ from typing import Mapping, Sequence
 
 from typing_extensions import Protocol
 
+
 class SqlExecutor(Protocol):
-    def fetch_path(self, path: str, params: Mapping[str, object]) -> Sequence[Mapping[str, object]]:
-        raise NotImplementedError('SqlExecutor.fetch_path must be implemented')
+    def fetch_path(
+        self, path: str, params: Mapping[str, object]
+    ) -> Sequence[Mapping[str, object]]:
+        raise NotImplementedError("SqlExecutor.fetch_path must be implemented")
 
     def execute_path(self, path: str, params: Mapping[str, object]) -> int:
-        raise NotImplementedError('SqlExecutor.execute_path must be implemented')
+        raise NotImplementedError("SqlExecutor.execute_path must be implemented")
 ```
 
 Notes:
@@ -155,10 +159,14 @@ from typing import Any, Dict
 from di_effect_core.injector.core import Injector
 from di_effect_data.runtime import unwrap_result
 
+
 def run_step(injector: Injector, fn, overrides: Dict[str, Any]) -> object:
     return unwrap_result(injector.run(fn, **overrides))
 
-def run_step_entry(module_path: str, pipeline_obj: str, step_name: str, overrides: Dict[str, Any]) -> object:
+
+def run_step_entry(
+    module_path: str, pipeline_obj: str, step_name: str, overrides: Dict[str, Any]
+) -> object:
     spec = getattr(import_module(module_path), pipeline_obj)
     step = next(s for s in spec.steps if s.name == step_name)
     return run_step(Injector(), step.fn, overrides)
@@ -206,15 +214,17 @@ from typing import Any, Dict
 from di_effect_compat.attrs import frozen
 from dynaconf import Dynaconf
 
+
 @frozen(slots=True)
 class AppConfig:
     db_url: str
     retries: int = 2
 
+
 def load_config() -> AppConfig:
-    settings = Dynaconf(settings_files=['settings.toml', '.secrets.toml'])
+    settings = Dynaconf(settings_files=["settings.toml", ".secrets.toml"])
     data: Dict[str, Any] = settings.as_dict()
-    return AppConfig(db_url=data['db']['url'], retries=int(data.get('retries', 2)))
+    return AppConfig(db_url=data["db"]["url"], retries=int(data.get("retries", 2)))
 ```
 
 Notes:
@@ -355,13 +365,14 @@ try:
 except ImportError:
     nx = None
 
+
 def validate_spec(spec: PipelineSpec) -> List[str]:
     if nx is not None:
         graph = nx.DiGraph()
         graph.add_nodes_from([s.name for s in spec.steps])
         graph.add_edges_from(spec.edges)
         if not nx.is_directed_acyclic_graph(graph):
-            raise ValueError('Pipeline graph contains a cycle')
+            raise ValueError("Pipeline graph contains a cycle")
         return list(nx.topological_sort(graph))
 
     deps: Dict[str, Set[str]] = {s.name: set() for s in spec.steps}
@@ -371,7 +382,7 @@ def validate_spec(spec: PipelineSpec) -> List[str]:
     try:
         return list(TopologicalSorter(deps).static_order())
     except CycleError:
-        raise ValueError('Pipeline graph contains a cycle')
+        raise ValueError("Pipeline graph contains a cycle")
 ```
 
 Notes:
@@ -428,37 +439,73 @@ Key takeaways:
 
 ```python
 pipeline_meta = {
-    'catalog.name': 'orders_core', 'catalog.owner': 'data-platform', 'catalog.tier': 'gold',
-    'ownership.team': 'data-platform', 'ownership.contact': '#oncall-data',
-    'audit.sink': 'openlineage',
-    'lineage.emit': True, 'quality.profile': 'standard',
-    'trigger.type': 'event', 'trigger.source': 'dataset', 'trigger.event': 'ds://orders_raw',
-    'obs.freshness_sla_s': 7200,
-    'backfill.window': '2024-01-01/2024-01-31', 'backfill.event_window': 'PT6H',
-    'backfill.max_runs': 24, 'backfill.dedup_key': 'event_id', 'backfill.late_policy': 'quarantine',
-    'partition.key': 'ds', 'partition.granularity': 'day', 'partition.strategy': 'time', 'partition.timezone': 'UTC',
-    'governance.classification': 'pii',
-    'governance.region': 'cn-hk',
-    'lifecycle.retention_days': 90, 'lifecycle.archive_uri': 's3://archive/orders',
-    'release.version': '2.1.0', 'sla.max_duration_s': 3600,
+    "catalog.name": "orders_core",
+    "catalog.owner": "data-platform",
+    "catalog.tier": "gold",
+    "ownership.team": "data-platform",
+    "ownership.contact": "#oncall-data",
+    "audit.sink": "openlineage",
+    "lineage.emit": True,
+    "quality.profile": "standard",
+    "trigger.type": "event",
+    "trigger.source": "dataset",
+    "trigger.event": "ds://orders_raw",
+    "obs.freshness_sla_s": 7200,
+    "backfill.window": "2024-01-01/2024-01-31",
+    "backfill.event_window": "PT6H",
+    "backfill.max_runs": 24,
+    "backfill.dedup_key": "event_id",
+    "backfill.late_policy": "quarantine",
+    "partition.key": "ds",
+    "partition.granularity": "day",
+    "partition.strategy": "time",
+    "partition.timezone": "UTC",
+    "governance.classification": "pii",
+    "governance.region": "cn-hk",
+    "lifecycle.retention_days": 90,
+    "lifecycle.archive_uri": "s3://archive/orders",
+    "release.version": "2.1.0",
+    "sla.max_duration_s": 3600,
 }
 
 step_meta = {
-    'quality.checks': ['row_count', 'schema'], 'quality.severity': 'fail',
-    'checkpoint.key': 'orders:extract', 'checkpoint.store.type': 'redis',
-    'checkpoint.store.uri': 'redis://checkpoint:6379/0', 'checkpoint.interval': 1000,
-    'sql.path': 'sql/orders_extract.sql', 'sql.dialect': 'postgres', 'sql.mode': 'extract',
-    'sql.params': {'ds': '2024-01-01'},
-    'source.type': 'rdbms', 'source.table': 'orders',
-    'sink.type': 'file', 'sink.path': '/data/orders_snapshot.parquet', 'sink.format': 'parquet',
-    'cache.enabled': True, 'cache.key': 'orders:transform:2024-01-01', 'cache.store': 'redis', 'cache.ttl_s': 3600,
-    'obs.volume.min': 1000, 'obs.volume.max': 1000000, 'obs.drift.method': 'psi', 'obs.drift.threshold': 0.2,
-    'resource.cpu': 2.0, 'resource.memory_mb': 4096, 'resource.queue': 'etl-heavy', 'resource.concurrency': 8,
-    'schema.name': 'orders_v2', 'schema.version': '2.1.0', 'schema.compatibility': 'backward',
-    'schema.format': 'arrow', 'schema.registry': 'datahub',
-    'governance.redact_keys': ['ssn', 'email'],
-    'ddb.script.path': 'ddb/derive_orders.dos', 'ddb.database': 'dfs://dwd',
-    'ddb.target.table': 'orders_detail', 'ddb.params': {'src_table': 'orders'},
+    "quality.checks": ["row_count", "schema"],
+    "quality.severity": "fail",
+    "checkpoint.key": "orders:extract",
+    "checkpoint.store.type": "redis",
+    "checkpoint.store.uri": "redis://checkpoint:6379/0",
+    "checkpoint.interval": 1000,
+    "sql.path": "sql/orders_extract.sql",
+    "sql.dialect": "postgres",
+    "sql.mode": "extract",
+    "sql.params": {"ds": "2024-01-01"},
+    "source.type": "rdbms",
+    "source.table": "orders",
+    "sink.type": "file",
+    "sink.path": "/data/orders_snapshot.parquet",
+    "sink.format": "parquet",
+    "cache.enabled": True,
+    "cache.key": "orders:transform:2024-01-01",
+    "cache.store": "redis",
+    "cache.ttl_s": 3600,
+    "obs.volume.min": 1000,
+    "obs.volume.max": 1000000,
+    "obs.drift.method": "psi",
+    "obs.drift.threshold": 0.2,
+    "resource.cpu": 2.0,
+    "resource.memory_mb": 4096,
+    "resource.queue": "etl-heavy",
+    "resource.concurrency": 8,
+    "schema.name": "orders_v2",
+    "schema.version": "2.1.0",
+    "schema.compatibility": "backward",
+    "schema.format": "arrow",
+    "schema.registry": "datahub",
+    "governance.redact_keys": ["ssn", "email"],
+    "ddb.script.path": "ddb/derive_orders.dos",
+    "ddb.database": "dfs://dwd",
+    "ddb.target.table": "orders_detail",
+    "ddb.params": {"src_table": "orders"},
 }
 ```
 
@@ -496,9 +543,11 @@ from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
-pg = create_postgres_connection('postgres://admin:ChangeMe_123!@host/db', connect_timeout=3)
-cache = create_redis_client(url='redis://host:6379/0')
-consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
+pg = create_postgres_connection(
+    "postgres://admin:ChangeMe_123!@host/db", connect_timeout=3
+)
+cache = create_redis_client(url="redis://host:6379/0")
+consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 ```
 
 Notes:

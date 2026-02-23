@@ -51,27 +51,32 @@ from di_effect_data.io_spec.rdbms import rdbms_sink
 from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-source = s3_source(uri='s3://demo-bucket/orders_raw.csv', fmt='csv')
+source = s3_source(uri="s3://demo-bucket/orders_raw.csv", fmt="csv")
 sink = rdbms_sink(
-    table='orders_curated',
-    database='/tmp/warehouse.db',
-    mode='overwrite',
+    table="orders_curated",
+    database="/tmp/warehouse.db",
+    mode="overwrite",
 )
 
-@step(inputs=('orders_raw',), outputs=('orders_curated',))
-def transform_orders(rows):
-    ...
 
-@step(inputs=('orders_raw',), outputs=('orders_rows',))
-def parse_orders(raw_bytes):
-    ...
+@step(inputs=("orders_raw",), outputs=("orders_curated",))
+def transform_orders(rows): ...
 
-spec = pipeline('orders_object_store_to_db').steps(
-    extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
-    parse_orders,
-    transform_orders,
-    load_step(name='load_db', inputs=('orders_curated',), sink=sink),
-).build()
+
+@step(inputs=("orders_raw",), outputs=("orders_rows",))
+def parse_orders(raw_bytes): ...
+
+
+spec = (
+    pipeline("orders_object_store_to_db")
+    .steps(
+        extract_step(name="extract_orders", source=source, outputs=("orders_raw",)),
+        parse_orders,
+        transform_orders,
+        load_step(name="load_db", inputs=("orders_curated",), sink=sink),
+    )
+    .build()
+)
 ```
 
 ---
@@ -82,18 +87,23 @@ spec = pipeline('orders_object_store_to_db').steps(
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.io_spec.object_store import s3_sink
 
-source = rdbms_source(table='orders_curated', database='/tmp/warehouse.db')
-sink = s3_sink(uri='s3://demo-bucket/orders_curated.json', fmt='json')
+source = rdbms_source(table="orders_curated", database="/tmp/warehouse.db")
+sink = s3_sink(uri="s3://demo-bucket/orders_curated.json", fmt="json")
 
-@step(name='prepare_export', inputs=('orders_curated',), outputs=('orders_export',))
-def prepare_export(rows):
-    ...
 
-spec = pipeline('orders_db_to_object_store').steps(
-    extract_step(name='extract_db', source=source, outputs=('orders_curated',)),
-    prepare_export,
-    load_step(name='load_object', inputs=('orders_export',), sink=sink),
-).build()
+@step(name="prepare_export", inputs=("orders_curated",), outputs=("orders_export",))
+def prepare_export(rows): ...
+
+
+spec = (
+    pipeline("orders_db_to_object_store")
+    .steps(
+        extract_step(name="extract_db", source=source, outputs=("orders_curated",)),
+        prepare_export,
+        load_step(name="load_object", inputs=("orders_export",), sink=sink),
+    )
+    .build()
+)
 ```
 
 ---
@@ -107,18 +117,23 @@ from di_effect_data.io_spec.object_store import oss_sink, s3_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 from di_effect_dataeng.io_connectors.registry import register_object_store_io
 
-source = s3_source(uri='s3://demo-bucket/orders.csv', fmt='csv')
-sink_oss = oss_sink(uri='oss://warehouse/orders.json', fmt='json')
+source = s3_source(uri="s3://demo-bucket/orders.csv", fmt="csv")
+sink_oss = oss_sink(uri="oss://warehouse/orders.json", fmt="json")
 
-@step(inputs=('orders_raw',), outputs=('orders_rows',))
-def parse_orders(raw_bytes):
-    ...
 
-spec = pipeline('orders_object_store_ingestion').steps(
-    extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
-    parse_orders,
-    load_step(name='load_oss', inputs=('orders_rows',), sink=sink_oss),
-).build()
+@step(inputs=("orders_raw",), outputs=("orders_rows",))
+def parse_orders(raw_bytes): ...
+
+
+spec = (
+    pipeline("orders_object_store_ingestion")
+    .steps(
+        extract_step(name="extract_orders", source=source, outputs=("orders_raw",)),
+        parse_orders,
+        load_step(name="load_oss", inputs=("orders_rows",), sink=sink_oss),
+    )
+    .build()
+)
 
 io_manager = IOManager()
 register_object_store_io(io_manager)

@@ -199,19 +199,21 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
-U = TypeVar('U')
+U = TypeVar("U")
+
 
 @frozen
 class Effect(Generic[R, E, T]):
     _fn: Callable[[R], Result[E, T]]
 
-    def flat_map(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
+    def flat_map(self, f: Callable[[T], "Effect[R, E, U]"]) -> "Effect[R, E, U]":
         # Correct: return Effect[R, E, U]
         def _chained(ctx: R) -> Result[E, U]:
             result = self._fn(ctx)
             if result.is_success():
                 return f(result.value)._fn(ctx)
             return result
+
         return Effect(_chained)
 
         # Incorrect: return Result[E, U] (loses Effect structure)
@@ -237,14 +239,22 @@ import inspect
 from typing import Any, Callable, Generic, Tuple, get_type_hints
 
 from di_effect_compat.attrs import frozen, field
-from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
+from di_effect_compat.map_backend import (
+    MapBackend,
+    MapBackendSelection,
+    map_backend,
+    select_map_backend,
+)
 from di_effect_compat.cache import cached_property
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.types import R, E, T
 
-def analyze_signature(fn: Callable[..., Any], selection: MapBackendSelection) -> MapBackend:
+
+def analyze_signature(
+    fn: Callable[..., Any], selection: MapBackendSelection
+) -> MapBackend:
     sig = inspect.signature(fn)
     hints = get_type_hints(fn)
     deps = map_backend(selection=selection)
@@ -252,16 +262,20 @@ def analyze_signature(fn: Callable[..., Any], selection: MapBackendSelection) ->
         if name not in hints:
             continue
         spec = parse_param_annotation(name, hints[name])
-        if spec.kind in (KIND_INJECT, KIND_VALUE, KIND_CONFIG) and spec.target is not None:
+        if (
+            spec.kind in (KIND_INJECT, KIND_VALUE, KIND_CONFIG)
+            and spec.target is not None
+        ):
             deps = deps.set(name, spec.target)
     return deps
+
 
 @frozen
 class Computation(Generic[R, E, T]):
     _fn: Callable[..., Any]
     effect: Effect[R, E, T]
     map_backend_selection: MapBackendSelection = field(
-        factory=lambda: select_map_backend('auto'),
+        factory=lambda: select_map_backend("auto"),
         kw_only=True,
         repr=False,
     )
@@ -269,7 +283,7 @@ class Computation(Generic[R, E, T]):
     policies: Tuple[Any, ...] = ()
     hooks: Tuple[Any, ...] = ()
 
-    @cached_property # ADR-008: compat cache
+    @cached_property  # ADR-008: compat cache
     def dep(self) -> MapBackend:
         # Lazy analysis of self._fn signature
         return analyze_signature(self._fn, self.map_backend_selection)
@@ -299,6 +313,7 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
+
 class Injector:
     def run(self, computation: Computation[R, E, T], **overrides) -> Result[E, T]:
         # 1. Resolve dependencies
@@ -324,24 +339,30 @@ from di_effect_core.markers.injection import Inject, Param
 injector = Injector()
 di = di.use(injector)
 
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.user_id = user_id
+
 
 @di.register
 class Database:
     def fetch_user(self, user_id: int) -> User:
         return User(user_id)
 
+
 def handle_error(error: Exception) -> None:
     _ = error
+
 
 def handle_success(user: User) -> None:
     _ = user
 
+
 @di.injectable
 def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.fetch_user(user_id))
+
 
 result = injector.run(handler, user_id=1)
 result.fold(handle_error, handle_success)
@@ -412,7 +433,8 @@ from typing import Type, TypeVar
 
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class Injector:
     def resolve(self, dep_type: Type[T]) -> T:
@@ -440,11 +462,14 @@ import threading
 from di_effect_core.injector.core import Injector
 from di_effect_core.scope.manager import ScopeManager
 
+
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
         super().__init__()
         # ThreadSafeInjector only configures a thread-safe Scope
-        self._scope = ScopeManager(self._registry.get_global_version(), lock=threading.Lock())
+        self._scope = ScopeManager(
+            self._registry.get_global_version(), lock=threading.Lock()
+        )
 ```
 
 **Characteristics**:
@@ -467,17 +492,20 @@ class ThreadSafeInjector(Injector):
 import asyncio
 from typing import Any, Callable, Dict, Mapping, Type, TypeVar
 
-from di_effect_core.concurrency.asyncio import to_thread # local shim
+from di_effect_core.concurrency.asyncio import to_thread  # local shim
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.registry.registry import Registry
 from di_effect_core.scope.manager import ScopeManager
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class AsyncInjector:
     def __init__(self) -> None:
         self._registry = Registry()
-        self._scope = ScopeManager(self._registry.get_global_version(), lock=asyncio.Lock())
+        self._scope = ScopeManager(
+            self._registry.get_global_version(), lock=asyncio.Lock()
+        )
 
     async def _call_factory(self, factory: Callable[[], Any]) -> Any:
         if asyncio.iscoroutinefunction(factory):
@@ -493,9 +521,7 @@ class AsyncInjector:
     async def resolve_all(self, dep: Mapping[str, Type]) -> Dict[str, Any]:
         """Concurrent resolution."""
         items = sorted(dep.items(), key=lambda item: item[0])
-        resolved_values = await asyncio.gather(
-            *[self.resolve(t) for _name, t in items]
-        )
+        resolved_values = await asyncio.gather(*[self.resolve(t) for _name, t in items])
         return {name: value for (name, _), value in zip(items, resolved_values)}
 ```
 
@@ -545,10 +571,11 @@ class AsyncInjector:
 from pyrsistent.typing import PMap, PSet
 from di_effect_core.keys.core import DepKey
 
+
 class DependencyGraph:
     # Immutable, persistent structures (ADR-001)
     _nodes: PSet[DepKey]
-    _edges: PMap[DepKey, PSet[DepKey]] # dependent -> dependencies
+    _edges: PMap[DepKey, PSet[DepKey]]  # dependent -> dependencies
 ```
 
 **Note**: Export direction is **dependency -> dependent** (ADR-018); internal storage can remain
@@ -564,6 +591,7 @@ from graphlib import TopologicalSorter, CycleError
 
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
+
 
 def topological_sort(self) -> List[DepKey]:
     """O(V + E) topological sort."""
@@ -586,6 +614,7 @@ from typing import List
 from graphlib import TopologicalSorter, CycleError
 from di_effect_core.keys.core import DepKey
 
+
 def detect_cycles(self) -> List[List[DepKey]]:
     """O(V + E) cycle detection."""
     ts = TopologicalSorter()
@@ -605,24 +634,30 @@ def detect_cycles(self) -> List[List[DepKey]]:
 
 ```python
 def _key_id(dep) -> str:
-    return dep.__name__ if hasattr(dep, '__name__') else str(dep)
+    return dep.__name__ if hasattr(dep, "__name__") else str(dep)
+
 
 def _mermaid_id(dep) -> str:
     return f"n{abs(hash(_key_id(dep)))}"
+
 
 def to_mermaid(self) -> str:
     """Export Mermaid definition."""
     lines = [
         '%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%',
-        'flowchart TD',
+        "flowchart TD",
     ]
     for node in sorted(self._nodes, key=_key_id):
         node_id = _mermaid_id(node)
         node_label = _key_id(node)
         lines.append(f' {node_id}["{node_label}"]')
-    for dep, dependent in sorted(self._dependency_edges(), key=lambda e: (_key_id(e[0]), _key_id(e[1]))):
-        lines.append(f" {_mermaid_id(dep)} --> {_mermaid_id(dependent)}") # ADR-018: dependency -> dependent
-    return '\n'.join(lines)
+    for dep, dependent in sorted(
+        self._dependency_edges(), key=lambda e: (_key_id(e[0]), _key_id(e[1]))
+    ):
+        lines.append(
+            f" {_mermaid_id(dep)} --> {_mermaid_id(dependent)}"
+        )  # ADR-018: dependency -> dependent
+    return "\n".join(lines)
 ```
 
 ### 4.2 ScopeManager - ADR-005
@@ -638,11 +673,15 @@ def to_mermaid(self) -> str:
 # Created once, cached until process ends
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class Database:
     pass
 
+
 class PostgresDB(Database):
     pass
+
 
 injector = Injector()
 
@@ -656,8 +695,11 @@ injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 # No caching
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class Request:
     pass
+
 
 injector = Injector()
 
@@ -680,24 +722,28 @@ from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.scope.context import ScopeContext
 
+
 @attrs.frozen
 class SessionToken:
-    _state: '_SessionState' = attrs.field(alias='_state')
+    _state: "_SessionState" = attrs.field(alias="_state")
 
     @property
     def scope(self) -> ScopeContext:
         return self._state.scope
 
+
 @attrs.mutable
 class _SessionState:
     scope: ScopeContext
 
+
 _current_request_scope: ContextVar[Optional[ScopeContext]] = ContextVar(
-    'request_scope', default=None
+    "request_scope", default=None
 )
 _current_session_scope: ContextVar[Optional[_SessionState]] = ContextVar(
-    'session_scope', default=None
+    "session_scope", default=None
 )
+
 
 class ScopeManager:
     def __init__(self, version_id: int, lock: Lock = None) -> None:
@@ -707,7 +753,7 @@ class ScopeManager:
 
     def assert_version(self, version_id: int) -> None:
         if version_id != self._version_id:
-            raise ContractError('Scope version mismatch')
+            raise ContractError("Scope version mismatch")
 
     def get_singleton(self, dep_type: Any, factory: Any) -> Any:
         if dep_type in self._singletons:
@@ -722,7 +768,7 @@ class ScopeManager:
     def get_request(self, dep_type: Any, factory: Any) -> Any:
         current = _current_request_scope.get()
         if current is None:
-            raise RuntimeError('No active request scope. Use enter_scope().')
+            raise RuntimeError("No active request scope. Use enter_scope().")
         instance = current.get(dep_type)
         if instance is not None:
             return instance
@@ -733,7 +779,7 @@ class ScopeManager:
     def get_session(self, dep_type: Any, factory: Any) -> Any:
         state = _current_session_scope.get()
         if state is None:
-            raise RuntimeError('No active session scope. Use bind_session().')
+            raise RuntimeError("No active session scope. Use bind_session().")
         current = state.scope
         instance = current.get(dep_type)
         if instance is not None:
@@ -783,8 +829,11 @@ class ScopeManager:
 # Session-level singleton (reused across requests, supports explicit clear_session)
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class TenantState:
     pass
+
 
 injector = Injector()
 
@@ -808,13 +857,16 @@ from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 from di_effect_compat.attrs import frozen
 
+
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: object
     compile_ms: float
 
+
 def _comp_key(computation: Computation) -> object:
-    return getattr(computation, '_fn', computation)
+    return getattr(computation, "_fn", computation)
+
 
 class Injector:
     def __init__(self) -> None:
@@ -826,7 +878,9 @@ class Injector:
 
         # Check compiled plan
         entry: Optional[PlanCacheEntry] = self._plan_cache.get(comp_key)
-        if entry and entry.plan.is_valid(self._registry.get_global_version(), self._graph.get_version()):
+        if entry and entry.plan.is_valid(
+            self._registry.get_global_version(), self._graph.get_version()
+        ):
             return entry.plan.run(self, overrides)
 
         # Interpret
@@ -865,25 +919,31 @@ class Injector:
 from typing import Any
 from di_effect_core.exceptions.base import Error
 
+
 class DependencyNotFoundError(Error):
     """Dependency not registered."""
+
     def __init__(self, dep_type: Any, path: Any, registry: Any) -> None:
         suggestions = self._generate_suggestions(dep_type, registry)
         super().__init__(
             f"Cannot resolve {dep_type.__name__}",
-            code='DI001',
+            code="DI001",
             dep_type=dep_type.__name__,
-            path=' -> '.join(t.__name__ for t in path),
+            path=" -> ".join(t.__name__ for t in path),
             suggestions=suggestions,
         )
 
+
 class DependencyCycleError(Error):
     """Circular dependency."""
-    code='DI002'
+
+    code = "DI002"
+
 
 class InvalidScopeError(Error):
     """Invalid scope."""
-    code='DI003'
+
+    code = "DI003"
 ```
 
 **Advanced features** (inherited automatically):
@@ -897,12 +957,14 @@ from di_effect_core.registry.registry import Registry
 
 logger = logging.getLogger(__name__)
 
+
 class Database:
     pass
 
+
 registry = Registry()
 registry_size = 0
-suggestions = ['DatabasePool']
+suggestions = ["DatabasePool"]
 
 error = DependencyNotFoundError(Database, [], registry).with_context(
     registry_size=registry_size,

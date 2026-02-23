@@ -33,8 +33,8 @@ from examples._shared.output import ExampleOutput
 class Database:
     """Simple database service.
 
-    Simulates a database connection with query execution capability.
-    In production, this would be a real database connection pool.
+    Simulates a database connection with query execution capability. In production, this would be a
+    real database connection pool.
     """
 
     def query(self, sql: str) -> str:

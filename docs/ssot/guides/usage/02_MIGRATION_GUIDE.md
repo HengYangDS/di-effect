@@ -59,28 +59,24 @@ guides/usage/01_CODE_EXAMPLES.md Section 11.
 ```python
 from dependency_injector import containers, providers
 
+
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
         self.port = port
 
+
 class UserService:
     def __init__(self, db: Database) -> None:
         self.db = db
 
+
 class Container(containers.DeclarativeContainer):
     config = providers.Configuration()
 
-    database = providers.Singleton(
-        Database,
-        host=config.db.host,
-        port=config.db.port
-    )
+    database = providers.Singleton(Database, host=config.db.host, port=config.db.port)
 
-    user_service = providers.Factory(
-        UserService,
-        db=database
-    )
+    user_service = providers.Factory(UserService, db=database)
 ```
 
 **di_effect_core**:
@@ -88,31 +84,33 @@ class Container(containers.DeclarativeContainer):
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
         self.port = port
 
+
 class UserService:
     def __init__(self, db: Database) -> None:
         self.db = db
 
-config = {'db': {'host': 'localhost', 'port': 5432}}
+
+config = {"db": {"host": "localhost", "port": 5432}}
 
 di = Injector()
 
 # Singleton
 di.register(
     Database,
-    lambda: Database(host=config['db']['host'], port=config['db']['port']),
-    scope=Scope.SINGLETON
+    lambda: Database(host=config["db"]["host"], port=config["db"]["port"]),
+    scope=Scope.SINGLETON,
 )
 
 # Factory (Transient)
 di.register(
-    UserService,
-    lambda: UserService(db=di.resolve(Database)),
-    scope=Scope.TRANSIENT
+    UserService, lambda: UserService(db=di.resolve(Database)), scope=Scope.TRANSIENT
 )
 ```
 
@@ -123,28 +121,34 @@ Group registrations into explicit module packs to reduce app-layer boilerplate:
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class Database:
     def __init__(self, host: str, port: int) -> None:
         self.host = host
         self.port = port
 
+
 class UserService:
     def __init__(self, db: Database) -> None:
         self.db = db
 
-config = {'db': {'host': 'localhost', 'port': 5432}}
+
+config = {"db": {"host": "localhost", "port": 5432}}
+
 
 def register_data_access(registry: Injector, config: dict) -> None:
     registry.register(
         Database,
-        lambda: Database(host=config['db']['host'], port=config['db']['port']),
-        scope=Scope.SINGLETON
+        lambda: Database(host=config["db"]["host"], port=config["db"]["port"]),
+        scope=Scope.SINGLETON,
     )
     registry.register(
         UserService,
         lambda: UserService(db=registry.resolve(Database)),
-        scope=Scope.TRANSIENT
+        scope=Scope.TRANSIENT,
     )
+
 
 di = Injector()
 register_data_access(di, config)
@@ -158,19 +162,25 @@ register_data_access(di, config)
 from typing import Any
 from dependency_injector.wiring import inject, Provide
 
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.user_id = user_id
+
 
 class UserService:
     def get_user(self, user_id: int) -> User:
         return User(user_id)
 
+
 class Container:
     user_service = object()
 
+
 @inject
-def get_user(user_id: int, service: UserService = Provide[Container.user_service]) -> Any:
+def get_user(
+    user_id: int, service: UserService = Provide[Container.user_service]
+) -> Any:
     return service.get_user(user_id)
 ```
 
@@ -182,18 +192,22 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.user_id = user_id
+
 
 class UserService:
     def get_user(self, user_id: int) -> User:
         return User(user_id)
 
+
 di = Injector()
 
 # Register dependencies for DI resolution
 di.register(UserService, lambda: UserService())
+
 
 # Option 1: Use Computation (recommended)
 @Computation.from_function
@@ -203,7 +217,9 @@ def get_user_via_computation(
 ) -> Result[Exception, User]:
     return Result.success(service.get_user(user_id))
 
+
 result = di.run(get_user_via_computation, user_id=123)
+
 
 # Option 2: Manual resolve
 def get_user_manual(user_id: int) -> User:
@@ -218,6 +234,7 @@ def get_user_manual(user_id: int) -> User:
 ```python
 import yaml
 
+
 class _Config:
     def __init__(self) -> None:
         self.data = {}
@@ -226,12 +243,14 @@ class _Config:
         with open(path) as f:
             self.data = yaml.safe_load(f)
 
+
 class Container:
     def __init__(self) -> None:
         self.config = _Config()
 
+
 container = Container()
-container.config.from_yaml('config.yml')
+container.config.from_yaml("config.yml")
 ```
 
 **di_effect_core**:
@@ -241,9 +260,10 @@ container.config.from_yaml('config.yml')
 import yaml
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
 di = Injector()
 
-with open('config.yml') as f:
+with open("config.yml") as f:
     config = yaml.safe_load(f)
 
     # Register config as a dependency
@@ -286,23 +306,27 @@ with open('config.yml') as f:
 ```python
 from injector import Injector, singleton, provider, Module
 
+
 class Database:
     def __init__(self, host: str) -> None:
         self.host = host
+
 
 class UserService:
     def __init__(self, db: Database) -> None:
         self.db = db
 
+
 class AppModule(Module):
     @singleton
     @provider
     def provide_database(self) -> Database:
-        return Database(host='localhost')
+        return Database(host="localhost")
 
     @provider
     def provide_user_service(self, db: Database) -> UserService:
         return UserService(db=db)
+
 
 injector = Injector([AppModule()])
 ```
@@ -312,28 +336,26 @@ injector = Injector([AppModule()])
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class Database:
     def __init__(self, host: str) -> None:
         self.host = host
+
 
 class UserService:
     def __init__(self, db: Database) -> None:
         self.db = db
 
+
 di = Injector()
 
 # Singleton
-di.register(
-    Database,
-    lambda: Database(host='localhost'),
-    scope=Scope.SINGLETON
-)
+di.register(Database, lambda: Database(host="localhost"), scope=Scope.SINGLETON)
 
 # Transient (auto-inject dependencies)
 di.register(
-    UserService,
-    lambda: UserService(db=di.resolve(Database)),
-    scope=Scope.TRANSIENT
+    UserService, lambda: UserService(db=di.resolve(Database)), scope=Scope.TRANSIENT
 )
 ```
 
@@ -344,13 +366,16 @@ di.register(
 ```python
 from injector import inject, Injector
 
+
 class UserService:
     pass
+
 
 class UserController:
     @inject
     def __init__(self, service: UserService) -> None:
         self.service = service
+
 
 injector = Injector()
 # Auto-inject
@@ -364,12 +389,15 @@ from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
+
 class UserService:
     pass
+
 
 class UserController:
     def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
+
 
 injector = Injector()
 di = di.use(injector)
@@ -379,17 +407,18 @@ injector.register(UserService, lambda: UserService())
 
 # Option 1: Manual registration of constructor
 injector.register(
-    UserController,
-    lambda: UserController(service=injector.resolve(UserService))
+    UserController, lambda: UserController(service=injector.resolve(UserService))
 )
 
 controller = injector.resolve(UserController)
+
 
 # Option 2: Use @di.register (ADR-006)
 @di.register
 class UserControllerRegistered:
     def __init__(self, service: Inject[UserService]) -> None:
         self.service = service
+
 
 controller_registered = injector.resolve(UserControllerRegistered)
 ```
@@ -401,24 +430,24 @@ controller_registered = injector.resolve(UserControllerRegistered)
 ```python
 from injector import Module, provider, singleton
 
+
 class Config:
     def __init__(self, db_host: str, pool_size: int) -> None:
         self.db_host = db_host
         self.pool_size = pool_size
+
 
 class Database:
     def __init__(self, host: str, pool_size: int) -> None:
         self.host = host
         self.pool_size = pool_size
 
+
 class DatabaseModule(Module):
     @singleton
     @provider
     def provide_database(self, config: Config) -> Database:
-        return Database(
-            host=config.db_host,
-            pool_size=config.pool_size
-        )
+        return Database(host=config.db_host, pool_size=config.pool_size)
 ```
 
 **di_effect_core**:
@@ -427,27 +456,32 @@ class DatabaseModule(Module):
 # di-effect-core uses lambda or plain functions
 from di_effect_core.runtime.di import di
 from di_effect_core.registry.scope import Scope
+
+
 class Config:
-    def __init__(self, db_host: str = 'localhost', pool_size: int = 5) -> None:
+    def __init__(self, db_host: str = "localhost", pool_size: int = 5) -> None:
         self.db_host = db_host
         self.pool_size = pool_size
+
 
 class Database:
     def __init__(self, host: str, pool_size: int) -> None:
         self.host = host
         self.pool_size = pool_size
 
+
 def create_database(config: Config) -> Database:
-    return Database(
-        host=config.db_host,
-        pool_size=config.pool_size
-    )
+    return Database(host=config.db_host, pool_size=config.pool_size)
+
 
 def load_config() -> Config:
     return Config()
 
+
 di.register(Config, lambda: load_config())
-di.register(Database, lambda: create_database(di.resolve(Config)), scope=Scope.SINGLETON)
+di.register(
+    Database, lambda: create_database(di.resolve(Config)), scope=Scope.SINGLETON
+)
 ```
 
 ### Migration checklist (continued)
@@ -471,12 +505,15 @@ di.register(Database, lambda: create_database(di.resolve(Config)), scope=Scope.S
 from typing import Any
 import pinject
 
+
 class Database:
     pass
 
+
 class DatabaseSpec(pinject.BindingSpec):
     def configure(self, register: Any) -> Any:
-        register('database', to_class=Database, in_scope=pinject.SINGLETON)
+        register("database", to_class=Database, in_scope=pinject.SINGLETON)
+
 
 obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 ```
@@ -486,8 +523,11 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class Database:
     pass
+
 
 di = Injector()
 
@@ -505,9 +545,11 @@ import pinject
 
 obj_graph = pinject.new_object_graph()
 
+
 class UserService:
-    def __init__(self, database: Any) -> None: # auto-injected
+    def __init__(self, database: Any) -> None:  # auto-injected
         self.database = database
+
 
 service = obj_graph.provide(UserService)
 ```
@@ -518,12 +560,15 @@ service = obj_graph.provide(UserService)
 # di-effect-core requires explicit registration (safer)
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     pass
+
 
 class UserService:
     def __init__(self, database: Database) -> None:
         self.database = database
+
 
 di = Injector()
 
@@ -571,6 +616,8 @@ import asyncio
 from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
+
+
 class Database:
     def __init__(self) -> None:
         self.connected = False
@@ -579,11 +626,13 @@ class Database:
         await asyncio.sleep(0)
         self.connected = True
 
+
 # Register async dependency
 async def create_async_db() -> Database:
     db = Database()
     await db.connect()
     return db
+
 
 async def run_async_flow() -> Any:
     di = AsyncInjector()
@@ -608,27 +657,33 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
+
 
 class Order:
     def __init__(self, order_id: int) -> None:
         self.order_id = order_id
 
+
 class UserService:
     def get_user(self, user_id: int) -> User:
         return User(user_id)
 
+
 class OrderService:
     def get_orders(self, user_id: int) -> List[Order]:
         return []
+
 
 di = Injector()
 
 # Register dependencies for DI resolution
 di.register(UserService, lambda: UserService())
 di.register(OrderService, lambda: OrderService())
+
 
 # Pure functional style
 @Computation.from_function
@@ -637,6 +692,7 @@ def get_user(
     service: Inject[UserService],
 ) -> Result[Exception, User]:
     return Effect.pure(service.get_user(user_id)).run({})
+
 
 # Compose Effects
 @Computation.from_function
@@ -653,6 +709,7 @@ def get_user_with_orders(
     )
     return composed.run({})
 
+
 result = di.run(get_user_with_orders, user_id=123)
 ```
 
@@ -668,17 +725,21 @@ from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
 import threading
 
+
 class Database:
     pass
+
 
 # Thread-safe singleton (double-checked locking)
 di = ThreadSafeInjector()
 
 di.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 
+
 def worker() -> Any:
-    db = di.resolve(Database) # thread-safe
+    db = di.resolve(Database)  # thread-safe
     _ = db
+
 
 threads = [threading.Thread(target=worker) for _ in range(10)]
 for t in threads:
@@ -693,7 +754,7 @@ for t in threads:
 
 ### Q: Do I have to use Effect?
 
-**A**: No. Effect is optional. You can use only Injector, just like other DI frameworks:
+**A**: No. Effect is optional. You can use only Injector, similar to other DI frameworks:
 
 ```python
 # Simple mode (like other frameworks)
@@ -703,13 +764,16 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
+
 class UserService:
     def hello(self) -> str:
-        return 'ok'
+        return "ok"
+
 
 di = Injector()
 di.register(UserService, lambda: UserService())
 service = di.resolve(UserService)
+
 
 # Effect mode (functional programming)
 @Computation.from_function
@@ -736,21 +800,26 @@ from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
+
 class Database:
     pass
+
 
 class ProductionDatabase(Database):
     pass
 
+
 class MockDatabase(Database):
     pass
+
 
 class UserService:
     def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
     def get_user(self, user_id: int) -> object:
-        return {'id': user_id}
+        return {"id": user_id}
+
 
 di = Injector()
 di.register(Database, lambda: ProductionDatabase())
@@ -759,6 +828,7 @@ di.register(Database, lambda: ProductionDatabase())
 test_di = Injector()
 test_di.register(Database, lambda: MockDatabase())
 test_di.register(UserService)
+
 
 # Use test_di in tests
 def test_user_service() -> Any:
@@ -826,8 +896,11 @@ Only for:
 # Best practices around registration
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
+
+
 class Database:
     pass
+
 
 di = Injector()
 
@@ -837,9 +910,11 @@ di.register(Database, lambda: Database())
 # Recommended (explicit scope)
 di.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 
+
 # Best (with type annotations)
 def create_database() -> Database:
     return Database()
+
 
 di.register(Database, create_database, scope=Scope.SINGLETON)
 ```
@@ -850,25 +925,29 @@ di.register(Database, create_database, scope=Scope.SINGLETON)
 # Not recommended (hard-coded)
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     def __init__(self, host: str, port: int = 5432) -> None:
         self.host = host
         self.port = port
 
+
 di = Injector()
 
-di.register(Database, lambda: Database(host='localhost'))
+di.register(Database, lambda: Database(host="localhost"))
+
 
 # Recommended (separate config)
 class Config:
-    DB_HOST = 'localhost'
+    DB_HOST = "localhost"
     DB_PORT = 5432
 
+
 di.register(Config, lambda: Config())
-di.register(Database, lambda: Database(
-    host=di.resolve(Config).DB_HOST,
-    port=di.resolve(Config).DB_PORT
-))
+di.register(
+    Database,
+    lambda: Database(host=di.resolve(Config).DB_HOST, port=di.resolve(Config).DB_PORT),
+)
 ```
 
 ### 3. Use Computation
@@ -881,13 +960,16 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
 
+
 class UserService:
     def get_user(self, user_id: int) -> User:
         return User(user_id)
+
 
 class Cache:
     def __init__(self) -> None:
@@ -899,11 +981,13 @@ class Cache:
     def set(self, key: str, value: object) -> None:
         self._store[key] = value
 
+
 di = Injector()
 
 # Register dependencies for DI resolution
 di.register(UserService, lambda: UserService())
 di.register(Cache, lambda: Cache())
+
 
 def get_user_manual(user_id: int) -> User:
     service = di.resolve(UserService)
@@ -912,6 +996,7 @@ def get_user_manual(user_id: int) -> User:
     if cached:
         return cached
     return service.get_user(user_id)
+
 
 # Recommended (auto injection via Computation)
 @Computation.from_function
@@ -928,6 +1013,7 @@ def get_user_auto(
     cache.set(f"user:{user_id}", user)
     return Result.success(user)
 
+
 # Invoke
 result = di.run(get_user_auto, user_id=123)
 ```
@@ -939,23 +1025,28 @@ result = di.run(get_user_auto, user_id=123)
 from typing import Any
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     pass
 
+
 class MockDatabase(Database):
     pass
+
 
 class User:
     def __init__(self, user_id: int, name: str) -> None:
         self.id = user_id
         self.name = name
 
+
 class UserService:
     def __init__(self, db: Database) -> None:
         self.db = db
 
     def get_user(self, user_id: int) -> User:
-        return User(user_id, 'Test User')
+        return User(user_id, "Test User")
+
 
 def test_user_service() -> Any:
     test_di = Injector()
@@ -966,7 +1057,7 @@ def test_user_service() -> Any:
     user = service.get_user(1)
 
     assert user.id == 1
-    assert user.name == 'Test User'
+    assert user.name == "Test User"
 
     # Then migrate production code
 ```
@@ -981,12 +1072,14 @@ def test_user_service() -> Any:
 # Error
 from di_effect_core.injector.core import Injector
 
+
 class UserService:
     pass
 
+
 di = Injector()
 
-di.resolve(UserService) # DependencyNotFoundError: Cannot resolve: UserService
+di.resolve(UserService)  # DependencyNotFoundError: Cannot resolve: UserService
 
 # Cause: not registered
 # Fix: register the dependency
@@ -1003,12 +1096,14 @@ di.register(UserService, lambda: UserService())
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
+
 class UserService:
-    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
-        self.order_service = order_service # deferred resolution
+    def __init__(self, order_service: Lazy[Inject["OrderService"]]) -> None:
+        self.order_service = order_service  # deferred resolution
+
 
 class OrderService:
-    def __init__(self, user_service: Lazy[Inject['UserService']]) -> None:
+    def __init__(self, user_service: Lazy[Inject["UserService"]]) -> None:
         self.user_service = user_service
 ```
 
@@ -1017,18 +1112,23 @@ class OrderService:
 ```python
 # Error
 from typing import Any
+
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
+
 
 class UserService:
     def get_user(self, user_id: int) -> User:
         return User(user_id)
 
-def get_user_untyped(user_id: int, service: Any) -> Any: # Missing type annotation
+
+def get_user_untyped(user_id: int, service: Any) -> Any:  # Missing type annotation
     return service.get_user(user_id)
 
     # mypy: error: Need type annotation for 'service'
+
 
 # Fix: add type annotations
 def get_user_typed(user_id: int, service: UserService) -> User:

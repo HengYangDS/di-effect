@@ -52,9 +52,9 @@ from di_effect_db.postgres import create_postgres_connection
 
 # DI-managed connection with automatic pooling
 injector.register(
-    PostgresConnection,
-    lambda: create_postgres_connection(dsn="postgresql://...")
+    PostgresConnection, lambda: create_postgres_connection(dsn="postgresql://...")
 )
+
 
 # Use in business logic
 class FactorRepository:
@@ -166,9 +166,7 @@ def snapshot_latest_prices(symbols: List[str]) -> Dict[str, float]:
 ```python
 @step
 def query_ohlcv_range(
-    symbols: List[str],
-    start_date: date,
-    end_date: date
+    symbols: List[str], start_date: date, end_date: date
 ) -> DataFrame:
     """Query 1-minute OHLCV data from DolphinDB partitioned table"""
     script = """
@@ -177,11 +175,9 @@ def query_ohlcv_range(
       and symbol in {symbols}
     order by symbol, datetime
     """
-    return ddb.run(script, {
-        'start_date': start_date,
-        'end_date': end_date,
-        'symbols': symbols
-    })
+    return ddb.run(
+        script, {"start_date": start_date, "end_date": end_date, "symbols": symbols}
+    )
 ```
 
 **Performance**:
@@ -215,18 +211,12 @@ def query_ohlcv_range(
 ```python
 @step
 def save_factor_results(
-    factor_name: str,
-    calc_date: date,
-    data: DataFrame
+    factor_name: str, calc_date: date, data: DataFrame
 ) -> Result[str, str]:
     """Save factor to S3 in Parquet format with partitioning"""
     path = f"s3://quant-factors/{factor_name}/year={calc_date.year}/month={calc_date.month:02d}/{calc_date}.parquet"
 
-    data.to_parquet(
-        path,
-        compression='snappy',
-        engine='pyarrow'
-    )
+    data.to_parquet(path, compression="snappy", engine="pyarrow")
     return Success(value=path)
 ```
 
@@ -269,22 +259,19 @@ s3://quant-factors/
 ```python
 import numpy as np
 
+
 @step
 def create_factor_matrix(shape: Tuple[int, int]) -> np.memmap:
     """Create memory-mapped factor matrix (days × stocks)"""
     # 5000 days × 5000 stocks × 8 bytes = 200MB on disk
     # But uses only ~1MB RAM for metadata
-    return np.memmap(
-        'factor_momentum.dat',
-        dtype='float64',
-        mode='w+',
-        shape=shape
-    )
+    return np.memmap("factor_momentum.dat", dtype="float64", mode="w+", shape=shape)
+
 
 @step
 def load_factor_slice(dates: List[date]) -> np.array:
     """Load specific date slice - only reads needed data"""
-    mm = np.memmap('factor_momentum.dat', dtype='float64', mode='r', shape=(5000, 5000))
+    mm = np.memmap("factor_momentum.dat", dtype="float64", mode="r", shape=(5000, 5000))
     return mm[date_indices, :]  # Zero-copy slice
 ```
 
@@ -320,9 +307,9 @@ def load_factor_slice(dates: List[date]) -> np.array:
 class HybridFactorStore:
     def __init__(
         self,
-        db: Inject[PostgreSQL],      # Hot: Last 30 days
-        s3: Inject[S3Client],         # Warm: 30-365 days
-        glacier: Inject[GlacierClient] # Cold: >365 days
+        db: Inject[PostgreSQL],  # Hot: Last 30 days
+        s3: Inject[S3Client],  # Warm: 30-365 days
+        glacier: Inject[GlacierClient],  # Cold: >365 days
     ):
         self.db = db
         self.s3 = s3
@@ -333,7 +320,7 @@ class HybridFactorStore:
         days_old = (date.today() - date).days
 
         if days_old <= 30:
-            return self.db.query(...)      # <10ms latency
+            return self.db.query(...)  # <10ms latency
         elif days_old <= 365:
             return self.s3.read_parquet(...)  # ~100ms latency
         else:
@@ -480,8 +467,10 @@ def bad_query(sql: str):
     conn.close()
     return result
 
+
 # ✅ Good: Reuse pooled connections
 pool = ConnectionPool(min_size=5, max_size=20)
+
 
 def good_query(sql: str):
     with pool.get_connection() as conn:  # <1ms
@@ -511,13 +500,13 @@ data = db.query(f"SELECT * FROM ohlcv WHERE symbol IN ({','.join(symbols)})")
 # Writing 1M row DataFrame
 
 # CSV: 5 seconds, 100MB
-df.to_csv('data.csv')
+df.to_csv("data.csv")
 
 # Parquet: 0.5 seconds, 15MB (10x faster, 7x smaller)
-df.to_parquet('data.parquet', compression='snappy')
+df.to_parquet("data.parquet", compression="snappy")
 
 # Feather: 0.3 seconds, 40MB (16x faster)
-df.to_feather('data.feather')
+df.to_feather("data.feather")
 ```
 
 **Use Parquet for**: Long-term storage, cross-tool compatibility **Use Feather for**: Temporary
@@ -548,8 +537,8 @@ result = db.execute(sql, (symbol,))
 
 ```python
 # WRONG: Load 10GB file into RAM
-df = pd.read_parquet('10gb_data.parquet')  # OOM crash
-df = df[df['date'] == target_date]
+df = pd.read_parquet("10gb_data.parquet")  # OOM crash
+df = df[df["date"] == target_date]
 ```
 
 **Solution**: Use filters or memory mapping
@@ -557,8 +546,7 @@ df = df[df['date'] == target_date]
 ```python
 # CORRECT: Filter at read time
 df = pd.read_parquet(
-    '10gb_data.parquet',
-    filters=[('date', '=', target_date)]  # Only reads needed rows
+    "10gb_data.parquet", filters=[("date", "=", target_date)]  # Only reads needed rows
 )
 ```
 
@@ -611,6 +599,7 @@ async def fetch_data():
 
 ```python
 from tenacity import retry, stop_after_attempt, wait_exponential
+
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10))
 def upload_with_retry(bucket, key, data):

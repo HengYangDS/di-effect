@@ -1,7 +1,7 @@
 """Bootstrap DolphinScheduler admin credentials to admin/ChangeMe_123!.
 
-Best-effort helper for local/demo stacks. Uses the REST API and retries until
-the service is available.
+Best-effort helper for local/demo stacks. Uses the REST API and retries until the service is
+available.
 """
 
 # ============================================================================

@@ -51,13 +51,17 @@ Developers who need advanced DI features and production-readiness capabilities.
 # Manual registration example
 from di_effect_core.injector.core import Injector
 
+
 class Databasee:
     pass
+
 
 class Cache:
     pass
 
+
 injector = Injector()
+
 
 # Problem: manual registration is verbose
 class UserService:
@@ -65,11 +69,15 @@ class UserService:
         self.db = db
         self.cache = cache
 
+
 # Manual wiring
-injector.register(UserService, lambda: UserService(
-    db=injector.resolve(Databasee),
-    cache=injector.resolve(Cache),
-))
+injector.register(
+    UserService,
+    lambda: UserService(
+        db=injector.resolve(Databasee),
+        cache=injector.resolve(Cache),
+    ),
+)
 ```
 
 ### 3.2 Automatic injection flow
@@ -125,11 +133,13 @@ flowchart LR
 
 ```python
 """Constructor injection (ADR-006)."""
+
 import inspect
 from typing import Callable, Type, get_type_hints, Any
 
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
+
 
 class Injector:
     def register(
@@ -142,8 +152,10 @@ class Injector:
     ):
         """Register dependency: supports class decorators and factory registration."""
         if dep_type is None:
+
             def decorator(cls: Type[T]) -> Type[T]:
                 return self.register(cls, scope=scope, override=override)
+
             return decorator
 
         if factory is None:
@@ -159,15 +171,14 @@ class Injector:
         dep = {
             name: hints[name]
             for name, param in init_sig.parameters.items()
-            if name not in ('self', 'cls')
+            if name not in ("self", "cls")
             and name in hints
             and hints[name] not in (int, str, float, bool)
         }
 
         def factory() -> Any:
             resolved_dependencies = {
-                name: self.resolve(dep_type)
-                for name, dep_type in dep.items()
+                name: self.resolve(dep_type) for name, dep_type in dep.items()
             }
             return cls(**resolved_dependencies)
 
@@ -182,14 +193,18 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
+
 class Databasee:
     pass
+
 
 class Cache:
     pass
 
+
 injector = Injector()
 di = di.use(injector)
+
 
 @di.register
 class UserService:
@@ -197,8 +212,9 @@ class UserService:
         self.db = db
         self.cache = cache
 
+
 # Use
-user_service = injector.resolve(UserService) # db and cache injected automatically
+user_service = injector.resolve(UserService)  # db and cache injected automatically
 ```
 
 ---
@@ -220,15 +236,20 @@ from di_effect_core.markers.injection import Inject
 injector = Injector()
 di = di.use(injector)
 
+
 @di.register
 class UserService:
-    def __init__(self, order_service: Inject['OrderService']) -> None: # depends on Order
+    def __init__(
+        self, order_service: Inject["OrderService"]
+    ) -> None:  # depends on Order
         self.order_service = order_service
+
 
 @di.register
 class OrderService:
-    def __init__(self, user_service: Inject[UserService]) -> None: # depends on User
+    def __init__(self, user_service: Inject[UserService]) -> None:  # depends on User
         self.user_service = user_service
+
 
 # Resolution fails
 injector.resolve(UserService)
@@ -282,10 +303,12 @@ flowchart LR
 
 ```python
 """Lazy[T] - deferred dependency (B-3)."""
+
 from typing import Callable, Generic, Optional, Type, TypeVar, Any
 from lazy_object_proxy import Proxy
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class Lazy(Generic[T]):
     """Deferred dependency proxy."""
@@ -320,16 +343,19 @@ from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
+
 class UserService:
-    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
+    def __init__(self, order_service: Lazy[Inject["OrderService"]]) -> None:
         self.order_service = order_service
 
     def get_orders(self, user_id: int) -> Any:
         return self.order_service.get().find_by_user(user_id)
 
+
 class OrderService:
     def __init__(self, user_service: Inject[UserService]) -> None:
         self.user_service = user_service
+
 
 # Cycle detection
 cycles = injector.dependency_graph.detect_cycles()
@@ -394,7 +420,9 @@ flowchart LR
 
 ```python
 """Lifecycle protocol (B-5)."""
+
 from typing_extensions import Protocol
+
 
 class Lifecycle(Protocol):
     """Lifecycle protocol.
@@ -406,23 +434,26 @@ class Lifecycle(Protocol):
 
     def __post_init__(self) -> None:
         """Post-init callback."""
-        raise NotImplementedError('Lifecycle.__post_init__ must be implemented')
+        raise NotImplementedError("Lifecycle.__post_init__ must be implemented")
 
     def __pre_destroy__(self) -> None:
         """Pre-destroy cleanup callback."""
-        raise NotImplementedError('Lifecycle.__pre_destroy__ must be implemented')
+        raise NotImplementedError("Lifecycle.__pre_destroy__ must be implemented")
 ```
 
 ### 5.3 Core implementation
 
 ```python
 """Lifecycle protocol implementation (B-5)."""
+
 from typing import Type, TypeVar, Any
 
 from di_effect_core.exceptions.injection import InjectionError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.registry.scope import Scope
-T = TypeVar('T')
+
+T = TypeVar("T")
+
 
 class Injector:
     def resolve(self, dep_type: Type[T]) -> T:
@@ -432,7 +463,7 @@ class Injector:
             raise DependencyNotFoundError(f"Dependency not registered: {dep_type}")
         instance = reg.factory()
 
-        if hasattr(instance, '__post_init__'):
+        if hasattr(instance, "__post_init__"):
             try:
                 instance.__post_init__()
             except Exception as e:
@@ -447,7 +478,7 @@ class Injector:
         """Shut down all SINGLETON dependencies."""
         for dep_type, reg in self._registry.items():
             if reg.scope == Scope.SINGLETON and reg.instance:
-                if hasattr(reg.instance, '__pre_destroy__'):
+                if hasattr(reg.instance, "__pre_destroy__"):
                     reg.instance.__pre_destroy__()
 ```
 
@@ -459,6 +490,7 @@ from di_effect_core.injector.core import Injector
 
 injector = Injector()
 
+
 class Connection:
     def __init__(self, connection_string: str) -> None:
         self.connection_string = connection_string
@@ -467,8 +499,10 @@ class Connection:
     def close(self) -> None:
         self.closed = True
 
+
 def create_connection(connection_string: str) -> Connection:
     return Connection(connection_string)
+
 
 class Databasee:
     """Databasee connection with lifecycle hooks."""
@@ -486,10 +520,11 @@ class Databasee:
         if self.conn:
             self.conn.close()
 
+
 # Lifecycle hooks are called automatically
 
-db = injector.resolve(Databasee) # triggers __post_init__
-injector.shutdown() # triggers __pre_destroy__
+db = injector.resolve(Databasee)  # triggers __post_init__
+injector.shutdown()  # triggers __pre_destroy__
 ```
 
 ---
@@ -558,15 +593,17 @@ flowchart LR
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     pass
+
 
 injector = Injector()
 
 try:
-    injector.resolve(Database) # typo
+    injector.resolve(Database)  # typo
 except DependencyNotFoundError as e:
-    error = e # caller decides how to format/emit
+    error = e  # caller decides how to format/emit
 ```
 
 **Output**:
@@ -613,8 +650,10 @@ Fix suggestions:
 from di_effect_core.diagnostics.core import DiagnosticsReport
 from di_effect_core.exceptions.contract import ContractError
 
-report = DiagnosticsReport(code='DI-COMP-DEP', message='Marker coverage', payload={'coverage': 0.75})
-raise ContractError('Marker validation failed', diagnostics=report)
+report = DiagnosticsReport(
+    code="DI-COMP-DEP", message="Marker coverage", payload={"coverage": 0.75}
+)
+raise ContractError("Marker validation failed", diagnostics=report)
 ```
 
 ### 6.5 Injector diagnostics and plan cache snapshots
@@ -623,7 +662,9 @@ raise ContractError('Marker validation failed', diagnostics=report)
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 
-injector = Injector(config=DIConfig(diagnostics_level='debug', plan_cache_auto_prune=True))
+injector = Injector(
+    config=DIConfig(diagnostics_level="debug", plan_cache_auto_prune=True)
+)
 diagnostics = injector.diagnostics()
 plan_snapshot = injector.plan_cache_snapshot()
 ```
@@ -712,7 +753,9 @@ flowchart LR
 
 ```python
 """Health checks (P2-13)."""
+
 from typing import Any, Dict
+
 
 class HealthCheck:
     """DI injector health check."""
@@ -727,14 +770,14 @@ class HealthCheck:
             result = self._check_dependency(dep_type)
             checks[dep_type.__name__] = result
 
-            if result['status'] != 'pass':
+            if result["status"] != "pass":
                 if dep_type in self._critical_dependencies:
                     critical_failed = True
                 elif dep_type in self._optional_dependencies:
                     optional_failed = True
 
         status = self._determine_status(critical_failed, optional_failed)
-        return {'status': status, 'checks': checks}
+        return {"status": status, "checks": checks}
 ```
 
 ### 8.3 K8s integration

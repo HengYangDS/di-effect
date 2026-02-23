@@ -58,6 +58,7 @@ Benchmarks are pytest tests using the `benchmark` fixture:
 import pytest
 from di_effect_core.injector.core import Injector
 
+
 @pytest.mark.benchmark(group="resolution")
 def test_simple_resolution(benchmark, simple_services):
     """Benchmark simple dependency resolution."""
@@ -74,7 +75,7 @@ def test_simple_resolution(benchmark, simple_services):
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
-    assert result.value == 'C'
+    assert result.value == "C"
 ```
 
 ### Benchmark Groups
@@ -96,9 +97,11 @@ Use `conftest.py` fixtures for common setup:
 @pytest.fixture
 def simple_services():
     """Create simple test services."""
+
     class ServiceA:
         def __init__(self):
-            self.value = 'A'
+            self.value = "A"
+
     # ...
     return ServiceA, ServiceB, ServiceC
 ```
@@ -324,6 +327,7 @@ python -m scripts.benchmarks.baseline save ci_py311
 def test_singleton_cache_hits(benchmark):
     """Benchmark singleton caching performance."""
 
+
 # Bad
 def test_perf1(benchmark):
     """Test performance."""
@@ -339,9 +343,11 @@ def setup():
     injector = create_complex_injector()
     return (injector,), {}
 
+
 def run(injector):
     # Only this is benchmarked
     return injector.resolve(Service)
+
 
 benchmark.pedantic(run, setup=setup, rounds=100)
 ```
@@ -353,7 +359,7 @@ Always assert results are valid:
 ```python
 result = benchmark(resolve_service)
 assert result is not None
-assert result.value == 'expected'
+assert result.value == "expected"
 ```
 
 ### 5. Grouping
@@ -362,12 +368,11 @@ Group related benchmarks:
 
 ```python
 @pytest.mark.benchmark(group="cache")
-def test_singleton_cache(benchmark):
-    ...
+def test_singleton_cache(benchmark): ...
+
 
 @pytest.mark.benchmark(group="cache")
-def test_registry_cache(benchmark):
-    ...
+def test_registry_cache(benchmark): ...
 ```
 
 ---

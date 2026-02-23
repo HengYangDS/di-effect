@@ -232,12 +232,14 @@ from typing import Any, Callable, Dict
 from di_effect_core.result.core import Result
 
 try:
-    from asyncio import to_thread # Python 3.9+
+    from asyncio import to_thread  # Python 3.9+
 except ImportError:
+
     async def to_thread(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         loop = asyncio.get_event_loop()
         call = functools.partial(fn, *args, **kwargs)
         return await loop.run_in_executor(None, call)
+
 
 class AsyncInjector:
     def __init__(self) -> None:
@@ -258,7 +260,7 @@ class AsyncInjector:
         resolved = await asyncio.gather(*tasks)
         return {name: value for (name, _), value in zip(items, resolved)}
 
-    async def run(self, computation, **overrides) -> 'Result[Exception, Any]':
+    async def run(self, computation, **overrides) -> "Result[Exception, Any]":
         to_resolve = {
             name: dep_key
             for name, dep_key in computation.dep.items()

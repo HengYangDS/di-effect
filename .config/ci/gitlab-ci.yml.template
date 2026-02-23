@@ -17,6 +17,9 @@ stages:
 variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_NO_PYTHON_VERSION_WARNING: "1"
+  DI_EFFECT_CLI_SMOKE_JOBS: "8"
+  DI_EFFECT_MERMAID_CACHE: "1"
+  DI_EFFECT_MERMAID_JOBS: "8"
 
 cache:
   paths:
@@ -29,9 +32,16 @@ before_script:
     else
       python -m pip install --upgrade pip
     fi
-  - python -m pip install -r .config/requirements/requirements-dev.txt
-  # - python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
-  # - python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
+  - |
+    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+      python -m pip install -r .config/requirements/requirements-dev.lock
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+    else
+      python -m pip install -r .config/requirements/requirements-dev.txt
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
+      # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
+    fi
 
 # ==============================================================================
 # Jobs

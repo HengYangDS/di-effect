@@ -242,23 +242,28 @@ from pyrsistent.typing import PMap
 
 from di_effect_core.types import R, E, T
 from di_effect_core.result.core import Result
-U = TypeVar('U')
+
+U = TypeVar("U")
+
 
 @frozen(slots=True)
 class Effect(Generic[R, E, T]):
     run: Callable[[R], Result[E, T]]
 
-    def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
+    def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         def _run(env: R) -> Result[E, U]:
             return self.run(env).map(f)
+
         return Effect(_run)
+
 
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
     effect: Effect[R, E, T]
     metadata: PMap[str, object] = field(factory=pmap)
 
-def run_computation(env: R, comp: 'Computation[R, E, T]') -> Result[E, T]:
+
+def run_computation(env: R, comp: "Computation[R, E, T]") -> Result[E, T]:
     return comp.effect.run(env)
 ```
 
@@ -272,6 +277,7 @@ Notes:
 ```python
 from typing import Any
 from toolz import compose
+
 
 def pipe_effect(effect: Any, *fns: Any) -> Any:
     return effect.map(compose(*reversed(fns)))

@@ -1,0 +1,114 @@
+"""Run docstr-coverage with repo defaults."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import shutil
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+from typing import List
+from typing import Optional
+
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import format_path
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DEFAULT_CONFIG = SCRIPT_ROOT / '.config' / 'lint' / 'docstr-coverage.yaml'
+DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'quality' / 'docstr-coverage.txt'
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run docstr-coverage with repo defaults.', add_completion=False)
+
+_CONFIG_OPTION = typer.Option(
+    DEFAULT_CONFIG,
+    '--docstr-config',
+    help='docstr-coverage config path.',
+)
+_OUTPUT_OPTION = typer.Option(
+    DEFAULT_OUTPUT,
+    '--output',
+    '-o',
+    help='Output report path (stdout is captured to this file).',
+)
+_PATHS_ARG = typer.Argument(
+    None,
+    help='Paths to scan (overrides config paths).',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: Optional[List[Path]] = _PATHS_ARG,
+    config: Path = _CONFIG_OPTION,
+    output: Optional[Path] = _OUTPUT_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        paths=paths,
+        config=config,
+        output=output,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+
+    config_file = Path(args.config).resolve()
+    if not config_file.exists():
+        typer.echo(f'Config not found: {format_path(config_file, SCRIPT_ROOT)}')
+        return 1
+
+    command = shutil.which('docstr-coverage')
+    if not command:
+        typer.echo('docstr-coverage is not available. Install docstr-coverage first.')
+        return 1
+
+    args_list = [command, '--config', str(config_file)]
+    if args.paths:
+        args_list.extend([str(path) for path in args.paths])
+
+    output_path = Path(args.output).resolve() if args.output else None
+    if output_path:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with output_path.open('w', encoding='utf-8') as handle:
+            result = subprocess.run(args_list, check=False, stdout=handle)
+        typer.echo(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
+        return result.returncode
+
+    result = subprocess.run(args_list, check=False)
+    return result.returncode
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

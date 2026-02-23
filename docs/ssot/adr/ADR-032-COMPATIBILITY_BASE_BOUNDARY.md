@@ -258,11 +258,12 @@ except ImportError:  # Python < 3.8
 entry_points = metadata.entry_points
 PackageNotFoundError = metadata.PackageNotFoundError
 
-__all__ = ['metadata', 'entry_points', 'PackageNotFoundError']
+__all__ = ["metadata", "entry_points", "PackageNotFoundError"]
 
 # core module usage
 from di_effect_compat.metadata import metadata
-current = metadata.version('di-effect-core')
+
+current = metadata.version("di-effect-core")
 ```
 
 ---

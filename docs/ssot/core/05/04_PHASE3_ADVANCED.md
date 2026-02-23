@@ -102,13 +102,16 @@ from typing import Any
 from di_effect_compat.attrs import frozen
 from di_effect_core.compiler.core import ExecutionPlan, compile_execution_plan
 
+
 def _comp_key(comp) -> object:
-    return getattr(comp, '_fn', comp)
+    return getattr(comp, "_fn", comp)
+
 
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
+
 
 class Injector:
     def run(self, comp: Any, **overrides: Any) -> Any:
@@ -117,13 +120,18 @@ class Injector:
 
         # Check compiled plan
         entry = self._plan_cache.get(comp_key)
-        if entry and entry.plan.is_valid(self._registry.get_global_version(), self._graph.get_version()):
-            return entry.plan.run(self, overrides) # [OK] Fast path
+        if entry and entry.plan.is_valid(
+            self._registry.get_global_version(), self._graph.get_version()
+        ):
+            return entry.plan.run(self, overrides)  # [OK] Fast path
 
         result = self._interpret(comp, **overrides)
 
         # Reach threshold -> compile
-        if self._config.auto_compile and self._call_counts[comp_key] >= self._config.compile_threshold:
+        if (
+            self._config.auto_compile
+            and self._call_counts[comp_key] >= self._config.compile_threshold
+        ):
             plan = compile_execution_plan(
                 comp,
                 registry=self._registry,
@@ -169,28 +177,29 @@ from typing import Any, Optional
 import threading
 from di_effect_compat.map_backend import map_backend
 
+
 class GlobalCache:
     """Thread-safe global cache for sharing plans across injectors."""
 
-    _instance: Optional['GlobalCache'] = None
+    _instance: Optional["GlobalCache"] = None
     _lock = threading.Lock()
 
-    def __new__(cls) -> 'GlobalCache':
+    def __new__(cls) -> "GlobalCache":
         if cls._instance is None:
             with cls._lock:
                 if cls._instance is None:
                     cls._instance = super().__new__(cls)
                     cls._instance._plans = map_backend()
-                    cls._instance._stats = {'hits': 0, 'misses': 0}
+                    cls._instance._stats = {"hits": 0, "misses": 0}
         return cls._instance
 
     def get(self, key: Any) -> Optional[Any]:
         with self._lock:
             entry = self._plans.get(key)
             if entry:
-                self._stats['hits'] += 1
+                self._stats["hits"] += 1
             else:
-                self._stats['misses'] += 1
+                self._stats["misses"] += 1
             return entry
 
     def put(self, key: Any, value: Any) -> None:
@@ -200,7 +209,7 @@ class GlobalCache:
     def clear(self) -> None:
         with self._lock:
             self._plans = map_backend()
-            self._stats = {'hits': 0, 'misses': 0}
+            self._stats = {"hits": 0, "misses": 0}
 ```
 
 **Trade-offs**:
@@ -230,14 +239,18 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
+
 class Database:
     pass
+
 
 class Cache:
     pass
 
+
 injector = Injector()
 di = di.use(injector)
+
 
 @di.register
 class UserService:
@@ -245,14 +258,16 @@ class UserService:
         self.db = db
         self.cache = cache
 
+
 # Automatic dependency resolution from type hints
 service = injector.resolve(UserService)
 _ = service
 
+
 # Lazy[T] breaks cycles (ADR-033)
 class OrderService:
-    def __init__(self, user_service: Lazy[Inject['UserService']]) -> None:
-        self._user_service = user_service # Not resolved yet
+    def __init__(self, user_service: Lazy[Inject["UserService"]]) -> None:
+        self._user_service = user_service  # Not resolved yet
 ```
 
 **Design decisions**:
@@ -278,7 +293,8 @@ class OrderService:
 ```python
 from typing import Callable, Generic, Optional, TypeVar, Any
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class Lazy(Generic[T]):
     """Lazy wrapper for deferred resolution."""
@@ -309,21 +325,24 @@ class Lazy(Generic[T]):
 ```python
 # Pattern 1: Break circular dependencies
 class ServiceA:
-    def __init__(self, b: Lazy[Inject['ServiceB']]) -> None:
+    def __init__(self, b: Lazy[Inject["ServiceB"]]) -> None:
         self._b = b
 
     def use_b(self) -> None:
         b = self._b.get()  # Resolve on demand
         b.do_something()
 
+
 class ServiceB:
     def __init__(self, a: Inject[ServiceA]) -> None:
         self._a = a
 
+
 # Pattern 2: Defer expensive initialization
 class HeavyService:
-    def __init__(self, config: Inject[Config],
-                 analytics: Lazy[Inject[Analytics]]) -> None:
+    def __init__(
+        self, config: Inject[Config], analytics: Lazy[Inject[Analytics]]
+    ) -> None:
         self._config = config
         self._analytics = analytics  # Not initialized yet
 
@@ -348,6 +367,7 @@ class HeavyService:
 ```python
 from typing import Any, Protocol
 
+
 class Lifecycle(Protocol):
     """Protocol for lifecycle-aware objects."""
 
@@ -358,6 +378,7 @@ class Lifecycle(Protocol):
     def __pre_destroy__(self) -> Any:
         """Called before object destruction."""
         ...
+
 
 # Example: Database connection pool
 class DatabasePool:
@@ -385,13 +406,16 @@ class DatabasePool:
 from typing import Any, List
 from dataclasses import dataclass
 
+
 @dataclass
 class ResolutionTrace:
     """Trace of dependency resolution."""
+
     dep_type: type
     scope: str
     duration_ms: float
-    children: List['ResolutionTrace']
+    children: List["ResolutionTrace"]
+
 
 class DiagnosticInjector(Injector):
     """Injector with diagnostic capabilities."""
@@ -399,6 +423,7 @@ class DiagnosticInjector(Injector):
     def resolve_with_trace(self, dep_type: Any) -> tuple[Any, ResolutionTrace]:
         """Resolve and return resolution trace."""
         import time
+
         start = time.perf_counter()
 
         children = []

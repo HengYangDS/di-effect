@@ -226,17 +226,18 @@ flowchart LR
 from typing import Any
 from pluggy import HookimplMarker
 
-hookimpl = HookimplMarker('di_effect_core')
+hookimpl = HookimplMarker("di_effect_core")
 
 from opentelemetry import trace
+
 
 class OpenTelemetryPlugin:
     @hookimpl
     def on_event(self, name: Any, payload: Any) -> Any:
-        tracer = trace.get_tracer('di-effect-core')
+        tracer = trace.get_tracer("di-effect-core")
         with tracer.start_as_current_span(name) as span:
-            span.set_attribute('di.event.name', str(name))
-            span.set_attribute('di.event.payload', repr(payload))
+            span.set_attribute("di.event.name", str(name))
+            span.set_attribute("di.event.payload", repr(payload))
 ```
 
 Notes:
@@ -248,11 +249,11 @@ Notes:
 #### A2. Span Naming and Attributes - Illustrative Only
 
 ```python
-SPAN_NAME = 'di_effect_core.resolve'
+SPAN_NAME = "di_effect_core.resolve"
 ATTRS = {
-    'di.registry_version': 42,
-    'di.scope': 'request',
-    'di.dependency': 'pkg.Service',
+    "di.registry_version": 42,
+    "di.scope": "request",
+    "di.dependency": "pkg.Service",
 }
 ```
 

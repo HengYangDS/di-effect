@@ -81,6 +81,7 @@ from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import hookimpl
 
+
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin for di-effect."""
 
@@ -91,21 +92,21 @@ class OpenTelemetryPlugin:
     @hookimpl
     def on_event(self, event: EventEnvelope) -> Any:
         """Hook into framework events for tracing."""
-        if event.name == 'di.resolve.start':
+        if event.name == "di.resolve.start":
             self._start_span(event)
-        elif event.name == 'di.resolve.end':
+        elif event.name == "di.resolve.end":
             self._end_span(event)
 
     def _start_span(self, event: EventEnvelope) -> None:
         """Start tracing span for dependency resolution."""
-        with self.tracer.start_span('di.resolve') as span:
-            span.set_attribute('dep_type', str(event.data.get('dep_type')))
-            span.set_attribute('scope', event.data.get('scope', 'unknown'))
+        with self.tracer.start_span("di.resolve") as span:
+            span.set_attribute("dep_type", str(event.data.get("dep_type")))
+            span.set_attribute("scope", event.data.get("scope", "unknown"))
 
     def _end_span(self, event: EventEnvelope) -> None:
         """End tracing span and record metrics."""
-        duration_ms = event.data.get('duration_ms', 0)
-        self.meter.record_value('di.resolve.duration', duration_ms)
+        duration_ms = event.data.get("duration_ms", 0)
+        self.meter.record_value("di.resolve.duration", duration_ms)
 ```
 
 **Key features**:
@@ -167,20 +168,24 @@ def resolve(self, dep_type: type[T]) -> T:
 ```python
 # examples/core/01_basic_usage.py
 """Basic dependency injection usage."""
+
 import logging
 from di_effect_core.injector.core import Injector
 
-logging.basicConfig(level='INFO', format='%(message)s')
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
+
 
 # Define services
 class Database:
     def query(self, sql: str) -> str:
         return f"Result: {sql}"
 
+
 class UserService:
     def __init__(self, db: Database):
         self.db = db
+
 
 # Setup DI container
 injector = Injector()
@@ -246,8 +251,9 @@ if self._registry.is_stable and comp_key not in self._plan_cache:
 ```python
 # Before: Create new dict every resolution
 def resolve(self, dep_type):
-    context = {'dep_type': dep_type, 'timestamp': time.time()}
+    context = {"dep_type": dep_type, "timestamp": time.time()}
     return self._resolve_with_context(context)
+
 
 # After: Reuse context object
 def resolve(self, dep_type):
@@ -422,6 +428,7 @@ output.
 ```python
 from di_effect_core.injector.core import Injector
 
+
 def format_statistics_text(stats) -> str:
     return (
         "Dependency Graph Statistics:\n"
@@ -429,6 +436,7 @@ def format_statistics_text(stats) -> str:
         f"Edges: {stats.edge_count}\n"
         f"DAG: {stats.is_dag}"
     )
+
 
 injector = Injector()
 graph = injector.dependency_graph
@@ -446,7 +454,7 @@ logger = structlog.get_logger()
 injector = Injector()
 graph = injector.dependency_graph
 stats = graph.get_statistics()
-logger.info('graph_statistics', **stats.to_dict())
+logger.info("graph_statistics", **stats.to_dict())
 ```
 
 #### Pattern 3: Monitoring/APM Integration - extension-only
@@ -456,8 +464,8 @@ logger.info('graph_statistics', **stats.to_dict())
 from opentelemetry import metrics
 from di_effect_core.injector.core import Injector
 
-meter = metrics.get_meter('di_effect')
-node_gauge = meter.create_gauge('di.graph.nodes')
+meter = metrics.get_meter("di_effect")
+node_gauge = meter.create_gauge("di.graph.nodes")
 
 injector = Injector()
 graph = injector.dependency_graph
@@ -471,9 +479,11 @@ node_gauge.set(stats.node_count)
 from di_effect_compat.attrs import frozen
 from typing import Dict, Mapping, Optional, Tuple
 
+
 @frozen
 class GraphStatistics:
     """Dependency graph statistics."""
+
     node_count: int
     edge_count: int
     scope_distribution: Dict[str, int]
@@ -488,23 +498,27 @@ class GraphStatistics:
     def to_dict(self) -> Mapping[str, object]:
         max_dep = self.max_dependencies
         return {
-            'node_count': self.node_count,
-            'edge_count': self.edge_count,
-            'scope_distribution': self.scope_distribution,
-            'is_dag': self.is_dag,
-            'avg_dependencies': self.avg_dependencies,
-            'max_dependencies': (
+            "node_count": self.node_count,
+            "edge_count": self.edge_count,
+            "scope_distribution": self.scope_distribution,
+            "is_dag": self.is_dag,
+            "avg_dependencies": self.avg_dependencies,
+            "max_dependencies": (
                 {
-                    'id': max_dep[0],
-                    'name': max_dep[1],
-                    'count': max_dep[2],
-                } if max_dep else None
+                    "id": max_dep[0],
+                    "name": max_dep[1],
+                    "count": max_dep[2],
+                }
+                if max_dep
+                else None
             ),
         }
+
 
 @frozen
 class ResolutionMetrics:
     """Dependency resolution metrics."""
+
     resolution_time_ms: float
     cache_hits: int
     cache_misses: int
@@ -520,17 +534,17 @@ class ResolutionMetrics:
         total = self.cache_hits + self.cache_misses
         hit_rate = (self.cache_hits / total) if total else 0.0
         return {
-            'resolution_time_ms': self.resolution_time_ms,
-            'cache_hits': self.cache_hits,
-            'cache_misses': self.cache_misses,
-            'dependencies_resolved': self.dependencies_resolved,
-            'compilation_time_ms': self.compilation_time_ms,
-            'cache_hit_rate': hit_rate,
-            'max_stack_depth': self.max_stack_depth,
-            'graph_size': self.graph_size,
-            'cache_pressure': self.cache_pressure,
-            'singleton_count': self.singleton_count,
-            'max_singletons': self.max_singletons,
+            "resolution_time_ms": self.resolution_time_ms,
+            "cache_hits": self.cache_hits,
+            "cache_misses": self.cache_misses,
+            "dependencies_resolved": self.dependencies_resolved,
+            "compilation_time_ms": self.compilation_time_ms,
+            "cache_hit_rate": hit_rate,
+            "max_stack_depth": self.max_stack_depth,
+            "graph_size": self.graph_size,
+            "cache_pressure": self.cache_pressure,
+            "singleton_count": self.singleton_count,
+            "max_singletons": self.max_singletons,
         }
 ```
 
@@ -544,8 +558,10 @@ import sys
 from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     pass
+
 
 def test_no_stdout_pollution() -> Any:
     """Ensure core operations produce no stdout output."""
@@ -561,7 +577,7 @@ def test_no_stdout_pollution() -> Any:
     finally:
         sys.stdout = sys.__stdout__
 
-    assert captured.getvalue() == '', 'Core should not print to stdout'
+    assert captured.getvalue() == "", "Core should not print to stdout"
     assert stats.node_count >= 0
 ```
 
@@ -592,6 +608,7 @@ Do not define TypeVars elsewhere; import from here.
 
 ADR Reference: ADR-009 Type Variable Management
 """
+
 from typing import TypeVar, Callable
 
 # ============================================================
@@ -599,27 +616,27 @@ from typing import TypeVar, Callable
 # ============================================================
 
 # Result type parameters
-T = TypeVar('T')  # Success value type
-T_co = TypeVar('T_co', covariant=True)  # Covariant success type
-E = TypeVar('E', bound=Exception)  # Error type (bound to Exception)
-E_co = TypeVar('E_co', bound=Exception, covariant=True)  # Covariant error type
+T = TypeVar("T")  # Success value type
+T_co = TypeVar("T_co", covariant=True)  # Covariant success type
+E = TypeVar("E", bound=Exception)  # Error type (bound to Exception)
+E_co = TypeVar("E_co", bound=Exception, covariant=True)  # Covariant error type
 
 # Effect type parameters
-R = TypeVar('R')  # dependency/context type
-R_contra = TypeVar('R_contra', contravariant=True)  # Contravariant environment
+R = TypeVar("R")  # dependency/context type
+R_contra = TypeVar("R_contra", contravariant=True)  # Contravariant environment
 
 # DI type parameters
-D = TypeVar('D')  # Dependency type
-D_co = TypeVar('D_co', covariant=True)  # Covariant dependency type
+D = TypeVar("D")  # Dependency type
+D_co = TypeVar("D_co", covariant=True)  # Covariant dependency type
 
 # Generic utility types
-K = TypeVar('K')  # Key type
-V = TypeVar('V')  # Value type
-V_co = TypeVar('V_co', covariant=True)  # Covariant value type
+K = TypeVar("K")  # Key type
+V = TypeVar("V")  # Value type
+V_co = TypeVar("V_co", covariant=True)  # Covariant value type
 
 # Callable type parameters
-P = TypeVar('P')  # Parameter type
-U = TypeVar('U')  # Return/output type
+P = TypeVar("P")  # Parameter type
+U = TypeVar("U")  # Return/output type
 
 # ============================================================
 # Type Aliases (for complex signatures)
@@ -634,17 +651,25 @@ Factory = Callable[[], T]
 
 __all__ = [
     # Core types
-    'T', 'T_co', 'E', 'E_co',
+    "T",
+    "T_co",
+    "E",
+    "E_co",
     # Effect types
-    'R', 'R_contra',
+    "R",
+    "R_contra",
     # DI types
-    'D', 'D_co',
+    "D",
+    "D_co",
     # Utility types
-    'K', 'V', 'V_co',
+    "K",
+    "V",
+    "V_co",
     # Callable types
-    'P', 'U',
+    "P",
+    "U",
     # Aliases
-    'Factory',
+    "Factory",
 ]
 ```
 

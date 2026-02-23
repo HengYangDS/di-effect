@@ -38,24 +38,26 @@ See guides/usage/03_ENTERPRISE_POSITIONING.md §9 for SSOT decisions.
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
+
 
 class UserRepo:
     def __init__(self, db: Database) -> None:
         self.db = db
 
+
 def register_data_access(registry: Injector, dsn: str) -> None:
     registry.register(Database, lambda: Database(dsn), scope=Scope.SINGLETON)
     registry.register(
-        UserRepo,
-        lambda: UserRepo(registry.resolve(Database)),
-        scope=Scope.TRANSIENT
+        UserRepo, lambda: UserRepo(registry.resolve(Database)), scope=Scope.TRANSIENT
     )
 
+
 injector = Injector()
-register_data_access(injector, dsn='postgresql://localhost')
+register_data_access(injector, dsn="postgresql://localhost")
 ```
 
 ### 11.2 Typed Config Adapter Boundary
@@ -69,16 +71,19 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 @frozen
 class AppConfig:
     dsn: str
     timeout_seconds: int
 
+
 def load_config() -> AppConfig:
     return AppConfig(
-        dsn=os.environ.get('DB_DSN', 'sqlite:///:memory:'),
-        timeout_seconds=int(os.environ.get('DB_TIMEOUT', '30'))
+        dsn=os.environ.get("DB_DSN", "sqlite:///:memory:"),
+        timeout_seconds=int(os.environ.get("DB_TIMEOUT", "30")),
     )
+
 
 injector = Injector()
 injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
@@ -93,16 +98,18 @@ injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 from di_effect_stdlib.config.base import BaseConfig
 from di_effect_stdlib.config.loaders.core import load_config
 
+
 class AppConfig(BaseConfig):
     PORT: int = 8000
-    NAME: str = 'app'
+    NAME: str = "app"
     DEBUG: bool = False
+
 
 config = load_config(
     AppConfig,
-    files=['settings.json'],
-    mappings=[{'DEBUG': True}],
-    overrides={'PORT': 9000},
+    files=["settings.json"],
+    mappings=[{"DEBUG": True}],
+    overrides={"PORT": 9000},
 )
 ```
 
@@ -118,18 +125,24 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 
+
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
 
-DB_KEY = NameKey('infra.db.primary')
+
+DB_KEY = NameKey("infra.db.primary")
 alias_map: Dict[DepKey, DepKey] = {TypeKey(Database): DB_KEY}
 
 injector = Injector()
-injector.register(DB_KEY, lambda: Database('postgresql://localhost'))
+injector.register(DB_KEY, lambda: Database("postgresql://localhost"))
 
-def resolve_with_aliases(injector: Injector, key: DepKey, aliases: Dict[DepKey, DepKey]) -> Any:
+
+def resolve_with_aliases(
+    injector: Injector, key: DepKey, aliases: Dict[DepKey, DepKey]
+) -> Any:
     return injector.resolve(aliases.get(key, key))
+
 
 db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 ```
@@ -145,8 +158,10 @@ from di_effect_compat.attrs import define, field
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 def connect(dsn: str) -> object:
     return object()
+
 
 @define
 class Database:
@@ -159,8 +174,11 @@ class Database:
     def __pre_destroy__(self) -> Any:
         self.conn = None
 
+
 injector = Injector()
-injector.register(Database, lambda: Database('sqlite:///:memory:'), scope=Scope.SINGLETON)
+injector.register(
+    Database, lambda: Database("sqlite:///:memory:"), scope=Scope.SINGLETON
+)
 ```
 
 ### 11.6 Result Pipeline Composition
@@ -171,13 +189,16 @@ injector.register(Database, lambda: Database('sqlite:///:memory:'), scope=Scope.
 ```python
 from di_effect_core.result.core import Result
 
+
 def validate_user_id(user_id: int) -> Result[ValueError, int]:
     if user_id <= 0:
-        return Result.failure(ValueError('user_id must be positive'))
+        return Result.failure(ValueError("user_id must be positive"))
     return Result.success(user_id)
 
+
 def load_user(user_id: int) -> Result[Exception, dict]:
-    return Result.success({'id': user_id, 'name': 'Alice'})
+    return Result.success({"id": user_id, "name": "Alice"})
+
 
 result = validate_user_id(42).flat_map(load_user)
 ```
@@ -194,12 +215,14 @@ from di_effect_core.hooks.core import hookimpl, get_global_hooks
 
 events: List[str] = []
 
+
 class DebugHooks:
     @hookimpl
     def on_event(self, event: EventEnvelope) -> Any:
-        if event.name != 'di.resolve.error':
+        if event.name != "di.resolve.error":
             return
         events.append(f"resolve_error:{event.payload.get('dependency')}")
+
 
 global_hooks = get_global_hooks()
 global_hooks.register(DebugHooks())
@@ -214,20 +237,27 @@ global_hooks.register(DebugHooks())
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 class Database:
     def __init__(self) -> None:
-        self.name = 'prod'
+        self.name = "prod"
+
 
 class FakeDatabase(Database):
     def __init__(self) -> None:
         super().__init__()
-        self.name = 'fake'
+        self.name = "fake"
+
 
 def register_base(registry: Injector) -> None:
     registry.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 
+
 def register_test_overrides(registry: Injector) -> None:
-    registry.register(Database, lambda: FakeDatabase(), scope=Scope.SINGLETON, override=True)
+    registry.register(
+        Database, lambda: FakeDatabase(), scope=Scope.SINGLETON, override=True
+    )
+
 
 injector = Injector()
 register_base(injector)
@@ -243,12 +273,15 @@ register_test_overrides(injector)
 from typing import Callable, Dict
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
 
+
 def register_base(injector: Injector) -> None:
-    injector.register(Database, lambda: Database('sqlite://'))
+    injector.register(Database, lambda: Database("sqlite://"))
+
 
 def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Injector:
     injector = Injector()
@@ -267,16 +300,20 @@ def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Inject
 from typing import Any
 import importlib
 
+
 def require_optional(module: str) -> Any:
     try:
         return importlib.import_module(module)
     except ImportError as exc:
         raise RuntimeError(f"Optional dependency required: {module}") from exc
 
+
 def build_dataframe_adapter() -> Any:
-    pandas = require_optional('pandas')
+    pandas = require_optional("pandas")
+
     def to_frame(rows: Any) -> Any:
         return pandas.DataFrame(rows)
+
     return to_frame
 ```
 
@@ -293,14 +330,14 @@ from di_effect_dataframe.io import read_csv, write_csv
 from di_effect_dataframe.io import read_parquet, write_parquet
 from di_effect_dataframe.io import read_feather, write_feather
 
-df = read_csv('data.csv', pandas_module=pd)
-write_csv(df, 'snapshot.csv', index=False)
+df = read_csv("data.csv", pandas_module=pd)
+write_csv(df, "snapshot.csv", index=False)
 
-pl_df = read_parquet('data.parquet', polars_module=pl)
-write_parquet(pl_df, 'snapshot.parquet', compression='zstd')
+pl_df = read_parquet("data.parquet", polars_module=pl)
+write_parquet(pl_df, "snapshot.parquet", compression="zstd")
 
-arrow_tbl = read_feather('data.feather')  # falls back to pyarrow if installed
-write_feather(arrow_tbl, 'snapshot.feather')
+arrow_tbl = read_feather("data.feather")  # falls back to pyarrow if installed
+write_feather(arrow_tbl, "snapshot.feather")
 ```
 
 ### 11.12 Connector Helpers - DB and Streaming
@@ -313,9 +350,9 @@ from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
-pg = create_postgres_connection('postgres://admin:ChangeMe_123!@host/db')
-redis = create_redis_client(url='redis://host:6379/0')
-consumer = create_kafka_consumer(['events'], bootstrap_servers='localhost:9092')
+pg = create_postgres_connection("postgres://admin:ChangeMe_123!@host/db")
+redis = create_redis_client(url="redis://host:6379/0")
+consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 ```
 
 **Notes**:
@@ -335,14 +372,17 @@ from di_effect_core.registry.scope import Scope
 
 _cache = TTLCache(maxsize=256, ttl=30)
 
+
 @retry(wait=wait_fixed(0.1), stop=stop_after_attempt(3))
 @cached(_cache)
 def fetch_user(user_id: int) -> dict:
-    return {'id': user_id}
+    return {"id": user_id}
+
 
 class UserService:
     def get_user(self, user_id: int) -> dict:
         return fetch_user(user_id)
+
 
 injector = Injector()
 injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
@@ -359,6 +399,7 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 @frozen
 class ProviderSpec:
     key: object
@@ -366,15 +407,21 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
+
 def register_manifest(registry: Injector, specs: Iterable[ProviderSpec]) -> None:
     for spec in specs:
-        registry.register(spec.key, spec.provider, scope=spec.scope, override=spec.override)
+        registry.register(
+            spec.key, spec.provider, scope=spec.scope, override=spec.override
+        )
+
 
 class Database:
     pass
 
+
 class Cache:
     pass
+
 
 manifest = [
     ProviderSpec(Database, lambda: Database(), scope=Scope.SINGLETON),
@@ -397,14 +444,16 @@ from di_effect_core.hooks.core import hookimpl, get_global_hooks
 
 events: List[str] = []
 
+
 class ObservabilityPack:
     @hookimpl
     def on_event(self, event: EventEnvelope) -> Any:
-        dep_name = event.payload.get('dependency')
-        if event.name == 'di.resolve.start':
+        dep_name = event.payload.get("dependency")
+        if event.name == "di.resolve.start":
             events.append(f"resolve_start:{dep_name}")
-        elif event.name == 'di.resolve.error':
+        elif event.name == "di.resolve.error":
             events.append(f"resolve_error:{dep_name}")
+
 
 get_global_hooks().register(ObservabilityPack())
 ```
@@ -421,6 +470,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.hooks.core import get_global_hooks
 
+
 @frozen
 class ProviderSpec:
     key: object
@@ -428,21 +478,27 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
+
 @frozen
 class BootSpec:
     providers: Iterable[ProviderSpec]
     hooks: Iterable[object]
 
+
 def build_injector(spec: BootSpec) -> Injector:
     injector = Injector()
     for item in spec.providers:
-        injector.register(item.key, item.provider, scope=item.scope, override=item.override)
+        injector.register(
+            item.key, item.provider, scope=item.scope, override=item.override
+        )
     for hook in spec.hooks:
         get_global_hooks().register(hook)
     return injector
 
+
 class Database:
     pass
+
 
 spec = BootSpec(
     providers=[ProviderSpec(Database, lambda: Database(), scope=Scope.SINGLETON)],
@@ -465,6 +521,7 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 @frozen
 class ProviderSpec:
     key: object
@@ -472,13 +529,15 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
+
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
-    version: str = 'v1'
+    version: str = "v1"
+
 
 def _key_id(key: object) -> str:
-    canonical = getattr(key, 'canonical', None)
+    canonical = getattr(key, "canonical", None)
     if canonical:
         return str(canonical)
     if isinstance(key, str):
@@ -487,34 +546,40 @@ def _key_id(key: object) -> str:
         return f"{key.__module__}.{key.__qualname__}"
     return repr(key)
 
+
 def _provider_id(provider: object) -> str:
-    module = getattr(provider, '__module__', None)
-    qual = getattr(provider, '__qualname__', None)
-    code = getattr(provider, '__code__', None)
-    line = getattr(code, 'co_firstlineno', 0) if code else 0
+    module = getattr(provider, "__module__", None)
+    qual = getattr(provider, "__qualname__", None)
+    code = getattr(provider, "__code__", None)
+    line = getattr(code, "co_firstlineno", 0) if code else 0
     if module and qual:
         return f"{module}.{qual}:{line}"
     return repr(provider)
 
+
 def fingerprint(spec: SystemSpec) -> str:
     payload = [
         {
-            'key': _key_id(item.key),
-            'scope': str(item.scope),
-            'override': item.override,
-            'provider': _provider_id(item.provider),
-            'version': spec.version,
+            "key": _key_id(item.key),
+            "scope": str(item.scope),
+            "override": item.override,
+            "provider": _provider_id(item.provider),
+            "version": spec.version,
         }
         for item in spec.providers
     ]
-    data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
-    return hashlib.sha256(data.encode('utf-8')).hexdigest()
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
 
 def compile_spec(spec: SystemSpec) -> Injector:
     injector = Injector()
     for item in spec.providers:
-        injector.register(item.key, item.provider, scope=item.scope, override=item.override)
+        injector.register(
+            item.key, item.provider, scope=item.scope, override=item.override
+        )
     return injector
+
 
 def get_injector(spec: SystemSpec, cache: Dict[str, Injector]) -> Injector:
     key = fingerprint(spec)
@@ -522,8 +587,9 @@ def get_injector(spec: SystemSpec, cache: Dict[str, Injector]) -> Injector:
         cache[key] = compile_spec(spec)
     return cache[key]
 
+
 cache: Dict[str, Injector] = {}
-injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
+injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 ```
 
 ### 11.18 SystemSpec Validation - Deterministic Checks
@@ -535,19 +601,23 @@ injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
 from typing import List
 from di_effect_compat.attrs import frozen
 
+
 @frozen
 class SpecIssue:
     code: str
     message: str
 
+
 def filter_issues(issues: List[SpecIssue], allow_codes: List[str]) -> List[SpecIssue]:
     return [issue for issue in issues if issue.code in allow_codes]
+
 
 def format_issues(issues: List[SpecIssue]) -> List[str]:
     return [f"{issue.code}:{issue.message}" for issue in issues]
 
-issues = [SpecIssue('duplicate_provider', 'db at 0')]
-filtered = filter_issues(issues, ['duplicate_provider'])
+
+issues = [SpecIssue("duplicate_provider", "db at 0")]
+filtered = filter_issues(issues, ["duplicate_provider"])
 messages = format_issues(filtered)
 ```
 
@@ -561,6 +631,7 @@ from typing import List
 from di_effect_compat.attrs import frozen
 from di_effect_core.registry.scope import Scope
 
+
 @frozen
 class ProviderSpec:
     key: object
@@ -568,10 +639,12 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
+
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
-    version: str = 'v1'
+    version: str = "v1"
+
 
 def data_access_spec(dsn: str) -> SystemSpec:
     class Database:
@@ -593,6 +666,7 @@ from typing import List
 from di_effect_compat.attrs import frozen
 from di_effect_core.registry.scope import Scope
 
+
 @frozen
 class ProviderSpec:
     key: object
@@ -600,23 +674,26 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
+
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
-    version: str = 'v1'
+    version: str = "v1"
+
 
 def merge_in_order(specs: List[SystemSpec]) -> SystemSpec:
     providers: List[ProviderSpec] = []
     for spec in specs:
         providers.extend(spec.providers)
-    version = specs[0].version if specs else 'v1'
+    version = specs[0].version if specs else "v1"
     return SystemSpec(providers=providers, version=version)
 
-base = SystemSpec(providers=[ProviderSpec('db', lambda: 'prod')])
-env = SystemSpec(providers=[ProviderSpec('db', lambda: 'staging', override=True)])
-test = SystemSpec(providers=[ProviderSpec('db', lambda: 'test', override=True)])
 
-final_spec = merge_in_order([base, env, test]) # base -> env -> test
+base = SystemSpec(providers=[ProviderSpec("db", lambda: "prod")])
+env = SystemSpec(providers=[ProviderSpec("db", lambda: "staging", override=True)])
+test = SystemSpec(providers=[ProviderSpec("db", lambda: "test", override=True)])
+
+final_spec = merge_in_order([base, env, test])  # base -> env -> test
 ```
 
 ### 11.21 Validate + Compile - Minimal Pipeline
@@ -630,6 +707,7 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 @frozen
 class ProviderSpec:
     key: object
@@ -637,25 +715,29 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
+
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
-    version: str = 'v1'
+    version: str = "v1"
 
-SPEC_ERR_DUPLICATE = 'duplicate_provider'
-SPEC_ERR_OVERRIDE = 'override_without_base'
-SPEC_ERR_MISSING = 'missing_provider'
-SPEC_ERR_NON_CALLABLE = 'non_callable_provider'
-SPEC_ERR_INVALID_SCOPE = 'invalid_scope'
-SPEC_ERR_INVALID_VERSION = 'invalid_version'
+
+SPEC_ERR_DUPLICATE = "duplicate_provider"
+SPEC_ERR_OVERRIDE = "override_without_base"
+SPEC_ERR_MISSING = "missing_provider"
+SPEC_ERR_NON_CALLABLE = "non_callable_provider"
+SPEC_ERR_INVALID_SCOPE = "invalid_scope"
+SPEC_ERR_INVALID_VERSION = "invalid_version"
+
 
 @frozen
 class SpecIssue:
     code: str
     message: str
 
+
 def _key_id(key: object) -> str:
-    canonical = getattr(key, 'canonical', None)
+    canonical = getattr(key, "canonical", None)
     if canonical:
         return str(canonical)
     if isinstance(key, str):
@@ -664,13 +746,16 @@ def _key_id(key: object) -> str:
         return f"{key.__module__}.{key.__qualname__}"
     return repr(key)
 
-def validate_spec(spec: SystemSpec, required: List[object]) -> Tuple[bool, List[SpecIssue]]:
+
+def validate_spec(
+    spec: SystemSpec, required: List[object]
+) -> Tuple[bool, List[SpecIssue]]:
     seen = {}
     errors: List[SpecIssue] = []
     allowed_scopes = {Scope.SINGLETON, Scope.REQUEST, Scope.SESSION, Scope.TRANSIENT}
 
     if not isinstance(spec.version, str) or not spec.version:
-        errors.append(SpecIssue(SPEC_ERR_INVALID_VERSION, 'spec.version'))
+        errors.append(SpecIssue(SPEC_ERR_INVALID_VERSION, "spec.version"))
 
     for idx, item in enumerate(spec.providers):
         key_id = _key_id(item.key)
@@ -691,16 +776,20 @@ def validate_spec(spec: SystemSpec, required: List[object]) -> Tuple[bool, List[
 
     return (len(errors) == 0, errors)
 
+
 def compile_spec(spec: SystemSpec) -> Injector:
     injector = Injector()
     for item in spec.providers:
-        injector.register(item.key, item.provider, scope=item.scope, override=item.override)
+        injector.register(
+            item.key, item.provider, scope=item.scope, override=item.override
+        )
     return injector
 
-spec = SystemSpec(providers=[ProviderSpec('db', lambda: object())])
-is_valid, issues = validate_spec(spec, required=['db'])
+
+spec = SystemSpec(providers=[ProviderSpec("db", lambda: object())])
+is_valid, issues = validate_spec(spec, required=["db"])
 if not is_valid:
-    raise RuntimeError('; '.join(f"{issue.code}:{issue.message}" for issue in issues))
+    raise RuntimeError("; ".join(f"{issue.code}:{issue.message}" for issue in issues))
 injector = compile_spec(spec)
 ```
 
@@ -715,6 +804,7 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 @frozen
 class ProviderSpec:
     key: object
@@ -722,25 +812,29 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
+
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
-    version: str = 'v1'
+    version: str = "v1"
 
-SPEC_ERR_DUPLICATE = 'duplicate_provider'
-SPEC_ERR_OVERRIDE = 'override_without_base'
-SPEC_ERR_MISSING = 'missing_provider'
-SPEC_ERR_NON_CALLABLE = 'non_callable_provider'
-SPEC_ERR_INVALID_SCOPE = 'invalid_scope'
-SPEC_ERR_INVALID_VERSION = 'invalid_version'
+
+SPEC_ERR_DUPLICATE = "duplicate_provider"
+SPEC_ERR_OVERRIDE = "override_without_base"
+SPEC_ERR_MISSING = "missing_provider"
+SPEC_ERR_NON_CALLABLE = "non_callable_provider"
+SPEC_ERR_INVALID_SCOPE = "invalid_scope"
+SPEC_ERR_INVALID_VERSION = "invalid_version"
+
 
 @frozen
 class SpecIssue:
     code: str
     message: str
 
+
 def _key_id(key: object) -> str:
-    canonical = getattr(key, 'canonical', None)
+    canonical = getattr(key, "canonical", None)
     if canonical:
         return str(canonical)
     if isinstance(key, str):
@@ -749,20 +843,24 @@ def _key_id(key: object) -> str:
         return f"{key.__module__}.{key.__qualname__}"
     return repr(key)
 
+
 def merge_in_order(specs: List[SystemSpec]) -> SystemSpec:
     providers: List[ProviderSpec] = []
     for spec in specs:
         providers.extend(spec.providers)
-    version = specs[0].version if specs else 'v1'
+    version = specs[0].version if specs else "v1"
     return SystemSpec(providers=providers, version=version)
 
-def validate_spec(spec: SystemSpec, required: List[object]) -> Tuple[bool, List[SpecIssue]]:
+
+def validate_spec(
+    spec: SystemSpec, required: List[object]
+) -> Tuple[bool, List[SpecIssue]]:
     seen = {}
     errors: List[SpecIssue] = []
     allowed_scopes = {Scope.SINGLETON, Scope.REQUEST, Scope.SESSION, Scope.TRANSIENT}
 
     if not isinstance(spec.version, str) or not spec.version:
-        errors.append(SpecIssue(SPEC_ERR_INVALID_VERSION, 'spec.version'))
+        errors.append(SpecIssue(SPEC_ERR_INVALID_VERSION, "spec.version"))
 
     for idx, item in enumerate(spec.providers):
         key_id = _key_id(item.key)
@@ -783,20 +881,24 @@ def validate_spec(spec: SystemSpec, required: List[object]) -> Tuple[bool, List[
 
     return (len(errors) == 0, errors)
 
+
 def compile_spec(spec: SystemSpec) -> Injector:
     injector = Injector()
     for item in spec.providers:
-        injector.register(item.key, item.provider, scope=item.scope, override=item.override)
+        injector.register(
+            item.key, item.provider, scope=item.scope, override=item.override
+        )
     return injector
 
-base = SystemSpec(providers=[ProviderSpec('db', lambda: 'prod')])
-env = SystemSpec(providers=[ProviderSpec('db', lambda: 'staging', override=True)])
-test = SystemSpec(providers=[ProviderSpec('db', lambda: 'test', override=True)])
 
-final_spec = merge_in_order([base, env, test]) # base -> env -> test
-is_valid, issues = validate_spec(final_spec, required=['db'])
+base = SystemSpec(providers=[ProviderSpec("db", lambda: "prod")])
+env = SystemSpec(providers=[ProviderSpec("db", lambda: "staging", override=True)])
+test = SystemSpec(providers=[ProviderSpec("db", lambda: "test", override=True)])
+
+final_spec = merge_in_order([base, env, test])  # base -> env -> test
+is_valid, issues = validate_spec(final_spec, required=["db"])
 if not is_valid:
-    raise RuntimeError('; '.join(f"{issue.code}:{issue.message}" for issue in issues))
+    raise RuntimeError("; ".join(f"{issue.code}:{issue.message}" for issue in issues))
 injector = compile_spec(final_spec)
 ```
 
@@ -809,19 +911,23 @@ injector = compile_spec(final_spec)
 from typing import List
 from di_effect_compat.attrs import frozen
 
+
 @frozen
 class SpecIssue:
     code: str
     message: str
 
+
 def filter_issues(issues: List[SpecIssue], allow_codes: List[str]) -> List[SpecIssue]:
     return [issue for issue in issues if issue.code in allow_codes]
+
 
 def format_issues(issues: List[SpecIssue]) -> List[str]:
     return [f"{issue.code}:{issue.message}" for issue in issues]
 
-issues = [SpecIssue('duplicate_provider', 'db at 0')]
-filtered = filter_issues(issues, ['duplicate_provider'])
+
+issues = [SpecIssue("duplicate_provider", "db at 0")]
+filtered = filter_issues(issues, ["duplicate_provider"])
 messages = format_issues(filtered)
 ```
 
@@ -838,6 +944,7 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 @frozen
 class ProviderSpec:
     key: object
@@ -845,13 +952,15 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
+
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
-    version: str = 'v1'
+    version: str = "v1"
+
 
 def _key_id(key: object) -> str:
-    canonical = getattr(key, 'canonical', None)
+    canonical = getattr(key, "canonical", None)
     if canonical:
         return str(canonical)
     if isinstance(key, str):
@@ -860,34 +969,40 @@ def _key_id(key: object) -> str:
         return f"{key.__module__}.{key.__qualname__}"
     return repr(key)
 
+
 def _provider_id(provider: object) -> str:
-    module = getattr(provider, '__module__', None)
-    qual = getattr(provider, '__qualname__', None)
-    code = getattr(provider, '__code__', None)
-    line = getattr(code, 'co_firstlineno', 0) if code else 0
+    module = getattr(provider, "__module__", None)
+    qual = getattr(provider, "__qualname__", None)
+    code = getattr(provider, "__code__", None)
+    line = getattr(code, "co_firstlineno", 0) if code else 0
     if module and qual:
         return f"{module}.{qual}:{line}"
     return repr(provider)
 
+
 def fingerprint(spec: SystemSpec) -> str:
     payload = [
         {
-            'key': _key_id(item.key),
-            'scope': str(item.scope),
-            'override': item.override,
-            'provider': _provider_id(item.provider),
-            'version': spec.version,
+            "key": _key_id(item.key),
+            "scope": str(item.scope),
+            "override": item.override,
+            "provider": _provider_id(item.provider),
+            "version": spec.version,
         }
         for item in spec.providers
     ]
-    data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
-    return hashlib.sha256(data.encode('utf-8')).hexdigest()
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
 
 def compile_spec(spec: SystemSpec) -> Injector:
     injector = Injector()
     for item in spec.providers:
-        injector.register(item.key, item.provider, scope=item.scope, override=item.override)
+        injector.register(
+            item.key, item.provider, scope=item.scope, override=item.override
+        )
     return injector
+
 
 def get_injector(spec: SystemSpec, cache: Dict[str, Injector]) -> Injector:
     key = fingerprint(spec)
@@ -895,8 +1010,9 @@ def get_injector(spec: SystemSpec, cache: Dict[str, Injector]) -> Injector:
         cache[key] = compile_spec(spec)
     return cache[key]
 
+
 cache: Dict[str, Injector] = {}
-injector = get_injector(SystemSpec(providers=[], version='v1'), cache)
+injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 ```
 
 ---

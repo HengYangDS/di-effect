@@ -587,7 +587,7 @@ Implementation anchor (minimal):
 ```python
 from di_effect_data.data_map import build_data_map_snapshot
 
-snapshot = build_data_map_snapshot([pipeline_spec], release_version='v1')
+snapshot = build_data_map_snapshot([pipeline_spec], release_version="v1")
 ```
 
 ---

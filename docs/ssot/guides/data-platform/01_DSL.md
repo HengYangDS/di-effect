@@ -57,15 +57,19 @@ from typing import Dict, List
 
 from di_effect_data.pipeline.steps import pipeline, step
 
+
 class Config:
-    def __init__(self, source: str = 'orders.csv') -> None:
+    def __init__(self, source: str = "orders.csv") -> None:
         self.source = source
+
 
 class Rules:
     def __init__(self, keep_keys: List[str]) -> None:
         self.keep_keys = keep_keys
 
+
 Rows = List[Dict[str, object]]
+
 
 class Warehouse:
     def __init__(self) -> None:
@@ -75,31 +79,32 @@ class Warehouse:
         self.rows.extend(rows)
         return len(rows)
 
+
 @step
 def extract(configuration: Config) -> Rows:
     return [
-        {'order_id': 1, 'amount': 10.0, 'source': configuration.source},
-        {'order_id': 2, 'amount': 15.5, 'source': configuration.source},
+        {"order_id": 1, "amount": 10.0, "source": configuration.source},
+        {"order_id": 2, "amount": 15.5, "source": configuration.source},
     ]
+
 
 @step
 def transform(rows: Rows, rules: Rules) -> Rows:
-    return [
-        {key: row[key] for key in rules.keep_keys if key in row}
-        for row in rows
-    ]
+    return [{key: row[key] for key in rules.keep_keys if key in row} for row in rows]
+
 
 @step
 def load(rows: Rows, warehouse: Warehouse) -> int:
     return warehouse.write(rows)
 
+
 etl = (
-    pipeline('orders_etl')
+    pipeline("orders_etl")
     .steps(extract, transform, load)
-    .schedule('0 2 * * *')
+    .schedule("0 2 * * *")
     .retries(2)
     .timeout_s(1800)
-    .tags('etl', 'daily')
+    .tags("etl", "daily")
 )
 ```
 
@@ -150,17 +155,21 @@ from typing import Dict, List
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 
+
 class Config:
-    def __init__(self, source: str = 'orders.csv') -> None:
+    def __init__(self, source: str = "orders.csv") -> None:
         self.source = source
+
 
 Rows = List[Dict[str, object]]
 
-@step(name='extract', retries=2, timeout_s=300, tags=('etl',))
-def extract(configuration: Config) -> Rows:
-    return [{'order_id': 1, 'amount': 10.0, 'source': configuration.source}]
 
-spec = pipeline('orders_etl').steps(extract).build()
+@step(name="extract", retries=2, timeout_s=300, tags=("etl",))
+def extract(configuration: Config) -> Rows:
+    return [{"order_id": 1, "amount": 10.0, "source": configuration.source}]
+
+
+spec = pipeline("orders_etl").steps(extract).build()
 ```
 
 Rules:
@@ -178,15 +187,12 @@ Example step metadata:
 ```python
 from di_effect_data.pipeline.steps import pipeline, sql_step
 
-etl = (
-    pipeline('orders_sql')
-    .steps(
-        sql_step(
-            name='extract_orders',
-            path='sql/orders_extract.sql',
-            dialect='postgres',
-            outputs=('orders_raw',),
-        )
+etl = pipeline("orders_sql").steps(
+    sql_step(
+        name="extract_orders",
+        path="sql/orders_extract.sql",
+        dialect="postgres",
+        outputs=("orders_raw",),
     )
 )
 ```
@@ -230,18 +236,22 @@ from di_effect_dataeng.io_connectors.registry import register_file_io
 io_manager = IOManager()
 register_file_io(io_manager)
 
-spec = pipeline('orders_etl').steps(
-    extract_step(
-        name='extract',
-        source=file_source(path='/tmp/orders.csv', fmt='csv'),
-        outputs=('raw',),
-    ),
-    load_step(
-        name='load',
-        inputs=('raw',),
-        sink=file_sink(path='/tmp/orders_out.csv', fmt='csv'),
-    ),
-).build()
+spec = (
+    pipeline("orders_etl")
+    .steps(
+        extract_step(
+            name="extract",
+            source=file_source(path="/tmp/orders.csv", fmt="csv"),
+            outputs=("raw",),
+        ),
+        load_step(
+            name="load",
+            inputs=("raw",),
+            sink=file_sink(path="/tmp/orders_out.csv", fmt="csv"),
+        ),
+    )
+    .build()
+)
 spec_result = run_pipeline_with_io(spec, io_manager)
 ```
 
@@ -258,13 +268,13 @@ from di_effect_data.io_spec.files import file_source
 from di_effect_data.pipeline.steps import extract_step
 
 extract_step(
-    name='extract',
+    name="extract",
     source=file_source(
-        path='/tmp/orders.csv',
-        fmt='csv',
-        params={'csv.quoting': 'none', 'csv.escapechar': '\\'},
+        path="/tmp/orders.csv",
+        fmt="csv",
+        params={"csv.quoting": "none", "csv.escapechar": "\\"},
     ),
-    outputs=('raw',),
+    outputs=("raw",),
 )
 ```
 
@@ -291,16 +301,13 @@ Minimal in-db ELT (DolphinDB):
 ```python
 from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
-ddb = (
-    pipeline('orders_elt')
-    .steps(
-        dolphindb_step(
-            name='derive_orders',
-            script_path='ddb/derive_orders.dos',
-            inputs=('ods_orders',),
-            outputs=('dwd_orders_detail',),
-            metadata={'ddb.target.table': 'orders_detail'},
-        )
+ddb = pipeline("orders_elt").steps(
+    dolphindb_step(
+        name="derive_orders",
+        script_path="ddb/derive_orders.dos",
+        inputs=("ods_orders",),
+        outputs=("dwd_orders_detail",),
+        metadata={"ddb.target.table": "orders_detail"},
     )
 )
 ```
@@ -312,38 +319,35 @@ from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
-PRIMARY = rdbms_source(table='orders')
+PRIMARY = rdbms_source(table="orders")
 PRIMARY.update(
     {
-        'sql.path': 'sql/orders_primary.sql',
-        'sql.dialect': 'postgres',
-        'source.candidates': ['s3://raw/orders_backup'],
-        'source.failover.mode': 'auto',
-        'source.degrade.policy': 'last_success',
-        'source.degrade.max_staleness_s': 86400,
+        "sql.path": "sql/orders_primary.sql",
+        "sql.dialect": "postgres",
+        "source.candidates": ["s3://raw/orders_backup"],
+        "source.failover.mode": "auto",
+        "source.degrade.policy": "last_success",
+        "source.degrade.max_staleness_s": 86400,
     }
 )
 
-BACKUP = s3_source(uri='s3://raw/orders_backup', fmt='parquet')
+BACKUP = s3_source(uri="s3://raw/orders_backup", fmt="parquet")
 
-fusion = (
-    pipeline('orders_fusion')
-    .steps(
-        extract_step(name='extract_primary', source=PRIMARY, outputs=('orders_a',)),
-        extract_step(name='extract_backup', source=BACKUP, outputs=('orders_b',)),
-        sql_step(
-            name='merge_orders',
-            path='sql/merge_orders.sql',
-            dialect='postgres',
-            inputs=('orders_a', 'orders_b'),
-            outputs=('orders_curated',),
-            metadata={
-                'sql.mode': 'execute',
-                'sink.mode': 'merge',
-                'backfill.dedup_key': 'order_id',
-            },
-        ),
-    )
+fusion = pipeline("orders_fusion").steps(
+    extract_step(name="extract_primary", source=PRIMARY, outputs=("orders_a",)),
+    extract_step(name="extract_backup", source=BACKUP, outputs=("orders_b",)),
+    sql_step(
+        name="merge_orders",
+        path="sql/merge_orders.sql",
+        dialect="postgres",
+        inputs=("orders_a", "orders_b"),
+        outputs=("orders_curated",),
+        metadata={
+            "sql.mode": "execute",
+            "sink.mode": "merge",
+            "backfill.dedup_key": "order_id",
+        },
+    ),
 )
 ```
 
@@ -360,6 +364,7 @@ from typing import Optional
 from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
+
 
 @frozen(slots=True)
 class TriggerSpec:
@@ -393,6 +398,7 @@ from typing import Dict, Optional
 from di_effect_core.injector.core import Injector
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.validation import validate_spec
+
 
 def run_pipeline_locally(
     spec: PipelineSpec,

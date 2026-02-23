@@ -153,11 +153,13 @@ patterns stay in perf.
 
 ```python
 # packages/di-effect-core/src/di_effect_core/constants.py
-MAX_RESOLUTION_DEPTH: Final[int] = 100              # Prevent stack overflow
-MAX_DEPENDENCY_GRAPH_SIZE: Final[int] = 10_000      # Prevent memory exhaustion
-DEFAULT_RESOLUTION_TIMEOUT_MS: Final[int] = 30_000  # NOT enforced in core; guidance only
-MAX_FACTORY_EXECUTION_TIME_MS: Final[int] = 5_000   # NOT enforced in core; guidance only
-MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000       # Enforced in ScopeManager
+MAX_RESOLUTION_DEPTH: Final[int] = 100  # Prevent stack overflow
+MAX_DEPENDENCY_GRAPH_SIZE: Final[int] = 10_000  # Prevent memory exhaustion
+DEFAULT_RESOLUTION_TIMEOUT_MS: Final[int] = (
+    30_000  # NOT enforced in core; guidance only
+)
+MAX_FACTORY_EXECUTION_TIME_MS: Final[int] = 5_000  # NOT enforced in core; guidance only
+MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 ```
 
 **Rationale for each limit**:
@@ -186,11 +188,14 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000       # Enforced in ScopeManager
 class ResourceLimitError(ContractError):
     """Base for resource limit violations."""
 
+
 class ResolutionDepthExceededError(ResourceLimitError):
     """Raised when dependency resolution exceeds MAX_RESOLUTION_DEPTH."""
 
+
 class GraphSizeExceededError(ResourceLimitError):
     """Raised when graph size exceeds MAX_DEPENDENCY_GRAPH_SIZE."""
+
 
 class CacheSizeExceededError(ResourceLimitError):
     """Raised when singleton cache exceeds MAX_SINGLETON_CACHE_SIZE."""
@@ -198,7 +203,7 @@ class CacheSizeExceededError(ResourceLimitError):
 
 ### Perf Package Resilience Patterns (Existing)
 
-```python
+```text
 # packages/di-effect-perf/src/di_effect_perf/resilience/
 circuit_breaker/     # Three-state circuit breaker (CLOSED/OPEN/HALF_OPEN)
 retry.py             # Retry with exponential backoff (tenacity integration)
@@ -209,7 +214,7 @@ guard.py             # Combined resilience guards
 
 ### Observability Package (Existing)
 
-```python
+```text
 # packages/di-effect-observability/src/di_effect_observability/
 metrics.py           # Prometheus metrics integration
 plugins/opentelemetry.py  # OpenTelemetry tracing
@@ -406,6 +411,7 @@ from typing import List, Optional
 
 from di_effect_core.exceptions.resource import ResolutionDepthExceededError
 
+
 def _validate_resolution_depth(
     current_depth: int,
     resolution_path: List[str],
@@ -443,6 +449,7 @@ class CircuitBreaker:
 ```python
 # packages/di-effect-observability/src/di_effect_observability/metrics.py
 from di_effect_core.hooks.core import hook_impl
+
 
 class MetricsPlugin:
     """Prometheus metrics integration."""

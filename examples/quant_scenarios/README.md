@@ -104,68 +104,64 @@ Step 7: Monitoring
 ```python
 @step
 def calculate_momentum_factors(
-    prices: DataFrame,
-    lookback_days: List[int] = [20, 60, 120]
+    prices: DataFrame, lookback_days: List[int] = [20, 60, 120]
 ) -> DataFrame:
     """Calculate momentum factors with multiple lookback periods"""
     factors = pd.DataFrame(index=prices.index)
 
     for days in lookback_days:
         # Calculate return over lookback period
-        returns = (prices['close'] / prices['close'].shift(days)) - 1
+        returns = (prices["close"] / prices["close"].shift(days)) - 1
 
         # Rank-based transformation (more robust than raw returns)
-        factors[f'momentum_{days}d'] = returns.rank(pct=True)
+        factors[f"momentum_{days}d"] = returns.rank(pct=True)
 
     return factors
 
+
 @step
 def calculate_value_factors_pit(
-    prices: DataFrame,
-    fundamentals_pit: DataFrame,
-    as_of_date: date
+    prices: DataFrame, fundamentals_pit: DataFrame, as_of_date: date
 ) -> DataFrame:
     """Calculate value factors using PIT fundamentals (no look-ahead bias)"""
     # Join prices with PIT fundamentals
     merged = prices.merge(
         fundamentals_pit[
-            fundamentals_pit['publish_date'] <= as_of_date  # KEY: PIT filter
+            fundamentals_pit["publish_date"] <= as_of_date  # KEY: PIT filter
         ],
-        on='symbol'
+        on="symbol",
     )
 
     # Calculate value factors
-    merged['pe_ratio'] = merged['price'] / merged['eps']
-    merged['pb_ratio'] = merged['price'] / merged['book_value_per_share']
-    merged['ps_ratio'] = merged['price'] / merged['revenue_per_share']
+    merged["pe_ratio"] = merged["price"] / merged["eps"]
+    merged["pb_ratio"] = merged["price"] / merged["book_value_per_share"]
+    merged["ps_ratio"] = merged["price"] / merged["revenue_per_share"]
 
     # Percentile rank within universe (inverse for value factors)
-    merged['value_pe'] = 1 - merged['pe_ratio'].rank(pct=True)
-    merged['value_pb'] = 1 - merged['pb_ratio'].rank(pct=True)
+    merged["value_pe"] = 1 - merged["pe_ratio"].rank(pct=True)
+    merged["value_pb"] = 1 - merged["pb_ratio"].rank(pct=True)
 
-    return merged[['symbol', 'value_pe', 'value_pb', 'ps_ratio']]
+    return merged[["symbol", "value_pe", "value_pb", "ps_ratio"]]
+
 
 @step
 def neutralize_factors(
-    factors: DataFrame,
-    industry_map: Dict[str, str],
-    market_caps: Series
+    factors: DataFrame, industry_map: Dict[str, str], market_caps: Series
 ) -> DataFrame:
     """Remove industry and market cap biases from factors"""
     neutralized = factors.copy()
 
     for factor_name in factors.columns:
-        if factor_name == 'symbol':
+        if factor_name == "symbol":
             continue
 
         # Industry neutralization: demean within each industry
         for industry in set(industry_map.values()):
-            industry_symbols = [
-                s for s, i in industry_map.items() if i == industry
-            ]
-            industry_mask = factors['symbol'].isin(industry_symbols)
-            neutralized.loc[industry_mask, factor_name] -= \
-                factors.loc[industry_mask, factor_name].mean()
+            industry_symbols = [s for s, i in industry_map.items() if i == industry]
+            industry_mask = factors["symbol"].isin(industry_symbols)
+            neutralized.loc[industry_mask, factor_name] -= factors.loc[
+                industry_mask, factor_name
+            ].mean()
 
         # Market cap neutralization: orthogonalize to log(market_cap)
         log_mcap = np.log(market_caps)
@@ -235,10 +231,7 @@ Bar Output (every 60 seconds)
 
 ```python
 @step
-def aggregate_ticks_to_bars(
-    ticks: List[Tick],
-    window_seconds: int = 60
-) -> MinuteBar:
+def aggregate_ticks_to_bars(ticks: List[Tick], window_seconds: int = 60) -> MinuteBar:
     """Aggregate tick data into OHLCV minute bars"""
     if not ticks:
         return None
@@ -254,7 +247,9 @@ def aggregate_ticks_to_bars(
     volume = sum(t.volume for t in ticks)
 
     # Calculate VWAP
-    vwap = sum(t.price * t.volume for t in ticks) / volume if volume > 0 else close_price
+    vwap = (
+        sum(t.price * t.volume for t in ticks) / volume if volume > 0 else close_price
+    )
 
     # Microstructure metrics
     avg_spread = sum(t.ask - t.bid for t in ticks) / len(ticks)
@@ -270,7 +265,7 @@ def aggregate_ticks_to_bars(
         volume=volume,
         vwap=vwap,
         trades=num_trades,
-        spread=avg_spread
+        spread=avg_spread,
     )
 ```
 
@@ -314,6 +309,7 @@ from di_effect_compat.attrs import frozen
 @frozen
 class L2Snapshot:
     """Level-2 market data snapshot (5-level bid/ask)"""
+
     symbol: str
     timestamp: datetime
     bids: List[Tuple[float, int]]  # [(price, volume), ...] × 5 levels
@@ -321,26 +317,27 @@ class L2Snapshot:
     last_price: float
     last_volume: int
 
+
 # Example:
 snapshot = L2Snapshot(
-    symbol='600000.SH',  # Pudong Development Bank
+    symbol="600000.SH",  # Pudong Development Bank
     timestamp=datetime(2024, 1, 15, 10, 30, 5, 123456),
     bids=[
         (10.52, 10000),  # Best bid: price 10.52, volume 10000 shares
         (10.51, 15000),
         (10.50, 20000),
         (10.49, 12000),
-        (10.48, 8000)
+        (10.48, 8000),
     ],
     asks=[
-        (10.53, 8000),   # Best ask: price 10.53, volume 8000 shares
+        (10.53, 8000),  # Best ask: price 10.53, volume 8000 shares
         (10.54, 12000),
         (10.55, 18000),
         (10.56, 10000),
-        (10.57, 15000)
+        (10.57, 15000),
     ],
     last_price=10.52,
-    last_volume=500
+    last_volume=500,
 )
 ```
 
@@ -376,7 +373,7 @@ def calculate_market_depth_metrics(snapshot: L2Snapshot) -> DepthMetrics:
         spread_bps=spread_bps,
         imbalance=imbalance,
         depth=total_depth,
-        mid_price=mid_price
+        mid_price=mid_price,
     )
 ```
 
@@ -385,8 +382,7 @@ def calculate_market_depth_metrics(snapshot: L2Snapshot) -> DepthMetrics:
 ```python
 @step
 def detect_momentum_signal(
-    current: L2Snapshot,
-    previous: L2Snapshot
+    current: L2Snapshot, previous: L2Snapshot
 ) -> Optional[Signal]:
     """Detect short-term momentum from order book changes"""
 
@@ -400,18 +396,18 @@ def detect_momentum_signal(
     if imbalance_change > 0.3 and price_change > 0.001:
         return Signal(
             symbol=current.symbol,
-            type='BUY',
+            type="BUY",
             strength=imbalance_change,
             confidence=0.7,
-            expiry_seconds=5  # Ultra-short-term signal
+            expiry_seconds=5,  # Ultra-short-term signal
         )
     elif imbalance_change < -0.3 and price_change < -0.001:
         return Signal(
             symbol=current.symbol,
-            type='SELL',
+            type="SELL",
             strength=abs(imbalance_change),
             confidence=0.7,
-            expiry_seconds=5
+            expiry_seconds=5,
         )
     else:
         return None
@@ -478,7 +474,7 @@ backtest_no_pit = BacktestEngine(use_pit=False).run()
 backtest_with_pit = BacktestEngine(use_pit=True).run()
 
 logger.info("Without PIT: %.1f%%", backtest_no_pit.annual_return * 100)  # 35% (WRONG)
-logger.info("With PIT: %.1f%%", backtest_with_pit.annual_return * 100)   # 22% (CORRECT)
+logger.info("With PIT: %.1f%%", backtest_with_pit.annual_return * 100)  # 22% (CORRECT)
 logger.info(
     "Look-ahead bias: %.1f%%",
     (backtest_no_pit.annual_return - backtest_with_pit.annual_return) * 100,
@@ -643,9 +639,9 @@ industry_2020 = db.query("""
 
 ```python
 factors = pd.DataFrame()
-factors['momentum_20d'] = calculate_momentum(prices, 20)   # 10s
-factors['momentum_60d'] = calculate_momentum(prices, 60)   # 10s
-factors['value_pe'] = calculate_value_pe(prices, fundamentals)  # 10s
+factors["momentum_20d"] = calculate_momentum(prices, 20)  # 10s
+factors["momentum_60d"] = calculate_momentum(prices, 60)  # 10s
+factors["value_pe"] = calculate_value_pe(prices, fundamentals)  # 10s
 # Total: 30 seconds
 ```
 
@@ -656,14 +652,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 with ThreadPoolExecutor(max_workers=4) as executor:
     futures = {
-        'momentum_20d': executor.submit(calculate_momentum, prices, 20),
-        'momentum_60d': executor.submit(calculate_momentum, prices, 60),
-        'value_pe': executor.submit(calculate_value_pe, prices, fundamentals),
+        "momentum_20d": executor.submit(calculate_momentum, prices, 20),
+        "momentum_60d": executor.submit(calculate_momentum, prices, 60),
+        "value_pe": executor.submit(calculate_value_pe, prices, fundamentals),
     }
-    factors = pd.DataFrame({
-        name: future.result()
-        for name, future in futures.items()
-    })
+    factors = pd.DataFrame({name: future.result() for name, future in futures.items()})
 # Total: 10 seconds (3x speedup)
 ```
 
@@ -738,10 +731,12 @@ logger.info("Factor distribution:\n%s", factors.describe())  # Should have mean�
 logger.info("Completeness: %.1f%%", (len(factors) / 5000) * 100)  # Should be >99%
 
 # Check PIT semantics
-logger.info("Latest publish date: %s", fundamentals['publish_date'].max())  # Should be ≤ backtest_date
+logger.info(
+    "Latest publish date: %s", fundamentals["publish_date"].max()
+)  # Should be ≤ backtest_date
 
 # Compare with previous day
-corr = factors['value_pe'].corr(factors_yesterday['value_pe'])
+corr = factors["value_pe"].corr(factors_yesterday["value_pe"])
 logger.info("Correlation with yesterday: %.2f", corr)  # Should be >0.9
 ```
 
@@ -762,12 +757,14 @@ import time
 
 logger = logging.getLogger(__name__)
 
+
 def profile_step(step_name, func):
     start = time.time()
     result = func()
     elapsed = time.time() - start
     logger.info("%s: %.1fs", step_name, elapsed)
     return result
+
 
 # Profile each step
 prices = profile_step("Data collection", lambda: fetch_prices())
@@ -793,8 +790,8 @@ backtest = BacktestEngine(
     use_pit=True,  # No look-ahead bias
     use_historical_constituents=True,  # No survivorship bias
     transaction_cost=0.002,  # 20bps (realistic for A-share)
-    slippage_model='linear',  # Model market impact
-    execution_delay_seconds=1  # Realistic execution lag
+    slippage_model="linear",  # Model market impact
+    execution_delay_seconds=1,  # Realistic execution lag
 ).run()
 ```
 

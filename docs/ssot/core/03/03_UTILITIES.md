@@ -50,9 +50,11 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 
 ```python
 """Scope - scope management (ADR-005)."""
+
 from typing import Type, Any, Optional
 from di_effect_compat.attrs import frozen, field, evolve
 from di_effect_compat.map_backend import MapBackend, map_backend
+
 
 @frozen(slots=True)
 class ScopeContext:
@@ -60,8 +62,9 @@ class ScopeContext:
 
     Uses MapBackend for copy-on-write with lock-free reads.
     """
+
     _instances: MapBackend = field(factory=map_backend)
-    _parent: Optional['ScopeContext'] = None
+    _parent: Optional["ScopeContext"] = None
 
     def get(self, dep_type: Type) -> Optional[Any]:
         """Get instance."""
@@ -71,10 +74,9 @@ class ScopeContext:
             return self._parent.get(dep_type)
         return None
 
-    def set(self, dep_type: Type, instance: Any) -> 'ScopeContext':
+    def set(self, dep_type: Type, instance: Any) -> "ScopeContext":
         """Return a new ScopeContext (CoW)."""
         return evolve(self, _instances=self._instances.set(dep_type, instance))
-
 ```
 
 Continued (ScopeManager):
@@ -87,8 +89,9 @@ from typing import Any, Optional
 from di_effect_compat import attrs
 from di_effect_core.exceptions.contract import ContractError
 
+
 class ScopeContext:
-    def __init__(self, _parent: Optional['ScopeContext'] = None) -> None:
+    def __init__(self, _parent: Optional["ScopeContext"] = None) -> None:
         self._instances: dict = {}
         self._parent = _parent
 
@@ -99,28 +102,32 @@ class ScopeContext:
             return self._parent.get(dep_type)
         return None
 
-    def set(self, dep_type: Any, instance: Any) -> 'ScopeContext':
+    def set(self, dep_type: Any, instance: Any) -> "ScopeContext":
         self._instances[dep_type] = instance
         return self
 
+
 @attrs.frozen
 class SessionToken:
-    _state: '_SessionState' = attrs.field(alias='_state')
+    _state: "_SessionState" = attrs.field(alias="_state")
 
     @property
     def scope(self) -> ScopeContext:
         return self._state.scope
 
+
 @attrs.mutable
 class _SessionState:
     scope: ScopeContext
 
-_current_request_scope: contextvars.ContextVar[Optional[ScopeContext]] = contextvars.ContextVar(
-    'request_scope', default=None
+
+_current_request_scope: contextvars.ContextVar[Optional[ScopeContext]] = (
+    contextvars.ContextVar("request_scope", default=None)
 )
-_current_session_scope: contextvars.ContextVar[Optional[_SessionState]] = contextvars.ContextVar(
-    'session_scope', default=None
+_current_session_scope: contextvars.ContextVar[Optional[_SessionState]] = (
+    contextvars.ContextVar("session_scope", default=None)
 )
+
 
 class ScopeManager:
     """Scope manager."""
@@ -130,7 +137,7 @@ class ScopeManager:
 
     def assert_version(self, version_id: int) -> None:
         if version_id != self._version_id:
-            raise ContractError('Scope version mismatch')
+            raise ContractError("Scope version mismatch")
 
     def current(self) -> Optional[ScopeContext]:
         return _current_request_scope.get()
@@ -188,11 +195,13 @@ ContextBuilder (scope binding helper):
 ```python
 from di_effect_core.scope.builder import ContextBuilder
 
-builder = ContextBuilder(key='web.request', bindings={'tenant': tenant_id})
+builder = ContextBuilder(key="web.request", bindings={"tenant": tenant_id})
 with builder.scope(context):
     handle_request(context)
 
-wrapped = builder.wrap(handler, context_factory=lambda req: RequestContext(request_id=req.id))
+wrapped = builder.wrap(
+    handler, context_factory=lambda req: RequestContext(request_id=req.id)
+)
 ```
 
 Convenience helper (avoids duplicate `ContextBuilder(..., bindings=bindings or {})`):
@@ -200,7 +209,7 @@ Convenience helper (avoids duplicate `ContextBuilder(..., bindings=bindings or {
 ```python
 from di_effect_core.scope.builder import context_builder
 
-builder = context_builder('web.request', bindings={'tenant': tenant_id})
+builder = context_builder("web.request", bindings={"tenant": tenant_id})
 ```
 
 ---
@@ -214,11 +223,13 @@ builder = context_builder('web.request', bindings={'tenant': tenant_id})
 
 ```python
 """Lazy[T] - lazy dependency resolution (B-3: cycle breaking)."""
+
 from typing import Generic, Type, Callable, Optional, Any
-from lazy_object_proxy import Proxy # required dependency
+from lazy_object_proxy import Proxy  # required dependency
 
 from di_effect_core.markers.injection import Inject
 from di_effect_core.types import T
+
 
 class Lazy(Generic[T]):
     """Lazy dependency resolution.
@@ -275,6 +286,7 @@ class Lazy(Generic[T]):
             return f"Lazy[{self._dep_type.__name__}](unresolved)"
         return f"Lazy[{self._dep_type.__name__}]({self._instance!r})"
 
+
 def make_lazy(dep_type: Type[T], injector) -> Lazy[T]:
     """Factory function: create Lazy instance.
 
@@ -297,20 +309,24 @@ def make_lazy(dep_type: Type[T], injector) -> Lazy[T]:
 
 ```python
 """Registry - dependency registry + versioning (ADR-013)."""
+
 from typing import Type, Callable, Optional, Any
 from di_effect_compat.attrs import frozen
 import threading
 from di_effect_compat.map_backend import MapBackend, map_backend
 
-from di_effect_core.registry.scope import Scope # ADR-005 SSOT: scope.py
+from di_effect_core.registry.scope import Scope  # ADR-005 SSOT: scope.py
 from di_effect_core.types import T
+
 
 @frozen(slots=True)
 class Registration:
     """Dependency registration info (immutable)."""
+
     factory: Callable
     scope: Scope
     version: int
+
 
 class Registry:
     """Dependency registry.
@@ -325,15 +341,17 @@ class Registry:
 
     def __init__(self) -> None:
         self._entries: MapBackend = map_backend()
-        self._global_version = 0 # global version
-        self._lock = threading.RLock() # P0-3 fix: protect version update and registration
+        self._global_version = 0  # global version
+        self._lock = (
+            threading.RLock()
+        )  # P0-3 fix: protect version update and registration
 
     def register(
         self,
         dep_type: Type[T],
         factory: Callable[[], T],
         scope: Scope = Scope.SINGLETON,
-        override: bool = False
+        override: bool = False,
     ):
         """Register dependency.
 
@@ -383,15 +401,11 @@ class Registry:
     def snapshot_versions(self) -> dict:
         """Snapshot all dependency versions (ADR-013)."""
         with self._lock:
-            return {
-                dep_type: reg.version
-                for dep_type, reg in self._entries.items()
-            }
+            return {dep_type: reg.version for dep_type, reg in self._entries.items()}
 
     def all_types(self) -> list:
         """Get all registered types."""
         return [dep_type for dep_type, _ in self._entries.items()]
-
 ```
 
 **Freeze support**:
@@ -410,7 +424,7 @@ from di_effect_core.keys.core import TypeKey
 
 builder = RegistryBuilder()
 builder.register(TypeKey(Service), lambda: Service())
-builder.alias(NameKey('service'), TypeKey(Service))
+builder.alias(NameKey("service"), TypeKey(Service))
 registry = builder.freeze()  # returns frozen Registry
 ```
 
@@ -422,17 +436,18 @@ registry = builder.freeze()  # returns frozen Registry
 
 ```python
 """normalize.py - canonicalization utilities (SSOT)."""
+
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.normalize.path import normalize_path
 from di_effect_core.normalize.sequence import normalize_str_sequence
 
-name = normalize_non_empty_str('  Service  ', field='service', lower=True)
-maybe = normalize_optional_str('  ', field='note')
-tags = normalize_str_sequence(['  alpha ', 'beta'], field='tags')
-mode = normalize_choice('BATCH', field='mode', allowed=('batch', 'stream'))
-path = normalize_path(['data', 'raw'], field='Path')
+name = normalize_non_empty_str("  Service  ", field="service", lower=True)
+maybe = normalize_optional_str("  ", field="note")
+tags = normalize_str_sequence(["  alpha ", "beta"], field="tags")
+mode = normalize_choice("BATCH", field="mode", allowed=("batch", "stream"))
+path = normalize_path(["data", "raw"], field="Path")
 ```
 
 ---
@@ -444,9 +459,10 @@ path = normalize_path(['data', 'raw'], field='Path')
 
 ```python
 """pmap_utils.py - pyrsistent conversion helpers (SSOT)."""
+
 from di_effect_core.collections.pmap import to_pmap
 
-metadata = to_pmap({'owner': 'data-platform'})
+metadata = to_pmap({"owner": "data-platform"})
 empty = to_pmap(None)
 ```
 

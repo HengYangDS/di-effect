@@ -62,8 +62,10 @@ features are ADR-driven.
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.core import Result
 
+
 def handler(user_id: int) -> Result[Exception, int]:
     return Result.success(user_id)
+
 
 injector = Injector()
 
@@ -122,6 +124,7 @@ flowchart LR
 
 ```python
 """Progressive compilation (ADR-013)."""
+
 from cachetools import LRUCache
 import time
 
@@ -135,6 +138,7 @@ from di_effect_core.registry.registration import Registration
 from di_effect_core.result.core import Result
 from di_effect_core.types import R, E, T
 
+
 def _comp_key(
     computation: Computation,
     *,
@@ -144,18 +148,20 @@ def _comp_key(
     graph_version: int,
 ) -> object:
     return (
-        getattr(computation, '_fn', computation),
+        getattr(computation, "_fn", computation),
         registry_token,
         registry_version,
         graph_token,
         graph_version,
     )
 
+
 @frozen(slots=True)
 class ExecutionPlan:
     """Compiled execution plan."""
+
     computation: Computation
-    dependencies: Tuple['PlanDependency', ...]
+    dependencies: Tuple["PlanDependency", ...]
     precompiled: Tuple[Tuple[str, DepKey, Registration], ...]
     lazy: Tuple[Tuple[str, DepKey], ...]
     dynamic: Tuple[Tuple[str, Any], ...]
@@ -163,7 +169,10 @@ class ExecutionPlan:
     graph_version: int
 
     def is_valid(self, registry_version: int, graph_version: int) -> bool:
-        return self.registry_version == registry_version and self.graph_version == graph_version
+        return (
+            self.registry_version == registry_version
+            and self.graph_version == graph_version
+        )
 
     def run(self, injector: Injector, overrides: dict) -> Result:
         resolve_precompiled = injector._resolve_precompiled
@@ -194,8 +203,11 @@ class ExecutionPlan:
         if self.lazy:
             resolved.update({name: make_lazy(dep_key) for name, dep_key in self.lazy})
         if self.dynamic:
-            resolved.update({name: resolve_dependency(dep_type) for name, dep_type in self.dynamic})
+            resolved.update(
+                {name: resolve_dependency(dep_type) for name, dep_type in self.dynamic}
+            )
         return self.computation.effect.run(resolved)
+
 
 @frozen(slots=True)
 class PlanDependency:
@@ -205,10 +217,12 @@ class PlanDependency:
     reg: Optional[Registration]
     is_lazy: bool = False
 
+
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
+
 
 class Injector:
     """Default injector with built-in progressive compilation."""
@@ -228,7 +242,9 @@ class Injector:
 
         # Use compiled plan (if present and valid)
         entry = self._plan_cache.get(comp_key)
-        if entry and entry.plan.is_valid(self._registry.get_global_version(), self._graph.get_version()):
+        if entry and entry.plan.is_valid(
+            self._registry.get_global_version(), self._graph.get_version()
+        ):
             return entry.plan.run(self, overrides)  # fast path
 
         # Normal execution
@@ -239,7 +255,9 @@ class Injector:
             compile_start = time.perf_counter()
             plan = self._compile(computation)
             compile_ms = (time.perf_counter() - compile_start) * 1000
-            self._plan_cache[comp_key] = PlanCacheEntry(plan=plan, compile_ms=compile_ms)
+            self._plan_cache[comp_key] = PlanCacheEntry(
+                plan=plan, compile_ms=compile_ms
+            )
 
         return result
 ```
@@ -299,13 +317,16 @@ class Injector:
 # Scenario: expensive external call
 import requests
 
+
 class Weather(dict):
     pass
+
 
 class WeatherService:
     def get_weather(self, city: str) -> Weather:
         # Slow and costly API call every time
         return requests.get(f"https://api.weather.com/{city}").json()
+
 
 # Solution: GlobalCache (shared across injectors)
 ```
@@ -352,6 +373,7 @@ flowchart LR
 
 ```python
 """GlobalCache (ADR-016)."""
+
 from cachetools import TTLCache
 from di_effect_compat.attrs import frozen
 from typing import Any, Callable, Type
@@ -360,12 +382,15 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
+
 @frozen(slots=True)
 class DIConfig:
     """DI configuration."""
+
     use_global_cache: bool = False
     cache_ttl: int = 3600
     cache_maxsize: int = 128
+
 
 class CachingInjector(Injector):
     """Injector with GlobalCache support."""
@@ -388,11 +413,12 @@ class CachingInjector(Injector):
         cache_key: Callable[[Any], str] = None,
     ):
         """Register a cached dependency."""
+
         def cached_factory(*args: Any, **kwargs: Any) -> Any:
             key = cache_key(*args, **kwargs) if cache_key else f"{dep_type.__name__}"
 
             if key in self._global_cache:
-                return self._global_cache[key] # cache hit
+                return self._global_cache[key]  # cache hit
 
             instance = factory(*args, **kwargs)
             self._global_cache[key] = instance

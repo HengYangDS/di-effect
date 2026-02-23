@@ -60,28 +60,37 @@ from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, ste
 from di_effect_dataeng.io_connectors.registry import register_binlog_io
 
 extract = extract_step(
-    name='extract_binlog',
+    name="extract_binlog",
     source={
-        'type': 'binlog',
-        'path': '/tmp/binlog.jsonl',
-        'format': 'binlog-jsonl',
-        'pk': {'daily_bars': 'bar_id', 'fundamentals': 'report_id'},
+        "type": "binlog",
+        "path": "/tmp/binlog.jsonl",
+        "format": "binlog-jsonl",
+        "pk": {"daily_bars": "bar_id", "fundamentals": "report_id"},
     },
-    outputs=('cdc_events',),
+    outputs=("cdc_events",),
     metadata={
-        'checkpoint.key': 'a_share_daily_bars:binlog',
-        'checkpoint.store.type': 'file',
-        'checkpoint.store.uri': '/tmp/cdc_checkpoint.json',
+        "checkpoint.key": "a_share_daily_bars:binlog",
+        "checkpoint.store.type": "file",
+        "checkpoint.store.uri": "/tmp/cdc_checkpoint.json",
     },
 )
 
-@step(name='merge_daily_bars_zipper', inputs=('cdc_events',), outputs=('bars_merge',))
-def merge_daily_bars_zipper(events):
-    ...
+
+@step(name="merge_daily_bars_zipper", inputs=("cdc_events",), outputs=("bars_merge",))
+def merge_daily_bars_zipper(events): ...
+
 
 spec = (
-    pipeline('a_share_binlog_cdc_pit')
-    .steps(extract, route_events, merge_daily_bars_zipper, merge_fundamentals_zipper, select_metrics, select_stream_checkpoint, ...)
+    pipeline("a_share_binlog_cdc_pit")
+    .steps(
+        extract,
+        route_events,
+        merge_daily_bars_zipper,
+        merge_fundamentals_zipper,
+        select_metrics,
+        select_stream_checkpoint,
+        ...,
+    )
     .build()
 )
 ```

@@ -138,12 +138,14 @@ from di_effect_core.injector.core import Injector
 injector = Injector()
 di = di.use(injector)
 
+
 @di.register
 class UserService:
     pass
 
+
 # Incorrect
-@di.component # Do not use Spring terminology
+@di.component  # Do not use Spring terminology
 class UserServiceLegacy:
     pass
 ```
@@ -168,21 +170,25 @@ from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
 
+
 # Correct
 @di.register(scope=Scope.SINGLETON)
 class Database:
     pass
 
+
 @di.register(scope=Scope.REQUEST)
 class RequestContext:
     pass
 
+
 # Incorrect
-@di.register(scope='REQUEST') # Do not use strings
+@di.register(scope="REQUEST")  # Do not use strings
 class BadRequestContext:
     pass
 
-@di.register(scope=Scope.PROTOTYPE) # Do not use Spring terminology
+
+@di.register(scope=Scope.PROTOTYPE)  # Do not use Spring terminology
 class BadPrototype:
     pass
 ```
@@ -209,23 +215,29 @@ from typing import Generic, TypeVar, Any
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class Provider(Generic[T]):
     pass
+
 
 class ServiceB:
     def method(self) -> Any:
         return None
 
+
 # Correct
 class Consumer:
-    def __init__(self, service: Lazy[Inject['ServiceB']]) -> None:
-        self.service = service # deferred evaluation
+    def __init__(self, service: Lazy[Inject["ServiceB"]]) -> None:
+        self.service = service  # deferred evaluation
+
 
 # Incorrect
 class ConsumerLegacy:
-    def __init__(self, service: Provider['ServiceB']) -> None: # Do not use JSR-330 terms
+    def __init__(
+        self, service: Provider["ServiceB"]
+    ) -> None:  # Do not use JSR-330 terms
         pass
 ```
 
@@ -260,9 +272,9 @@ ctx = {}
 effect.run(ctx)
 
 # Incorrect (avoid non-standard aliases)
-effect.chain(lambda x: Effect.pure(x * 2)) # Alias term
-effect.flatMap(lambda x: x * 2) # Scala term
-effect >>= (lambda x: x * 2) # Haskell operator
+effect.chain(lambda x: Effect.pure(x * 2))  # Alias term
+effect.flatMap(lambda x: x * 2)  # Scala term
+effect >>= lambda x: x * 2  # Haskell operator
 ```
 
 **Naming rationale**:
@@ -270,7 +282,7 @@ effect >>= (lambda x: x * 2) # Haskell operator
 - `flat_map`: Python community standard (RxPY, returns)
 - `map`: consistent with built-in `map()`
 - `pure`: functional programming convention
-- `run`: clearly conveys "execute effects"
+- `run`: conveys "execute effects"
 
 ### 2.2 Result Monad
 
@@ -295,13 +307,13 @@ from di_effect_core.result.core import Success
 
 logger = logging.getLogger(__name__)
 
-result = Success(42) # semantics are explicit
+result = Success(42)  # semantics are explicit
 if result.is_success():
     value = result.value
 
     # Enterprise features
-    result.with_tracing({'trace_id': '123'}).with_audit({'user': 'admin'})
-    for exc in result.error_chain: # distributed root-cause analysis
+    result.with_tracing({"trace_id": "123"}).with_audit({"user": "admin"})
+    for exc in result.error_chain:  # distributed root-cause analysis
         logger.error(exc)
 ```
 
@@ -333,18 +345,21 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
+
 class Database:
     pass
+
 
 # Correct
 def handler(db: Inject[Database]) -> Result[Exception, Database]:
     return Result.success(db)
 
+
 comp = Computation.from_function(handler)
-dep = comp.dep # concise name
+dep = comp.dep  # concise name
 
 # Incorrect (avoid aliases)
-comp = Computation.of(handler) # do not add aliases
+comp = Computation.of(handler)  # do not add aliases
 ```
 
 **Naming rationale**:
@@ -384,37 +399,47 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 
+
 class Database:
     def find_user(self, user_id: int) -> Any:
         return User()
 
+
 class PostgreSQL(Database):
     pass
 
+
 class User:
     pass
+
 
 class AppContext:
     def __init__(self, db: Database) -> None:
         self.db = db
 
+
 injector = Injector()
 di = di.use(injector)
+
 
 @di.register
 class UserService:
     def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
+
 # dep: DI metadata layer (infrastructure)
 comp = injector.get_computation(UserService)
-dep = comp.dep # MapBackend snapshot {'db': Database} - type-level
+dep = comp.dep  # MapBackend snapshot {'db': Database} - type-level
+
 
 # ctx: Effect layer (application)
 def get_user(id: int) -> Effect[AppContext, Error, User]:
-    def _run(ctx: AppContext) -> Result[Error, User]: # ctx = runtime value
+    def _run(ctx: AppContext) -> Result[Error, User]:  # ctx = runtime value
         return ctx.db.find_user(id)
+
     return Effect(_run)
+
 
 ctx = AppContext(db=PostgreSQL())
 result = get_user(42).run(ctx)
@@ -445,17 +470,20 @@ value. **See** Section 8.1, FAQ Q2
 ```python
 # Correct
 from typing import Any
-node = 'A'
+
+node = "A"
+
 
 def detect_cycles_correct(self) -> Any:
-    recursion_stack = [] # full name
+    recursion_stack = []  # full name
     cycle_start_index = recursion_stack.index(node)
     return cycle_start_index
 
+
 # Incorrect (avoid abbreviations)
 def detect_cycles_incorrect(self) -> Any:
-    rec_stack = [] # do not abbreviate
-    idx = rec_stack.index(node) # do not abbreviate
+    rec_stack = []  # do not abbreviate
+    idx = rec_stack.index(node)  # do not abbreviate
     return idx
 ```
 
@@ -478,8 +506,10 @@ def detect_cycles_incorrect(self) -> Any:
 ```python
 from di_effect_core.registry.registry import Registry
 
+
 class UserService:
     pass
+
 
 registry = Registry()
 
@@ -491,8 +521,8 @@ registry.resolve(UserService)
 registry.override(UserService, mock)
 
 # Incorrect
-registry.add(UserService, factory) # unclear semantics
-registry.get(UserService) # confused with dict
+registry.add(UserService, factory)  # unclear semantics
+registry.get(UserService)  # confused with dict
 ```
 
 ---
@@ -519,13 +549,15 @@ from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
 
+
 @di.register(scope=Scope.SINGLETON)
 class Service:
     def __init__(self) -> None:
         self._lock = threading.Lock()
 
+
 # Incorrect
-@di.register(threadsafe=True) # use underscore separation
+@di.register(threadsafe=True)  # use underscore separation
 class BadService:
     pass
 ```
@@ -544,22 +576,29 @@ class BadService:
 ```python
 # Correct
 from typing import Any
+
+
 class _HttpClient:
     async def get(self, url: str) -> Any:
-        return {'url': url}
+        return {"url": url}
+
 
 http_client = _HttpClient()
-url = 'https://example.com/data'
+url = "https://example.com/data"
+
 
 async def fetch_data() -> Any:
     result = await http_client.get(url)
     return result
 
+
 from di_effect_core.injector.asyncio import AsyncInjector
+
 
 async def run_flow() -> Any:
     async_injector = AsyncInjector()
     return await async_injector.run(fetch_data)
+
 
 # Incorrect (legacy name not allowed)
 # await async_injector.run_async(fetch_data)
@@ -585,17 +624,19 @@ async def run_flow() -> Any:
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.exceptions.cycle import DependencyCycleError
 
+
 class MissingDependencyError(Exception):
     pass
 
+
 # Correct
-dep_type = 'Database'
-cycle = ['UserService', 'Database']
+dep_type = "Database"
+cycle = ["UserService", "Database"]
 raise DependencyNotFoundError(f"Cannot find {dep_type}")
 raise DependencyCycleError(f"Cycle: {cycle}")
 
 # Incorrect
-raise MissingDependencyError('Database') # less precise semantics
+raise MissingDependencyError("Database")  # less precise semantics
 ```
 
 ---
@@ -649,16 +690,19 @@ Status: Approved # use Accepted
 ```python
 # Correct
 from typing import Any
-compilation_time = 10 # ms
+
+compilation_time = 10  # ms
 cache_hit_rate = 0.95
 
+
 def run_performance_check() -> Any:
-    return {'compilation_time': compilation_time, 'cache_hit_rate': cache_hit_rate}
+    return {"compilation_time": compilation_time, "cache_hit_rate": cache_hit_rate}
+
 
 performance_result = run_performance_check()
 
 # Incorrect
-build_time = 10 # compilation is not build
+build_time = 10  # compilation is not build
 ```
 
 ---
@@ -691,29 +735,35 @@ Section 2.4
 from typing import Callable, Generic, TypeVar, Any
 from di_effect_core.result.core import Result, Success
 
-R = TypeVar('R')
-E = TypeVar('E')
-T = TypeVar('T')
+R = TypeVar("R")
+E = TypeVar("E")
+T = TypeVar("T")
+
 
 class Database:
     def find_user(self, user_id: int) -> Any:
         return User(user_id)
 
+
 class UserNotFound(Exception):
     pass
+
 
 class User:
     def __init__(self, user_id: int) -> None:
         self.user_id = user_id
 
+
 # Type definition
 class Effect(Generic[R, E, T]):
     _run: Callable[[R], Result[E, T]]
 
+
 # Usage
 def get_user(id: int) -> Effect[Database, UserNotFound, User]:
-    def _run(ctx: Database) -> Result[UserNotFound, User]: # ctx is runtime value of R
+    def _run(ctx: Database) -> Result[UserNotFound, User]:  # ctx is runtime value of R
         return Success(ctx.find_user(id))
+
     return Effect(_run)
 ```
 
@@ -738,12 +788,14 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 # Correct
 from di_effect_core.injector.core import Injector
 
+
 class EmailService:
     def __init__(self) -> None:
         self.sent = []
 
     def send(self, to: str, msg: str) -> None:
         self.sent.append((to, msg))
+
 
 mock_email = EmailService()
 
@@ -817,22 +869,29 @@ test_injector = Injector()
 # Correct
 from typing import TypeVar, Any
 
-R = TypeVar('R')
+R = TypeVar("R")
 
 recursion_stack = []
+
+
 def load_config() -> Any:
-    return {'env': 'dev'}
+    return {"env": "dev"}
+
 
 class _Comp:
-    dep = {'db': 'Database'}
+    dep = {"db": "Database"}
+
 
 comp = _Comp()
 configuration = load_config()
 
 # Correct (enterprise exceptions)
-dep = comp.dep # dep is enterprise standard
-def _run(ctx: R) -> Any: # ctx is enterprise standard
+dep = comp.dep  # dep is enterprise standard
+
+
+def _run(ctx: R) -> Any:  # ctx is enterprise standard
     return ctx
+
 
 # Incorrect
 rec_stack = []

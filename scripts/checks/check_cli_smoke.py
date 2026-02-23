@@ -4,9 +4,12 @@
 # Imports
 # ============================================================================
 
+import os
 import shlex
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -42,11 +45,26 @@ app = typer.Typer(help='Smoke test CLI scripts.', add_completion=False)
 def run(
     ctx: typer.Context,
     verbose: bool = typer.Option(False, '--verbose', help='Print command output.'),
+    jobs: Optional[int] = typer.Option(
+        None,
+        '--jobs',
+        help='Parallel worker count (defaults to CPU-based).',
+    ),
+    timeout: Optional[float] = typer.Option(
+        None,
+        '--timeout',
+        help='Timeout in seconds for each CLI call.',
+    ),
+    check_version: bool = typer.Option(
+        True,
+        '--version/--no-version',
+        help='Enable or disable --version smoke checks.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(verbose=verbose)
+    args = SimpleNamespace(verbose=verbose, jobs=jobs, timeout=timeout, check_version=check_version)
     apply_cli_options(
         ctx,
         args,
@@ -76,53 +94,140 @@ def _command_to_argv(command: str) -> Optional[List[str]]:
     return tokens
 
 
-def _run_command(argv: List[str], env: dict, root: Path) -> Tuple[int, str]:
+def _run_command(
+    argv: List[str], env: dict, root: Path, timeout: Optional[float]
+) -> Tuple[int, str]:
     """Run command."""
-    result = subprocess.run(
-        argv,
-        check=False,
-        cwd=str(root),
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
-    output = (result.stdout or '') + (result.stderr or '')
-    return result.returncode, output
+    try:
+        result = subprocess.run(
+            argv,
+            check=False,
+            cwd=str(root),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            timeout=timeout,
+        )
+        output = (result.stdout or '') + (result.stderr or '')
+        return result.returncode, output
+    except subprocess.TimeoutExpired as exc:
+        output = ((exc.stdout or '') + (exc.stderr or '')).strip()
+        message = output or f'Timeout after {timeout:.1f}s'
+        return 124, message
 
 
-def _check_entry(entry, env: dict, root: Path, verbose: bool) -> List[Tuple[str, str, str]]:
+def _should_check_version(output: str) -> bool:
+    """Return whether to run --version checks."""
+    if '--version' not in output:
+        return False
+    return '--no-version' not in output
+
+
+def _check_entry(
+    entry,
+    env: dict,
+    root: Path,
+    verbose: bool,
+    timeout: Optional[float],
+    check_version: bool,
+) -> Tuple[List[Tuple[str, str, str]], List[str]]:
     """Build check entry."""
+    logs: List[str] = []
     argv = _command_to_argv(entry.command)
     if not argv:
-        return [(entry.command, '--help', 'invalid command')]
+        return [(entry.command, '--help', 'invalid command')], logs
     failures: List[Tuple[str, str, str]] = []
     help_args = [*argv, '--help']
-    code, output = _run_command(help_args, env, root)
+    code, output = _run_command(help_args, env, root, timeout)
     if verbose and output:
-        emit_line(output.strip())
+        logs.append(output.strip())
     if code != 0:
         failures.append((entry.command, '--help', output.strip()))
-        return failures
-    if '--version' in output:
-        code, version_output = _run_command([*argv, '--version'], env, root)
+        return failures, logs
+    if check_version and _should_check_version(output):
+        code, version_output = _run_command([*argv, '--version'], env, root, timeout)
         if verbose and version_output:
-            emit_line(version_output.strip())
+            logs.append(version_output.strip())
         if code != 0:
             failures.append((entry.command, '--version', version_output.strip()))
-    return failures
+    return failures, logs
 
 
-def _run(args) -> int:
-    """Run."""
-    root = repo_root()
-    env = apply_pythonpath()
-    entries = build_cli_inventory(root)
+def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
+    """Resolve worker count."""
+    if entry_count <= 0:
+        return 1
+    if requested is None:
+        env_jobs = os.environ.get('DI_EFFECT_CLI_SMOKE_JOBS')
+        if env_jobs:
+            try:
+                requested = int(env_jobs)
+            except ValueError:
+                requested = None
+    if requested is None:
+        cpu_count = os.cpu_count() or 4
+        requested = min(8, cpu_count)
+    requested = max(requested, 1)
+    return min(requested, entry_count)
+
+
+def _run_serial(entries, env: dict, root: Path, args) -> Tuple[List, List[str]]:
     failures = []
-
+    logs: List[str] = []
     for entry in entries:
-        failures.extend(_check_entry(entry, env, root, args.verbose))
+        entry_failures, entry_logs = _check_entry(
+            entry,
+            env,
+            root,
+            args.verbose,
+            args.timeout,
+            args.check_version,
+        )
+        failures.extend(entry_failures)
+        logs.extend(entry_logs)
+    return failures, logs
 
+
+def _run_parallel(entries, env: dict, root: Path, args, jobs: int) -> Tuple[List, List[str]]:
+    results: List[Tuple[int, List[Tuple[str, str, str]], List[str]]] = []
+    with ThreadPoolExecutor(max_workers=jobs) as executor:
+        future_map = {
+            executor.submit(
+                _check_entry,
+                entry,
+                env,
+                root,
+                args.verbose,
+                args.timeout,
+                args.check_version,
+            ): idx
+            for idx, entry in enumerate(entries)
+        }
+        for future in as_completed(future_map):
+            idx = future_map[future]
+            try:
+                entry_failures, entry_logs = future.result()
+            except Exception as exc:
+                entry = entries[idx]
+                entry_failures = [(entry.command, 'exception', str(exc))]
+                entry_logs = []
+            results.append((idx, entry_failures, entry_logs))
+    failures = []
+    logs: List[str] = []
+    for _, entry_failures, entry_logs in sorted(results, key=lambda item: item[0]):
+        failures.extend(entry_failures)
+        logs.extend(entry_logs)
+    return failures, logs
+
+
+def _emit_logs(verbose: bool, logs: List[str]) -> None:
+    if verbose and logs:
+        for message in logs:
+            emit_line(message)
+
+
+def _emit_results(failures: List[Tuple[str, str, str]]) -> int:
     if failures:
         emit_line('CLI smoke failures:')
         for command, flag, message in failures:
@@ -132,6 +237,20 @@ def _run(args) -> int:
         return 1
     emit_line('CLI smoke checks passed.')
     return 0
+
+
+def _run(args) -> int:
+    """Run."""
+    root = repo_root()
+    env = apply_pythonpath()
+    entries = build_cli_inventory(root)
+    jobs = _resolve_jobs(len(entries), args.jobs)
+    if jobs == 1:
+        failures, logs = _run_serial(entries, env, root, args)
+    else:
+        failures, logs = _run_parallel(entries, env, root, args, jobs)
+    _emit_logs(args.verbose, logs)
+    return _emit_results(failures)
 
 
 # ============================================================================

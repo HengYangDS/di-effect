@@ -12,6 +12,8 @@ This folder centralizes linting and formatting configs used by repo tooling and 
 - `markdown/mermaid.json`: Mermaid CLI config (scripts.checks.check_mermaid_render).
 - `markdown/.mdformat.toml`: mdformat config (scripts.run.run_markdown_format).
 - `import-linter/import-linter.ini`: Import Linter config (scripts.run.run_import_linter).
+- `bandit.toml`: Bandit config (scripts.run.run_bandit).
+- `docstr-coverage.yaml`: docstr-coverage config (scripts.run.run_docstr_coverage).
 
 Baselines live under `rules/lint/baselines/` (Vale + pydoclint). Docstring lint config lives in
 `pyproject.toml` under `tool.pydoclint`.

@@ -53,27 +53,24 @@ from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 extract = extract_step(
-    name='extract_cdc',
-    source=rdbms_source(table='cdc_events', database='/tmp/cdc.db'),
-    outputs=('bars_cdc',),
+    name="extract_cdc",
+    source=rdbms_source(table="cdc_events", database="/tmp/cdc.db"),
+    outputs=("bars_cdc",),
     metadata={
-        'sql.path': '/tmp/cdc_events.sql',
-        'sql.dialect': 'mysql',
-        'checkpoint.key': 'a_share_daily_bars:cdc',
-        'checkpoint.store.type': 'file',
-        'checkpoint.store.uri': '/tmp/cdc_checkpoint.json',
+        "sql.path": "/tmp/cdc_events.sql",
+        "sql.dialect": "mysql",
+        "checkpoint.key": "a_share_daily_bars:cdc",
+        "checkpoint.store.type": "file",
+        "checkpoint.store.uri": "/tmp/cdc_checkpoint.json",
     },
 )
 
-@step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
-def merge_zipper(events):
-    ...
 
-spec = (
-    pipeline('a_share_daily_cdc_pit')
-    .steps(extract, merge_zipper, ...)
-    .build()
-)
+@step(name="merge_zipper", inputs=("bars_cdc",), outputs=("merge_output",))
+def merge_zipper(events): ...
+
+
+spec = pipeline("a_share_daily_cdc_pit").steps(extract, merge_zipper, ...).build()
 ```
 
 ---

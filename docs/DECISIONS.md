@@ -78,7 +78,7 @@ Time: 10 minutes
 
 - Simple and explicit
 - Type-safe
-- Easy to test with mocks
+- Testable with mocks
 
 ### Use Case 2: Expensive Resource (DB Connection)
 
@@ -275,6 +275,7 @@ def fetch_data(symbol: str) -> Effect[Config, str, dict]:
     def _fetch(ctx: Config) -> Result[str, dict]:
         # Use ctx.api_key, can return Failure
         pass
+
     return Effect(_fetch)
 ```
 
@@ -293,6 +294,7 @@ def fetch_data(symbol: str) -> Effect[Config, str, dict]:
 def extract(repo: Inject[DataRepository]) -> list:
     return repo.fetch_all()
 
+
 @step
 def transform(data: list) -> list:
     return [process(item) for item in data]
@@ -302,7 +304,7 @@ def transform(data: list) -> list:
 
 - Services injected into steps
 - Declarative pipeline
-- Easy to test
+- Testable with focused fixtures
 
 ### Combination 4: Pipeline + Result
 
@@ -327,15 +329,13 @@ def validate_data(data: list) -> Result[str, list]:
 **When**: Building quantitative data platform
 
 ```python
-pipeline("quant_daily")
-    .steps(
-        extract_cdc_events,
-        normalize_events,
-        apply_to_pit_table,
-        compute_factors,
-        load_to_warehouse
-    )
-    .build()
+pipeline("quant_daily").steps(
+    extract_cdc_events,
+    normalize_events,
+    apply_to_pit_table,
+    compute_factors,
+    load_to_warehouse,
+).build()
 ```
 
 **Benefits**:
@@ -377,7 +377,7 @@ pipeline("quant_daily")
 
 | Factor          | Effect[R,E,T]           | Direct Execution           |
 | --------------- | ----------------------- | -------------------------- |
-| **Testability** | Easy (mock context)     | Harder                     |
+| **Testability** | Testable (mock context) | Harder                     |
 | **Flexibility** | Multiple contexts       | Single execution path      |
 | **Simplicity**  | More complex            | Straightforward            |
 | **Performance** | Lambda overhead         | Direct call                |
@@ -477,6 +477,7 @@ pipeline("quant_daily")
 # Global singleton injector
 GLOBAL_INJECTOR = Injector()
 
+
 def some_function():
     service = GLOBAL_INJECTOR.resolve(MyService)
 ```
@@ -531,7 +532,7 @@ class Service:
         self,
         db: Inject[Lazy[Database]],
         cache: Inject[Lazy[Cache]],
-        logger: Inject[Lazy[Logger]]  # All lazy!
+        logger: Inject[Lazy[Logger]],  # All lazy!
     ):
         pass
 ```
@@ -547,10 +548,7 @@ class Service:
 ```python
 class Service:
     def __init__(
-        self,
-        db: Inject[Database],
-        cache: Inject[Cache],
-        logger: Inject[Logger]
+        self, db: Inject[Database], cache: Inject[Cache], logger: Inject[Logger]
     ):
         pass
 ```
@@ -608,9 +606,11 @@ def giant_transformation(data: list) -> list:
 def parse_data(data: list) -> list:
     pass
 
+
 @step
 def validate_data(data: list) -> list:
     pass
+
 
 @step
 def enrich_data(data: list) -> list:

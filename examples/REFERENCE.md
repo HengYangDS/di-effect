@@ -31,11 +31,15 @@ done
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
-class Database: pass
+
+class Database:
+    pass
+
 
 class UserService:
     def __init__(self, db: Inject[Database]):
         self.db = db
+
 
 injector = Injector()
 injector.register(Database)
@@ -57,10 +61,12 @@ service = injector.resolve(UserService)  # Automatic wiring!
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success, Failure
 
+
 def divide(a: float, b: float) -> Result[str, float]:
     if b == 0:
         return Failure(error="Division by zero")
     return Success(value=a / b)
+
 
 result = divide(10, 2)
 if result.is_success():
@@ -83,12 +89,15 @@ else:
 ```python
 from di_effect_core.runtime.effect import Effect
 
+
 class Config:
     def __init__(self, api_key: str):
         self.api_key = api_key
 
+
 def get_api_key() -> Effect[Config, str, str]:
     return Effect(lambda ctx: Success(value=ctx.api_key))
+
 
 config = Config(api_key="secret123")
 result = get_api_key().run(config)
@@ -110,13 +119,16 @@ result.value  # "secret123"
 from di_effect_data.pipeline.steps import step, pipeline
 import di_effect_data.runtime as runtime
 
+
 @step
 def extract_data(source: str) -> list:
     return [1, 2, 3]
 
+
 @step
 def transform_data(data: list) -> list:
     return [x * 2 for x in data]
+
 
 spec = pipeline("my_pipeline").steps(extract_data, transform_data).build()
 result = runtime.run(spec, source="data.csv")
@@ -181,9 +193,7 @@ cdc_events = normalize_cdc_events(raw_events, pk_cols=["symbol"])
 
 # Apply to build zipper (SCD2)
 zipper_state = apply_cdc_events(
-    current_state=[],
-    cdc_events=cdc_events,
-    pk_cols=["symbol"]
+    current_state=[], cdc_events=cdc_events, pk_cols=["symbol"]
 )
 ```
 
@@ -196,14 +206,16 @@ import json
 import sys
 from datetime import datetime
 
+
 def log(level, message, **context):
     entry = {
         "timestamp": datetime.utcnow().isoformat() + "Z",
         "level": level,
         "message": message,
-        **context
+        **context,
     }
     sys.stdout.write(json.dumps(entry) + "\n")
+
 
 log("INFO", "Pipeline started", trade_date="2026-01-02", rows=1000)
 ```
@@ -238,6 +250,7 @@ injector.register(UserService)
 ```python
 from di_effect_core.runtime.lazy import Lazy
 
+
 class A:
     def __init__(self, b: Inject[Lazy[B]]):
         self.b = b
@@ -255,10 +268,11 @@ class A:
 
 ```python
 # Wrong
-def __init__(self, db: Inject[str]):
+def __init__(self, db: Inject[str]) -> None: ...
+
 
 # Correct
-def __init__(self, db: Inject[Database]):
+def __init__(self, db: Inject[Database]) -> None: ...
 ```
 
 ---
@@ -283,9 +297,11 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 def fetch_data_a() -> dict:  # Runs in parallel
     return {...}
 
+
 @step
 def fetch_data_b() -> dict:  # Runs in parallel
     return {...}
+
 
 @step
 def combine(a: dict, b: dict) -> dict:  # Waits for both
@@ -298,11 +314,7 @@ def combine(a: dict, b: dict) -> dict:  # Waits for both
 
 ```python
 # Effect doesn't execute until .run()
-effect = (
-    fetch_expensive_data()
-    .flat_map(process_data)
-    .flat_map(save_results)
-)
+effect = fetch_expensive_data().flat_map(process_data).flat_map(save_results)
 
 # Only executes when needed
 result = effect.run(context)

@@ -54,7 +54,6 @@ class Timer:
         timer.start()
         # ... do work ...
         timer.stop()  # Logs duration
-
     """
 
     name: str

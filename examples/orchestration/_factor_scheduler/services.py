@@ -25,8 +25,8 @@ from examples.orchestration._factor_scheduler.constants import UPLOAD_SLEEP_S
 class DatabaseConnection:
     """Database connection for historical data.
 
-    Simulates connection to time-series database (e.g., DolphinDB, ClickHouse).
-    In production, this would be a real connection pool with retry logic.
+    Simulates connection to time-series database (e.g., DolphinDB, ClickHouse). In production, this
+    would be a real connection pool with retry logic.
     """
 
     def __init__(self) -> None:

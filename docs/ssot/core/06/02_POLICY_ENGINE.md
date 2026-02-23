@@ -100,11 +100,13 @@ from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.policy.rule import PolicyRule
 from di_effect_core.diagnostics.validation import issue
 
+
 def rule(ctx: PolicyContext):
-    if ctx.data.get('feature.enabled') is True and not ctx.data.get('feature.owner'):
-        return [issue('feature.owner is required', key='feature.owner')]
+    if ctx.data.get("feature.enabled") is True and not ctx.data.get("feature.owner"):
+        return [issue("feature.owner is required", key="feature.owner")]
     return []
 
+
 engine = PolicyEngine()
-engine.register(PolicyRule(name='feature_owner', scopes=('pipeline',), handler=rule))
+engine.register(PolicyRule(name="feature_owner", scopes=("pipeline",), handler=rule))
 ```

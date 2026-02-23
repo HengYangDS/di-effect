@@ -93,43 +93,43 @@ from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pi
 
 # Step 1: Generate data map snapshot
 spec = _build_quant_daily_pipeline(...)
-snapshot = build_data_map_snapshot(spec, snapshot_time='2026-01-02T09:30:00')
+snapshot = build_data_map_snapshot(spec, snapshot_time="2026-01-02T09:30:00")
 
 # Step 2: Extract lineage graph
 lineage = LineageGraph()
-for edge in snapshot.get('lineage', []):
-    lineage.add(edge['from'], edge['to'], metadata={'pipeline': spec.name})
+for edge in snapshot.get("lineage", []):
+    lineage.add(edge["from"], edge["to"], metadata={"pipeline": spec.name})
 
 # Step 3: Run quality checks (builtin)
 builtin_checks = resolve_quality_checks(
-    ('row_count', 'schema'),
+    ("row_count", "schema"),
     params={
-        'row_count': {'min_rows': 1},
-        'schema': {'expected': ['trade_date', 'symbol', 'open', 'close', 'volume']},
-    }
+        "row_count": {"min_rows": 1},
+        "schema": {"expected": ["trade_date", "symbol", "open", "close", "volume"]},
+    },
 )
 builtin_report = run_quality_checks(rows, builtin_checks)
 
 # Step 4: Run Great Expectations checks
 ge_expectations = [
     {
-        'expectation_type': 'expect_column_values_to_not_be_null',
-        'kwargs': {'column': 'symbol'},
+        "expectation_type": "expect_column_values_to_not_be_null",
+        "kwargs": {"column": "symbol"},
     },
     {
-        'expectation_type': 'expect_column_values_to_be_between',
-        'kwargs': {'column': 'close', 'min_value': 0},
+        "expectation_type": "expect_column_values_to_be_between",
+        "kwargs": {"column": "close", "min_value": 0},
     },
 ]
 ge_report = run_great_expectations_checks(rows, ge_expectations)
 
 # Step 5: Run Soda checks
-soda_checks_yaml = '''
+soda_checks_yaml = """
 checks for dataset:
   - row_count > 0
   - missing_count(symbol) = 0
   - min(close) > 0
-'''
+"""
 soda_report = run_soda_checks(rows, soda_checks_yaml)
 ```
 
@@ -216,28 +216,30 @@ python -m examples.governance_and_quality.quality_lineage
 
 ```python
 from di_effect_data.data_map import build_data_map_snapshot
-from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
+from examples.solutions.data_platform._shared._health_snapshot_utils import (
+    apply_health_template,
+)
 
 # Define critical pipeline (real-time minute bars)
 spec = pipeline(
-    'hot_path_health_snapshot',
+    "hot_path_health_snapshot",
     metadata={
-        'catalog.tier': 'gold',            # Production-critical tier
-        'workload.class': 'hot',           # Real-time workload
-        'ownership.team': 'platform',
-    }
+        "catalog.tier": "gold",  # Production-critical tier
+        "workload.class": "hot",  # Real-time workload
+        "ownership.team": "platform",
+    },
 ).steps(
-    ingest_tick_events,    # Tick data ingestion
-    minute_base_v0,        # Minute bar aggregation
-    minute_patch,          # Data quality patches
-    publish_minute_rt,     # Publish to consumers
+    ingest_tick_events,  # Tick data ingestion
+    minute_base_v0,  # Minute bar aggregation
+    minute_patch,  # Data quality patches
+    publish_minute_rt,  # Publish to consumers
 )
 
 # Generate data map snapshot
 snapshot = build_data_map_snapshot(spec, snapshot_time=datetime.now())
 
 # Apply health monitoring template to critical dataset
-apply_health_template(snapshot, 'ds://market/minute_rt')
+apply_health_template(snapshot, "ds://market/minute_rt")
 ```
 
 **Hot Path SLA Example**:
@@ -248,9 +250,9 @@ apply_health_template(snapshot, 'ds://market/minute_rt')
     "dataset": "ds://market/minute_rt",
     "health": {
         "sla": {
-            "latency_ms": 1000,        # Max 1 second processing delay
-            "freshness_sec": 60,       # Data must be < 60 seconds old
-            "availability": 0.9999,    # 99.99% uptime (4 nines)
+            "latency_ms": 1000,  # Max 1 second processing delay
+            "freshness_sec": 60,  # Data must be < 60 seconds old
+            "availability": 0.9999,  # 99.99% uptime (4 nines)
         },
         "alerts": [
             {
@@ -264,7 +266,7 @@ apply_health_template(snapshot, 'ds://market/minute_rt')
                 "action": "slack_notify",
             },
         ],
-    }
+    },
 }
 ```
 
@@ -296,7 +298,7 @@ python -m examples.governance_and_quality.hotpath_monitoring
 # Export to Prometheus metrics
 from di_effect_governance.observability import export_prometheus_metrics
 
-metrics = export_prometheus_metrics(snapshot, dataset='ds://market/minute_rt')
+metrics = export_prometheus_metrics(snapshot, dataset="ds://market/minute_rt")
 # Generates:
 # - pipeline_latency_ms{dataset="minute_rt", pipeline="hot_path"} 850
 # - pipeline_freshness_sec{dataset="minute_rt"} 45
@@ -327,32 +329,32 @@ from di_effect_governance.datahub import emit_datahub_catalog
 # Define catalog entry
 entry = CatalogEntry(
     asset=DataAssetRef(
-        name='ds://raw/a_share/daily_bars',
-        owner='data-platform',
-        tags=('raw', 'a_share'),
-        metadata={'tier': 'bronze'},
+        name="ds://raw/a_share/daily_bars",
+        owner="data-platform",
+        tags=("raw", "a_share"),
+        metadata={"tier": "bronze"},
     ),
-    description='A-share daily bars (raw, PIT)',
-    schema={'name': 'a_share_daily_bars', 'version': '1'},
+    description="A-share daily bars (raw, PIT)",
+    schema={"name": "a_share_daily_bars", "version": "1"},
     metadata={
-        'governance.classification': 'internal',
-        'governance.region': 'cn-hk',
+        "governance.classification": "internal",
+        "governance.region": "cn-hk",
     },
 )
 
 # Generate DataHub payload
 payload = build_datahub_catalog_payload(
     entry,
-    platform='dolphindb',  # Data platform (dolphindb, snowflake, etc.)
-    env='PROD',            # Environment (PROD, DEV, etc.)
+    platform="dolphindb",  # Data platform (dolphindb, snowflake, etc.)
+    env="PROD",  # Environment (PROD, DEV, etc.)
 )
 
 # Emit to DataHub (optional, requires DataHub instance)
 emit_datahub_catalog(
     entry,
-    platform='dolphindb',
-    env='PROD',
-    server='http://datahub.company.com:8080',
+    platform="dolphindb",
+    env="PROD",
+    server="http://datahub.company.com:8080",
 )
 ```
 
@@ -466,9 +468,9 @@ from di_effect_governance.datahub import emit_datahub_catalog
 for entry in extract_catalog_entries(pipeline_spec):
     emit_datahub_catalog(
         entry,
-        platform='dolphindb',
-        env='PROD',
-        server=os.getenv('DATAHUB_URL'),
+        platform="dolphindb",
+        env="PROD",
+        server=os.getenv("DATAHUB_URL"),
     )
 ```
 
@@ -483,8 +485,9 @@ metrics = export_prometheus_metrics(snapshot)
 
 # Write to Prometheus pushgateway
 import requests
+
 requests.post(
-    'http://prometheus-pushgateway:9091/metrics/job/di_effect',
+    "http://prometheus-pushgateway:9091/metrics/job/di_effect",
     data=metrics,
 )
 ```
@@ -505,7 +508,7 @@ requests.post(
 
 ```python
 # In daily orchestration (Airflow/Dagster)
-@dag(schedule_interval='@daily')
+@dag(schedule_interval="@daily")
 def daily_quality_validation():
     # Step 1: Run pipeline
     pipeline_result = run_quant_daily_pipeline()
@@ -514,17 +517,17 @@ def daily_quality_validation():
     snapshot = build_data_map_snapshot(pipeline_result.spec)
 
     # Step 3: Run quality checks on all datasets
-    for dataset in snapshot['datasets']:
-        rows = load_dataset(dataset['name'])
+    for dataset in snapshot["datasets"]:
+        rows = load_dataset(dataset["name"])
         checks = resolve_quality_checks(
-            ('row_count', 'schema', 'nulls'),
-            params={'row_count': {'min_rows': 100}},
+            ("row_count", "schema", "nulls"),
+            params={"row_count": {"min_rows": 100}},
         )
         report = run_quality_checks(rows, checks)
 
         # Step 4: Alert on failures
         if not report.ok:
-            send_alert(dataset['name'], report.failures)
+            send_alert(dataset["name"], report.failures)
 ```
 
 **Production Metrics**:
@@ -559,19 +562,23 @@ Trading Strategies
 **Health Template**:
 
 ```python
-apply_health_template(snapshot, 'ds://market/minute_rt', sla={
-    'latency_p99_ms': 1000,      # 99th percentile <1s
-    'freshness_sec': 60,
-    'availability': 0.9999,
-    'alerts': [
-        {
-            'severity': 'critical',
-            'condition': 'latency_p99_ms > 1000',
-            'action': 'page_oncall',
-            'cooldown': 300,  # Only page once per 5 minutes
-        },
-    ],
-})
+apply_health_template(
+    snapshot,
+    "ds://market/minute_rt",
+    sla={
+        "latency_p99_ms": 1000,  # 99th percentile <1s
+        "freshness_sec": 60,
+        "availability": 0.9999,
+        "alerts": [
+            {
+                "severity": "critical",
+                "condition": "latency_p99_ms > 1000",
+                "action": "page_oncall",
+                "cooldown": 300,  # Only page once per 5 minutes
+            },
+        ],
+    },
+)
 ```
 
 **Impact**:
@@ -592,7 +599,7 @@ apply_health_template(snapshot, 'ds://market/minute_rt', sla={
 
 ```python
 # Developer writes pipeline spec
-spec = pipeline('new_factor_pipeline').steps(...)
+spec = pipeline("new_factor_pipeline").steps(...)
 
 # CI/CD automatically extracts catalog entries
 entries = extract_catalog_entries_from_spec(spec)
@@ -625,10 +632,12 @@ Run quality checks in parallel across datasets:
 ```python
 from concurrent.futures import ThreadPoolExecutor
 
+
 def validate_dataset(dataset_name):
     rows = load_dataset(dataset_name)
-    checks = resolve_quality_checks(('row_count', 'schema', 'nulls'))
+    checks = resolve_quality_checks(("row_count", "schema", "nulls"))
     return run_quality_checks(rows, checks)
+
 
 # Parallel execution
 with ThreadPoolExecutor(max_workers=8) as executor:
@@ -652,7 +661,7 @@ import hashlib
 
 # Generate cache key from spec
 spec_hash = hashlib.sha256(str(spec.edges).encode()).hexdigest()
-cache_key = f'lineage_{spec_hash}.json'
+cache_key = f"lineage_{spec_hash}.json"
 
 # Try cache first
 if cache_exists(cache_key):
@@ -681,11 +690,16 @@ else:
 ```python
 # ❌ SLOW: Great Expectations for simple check (30 seconds)
 ge_expectations = [
-    {'expectation_type': 'expect_table_row_count_to_be_between', 'kwargs': {'min_value': 1}}
+    {
+        "expectation_type": "expect_table_row_count_to_be_between",
+        "kwargs": {"min_value": 1},
+    }
 ]
 
 # ✅ FAST: Builtin check (50 ms)
-builtin_checks = resolve_quality_checks(('row_count',), params={'row_count': {'min_rows': 1}})
+builtin_checks = resolve_quality_checks(
+    ("row_count",), params={"row_count": {"min_rows": 1}}
+)
 ```
 
 ### Pitfall 2: Missing Lineage Metadata
@@ -698,17 +712,17 @@ builtin_checks = resolve_quality_checks(('row_count',), params={'row_count': {'m
 
 ```python
 # ❌ WRONG: No metadata
-lineage.add(upstream='ds://raw/bars', downstream='ds://mart/factors')
+lineage.add(upstream="ds://raw/bars", downstream="ds://mart/factors")
 
 # ✅ CORRECT: With metadata
 lineage.add(
-    upstream='ds://raw/bars',
-    downstream='ds://mart/factors',
+    upstream="ds://raw/bars",
+    downstream="ds://mart/factors",
     metadata={
-        'pipeline': spec.name,
-        'timestamp': datetime.now().isoformat(),
-        'transform': 'factor_calculation',
-    }
+        "pipeline": spec.name,
+        "timestamp": datetime.now().isoformat(),
+        "transform": "factor_calculation",
+    },
 )
 ```
 
@@ -722,11 +736,11 @@ lineage.add(
 
 ```python
 # ❌ WRONG: Always emit (including dev/test)
-emit_datahub_catalog(entry, platform='dolphindb', env='PROD')
+emit_datahub_catalog(entry, platform="dolphindb", env="PROD")
 
 # ✅ CORRECT: Only emit in production
-if os.getenv('ENVIRONMENT') == 'production':
-    emit_datahub_catalog(entry, platform='dolphindb', env='PROD', server=PROD_URL)
+if os.getenv("ENVIRONMENT") == "production":
+    emit_datahub_catalog(entry, platform="dolphindb", env="PROD", server=PROD_URL)
 ```
 
 ---
@@ -769,11 +783,12 @@ echo $DI_EFFECT_DATAHUB_URL
 
 ```python
 # ❌ WRONG: No dataset URI
-@step(outputs=('bars',))
+@step(outputs=("bars",))
 def extract_bars(): ...
 
+
 # ✅ CORRECT: Dataset URI for lineage tracking
-@step(outputs=('ds://raw/market/bars',))
+@step(outputs=("ds://raw/market/bars",))
 def extract_bars(): ...
 ```
 

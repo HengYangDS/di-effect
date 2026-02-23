@@ -60,7 +60,7 @@ Minimal usage (Python):
 from di_effect_dataeng.schema_checkpoint import build_schema_checkpoint
 from di_effect_dataeng.schema_checkpoint import validate_schema_checkpoint
 
-checkpoint = build_schema_checkpoint(frame, name='orders', version='v1')
+checkpoint = build_schema_checkpoint(frame, name="orders", version="v1")
 validate_schema_checkpoint(frame, checkpoint)
 ```
 

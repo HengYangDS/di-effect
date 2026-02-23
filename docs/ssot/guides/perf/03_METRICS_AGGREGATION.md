@@ -23,7 +23,7 @@ import logging
 
 from di_effect_core.injector.metrics import MetricsAggregator
 
-logging.basicConfig(level='INFO', format='%(message)s')
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
 # Initialize aggregator
@@ -54,6 +54,7 @@ Monitor performance when resolving multiple dependencies at startup:
 
 ```python
 from di_effect_core.injector.metrics import MetricsAggregator
+
 
 def initialize_services(injector, service_types):
     """Initialize services with performance monitoring."""
@@ -113,6 +114,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 def monitor_resolution_health(aggregator, injector):
     """Alert on unhealthy resolution patterns."""
     summary = aggregator.summary()
@@ -126,8 +128,7 @@ def monitor_resolution_health(aggregator, injector):
     # Check cache hit rate
     if summary.avg_cache_hit_rate < 0.8:
         logger.warning(
-            f"Low cache hit rate: {summary.avg_cache_hit_rate:.1%} "
-            f"(expected >80%)"
+            f"Low cache hit rate: {summary.avg_cache_hit_rate:.1%} " f"(expected >80%)"
         )
 
     # Check depth utilization
@@ -141,9 +142,7 @@ def monitor_resolution_health(aggregator, injector):
 
     # Check cache pressure
     if summary.max_cache_pressure > 0.8:
-        logger.warning(
-            f"Cache pressure at {summary.max_cache_pressure:.1%} of limit"
-        )
+        logger.warning(f"Cache pressure at {summary.max_cache_pressure:.1%} of limit")
 ```
 
 ### 4. Request-Scoped Metrics
@@ -156,8 +155,9 @@ from di_effect_core.injector.metrics import MetricsAggregator
 
 # Thread-local aggregator for request scope
 _request_aggregator: ContextVar[MetricsAggregator] = ContextVar(
-    '_request_aggregator', default=None
+    "_request_aggregator", default=None
 )
+
 
 def start_request_metrics():
     """Initialize metrics aggregator for request."""
@@ -165,11 +165,13 @@ def start_request_metrics():
     _request_aggregator.set(aggregator)
     return aggregator
 
+
 def record_request_metric(metrics):
     """Record metrics in current request scope."""
     aggregator = _request_aggregator.get()
     if aggregator:
         aggregator.record(metrics)
+
 
 def end_request_metrics():
     """Finalize request metrics and log summary."""
@@ -186,6 +188,7 @@ def end_request_metrics():
 
     _request_aggregator.set(None)
     return summary
+
 
 # Usage in HTTP handler
 def handle_request(request):
@@ -288,6 +291,7 @@ summary = aggregator.summary()
 data = summary.to_dict()
 
 import json
+
 json.dumps(data, indent=2)
 ```
 
@@ -382,16 +386,15 @@ Integrate with Prometheus, Datadog, etc.:
 from prometheus_client import Histogram, Counter
 
 resolution_time = Histogram(
-    'di_resolution_time_seconds',
-    'Dependency resolution time',
-    buckets=[0.001, 0.005, 0.010, 0.025, 0.050, 0.100]
+    "di_resolution_time_seconds",
+    "Dependency resolution time",
+    buckets=[0.001, 0.005, 0.010, 0.025, 0.050, 0.100],
 )
 
 cache_hit_rate = Histogram(
-    'di_cache_hit_rate',
-    'Cache hit rate',
-    buckets=[0.0, 0.5, 0.8, 0.9, 0.95, 0.99, 1.0]
+    "di_cache_hit_rate", "Cache hit rate", buckets=[0.0, 0.5, 0.8, 0.9, 0.95, 0.99, 1.0]
 )
+
 
 def export_to_prometheus(summary):
     """Export aggregated metrics to Prometheus."""
@@ -434,6 +437,7 @@ def check_anomalies(summary, baseline):
 import pytest
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.metrics import MetricsAggregator
+
 
 def test_aggregator_percentiles():
     """Verify percentile calculation."""

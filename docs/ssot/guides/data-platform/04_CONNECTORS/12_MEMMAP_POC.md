@@ -52,26 +52,28 @@ File: `examples/data_ingestion/memmap_storage.py`
 from di_effect_data.memmap.steps import memmap_source_step, memmap_sink_step
 from di_effect_data.pipeline.steps import pipeline, step
 
-@step(inputs=('raw',), outputs=('scaled',))
+
+@step(inputs=("raw",), outputs=("scaled",))
 def scale_array(data):
     return data * 2.0
 
+
 extract = memmap_source_step(
-    name='extract_memmap',
-    path='/tmp/input.dat',
-    dtype='float32',
+    name="extract_memmap",
+    path="/tmp/input.dat",
+    dtype="float32",
     shape=(4, 3),
-    outputs=('raw',),
+    outputs=("raw",),
 )
 load = memmap_sink_step(
-    name='load_memmap',
-    path='/tmp/output.dat',
-    dtype='float32',
+    name="load_memmap",
+    path="/tmp/output.dat",
+    dtype="float32",
     shape=(4, 3),
-    inputs=('scaled',),
+    inputs=("scaled",),
 )
 
-spec = pipeline('memmap_etl').steps(extract, scale_array, load).build()
+spec = pipeline("memmap_etl").steps(extract, scale_array, load).build()
 ```
 
 Expected Mermaid shape:
@@ -94,29 +96,31 @@ from di_effect_data.memmap.steps import memmap_sink_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 
-@step(inputs=('factors_raw',), outputs=('factors_scaled',))
+
+@step(inputs=("factors_raw",), outputs=("factors_scaled",))
 def scale_factors(rows):
     return rows * 2.0
 
+
 extract = dolphindb_source(
-    script_path='ddb/read_factors.dos',
-    target_table='factor_snapshot',
-    database='dfs://warehouse',
+    script_path="ddb/read_factors.dos",
+    target_table="factor_snapshot",
+    database="dfs://warehouse",
 )
 
 load = memmap_sink_step(
-    name='load_memmap_dir',
-    path='/tmp/factor_memmap',
-    dtype='float32',
+    name="load_memmap_dir",
+    path="/tmp/factor_memmap",
+    dtype="float32",
     shape=(2, 3),
-    inputs=('factors_scaled',),
-    layout='dir',
+    inputs=("factors_scaled",),
+    layout="dir",
     shard_rows=2,
-    files=('part-0000.dat', 'part-0001.dat', 'part-0002.dat'),
-    manifest='factors.manifest.json',
+    files=("part-0000.dat", "part-0001.dat", "part-0002.dat"),
+    manifest="factors.manifest.json",
 )
 
-spec = pipeline('a_share_ddb_to_memmap_dir').steps(extract, scale_factors, load).build()
+spec = pipeline("a_share_ddb_to_memmap_dir").steps(extract, scale_factors, load).build()
 ```
 
 Memmap dir layout (concept):

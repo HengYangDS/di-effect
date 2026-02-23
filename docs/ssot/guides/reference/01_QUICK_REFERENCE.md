@@ -59,29 +59,34 @@ from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 
+
 class Databasee:
-    def get_user(self, user_id: int) -> 'User':
+    def get_user(self, user_id: int) -> "User":
         return User(user_id)
+
 
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
+
 
 # Layer 0: Result[E, T]
 result = Result.success(42)
 
 # Layer 1: Effect[R, E, T] - pure composition
 effect = Effect.pure(42).map(lambda x: x * 2)
-effect_result = effect.run({}) # Result[Exception, int]
+effect_result = effect.run({})  # Result[Exception, int]
 effect_message = effect_result.fold(
     lambda error: f"Error: {error}",
     lambda value: f"Value: {value}",
 )
 
+
 # Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
 @di.injectable
 def handler(db: Inject[Databasee], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.get_user(user_id))
+
 
 # Layer 3: Dependency management (Registry/Scope) - inside Injector
 registry = Registry()
@@ -89,7 +94,7 @@ db_key = TypeKey(Databasee)
 registry.register(db_key, lambda: Databasee(), scope=Scope.SINGLETON)
 reg = registry.get(db_key)
 if reg is None:
-    raise RuntimeError('Registration missing')
+    raise RuntimeError("Registration missing")
 scope = ScopeManager(registry.get_global_version())
 db = scope.get_instance(db_key, reg)
 
@@ -111,16 +116,18 @@ wrap into a Result.
 # Type-safe error handling
 from di_effect_core.result.core import Result
 
+
 def parse_int(s: str) -> Result[ValueError, int]:
     try:
         return Result.success(int(s))
     except ValueError as exc:
         return Result.failure(exc)
 
-result = Result.success('42').flat_map(parse_int)
+
+result = Result.success("42").flat_map(parse_int)
 # Success(value=42)
 
-result = Result.success('bad').flat_map(parse_int)
+result = Result.success("bad").flat_map(parse_int)
 # Failure(error=ValueError('Not a number'))
 ```
 
@@ -146,31 +153,36 @@ from di_effect_core.result.core import Result
 from di_effect_core.registry.scope import Scope
 from di_effect_core.runtime.di import di
 
+
 class Databasee:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
 
-    def save(self, order: 'Order') -> None:
+    def save(self, order: "Order") -> None:
         _ = order
         return None
+
 
 class Cache:
     def invalidate(self, key: str) -> None:
         _ = key
         return None
 
+
 class Order:
     def __init__(self, order_id: int) -> None:
         self.id = order_id
 
+
 injector = Injector()
 
 # Register
-injector.register(Databasee, lambda: Databasee('conn'), Scope.SINGLETON)
+injector.register(Databasee, lambda: Databasee("conn"), Scope.SINGLETON)
 injector.register(Cache, lambda: Cache(), Scope.TRANSIENT)
 
 # Resolve
 db = injector.resolve(Databasee)
+
 
 # Auto-inject
 @di.injectable
@@ -184,7 +196,8 @@ def create_order(
     cache.invalidate(f"order:{order.id}")
     return Result.success(order)
 
-result = injector.run(create_order, data={'order_id': 1})
+
+result = injector.run(create_order, data={"order_id": 1})
 order_message = result.fold(
     lambda error: f"Error: {error}",
     lambda order: f"Order: {order}",
@@ -226,16 +239,18 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
+
 class Database:
     pass
+
 
 injector = Injector()
 
 try:
-    injector.resolve(Database) # typo
+    injector.resolve(Database)  # typo
 except DependencyNotFoundError as e:
     assert isinstance(e, Error)
-    suggestions = e.suggestions # ['Databasee']
+    suggestions = e.suggestions  # ['Databasee']
 ```
 
 ### Performance Optimization
@@ -246,15 +261,18 @@ from typing import Any
 import inspect
 from di_effect_compat.cache import cache, cached_property
 
-@cache # target: see BENCHMARK_SPEC
+
+@cache  # target: see BENCHMARK_SPEC
 def _cached_signature(fn: Any) -> Any:
     return inspect.signature(fn)
+
 
 def analyze(fn: Any) -> Any:
     return _cached_signature(fn)
 
+
 class Computation:
-    @cached_property # lazy
+    @cached_property  # lazy
     def dep(self) -> Any:
         return analyze(self._fn)
 ```
@@ -276,7 +294,7 @@ registry = builder.freeze()  # prevent further mutation
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 
-config = DIConfig(plan_cache_policy='compatible', plan_cache_auto_prune=True)
+config = DIConfig(plan_cache_policy="compatible", plan_cache_auto_prune=True)
 injector = Injector(config=config)
 stats = injector.plan_cache_stats()
 pruned = injector.plan_cache_prune()
@@ -307,12 +325,15 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.core import Result
 
+
 class Repo:
     pass
 
+
 def handler(repo: Inject[Repo], limit: Param[int], missing) -> Result[Exception, str]:
     _ = missing
-    return Result.success('ok')
+    return Result.success("ok")
+
 
 report = Computation.from_function(handler, strict=False).validate_dependencies()
 assert report.ok is False
@@ -326,13 +347,15 @@ from typing import Any
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
+
 class OrderService:
     def find_by_user(self, user_id: int) -> Any:
         return []
 
+
 class UserService:
-    def __init__(self, order_service: Lazy[Inject['OrderService']]) -> None:
-        self.order_service = order_service # deferred resolution
+    def __init__(self, order_service: Lazy[Inject["OrderService"]]) -> None:
+        self.order_service = order_service  # deferred resolution
 
     def get_orders(self, user_id: Any) -> Any:
         return self.order_service.get().find_by_user(user_id)
@@ -343,6 +366,8 @@ class UserService:
 ```python
 # B-5: Lifecycle hooks
 from typing import Any
+
+
 def create_connection(*_args: Any, **_kwargs: Any) -> Any:
     class _Conn:
         def __init__(self) -> None:
@@ -350,12 +375,14 @@ def create_connection(*_args: Any, **_kwargs: Any) -> Any:
 
         def close(self) -> Any:
             self.closed = True
+
     return _Conn()
+
 
 class Databasee:
     def __post_init__(self) -> Any:
         """Called after injection."""
-        self.conn = create_connection('postgres://')
+        self.conn = create_connection("postgres://")
 
     def __pre_destroy__(self) -> Any:
         """Cleanup before disposal."""
@@ -367,6 +394,7 @@ class Databasee:
 ```python
 from di_effect_core.injector.core import Injector
 
+
 class TextFormatter:
     def format(self, stats) -> str:
         return (
@@ -375,6 +403,7 @@ class TextFormatter:
             f"Edges: {stats.edge_count}\n"
             f"DAG: {stats.is_dag}"
         )
+
 
 injector = Injector()
 
@@ -395,7 +424,7 @@ formatted = TextFormatter().format(stats)
 from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
-plugin = OpenTelemetryPlugin(service_name='my-app')
+plugin = OpenTelemetryPlugin(service_name="my-app")
 get_global_hooks().register(plugin)
 # -> automatic dependency resolution tracing
 ```
@@ -409,7 +438,7 @@ get_global_hooks().register(plugin)
 ```python
 from di_effect_core.injector.core import Injector
 
-injector = Injector() # no locks, fastest
+injector = Injector()  # no locks, fastest
 ```
 
 ### Multi-threaded
@@ -417,7 +446,7 @@ injector = Injector() # no locks, fastest
 ```python
 from di_effect_core.injector.threading import ThreadSafeInjector
 
-injector = ThreadSafeInjector() # ADR-012: lock-free reads + scope write locks
+injector = ThreadSafeInjector()  # ADR-012: lock-free reads + scope write locks
 ```
 
 ### Async
@@ -429,20 +458,28 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result
 from di_effect_core.registry.scope import Scope
+
+
 class Databasee:
     pass
+
 
 class Cache:
     pass
 
-async_injector = AsyncInjector() # ADR-010
+
+async_injector = AsyncInjector()  # ADR-010
 async_injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
+
 @di.injectable
-async def handler(db: Inject[Databasee], cache: Inject[Cache]) -> Result[Exception, str]:
+async def handler(
+    db: Inject[Databasee], cache: Inject[Cache]
+) -> Result[Exception, str]:
     _ = cache
     return Result.success(f"ready:{db.__class__.__name__}")
+
 
 async def run_async() -> Any:
     result = await async_injector.run(handler)

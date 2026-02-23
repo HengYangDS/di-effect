@@ -1,0 +1,21 @@
+[tool.bandit]
+targets = [
+  "packages",
+  "scripts",
+]
+exclude_dirs = [
+  ".git",
+  ".idea",
+  ".mypy_cache",
+  ".pytest_cache",
+  ".ruff_cache",
+  ".venv",
+  "build",
+  "dist",
+  "docs",
+  "examples",
+  "node_modules",
+  "tests",
+  "tools",
+  "var",
+]

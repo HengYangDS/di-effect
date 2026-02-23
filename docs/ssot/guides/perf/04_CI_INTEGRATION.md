@@ -267,7 +267,7 @@ DEFAULT_THRESHOLD = 0.20  # 20% regression = fail
 # Per-benchmark thresholds (optional)
 THRESHOLDS = {
     "test_compilation_without_cache": 0.15,  # Stricter
-    "test_simple_resolution": 0.25,           # More lenient
+    "test_simple_resolution": 0.25,  # More lenient
 }
 ```
 

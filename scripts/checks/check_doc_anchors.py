@@ -1,6 +1,5 @@
 #!/usr/bin/env python
-"""
-Check internal markdown anchor links in docs/ssot.
+"""Check internal markdown anchor links in docs/ssot.
 
 Exit codes:
   0: no broken links

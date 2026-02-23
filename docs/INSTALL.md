@@ -249,12 +249,14 @@ import logging
 from di_effect_core import Injector
 from di_effect_core.markers import Inject
 
-logging.basicConfig(level='INFO', format='%(message)s')
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
+
 
 class ServiceA:
     def greet(self):
         return "Hello from ServiceA"
+
 
 class ServiceB:
     def __init__(self, a: Inject[ServiceA]):
@@ -262,6 +264,7 @@ class ServiceB:
 
     def message(self):
         return f"ServiceB says: {self.a.greet()}"
+
 
 # Create and use
 injector = Injector()

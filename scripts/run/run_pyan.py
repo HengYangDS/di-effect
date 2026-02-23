@@ -1,0 +1,246 @@
+"""Run pyan call graph generation with repo defaults."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from fnmatch import fnmatch
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+from typing import Iterable
+from typing import List
+from typing import Optional
+
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import format_path
+from scripts._shared._typer import run_app
+from scripts._shared._typer import typer
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyan' / 'call-graph.dot'
+
+_SKIP_DIRS = {
+    '.git',
+    '.idea',
+    '.mypy_cache',
+    '.pytest_cache',
+    '.ruff_cache',
+    '.venv',
+    'build',
+    'dist',
+    'node_modules',
+    'var',
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run pyan call graph generation.', add_completion=False)
+
+_TARGETS_ARG = typer.Argument(
+    ...,
+    help='Files or directories to analyze.',
+)
+_OUTPUT_OPTION = typer.Option(
+    DEFAULT_OUTPUT,
+    '--output',
+    '-o',
+    help='Output file path.',
+)
+_FORMAT_OPTION = typer.Option(
+    'dot',
+    '--format',
+    help='Output format (dot, svg, html).',
+)
+_USES_OPTION = typer.Option(
+    True,
+    '--uses/--no-uses',
+    help='Include uses edges.',
+)
+_DEFINES_OPTION = typer.Option(
+    False,
+    '--defines/--no-defines',
+    help='Include defines edges.',
+)
+_GROUPED_OPTION = typer.Option(
+    True,
+    '--grouped/--no-grouped',
+    help='Group nodes by module.',
+)
+_COLORED_OPTION = typer.Option(
+    True,
+    '--colored/--no-colored',
+    help='Color nodes by module.',
+)
+_ANNOTATED_OPTION = typer.Option(
+    True,
+    '--annotated/--no-annotated',
+    help='Annotate nodes with file paths.',
+)
+_EXCLUDE_OPTION = typer.Option(
+    None,
+    '--exclude',
+    help='Glob pattern(s) to exclude from analysis.',
+)
+
+
+@app.command()
+def run(  # noqa: PLR0913 - CLI options surface
+    ctx: typer.Context,
+    targets: List[Path] = _TARGETS_ARG,
+    output: Path = _OUTPUT_OPTION,
+    format: str = _FORMAT_OPTION,
+    uses: bool = _USES_OPTION,
+    defines: bool = _DEFINES_OPTION,
+    grouped: bool = _GROUPED_OPTION,
+    colored: bool = _COLORED_OPTION,
+    annotated: bool = _ANNOTATED_OPTION,
+    exclude: Optional[List[str]] = _EXCLUDE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        targets=targets,
+        output=output,
+        format=format,
+        uses=uses,
+        defines=defines,
+        grouped=grouped,
+        colored=colored,
+        annotated=annotated,
+        exclude=exclude,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+
+    pyan = _load_pyan()
+    if pyan is None:
+        typer.echo('pyan is not available. Install pyan3 first.')
+        return 1
+
+    files = _iter_py_files(
+        [Path(path).resolve() for path in args.targets],
+        exclude_patterns=args.exclude or [],
+    )
+    if not files:
+        typer.echo('No Python files found for pyan targets.')
+        return 1
+
+    output_path = Path(args.output).resolve()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    graph = pyan.create_callgraph(
+        filenames=[str(path) for path in files],
+        format=args.format,
+        draw_uses=args.uses,
+        draw_defines=args.defines,
+        colored=args.colored,
+        grouped=args.grouped,
+        nested_groups=args.grouped,
+        annotated=args.annotated,
+    )
+
+    output_path.write_text(graph, encoding='utf-8')
+    typer.echo(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
+    return 0
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _should_skip(path: Path, *, exclude_patterns: List[str]) -> bool:
+    if any(part in _SKIP_DIRS for part in path.parts):
+        return True
+    if not exclude_patterns:
+        return False
+    posix_path = path.as_posix()
+    return any(fnmatch(posix_path, pattern) for pattern in exclude_patterns)
+
+
+def _iter_py_files(paths: Iterable[Path], *, exclude_patterns: List[str]) -> List[Path]:
+    files: List[Path] = []
+    for path in paths:
+        if path.is_file() and path.suffix == '.py':
+            if _should_skip(path, exclude_patterns=exclude_patterns):
+                continue
+            files.append(path)
+            continue
+        if not path.is_dir():
+            continue
+        for child in path.rglob('*.py'):
+            if _should_skip(child, exclude_patterns=exclude_patterns):
+                continue
+            files.append(child)
+    return sorted(set(files))
+
+
+def _load_pyan() -> Optional[Any]:
+    try:
+        import pyan  # type: ignore
+    except ImportError:
+        return None
+    _patch_pyan_inner_scopes(pyan)
+    return pyan
+
+
+def _patch_pyan_inner_scopes(pyan_module: Any) -> None:
+    executor = pyan_module.anutils.ExecuteInInnerScope
+    if getattr(executor, '_di_effect_patched', False):
+        return
+
+    original_exit = executor.__exit__
+
+    def safe_enter(self) -> Any:
+        analyzer = self.analyzer
+        scopename = self.scopename
+        analyzer.name_stack.append(scopename)
+        inner_ns = analyzer.get_node_of_current_namespace().get_name()
+        if inner_ns not in analyzer.scopes:
+            analyzer.name_stack.pop()
+            self._skip_inner_scope = True
+            return self
+        self._skip_inner_scope = False
+        analyzer.scope_stack.append(analyzer.scopes[inner_ns])
+        analyzer.context_stack.append(scopename)
+        return self
+
+    def safe_exit(self, errtype, errvalue, traceback) -> bool:
+        if getattr(self, '_skip_inner_scope', False):
+            return False
+        return original_exit(self, errtype, errvalue, traceback)
+
+    executor.__enter__ = safe_enter
+    executor.__exit__ = safe_exit
+    executor._di_effect_patched = True
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

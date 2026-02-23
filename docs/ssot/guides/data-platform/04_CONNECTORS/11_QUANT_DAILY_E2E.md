@@ -103,14 +103,14 @@ File: `examples/quant_scenarios/daily_factor_pipeline.py`
 ```python
 spec = (
     pipeline(
-        'a_share_daily_e2e',
+        "a_share_daily_e2e",
         metadata={
-            'partition.granularity': 'day',
+            "partition.granularity": "day",
         },
-        run_context=build_run_context(trade_date='2026-01-02'),
+        run_context=build_run_context(trade_date="2026-01-02"),
         require_run_context=True,
     )
-    .schedule('@daily')
+    .schedule("@daily")
     .steps(
         extract,
         quality_snapshot,
@@ -385,14 +385,22 @@ order (topological). For the fine-grained run, each step is executed as a task (
 
 ```python
 from di_effect_orchestration.airflow import AirflowAdapter
-from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_airflow_pipeline
+from examples.quant_scenarios.daily_factor_pipeline import (
+    _build_quant_daily_airflow_pipeline,
+)
 from examples.quant_scenarios.daily_factor_pipeline import _run_quant_daily_airflow_step
 
 spec = _build_quant_daily_airflow_pipeline()
-def task_factory(_spec, step, _payload):
-    return {'python_callable': _run_quant_daily_airflow_step, 'op_kwargs': {'step_name': step.name}}
 
-dag = AirflowAdapter(export_format='dag', task_factory=task_factory).export(spec)
+
+def task_factory(_spec, step, _payload):
+    return {
+        "python_callable": _run_quant_daily_airflow_step,
+        "op_kwargs": {"step_name": step.name},
+    }
+
+
+dag = AirflowAdapter(export_format="dag", task_factory=task_factory).export(spec)
 ```
 
 Fine-grained XCom strategy:

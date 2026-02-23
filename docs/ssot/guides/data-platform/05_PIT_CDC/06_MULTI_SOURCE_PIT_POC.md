@@ -53,24 +53,27 @@ from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 extract_rdbms = extract_step(
-    name='extract_rdbms',
-    source=rdbms_source(table='daily_bars', database='/tmp/a_share_daily_bars.db'),
-    outputs=('bars_rdbms',),
-    metadata={'sql.path': '/tmp/a_share_daily_bars.sql', 'sql.dialect': 'mysql'},
+    name="extract_rdbms",
+    source=rdbms_source(table="daily_bars", database="/tmp/a_share_daily_bars.db"),
+    outputs=("bars_rdbms",),
+    metadata={"sql.path": "/tmp/a_share_daily_bars.sql", "sql.dialect": "mysql"},
 )
 
 extract_csv = extract_step(
-    name='extract_csv',
-    source=file_source(path='/tmp/a_share_daily_bars.csv', fmt='csv'),
-    outputs=('bars_csv',),
+    name="extract_csv",
+    source=file_source(path="/tmp/a_share_daily_bars.csv", fmt="csv"),
+    outputs=("bars_csv",),
 )
 
-@step(name='normalize_events', inputs=('bars_rdbms', 'bars_csv'), outputs=('cdc_payload',))
-def normalize_events(rdbms_rows, csv_rows):
-    ...
+
+@step(
+    name="normalize_events", inputs=("bars_rdbms", "bars_csv"), outputs=("cdc_payload",)
+)
+def normalize_events(rdbms_rows, csv_rows): ...
+
 
 spec = (
-    pipeline('a_share_daily_multi_source_pit')
+    pipeline("a_share_daily_multi_source_pit")
     .steps(extract_rdbms, extract_csv, normalize_events, ...)
     .build()
 )

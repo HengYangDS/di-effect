@@ -226,7 +226,8 @@ flowchart LR
 from typing import Dict
 from pluggy import HookspecMarker
 
-hookspec = HookspecMarker('di_effect_core')
+hookspec = HookspecMarker("di_effect_core")
+
 
 class ObservabilitySpec:
     @hookspec
@@ -257,7 +258,8 @@ from typing import Any
 import structlog
 from di_effect_core.hooks.core import hookimpl
 
-logger = structlog.get_logger('di-effect-core')
+logger = structlog.get_logger("di-effect-core")
+
 
 @hookimpl
 def on_event(name: Any, payload: Any) -> Any:

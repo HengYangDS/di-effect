@@ -173,12 +173,14 @@ detection; graph exports do not annotate lazy edges.
 **Internal dependency example**:
 
 ```python
-from di_effect_compat.cache import cache, cached_property # ADR-008
+from di_effect_compat.cache import cache, cached_property  # ADR-008
+
 
 class SignatureCache:
     @cached_property
     def signature(self) -> str:
-        return 'sig'
+        return "sig"
+
 
 @cache
 def normalize_name(name: str) -> str:
@@ -202,26 +204,29 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.computation.core import Computation
 from di_effect_core.compiler.core import ExecutionPlan
 
+
 # Custom scope strategy
 class ScopeStrategy(Protocol):
     def get_instance(self, dep_key: DepKey) -> Any:
-        raise NotImplementedError('ScopeStrategy.get_instance must be implemented')
+        raise NotImplementedError("ScopeStrategy.get_instance must be implemented")
 
     def cache_instance(self, dep_key: DepKey, instance: Any) -> None:
-        raise NotImplementedError('ScopeStrategy.cache_instance must be implemented')
+        raise NotImplementedError("ScopeStrategy.cache_instance must be implemented")
+
 
 # Custom compiler
 class Compiler(Protocol):
     def compile(self, computation: Computation) -> ExecutionPlan:
-        raise NotImplementedError('Compiler.compile must be implemented')
+        raise NotImplementedError("Compiler.compile must be implemented")
+
 
 # Custom resolver
 class Resolver(Protocol):
     def can_resolve(self, dep_key: DepKey) -> bool:
-        raise NotImplementedError('Resolver.can_resolve must be implemented')
+        raise NotImplementedError("Resolver.can_resolve must be implemented")
 
     def resolve(self, dep_key: DepKey) -> Any:
-        raise NotImplementedError('Resolver.resolve must be implemented')
+        raise NotImplementedError("Resolver.resolve must be implemented")
 ```
 
 ### 7.2 Hook extension - ADR-027
@@ -232,12 +237,13 @@ from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import hookimpl
 
+
 class TracingPlugin:
     @hookimpl
     def on_event(self, event: EventEnvelope) -> Any:
-        if event.name != 'di.resolve.error':
+        if event.name != "di.resolve.error":
             return
-        error_message = event.payload.get('error')
+        error_message = event.payload.get("error")
         if error_message:
             self.tracer.record_error(RuntimeError(str(error_message)))
 ```
@@ -249,12 +255,14 @@ from typing import Any
 from di_effect_core.runtime.di import di
 from di_effect_core.result.core import Result
 
+
 def my_decorator(func: Any) -> Any:
     @di.injectable
     def wrapper(*args: Any, **kwargs: Any) -> Result[Exception, Any]:
         # Custom logic
         result = func(*args, **kwargs)
         return result
+
     return wrapper
 ```
 

@@ -25,17 +25,20 @@
 - map/flat_map/map_error/or_else/fold are precise combinators, no exception capture
 - sequence/traverse are fail-fast batch combinators
 """
+
 from typing import Callable, List, TypeVar, Generic
 from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 from di_effect_core.types import E, T
 
-F = TypeVar('F', bound=Exception)
-U = TypeVar('U')
+F = TypeVar("F", bound=Exception)
+U = TypeVar("U")
+
 
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
+
 
 @frozen(slots=True)
 class Result(Generic[E, T]):
@@ -47,6 +50,7 @@ class Result(Generic[E, T]):
 
     def is_failure(self) -> bool:
         return isinstance(self, Failure)
+
     @property
     def error_chain(self) -> List[Exception]:
         if isinstance(self, Failure):
@@ -58,38 +62,42 @@ class Result(Generic[E, T]):
             return chain
         return []
 
-    def with_tracing(self, data: PMap[str, object]) -> 'Result[E, T]':
+    def with_tracing(self, data: PMap[str, object]) -> "Result[E, T]":
         return evolve(self, tracing_context=_merge(self.tracing_context, data))
 
-    def with_audit(self, data: PMap[str, object]) -> 'Result[E, T]':
+    def with_audit(self, data: PMap[str, object]) -> "Result[E, T]":
         return evolve(self, audit_metadata=_merge(self.audit_metadata, data))
 
-    def map(self, f: Callable[[T], U]) -> 'Result[E, U]':
+    def map(self, f: Callable[[T], U]) -> "Result[E, U]":
         if isinstance(self, Success):
             return evolve(self, value=f(self.value))
         return self
 
-    def flat_map(self, f: Callable[[T], 'Result[E, U]']) -> 'Result[E, U]':
+    def flat_map(self, f: Callable[[T], "Result[E, U]"]) -> "Result[E, U]":
         if isinstance(self, Success):
             next_result = f(self.value)
             return evolve(
                 next_result,
-                tracing_context=_merge(self.tracing_context, next_result.tracing_context),
+                tracing_context=_merge(
+                    self.tracing_context, next_result.tracing_context
+                ),
                 audit_metadata=_merge(self.audit_metadata, next_result.audit_metadata),
             )
         return self
 
-    def map_error(self, f: Callable[[E], F]) -> 'Result[F, T]':
+    def map_error(self, f: Callable[[E], F]) -> "Result[F, T]":
         if isinstance(self, Failure):
             return evolve(self, error=f(self.error))
         return self
 
-    def or_else(self, f: Callable[[E], 'Result[F, T]']) -> 'Result[F, T]':
+    def or_else(self, f: Callable[[E], "Result[F, T]"]) -> "Result[F, T]":
         if isinstance(self, Failure):
             next_result = f(self.error)
             return evolve(
                 next_result,
-                tracing_context=_merge(self.tracing_context, next_result.tracing_context),
+                tracing_context=_merge(
+                    self.tracing_context, next_result.tracing_context
+                ),
                 audit_metadata=_merge(self.audit_metadata, next_result.audit_metadata),
             )
         return self
@@ -99,14 +107,15 @@ class Result(Generic[E, T]):
             return on_success(self.value)
         return on_failure(self.error)
 
+
 @frozen(slots=True)
 class Success(Result[E, T]):
     value: T
 
+
 @frozen(slots=True)
 class Failure(Result[E, T]):
     error: E
-
 ```
 
 Continued (batch combinators + concrete types):
@@ -120,10 +129,12 @@ from pyrsistent.typing import PMap
 
 from di_effect_core.types import E, T
 
-U = TypeVar('U')
+U = TypeVar("U")
+
 
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
+
 
 @frozen(slots=True)
 class Result(Generic[E, T]):
@@ -131,7 +142,7 @@ class Result(Generic[E, T]):
     audit_metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 
     @classmethod
-    def sequence(cls, results: Iterable['Result[E, T]']) -> 'Result[E, List[T]]':
+    def sequence(cls, results: Iterable["Result[E, T]"]) -> "Result[E, List[T]]":
         values: List[T] = []
         tracing = pmap()
         audit = pmap()
@@ -144,12 +155,16 @@ class Result(Generic[E, T]):
         return Success(value=values, tracing_context=tracing, audit_metadata=audit)
 
     @classmethod
-    def traverse(cls, items: Iterable[U], f: Callable[[U], 'Result[E, T]']) -> 'Result[E, List[T]]':
+    def traverse(
+        cls, items: Iterable[U], f: Callable[[U], "Result[E, T]"]
+    ) -> "Result[E, List[T]]":
         return cls.sequence([f(item) for item in items])
+
 
 @frozen(slots=True)
 class Success(Result[E, T]):
     value: T
+
 
 @frozen(slots=True)
 class Failure(Result[E, T]):
@@ -172,23 +187,42 @@ Success value is an Exception to preserve the E: Exception constraint.
 
 ```python
 """Computation[R, E, T] - Effect with dependency metadata + extensions."""
-from typing import Any, Callable, Dict, Generic, Mapping, Optional, Tuple, TypeVar, Union
+
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    Generic,
+    Mapping,
+    Optional,
+    Tuple,
+    TypeVar,
+    Union,
+)
 import inspect
 import di_effect_compat.attrs as attrs
 from di_effect_compat.attrs import frozen, field
-from di_effect_compat.cache import cached_property, cache # ADR-008
-from di_effect_compat.map_backend import MapBackend, MapBackendSelection, map_backend, select_map_backend
+from di_effect_compat.cache import cached_property, cache  # ADR-008
+from di_effect_compat.map_backend import (
+    MapBackend,
+    MapBackendSelection,
+    map_backend,
+    select_map_backend,
+)
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.core import Result, is_result_instance
 from di_effect_core.types import R, E, T
-U = TypeVar('U')
 
-@cache # ADR-008: reflection caching (targets in guides/perf/01_BENCHMARKS.md)
+U = TypeVar("U")
+
+
+@cache  # ADR-008: reflection caching (targets in guides/perf/01_BENCHMARKS.md)
 def _cached_signature(fn: Callable) -> inspect.Signature:
     """Cached signature analysis (50us -> 2.5us)."""
     return inspect.signature(fn)
+
 
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
@@ -203,10 +237,11 @@ class Computation(Generic[R, E, T]):
     comp = Computation.from_function(handler)
     dep_map = comp.dep # MapBackend snapshot {'db': Database, 'cache': Cache}
     """
+
     _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
     map_backend_selection: MapBackendSelection = field(
-        factory=lambda: select_map_backend('auto'),
+        factory=lambda: select_map_backend("auto"),
         kw_only=True,
         repr=False,
     )
@@ -220,24 +255,31 @@ class Computation(Generic[R, E, T]):
         fn: Callable[..., Result[E, T]],
         *,
         strict: Union[bool, str] = True,
-        diagnostics_level: str = 'summary',
+        diagnostics_level: str = "summary",
         diagnostics: Optional[Mapping[str, Any]] = None,
         map_backend_selection: Optional[MapBackendSelection] = None,
-    ) -> 'Computation[Dict[str, Any], E, T]':
+    ) -> "Computation[Dict[str, Any], E, T]":
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
             value = fn(**ctx)
             if not is_result_instance(value):
-                raise ContractError('Computation must return Result')
+                raise ContractError("Computation must return Result")
             return value
-        comp = cls(fn=fn, effect=Effect(_run), map_backend_selection=map_backend_selection)
+
+        comp = cls(
+            fn=fn, effect=Effect(_run), map_backend_selection=map_backend_selection
+        )
         mode = _normalize_marker_mode(strict)
         if mode == _MARKER_MODE_STRICT:
-            comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
+            comp.require_markers(
+                diagnostics_level=diagnostics_level, diagnostics=diagnostics
+            )
         elif mode == _MARKER_MODE_WARN:
-            comp.warn_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
+            comp.warn_markers(
+                diagnostics_level=diagnostics_level, diagnostics=diagnostics
+            )
         return comp
 
-    @cached_property # ADR-008: lazy + cached
+    @cached_property  # ADR-008: lazy + cached
     def dep(self) -> MapBackend:
         """Lazy dependency analysis.
 
@@ -258,10 +300,12 @@ class Computation(Generic[R, E, T]):
 
         dep = map_backend(selection=self.map_backend_selection)
         for name, param in sig.parameters.items():
-            if name in ('self', 'cls'):
+            if name in ("self", "cls"):
                 continue
-            if param.kind in (inspect.Parameter.VAR_POSITIONAL,
-                inspect.Parameter.VAR_KEYWORD):
+            if param.kind in (
+                inspect.Parameter.VAR_POSITIONAL,
+                inspect.Parameter.VAR_KEYWORD,
+            ):
                 continue
 
             if name not in hints:
@@ -281,7 +325,7 @@ class Computation(Generic[R, E, T]):
 
         return dep
 
-    def map(self, f: Callable[[T], U]) -> 'Computation[R, E, U]':
+    def map(self, f: Callable[[T], U]) -> "Computation[R, E, U]":
         mapped_effect = self.effect.map(f)
         return attrs.evolve(
             self,

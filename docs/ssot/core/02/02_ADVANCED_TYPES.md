@@ -49,6 +49,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 ```python
 """Generic constraints (auto-accepted ADR items)."""
+
 from di_effect_core.types import R, E, T
 
 # Allowed: Exception subclasses
@@ -72,11 +73,14 @@ from typing import Callable, Generic, TypeVar
 from di_effect_core.types import R, E, T
 
 # Example (local type vars use U/V)
-U = TypeVar('U')
+U = TypeVar("U")
+
 
 class Effect(Generic[R, E, T]):
-    def map(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
-        raise NotImplementedError('Implementation lives in di_effect_core.runtime.effect')
+    def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
+        raise NotImplementedError(
+            "Implementation lives in di_effect_core.runtime.effect"
+        )
 ```
 
 **Forbidden patterns**:
@@ -84,10 +88,11 @@ class Effect(Generic[R, E, T]):
 ```python
 # Local redefinition (causes type mismatches)
 from typing import TypeVar
-R = TypeVar('R')
+
+R = TypeVar("R")
 
 # Changing variance (breaks the type system)
-R = TypeVar('R', covariant=True) # incorrect variance
+R = TypeVar("R", covariant=True)  # incorrect variance
 ```
 
 #### Type variable registry
@@ -129,16 +134,17 @@ Notes:
 - File name is types.py (not _types.py), no stdlib conflict
 - Import via di_effect_core.types everywhere (core and users)
 """
+
 from typing import TypeVar
 
 # ============================================================================
 # Core type variables (exactly aligned with 02.01/02.02 documents)
 # ============================================================================
 
-__all__ = ['R', 'E', 'T', 'E_contra', 'T_contra']
+__all__ = ["R", "E", "T", "E_contra", "T_contra"]
 
 # ===== Dependency type (Invariant) =====
-R = TypeVar('R')
+R = TypeVar("R")
 """Effect/Computation dependency type (invariant).
 
 Why invariant: dependency context is both read and written.
@@ -147,7 +153,7 @@ Doc reference: 02.01 Section 1.2
 """
 
 # ===== Invariant types =====
-E = TypeVar('E', bound=Exception)
+E = TypeVar("E", bound=Exception)
 """Error type (bounded, invariant).
 
 Why bounded: restrict errors to Exception subclasses.
@@ -156,7 +162,7 @@ Use case: Result[E, T]
 Doc reference: 03.01 Section 3
 """
 
-T = TypeVar('T')
+T = TypeVar("T")
 """Generic type (invariant, unbounded).
 
 Why invariant: injector has bidirectional type flow.
@@ -167,7 +173,7 @@ Doc reference: 02.01 Section 3.2.3
 # Note: local TypeVars like U/V/F are not in this registry.
 
 # ===== Contravariant types =====
-E_contra = TypeVar('E_contra', bound=Exception, contravariant=True)
+E_contra = TypeVar("E_contra", bound=Exception, contravariant=True)
 """Error handler parameter type (contravariant).
 
 Why contravariant: only used as function input, not return.
@@ -176,7 +182,7 @@ Example: def on_error(error: E_contra) -> None
 Doc reference: 02.02 Section 5.2
 """
 
-T_contra = TypeVar('T_contra', contravariant=True)
+T_contra = TypeVar("T_contra", contravariant=True)
 """Consumer parameter type (contravariant).
 
 Why contravariant: only used as function input, not return.

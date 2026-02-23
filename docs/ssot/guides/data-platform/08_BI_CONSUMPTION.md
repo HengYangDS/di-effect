@@ -93,22 +93,22 @@ Minimal metadata (pipeline level):
 
 ```python
 pipeline_meta = {
-    'catalog.name': 'orders_mart',
-    'catalog.owner': 'commerce-analytics',
-    'catalog.tier': 'gold',
-    'bi.model': 'orders_mart',
-    'bi.metrics': ['gmv', 'order_count'],
-    'bi.workspace': 'commerce-analytics',
-    'schema.name': 'orders_mart_v1',
-    'schema.version': '1.2.0',
-    'quality.profile': 'bi',
-    'lineage.emit': True,
-    'governance.classification': 'pii',
-    'governance.region': 'cn-hk',
-    'governance.redact_keys': ['email'],
-    'workload.class': 'batch',
-    'ownership.team': 'data-platform',
-    'ownership.contact': 'data-platform@company.com',
+    "catalog.name": "orders_mart",
+    "catalog.owner": "commerce-analytics",
+    "catalog.tier": "gold",
+    "bi.model": "orders_mart",
+    "bi.metrics": ["gmv", "order_count"],
+    "bi.workspace": "commerce-analytics",
+    "schema.name": "orders_mart_v1",
+    "schema.version": "1.2.0",
+    "quality.profile": "bi",
+    "lineage.emit": True,
+    "governance.classification": "pii",
+    "governance.region": "cn-hk",
+    "governance.redact_keys": ["email"],
+    "workload.class": "batch",
+    "ownership.team": "data-platform",
+    "ownership.contact": "data-platform@company.com",
 }
 ```
 

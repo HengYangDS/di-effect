@@ -92,7 +92,6 @@ def configure(
             structlog.processors.TimeStamper(fmt="iso"),
             structlog.processors.JSONRenderer(),
         ])
-
     """
     structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core')
 
@@ -228,7 +227,6 @@ def get_logger(
     Example:
         >>> log = get_logger(__name__, service='trading')
         >>> log.info('Trade executed', symbol='AAPL')
-
     """
     # Auto-configure with defaults if not configured
     if not _state.configured:

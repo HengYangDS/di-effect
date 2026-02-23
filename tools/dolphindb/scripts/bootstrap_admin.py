@@ -1,7 +1,7 @@
 """Bootstrap DolphinDB admin credentials to admin/ChangeMe_123!.
 
-Best-effort helper for local/demo stacks. Tries multiple password-change
-functions to tolerate DolphinDB version differences.
+Best-effort helper for local/demo stacks. Tries multiple password-change functions to tolerate
+DolphinDB version differences.
 """
 
 # ============================================================================

@@ -44,14 +44,16 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 
 ```python
 """Hooks - plugin hook system (ADR-027)."""
+
 from typing import Any
 import pluggy
 
 from di_effect_core.events.envelope import EventEnvelope
 
 # Hook markers
-hookspec = pluggy.HookspecMarker('di_effect_core')
-hookimpl = pluggy.HookimplMarker('di_effect_core')
+hookspec = pluggy.HookspecMarker("di_effect_core")
+hookimpl = pluggy.HookimplMarker("di_effect_core")
+
 
 class HookSpecs:
     """Hook specifications for extensions."""
@@ -65,7 +67,6 @@ class HookSpecs:
     def encode(self, obj: Any, obj_type: type):
         """Custom encoder used by serde.safe_encode."""
         pass
-
 ```
 
 Continued (HookManager):
@@ -76,6 +77,7 @@ from typing import Any, Callable, Optional
 from di_effect_core.hooks.core import HookSpecs
 from di_effect_core.events.envelope import EventEnvelope
 
+
 class HookManager:
     """Hook manager.
 
@@ -85,22 +87,24 @@ class HookManager:
         hooks.emit_event(dependency_event(...))
     """
 
-    def __init__(self, sampler: Optional[Callable[[EventEnvelope], bool]] = None) -> None:
-        self.pm = pluggy.PluginManager('di_effect_core')
+    def __init__(
+        self, sampler: Optional[Callable[[EventEnvelope], bool]] = None
+    ) -> None:
+        self.pm = pluggy.PluginManager("di_effect_core")
         self.pm.add_hookspecs(HookSpecs)
         self._sampler = sampler
 
     def register(self, plugin: Any) -> None:
         self.pm.register(plugin)
         try:
-            if hasattr(plugin, 'setup'):
+            if hasattr(plugin, "setup"):
                 plugin.setup()
         except Exception:
             self.pm.unregister(plugin)
 
     def unregister(self, plugin: Any) -> None:
         try:
-            if hasattr(plugin, 'teardown'):
+            if hasattr(plugin, "teardown"):
                 plugin.teardown()
         finally:
             self.pm.unregister(plugin)
@@ -112,7 +116,7 @@ class HookManager:
                     return
             except Exception:
                 return
-        self.call_hook('on_event', event=event)
+        self.call_hook("on_event", event=event)
 
     def call_hook(self, hook_name: str, **kwargs: Any) -> None:
         hook = getattr(self.pm.hook, hook_name, None)
@@ -146,8 +150,10 @@ class HookManager:
         except Exception:
             return True
 
+
 # Global HookManager (optional, for global hooks)
 _global_hooks: Optional[HookManager] = None
+
 
 def get_global_hooks() -> HookManager:
     """Get global HookManager."""
@@ -190,13 +196,14 @@ Example:
 ```python
 from di_effect_core.hooks.plugins import Manifest
 
+
 class MyPlugin:
     def manifest(self) -> Manifest:
         return Manifest(
-            name='custom.plugin',
-            plugin_type='observability',
-            capabilities=('hooks.on_event',),
-            events=('di.*',),
+            name="custom.plugin",
+            plugin_type="observability",
+            capabilities=("hooks.on_event",),
+            events=("di.*",),
         )
 ```
 
@@ -227,9 +234,11 @@ class MyPlugin:
 
 ```python
 """OpenTelemetry Plugin (ADR-015: optional plugin)."""
+
 from typing import Any
 
 from di_effect_core.hooks.core import hookimpl
+
 
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin.
@@ -252,21 +261,21 @@ class OpenTelemetryPlugin:
 
     def __init__(
         self,
-        service_name: str = 'di-effect-core',
+        service_name: str = "di-effect-core",
         slow_threshold_ms: float = 100.0,
-        enabled: bool = True
+        enabled: bool = True,
     ) -> None:
         self.service_name = service_name
         self.slow_threshold_ms = slow_threshold_ms
         self.enabled = enabled
         self._handlers = {
-            'di.resolve.start': self._handle_resolve_start,
-            'di.resolve.end': self._handle_resolve_end,
-            'di.resolve.error': self._handle_resolve_error,
-            'di.computation.start': self._handle_computation_start,
-            'di.computation.end': self._handle_computation_end,
-            'di.scope.enter': self._handle_scope_enter,
-            'di.scope.exit': self._handle_scope_exit,
+            "di.resolve.start": self._handle_resolve_start,
+            "di.resolve.end": self._handle_resolve_end,
+            "di.resolve.error": self._handle_resolve_error,
+            "di.computation.start": self._handle_computation_start,
+            "di.computation.end": self._handle_computation_end,
+            "di.scope.enter": self._handle_scope_enter,
+            "di.scope.exit": self._handle_scope_exit,
         }
 
     @hookimpl
@@ -285,7 +294,7 @@ from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 hooks = get_global_hooks()
-hooks.register(OpenTelemetryPlugin(service_name='my-service', slow_threshold_ms=100))
+hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=100))
 ```
 
 **Notes**:

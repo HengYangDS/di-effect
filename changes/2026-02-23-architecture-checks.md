@@ -8,8 +8,10 @@
 
 ## Summary
 
-Add Import Linter contracts (compat/core isolation), Grimp JSON + Mermaid/GraphViz export, and
-Pyreverse diagrams.
+Add Import Linter contracts (compat/core isolation), Grimp JSON + Mermaid/GraphViz export, Pyreverse
+diagrams, and dev-only security/dependency checks (Bandit, pip-audit, Pydeps, Pyan). Add docstring
+coverage via docstr-coverage (replacing interrogate to avoid the `py` dependency flagged by
+pip-audit). Add import smoke tests that reset modules before execution to keep runpy outputs stable.
 
 ---
 
@@ -35,6 +37,9 @@ Pyreverse diagrams.
 
 - Import contracts may require iteration to avoid false positives.
 - Grimp diagrams can grow large for broad package scopes.
+- Security/dependency audits may flag new findings in existing code or lockfiles.
+- Pyan uses a best-effort fallback for unknown inner scopes (list comprehensions may be skipped).
+- Docstr-coverage thresholds may need tuning after swapping docstring tooling.
 
 ---
 
@@ -45,6 +50,11 @@ Pyreverse diagrams.
 - `python -m scripts.run.run_grimp -- di_effect_core`
 - `python -m scripts.run.run_grimp -- di_effect_core --mermaid var/artifacts/diagrams/grimp/import-graph.mmd`
 - `python -m scripts.run.run_grimp -- di_effect_core --graphviz var/artifacts/diagrams/grimp/import-graph.dot`
+- `python -m scripts.run.run_bandit`
+- `python -m scripts.run.run_pip_audit`
+- `python -m scripts.run.run_docstr_coverage`
+- `python -m scripts.run.run_pydeps -- packages/di-effect-core/src`
+- `python -m scripts.run.run_pyan -- packages/di-effect-core/src`
 
 ---
 
@@ -52,3 +62,6 @@ Pyreverse diagrams.
 
 - Import Linter cache now defaults to `var/cache/import-linter` (root cache removed).
 - Import Linter includes external packages to enable extension isolation checks.
+- Pyan applies a safety patch to skip unsupported inner scopes.
+- Docstring coverage now uses docstr-coverage; config lives at `.config/lint/docstr-coverage.yaml`.
+- Docstr-coverage writes to `var/reports/quality/docstr-coverage.txt` by default.

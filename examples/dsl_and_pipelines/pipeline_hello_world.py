@@ -27,8 +27,7 @@ from examples._shared.output import ExampleOutput
 
 @step
 def greet(name: str) -> str:
-    """
-    A simple step that greets someone.
+    """A simple step that greets someone.
 
     This is the most basic building block of a pipeline - a pure function
     decorated with @step.
@@ -38,8 +37,7 @@ def greet(name: str) -> str:
 
 @step
 def make_enthusiastic(message: str) -> str:
-    """
-    Another simple step that adds enthusiasm.
+    """Another simple step that adds enthusiasm.
 
     Notice: This step depends on the output of the previous step.
     di-effect automatically detects this dependency from the type signature.
@@ -53,8 +51,7 @@ def make_enthusiastic(message: str) -> str:
 
 
 def build_hello_pipeline():
-    """
-    Build the simplest possible pipeline.
+    """Build the simplest possible pipeline.
 
     The pipeline DSL uses a fluent API:
     1. pipeline('name') - Start building a pipeline

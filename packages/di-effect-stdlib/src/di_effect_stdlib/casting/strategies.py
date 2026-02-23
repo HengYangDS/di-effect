@@ -107,7 +107,6 @@ class CastStrategyBase:
         ...
         ...     def cast(self, value, target):
         ...         raise NotImplementedError
-
     """
 
     __slots__ = ()
@@ -120,7 +119,6 @@ class CastStrategyBase:
                      Set to False for abstract base classes.
             priority: Priority for the strategy when auto-registered.
             **kwargs: Additional keyword arguments for super().__init_subclass__.
-
         """
         super().__init_subclass__(**kwargs)
         if register:
@@ -135,7 +133,6 @@ class CastStrategyBase:
 
         Returns:
             True if this strategy can handle the conversion, False otherwise.
-
         """
         raise NotImplementedError(f'{type(self).__name__} must implement can_cast()')
 
@@ -152,7 +149,6 @@ class CastStrategyBase:
         Raises:
             ValueError: If conversion fails.
             TypeError: If types are incompatible.
-
         """
         raise NotImplementedError(f'{type(self).__name__} must implement cast()')
 
@@ -214,7 +210,11 @@ def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
 
 
 def _try_identity_cast(value: Any, target: Type[Any]) -> Tuple[bool, Any]:
-    """Try identity cast (value already matches type). Returns (success, value)."""
+    """Try identity cast (value already matches type).
+
+    Returns:
+        Tuple[bool, Any]: (success, value).
+    """
     if target is datetime.date and isinstance(value, datetime.datetime):
         return False, value
     if isinstance(value, bool) and target in (int, float):

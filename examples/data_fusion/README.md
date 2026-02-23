@@ -82,14 +82,15 @@ pip install faker
 ```python
 from di_effect_data.fusion import merge_latest_rows
 
-@step(name='merge_bars', inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))
+
+@step(name="merge_bars", inputs=("bars_rdbms", "bars_csv"), outputs=("bars_fused",))
 def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
     return list(
         merge_latest_rows(
             rdbms_rows,
             csv_rows,
-            key_field='bar_id',      # Unique identifier: '2026-01-02|600000.SH'
-            ts_field='updated_at',   # Conflict resolution: latest timestamp wins
+            key_field="bar_id",  # Unique identifier: '2026-01-02|600000.SH'
+            ts_field="updated_at",  # Conflict resolution: latest timestamp wins
         )
     )
 ```
@@ -148,24 +149,36 @@ from di_effect_data.fusion import build_multi_source_cdc_payload
 from di_effect_data.cdc.zipper import merge_cdc_events
 from di_effect_data.cdc.checkpoint import build_checkpoint
 
+
 # Step 1: Normalize to CDC events
-@step(name='normalize_events', inputs=('bars_rdbms', 'bars_csv'), outputs=('cdc_payload',))
+@step(
+    name="normalize_events", inputs=("bars_rdbms", "bars_csv"), outputs=("cdc_payload",)
+)
 def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, object]:
     return build_multi_source_cdc_payload(
         rdbms_rows,
         csv_rows,
-        key_field='bar_id',
-        ts_field='updated_at',
-        source_field='source',        # Track which vendor provided the data
-        after_fields=('bar_id', 'symbol', 'trade_date', 'open', 'close', 'volume', 'vendor'),
+        key_field="bar_id",
+        ts_field="updated_at",
+        source_field="source",  # Track which vendor provided the data
+        after_fields=(
+            "bar_id",
+            "symbol",
+            "trade_date",
+            "open",
+            "close",
+            "volume",
+            "vendor",
+        ),
     )
 
+
 # Step 2: Build PIT zipper table
-@step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
+@step(name="merge_zipper", inputs=("bars_cdc",), outputs=("merge_output",))
 def merge_zipper(events: List[Event]) -> Dict[str, object]:
     return {
-        'zipper': merge_cdc_events(events),           # PIT zipper table
-        'checkpoint': build_checkpoint(events, table='a_share_daily_bars'),
+        "zipper": merge_cdc_events(events),  # PIT zipper table
+        "checkpoint": build_checkpoint(events, table="a_share_daily_bars"),
     }
 ```
 
@@ -225,17 +238,15 @@ python -m examples.data_fusion.multi_source_pit
 
 ```python
 # Define multiple sinks for the same dataset
-sink_csv = file_sink(path=str(base_dir / 'a_share_daily_features.csv'), fmt='csv')
-sink_json = file_sink(path=str(base_dir / 'a_share_daily_features.json'), fmt='json')
+sink_csv = file_sink(path=str(base_dir / "a_share_daily_features.csv"), fmt="csv")
+sink_json = file_sink(path=str(base_dir / "a_share_daily_features.json"), fmt="json")
 
 # Both load steps read from the same output ('bars_features')
-load_csv = load_step(name='load_csv', inputs=('bars_features',), sink=sink_csv)
-load_json = load_step(name='load_json', inputs=('bars_features',), sink=sink_json)
+load_csv = load_step(name="load_csv", inputs=("bars_features",), sink=sink_csv)
+load_json = load_step(name="load_json", inputs=("bars_features",), sink=sink_json)
 
 # Pipeline executes both writes in parallel
-pipeline('a_share_daily_multi_sink').steps(
-    extract, transform_bars, load_csv, load_json
-)
+pipeline("a_share_daily_multi_sink").steps(extract, transform_bars, load_csv, load_json)
 ```
 
 **Workflow**:
@@ -320,23 +331,23 @@ Replace mock data with production connectors:
 ```python
 # Instead of SQLite + CSV
 extract_rdbms = extract_step(
-    source=rdbms_source(table='daily_bars', database='sqlite:///local.db'),
+    source=rdbms_source(table="daily_bars", database="sqlite:///local.db"),
 )
 extract_csv = extract_step(
-    source=file_source(path='vendor_b.csv', fmt='csv'),
+    source=file_source(path="vendor_b.csv", fmt="csv"),
 )
 
 # Use production sources
 extract_mysql = extract_step(
     source=rdbms_source(
-        table='daily_bars',
-        database='mysql://user:pass@prod-db:3306/market_data',
+        table="daily_bars",
+        database="mysql://user:pass@prod-db:3306/market_data",
     ),
 )
 extract_s3 = extract_step(
     source=file_source(
-        path='s3://vendor-b-bucket/2026-01-02/bars.parquet',
-        fmt='parquet',
+        path="s3://vendor-b-bucket/2026-01-02/bars.parquet",
+        fmt="parquet",
     ),
 )
 ```
@@ -386,19 +397,22 @@ production database configuration.
 ```python
 # Add third source
 extract_api = extract_step(
-    name='extract_api',
-    source=rest_source(url='https://vendor-api.com/fundamentals'),
-    outputs=('bars_api',),
+    name="extract_api",
+    source=rest_source(url="https://vendor-api.com/fundamentals"),
+    outputs=("bars_api",),
 )
 
+
 # Modify normalize_events to handle 3 sources
-@step(inputs=('bars_rdbms', 'bars_csv', 'bars_api'), outputs=('cdc_payload',))
+@step(inputs=("bars_rdbms", "bars_csv", "bars_api"), outputs=("cdc_payload",))
 def normalize_events_multi(rdbms, csv, api) -> Dict[str, object]:
     return build_multi_source_cdc_payload(
-        rdbms, csv, api,  # variadic sources
-        key_field='report_key',
-        ts_field='publish_date',  # CRITICAL: use publish_date, not report_date!
-        source_field='source',
+        rdbms,
+        csv,
+        api,  # variadic sources
+        key_field="report_key",
+        ts_field="publish_date",  # CRITICAL: use publish_date, not report_date!
+        source_field="source",
     )
 ```
 
@@ -447,15 +461,15 @@ Traditional Sources          Alternative Sources
 ```python
 # Normalize all sources to common timestamp format
 def normalize_timestamp(row: Row, source: str) -> Row:
-    if source == 'sentiment':
+    if source == "sentiment":
         # Sentiment data uses Unix epoch
-        row['updated_at'] = row['collected_at']
-    elif source == 'satellite':
+        row["updated_at"] = row["collected_at"]
+    elif source == "satellite":
         # Satellite uses ISO 8601
-        row['updated_at'] = datetime.fromisoformat(row['capture_time']).timestamp()
-    elif source == 'market':
+        row["updated_at"] = datetime.fromisoformat(row["capture_time"]).timestamp()
+    elif source == "market":
         # Market data uses milliseconds since epoch
-        row['updated_at'] = row['timestamp'] / 1000
+        row["updated_at"] = row["timestamp"] / 1000
     return row
 ```
 
@@ -479,14 +493,14 @@ def normalize_timestamp(row: Row, source: str) -> Row:
 
 ```python
 # Instead of in-memory merge
-@step(name='merge_bars', inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))
+@step(name="merge_bars", inputs=("bars_rdbms", "bars_csv"), outputs=("bars_fused",))
 def merge_bars_db(rdbms_rows, csv_rows) -> List[Row]:
     # Write both sources to temp tables
-    db.write_temp('temp_rdbms', rdbms_rows)
-    db.write_temp('temp_csv', csv_rows)
+    db.write_temp("temp_rdbms", rdbms_rows)
+    db.write_temp("temp_csv", csv_rows)
 
     # Database-side fusion (scales to billions of rows)
-    return db.query('''
+    return db.query("""
         SELECT DISTINCT ON (bar_id)
             bar_id, symbol, trade_date, open, close, volume, vendor, source
         FROM (
@@ -495,7 +509,7 @@ def merge_bars_db(rdbms_rows, csv_rows) -> List[Row]:
             SELECT *, updated_at FROM temp_csv
         ) combined
         ORDER BY bar_id, updated_at DESC
-    ''')
+    """)
 ```
 
 **When to Use Database-Side Fusion**:
@@ -510,11 +524,11 @@ The DSL automatically parallelizes independent extractions:
 
 ```python
 # These run concurrently (no dependencies)
-extract_rdbms = extract_step(name='extract_rdbms', ...)
-extract_csv = extract_step(name='extract_csv', ...)
-extract_api = extract_step(name='extract_api', ...)
+extract_rdbms = extract_step(name="extract_rdbms", ...)
+extract_csv = extract_step(name="extract_csv", ...)
+extract_api = extract_step(name="extract_api", ...)
 
-pipeline('fusion').steps(extract_rdbms, extract_csv, extract_api, merge_bars, load_sink)
+pipeline("fusion").steps(extract_rdbms, extract_csv, extract_api, merge_bars, load_sink)
 ```
 
 **Performance Benchmark** (5,000 symbols):
@@ -531,9 +545,9 @@ pipeline('fusion').steps(extract_rdbms, extract_csv, extract_api, merge_bars, lo
 Multiple sinks for the same dataset execute in parallel:
 
 ```python
-load_csv = load_step(name='load_csv', inputs=('bars_fused',), sink=file_sink(...))
-load_json = load_step(name='load_json', inputs=('bars_fused',), sink=file_sink(...))
-load_ddb = load_step(name='load_ddb', inputs=('bars_fused',), sink=dolphindb_sink(...))
+load_csv = load_step(name="load_csv", inputs=("bars_fused",), sink=file_sink(...))
+load_json = load_step(name="load_json", inputs=("bars_fused",), sink=file_sink(...))
+load_ddb = load_step(name="load_ddb", inputs=("bars_fused",), sink=dolphindb_sink(...))
 ```
 
 **Performance Benchmark** (10,000 rows):
@@ -560,14 +574,14 @@ load_ddb = load_step(name='load_ddb', inputs=('bars_fused',), sink=dolphindb_sin
 ```python
 # ❌ WRONG: Uses report_date (look-ahead bias)
 normalize_events(
-    key_field='report_key',
-    ts_field='report_date',  # Financial quarter end date
+    key_field="report_key",
+    ts_field="report_date",  # Financial quarter end date
 )
 
 # ✅ CORRECT: Uses publish_date (PIT compliant)
 normalize_events(
-    key_field='report_key',
-    ts_field='publish_date',  # Date data became publicly available
+    key_field="report_key",
+    ts_field="publish_date",  # Date data became publicly available
 )
 ```
 
@@ -594,11 +608,11 @@ normalize_events(
 **Solution**: Normalize keys before fusion.
 
 ```python
-@step(inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_normalized',))
+@step(inputs=("bars_rdbms", "bars_csv"), outputs=("bars_normalized",))
 def normalize_keys(rdbms, csv) -> List[Row]:
     def add_exchange_suffix(row):
-        if '.' not in row['symbol']:
-            row['symbol'] += '.SH' if row['symbol'].startswith('6') else '.SZ'
+        if "." not in row["symbol"]:
+            row["symbol"] += ".SH" if row["symbol"].startswith("6") else ".SZ"
         return row
 
     return [add_exchange_suffix(r) for r in rdbms + csv]
@@ -614,14 +628,14 @@ def normalize_keys(rdbms, csv) -> List[Row]:
 
 ```python
 # ❌ WRONG: No ts_field (arbitrary ordering)
-merge_latest_rows(rdbms_rows, csv_rows, key_field='bar_id')
+merge_latest_rows(rdbms_rows, csv_rows, key_field="bar_id")
 
 # ✅ CORRECT: Explicit ts_field
 merge_latest_rows(
     rdbms_rows,
     csv_rows,
-    key_field='bar_id',
-    ts_field='updated_at',  # Latest timestamp wins
+    key_field="bar_id",
+    ts_field="updated_at",  # Latest timestamp wins
 )
 ```
 
@@ -640,17 +654,18 @@ merge_latest_rows(
 ```python
 # Check source data schema
 rdbms_rows[0].keys()  # Must include 'updated_at'
-csv_rows[0].keys()    # Must include 'updated_at'
+csv_rows[0].keys()  # Must include 'updated_at'
 ```
 
 **Fix**: Add timestamp field during extraction:
 
 ```python
-@step(inputs=('bars_raw',), outputs=('bars_with_ts',))
+@step(inputs=("bars_raw",), outputs=("bars_with_ts",))
 def add_timestamp(rows: List[Row]) -> List[Row]:
     import time
+
     current_ts = int(time.time())
-    return [{**row, 'updated_at': current_ts} for row in rows]
+    return [{**row, "updated_at": current_ts} for row in rows]
 ```
 
 ### Issue 2: "Fewer fused rows than expected"
@@ -667,12 +682,12 @@ def add_timestamp(rows: List[Row]) -> List[Row]:
 **Solution**: De-duplicate within each source before fusion:
 
 ```python
-@step(inputs=('bars_raw',), outputs=('bars_deduped',))
+@step(inputs=("bars_raw",), outputs=("bars_deduped",))
 def deduplicate(rows: List[Row]) -> List[Row]:
     seen = {}
     for row in rows:
-        key = row['bar_id']
-        if key not in seen or row['updated_at'] > seen[key]['updated_at']:
+        key = row["bar_id"]
+        if key not in seen or row["updated_at"] > seen[key]["updated_at"]:
             seen[key] = row
     return list(seen.values())
 ```
@@ -688,7 +703,7 @@ required).
 
 ```python
 # Check sink output
-ddb_path = base_dir / 'a_share_daily_bars_fused.json'
+ddb_path = base_dir / "a_share_daily_bars_fused.json"
 ddb_path.exists()  # True
 ddb_path.read_text()  # {"database": "dfs://warehouse", "table": "...", "rows": [...]}
 ```
@@ -702,10 +717,10 @@ from di_effect_dataeng.io_connectors.dolphindb_real import register_dolphindb_io
 io_manager = IOManager()
 register_dolphindb_io_real(
     io_manager,
-    host='localhost',
+    host="localhost",
     port=8848,
-    username='admin',
-    password='123456',
+    username="admin",
+    password="123456",
 )
 ```
 

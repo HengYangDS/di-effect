@@ -63,13 +63,15 @@ import logging
 from di_effect_core import Injector, Result
 from di_effect_core.markers import Inject
 
-logging.basicConfig(level='INFO', format='%(message)s')
+logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
+
 
 # Define services
 class Database:
     def query(self, sql: str) -> str:
         return f"Result for: {sql}"
+
 
 class UserService:
     def __init__(self, db: Inject[Database]):
@@ -77,6 +79,7 @@ class UserService:
 
     def get_user(self, user_id: int) -> str:
         return self.db.query(f"SELECT * FROM users WHERE id={user_id}")
+
 
 # Create injector and register services
 injector = Injector()

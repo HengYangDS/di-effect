@@ -16,18 +16,22 @@ from di_effect_core.result.core import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 
+
 class Databasee:
     pass
 
+
 # 1. Result[E, T] - type-safe error handling
-result = Result.success(42).map(lambda x: x * 2) # Success(84)
-result = Result.failure(ValueError('error')).map(lambda x: x * 2) # Failure(ValueError('error'))
+result = Result.success(42).map(lambda x: x * 2)  # Success(84)
+result = Result.failure(ValueError("error")).map(
+    lambda x: x * 2
+)  # Failure(ValueError('error'))
 # Result core: map/flat_map/map_error/or_else/fold + sequence/traverse
 # Result extensions: di_effect_core.result.extensions (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*)
 
 # 2. Effect[R, E, T] - pure composition with explicit ctx + Result
 effect = Effect.pure(42).flat_map(lambda x: Effect.pure(x * 2))
-result = effect.run({}) # Result[Exception, int]
+result = effect.run({})  # Result[Exception, int]
 effect_message = result.fold(
     lambda error: f"Error: {error}",
     lambda value: f"Value: {value}",
@@ -126,11 +130,11 @@ def _helper(path: Path) -> None:
 
 
 def main() -> int:
-    _helper(Path('.'))
+    _helper(Path("."))
     return 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
@@ -144,24 +148,29 @@ if __name__ == '__main__':
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 class Databasee:
     def __init__(self, conn: str) -> None:
         self.conn = conn
 
+
 class Logger:
     pass
+
 
 class RequestContext:
     pass
 
+
 class TenantState:
     pass
+
 
 # Create an Injector
 injector = Injector()
 
 # SINGLETON (default)
-injector.register(Databasee, lambda: Databasee('conn'))
+injector.register(Databasee, lambda: Databasee("conn"))
 
 # TRANSIENT (new instance each time)
 injector.register(Logger, lambda: Logger(), Scope.TRANSIENT)
@@ -179,11 +188,14 @@ injector.register(TenantState, lambda: TenantState(), Scope.SESSION)
 from typing import Any
 from di_effect_core.injector.core import Injector
 
+
 class Databasee:
     pass
 
+
 class Cache:
     pass
+
 
 # Create an Injector
 injector = Injector()
@@ -192,13 +204,15 @@ injector = Injector()
 db = injector.resolve(Databasee)
 
 # Resolve in batch
-resolved_dependencies = injector.resolve_all({'db': Databasee, 'cache': Cache})
+resolved_dependencies = injector.resolve_all({"db": Databasee, "cache": Cache})
 
 # Resolve with overrides (use run)
 test_config = object()
 
+
 def handler(config: Any) -> Any:
     return config
+
 
 result = injector.run(handler, config=test_config)
 ```
@@ -210,22 +224,26 @@ from typing import Any
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
+
 # Incorrect: direct cycle
 class A1:
-    def __init__(self, b: Inject['B1']) -> None:
+    def __init__(self, b: Inject["B1"]) -> None:
         self.b = b
+
 
 class B1:
     def __init__(self, a: Inject[A1]) -> None:
         self.a = a
 
+
 # Correct: break the cycle with Lazy
 class A:
-    def __init__(self, b: Lazy[Inject['B']]) -> None:
+    def __init__(self, b: Lazy[Inject["B"]]) -> None:
         self.b = b
 
     def use_b(self) -> Any:
-        return self.b.get().method() # deferred resolve
+        return self.b.get().method()  # deferred resolve
+
 
 class B:
     def __init__(self, a: Inject[A]) -> None:
@@ -309,8 +327,10 @@ class B:
 from typing import Any
 from di_effect_core.injector.core import Injector
 
+
 class Databasee:
     pass
+
 
 def test_singleton() -> Any:
     injector = Injector()
@@ -319,7 +339,7 @@ def test_singleton() -> Any:
     db1 = injector.resolve(Databasee)
     db2 = injector.resolve(Databasee)
 
-    assert db1 is db2 # Singleton
+    assert db1 is db2  # Singleton
 ```
 
 ### Mock Injection
@@ -329,15 +349,19 @@ from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
+
 class Databasee:
     pass
+
 
 class MockDatabasee(Databasee):
     pass
 
+
 class UserService:
     def __init__(self, db: Inject[Databasee]) -> None:
         self.db = db
+
 
 def test_with_mock() -> Any:
     injector = Injector()
@@ -356,8 +380,10 @@ import pytest
 from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
+
 class NonExistent:
     pass
+
 
 def test_not_found() -> Any:
     injector = Injector()
@@ -365,7 +391,7 @@ def test_not_found() -> Any:
     with pytest.raises(DependencyNotFoundError) as exc:
         injector.resolve(NonExistent)
 
-    assert 'suggestions' in exc.value.context
+    assert "suggestions" in exc.value.context
 ```
 
 ---
@@ -438,7 +464,7 @@ injector = Injector()
 cycles = injector.dependency_graph.detect_cycles()
 if cycles:
     cycle_count = len(cycles)
-    cycle_summaries = [' -> '.join(t.__name__ for t in cycle) for cycle in cycles]
+    cycle_summaries = [" -> ".join(t.__name__ for t in cycle) for cycle in cycles]
 ```
 
 ### Error Diagnostics
@@ -447,17 +473,20 @@ if cycles:
 from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
+
 class Databasee:
     pass
 
+
 class Database:
     pass
+
 
 # Create an Injector
 injector = Injector()
 
 try:
-    injector.resolve(Database) # typo
+    injector.resolve(Database)  # typo
 except DependencyNotFoundError as e:
     error_message = e.message
     suggestions = e.suggestions
@@ -476,15 +505,18 @@ from typing import Any
 import inspect
 from di_effect_compat.cache import cache, cached_property
 
-@cache # target: see BENCHMARK_SPEC
+
+@cache  # target: see BENCHMARK_SPEC
 def expensive_analysis(fn: Any) -> Any:
     return inspect.signature(fn)
+
 
 def analyze(fn: Any) -> Any:
     return expensive_analysis(fn)
 
+
 class Computation:
-    @cached_property # lazy
+    @cached_property  # lazy
     def dep(self) -> Any:
         return analyze(self._fn)
 ```
@@ -498,8 +530,10 @@ from di_effect_core.injector.core import Injector
 # ADR-013: progressive compilation targets (see BENCHMARK_SPEC)
 injector = Injector(auto_compile=True)
 
+
 def handler() -> Any:
     return 1
+
 
 # Call 1-2: interpreted (cold)
 injector.run(handler).fold(lambda error: None, lambda value: None)
@@ -517,21 +551,29 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.core import Result
+
+
 class Databasee:
     pass
 
+
 class Cache:
     pass
+
 
 # ADR-010: asyncio.gather for concurrent resolution
 async_injector = AsyncInjector()
 async_injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
+
 @di.injectable
-async def handler(db: Inject[Databasee], cache: Inject[Cache]) -> Result[Exception, str]:
+async def handler(
+    db: Inject[Databasee], cache: Inject[Cache]
+) -> Result[Exception, str]:
     _ = cache
     return Result.success(f"ready:{db.__class__.__name__}")
+
 
 async def run_request() -> Any:
     # db and cache resolved concurrently
@@ -548,7 +590,7 @@ async def run_request() -> Any:
 ```python
 from di_effect_core.injector.core import Injector
 
-injector = Injector() # no locks, fastest
+injector = Injector()  # no locks, fastest
 ```
 
 ### Multi-threaded
@@ -559,17 +601,21 @@ from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
 import threading
 
+
 class Databasee:
     pass
+
 
 # ADR-012: lock-free reads + scope write locks
 injector = ThreadSafeInjector()
 
 injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
 
+
 def worker() -> Any:
     db = injector.resolve(Databasee)
     _ = db
+
 
 threads = [threading.Thread(target=worker) for _ in range(4)]
 for t in threads:
@@ -629,10 +675,14 @@ result = await async_injector.run(handler)
 from typing import Callable, Any
 from di_effect_core.runtime.effect import Effect
 
+
 # Incorrect: returns Result instead of Effect
 def flat_map_incorrect(effect: Effect, f: Callable) -> Any:
     ctx = {}
-    return effect._fn(ctx).map(lambda value: f(value)._fn(ctx)) # loses Effect structure
+    return effect._fn(ctx).map(
+        lambda value: f(value)._fn(ctx)
+    )  # loses Effect structure
+
 
 # Correct: returns Effect[R, E, U]
 def flat_map_correct(effect: Effect, f: Callable) -> Effect:
@@ -641,6 +691,7 @@ def flat_map_correct(effect: Effect, f: Callable) -> Effect:
         if result.is_success():
             return f(result.value)._fn(ctx)
         return result
+
     return Effect(_chained)
 ```
 
@@ -651,14 +702,16 @@ from typing import Any
 import inspect
 from di_effect_compat.cache import cache
 
+
 # Incorrect: reflect every time (slow)
 def analyze_uncached(fn: Any) -> Any:
     return inspect.signature(fn)
 
+
 # Correct: cached
 @cache
 def analyze(fn: Any) -> Any:
-    return inspect.signature(fn) # cached (see BENCHMARK_SPEC)
+    return inspect.signature(fn)  # cached (see BENCHMARK_SPEC)
 ```
 
 ### REQUEST Dependency Leakage
@@ -669,6 +722,7 @@ from typing import Any
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
 
+
 class UserService:
     def __init__(self) -> None:
         self.calls = 0
@@ -676,6 +730,7 @@ class UserService:
     async def do_something(self) -> None:
         await asyncio.sleep(0)
         self.calls += 1
+
 
 # Incorrect: use REQUEST outside scope
 async def run_request_flow() -> Any:
@@ -708,13 +763,16 @@ from di_effect_core.types import R, E, T
 # R/E/T use centralized registry (import from di_effect_core.types)
 TypeVars = (R, E, T)
 
+
 # Private methods
-def _cached_signature() -> Any: # underscore prefix
+def _cached_signature() -> Any:  # underscore prefix
     return None
 
+
 # Magic methods
-def __post_init__() -> Any: # lifecycle
+def __post_init__() -> Any:  # lifecycle
     return None
+
 
 def __pre_destroy__() -> Any:
     return None
@@ -725,7 +783,8 @@ def __pre_destroy__() -> Any:
 ```python
 from typing import Type, TypeVar
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 def resolve(self, dep_type: Type[T]) -> T:
     """Resolve a dependency.

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Generate documentation metrics dashboard.
+"""Generate documentation metrics dashboard.
 
 Generates comprehensive metrics about documentation quality and structure:
 - File counts and distribution

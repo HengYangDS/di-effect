@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Check documentation file sizes against soft and hard thresholds.
+"""Check documentation file sizes against soft and hard thresholds.
 
 Per guidelines.md Section 3.3: Production code soft threshold 500 lines, hard threshold 750 lines.
 Documentation follows similar cohesion principles.

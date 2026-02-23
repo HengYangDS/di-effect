@@ -243,11 +243,11 @@ To render Mermaid diagrams in notebooks:
 from IPython.display import HTML
 
 mermaid_code = export_mermaid(spec)
-html = f'''
+html = f"""
 <div class="mermaid">{mermaid_code}</div>
 <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({{startOnLoad:true}});</script>
-'''
+"""
 HTML(html)
 ```
 
@@ -263,7 +263,7 @@ Run notebooks in the cloud (no setup):
 
 **Note**: You'll need to install di-effect in Colab:
 
-```python
+```bash
 !pip install di-effect-core
 ```
 
@@ -337,7 +337,7 @@ pip install -e packages/di-effect-data
 
 #### Issue 5: Import Errors in Notebook Cells
 
-```python
+```text
 ImportError: cannot import name 'Injector' from 'di_effect_core.injector'
 ```
 
@@ -381,7 +381,7 @@ supports 3.6-3.13.
 
 **Q: Can I run notebooks in Google Colab?** A: Yes, but you'll need to install packages first:
 
-```python
+```bash
 !pip install git+https://github.com/your-org/di-effect.git#subdirectory=packages/di-effect-core
 ```
 

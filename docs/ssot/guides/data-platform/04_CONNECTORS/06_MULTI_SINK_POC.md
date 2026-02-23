@@ -51,26 +51,28 @@ File: `examples/data_fusion/multi_sink.py`
 from di_effect_data.io_spec.files import file_sink, file_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-source = file_source(path='/data/raw/orders.csv', fmt='csv')
-sink_csv = file_sink(path='/data/curated/orders.csv', fmt='csv')
-sink_json = file_sink(path='/data/curated/orders.json', fmt='json')
+source = file_source(path="/data/raw/orders.csv", fmt="csv")
+sink_csv = file_sink(path="/data/curated/orders.csv", fmt="csv")
+sink_json = file_sink(path="/data/curated/orders.json", fmt="json")
 
-@step(inputs=('orders_raw',), outputs=('orders_curated',))
+
+@step(inputs=("orders_raw",), outputs=("orders_curated",))
 def transform_orders(rows):
     return [
         {
-            'order_id': row['order_id'],
-            'amount': row['amount'],
-            'amount_taxed': round(row['amount'] * 1.1, 2),
+            "order_id": row["order_id"],
+            "amount": row["amount"],
+            "amount_taxed": round(row["amount"] * 1.1, 2),
         }
         for row in rows
     ]
 
-builder = pipeline('orders_multi_sink').steps(
-    extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
+
+builder = pipeline("orders_multi_sink").steps(
+    extract_step(name="extract_orders", source=source, outputs=("orders_raw",)),
     transform_orders,
-    load_step(name='load_csv', inputs=('orders_curated',), sink=sink_csv),
-    load_step(name='load_json', inputs=('orders_curated',), sink=sink_json),
+    load_step(name="load_csv", inputs=("orders_curated",), sink=sink_csv),
+    load_step(name="load_json", inputs=("orders_curated",), sink=sink_json),
 )
 spec = builder.build()
 ```
@@ -109,15 +111,19 @@ from di_effect_dataeng.io_connectors.registry import register_file_io
 
 io_manager = IOManager()
 register_file_io(io_manager)
-source = file_source(path='/data/raw/orders.csv', fmt='csv')
-sink_csv = file_sink(path='/data/curated/orders.csv', fmt='csv')
-sink_json = file_sink(path='/data/curated/orders.json', fmt='json')
-spec = pipeline('orders_multi_sink').steps(
-    extract_step(name='extract_orders', source=source, outputs=('orders_raw',)),
-    transform_orders,
-    load_step(name='load_csv', inputs=('orders_curated',), sink=sink_csv),
-    load_step(name='load_json', inputs=('orders_curated',), sink=sink_json),
-).build()
+source = file_source(path="/data/raw/orders.csv", fmt="csv")
+sink_csv = file_sink(path="/data/curated/orders.csv", fmt="csv")
+sink_json = file_sink(path="/data/curated/orders.json", fmt="json")
+spec = (
+    pipeline("orders_multi_sink")
+    .steps(
+        extract_step(name="extract_orders", source=source, outputs=("orders_raw",)),
+        transform_orders,
+        load_step(name="load_csv", inputs=("orders_curated",), sink=sink_csv),
+        load_step(name="load_json", inputs=("orders_curated",), sink=sink_json),
+    )
+    .build()
+)
 run_pipeline_with_io(spec, io_manager)
 ```
 

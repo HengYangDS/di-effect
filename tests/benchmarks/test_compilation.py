@@ -24,8 +24,7 @@ from di_effect_core.injector.core import Injector
 def test_compilation_without_cache(benchmark, simple_services):
     """Benchmark resolution without compilation cache (baseline).
 
-    This represents naive compilation where each resolution
-    recompiles the execution plan.
+    This represents naive compilation where each resolution recompiles the execution plan.
     """
     ServiceA, ServiceB, ServiceC = simple_services
 
@@ -48,8 +47,8 @@ def test_compilation_without_cache(benchmark, simple_services):
 def test_compilation_with_cache(benchmark, simple_services):
     """Benchmark resolution with compilation cache (optimized).
 
-    This represents optimized compilation with plan caching enabled,
-    reusing compiled plans across resolutions.
+    This represents optimized compilation with plan caching enabled, reusing compiled plans across
+    resolutions.
     """
     ServiceA, ServiceB, ServiceC = simple_services
 
@@ -72,8 +71,8 @@ def test_compilation_with_cache(benchmark, simple_services):
 def test_shared_plan_cache(benchmark, simple_services):
     """Benchmark shared plan cache across injectors.
 
-    Tests that multiple injector instances can share a compilation plan cache,
-    avoiding redundant compilation work.
+    Tests that multiple injector instances can share a compilation plan cache, avoiding redundant
+    compilation work.
     """
     ServiceA, ServiceB, ServiceC = simple_services
 

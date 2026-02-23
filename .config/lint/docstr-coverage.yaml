@@ -1,0 +1,5 @@
+paths:
+  - packages
+exclude: '.*(?:^|[\\/])__init__\.py$|.*(?:^|[\\/])(tests|examples|scripts|tools|docs|var|build|dist|\.venv)(?:[\\/].*)?$'
+fail_under: 95
+skip_private: true

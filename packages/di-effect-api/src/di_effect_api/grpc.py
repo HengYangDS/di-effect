@@ -1,4 +1,4 @@
-"""gRPC integration helpers.
+"""GRPC integration helpers.
 
 Responsibility: Adapt gRPC integration helpers.
 Usage: Use to bridge external systems into di-effect.

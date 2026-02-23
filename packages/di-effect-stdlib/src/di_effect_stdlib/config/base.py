@@ -63,7 +63,6 @@ class BaseConfig:
         >>> config = AppConfig(DEBUG=True)
         >>> config.PORT
         8080
-
     """
 
     def __init__(

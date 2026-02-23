@@ -1,6 +1,5 @@
 #!/usr/bin/env python
-"""
-Validate REGISTRY coverage and consistency.
+"""Validate REGISTRY coverage and consistency.
 
 Exit codes:
   0: registry is valid

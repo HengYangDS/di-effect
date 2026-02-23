@@ -274,25 +274,25 @@ flowchart LR
 
 ```python
 payload = {
-    'schema_version': '1.0',
-    'nodes': [
-    {
-    'key_id': 'type:pkg.Type',
-    'key': {
-    'kind': 'type',
-    'canonical': 'pkg.Type',
-    'display': 'Type',
-    'module': 'pkg',
-    'qualname': 'Type',
-},
-    'scope': 'request',
-    'dependencies': [],
-},
-],
-    'edges': [
-    {'from': 'name:pkg.dep', 'to': 'type:pkg.Type'},
-],
-    'metadata': {'node_count': 1, 'edge_count': 1},
+    "schema_version": "1.0",
+    "nodes": [
+        {
+            "key_id": "type:pkg.Type",
+            "key": {
+                "kind": "type",
+                "canonical": "pkg.Type",
+                "display": "Type",
+                "module": "pkg",
+                "qualname": "Type",
+            },
+            "scope": "request",
+            "dependencies": [],
+        },
+    ],
+    "edges": [
+        {"from": "name:pkg.dep", "to": "type:pkg.Type"},
+    ],
+    "metadata": {"node_count": 1, "edge_count": 1},
 }
 ```
 
@@ -301,6 +301,7 @@ payload = {
 ```python
 from di_effect_compat.attrs import frozen
 from typing import Dict, Optional, Tuple
+
 
 @frozen(slots=True)
 class GraphStatistics:

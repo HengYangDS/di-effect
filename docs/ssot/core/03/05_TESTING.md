@@ -71,6 +71,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
+
 def test_factory_exception_during_singleton_creation() -> Any:
     """When a singleton factory raises, it should:
     1. Not cache the exception instance
@@ -78,40 +79,42 @@ def test_factory_exception_during_singleton_creation() -> Any:
     3. Propagate the exception to the caller
     """
     injector = Injector()
-    call_count = {'count': 0}
+    call_count = {"count": 0}
 
     def failing_factory() -> Any:
-        call_count['count'] += 1
-        if call_count['count'] == 1:
-            raise ValueError('First call fails')
-        return 'Success'
+        call_count["count"] += 1
+        if call_count["count"] == 1:
+            raise ValueError("First call fails")
+        return "Success"
 
     injector.register(str, failing_factory, scope=Scope.SINGLETON)
 
     # First call should raise
-    with pytest.raises(ValueError, match='First call fails'):
+    with pytest.raises(ValueError, match="First call fails"):
         injector.resolve(str)
 
     # Second call should retry and succeed
     result = injector.resolve(str)
-    assert result == 'Success'
-    assert call_count['count'] == 2 # verify retry
+    assert result == "Success"
+    assert call_count["count"] == 2  # verify retry
+
 
 def test_transient_factory_exception_propagation() -> Any:
     """Transient factory exceptions should propagate directly."""
     injector = Injector()
 
     def failing_factory() -> Any:
-        raise RuntimeError('Always fails')
+        raise RuntimeError("Always fails")
 
     injector.register(str, failing_factory, scope=Scope.TRANSIENT)
 
     # Every call should raise
-    with pytest.raises(RuntimeError, match='Always fails'):
+    with pytest.raises(RuntimeError, match="Always fails"):
         injector.resolve(str)
 
-    with pytest.raises(RuntimeError, match='Always fails'):
+    with pytest.raises(RuntimeError, match="Always fails"):
         injector.resolve(str)
+
 
 def test_dependency_chain_failure_propagation() -> Any:
     """Missing dependency in a chain should surface with full path."""
@@ -134,7 +137,7 @@ def test_dependency_chain_failure_propagation() -> Any:
     with pytest.raises(DependencyNotFoundError) as exc_info:
         injector.resolve(C)
 
-    assert 'C -> B -> A' in str(exc_info.value)
+    assert "C -> B -> A" in str(exc_info.value)
 ```
 
 ### 2.2 test_concurrent_failures.py
@@ -151,21 +154,22 @@ import pytest
 from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
 
+
 def test_concurrent_resolve_with_one_failure() -> Any:
     """One thread failure should not affect other threads in singleton creation."""
     injector = ThreadSafeInjector()
-    barrier = threading.Barrier(10) # 10 threads sync
+    barrier = threading.Barrier(10)  # 10 threads sync
     results = {}
     errors = {}
     lock = threading.Lock()
 
     def slow_factory() -> Any:
-        barrier.wait() # start together
+        barrier.wait()  # start together
         time.sleep(0.01)
         # Only thread 1 fails
-        if threading.current_thread().name == 'Thread-1':
-            raise ValueError('Thread-1 fails')
-        return 'Success'
+        if threading.current_thread().name == "Thread-1":
+            raise ValueError("Thread-1 fails")
+        return "Success"
 
     injector.register(str, slow_factory, scope=Scope.SINGLETON)
 
@@ -190,16 +194,17 @@ def test_concurrent_resolve_with_one_failure() -> Any:
         t.join()
 
     # Verify results
-    assert len(errors) >= 1 # Thread-1 should fail
-    assert len(results) >= 9 # others succeed
-    assert all(v == 'Success' for v in results.values())
+    assert len(errors) >= 1  # Thread-1 should fail
+    assert len(results) >= 9  # others succeed
+    assert all(v == "Success" for v in results.values())
+
 
 def test_thread_safe_injector_exception_cleanup() -> Any:
     """ThreadSafeInjector should release locks after exceptions."""
     injector = ThreadSafeInjector()
 
     def failing_factory() -> Any:
-        raise RuntimeError('Factory fails')
+        raise RuntimeError("Factory fails")
 
     injector.register(str, failing_factory, scope=Scope.SINGLETON)
 
@@ -213,7 +218,7 @@ def test_thread_safe_injector_exception_cleanup() -> Any:
         injector.resolve(str)
     duration = time.time() - start
 
-    assert duration < 0.1, 'Lock should be released immediately'
+    assert duration < 0.1, "Lock should be released immediately"
 ```
 
 ### 2.3 test_async_cancellation.py
@@ -229,10 +234,12 @@ import pytest
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
 
+
 def create_task_compat(coro):
-    if hasattr(asyncio, 'create_task'):
+    if hasattr(asyncio, "create_task"):
         return asyncio.create_task(coro)
     return asyncio.ensure_future(coro)
+
 
 @pytest.mark.asyncio
 async def test_async_cancellation_cleanup() -> Any:
@@ -242,8 +249,8 @@ async def test_async_cancellation_cleanup() -> Any:
 
     async def slow_factory() -> Any:
         try:
-            await asyncio.sleep(10) # long sleep
-            return 'Never reached'
+            await asyncio.sleep(10)  # long sleep
+            return "Never reached"
         finally:
             cleanup_called.append(True)
 
@@ -251,15 +258,16 @@ async def test_async_cancellation_cleanup() -> Any:
 
     # Start resolve and cancel
     task = create_task_compat(async_injector.resolve(str))
-    await asyncio.sleep(0.01) # let factory start
+    await asyncio.sleep(0.01)  # let factory start
     task.cancel()
 
     with pytest.raises(asyncio.CancelledError):
         await task
 
     # Verify cleanup
-    await asyncio.sleep(0.1) # wait for finally
-    assert cleanup_called, 'Factory cleanup should be called'
+    await asyncio.sleep(0.1)  # wait for finally
+    assert cleanup_called, "Factory cleanup should be called"
+
 
 @pytest.mark.asyncio
 async def test_async_partial_failure_rollback() -> Any:
@@ -280,31 +288,31 @@ async def test_async_partial_failure_rollback() -> Any:
             destroyed_instances.append(self.name)
 
     async def resource_a_factory() -> Any:
-        return Resource('A')
+        return Resource("A")
 
     async def resource_b_factory() -> Any:
         await asyncio.sleep(0.01)
-        raise ValueError('B failed')
+        raise ValueError("B failed")
 
     async def resource_c_factory() -> Any:
-        return Resource('C')
+        return Resource("C")
 
-    async_injector.register(Resource, resource_a_factory, name='A')
-    async_injector.register(Resource, resource_b_factory, name='B')
-    async_injector.register(Resource, resource_c_factory, name='C')
+    async_injector.register(Resource, resource_a_factory, name="A")
+    async_injector.register(Resource, resource_b_factory, name="B")
+    async_injector.register(Resource, resource_c_factory, name="C")
 
     # Concurrent resolve should fail
-    with pytest.raises(ValueError, match='B failed'):
+    with pytest.raises(ValueError, match="B failed"):
         await asyncio.gather(
-            async_injector.resolve(Resource, name='A'),
-            async_injector.resolve(Resource, name='B'),
-            async_injector.resolve(Resource, name='C'),
+            async_injector.resolve(Resource, name="A"),
+            async_injector.resolve(Resource, name="B"),
+            async_injector.resolve(Resource, name="C"),
         )
 
     # Verify rollback: created resources should be cleaned up
     await asyncio.sleep(0.1)
     assert created_instances
-    assert destroyed_instances, 'Created resources should be cleaned up'
+    assert destroyed_instances, "Created resources should be cleaned up"
 ```
 
 ### Acceptance criteria

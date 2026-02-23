@@ -238,15 +238,17 @@ from di_effect_compat.attrs import frozen
 
 from di_effect_core.exceptions.config import ConfigError
 
+
 @frozen(slots=True)
 class DatabaseConfig:
     dsn: str
     pool_size: int = 5
 
+
 def load_config(data: Dict[str, Any]) -> DatabaseConfig:
-    if 'dsn' not in data:
-        raise ConfigError('Missing dsn', code='CFG001')
-    return DatabaseConfig(dsn=data['dsn'], pool_size=int(data.get('pool_size', 5)))
+    if "dsn" not in data:
+        raise ConfigError("Missing dsn", code="CFG001")
+    return DatabaseConfig(dsn=data["dsn"], pool_size=int(data.get("pool_size", 5)))
 ```
 
 #### A2. Dynaconf Integration Sketch - Illustrative Only
@@ -256,19 +258,22 @@ from typing import Any
 from dynaconf import Dynaconf
 from di_effect_core.exceptions.config import ConfigError
 
+
 class DatabaseConfig:
     def __init__(self, dsn: str, pool_size: int) -> None:
         self.dsn = dsn
         self.pool_size = pool_size
 
+
 def load_config(data: Any) -> DatabaseConfig:
-    if not isinstance(data, dict) or 'dsn' not in data:
-        raise ConfigError('Missing dsn', code='CFG001')
-    return DatabaseConfig(dsn=str(data['dsn']), pool_size=int(data.get('pool_size', 5)))
+    if not isinstance(data, dict) or "dsn" not in data:
+        raise ConfigError("Missing dsn", code="CFG001")
+    return DatabaseConfig(dsn=str(data["dsn"]), pool_size=int(data.get("pool_size", 5)))
+
 
 def load_settings() -> DatabaseConfig:
-    settings = Dynaconf(settings_files=['settings.toml', '.secrets.toml'])
-    return load_config(settings.as_dict().get('database', {}))
+    settings = Dynaconf(settings_files=["settings.toml", ".secrets.toml"])
+    return load_config(settings.as_dict().get("database", {}))
 ```
 
 Notes:
@@ -283,20 +288,23 @@ from typing import Dict, Any
 
 from di_effect_compat import tomllib
 
+
 def load_toml(path: str) -> Dict[str, Any]:
-    with open(path, 'rb') as handle:
+    with open(path, "rb") as handle:
         return tomllib.load(handle)
+
 
 def load_env(path: str) -> Dict[str, Any]:
     env: Dict[str, Any] = {}
-    with open(path, 'r', encoding='utf-8') as handle:
+    with open(path, "r", encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
-            if not line or line.startswith('#'):
+            if not line or line.startswith("#"):
                 continue
-            key, _, value = line.partition('=')
+            key, _, value = line.partition("=")
             env[key.strip()] = value.strip()
     return env
+
 
 def merge(*configs: Dict[str, Any]) -> Dict[str, Any]:
     merged: Dict[str, Any] = {}
@@ -304,10 +312,11 @@ def merge(*configs: Dict[str, Any]) -> Dict[str, Any]:
         merged.update(config)
     return merged
 
+
 def load_pipeline() -> Any:
-    base = load_toml('settings.toml')
-    env = load_env('.env')
-    secrets = load_toml('.secrets.toml')
+    base = load_toml("settings.toml")
+    env = load_env(".env")
+    secrets = load_toml(".secrets.toml")
     return merge(base, env, secrets)
 ```
 
@@ -320,6 +329,7 @@ Notes:
 
 ```python
 from pydantic import BaseModel
+
 
 class ApiConfig(BaseModel):
     timeout_ms: int

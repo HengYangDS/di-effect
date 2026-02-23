@@ -51,6 +51,7 @@ Learn**:
 def fetch_ohlcv(symbol: str) -> Dict[str, List[float]]:
     """Fetch historical price data"""
 
+
 @step
 def calculate_momentum(ohlcv: Dict) -> float:
     """Calculate momentum factor"""
@@ -93,7 +94,7 @@ def calculate_momentum(ohlcv: Dict) -> float:
 **Key Patterns**:
 
 ```python
-@step(tags=['data_quality'])
+@step(tags=["data_quality"])
 def validate_data(df: DataFrame, threshold: float = 0.95) -> Result[str, DataFrame]:
     """Step with default parameters and error handling"""
 ```
@@ -181,16 +182,15 @@ If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 **Pattern**: Multi-stage factor computation with data quality checks
 
 ```python
-pipeline('factor_calculation')
-    .steps(
-        fetch_fundamentals,    # From database
-        validate_data,         # Quality checks (parallel)
-        calculate_value,       # Value factors (parallel)
-        calculate_momentum,    # Momentum factors (parallel)
-        calculate_quality,     # Quality factors (parallel)
-        combine_factors,       # Merge all factors
-        save_to_storage        # Write to S3/OSS
-    )
+pipeline("factor_calculation").steps(
+    fetch_fundamentals,  # From database
+    validate_data,  # Quality checks (parallel)
+    calculate_value,  # Value factors (parallel)
+    calculate_momentum,  # Momentum factors (parallel)
+    calculate_quality,  # Quality factors (parallel)
+    combine_factors,  # Merge all factors
+    save_to_storage,  # Write to S3/OSS
+)
 ```
 
 **See**: `quant_scenarios/daily_factor_pipeline.py`
@@ -200,14 +200,13 @@ pipeline('factor_calculation')
 **Pattern**: Extract-Transform-Load with error recovery
 
 ```python
-pipeline('data_ingestion')
-    .steps(
-        extract_from_source,   # Read from external API/DB
-        validate_schema,       # Check data integrity
-        normalize_format,      # Convert to standard format
-        deduplicate,           # Remove duplicates
-        load_to_warehouse      # Write to data warehouse
-    )
+pipeline("data_ingestion").steps(
+    extract_from_source,  # Read from external API/DB
+    validate_schema,  # Check data integrity
+    normalize_format,  # Convert to standard format
+    deduplicate,  # Remove duplicates
+    load_to_warehouse,  # Write to data warehouse
+)
 ```
 
 **See**: `data_ingestion/database.py`, `data_fusion/multi_source_fusion.py`
@@ -217,14 +216,13 @@ pipeline('data_ingestion')
 **Pattern**: Stream processing with windowing and aggregation
 
 ```python
-pipeline('market_data_stream')
-    .steps(
-        consume_tick_data,     # From Kafka/RabbitMQ
-        aggregate_to_bars,     # 1min/5min bars
-        calculate_indicators,  # Technical indicators
-        detect_signals,        # Trading signals
-        publish_to_subscribers # Downstream consumers
-    )
+pipeline("market_data_stream").steps(
+    consume_tick_data,  # From Kafka/RabbitMQ
+    aggregate_to_bars,  # 1min/5min bars
+    calculate_indicators,  # Technical indicators
+    detect_signals,  # Trading signals
+    publish_to_subscribers,  # Downstream consumers
+)
 ```
 
 **See**: `quant_scenarios/minute_bars.py`, `quant_scenarios/tick_snapshot.py`
@@ -234,14 +232,13 @@ pipeline('market_data_stream')
 **Pattern**: Historical data alignment with PIT semantics
 
 ```python
-pipeline('backtest_prep')
-    .steps(
-        load_price_data,       # OHLCV data
-        load_fundamentals_pit, # Point-in-time fundamentals
-        align_timestamps,      # Ensure no look-ahead bias
-        calculate_factors,     # Factor values at each date
-        save_backtest_dataset  # Ready for backtest engine
-    )
+pipeline("backtest_prep").steps(
+    load_price_data,  # OHLCV data
+    load_fundamentals_pit,  # Point-in-time fundamentals
+    align_timestamps,  # Ensure no look-ahead bias
+    calculate_factors,  # Factor values at each date
+    save_backtest_dataset,  # Ready for backtest engine
+)
 ```
 
 **See**: `cdc_and_pit/cdc_to_pit.py`, `quant_scenarios/fundamental_pit.py`
@@ -256,8 +253,10 @@ pipeline('backtest_prep')
 @step
 def fetch_prices() -> Dict: ...
 
+
 @step
 def fetch_fundamentals() -> Dict: ...
+
 
 @step
 def merge(prices: Dict, fundamentals: Dict) -> Dict:
@@ -277,6 +276,7 @@ def validate(data: Dict) -> Result[str, Dict]:
         return Failure(error="Empty data")
     return Success(value=data)
 
+
 @step
 def process(data: Dict) -> Dict:
     # Only runs if validate succeeded
@@ -294,15 +294,14 @@ def calculate_factor(data: Dict, lookback: int = 20) -> float:
     # Default parameter enables reusability
     return compute(data, lookback)
 
+
 # Usage:
-spec_20d = pipeline('momentum_20d').steps(
-    fetch_data,
-    lambda d: calculate_factor(d, lookback=20)
+spec_20d = pipeline("momentum_20d").steps(
+    fetch_data, lambda d: calculate_factor(d, lookback=20)
 )
 
-spec_60d = pipeline('momentum_60d').steps(
-    fetch_data,
-    lambda d: calculate_factor(d, lookback=60)
+spec_60d = pipeline("momentum_60d").steps(
+    fetch_data, lambda d: calculate_factor(d, lookback=60)
 )
 ```
 
@@ -368,9 +367,10 @@ queries
 # WRONG: Hidden global state
 CACHE = {}
 
+
 @step
 def uses_cache(key: str) -> str:
-    return CACHE.get(key, 'default')  # Hidden dependency!
+    return CACHE.get(key, "default")  # Hidden dependency!
 ```
 
 **Problem**: Non-reproducible pipelines, testing difficulty **Solution**: Make dependencies explicit

@@ -331,12 +331,12 @@ flowchart LR
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 
-dynaconf = optional('dynaconf', '>=3.1.0')
+dynaconf = optional("dynaconf", ">=3.1.0")
 
 if optional_available(dynaconf):
-    settings = dynaconf.Dynaconf(settings_files=['settings.toml'])
+    settings = dynaconf.Dynaconf(settings_files=["settings.toml"])
 else:
-    settings = {'feature_flag': False}
+    settings = {"feature_flag": False}
 ```
 
 Notes:
