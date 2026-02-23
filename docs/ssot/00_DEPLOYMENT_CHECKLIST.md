@@ -130,12 +130,12 @@ Current state: infrastructure ready, local build validated, deployment ready.
   - `check-doc-links`
   - `check-doc-size`
 
-### GitHub Actions Workflow
+### CI Documentation Checks
 
-- [x] Documentation quality workflow active:
-  - `.github/workflows/documentation-quality.yml`
-  - Runs on push to `dev`/`master`
-  - Validates links, size, and metrics
+- [x] Documentation quality checks enforced in CI:
+  - RUN-01 (policy gate) covers SSOT/doc checks
+  - RUN-74A (doc-checks-fast) for change-only validation
+  - RUN-74 (docs build) before release
 
 ---
 
