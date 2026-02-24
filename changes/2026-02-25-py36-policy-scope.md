@@ -31,6 +31,7 @@
 - Parallelized completion rendering with configurable jobs.
 - Parallelized CLI inventory parsing with configurable jobs.
 - Added CLI script detection caching for faster CLI gates.
+- Added CLI inventory docstring caching and optional format skip.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -82,6 +83,10 @@
 - CLI script detection caching uses `DI_EFFECT_CLI_SCRIPT_CACHE` (and optional
   `DI_EFFECT_CLI_SCRIPT_CACHE_PATH`).
 - CLI inventory timing output uses `DI_EFFECT_CLI_INVENTORY_TIMING`.
+- CLI inventory docstring caching uses `DI_EFFECT_CLI_DOCSTRING_CACHE` (and optional
+  `DI_EFFECT_CLI_DOCSTRING_CACHE_PATH`).
+- CLI inventory can skip formatting when unchanged via
+  `DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED`.
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
@@ -115,6 +120,8 @@
 - CLI completions now reuse the CLI script inventory scan without docstring parsing.
 - CLI completions can render in parallel via `--jobs` or `DI_EFFECT_COMPLETIONS_JOBS`.
 - CLI script detection can reuse cached results via `DI_EFFECT_CLI_SCRIPT_CACHE`.
+- CLI inventory can reuse cached docstrings for unchanged CLI scripts.
+- CLI inventory can skip mdformat when the inventory block is unchanged.
 
 ---
 

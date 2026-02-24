@@ -1398,6 +1398,8 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
         'Check CLI inventory': {
             'DI_EFFECT_CLI_INVENTORY_CACHE': '1',
             'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
+            'DI_EFFECT_CLI_DOCSTRING_CACHE': '1',
+            'DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED': '1',
         },
         'Check markdown lint': {
             'DI_EFFECT_MARKDOWN_LINT_CACHE': '1',

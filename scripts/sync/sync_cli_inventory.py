@@ -45,6 +45,7 @@ CACHE_PATH_ENV = 'DI_EFFECT_CLI_INVENTORY_CACHE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/cli_inventory.json')
 TIMING_ENV = 'DI_EFFECT_CLI_INVENTORY_TIMING'
+SKIP_FORMAT_ENV = 'DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED'
 
 # ============================================================================
 # CLI
@@ -159,6 +160,13 @@ def _emit_timing(enabled: bool, label: str, started: float) -> None:
         return
     elapsed = time.monotonic() - started
     emit_line('CLI inventory timing: {0}={1:.2f}s'.format(label, elapsed))
+
+
+def _skip_format_if_unchanged() -> bool:
+    raw = os.environ.get(SKIP_FORMAT_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
 
 
 def _load_cache(path: Path) -> dict:
@@ -289,6 +297,11 @@ def _run(args) -> int:
     updated = '\n'.join(updated_lines)
     if content.endswith('\n'):
         updated += '\n'
+
+    if updated == content and _skip_format_if_unchanged():
+        emit_line('CLI inventory already up to date.')
+        _maybe_update_cache(root, runbook, config_dir, cache_path, cache_entries)
+        return 0
 
     started = time.monotonic()
     formatted = format_markdown(runbook, updated, config_dir=config_dir)
