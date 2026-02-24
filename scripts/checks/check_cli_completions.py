@@ -21,6 +21,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._cli_inventory import build_cli_inventory
+from scripts._shared._cli_inventory import is_cli_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -30,7 +31,7 @@ from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import build_module_command
 from scripts._shared._tooling import run_command
-from scripts.generate.generate_completions import _filter_entries
+from scripts.generate.generate_completions import _normalize_targets
 
 # ============================================================================
 # Config
@@ -204,14 +205,12 @@ def _save_cache(path: Path, entries: dict) -> None:
 
 def _collect_cli_files(root: Path, paths: List[Path]) -> List[Path]:
     if paths:
-        resolved_paths = []
-        for raw in paths:
-            resolved_paths.append(normalize_path(Path(raw), root))
-        entries = build_cli_inventory(root)
-        filtered = _filter_entries(entries, root, resolved_paths)
-    else:
-        filtered = build_cli_inventory(root)
+        return _collect_cli_files_for_paths(root, paths)
+    return _collect_cli_files_from_inventory(root)
 
+
+def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
+    filtered = build_cli_inventory(root)
     files: List[Path] = []
     seen = set()
     cli_package_root = package_module_path('di-effect-cli', root)
@@ -236,6 +235,56 @@ def _collect_cli_files(root: Path, paths: List[Path]) -> List[Path]:
         seen.add(path)
         files.append(path)
     return files
+
+
+def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
+    resolved_paths = [normalize_path(Path(raw), root) for raw in paths]
+    targets, include_cli_package = _normalize_targets(root, resolved_paths)
+    files: List[Path] = []
+    seen = set()
+    cli_package_root = package_module_path('di-effect-cli', root)
+
+    if include_cli_package:
+        _add_paths(files, seen, _iter_cli_package_files(cli_package_root))
+
+    for target, is_dir in targets:
+        target_path = (root / target).resolve()
+        _add_paths(
+            files,
+            seen,
+            _iter_cli_target_files(target_path, is_dir, target.endswith('.py')),
+        )
+
+    return files
+
+
+def _iter_cli_package_files(cli_package_root: Path) -> List[Path]:
+    return list(
+        iter_repo_paths_by_suffix(cli_package_root, paths=[cli_package_root], suffixes=['.py'])
+    )
+
+
+def _iter_cli_target_files(target_path: Path, is_dir: bool, is_python_file: bool) -> List[Path]:
+    if is_dir:
+        return [
+            path
+            for path in iter_repo_paths_by_suffix(
+                target_path, paths=[target_path], suffixes=['.py']
+            )
+            if is_cli_script(path)
+        ]
+    if not is_python_file or not target_path.exists() or not target_path.is_file():
+        return []
+    return [target_path] if is_cli_script(target_path) else []
+
+
+def _add_paths(files: List[Path], seen: set, paths: List[Path]) -> None:
+    for path in paths:
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        files.append(path)
 
 
 def _compute_fingerprint(root: Path, paths: List[Path]) -> Optional[str]:
