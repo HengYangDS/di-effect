@@ -1,4 +1,4 @@
-"""Git helpers for policy gating."""
+"""Git helpers for repo scripts."""
 
 # ============================================================================
 # Imports
@@ -19,6 +19,9 @@ from di_effect_stdlib.config.env import get_env
 
 __all__ = [
     'git_changed_files',
+    'git_head_branch',
+    'git_head_sha',
+    'git_is_dirty',
     'git_ref_exists',
     'resolve_diff_base',
     'resolve_upstream',
@@ -53,6 +56,25 @@ def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> O
         for line in (tracked + '\n' + tracked_cached + '\n' + untracked).splitlines()
         if line.strip()
     ]
+
+
+def git_head_branch(root: Path) -> Optional[str]:
+    """Return the current branch name."""
+    return _git_output(root, ['rev-parse', '--abbrev-ref', 'HEAD'])
+
+
+def git_head_sha(root: Path, *, short: bool = False) -> Optional[str]:
+    """Return the current commit SHA."""
+    args = ['rev-parse', '--short', 'HEAD'] if short else ['rev-parse', 'HEAD']
+    return _git_output(root, args)
+
+
+def git_is_dirty(root: Path) -> Optional[bool]:
+    """Return whether the working tree has uncommitted changes."""
+    output = _run_git(root, ['status', '--porcelain'])
+    if output is None:
+        return None
+    return bool(output.strip())
 
 
 def git_ref_exists(root: Path, ref: str) -> bool:
@@ -124,6 +146,14 @@ def resolve_diff_base(
 # ============================================================================
 
 
+def _git_output(root: Path, args: List[str]) -> Optional[str]:
+    output = _run_git(root, args)
+    if output is None:
+        return None
+    output = output.strip()
+    return output or None
+
+
 def _run_git(root: Path, args: List[str]) -> Optional[str]:
     """Run git."""
     result = subprocess.run(
@@ -133,6 +163,8 @@ def _run_git(root: Path, args: List[str]) -> Optional[str]:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         universal_newlines=True,
+        encoding='utf-8',
+        errors='replace',
     )
     if result.returncode != 0:
         return None

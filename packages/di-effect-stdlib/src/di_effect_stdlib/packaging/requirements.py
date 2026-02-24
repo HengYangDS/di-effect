@@ -37,6 +37,8 @@ def parse_requirement_name(requirement: str) -> Optional[str]:
     if not base:
         return None
     name = base.split('[', 1)[0].strip()
+    if ' @ ' in name:
+        name = name.split(' @ ', 1)[0].strip()
     for sep in ('==', '>=', '<=', '!=', '~=', '<', '>'):
         if sep in name:
             name = name.split(sep, 1)[0].strip()

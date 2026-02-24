@@ -16,10 +16,10 @@ from typing import Tuple
 
 from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import iter_package_dirs as _iter_package_dirs
-from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================

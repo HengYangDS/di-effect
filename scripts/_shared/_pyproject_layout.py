@@ -18,9 +18,9 @@ from typing import Tuple
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.packaging.requirements import parse_requirement_name
 
 from ._script_utils import packages_root
-from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from ._script_utils import repo_root
 
 # ============================================================================

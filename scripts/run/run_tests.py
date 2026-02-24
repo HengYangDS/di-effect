@@ -9,7 +9,6 @@ import os
 import platform
 import shlex
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,6 +27,9 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._git_utils import git_head_branch
+from scripts._shared._git_utils import git_head_sha
+from scripts._shared._git_utils import git_is_dirty
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import ensure_duckdb_path
@@ -361,35 +363,19 @@ def _resolve_allure_command(root: Path) -> Optional[List[str]]:
 def _write_allure_environment(results_dir: Path, root: Path) -> None:
     """Write allure environment."""
 
-    def _run_git(args: List[str]) -> Optional[str]:
-        try:
-            result = subprocess.run(
-                ['git', *args],
-                cwd=str(root),
-                check=False,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                universal_newlines=True,
-            )
-        except OSError:
-            return None
-        if result.returncode != 0:
-            return None
-        return result.stdout.rstrip()
-
     entries = {
         'python.version': sys.version.split()[0],
         'platform': platform.platform(),
         'os': platform.system(),
         'cwd': str(root),
     }
-    branch = _run_git(['rev-parse', '--abbrev-ref', 'HEAD'])
+    branch = git_head_branch(root)
     if branch:
         entries['git.branch'] = branch
-    commit = _run_git(['rev-parse', '--short', 'HEAD'])
+    commit = git_head_sha(root, short=True)
     if commit:
         entries['git.commit'] = commit
-    dirty = _run_git(['status', '--porcelain'])
+    dirty = git_is_dirty(root)
     if dirty is not None:
         entries['git.dirty'] = 'true' if dirty else 'false'
     lines = [f'{key}={value}' for key, value in entries.items()]

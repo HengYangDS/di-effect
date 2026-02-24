@@ -147,18 +147,6 @@ def as_list(values: Optional[Iterable[str]]) -> list:
     return list(values)
 
 
-def parse_requirement_name(requirement: str) -> Optional[str]:
-    base = requirement.split(';', 1)[0].strip()
-    if not base:
-        return None
-    name = base.split('[', 1)[0].strip()
-    for sep in ('==', '>=', '<=', '!=', '~=', '<', '>'):
-        if sep in name:
-            name = name.split(sep, 1)[0].strip()
-            break
-    return name.lower() if name else None
-
-
 def load_env_file(path: Path) -> Dict[str, str]:
     values: Dict[str, str] = {}
     if not path.exists():

@@ -24,6 +24,7 @@ from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
+from scripts._shared._git_utils import git_head_sha
 
 # ============================================================================
 # Exports
@@ -176,7 +177,7 @@ class EvidenceSession:
             'command': list(command) if command else list(sys.argv),
             'tool': _safe_json((metadata or {}).get('tool')) if metadata else None,
             'metadata': _safe_json(metadata or {}),
-            'git_sha': _git_sha(root),
+            'git_sha': git_head_sha(root),
             'python': sys.version.split()[0],
             'platform': platform.platform(),
             'cwd': str(root),
@@ -308,24 +309,6 @@ class EvidenceSession:
 def _utc_now() -> str:
     """Return utc now."""
     return utc_now()
-
-
-def _git_sha(root: Path) -> Optional[str]:
-    """Return git sha."""
-    try:
-        result = subprocess.run(
-            ['git', 'rev-parse', 'HEAD'],
-            cwd=str(root),
-            check=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            universal_newlines=True,
-        )
-    except OSError:
-        return None
-    if result.returncode != 0:
-        return None
-    return result.stdout.strip() or None
 
 
 def _safe_json(value: object) -> object:
