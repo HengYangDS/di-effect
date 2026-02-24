@@ -11,6 +11,7 @@ from typing import Optional
 import pytest
 
 import di_effect_db.adbc as adbc_module
+from di_effect_db.sql_builder import build_select_literal_sql
 
 # ============================================================================
 # Helpers
@@ -151,16 +152,17 @@ def test_connect_adbc_with_driver_specific_dbapi_no_uri():
 def test_adbc_executor_execute_sql_closes_cursor():
     cursor = DummyCursor()
     executor = adbc_module.AdbcExecutor(connection=DummyConnection(cursor))
-    result = executor.execute_sql('select 1', {'a': 1})
+    select_sql = build_select_literal_sql('1')
+    result = executor.execute_sql(select_sql, {'a': 1})
     assert result == 3
-    assert cursor.calls[0] == ('select 1', {'a': 1})
+    assert cursor.calls[0] == (select_sql, {'a': 1})
     assert cursor.calls[-1][0] == 'close'
 
 
 def test_adbc_executor_fetch_sql_prefers_arrow():
     cursor = DummyCursor()
     executor = adbc_module.AdbcExecutor(connection=DummyConnection(cursor))
-    result = executor.fetch_sql('select 1')
+    result = executor.fetch_sql(build_select_literal_sql('1'))
     assert result == {'arrow': True}
 
 
@@ -168,7 +170,7 @@ def test_adbc_executor_fetch_sql_fallbacks_to_fetchall():
     cursor = DummyCursor()
     cursor.fetch_arrow_table = None
     executor = adbc_module.AdbcExecutor(connection=DummyConnection(cursor))
-    result = executor.fetch_sql('select 1')
+    result = executor.fetch_sql(build_select_literal_sql('1'))
     assert result == [('row', 1)]
 
 
@@ -178,18 +180,19 @@ def test_adbc_executor_fetch_sql_requires_fetcher():
     cursor.fetchall = None
     executor = adbc_module.AdbcExecutor(connection=DummyConnection(cursor))
     with pytest.raises(AttributeError):
-        executor.fetch_sql('select 1')
+        executor.fetch_sql(build_select_literal_sql('1'))
 
 
 def test_adbc_executor_executes_sql_files(tmp_path):
     sql_path = tmp_path / 'query.sql'
-    sql_path.write_text('select 1', encoding='utf-8')
+    select_sql = build_select_literal_sql('1')
+    sql_path.write_text(select_sql, encoding='utf-8')
 
     cursor = DummyCursor()
     executor = adbc_module.AdbcExecutor(connection=DummyConnection(cursor))
     result = executor.execute_path(str(sql_path), {'a': 1})
     assert result == 3
-    assert cursor.calls[0] == ('select 1', {'a': 1})
+    assert cursor.calls[0] == (select_sql, {'a': 1})
 
 
 def test_create_adbc_executor_returns_wrapper():

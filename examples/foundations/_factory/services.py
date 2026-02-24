@@ -7,6 +7,7 @@
 import functools
 
 from di_effect_core.markers.injection import Inject
+from di_effect_db.sql_builder import build_select_sql
 from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._factory.interfaces import Database
 
@@ -25,7 +26,7 @@ class DataService:
     def process(self) -> str:
         """Process data."""
         connection = self.db.connect()
-        result = self.db.query('SELECT * FROM users')
+        result = self.db.query(build_select_sql('users', ['*']))
         return f'{connection}\n  {result}'
 
 

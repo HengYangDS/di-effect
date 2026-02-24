@@ -50,6 +50,7 @@ PREFERRED_ENV_NAMES = (
     'py313',
     'py314',
 )
+DMYPY_FALLBACK_CODE = 2
 
 # ============================================================================
 # CLI
@@ -246,7 +247,10 @@ def _run_mypy(
                 'dmypy requested without targets; falling back to full mypy.', file=sys.stderr
             )
         elif _probe_dmypy(python_exe):
-            return _run_dmypy(root, env, python_exe, targets)
+            code, fallback = _run_dmypy(root, env, python_exe, targets)
+            if not fallback:
+                return code
+            emit_line('dmypy failed; falling back to mypy.', file=sys.stderr)
         else:
             emit_line('dmypy not available; falling back to mypy.', file=sys.stderr)
     result = run_command(
@@ -301,25 +305,35 @@ def _probe_dmypy(python_exe: Path) -> bool:
     return result.returncode == 0
 
 
-def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> int:
+def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> Tuple[int, bool]:
     cache_root = root / 'var' / 'cache' / 'mypy'
     cache_root.mkdir(parents=True, exist_ok=True)
     status_file = cache_root / 'dmypy.json'
-    log_file = cache_root / 'dmypy.log'
     command = [
         str(python_exe),
         '-m',
         'mypy.dmypy',
-        'run',
         '--status-file',
         str(status_file),
-        '--log-file',
-        str(log_file),
+        'run',
         '--',
         *targets,
     ]
-    result = run_command(command, cwd=root, env=env)
-    return result.returncode
+    result = run_command(command, cwd=root, env=env, capture_output=True)
+    combined = (result.stdout or '') + (result.stderr or '')
+    if result.returncode == 0:
+        if combined:
+            sys.stdout.write(combined)
+        return 0, False
+    if result.returncode == DMYPY_FALLBACK_CODE:
+        if combined:
+            emit_line(combined.strip(), file=sys.stderr)
+        return result.returncode, True
+    if result.stdout:
+        sys.stdout.write(result.stdout)
+    if result.stderr:
+        sys.stderr.write(result.stderr)
+    return result.returncode, False
 
 
 # ============================================================================

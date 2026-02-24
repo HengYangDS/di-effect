@@ -289,7 +289,7 @@ package), **Planned** (not delivered).
 | Package                 | Dependencies         | Responsibility        | Core Value                             | Status      |
 | ----------------------- | -------------------- | --------------------- | -------------------------------------- | ----------- |
 | di-effect-fp            | core, compat         | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
-| di-effect-data          | core, compat         | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
+| di-effect-data          | core, compat, db     | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
 | di-effect-validators    | core, compat         | Validation adapters   | Minimal validation reports + adapters  | Implemented |
 | di-effect-perf          | core, compat         | Performance analysis  | Graph stats + caching                  | Implemented |
 | di-effect-async         | core, compat         | Async enhancements    | Async scope + concurrency              | Implemented |
@@ -318,7 +318,7 @@ package), **Planned** (not delivered).
 | di-effect-dataframe     | core                 | Modern data stack   | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO        | Implemented |
 | di-effect-reactive      | core                 | Reactive streams    | Observable adapters + backpressure                          | Implemented |
 | di-effect-observability | core, stdlib, compat | Observability       | OTel + Prometheus + structlog                               | Implemented |
-| di-effect-events        | core, compat         | Event driven        | Event envelopes + in-memory store + Kafka/Postgres adapters | Implemented |
+| di-effect-events        | core, compat, db     | Event driven        | Event envelopes + in-memory store + Kafka/Postgres adapters | Implemented |
 | di-effect-saga          | core, compat         | Saga orchestration  | Saga execution + compensation                               | Implemented |
 
 ### 9.5 Tier 5: Enterprise Scenarios

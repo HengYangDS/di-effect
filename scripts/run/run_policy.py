@@ -459,6 +459,31 @@ def _append_docstr_coverage_step(
     )
 
 
+def _append_mypy_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+) -> None:
+    """Append the mypy policy step when applicable."""
+    mypy_targets: Optional[List[str]] = None
+    if changed_only and changed_files is not None:
+        mypy_targets = _collect_changed_package_python_targets(root, changed_files)
+        if not mypy_targets:
+            return
+    command = [sys.executable, 'scripts/run/run_mypy.py']
+    if mypy_targets:
+        command.extend(mypy_targets)
+    steps.append(
+        _make_step(
+            'Check mypy',
+            command,
+            requires=['python', 'pyproject'],
+        )
+    )
+
+
 def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed Markdown targets."""
     if not changed_files:
@@ -988,12 +1013,11 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    steps.append(
-        _make_step(
-            'Check mypy',
-            [sys.executable, 'scripts/run/run_mypy.py'],
-            requires=['python', 'pyproject'],
-        )
+    _append_mypy_step(
+        steps,
+        root=root,
+        changed_only=changed_only,
+        changed_files=changed_files,
     )
     return steps
 

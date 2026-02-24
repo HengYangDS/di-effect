@@ -12,6 +12,8 @@ Boundary: No client lifecycle management.
 from typing import Mapping
 from typing import Optional
 
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_dataeng.io_connectors.base import _merge_ddb_params
 from di_effect_dataeng.io_connectors.base import _resolve_params
 from di_effect_db.dolphindb.client import DolphinDbClient
@@ -35,10 +37,10 @@ def read_dolphindb_source(
     client: Optional[DolphinDbClient] = None,
 ) -> object:
     """Read from DolphinDB via a script path and client."""
-    script_path = metadata.get('ddb.script.path') or metadata.get('source.script.path')
+    script_path = metadata.get(DDB_SCRIPT_PATH) or metadata.get('source.script.path')
     params = (
-        _resolve_params(metadata, 'ddb.params')
-        if 'ddb.params' in metadata
+        _resolve_params(metadata, DDB_PARAMS)
+        if DDB_PARAMS in metadata
         else _resolve_params(metadata, 'source.params')
     )
     params = _merge_ddb_params(metadata, params)

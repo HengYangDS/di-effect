@@ -18,6 +18,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
+from di_effect_db.sql_builder import build_select_sql
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -163,5 +164,5 @@ def complex_computation(
 ) -> Result[str, str]:
     """Complex computation with multiple dependencies."""
     logger.log('Running complex computation')
-    result = db.query('SELECT * FROM users')
+    result = db.query(build_select_sql('users', ['*']))
     return Success(value=result)

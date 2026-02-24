@@ -23,6 +23,9 @@ from typing import Dict
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
+from di_effect_db.sql_builder import append_where_clause
+from di_effect_db.sql_builder import build_select_sql
+from di_effect_db.sql_builder import build_where_equal
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -48,9 +51,10 @@ class Database:
 
         Example:
             >>> db = Database()
-            >>> result = db.query('SELECT * FROM users')
+            >>> sql = build_select_sql('users', ['*'])
+            >>> result = db.query(sql)
             >>> result
-            'Result for: SELECT * FROM users'
+            'Result for: <query>'
         """
         _output().info('[Database] Executing: {sql}', sql=sql)
         return f'Result for: {sql}'
@@ -90,7 +94,11 @@ class UserRepository:
             >>> user['id']
             42
         """
-        result = self.db.query(f'SELECT * FROM users WHERE id={user_id}')
+        sql = append_where_clause(
+            build_select_sql('users', ['*']),
+            [build_where_equal('id', placeholder=str(user_id))],
+        )
+        result = self.db.query(sql)
         return {'id': user_id, 'data': result}
 
 
@@ -128,7 +136,7 @@ class UserService:
             >>> service = UserService(repo)
             >>> result = service.get_user(42)
             >>> result
-            'User 42: Result for: SELECT * FROM users WHERE id=42'
+            'User 42: Result for: <query>'
         """
         user = self.repo.find_by_id(user_id)
         return f'User {user["id"]}: {user["data"]}'
@@ -183,8 +191,8 @@ def main() -> int:
         [OK] Resolved: <UserService object>
 
         Step 3: Use the service
-        [Database] Executing: SELECT * FROM users WHERE id=1
-        [OK] Result: User 1: Result for: SELECT * FROM users WHERE id=1
+        [Database] Executing: <query>
+        [OK] Result: User 1: Result for: <query>
     """
     output = _output()
     output.section('Example 1: Basic Dependency Injection')

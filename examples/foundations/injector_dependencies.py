@@ -17,6 +17,9 @@ import functools
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
+from di_effect_db.sql_builder import append_where_clause
+from di_effect_db.sql_builder import build_select_sql
+from di_effect_db.sql_builder import build_where_equal
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -53,7 +56,11 @@ class UserRepository:
 
     def find_user(self, user_id: int) -> dict:
         """Find user by ID."""
-        result = self.db.query(f'SELECT * FROM users WHERE id={user_id}')
+        sql = append_where_clause(
+            build_select_sql('users', ['*']),
+            [build_where_equal('id', placeholder=str(user_id))],
+        )
+        result = self.db.query(sql)
         return {'id': user_id, 'data': result}
 
 

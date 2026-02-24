@@ -12,6 +12,17 @@ from urllib.error import HTTPError
 import pytest
 
 from di_effect_data.io_runtime import IOManager
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_PLUGIN_NAME
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
+from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
+from di_effect_data.metadata_keys import DDB_TABLE_TYPE
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_dataeng.io_connectors.api import read_api_source
 from di_effect_dataeng.io_connectors.binlog import read_binlog_source
 from di_effect_dataeng.io_connectors.dolphindb import read_dolphindb_source
@@ -27,6 +38,14 @@ from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_dataeng.io_connectors.registry import register_object_store_io
 from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 from di_effect_dataeng.io_connectors.registry import register_redis_snapshot_io
+from di_effect_db.script_paths import build_ddb_script_path
+from di_effect_db.sql_builder import append_where_clause
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_delete_all_sql
+from di_effect_db.sql_builder import build_insert_sql
+from di_effect_db.sql_builder import build_select_literal_sql
+from di_effect_db.sql_builder import build_select_sql
+from di_effect_db.sql_builder import build_where_comparison
 
 # ============================================================================
 # Helpers
@@ -192,8 +211,16 @@ def test_register_rdbms_io_sqlite():
         cursor = None
         try:
             cursor = conn.cursor()
-            cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
-            cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
+            columns = [('order_id', 'INTEGER'), ('amount', 'REAL')]
+            cursor.execute(build_create_table_sql('orders', columns))
+            cursor.executemany(
+                build_insert_sql(
+                    'orders',
+                    [column for column, _ in columns],
+                    placeholder_style='qmark',
+                ),
+                [(1, 10.0), (2, 12.5)],
+            )
             conn.commit()
         finally:
             if cursor is not None:
@@ -232,21 +259,35 @@ def test_read_rdbms_source_sql_file():
         cursor = None
         try:
             cursor = conn.cursor()
-            cursor.execute('CREATE TABLE orders (order_id INTEGER, amount REAL)')
-            cursor.executemany('INSERT INTO orders VALUES (?, ?)', [(1, 10.0), (2, 12.5)])
+            columns = [('order_id', 'INTEGER'), ('amount', 'REAL')]
+            cursor.execute(build_create_table_sql('orders', columns))
+            cursor.executemany(
+                build_insert_sql(
+                    'orders',
+                    [column for column, _ in columns],
+                    placeholder_style='qmark',
+                ),
+                [(1, 10.0), (2, 12.5)],
+            )
             conn.commit()
         finally:
             if cursor is not None:
                 cursor.close()
             conn.close()
-        sql_path.write_text('SELECT * FROM orders WHERE order_id > :min_id', encoding='utf-8')
+        sql_path.write_text(
+            append_where_clause(
+                build_select_sql('orders', ['*']),
+                [build_where_comparison('order_id', '>', placeholder=':min_id')],
+            ),
+            encoding='utf-8',
+        )
 
         rows = read_rdbms_source(
             {
                 'source.type': 'rdbms',
                 'source.params': {'database': str(db_path)},
-                'sql.path': str(sql_path),
-                'sql.params': {'min_id': 1},
+                SQL_PATH: str(sql_path),
+                SQL_PARAMS: {'min_id': 1},
             }
         )
     assert len(rows) == 1
@@ -357,46 +398,46 @@ def test_register_dolphindb_io_fallback_path():
 def test_read_dolphindb_source_merges_table_intent():
     client = _StubDdbClient()
     meta = {
-        'ddb.script.path': 'ddb/read_orders.dos',
-        'ddb.target.table': 'orders',
-        'ddb.database': 'dfs://warehouse',
-        'ddb.table.type': 'tsdb',
-        'ddb.table.partition': {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
-        'ddb.table.options': {'compression': 'lz4'},
-        'ddb.plugin.name': 'textdb',
-        'ddb.params': {'limit': 10},
+        DDB_SCRIPT_PATH: build_ddb_script_path('read_orders.dos'),
+        DDB_TARGET_TABLE: 'orders',
+        DDB_DATABASE: 'dfs://warehouse',
+        DDB_TABLE_TYPE: 'tsdb',
+        DDB_TABLE_PARTITION: {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
+        DDB_TABLE_OPTIONS: {'compression': 'lz4'},
+        DDB_PLUGIN_NAME: 'textdb',
+        DDB_PARAMS: {'limit': 10},
     }
     result = read_dolphindb_source(meta, client=client)
     assert result == {'ok': True}
     assert client.calls
     script_path, params = client.calls[0]
-    assert script_path == 'ddb/read_orders.dos'
+    assert script_path == build_ddb_script_path('read_orders.dos')
     assert params['limit'] == 10
-    assert params['ddb.target.table'] == 'orders'
-    assert params['ddb.table.type'] == 'tsdb'
-    assert params['ddb.table.partition']['buckets'] == 8
-    assert params['ddb.table.options']['compression'] == 'lz4'
-    assert params['ddb.plugin.name'] == 'textdb'
+    assert params[DDB_TARGET_TABLE] == 'orders'
+    assert params[DDB_TABLE_TYPE] == 'tsdb'
+    assert params[DDB_TABLE_PARTITION]['buckets'] == 8
+    assert params[DDB_TABLE_OPTIONS]['compression'] == 'lz4'
+    assert params[DDB_PLUGIN_NAME] == 'textdb'
 
 
 def test_read_dolphindb_source_preserves_explicit_params():
     client = _StubDdbClient()
     meta = {
-        'ddb.script.path': 'ddb/read_orders.dos',
-        'ddb.target.table': 'orders',
-        'ddb.database': 'dfs://warehouse',
-        'ddb.table.type': 'tsdb',
-        'ddb.params': {
-            'ddb.target.table': 'orders_override',
-            'ddb.table.type': 'olap',
+        DDB_SCRIPT_PATH: build_ddb_script_path('read_orders.dos'),
+        DDB_TARGET_TABLE: 'orders',
+        DDB_DATABASE: 'dfs://warehouse',
+        DDB_TABLE_TYPE: 'tsdb',
+        DDB_PARAMS: {
+            DDB_TARGET_TABLE: 'orders_override',
+            DDB_TABLE_TYPE: 'olap',
         },
     }
     read_dolphindb_source(meta, client=client)
     assert client.calls
     _, params = client.calls[0]
-    assert params['ddb.target.table'] == 'orders_override'
-    assert params['ddb.table.type'] == 'olap'
-    assert params['ddb.database'] == 'dfs://warehouse'
+    assert params[DDB_TARGET_TABLE] == 'orders_override'
+    assert params[DDB_TABLE_TYPE] == 'olap'
+    assert params[DDB_DATABASE] == 'dfs://warehouse'
 
 
 def test_register_dolphindb_io_merges_table_intent():
@@ -407,20 +448,20 @@ def test_register_dolphindb_io_merges_table_intent():
         {
             'sink.type': 'dolphindb',
             'sink.table': 'orders',
-            'ddb.script.path': 'ddb/write_orders.dos',
-            'ddb.target.table': 'orders',
-            'ddb.table.type': 'tsdb',
-            'ddb.table.partition': {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
-            'ddb.params': {'mode': 'append'},
+            DDB_SCRIPT_PATH: build_ddb_script_path('write_orders.dos'),
+            DDB_TARGET_TABLE: 'orders',
+            DDB_TABLE_TYPE: 'tsdb',
+            DDB_TABLE_PARTITION: {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
+            DDB_PARAMS: {'mode': 'append'},
         },
         [{'order_id': 1}],
     )
     assert client.calls
     script_path, params = client.calls[0]
-    assert script_path == 'ddb/write_orders.dos'
+    assert script_path == build_ddb_script_path('write_orders.dos')
     assert params['mode'] == 'append'
-    assert params['ddb.target.table'] == 'orders'
-    assert params['ddb.table.type'] == 'tsdb'
+    assert params[DDB_TARGET_TABLE] == 'orders'
+    assert params[DDB_TABLE_TYPE] == 'tsdb'
 
 
 def test_read_api_source_json_retry_and_query(monkeypatch):
@@ -625,7 +666,7 @@ def test_read_rdbms_source_uses_fetch_sql():
         executor=executor,
     )
     assert rows == [{'order_id': 1}]
-    assert 'SELECT * FROM "orders"' in executor.calls[0][0]
+    assert executor.calls[0][0] == build_select_sql('orders', ['*'], quote_identifiers=True)
 
 
 def test_read_rdbms_source_uses_execute_sql():
@@ -650,7 +691,7 @@ def test_read_rdbms_source_uses_execute_sql():
 
 def test_read_rdbms_source_with_sql_path_executor(tmp_path):
     sql_path = tmp_path / 'orders.sql'
-    sql_path.write_text('SELECT 1 AS order_id', encoding='utf-8')
+    sql_path.write_text(build_select_literal_sql('1', alias='order_id'), encoding='utf-8')
 
     class _Executor:
         def __init__(self):
@@ -668,8 +709,8 @@ def test_read_rdbms_source_with_sql_path_executor(tmp_path):
     result = read_rdbms_source(
         {
             'source.type': 'rdbms',
-            'sql.path': str(sql_path),
-            'sql.mode': 'execute',
+            SQL_PATH: str(sql_path),
+            SQL_MODE: 'execute',
         },
         executor=executor,
     )
@@ -686,18 +727,26 @@ def test_write_rdbms_sink_executor_inserts_rows():
             self.calls.append((sql, params))
 
     executor = _Executor()
+    rows = [{'order_id': 1, 'amount': 10.0}]
     written = write_rdbms_sink(
         {
             'sink.type': 'rdbms',
             'sink.table': 'orders',
             'sink.mode': 'overwrite',
         },
-        [{'order_id': 1, 'amount': 10.0}],
+        rows,
         executor=executor,
     )
     assert written == 1
-    assert any('DELETE FROM "orders"' in call[0] for call in executor.calls)
-    assert any('INSERT INTO "orders"' in call[0] for call in executor.calls)
+    expected_delete = build_delete_all_sql('orders', quote_identifiers=True)
+    expected_insert = build_insert_sql(
+        'orders',
+        list(rows[0]),
+        placeholder_style='named',
+        quote_identifiers=True,
+    )
+    assert any(call[0] == expected_delete for call in executor.calls)
+    assert any(call[0] == expected_insert for call in executor.calls)
 
 
 def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):

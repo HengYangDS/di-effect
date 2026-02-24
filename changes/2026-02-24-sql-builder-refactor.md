@@ -8,30 +8,69 @@
 
 ## Summary
 
-- Added `di_effect_db.sql_builder` for safe SQL construction (identifiers, placeholders, optional
-  quoting).
-- Refactored SQL assembly in dataeng connectors and examples to use shared builders.
-- Reduced inline SQL strings for SQLite/MySQL/DuckDB operations and SQL path generation.
+- Expanded `di_effect_db.sql_builder` with literal SELECT support, WHERE clause helpers, and literal
+  value expressions for insert/replace.
+- Added `di_effect_db.script_paths`, `di_effect_db.sql_keys`, `di_effect_db.sqlite_pragmas`, and
+  `di_effect_data.metadata_keys` to centralize SQL/DolphinDB metadata and path construction.
+- Refactored checkpoint/event stores, dataeng connectors, and Airflow ops cleanup to use builder-
+  backed SQL assembly.
+- Replaced hard-coded SQL/script path literals in tests/examples with builders and script helpers.
+- Externalized the Airflow container cleanup script and moved container-side SQL to SQLAlchemy Core.
+- Added `di-effect-db` as an internal dependency for data/event packages to centralize SQL helpers.
 
 ---
 
 ## Impacted Modules
 
 - `packages/di-effect-db/src/di_effect_db/sql_builder.py`
+- `packages/di-effect-db/src/di_effect_db/script_paths.py`
+- `packages/di-effect-db/src/di_effect_db/sql_keys.py`
+- `packages/di-effect-db/src/di_effect_db/sqlite_pragmas.py`
+- `packages/di-effect-db/src/di_effect_db/sql.py`
+- `packages/di-effect-data/src/di_effect_data/checkpoints.py`
+- `packages/di-effect-data/src/di_effect_data/io_spec/dolphindb.py`
+- `packages/di-effect-data/src/di_effect_data/metadata_keys.py`
+- `packages/di-effect-data/src/di_effect_data/metadata_policy/steps.py`
+- `packages/di-effect-data/src/di_effect_data/pipeline/steps.py`
+- `packages/di-effect-data/pyproject.toml`
+- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/dolphindb.py`
 - `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/duckdb.py`
 - `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/rdbms.py`
-- `examples/cdc_and_pit/_cdc_to_pit/io.py`
+- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/registry.py`
+- `packages/di-effect-events/src/di_effect_events/adapters.py`
+- `packages/di-effect-events/pyproject.toml`
+- `packages/di-effect-perf/src/di_effect_perf/caching/memory.py`
 - `examples/cdc_and_pit/_cdc_to_pit/pipeline.py`
-- `examples/data_fusion/_multi_source_fusion/pipeline.py`
-- `examples/data_fusion/_multi_source_fusion/sources.py`
-- `examples/data_fusion/_multi_source_pit/pipeline.py`
-- `examples/data_fusion/_multi_source_pit/sources.py`
+- `examples/data_ingestion/_dolphindb_timeseries/pipeline.py`
 - `examples/data_ingestion/_rdbms_connector/pipeline.py`
-- `examples/data_ingestion/_rdbms_connector/sqlite.py`
-- `examples/quant_scenarios/_daily_factor_pipeline/mysql.py`
-- `examples/quant_scenarios/_fundamental_pit/sqlite.py`
-- `examples/quant_scenarios/_minute_bars/sqlite.py`
-- `examples/cdc_and_pit/_cdc_to_pit/sqlite.py`
+- `examples/data_fusion/_multi_source_fusion/pipeline.py`
+- `examples/data_fusion/_multi_source_pit/pipeline.py`
+- `examples/foundations/_factory/services.py`
+- `examples/foundations/_injector_providers/services.py`
+- `examples/foundations/computation_basics.py`
+- `examples/foundations/injector_async.py`
+- `examples/foundations/injector_basics.py`
+- `examples/foundations/injector_dependencies.py`
+- `examples/foundations/markers_advanced.py`
+- `examples/quant_scenarios/_daily_factor_pipeline/constants.py`
+- `examples/quant_scenarios/_daily_factor_pipeline/_airflow/pipeline.py`
+- `examples/quant_scenarios/_daily_factor_pipeline/_pipeline/pipelines.py`
+- `examples/quant_scenarios/_daily_factor_pipeline/_pipeline/sources.py`
+- `scripts/ops/airflow_ops.py`
+- `scripts/ops/_airflow_cleanup_container.py`
+- `tests/integration/examples/test_examples_smoke.py`
+- `tests/unit/di_effect_data/test_io_spec.py`
+- `tests/unit/di_effect_data/test_metadata.py`
+- `tests/unit/di_effect_data/test_pipeline.py`
+- `tests/unit/di_effect_data/test_script_registry.py`
+- `tests/unit/di_effect_dataeng/test_io_connectors.py`
+- `tests/unit/di_effect_db/test_adbc.py`
+- `tests/unit/di_effect_db/test_connectors.py`
+- `tests/unit/di_effect_db/test_dolphindb.py`
+- `tests/unit/di_effect_db/test_script_paths.py`
+- `tests/unit/di_effect_db/test_sql.py`
+- `tests/unit/di_effect_db/test_sql_builder.py`
+- `tests/unit/di_effect_events/test_event_adapters.py`
 
 ---
 
@@ -44,16 +83,22 @@
 ## Risks
 
 - Identifier normalization now rejects invalid table/column names provided at runtime.
+- Script path helpers reject path separators; callers must pass segments.
+- Literal value expressions in insert/replace builders must be trusted SQL fragments.
+- Airflow container cleanup now depends on `DI_EFFECT_AIRFLOW_PAYLOAD` being set when invoked.
 
 ---
 
 ## Validation
 
-- Not run (not requested).
+- `python -m pre_commit run --all-files`
+- `python -m scripts.run.run_policy`
+- `python -m scripts.run.run_tests`
 
 ---
 
 ## Migration Notes
 
 - Ensure table/column identifiers are valid (`[A-Za-z_][A-Za-z0-9_]*(.[A-Za-z_][A-Za-z0-9_]*)*`).
+- Use `build_sql_script_path` / `build_ddb_script_path` to construct script paths.
 - Use `quote_identifiers=True` when emitting SQL for quoted identifiers.

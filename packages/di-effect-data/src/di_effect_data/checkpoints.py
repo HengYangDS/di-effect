@@ -19,6 +19,11 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_db.sql_builder import append_where_clause
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_insert_sql
+from di_effect_db.sql_builder import build_select_sql
+from di_effect_db.sql_builder import build_where_equal
 
 # ============================================================================
 # Exports
@@ -38,6 +43,16 @@ __all__ = [
 # ============================================================================
 
 _TABLE_NAME_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)?$')
+
+_CHECKPOINT_COLUMNS = (
+    ('key', 'TEXT'),
+    ('payload', 'JSONB'),
+    ('updated_at', 'TIMESTAMP DEFAULT NOW()'),
+)
+_CHECKPOINT_INSERT_COLUMNS = ('key', 'payload', 'updated_at')
+_CHECKPOINT_INSERT_VALUES = ('%s', '%s', 'NOW()')
+_CHECKPOINT_SELECT_COLUMNS = ('payload',)
+_CHECKPOINT_PRIMARY_KEY = ('key',)
 
 # ============================================================================
 # Public API
@@ -267,11 +282,7 @@ class PostgresCheckpointStore(CheckpointStore):
         """Ensure table."""
         cursor = self._connection.cursor()
         try:
-            cursor.execute(
-                f'CREATE TABLE IF NOT EXISTS {self._table} ('
-                'key TEXT PRIMARY KEY, payload JSONB, updated_at TIMESTAMP DEFAULT NOW()'
-                ')'
-            )
+            cursor.execute(_build_checkpoint_table_sql(self._table))
             if hasattr(self._connection, 'commit'):
                 self._connection.commit()
         finally:
@@ -295,8 +306,13 @@ class PostgresCheckpointStore(CheckpointStore):
         cursor = self._connection.cursor()
         try:
             # Table name validated by _normalize_table_name.
+            sql = _build_checkpoint_select_sql(self._table)
+            sql = append_where_clause(
+                sql,
+                [build_where_equal('key', placeholder='%s')],
+            )
             cursor.execute(
-                f'SELECT payload FROM {self._table} WHERE key = %s',  # nosec
+                sql,  # nosec
                 (key,),
             )
             row = cursor.fetchone()
@@ -332,11 +348,9 @@ class PostgresCheckpointStore(CheckpointStore):
         cursor = self._connection.cursor()
         try:
             # Table name validated by _normalize_table_name.
+            sql = _build_checkpoint_upsert_sql(self._table)
             cursor.execute(
-                f'INSERT INTO {self._table} (key, payload, updated_at) '  # nosec
-                'VALUES (%s, %s, NOW()) '
-                'ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, '
-                'updated_at = EXCLUDED.updated_at',
+                sql,  # nosec
                 (key, payload_json),
             )
             if hasattr(self._connection, 'commit'):
@@ -384,6 +398,54 @@ def resolve_checkpoint_store(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _build_checkpoint_table_sql(table: str) -> str:
+    """Build checkpoint table DDL.
+
+    Args:
+        table (str): Checkpoint table name.
+
+    Returns:
+        str: Table DDL statement.
+    """
+    return build_create_table_sql(
+        table,
+        _CHECKPOINT_COLUMNS,
+        if_not_exists=True,
+        primary_key=_CHECKPOINT_PRIMARY_KEY,
+    )
+
+
+def _build_checkpoint_select_sql(table: str) -> str:
+    """Build checkpoint select SQL.
+
+    Args:
+        table (str): Checkpoint table name.
+
+    Returns:
+        str: Select SQL for checkpoint payloads.
+    """
+    return build_select_sql(table, _CHECKPOINT_SELECT_COLUMNS)
+
+
+def _build_checkpoint_upsert_sql(table: str) -> str:
+    """Build checkpoint upsert SQL.
+
+    Args:
+        table (str): Checkpoint table name.
+
+    Returns:
+        str: Upsert SQL for checkpoint payloads.
+    """
+    insert_sql = build_insert_sql(
+        table,
+        _CHECKPOINT_INSERT_COLUMNS,
+        values=_CHECKPOINT_INSERT_VALUES,
+    )
+    return (
+        '{0} ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()'
+    ).format(insert_sql)
 
 
 def _normalize_table_name(table: str) -> str:

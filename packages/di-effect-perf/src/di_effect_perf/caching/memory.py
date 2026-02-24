@@ -68,7 +68,7 @@ def cached(
     Example:
         @cached(maxsize=256, strategy='ttl', ttl=600)
         async def fetch_user(user_id: int, *, db):
-            return await db.query("SELECT * FROM users WHERE id = ?", user_id)
+            return await db.fetch_user(user_id)
     """
     cache = _build_cache(strategy, maxsize, ttl)
 
@@ -157,7 +157,7 @@ class CacheInvalidator:
         @invalidator.register('user')
         @cached(maxsize=128)
         async def fetch_user(user_id: int, *, db):
-            return await db.query("SELECT * FROM users WHERE id = ?", user_id)
+            return await db.fetch_user(user_id)
 
         # Invalidate all 'user' caches
         invalidator.invalidate('user')

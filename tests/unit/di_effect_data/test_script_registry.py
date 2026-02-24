@@ -13,6 +13,8 @@ from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
 from di_effect_data.script_registry import compute_hash_text
 from di_effect_data.script_registry import is_valid_hash
+from di_effect_db.script_paths import build_sql_script_path
+from di_effect_db.sql_builder import build_select_literal_sql
 
 # ============================================================================
 # Tests
@@ -20,7 +22,7 @@ from di_effect_data.script_registry import is_valid_hash
 
 
 def test_script_hash_helpers():
-    digest = compute_hash_text('select 1')
+    digest = compute_hash_text(build_select_literal_sql('1'))
     assert digest.startswith('sha256:')
     assert is_valid_hash(digest)
     assert is_valid_hash(1) is False
@@ -29,16 +31,16 @@ def test_script_hash_helpers():
 
 def test_script_hash_path(tmp_path: Path):
     path = tmp_path / 'query.sql'
-    path.write_text('select 1', encoding='utf-8')
+    path.write_text(build_select_literal_sql('1'), encoding='utf-8')
     digest = compute_hash_path(str(path))
     assert digest.startswith('sha256:')
 
 
 def test_script_artifact_roundtrip():
-    digest = compute_hash_text('select 1')
+    digest = compute_hash_text(build_select_literal_sql('1'))
     artifact = ScriptArtifact(
         script_id='orders_extract',
-        path='sql/orders.sql',
+        path=build_sql_script_path('orders.sql'),
         hash=digest,
         owner='data-platform',
         params={'limit': 10},
@@ -59,12 +61,12 @@ def test_script_artifact_roundtrip():
 
 
 def test_script_registry_save_load(tmp_path: Path):
-    digest = compute_hash_text('select 1')
+    digest = compute_hash_text(build_select_literal_sql('1'))
     registry = ScriptRegistry(
         entries=[
             ScriptArtifact(
                 script_id='orders_extract',
-                path='sql/orders.sql',
+                path=build_sql_script_path('orders.sql'),
                 hash=digest,
             )
         ]
@@ -87,7 +89,7 @@ def test_script_registry_get_missing_returns_none():
 
 
 def test_script_artifact_invalid_inputs():
-    digest = compute_hash_text('select 1')
+    digest = compute_hash_text(build_select_literal_sql('1'))
     with pytest.raises(ValueError):
         ScriptArtifact(script_id='x', path='y', hash='bad')
     with pytest.raises(TypeError):

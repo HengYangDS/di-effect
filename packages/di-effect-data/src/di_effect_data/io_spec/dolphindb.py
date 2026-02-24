@@ -15,6 +15,14 @@ from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io_spec._shared import _merge_params
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_PLUGIN_NAME
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
+from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
+from di_effect_data.metadata_keys import DDB_TABLE_TYPE
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 
 # ============================================================================
 # Exports
@@ -68,17 +76,20 @@ def dolphindb_sink(
     if mode is not None:
         payload['mode'] = normalize_non_empty_str(mode, field='sink.mode')
     if table_type is not None:
-        payload['ddb.table.type'] = normalize_non_empty_str(
+        payload[DDB_TABLE_TYPE] = normalize_non_empty_str(
             table_type,
-            field='ddb.table.type',
+            field=DDB_TABLE_TYPE,
             lower=True,
         )
     if table_partition is not None:
-        payload['ddb.table.partition'] = dict(table_partition)
+        payload[DDB_TABLE_PARTITION] = dict(table_partition)
     if table_options is not None:
-        payload['ddb.table.options'] = dict(table_options)
+        payload[DDB_TABLE_OPTIONS] = dict(table_options)
     if plugin_name is not None:
-        payload['ddb.plugin.name'] = normalize_non_empty_str(plugin_name, field='ddb.plugin.name')
+        payload[DDB_PLUGIN_NAME] = normalize_non_empty_str(
+            plugin_name,
+            field=DDB_PLUGIN_NAME,
+        )
     merged = _merge_params(params)
     if merged:
         payload['params'] = merged
@@ -107,14 +118,14 @@ def dolphindb_source(
     """
     payload: Dict[str, object] = {
         'type': 'dolphindb',
-        'ddb.script.path': normalize_non_empty_str(script_path, field='ddb.script.path'),
+        DDB_SCRIPT_PATH: normalize_non_empty_str(script_path, field=DDB_SCRIPT_PATH),
     }
-    payload['ddb.target.table'] = normalize_non_empty_str(target_table, field='ddb.target.table')
+    payload[DDB_TARGET_TABLE] = normalize_non_empty_str(target_table, field=DDB_TARGET_TABLE)
     if database is not None:
-        payload['ddb.database'] = normalize_non_empty_str(database, field='ddb.database')
+        payload[DDB_DATABASE] = normalize_non_empty_str(database, field=DDB_DATABASE)
     merged = _merge_params(params)
     if merged:
         payload['params'] = merged
     if ddb_params:
-        payload['ddb.params'] = dict(ddb_params)
+        payload[DDB_PARAMS] = dict(ddb_params)
     return payload

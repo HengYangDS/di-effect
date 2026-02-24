@@ -11,6 +11,8 @@ from typing import Mapping
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import SQL_DIALECT as SQL_DIALECT_KEY
+from di_effect_data.metadata_keys import SQL_PATH as SQL_PATH_KEY
 from di_effect_data.pipeline.steps import extract_step
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
@@ -84,8 +86,8 @@ def _build_quant_daily_extract_step(source_mysql: Mapping[str, object], checkpoi
         source=source_mysql,
         outputs=('daily_snapshot',),
         metadata={
-            'sql.path': str(SQL_PATH),
-            'sql.dialect': 'mysql',
+            SQL_PATH_KEY: str(SQL_PATH),
+            SQL_DIALECT_KEY: 'mysql',
             'checkpoint.key': CHECKPOINT_KEY,
             'checkpoint.store.type': 'file',
             'checkpoint.store.uri': str(checkpoint_path),

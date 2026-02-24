@@ -152,6 +152,7 @@ def test_factory_pattern_with_lambda():
     from di_effect_core.injector.core import Injector
     from di_effect_core.markers.injection import Inject
     from di_effect_core.registry.scope import Scope
+    from di_effect_db.sql_builder import build_select_literal_sql
 
     class Database(Protocol):
         def query(self, sql: str) -> str: ...
@@ -178,5 +179,6 @@ def test_factory_pattern_with_lambda():
     )
 
     db = injector.resolve(Database)
-    result = db.query('SELECT 1')
-    assert result == '[Postgres] SELECT 1'
+    sql = build_select_literal_sql('1')
+    result = db.query(sql)
+    assert result == '[Postgres] {0}'.format(sql)

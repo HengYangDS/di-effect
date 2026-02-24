@@ -19,6 +19,8 @@ from typing import cast
 from typing_extensions import Protocol
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_db.sql_keys import SQL_MODE
+from di_effect_db.sql_keys import SQL_PARAMS
 
 # ============================================================================
 # Exports
@@ -73,12 +75,12 @@ def resolve_sql_mode(
     """Resolve SQL execution mode from metadata or override."""
     raw = mode
     if raw is None and metadata is not None:
-        raw_value = metadata.get('sql.mode')
+        raw_value = metadata.get(SQL_MODE)
         if raw_value is not None:
             raw = str(raw_value)
     if raw is None:
         return SQL_MODE_FETCH
-    normalized = normalize_non_empty_str(raw, field='sql.mode', lower=True)
+    normalized = normalize_non_empty_str(raw, field=SQL_MODE, lower=True)
     if normalized not in (SQL_MODE_EXECUTE, SQL_MODE_FETCH):
         raise ValueError('sql.mode must be execute or fetch')
     return normalized
@@ -89,7 +91,7 @@ def build_sql_params(
     runtime_ctx: Optional[Mapping[str, object]] = None,
 ) -> Mapping[str, object]:
     """Build SQL params from metadata and runtime context."""
-    raw_params = metadata.get('sql.params', {})
+    raw_params = metadata.get(SQL_PARAMS, {})
     if raw_params and not isinstance(raw_params, Mapping):
         raise TypeError('sql.params must be a mapping')
     params = dict(cast(Mapping[str, object], raw_params) or {})
@@ -109,7 +111,7 @@ def run_sql_step(
     mode: str,
 ) -> object:
     """Execute or fetch SQL based on mode."""
-    mode = normalize_non_empty_str(mode, field='sql.mode', lower=True)
+    mode = normalize_non_empty_str(mode, field=SQL_MODE, lower=True)
     if mode == SQL_MODE_EXECUTE:
         return executor.execute_path(path, params)
     if mode == SQL_MODE_FETCH:

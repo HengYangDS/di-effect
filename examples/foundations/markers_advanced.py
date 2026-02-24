@@ -20,6 +20,9 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.keys import ConfigKey
 from di_effect_core.markers.keys import Param
 from di_effect_core.markers.keys import Value
+from di_effect_db.sql_builder import append_where_clause
+from di_effect_db.sql_builder import build_select_sql
+from di_effect_db.sql_builder import build_where_equal
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -114,7 +117,11 @@ def main() -> None:
     output.blank()
 
     output.section('Step 3: Use the repository', char='-')
-    result = repo.query('SELECT * FROM users WHERE id = 1')
+    sql = append_where_clause(
+        build_select_sql('users', ['*']),
+        [build_where_equal('id', placeholder='1')],
+    )
+    result = repo.query(sql)
     output.info('Query result: {result}', result=result)
     output.blank()
 

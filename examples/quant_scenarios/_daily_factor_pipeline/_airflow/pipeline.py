@@ -18,6 +18,8 @@ from di_effect_data.cdc.zipper import apply_cdc_events
 from di_effect_data.checkpoints import FileCheckpointStore
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
+from di_effect_data.metadata_keys import SQL_DIALECT as SQL_DIALECT_KEY
+from di_effect_data.metadata_keys import SQL_PATH as SQL_PATH_KEY
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
@@ -87,8 +89,8 @@ def _build_airflow_extract_step(source_mysql: Mapping[str, object]):
         source=source_mysql,
         outputs=('daily_snapshot',),
         metadata={
-            'sql.path': str(SQL_PATH),
-            'sql.dialect': 'mysql',
+            SQL_PATH_KEY: str(SQL_PATH),
+            SQL_DIALECT_KEY: 'mysql',
             'checkpoint.key': CHECKPOINT_KEY,
             'checkpoint.store.type': 'file',
             'checkpoint.store.uri': 'snapshot_checkpoint.json',

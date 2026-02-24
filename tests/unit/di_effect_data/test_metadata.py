@@ -11,6 +11,12 @@ from typing import List
 import pytest
 
 from di_effect_core.diagnostics.validation import ValidationIssue
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.metadata_policy.core import validate_policy_semantics
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.defaults import ALLOW_ALL_METADATA_REGISTRY
@@ -23,6 +29,8 @@ from di_effect_data.metadata_registry.parsing import is_valid_metadata_key
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.metadata_validation import _validate_value_type
 from di_effect_data.metadata_validation import validate_metadata
+from di_effect_db.script_paths import build_ddb_script_path
+from di_effect_db.script_paths import build_sql_script_path
 
 # ============================================================================
 # Helpers
@@ -426,7 +434,7 @@ def test_validate_metadata_type_errors_step():
             'cache.enabled': 'yes',
             'cache.ttl_s': True,
             'resource.cpu': 'high',
-            'sql.params': ['x'],
+            SQL_PARAMS: ['x'],
             'quality.checks': ['ok', 1],
             'obs.drift.threshold': 'bad',
         },
@@ -462,7 +470,7 @@ def test_validate_metadata_valid_types():
             'cache.enabled': True,
             'cache.ttl_s': 10,
             'resource.cpu': 1.5,
-            'sql.params': {'ds': '2024-01-01'},
+            SQL_PARAMS: {'ds': '2024-01-01'},
             'quality.checks': ['row_count'],
             'obs.drift.threshold': 0.2,
             'obs.volume.min': 10,
@@ -634,9 +642,9 @@ def test_validate_step_semantics_kafka_requires_params():
 def test_validate_step_semantics_sql_ddb_cache_obs():
     issues = validate_metadata(
         {
-            'sql.path': 'sql/extract.sql',
-            'sql.mode': 'extract',
-            'ddb.script.path': 'ddb/job.dos',
+            SQL_PATH: build_sql_script_path('extract.sql'),
+            SQL_MODE: 'extract',
+            DDB_SCRIPT_PATH: build_ddb_script_path('job.dos'),
             'cache.ttl_s': 0,
             'obs.volume.min': 10,
             'obs.volume.max': 5,
@@ -653,8 +661,8 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
 
     issues = validate_metadata(
         {
-            'sql.dialect': 'postgres',
-            'ddb.target.table': 'orders',
+            SQL_DIALECT: 'postgres',
+            DDB_TARGET_TABLE: 'orders',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
@@ -666,10 +674,10 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
 
     issues = validate_metadata(
         {
-            'sql.path': 'sql/extract.sql',
-            'sql.dialect': 'postgres',
-            'ddb.script.path': 'ddb/job.dos',
-            'ddb.target.table': 'orders',
+            SQL_PATH: build_sql_script_path('extract.sql'),
+            SQL_DIALECT: 'postgres',
+            DDB_SCRIPT_PATH: build_ddb_script_path('job.dos'),
+            DDB_TARGET_TABLE: 'orders',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
@@ -679,7 +687,7 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
 
     issues = validate_metadata(
         {
-            'sql.mode': 'extract',
+            SQL_MODE: 'extract',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
@@ -721,14 +729,14 @@ def test_validate_step_semantics_source_and_sink_requirements():
     ok_cases = [
         {
             'source.type': 'rdbms',
-            'sql.path': 'sql/extract.sql',
-            'sql.dialect': 'postgres',
+            SQL_PATH: build_sql_script_path('extract.sql'),
+            SQL_DIALECT: 'postgres',
         },
         {'source.type': 'duckdb', 'source.table': 'orders'},
         {
             'source.type': 'dolphindb',
-            'ddb.script.path': 'ddb/read_orders.dos',
-            'ddb.target.table': 'orders',
+            DDB_SCRIPT_PATH: build_ddb_script_path('read_orders.dos'),
+            DDB_TARGET_TABLE: 'orders',
         },
         {
             'source.type': 'file',

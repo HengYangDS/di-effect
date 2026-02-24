@@ -9,6 +9,8 @@ from pathlib import Path
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
@@ -66,8 +68,8 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
         source=source,
         outputs=('bars_cdc',),
         metadata={
-            'sql.path': str(sql_path),
-            'sql.dialect': 'mysql',
+            SQL_PATH: str(sql_path),
+            SQL_DIALECT: 'mysql',
             'checkpoint.key': CHECKPOINT_KEY,
             'checkpoint.store.type': 'file',
             'checkpoint.store.uri': str(base_dir / CHECKPOINT_FILENAME),

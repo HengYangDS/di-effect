@@ -15,6 +15,7 @@ from di_effect_db.mysql import create_mysql_pool
 from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.redis import create_redis_client
+from di_effect_db.sql_builder import build_select_literal_sql
 from di_effect_db.sqlalchemy.config import SqlAlchemyEngineConfig
 from di_effect_db.sqlalchemy.config import SqlAlchemySessionConfig
 from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
@@ -338,7 +339,7 @@ def test_sqlalchemy_executor_requires_text():
 
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
     with pytest.raises(AttributeError):
-        executor.execute_sql('select 1')
+        executor.execute_sql(build_select_literal_sql('1'))
 
 
 def test_sqlalchemy_executor_rejects_bad_params():
@@ -353,7 +354,7 @@ def test_sqlalchemy_executor_rejects_bad_params():
 
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
     with pytest.raises(TypeError):
-        executor.execute_sql('select 1', params=['bad'])
+        executor.execute_sql(build_select_literal_sql('1'), params=['bad'])
 
 
 def test_sqlalchemy_executor_fetch_sql_uses_all():
@@ -388,9 +389,10 @@ def test_sqlalchemy_executor_fetch_sql_uses_all():
             return f'text:{sql}'
 
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
-    rows = executor.fetch_sql('select 1', {'x': 1})
+    select_sql = build_select_literal_sql('1')
+    rows = executor.fetch_sql(select_sql, {'x': 1})
     assert rows == [('row', 1)]
-    assert calls == [('text:select 1', {'x': 1})]
+    assert calls == [('text:{0}'.format(select_sql), {'x': 1})]
 
 
 def test_sqlalchemy_executor_fetch_sql_requires_fetch():
@@ -422,7 +424,7 @@ def test_sqlalchemy_executor_fetch_sql_requires_fetch():
 
     executor = SqlAlchemyExecutor(engine=FakeEngine(), module=FakeSqlAlchemy)
     with pytest.raises(AttributeError):
-        executor.fetch_sql('select 1')
+        executor.fetch_sql(build_select_literal_sql('1'))
 
 
 def test_create_sqlalchemy_executor_helper():

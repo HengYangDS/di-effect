@@ -15,6 +15,7 @@
 - Scoped markdownlint config to honor targeted Markdown paths.
 - Added policy gate timing summary and CLI smoke timing report with tuned defaults.
 - Added changed-only support for pip-audit and Vale runs.
+- Mypy now scopes to changed package files during changed-only policy runs.
 - Improved CSV option docstrings and reduced pydoclint baseline entries.
 - Added/extended compat tests to cover optional parsing and fallback import paths.
 

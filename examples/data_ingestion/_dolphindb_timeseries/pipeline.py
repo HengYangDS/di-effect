@@ -10,6 +10,7 @@ from di_effect_data.io_spec.dolphindb import dolphindb_source
 from di_effect_data.memmap.steps import memmap_sink_step
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import pipeline
+from di_effect_db.script_paths import build_ddb_script_path
 from examples.data_ingestion._dolphindb_timeseries.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._dolphindb_timeseries.constants import MANIFEST_NAME
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DIRNAME
@@ -33,7 +34,7 @@ def build_dolphindb_memmap_poc(base_dir: Path) -> object:
     extract = extract_step(
         name='extract_ddb',
         source=dolphindb_source(
-            script_path='ddb/read_factors.dos',
+            script_path=build_ddb_script_path('read_factors.dos'),
             target_table='factor_snapshot',
             database='dfs://warehouse',
             ddb_params={'as_of': DEFAULT_TRADE_DATE},

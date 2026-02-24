@@ -1,0 +1,49 @@
+"""Metadata key constants.
+
+Responsibility: Define canonical metadata keys for SQL/DolphinDB integration.
+Usage: Import to avoid hard-coded metadata key strings.
+Boundary: No runtime logic.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing_extensions import Final
+
+from di_effect_db.sql_keys import SQL_DIALECT
+from di_effect_db.sql_keys import SQL_MODE
+from di_effect_db.sql_keys import SQL_PARAMS
+from di_effect_db.sql_keys import SQL_PATH
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DDB_DATABASE',
+    'DDB_PARAMS',
+    'DDB_PLUGIN_NAME',
+    'DDB_SCRIPT_PATH',
+    'DDB_TABLE_OPTIONS',
+    'DDB_TABLE_PARTITION',
+    'DDB_TABLE_TYPE',
+    'DDB_TARGET_TABLE',
+    'SQL_DIALECT',
+    'SQL_MODE',
+    'SQL_PARAMS',
+    'SQL_PATH',
+]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+DDB_SCRIPT_PATH: Final[str] = 'ddb.script.path'
+DDB_TARGET_TABLE: Final[str] = 'ddb.target.table'
+DDB_DATABASE: Final[str] = 'ddb.database'
+DDB_PARAMS: Final[str] = 'ddb.params'
+DDB_TABLE_TYPE: Final[str] = 'ddb.table.type'
+DDB_TABLE_PARTITION: Final[str] = 'ddb.table.partition'
+DDB_TABLE_OPTIONS: Final[str] = 'ddb.table.options'
+DDB_PLUGIN_NAME: Final[str] = 'ddb.plugin.name'

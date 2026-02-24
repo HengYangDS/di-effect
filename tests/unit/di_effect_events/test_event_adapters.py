@@ -9,6 +9,8 @@ import datetime
 import pytest
 
 from di_effect_core.exceptions.optional import DependencyError
+from di_effect_db.sql_builder import append_where_clause
+from di_effect_db.sql_builder import build_where_equal
 from di_effect_events import adapters as adapters_module
 from di_effect_events.adapters import KafkaEventPublisher
 from di_effect_events.adapters import PostgresEventStore
@@ -193,7 +195,7 @@ def test_postgres_event_store_append_and_list():
 
     assert connection.commits == 1
     insert_query, params = connection.cursors[0].executed[0]
-    assert insert_query.startswith('INSERT INTO events')
+    assert insert_query == adapters_module._build_event_insert_sql('events')
     assert params[0] == event.event_id
 
     events = store.list_events()
@@ -211,7 +213,11 @@ def test_postgres_event_store_list_filters():
     store.list_events(event_type=' orders ')
 
     select_query, params = connection.cursors[-1].executed[0]
-    assert 'WHERE event_type = %s' in select_query
+    expected_query = append_where_clause(
+        adapters_module._build_event_select_sql('events'),
+        [build_where_equal('event_type', placeholder='%s')],
+    )
+    assert select_query == expected_query
     assert params == ('orders',)
 
 

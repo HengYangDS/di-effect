@@ -12,6 +12,14 @@ from di_effect_core.markers.injection import Param
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 from di_effect_core.runtime.effect import Effect
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.constants import LEVEL_WARNING
 from di_effect_data.pipeline.builder import PipelineBuilder
@@ -27,6 +35,8 @@ from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import sql_step
 from di_effect_data.pipeline.steps import step
+from di_effect_db.script_paths import build_ddb_script_path
+from di_effect_db.script_paths import build_sql_script_path
 
 # ============================================================================
 # Helpers
@@ -823,38 +833,38 @@ def test_load_step_maps_params_alias():
 def test_sql_step_populates_metadata_and_keeps_override():
     step_spec = sql_step(
         name='extract_orders',
-        path='sql/orders.sql',
+        path=build_sql_script_path('orders.sql'),
         dialect='postgres',
         outputs=('orders',),
-        metadata={'sql.mode': 'execute'},
+        metadata={SQL_MODE: 'execute'},
     )
-    assert step_spec.metadata['sql.path'] == 'sql/orders.sql'
-    assert step_spec.metadata['sql.dialect'] == 'postgres'
-    assert step_spec.metadata['sql.mode'] == 'execute'
+    assert step_spec.metadata[SQL_PATH] == build_sql_script_path('orders.sql')
+    assert step_spec.metadata[SQL_DIALECT] == 'postgres'
+    assert step_spec.metadata[SQL_MODE] == 'execute'
 
 
 def test_sql_step_accepts_mode_param():
     step_spec = sql_step(
         name='merge_orders',
-        path='sql/merge.sql',
+        path=build_sql_script_path('merge.sql'),
         dialect='postgres',
         mode='execute',
     )
-    assert step_spec.metadata['sql.mode'] == 'execute'
+    assert step_spec.metadata[SQL_MODE] == 'execute'
 
 
 def test_dolphindb_step_sets_metadata():
     step_spec = dolphindb_step(
         name='derive_orders',
-        script_path='ddb/derive_orders.dos',
+        script_path=build_ddb_script_path('derive_orders.dos'),
         database='dfs://dwd',
         target_table='orders_detail',
         params={'src_table': 'orders'},
     )
-    assert step_spec.metadata['ddb.script.path'] == 'ddb/derive_orders.dos'
-    assert step_spec.metadata['ddb.database'] == 'dfs://dwd'
-    assert step_spec.metadata['ddb.target.table'] == 'orders_detail'
-    assert step_spec.metadata['ddb.params'] == {'src_table': 'orders'}
+    assert step_spec.metadata[DDB_SCRIPT_PATH] == build_ddb_script_path('derive_orders.dos')
+    assert step_spec.metadata[DDB_DATABASE] == 'dfs://dwd'
+    assert step_spec.metadata[DDB_TARGET_TABLE] == 'orders_detail'
+    assert step_spec.metadata[DDB_PARAMS] == {'src_table': 'orders'}
 
 
 def test_noop_step_returns_none():
@@ -875,24 +885,29 @@ def test_load_step_rejects_non_mapping():
 
 def test_sql_step_rejects_invalid_params():
     with pytest.raises(TypeError):
-        sql_step(name='bad', path='sql/test.sql', dialect='postgres', params=['nope'])  # type: ignore[arg-type]
+        sql_step(  # type: ignore[arg-type]
+            name='bad',
+            path=build_sql_script_path('test.sql'),
+            dialect='postgres',
+            params=['nope'],
+        )
 
 
 def test_sql_step_sets_params_metadata():
     step_spec = sql_step(
         name='extract_orders',
-        path='sql/orders.sql',
+        path=build_sql_script_path('orders.sql'),
         dialect='postgres',
         params={'limit': 10},
     )
-    assert step_spec.metadata['sql.params'] == {'limit': 10}
+    assert step_spec.metadata[SQL_PARAMS] == {'limit': 10}
 
 
 def test_dolphindb_step_rejects_invalid_params():
     with pytest.raises(TypeError):
         dolphindb_step(
             name='bad',
-            script_path='ddb/derive_orders.dos',
+            script_path=build_ddb_script_path('derive_orders.dos'),
             params=['nope'],  # type: ignore[arg-type]
         )
 
@@ -917,9 +932,9 @@ def test_extract_step_skips_alias_when_prefixed_present():
 def test_dolphindb_step_optional_fields_absent():
     step_spec = dolphindb_step(
         name='derive_orders',
-        script_path='ddb/derive_orders.dos',
+        script_path=build_ddb_script_path('derive_orders.dos'),
     )
-    assert step_spec.metadata['ddb.script.path'] == 'ddb/derive_orders.dos'
-    assert 'ddb.database' not in step_spec.metadata
-    assert 'ddb.target.table' not in step_spec.metadata
-    assert 'ddb.params' not in step_spec.metadata
+    assert step_spec.metadata[DDB_SCRIPT_PATH] == build_ddb_script_path('derive_orders.dos')
+    assert DDB_DATABASE not in step_spec.metadata
+    assert DDB_TARGET_TABLE not in step_spec.metadata
+    assert DDB_PARAMS not in step_spec.metadata

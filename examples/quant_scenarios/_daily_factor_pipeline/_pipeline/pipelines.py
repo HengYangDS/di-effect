@@ -12,6 +12,8 @@ from typing import Optional
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import SQL_DIALECT as SQL_DIALECT_KEY
+from di_effect_data.metadata_keys import SQL_PATH as SQL_PATH_KEY
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
@@ -52,7 +54,7 @@ from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
     _make_select_watermark_step,
 )
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
-from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
+from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH as SQL_PATH_VALUE
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
@@ -201,8 +203,8 @@ def _build_quant_daily_cdc_pipeline(
         source=source_mysql,
         outputs=('daily_snapshot',),
         metadata={
-            'sql.path': str(SQL_PATH),
-            'sql.dialect': 'mysql',
+            SQL_PATH_KEY: str(SQL_PATH_VALUE),
+            SQL_DIALECT_KEY: 'mysql',
             'checkpoint.key': CHECKPOINT_KEY,
             'checkpoint.store.type': 'file',
             'checkpoint.store.uri': str(checkpoint_path),

@@ -22,12 +22,19 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # ============================================================================
 
 __all__ = [
+    'append_where_clause',
     'build_create_table_sql',
     'build_delete_all_sql',
     'build_drop_table_sql',
     'build_insert_sql',
     'build_replace_sql',
+    'build_select_literal_sql',
     'build_select_sql',
+    'build_where_clause',
+    'build_where_comparison',
+    'build_where_equal',
+    'build_where_in',
+    'build_where_like',
     'normalize_identifier',
 ]
 
@@ -37,6 +44,7 @@ __all__ = [
 
 _IDENTIFIER_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$')
 _SELECT_WILDCARD_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\\.\\*$')
+_NUMERIC_LITERAL_RE = re.compile(r'^[0-9]+(?:\\.[0-9]+)?$')
 _PLACEHOLDER_STYLES = {'qmark': '?', 'format': '%s', 'named': None}
 
 # ============================================================================
@@ -102,6 +110,7 @@ def build_insert_sql(
     table: str,
     columns: Sequence[str],
     *,
+    values: Optional[Sequence[str]] = None,
     placeholder_style: str = 'qmark',
     quote_identifiers: bool = False,
     quote_char: str = '"',
@@ -110,7 +119,12 @@ def build_insert_sql(
     quote = _resolve_quote(quote_identifiers, quote_char)
     table = _format_identifier(table, field='table', quote=quote)
     normalized_cols = _format_identifiers(columns, field='column', quote=quote)
-    placeholders = _resolve_placeholders(len(normalized_cols), placeholder_style, columns)
+    if values is None:
+        placeholders = _resolve_placeholders(len(normalized_cols), placeholder_style, columns)
+    else:
+        if len(values) != len(normalized_cols):
+            raise ValueError('values must match columns length')
+        placeholders = ', '.join(normalize_non_empty_str(value, field='value') for value in values)
     return 'INSERT INTO {0} ({1}) VALUES ({2})'.format(
         table,
         ', '.join(normalized_cols),
@@ -122,6 +136,7 @@ def build_replace_sql(
     table: str,
     columns: Sequence[str],
     *,
+    values: Optional[Sequence[str]] = None,
     placeholder_style: str = 'format',
     quote_identifiers: bool = False,
     quote_char: str = '"',
@@ -130,7 +145,12 @@ def build_replace_sql(
     quote = _resolve_quote(quote_identifiers, quote_char)
     table = _format_identifier(table, field='table', quote=quote)
     normalized_cols = _format_identifiers(columns, field='column', quote=quote)
-    placeholders = _resolve_placeholders(len(normalized_cols), placeholder_style, columns)
+    if values is None:
+        placeholders = _resolve_placeholders(len(normalized_cols), placeholder_style, columns)
+    else:
+        if len(values) != len(normalized_cols):
+            raise ValueError('values must match columns length')
+        placeholders = ', '.join(normalize_non_empty_str(value, field='value') for value in values)
     return 'REPLACE INTO {0} ({1}) VALUES ({2})'.format(
         table,
         ', '.join(normalized_cols),
@@ -170,6 +190,101 @@ def build_select_sql(
         normalized_order = _format_identifiers(order_by, field='order_by', quote=quote)
         sql += ' ORDER BY {0}'.format(', '.join(normalized_order))
     return sql
+
+
+def build_select_literal_sql(
+    literal: str,
+    *,
+    alias: Optional[str] = None,
+) -> str:
+    """Build SELECT SQL for numeric literals."""
+    literal = normalize_non_empty_str(literal, field='literal')
+    if not _NUMERIC_LITERAL_RE.match(literal):
+        raise ValueError('literal must be numeric')
+    if alias:
+        alias = normalize_identifier(alias, field='alias')
+        return 'SELECT {0} AS {1}'.format(literal, alias)
+    return 'SELECT {0}'.format(literal)
+
+
+def build_where_comparison(
+    column: str,
+    operator: str,
+    *,
+    placeholder: str = '?',
+    quote_identifiers: bool = False,
+    quote_char: str = '"',
+) -> str:
+    """Build WHERE clause fragment for comparisons."""
+    quote = _resolve_quote(quote_identifiers, quote_char)
+    column = _format_identifier(column, field='column', quote=quote)
+    operator = normalize_non_empty_str(operator, field='operator')
+    if operator not in ('=', '!=', '<>', '<', '<=', '>', '>='):
+        raise ValueError('operator must be a comparison operator')
+    placeholder = normalize_non_empty_str(placeholder, field='placeholder')
+    return '{0} {1} {2}'.format(column, operator, placeholder)
+
+
+def build_where_equal(
+    column: str,
+    *,
+    placeholder: str = '?',
+    quote_identifiers: bool = False,
+    quote_char: str = '"',
+) -> str:
+    """Build WHERE clause fragment for equality."""
+    return build_where_comparison(
+        column,
+        '=',
+        placeholder=placeholder,
+        quote_identifiers=quote_identifiers,
+        quote_char=quote_char,
+    )
+
+
+def build_where_like(
+    column: str,
+    *,
+    placeholder: str = '?',
+    quote_identifiers: bool = False,
+    quote_char: str = '"',
+) -> str:
+    """Build WHERE clause fragment for LIKE."""
+    quote = _resolve_quote(quote_identifiers, quote_char)
+    column = _format_identifier(column, field='column', quote=quote)
+    placeholder = normalize_non_empty_str(placeholder, field='placeholder')
+    return '{0} LIKE {1}'.format(column, placeholder)
+
+
+def build_where_in(
+    column: str,
+    count: int,
+    *,
+    placeholder: str = '?',
+    quote_identifiers: bool = False,
+    quote_char: str = '"',
+) -> str:
+    """Build WHERE clause fragment for IN lists."""
+    quote = _resolve_quote(quote_identifiers, quote_char)
+    column = _format_identifier(column, field='column', quote=quote)
+    placeholders = _repeat_placeholder(placeholder, count)
+    return '{0} IN ({1})'.format(column, placeholders)
+
+
+def build_where_clause(clauses: Sequence[str]) -> str:
+    """Build a WHERE clause from clause fragments."""
+    if not clauses:
+        raise ValueError('clauses must not be empty')
+    normalized = [normalize_non_empty_str(value, field='clause') for value in clauses]
+    return 'WHERE {0}'.format(' AND '.join(normalized))
+
+
+def append_where_clause(sql: str, clauses: Sequence[str]) -> str:
+    """Append a WHERE clause to a base SQL statement."""
+    sql = normalize_non_empty_str(sql, field='sql')
+    if not clauses:
+        return sql
+    return '{0} {1}'.format(sql, build_where_clause(clauses))
 
 
 # ============================================================================
@@ -222,6 +337,13 @@ def _format_select_items(values: Sequence[str], *, quote: Optional[str]) -> List
             continue
         normalized.append(_format_identifier(value, field='column', quote=quote))
     return normalized
+
+
+def _repeat_placeholder(token: str, count: int) -> str:
+    token = normalize_non_empty_str(token, field='placeholder')
+    if count <= 0:
+        raise ValueError('placeholder count must be positive')
+    return ', '.join([token] * count)
 
 
 def _resolve_placeholders(count: int, style: str, columns: Optional[Sequence[str]]) -> str:

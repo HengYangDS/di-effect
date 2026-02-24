@@ -24,6 +24,10 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
+from di_effect_db.sql_builder import append_where_clause
+from di_effect_db.sql_builder import build_insert_sql
+from di_effect_db.sql_builder import build_select_sql
+from di_effect_db.sql_builder import build_where_equal
 from di_effect_events.events import Event
 
 # ============================================================================
@@ -49,6 +53,14 @@ __all__ = [
 # ============================================================================
 
 _TABLE_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+
+_EVENT_COLUMNS = (
+    'event_id',
+    'event_type',
+    'payload',
+    'metadata',
+    'occurred_at',
+)
 
 # ============================================================================
 # Public API
@@ -157,9 +169,9 @@ class PostgresEventStore:
         cursor = self._connection.cursor()
         try:
             # Table name validated by _validate_table_name.
+            sql = _build_event_insert_sql(self._table)
             cursor.execute(
-                f'INSERT INTO {self._table} (event_id, event_type, payload, metadata, occurred_at) '  # nosec
-                'VALUES (%s, %s, %s, %s, %s)',
+                sql,  # nosec
                 (
                     event.event_id,
                     event.event_type,
@@ -185,24 +197,18 @@ class PostgresEventStore:
         """
         cursor = self._connection.cursor()
         try:
+            select_sql = _build_event_select_sql(self._table)
             if event_type is None:
                 # Table name validated by _validate_table_name.
-                cursor.execute(
-                    (
-                        'SELECT event_id, event_type, payload, metadata, occurred_at '
-                        f'FROM {self._table}'  # nosec
-                    ),
-                )
+                cursor.execute(select_sql)  # nosec
             else:
                 normalized = normalize_non_empty_str(event_type, field='event_type')
                 # Table name validated by _validate_table_name.
-                cursor.execute(
-                    (
-                        'SELECT event_id, event_type, payload, metadata, occurred_at '
-                        f'FROM {self._table} WHERE event_type = %s'  # nosec
-                    ),
-                    (normalized,),
+                filtered_sql = append_where_clause(
+                    select_sql,
+                    [build_where_equal('event_type', placeholder='%s')],
                 )
+                cursor.execute(filtered_sql, (normalized,))  # nosec
             rows = cursor.fetchall()
         finally:
             if hasattr(cursor, 'close'):
@@ -257,6 +263,34 @@ def postgres_event_store(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _build_event_insert_sql(table: str) -> str:
+    """Build insert SQL for event payloads.
+
+    Args:
+        table (str): Event table name.
+
+    Returns:
+        str: Insert SQL for event payloads.
+    """
+    return build_insert_sql(
+        table,
+        _EVENT_COLUMNS,
+        placeholder_style='format',
+    )
+
+
+def _build_event_select_sql(table: str) -> str:
+    """Build select SQL for event payloads.
+
+    Args:
+        table (str): Event table name.
+
+    Returns:
+        str: Select SQL for event payloads.
+    """
+    return build_select_sql(table, _EVENT_COLUMNS)
 
 
 def _event_to_dict(event: Event) -> Mapping[str, Any]:

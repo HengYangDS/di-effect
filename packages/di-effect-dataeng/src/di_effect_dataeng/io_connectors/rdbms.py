@@ -19,6 +19,7 @@ from typing import Sequence
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_dataeng.io_connectors.base import _normalize_rows
 from di_effect_dataeng.io_connectors.base import _resolve_params
@@ -65,7 +66,7 @@ def read_rdbms_source(
 ) -> object:
     """Read rows from an RDBMS source using SQLAlchemy or sqlite fallback."""
     params = _resolve_params(metadata, 'source.params')
-    sql_path = metadata.get('sql.path')
+    sql_path = metadata.get(SQL_PATH)
     table = metadata.get('source.table')
     if not sql_path and not table:
         raise ValueError('source.table or sql.path is required for rdbms source')

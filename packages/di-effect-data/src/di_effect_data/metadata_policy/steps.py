@@ -12,6 +12,11 @@ Boundary: Does not execute step logic or perform runtime IO.
 from typing import Mapping
 
 from di_effect_core.diagnostics.validation import issue
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 
 # ============================================================================
@@ -56,15 +61,15 @@ def validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> li
 def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
     """Validate sql semantics."""
     issues = []
-    sql_path = metadata.get('sql.path')
-    sql_dialect = metadata.get('sql.dialect')
-    sql_mode = metadata.get('sql.mode')
+    sql_path = metadata.get(SQL_PATH)
+    sql_dialect = metadata.get(SQL_DIALECT)
+    sql_mode = metadata.get(SQL_MODE)
     if sql_path and not sql_dialect:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
                 message='sql.dialect is required when sql.path is set',
-                key='sql.dialect',
+                key=SQL_DIALECT,
             )
         )
     if sql_dialect and not sql_path:
@@ -72,7 +77,7 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
             issue(
                 level=LEVEL_ERROR,
                 message='sql.path is required when sql.dialect is set',
-                key='sql.path',
+                key=SQL_PATH,
             )
         )
     if sql_mode and not sql_path:
@@ -80,7 +85,7 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
             issue(
                 level=LEVEL_ERROR,
                 message='sql.mode requires sql.path',
-                key='sql.mode',
+                key=SQL_MODE,
             )
         )
     return issues
@@ -89,14 +94,14 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
 def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
     """Validate ddb semantics."""
     issues = []
-    ddb_script = metadata.get('ddb.script.path')
-    ddb_target = metadata.get('ddb.target.table')
+    ddb_script = metadata.get(DDB_SCRIPT_PATH)
+    ddb_target = metadata.get(DDB_TARGET_TABLE)
     if ddb_script and not ddb_target:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
                 message='ddb.target.table is required when ddb.script.path is set',
-                key='ddb.target.table',
+                key=DDB_TARGET_TABLE,
             )
         )
     if ddb_target and not ddb_script:
@@ -104,7 +109,7 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
             issue(
                 level=LEVEL_ERROR,
                 message='ddb.script.path is required when ddb.target.table is set',
-                key='ddb.script.path',
+                key=DDB_SCRIPT_PATH,
             )
         )
     return issues
@@ -123,7 +128,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa:
                 key='source.type',
             )
         )
-    if source_type == 'rdbms' and not (metadata.get('sql.path') or metadata.get('source.table')):
+    if source_type == 'rdbms' and not (metadata.get(SQL_PATH) or metadata.get('source.table')):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -131,7 +136,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa:
                 key='source.table',
             )
         )
-    if source_type == 'duckdb' and not (metadata.get('sql.path') or metadata.get('source.table')):
+    if source_type == 'duckdb' and not (metadata.get(SQL_PATH) or metadata.get('source.table')):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -211,12 +216,12 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa:
                 key='source.url',
             )
         )
-    if source_type == 'dolphindb' and not metadata.get('ddb.script.path'):
+    if source_type == 'dolphindb' and not metadata.get(DDB_SCRIPT_PATH):
         issues.append(
             issue(
                 level=LEVEL_ERROR,
                 message='ddb.script.path is required when source.type=dolphindb',
-                key='ddb.script.path',
+                key=DDB_SCRIPT_PATH,
             )
         )
     if source_type == 'memmap':

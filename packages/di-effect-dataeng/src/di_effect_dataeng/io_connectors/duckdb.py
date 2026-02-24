@@ -16,6 +16,7 @@ from typing import Sequence
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_dataeng.io_connectors.base import _resolve_params
 from di_effect_dataeng.io_connectors.base import _sqlite_type
@@ -57,7 +58,7 @@ def read_duckdb_source(
 ) -> object:
     """Read rows from a DuckDB source."""
     params = _resolve_params(metadata, 'source.params')
-    sql_path = metadata.get('sql.path')
+    sql_path = metadata.get(SQL_PATH)
     table = metadata.get('source.table')
     if not sql_path and not table:
         raise ValueError('source.table or sql.path is required for duckdb source')

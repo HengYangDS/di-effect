@@ -20,6 +20,15 @@ from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.io_spec.rdbms import rdbms_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.io_spec.redis import redis_source
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_PLUGIN_NAME
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
+from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
+from di_effect_data.metadata_keys import DDB_TABLE_TYPE
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_db.script_paths import build_ddb_script_path
 
 # ============================================================================
 # Tests
@@ -90,22 +99,22 @@ def test_dolphindb_sink_allows_optional_path() -> None:
         'table': 'orders',
         'path': '/tmp/orders.json',
         'mode': 'defer',
-        'ddb.table.type': 'tsdb',
-        'ddb.table.partition': {'type': 'hash', 'columns': ['symbol'], 'buckets': 16},
-        'ddb.table.options': {'compression': 'lz4'},
+        DDB_TABLE_TYPE: 'tsdb',
+        DDB_TABLE_PARTITION: {'type': 'hash', 'columns': ['symbol'], 'buckets': 16},
+        DDB_TABLE_OPTIONS: {'compression': 'lz4'},
     }
 
 
 def test_dolphindb_source_accepts_script_path() -> None:
     meta = dolphindb_source(
-        script_path='ddb/read_orders.dos',
+        script_path=build_ddb_script_path('read_orders.dos'),
         target_table='orders',
         params={'limit': 10},
     )
     assert meta == {
         'type': 'dolphindb',
-        'ddb.script.path': 'ddb/read_orders.dos',
-        'ddb.target.table': 'orders',
+        DDB_SCRIPT_PATH: build_ddb_script_path('read_orders.dos'),
+        DDB_TARGET_TABLE: 'orders',
         'params': {'limit': 10},
     }
 
@@ -211,18 +220,18 @@ def test_io_spec_helpers_cover_optional_paths() -> None:
         plugin_name='textdb',
         params={'mode': 'append'},
     )
-    assert meta['ddb.plugin.name'] == 'textdb'
+    assert meta[DDB_PLUGIN_NAME] == 'textdb'
     assert meta['params']['mode'] == 'append'
 
     meta = dolphindb_source(
-        script_path='ddb/read_orders.dos',
+        script_path=build_ddb_script_path('read_orders.dos'),
         target_table='orders',
         database='dfs://warehouse',
         params={'limit': 10},
         ddb_params={'schema': 'v1'},
     )
-    assert meta['ddb.database'] == 'dfs://warehouse'
-    assert meta['ddb.params']['schema'] == 'v1'
+    assert meta[DDB_DATABASE] == 'dfs://warehouse'
+    assert meta[DDB_PARAMS]['schema'] == 'v1'
 
 
 def test_object_spec_helpers_cover_variants() -> None:

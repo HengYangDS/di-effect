@@ -9,6 +9,8 @@ from pathlib import Path
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
@@ -53,7 +55,7 @@ def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
         name='extract_rdbms',
         source=source,
         outputs=('bars_raw',),
-        metadata={'sql.path': str(sql_path), 'sql.dialect': 'mysql'},
+        metadata={SQL_PATH: str(sql_path), SQL_DIALECT: 'mysql'},
     )
     load_ddb = load_step(
         name='load_ddb',

@@ -22,6 +22,8 @@ from di_effect_cloud.s3 import read_s3_object
 from di_effect_cloud.s3 import write_s3_object
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io_runtime import IOManager
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_dataeng.csv_utils import read_csv_payload
 from di_effect_dataeng.csv_utils import write_csv_payload
 from di_effect_dataeng.io_connectors.base import _coerce_int
@@ -303,10 +305,10 @@ def register_dolphindb_io(
     def _write(meta: Mapping[str, object], data: object) -> object:
         if writer is not None and callable(writer):
             return writer(meta, data)
-        script_path = meta.get('ddb.script.path') or meta.get('sink.script.path')
+        script_path = meta.get(DDB_SCRIPT_PATH) or meta.get('sink.script.path')
         params = (
-            _resolve_params(meta, 'ddb.params')
-            if 'ddb.params' in meta
+            _resolve_params(meta, DDB_PARAMS)
+            if DDB_PARAMS in meta
             else _resolve_params(meta, 'sink.params')
         )
         params = _merge_ddb_params(meta, params)

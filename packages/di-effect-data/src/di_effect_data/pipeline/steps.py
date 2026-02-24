@@ -21,6 +21,14 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.runtime.effect import Effect
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.runtime import RunContext
 
 if TYPE_CHECKING:
@@ -193,17 +201,17 @@ def sql_step(  # noqa: PLR0913 - pipeline step parameters
     """Create a SQL step with script metadata."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
-    sql_path = normalize_non_empty_str(path, field='sql.path')
-    sql_dialect = normalize_non_empty_str(dialect, field='sql.dialect')
+    sql_path = normalize_non_empty_str(path, field=SQL_PATH)
+    sql_dialect = normalize_non_empty_str(dialect, field=SQL_DIALECT)
     merged = dict(metadata or {})
-    merged['sql.path'] = sql_path
-    merged['sql.dialect'] = sql_dialect
+    merged[SQL_PATH] = sql_path
+    merged[SQL_DIALECT] = sql_dialect
     if mode is not None:
-        merged['sql.mode'] = normalize_non_empty_str(mode, field='sql.mode')
+        merged[SQL_MODE] = normalize_non_empty_str(mode, field=SQL_MODE)
     if params:
         if not isinstance(params, Mapping):
             raise TypeError('params must be a mapping')
-        merged['sql.params'] = dict(params)
+        merged[SQL_PARAMS] = dict(params)
     return StepSpec(
         name=name,
         fn=_noop_step,
@@ -235,17 +243,20 @@ def dolphindb_step(  # noqa: PLR0913 - pipeline step parameters
     """Create a DolphinDB in-db transform step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
-    script_path = normalize_non_empty_str(script_path, field='ddb.script.path')
+    script_path = normalize_non_empty_str(script_path, field=DDB_SCRIPT_PATH)
     merged = dict(metadata or {})
-    merged['ddb.script.path'] = script_path
+    merged[DDB_SCRIPT_PATH] = script_path
     if database is not None:
-        merged['ddb.database'] = normalize_non_empty_str(database, field='ddb.database')
+        merged[DDB_DATABASE] = normalize_non_empty_str(database, field=DDB_DATABASE)
     if target_table is not None:
-        merged['ddb.target.table'] = normalize_non_empty_str(target_table, field='ddb.target.table')
+        merged[DDB_TARGET_TABLE] = normalize_non_empty_str(
+            target_table,
+            field=DDB_TARGET_TABLE,
+        )
     if params:
         if not isinstance(params, Mapping):
             raise TypeError('params must be a mapping')
-        merged['ddb.params'] = dict(params)
+        merged[DDB_PARAMS] = dict(params)
     return StepSpec(
         name=name,
         fn=_noop_step,
