@@ -7,7 +7,6 @@
 import importlib.util
 import io
 import os
-import shutil
 import subprocess
 import sys
 from contextlib import redirect_stdout
@@ -33,6 +32,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import find_executable
 
 # ============================================================================
 # Config
@@ -120,15 +120,15 @@ def _shell_available(shell: str) -> bool:
     if shell == 'powershell':
         return (
             os.name == 'nt'
-            or shutil.which('pwsh') is not None
-            or shutil.which('powershell') is not None
+            or find_executable('pwsh') is not None
+            or find_executable('powershell') is not None
         )
     return False
 
 
 def _shell_command_ok(command: str) -> bool:
     """Return shell command ok."""
-    exe = shutil.which(command)
+    exe = find_executable(command)
     if exe is None:
         return False
     try:

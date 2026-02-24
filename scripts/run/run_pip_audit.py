@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import shutil
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,6 +22,7 @@ from scripts._shared._git_utils import git_changed_files
 from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._script_utils import format_path
 from scripts._shared._script_utils import normalize_slash_path
+from scripts._shared._tooling import require_executable
 
 # ============================================================================
 # Config
@@ -181,11 +181,7 @@ def _validate_requirement_paths(req_paths: List[Path]) -> bool:
 
 
 def _resolve_command() -> Optional[str]:
-    command = shutil.which('pip-audit')
-    if not command:
-        emit_line('pip-audit is not available. Install pip-audit first.')
-        return None
-    return command
+    return require_executable('pip-audit', install_hint='Install pip-audit first.')
 
 
 def _is_dependency_change(path: str) -> bool:

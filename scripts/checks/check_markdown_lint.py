@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -16,15 +15,16 @@ from typing import Sequence
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import resolve_npx_command
 
 # ============================================================================
 # Config
@@ -76,7 +76,7 @@ def run(
         emit_line(f'Config file not found: {config_path}', file=sys.stderr)
         return 2
     if args.paths:
-        md_paths = iter_text_paths(root, args.paths, suffixes=('.md',))
+        md_paths = resolve_doc_paths(root, paths=args.paths, repo_root=root)
         if not md_paths:
             emit_line('No markdown files to check.')
             return 0
@@ -110,18 +110,14 @@ def _wrap_cmd(exe: str) -> Sequence[str]:
 
 
 def _select_command() -> Sequence[str]:
-    cli = shutil.which('markdownlint-cli2')
-    if cli:
-        return _wrap_cmd(cli)
-    npx = shutil.which('npx')
-    if npx:
-        cmd = _wrap_cmd(npx)
-        return [*cmd, '--yes', 'markdownlint-cli2']
-    emit_line(
-        'markdownlint-cli2 is not available. Install it with npm or ensure npx can fetch it.',
-        file=sys.stderr,
+    cmd = resolve_npx_command(
+        'markdownlint-cli2',
+        exec_name='markdownlint-cli2',
+        install_hint='Install it with npm or ensure npx can fetch it.',
     )
-    raise SystemExit(1)
+    if len(cmd) == 1:
+        return _wrap_cmd(cmd[0])
+    return _wrap_cmd(cmd[0]) + list(cmd[1:])
 
 
 def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:

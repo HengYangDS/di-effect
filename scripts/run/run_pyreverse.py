@@ -4,13 +4,13 @@
 # Imports
 # ============================================================================
 
-import shutil
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
@@ -20,6 +20,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import format_path
+from scripts._shared._tooling import require_executable
 
 # ============================================================================
 # Config
@@ -84,9 +85,8 @@ def run(
     output_path = Path(args.output_dir).resolve()
     output_path.mkdir(parents=True, exist_ok=True)
 
-    command = shutil.which('pyreverse')
+    command = require_executable('pyreverse', install_hint='Install pylint first.')
     if not command:
-        typer.echo('pyreverse is not available. Install pylint first.')
         return 1
 
     env = apply_pythonpath()
@@ -101,7 +101,7 @@ def run(
         *args.packages,
     ]
 
-    typer.echo(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
+    emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
     return subprocess.run(args, check=False, env=env).returncode
 
 

@@ -6,6 +6,7 @@
 
 import json
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -248,7 +249,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
     exit_code = 0
     try:
-        exit_code, ran_any = _run_steps(
+        exit_code, ran_any, timings = _run_steps(
             steps,
             args=args,
             env=env,
@@ -257,6 +258,7 @@ def run(  # noqa: PLR0913 - CLI options surface
             change_flags=change_flags,
             changed_files=changed_files,
         )
+        _emit_timing_summary(evidence, timings, verbose=args.verbose_output)
         if exit_code == 0:
             if args.changed_only and not ran_any:
                 evidence.emit('No policy gates required for changed-only run.')
@@ -1228,6 +1230,7 @@ def _run_steps(
     """Run steps."""
     exit_code = 0
     ran_any = False
+    timings: List[dict] = []
     for step in steps:
         label = step['label']
         if not _should_run_step(
@@ -1242,10 +1245,38 @@ def _run_steps(
         ran_any = True
         evidence.emit(f'{label}...')
         step_env = _step_env(label, env, policy_mode=args.policy_mode)
+        started = time.monotonic()
         exit_code = _run_command(step['command'], step_env, root, evidence)
+        elapsed = time.monotonic() - started
+        timings.append({'label': label, 'seconds': elapsed, 'exit_code': exit_code})
         if exit_code != 0:
             break
-    return exit_code, ran_any
+    return exit_code, ran_any, timings
+
+
+def _emit_timing_summary(
+    evidence: EvidenceSession,
+    timings: List[dict],
+    *,
+    verbose: bool = False,
+    top_n: int = 8,
+) -> None:
+    """Emit timing summary for executed steps."""
+    if not timings:
+        return
+    total = sum(entry['seconds'] for entry in timings)
+    evidence.emit('Policy timing total: {0:.2f}s across {1} step(s).'.format(total, len(timings)))
+    ordered = sorted(timings, key=lambda entry: entry['seconds'], reverse=True)
+    evidence.emit('Slowest policy steps:')
+    for idx, entry in enumerate(ordered[:top_n], start=1):
+        status = 'ok' if entry['exit_code'] == 0 else 'fail({0})'.format(entry['exit_code'])
+        evidence.emit(
+            '{0}. {1} - {2:.2f}s [{3}]'.format(idx, entry['label'], entry['seconds'], status)
+        )
+    if verbose and len(ordered) > top_n:
+        evidence.emit('All policy step timings:')
+        for idx, entry in enumerate(ordered, start=1):
+            evidence.emit('{0}. {1} - {2:.2f}s'.format(idx, entry['label'], entry['seconds']))
 
 
 # ============================================================================

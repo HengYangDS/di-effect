@@ -14,12 +14,12 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -171,24 +171,12 @@ def _scan_ssot_file(path: Path, root: Path) -> list:
     return _validate_fields(fields, rel_path=rel_path, h1_idx=h1_idx, is_adr=_is_adr_path(rel_path))
 
 
-def _collect_ssot_files(root: Path, ssot_root: Path, raw_paths: list) -> list:
-    candidates = iter_text_paths(root, raw_paths or [ssot_root], suffixes=('.md',))
-    ssot_files = []
-    for path in candidates:
-        try:
-            path.relative_to(ssot_root)
-        except ValueError:
-            continue
-        ssot_files.append(path)
-    return ssot_files
-
-
 def _run(args) -> int:
     root = repo_root()
     ssot_root = root / 'docs' / 'ssot'
     errors = []
 
-    ssot_files = _collect_ssot_files(root, ssot_root, args.paths)
+    ssot_files = resolve_doc_paths(ssot_root, paths=args.paths, repo_root=root)
     if not ssot_files:
         emit_line('No SSOT markdown files to check.')
         return 0

@@ -10,13 +10,43 @@
 
 - Add `--jobs` to control parallel command workers in `run_doc_checks_fast`.
 - Extend fast doc checks to include markdown line-break, format, and structure checks.
+- Run line-break checks before mdformat and parallelize markdown lint with secondary tasks.
 - Keep mermaid/doc link checks path-scoped while parallelizing secondary tasks.
+- Normalize doc-check script import order to satisfy Ruff and align module layout.
+- Replace CLI smoke job magic numbers with named constants.
 
 ---
 
 ## Impacted Modules
 
 - `scripts/run/run_doc_checks_fast.py`
+- `scripts/checks/check_cli_smoke.py`
+- `scripts/_shared/_doc_utils.py`
+- `scripts/checks/check_adr_metadata.py`
+- `scripts/checks/check_doc_anchors.py`
+- `scripts/checks/check_doc_modules.py`
+- `scripts/checks/check_doc_naming.py`
+- `scripts/checks/check_doc_registry.py`
+- `scripts/checks/check_legacy_artifact_paths.py`
+- `scripts/checks/check_markdown_format.py`
+- `scripts/checks/check_markdown_line_breaks.py`
+- `scripts/checks/check_markdown_lint.py`
+- `scripts/checks/check_markdown_structure.py`
+- `scripts/checks/check_mermaid_label_len.py`
+- `scripts/checks/check_mermaid_render.py`
+- `scripts/checks/check_no_cjk.py`
+- `scripts/checks/check_ssot_metadata.py`
+- `scripts/checks/check_superseded_adr_refs.py`
+- `scripts/checks/check_version_history.py`
+- `scripts/maintenance/add_doc_dates.py`
+- `scripts/maintenance/fix_doc_format.py`
+- `scripts/maintenance/generate_docs_toctree.py`
+- `scripts/maintenance/normalize_markdown_eof.py`
+- `scripts/maintenance/normalize_markdown_thematic_breaks.py`
+- `scripts/run/run_doc_checks.py`
+- `scripts/run/run_markdown_format.py`
+- `scripts/run/run_vale.py`
+- `scripts/sync/update_design_doc_counts.py`
 
 ---
 

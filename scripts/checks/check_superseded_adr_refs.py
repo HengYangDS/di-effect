@@ -16,12 +16,12 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -114,11 +114,7 @@ def _scan_file(path: Path, superseded_ids: list) -> list:
 def _collect_issues(scan_root: Path, superseded_ids: list, paths: Optional[List[Path]]) -> list:
     """Return collect issues."""
     issues = []
-    candidates = (
-        iter_text_paths(repo_root(), paths, suffixes=('.md',))
-        if paths
-        else iter_text_paths(repo_root(), [scan_root], suffixes=('.md',))
-    )
+    candidates = resolve_doc_paths(scan_root, paths=paths, repo_root=repo_root())
     for path in candidates:
         try:
             path.relative_to(scan_root)

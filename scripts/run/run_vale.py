@@ -6,7 +6,6 @@
 
 import json
 import os
-import shutil
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,16 +19,17 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._lint_paths import VALE_CONFIG
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import find_executable
 
 # ============================================================================
 # Config
@@ -203,7 +203,7 @@ def _resolve_vale_bin() -> Optional[Path]:
         path = Path(env_override).expanduser()
         if path.exists():
             return path
-    which_path = shutil.which('vale')
+    which_path = find_executable('vale')
     if which_path:
         return Path(which_path)
     local_app = os.getenv('LOCALAPPDATA')
@@ -262,9 +262,10 @@ def _collect_targets(paths: Iterable[Path], root: Path, include_ssot: bool) -> L
     for path in paths:
         resolved = _normalize_path(path, root)
         if resolved.is_dir():
-            for file_path in iter_text_paths(
+            for file_path in resolve_doc_paths(
                 resolved,
-                suffixes=DOC_EXTENSIONS,
+                repo_root=resolved,
+                extensions=DOC_EXTENSIONS,
                 skip_parts=DEFAULT_SKIP_PARTS,
             ):
                 if not _should_include(file_path, root, include_ssot):

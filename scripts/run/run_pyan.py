@@ -12,6 +12,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
@@ -123,7 +124,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
     pyan = _load_pyan()
     if pyan is None:
-        typer.echo('pyan is not available. Install pyan3 first.')
+        emit_line('pyan is not available. Install pyan3 first.')
         return 1
 
     files = _iter_py_files(
@@ -131,7 +132,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         exclude_patterns=args.exclude or [],
     )
     if not files:
-        typer.echo('No Python files found for pyan targets.')
+        emit_line('No Python files found for pyan targets.')
         return 1
 
     output_path = Path(args.output).resolve()
@@ -149,7 +150,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     )
 
     output_path.write_text(graph, encoding='utf-8')
-    typer.echo(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
+    emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
     return 0
 
 

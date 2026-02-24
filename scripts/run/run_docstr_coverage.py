@@ -4,13 +4,13 @@
 # Imports
 # ============================================================================
 
-import shutil
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
@@ -20,6 +20,8 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
 from scripts._shared._script_utils import format_path
+from scripts._shared._tooling import require_executable
+from scripts._shared._tooling import resolve_config_path
 
 # ============================================================================
 # Config
@@ -76,14 +78,15 @@ def run(
         script_path=Path(__file__),
     )
 
-    config_file = Path(args.config).resolve()
-    if not config_file.exists():
-        typer.echo(f'Config not found: {format_path(config_file, SCRIPT_ROOT)}')
+    config_file = resolve_config_path(args.config, root=SCRIPT_ROOT)
+    if not config_file:
         return 1
 
-    command = shutil.which('docstr-coverage')
+    command = require_executable(
+        'docstr-coverage',
+        install_hint='Install docstr-coverage first.',
+    )
     if not command:
-        typer.echo('docstr-coverage is not available. Install docstr-coverage first.')
         return 1
 
     args_list = [command, '--config', str(config_file)]
@@ -95,7 +98,7 @@ def run(
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with output_path.open('w', encoding='utf-8') as handle:
             result = subprocess.run(args_list, check=False, stdout=handle)
-        typer.echo(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
+        emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
         return result.returncode
 
     result = subprocess.run(args_list, check=False)

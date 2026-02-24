@@ -30,15 +30,16 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._lint_paths import MERMAID_CONFIG
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import resolve_npx_command
 
 # ============================================================================
 # Config
@@ -169,27 +170,23 @@ def _select_command(repo: Path) -> Sequence[str]:
         return _wrap_cmd(str(local_mmdc_cmd))
     if local_mmdc.exists():
         return _wrap_cmd(str(local_mmdc))
-    mmdc = shutil.which('mmdc')
-    if mmdc:
-        return _wrap_cmd(mmdc)
-    npx = shutil.which('npx')
-    if npx:
-        cmd = _wrap_cmd(npx)
-        return [*cmd, '--yes', '@mermaid-js/mermaid-cli']
-    emit_line(
-        'mermaid-cli is not available. Install mmdc or ensure npx can fetch it.',
-        file=sys.stderr,
+    cmd = resolve_npx_command(
+        '@mermaid-js/mermaid-cli',
+        exec_name='mmdc',
+        install_hint='Install mmdc or ensure npx can fetch it.',
     )
-    raise SystemExit(1)
+    if len(cmd) == 1:
+        return _wrap_cmd(cmd[0])
+    return _wrap_cmd(cmd[0]) + list(cmd[1:])
 
 
 def _expand_paths(paths: List[Path], repo: Path) -> List[Path]:
     expanded: List[Path] = []
     seen: Set[Path] = set()
-    for path in iter_text_paths(
+    for path in resolve_doc_paths(
         repo,
-        paths,
-        suffixes=('.md',),
+        paths=paths,
+        repo_root=repo,
         skip_roots=EXCLUDE_ROOTS,
         skip_parts=EXCLUDE_PARTS,
     ):

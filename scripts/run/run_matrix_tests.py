@@ -43,6 +43,7 @@ from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import package_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
+from scripts._shared._tooling import find_executable
 
 try:
     from di_effect_compat.cache import cache
@@ -396,7 +397,7 @@ def _conda_roots_from_cmd() -> List[Path]:
     """Return conda roots from cmd."""
     roots: List[Path] = []
     for exe in ('conda', 'mamba', 'micromamba'):
-        if not shutil.which(exe):
+        if not find_executable(exe):
             continue
         try:
             output = subprocess.check_output(
@@ -575,7 +576,7 @@ def _resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optio
             if os.path.exists(candidate):
                 return candidate
         else:
-            found = shutil.which(candidate)
+            found = find_executable(candidate)
             if found:
                 return found
     return None

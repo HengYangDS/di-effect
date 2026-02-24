@@ -8,8 +8,8 @@ from pathlib import Path
 
 from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -38,7 +38,7 @@ def main() -> int:
         return 0
 
     offenders = []
-    for path in iter_text_paths(root, [docs_root], suffixes=('.md',)):
+    for path in resolve_doc_paths(docs_root, repo_root=root):
         try:
             lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
         except OSError:

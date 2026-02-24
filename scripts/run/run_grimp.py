@@ -12,6 +12,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
@@ -112,7 +113,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     )
     grimp = _load_grimp()
     if grimp is None:
-        typer.echo('grimp is not available. Install grimp first.')
+        emit_line('grimp is not available. Install grimp first.')
         return 1
 
     output_path = Path(args.output).resolve()
@@ -142,7 +143,7 @@ def run(  # noqa: PLR0913 - CLI options surface
             _render_mermaid(payload['modules'], payload['edges']),
             encoding='utf-8',
         )
-        typer.echo(f'Mermaid: {format_path(mermaid_path, SCRIPT_ROOT)}')
+        emit_line(f'Mermaid: {format_path(mermaid_path, SCRIPT_ROOT)}')
 
     if args.graphviz:
         graphviz_path = Path(args.graphviz).resolve()
@@ -151,11 +152,11 @@ def run(  # noqa: PLR0913 - CLI options surface
             _render_dot(payload['modules'], payload['edges']),
             encoding='utf-8',
         )
-        typer.echo(f'GraphViz: {format_path(graphviz_path, SCRIPT_ROOT)}')
+        emit_line(f'GraphViz: {format_path(graphviz_path, SCRIPT_ROOT)}')
 
-    typer.echo(f'Modules: {payload["module_count"]}')
-    typer.echo(f'Imports: {graph.count_imports()}')
-    typer.echo(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
+    emit_line(f'Modules: {payload["module_count"]}')
+    emit_line(f'Imports: {graph.count_imports()}')
+    emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
     return 0
 
 

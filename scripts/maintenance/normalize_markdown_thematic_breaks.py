@@ -18,12 +18,12 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
 
 # ============================================================================
 # Config
@@ -80,10 +80,10 @@ def run(
 
 
 def _iter_markdown_files(paths: List[Path]) -> List[Path]:
-    return iter_text_paths(
+    return resolve_doc_paths(
         ROOT,
-        paths or [ROOT],
-        suffixes=('.md',),
+        paths=paths or [ROOT],
+        repo_root=ROOT,
         skip_roots=EXCLUDE_ROOTS,
         skip_parts=EXCLUDE_PARTS,
     )

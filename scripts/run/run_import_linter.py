@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import shutil
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,7 +19,8 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._lint_paths import IMPORT_LINTER_CONFIG
 from scripts._shared._script_utils import apply_pythonpath
-from scripts._shared._script_utils import format_path
+from scripts._shared._tooling import require_executable
+from scripts._shared._tooling import resolve_config_path
 
 # ============================================================================
 # Config
@@ -83,14 +83,15 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    config_file = Path(args.config).resolve()
-    if not config_file.exists():
-        typer.echo(f'Config not found: {format_path(config_file, SCRIPT_ROOT)}')
+    config_file = resolve_config_path(args.config, root=SCRIPT_ROOT)
+    if not config_file:
         return 1
 
-    command = shutil.which('lint-imports')
+    command = require_executable(
+        'lint-imports',
+        install_hint='Install import-linter first.',
+    )
     if not command:
-        typer.echo('lint-imports is not available. Install import-linter first.')
         return 1
 
     env = apply_pythonpath()

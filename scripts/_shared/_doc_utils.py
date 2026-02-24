@@ -10,18 +10,37 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Set
+from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.text.paths import iter_text_paths
+from scripts._shared._script_utils import DOCS_DIRNAME as _DOCS_DIRNAME
+from scripts._shared._script_utils import repo_root as _repo_root
 
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
+    'DOCS_DIRNAME',
+    'DOC_EXTENSIONS',
+    'SSOT_DIRNAME',
+    'is_translation_backup',
+    'partition_docs',
+    'rel_paths',
+    'resolve_docs_root',
     'resolve_doc_paths',
     'resolve_worker_count',
 ]
+
+# ============================================================================
+# Config
+# ============================================================================
+
+DOCS_DIRNAME = _DOCS_DIRNAME
+SSOT_DIRNAME = 'ssot'
+DOC_EXTENSIONS = ('.md',)
 
 # ============================================================================
 # Public API
@@ -33,7 +52,9 @@ def resolve_doc_paths(
     *,
     paths: Optional[Sequence[Path]] = None,
     repo_root: Optional[Path] = None,
-    extensions: Sequence[str] = ('.md',),
+    extensions: Sequence[str] = DOC_EXTENSIONS,
+    skip_roots: Optional[Set[str]] = None,
+    skip_parts: Optional[Set[str]] = None,
 ) -> List[Path]:
     """Resolve documentation paths under a root with optional filtering."""
     base = repo_root or docs_root
@@ -41,8 +62,35 @@ def resolve_doc_paths(
     if not normalized_exts:
         return []
     search_paths = list(paths) if paths else [docs_root]
-    candidates = iter_text_paths(base, search_paths, suffixes=sorted(normalized_exts))
+    candidates = iter_text_paths(
+        base,
+        search_paths,
+        suffixes=sorted(normalized_exts),
+        skip_roots=skip_roots,
+        skip_parts=skip_parts,
+    )
     return _filter_under_root(candidates, docs_root)
+
+
+def partition_docs(root: Path, paths: Sequence[Path]) -> Tuple[List[Path], List[Path]]:
+    """Partition docs paths into docs and ssot subsets."""
+    docs_root = root / DOCS_DIRNAME
+    docs: List[Path] = []
+    ssot: List[Path] = []
+    for path in paths:
+        try:
+            rel = path.relative_to(docs_root)
+        except ValueError:
+            continue
+        docs.append(path)
+        if rel.parts and rel.parts[0] == SSOT_DIRNAME:
+            ssot.append(path)
+    return docs, ssot
+
+
+def rel_paths(root: Path, paths: Sequence[Path]) -> List[str]:
+    """Return posix relative paths for display or CLI arguments."""
+    return [path.relative_to(root).as_posix() for path in paths]
 
 
 def resolve_worker_count(jobs: int, total: int, *, default_max: int) -> int:
@@ -56,6 +104,20 @@ def resolve_worker_count(jobs: int, total: int, *, default_max: int) -> int:
         return min(env_jobs, total)
     cpu_count = os.cpu_count() or 1
     return max(1, min(default_max, cpu_count, total))
+
+
+def is_translation_backup(path: Path) -> bool:
+    """Return whether a path is inside a translation-backup directory."""
+    return any(part.startswith('translation-backup') for part in path.parts)
+
+
+def resolve_docs_root(root_value: str, *, repo_root: Optional[Path] = None) -> Path:
+    """Resolve a docs root relative to the repository."""
+    base = repo_root or _repo_root()
+    candidate = Path(root_value)
+    if candidate.is_absolute():
+        return candidate
+    return (base / candidate).resolve()
 
 
 # ============================================================================

@@ -22,12 +22,13 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import is_translation_backup
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -88,10 +89,6 @@ def run(
 # ============================================================================
 
 
-def _is_translation_backup(path: Path) -> bool:
-    return any(part.startswith('translation-backup') for part in path.parts)
-
-
 def _should_skip(path: Path, root: Path) -> bool:
     rel = path.relative_to(root).as_posix()
     if rel.startswith('adr/'):
@@ -125,9 +122,9 @@ def _run(args) -> int:
 
     errors: List[str] = []
     if args.paths:
-        candidates = iter_text_paths(repo, args.paths, suffixes=('.md',))
+        candidates = resolve_doc_paths(root, paths=args.paths, repo_root=repo)
     else:
-        candidates = iter_text_paths(repo, [root], suffixes=('.md',))
+        candidates = resolve_doc_paths(root, repo_root=repo)
     for path in candidates:
         try:
             rel = path.relative_to(root)
@@ -135,7 +132,7 @@ def _run(args) -> int:
             continue
         if 'archives' in rel.parts:
             continue
-        if _is_translation_backup(path):
+        if is_translation_backup(path):
             continue
         errors.extend(_validate_naming(path, root))
 

@@ -6,27 +6,27 @@
 
 import os
 import subprocess
-import sys
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Iterable
+from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_checks import build_doc_check_steps
+from scripts._shared._doc_utils import partition_docs
+from scripts._shared._doc_utils import rel_paths
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import repo_root
@@ -36,9 +36,6 @@ from scripts._shared._script_utils import repo_root
 # ============================================================================
 
 EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
-
-DOCS_DIR = 'docs'
-SSOT_DIR = 'ssot'
 
 # ============================================================================
 # CLI
@@ -137,16 +134,24 @@ def run(  # noqa: PLR0913 - CLI options surface
         emit_line('No markdown files to check.')
         return 0
 
-    docs_paths, ssot_paths = _partition_docs(root, md_paths)
-    commands = _build_commands(
-        args,
-        root,
-        md_paths=md_paths,
-        docs_paths=docs_paths,
-        ssot_paths=ssot_paths,
+    docs_paths, ssot_paths = partition_docs(root, md_paths)
+    steps = build_doc_check_steps(
+        rel_all=rel_paths(root, md_paths),
+        rel_docs=rel_paths(root, docs_paths) if docs_paths else [],
+        rel_ssot=rel_paths(root, ssot_paths) if ssot_paths else [],
+        doc_jobs=args.doc_jobs,
+        mermaid_jobs=args.mermaid_jobs,
+        mermaid_cache=args.mermaid_cache,
+        mermaid_config=args.mermaid_config,
+        markdown_root=None,
+        docs_linkcheck_output=None,
+        include_ssot=True,
+        include_linkcheck=False,
+        path_limited=True,
+        ssot_mode='fast',
     )
     env = apply_pythonpath(root=root)
-    exit_code = _run_commands(commands, root=root, env=env, max_workers=args.jobs)
+    exit_code = _run_commands(steps, root=root, env=env, max_workers=args.jobs)
     if exit_code != 0:
         return exit_code
 
@@ -161,18 +166,6 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 def _is_excluded(path: Path) -> bool:
     return any(part.lower() in EXCLUDE_PARTS for part in path.parts)
-
-
-def _expand_paths(paths: Iterable[Path], root: Path) -> List[Path]:
-    candidates = iter_text_paths(root, paths, suffixes=('.md',))
-    expanded: List[Path] = []
-    seen: Set[Path] = set()
-    for path in candidates:
-        if path in seen:
-            continue
-        seen.add(path)
-        expanded.append(path)
-    return sorted(expanded)
 
 
 def _collect_changed_markdown(
@@ -199,25 +192,6 @@ def _collect_changed_markdown(
     return sorted(files)
 
 
-def _partition_docs(root: Path, paths: Sequence[Path]) -> Tuple[List[Path], List[Path]]:
-    docs_root = root / DOCS_DIR
-    docs: List[Path] = []
-    ssot: List[Path] = []
-    for path in paths:
-        try:
-            rel = path.relative_to(docs_root)
-        except ValueError:
-            continue
-        docs.append(path)
-        if rel.parts and rel.parts[0] == SSOT_DIR:
-            ssot.append(path)
-    return docs, ssot
-
-
-def _rel_paths(root: Path, paths: Sequence[Path]) -> List[str]:
-    return [path.relative_to(root).as_posix() for path in paths]
-
-
 def _run_command(label: str, command: List[str], *, root: Path, env: dict) -> int:
     emit_line(f'{label}...')
     result = subprocess.run(command, cwd=str(root), check=False, env=env)
@@ -229,112 +203,8 @@ def _run_command(label: str, command: List[str], *, root: Path, env: dict) -> in
 def _resolve_markdown_paths(args: SimpleNamespace, root: Path) -> Optional[List[Path]]:
     raw_paths = [Path(item) for item in (args.paths or [])]
     if raw_paths:
-        return _expand_paths(raw_paths, root)
+        return sorted(resolve_doc_paths(root, paths=raw_paths, repo_root=root))
     return _collect_changed_markdown(root, base=args.base, head=args.head)
-
-
-def _build_commands(
-    args: SimpleNamespace,
-    root: Path,
-    *,
-    md_paths: Sequence[Path],
-    docs_paths: Sequence[Path],
-    ssot_paths: Sequence[Path],
-) -> List[Tuple[str, List[str]]]:
-    rel_all = _rel_paths(root, md_paths)
-    rel_docs = _rel_paths(root, docs_paths) if docs_paths else []
-    rel_ssot = _rel_paths(root, ssot_paths) if ssot_paths else []
-    commands: List[Tuple[str, List[str]]] = []
-
-    mdformat_command = [sys.executable, '-m', 'scripts.run.run_markdown_format', '--check']
-    if rel_ssot:
-        mdformat_command.append('--include-ssot')
-    mdformat_command.extend(rel_all)
-    commands.append(('Markdown format (mdformat)', mdformat_command))
-
-    markdownlint_command = [
-        sys.executable,
-        '-m',
-        'scripts.checks.check_markdown_lint',
-        *rel_all,
-    ]
-    commands.append(('Markdown lint', markdownlint_command))
-
-    line_break_command = [
-        sys.executable,
-        '-m',
-        'scripts.checks.check_markdown_line_breaks',
-        *rel_all,
-    ]
-    commands.append(('Markdown line breaks', line_break_command))
-
-    markdown_format_command = [
-        sys.executable,
-        '-m',
-        'scripts.checks.check_markdown_format',
-        *rel_all,
-    ]
-    commands.append(('Markdown format', markdown_format_command))
-
-    markdown_structure_command = [
-        sys.executable,
-        '-m',
-        'scripts.checks.check_markdown_structure',
-        *rel_all,
-    ]
-    commands.append(('Markdown structure', markdown_structure_command))
-
-    doc_modules_command = [
-        sys.executable,
-        '-m',
-        'scripts.checks.check_doc_modules',
-        *rel_all,
-    ]
-    commands.append(('Doc module commands', doc_modules_command))
-
-    if rel_docs:
-        doc_links_command = [sys.executable, '-m', 'scripts.lint.check_doc_links']
-        if args.doc_jobs is not None:
-            doc_links_command.extend(['--jobs', str(args.doc_jobs)])
-        doc_links_command.extend(rel_docs)
-        commands.append(('Doc links', doc_links_command))
-
-        mermaid_command = [
-            sys.executable,
-            '-m',
-            'scripts.run.run_mermaid_render',
-            '--root',
-            DOCS_DIR,
-        ]
-        if args.mermaid_jobs is not None:
-            mermaid_command.extend(['--jobs', str(args.mermaid_jobs)])
-        if args.mermaid_cache is not None:
-            mermaid_command.append('--cache' if args.mermaid_cache else '--no-cache')
-        if args.mermaid_config:
-            mermaid_command.extend(['--mermaid-config', args.mermaid_config])
-        mermaid_command.extend(rel_docs)
-        commands.append(('Mermaid render', mermaid_command))
-
-    if rel_ssot:
-        doc_format_command = [
-            sys.executable,
-            '-m',
-            'scripts.checks.check_doc_format',
-            '--warn-only',
-            *rel_ssot,
-        ]
-        commands.append(('SSOT doc format (warn-only)', doc_format_command))
-
-        doc_size_command = [
-            sys.executable,
-            '-m',
-            'scripts.checks.check_doc_size',
-            '--warn-only',
-            *rel_ssot,
-        ]
-        commands.append(('SSOT doc size (warn-only)', doc_size_command))
-
-    return commands
 
 
 def _resolve_parallelism(task_count: int, override: Optional[int]) -> int:
@@ -347,19 +217,19 @@ def _resolve_parallelism(task_count: int, override: Optional[int]) -> int:
 
 
 def _run_commands(
-    commands: Sequence[Tuple[str, List[str]]],
+    steps: Sequence[Dict[str, List[str]]],
     *,
     root: Path,
     env: dict,
     max_workers: Optional[int],
 ) -> int:
-    if not commands:
+    if not steps:
         return 0
-    primary = list(commands[:2])
-    secondary = list(commands[2:])
+    primary = list(steps[:2])
+    secondary = list(steps[2:])
 
-    for label, command in primary:
-        exit_code = _run_command(label, command, root=root, env=env)
+    for step in primary:
+        exit_code = _run_command(step['label'], step['command'], root=root, env=env)
         if exit_code != 0:
             return exit_code
 
@@ -370,8 +240,14 @@ def _run_commands(
     max_workers = _resolve_parallelism(len(secondary), max_workers)
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         future_map = {
-            executor.submit(_run_command, label, command, root=root, env=env): label
-            for label, command in secondary
+            executor.submit(
+                _run_command,
+                step['label'],
+                step['command'],
+                root=root,
+                env=env,
+            ): step['label']
+            for step in secondary
         }
         for future in as_completed(future_map):
             if future.result() != 0:

@@ -23,12 +23,12 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -137,7 +137,7 @@ def _run(args) -> int:
         root = (repo / root).resolve()
     total = 0
     raw_paths = [Path(item) for item in (args.paths or [])]
-    candidates = iter_text_paths(repo, raw_paths or [root], suffixes=('.md',))
+    candidates = resolve_doc_paths(root, paths=raw_paths, repo_root=repo)
     if not candidates:
         emit_line('No markdown files to check.')
         return 0

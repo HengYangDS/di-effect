@@ -4,10 +4,10 @@
 - **Previous**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Next**: -
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-24
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.52
+- **Version**: 2.53
 - **Decision Date**: 2026-02-10
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -188,6 +188,7 @@ evidence changes.
 | Integration + e2e Allure                     | Complete | var/evidence/2026-02-06_114927/allure-integration-e2e.log                             | Single-file Allure report                                             |
 | Full test Allure                             | Complete | var/evidence/2026-02-06_204747/allure-full.log                                        | Unit + integration + e2e + property                                   |
 | Performance checks + compile/cache profiling | Complete | var/evidence/2026-02-06_115334/                                                       | Performance checks include plan cache stats                           |
+| Compilation/cache benchmark refresh          | Complete | var/evidence/2026-02-24_perf_profile_cache_compile/benchmarks.log                     | Cache + compilation benchmarks (hot path refresh).                    |
 | Observability label normalization            | Complete | var/evidence/2026-02-06_115430/label-tests.log                                        | Core + observability label parity                                     |
 
 ---
@@ -247,6 +248,7 @@ Path (single runtime truth throughout):
 
 | Version | Date       | Notes                                                                                      |
 | ------- | ---------- | ------------------------------------------------------------------------------------------ |
+| 2.53    | 2026-02-24 | Refresh cache/compilation benchmark evidence (hot path profiling).                         |
 | 2.52    | 2026-02-10 | Add ultimate evolution path and update metadata.                                           |
 | 2.51    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                     |
 | 2.50    | 2026-02-09 | Refresh policy gate evidence after readme metadata alignment.                              |

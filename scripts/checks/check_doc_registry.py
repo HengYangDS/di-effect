@@ -26,12 +26,14 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import is_translation_backup
+from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._doc_utils import resolve_docs_root
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 
@@ -117,13 +119,6 @@ class _RegistryEntry:
     notes: str
 
 
-def _resolve_root(root_value: str) -> Path:
-    candidate = Path(root_value)
-    if candidate.is_absolute():
-        return candidate
-    return (repo_root() / candidate).resolve()
-
-
 def _iter_md_files(
     root: Path,
     exclude_dirs: Set[str],
@@ -131,25 +126,13 @@ def _iter_md_files(
     paths: Optional[List[Path]],
     repo: Path,
 ) -> Iterable[Path]:
-    candidates = (
-        iter_text_paths(repo, paths, suffixes=('.md',))
-        if paths
-        else iter_text_paths(repo, [root], suffixes=('.md',))
-    )
+    candidates = resolve_doc_paths(root, paths=paths, repo_root=repo)
     for path in candidates:
-        try:
-            path.relative_to(root)
-        except ValueError:
-            continue
         if exclude_dirs and any(part in exclude_dirs for part in path.parts):
             continue
-        if _is_translation_backup(path):
+        if is_translation_backup(path):
             continue
         yield path
-
-
-def _is_translation_backup(path: Path) -> bool:
-    return any(part.startswith('translation-backup') for part in path.parts)
 
 
 def _parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
@@ -276,8 +259,8 @@ def _validate_coverage(
 
 def _run(args) -> int:
     """Run."""
-    root = _resolve_root(args.root)
-    registry = _resolve_root(args.registry)
+    root = resolve_docs_root(args.root)
+    registry = resolve_docs_root(args.registry)
     if not root.exists():
         emit_line(f'Root not found: {root}', file=sys.stderr)
         return 2

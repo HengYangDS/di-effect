@@ -27,12 +27,14 @@ from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import is_translation_backup
+from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._doc_utils import resolve_docs_root
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -143,21 +145,13 @@ def _iter_md_files(
     paths: Optional[List[Path]],
     repo: Path,
 ) -> Iterable[Path]:
-    candidates = (
-        iter_text_paths(repo, paths, suffixes=('.md',))
-        if paths
-        else iter_text_paths(repo, [root], suffixes=('.md',))
-    )
+    candidates = resolve_doc_paths(root, paths=paths, repo_root=repo)
     for path in candidates:
-        try:
-            path.relative_to(root)
-        except ValueError:
-            continue
         if _is_excluded_part(path, exclude_dirs):
             continue
         if not include_archives and 'archives' in path.parts:
             continue
-        if _is_translation_backup(path) and not include_translation_backup:
+        if is_translation_backup(path) and not include_translation_backup:
             continue
         yield path
 
@@ -197,10 +191,6 @@ def _should_skip_file_target(file_part: str) -> bool:
     return bool(file_part and Path(file_part).suffix and not file_part.lower().endswith('.md'))
 
 
-def _is_translation_backup(path: Path) -> bool:
-    return any(part.startswith('translation-backup') for part in path.parts)
-
-
 def _normalize_exclude_dirs(raw: str) -> Set[str]:
     parts = {part.strip() for part in raw.split(',') if part.strip()}
     parts.update(DEFAULT_SKIP_PARTS)
@@ -233,7 +223,7 @@ def _is_anchor_target_allowed(
         return False
     if not include_archives and 'archives' in path.parts:
         return False
-    return not (_is_translation_backup(path) and not include_translation_backup)
+    return not (is_translation_backup(path) and not include_translation_backup)
 
 
 def _split_target(target: str) -> Tuple[str, str]:
@@ -336,16 +326,9 @@ def _find_broken_links(
     return broken
 
 
-def _resolve_root(root_value: str) -> Path:
-    candidate = Path(root_value)
-    if candidate.is_absolute():
-        return candidate
-    return (repo_root() / candidate).resolve()
-
-
 def _run(args) -> int:
     """Run."""
-    root = _resolve_root(args.root)
+    root = resolve_docs_root(args.root)
     if not root.exists():
         emit_line(f'Root not found: {root}')
         return 2
@@ -360,17 +343,13 @@ def _run(args) -> int:
     repo = repo_root()
 
     if args.only_readmes:
-        candidates = (
-            iter_text_paths(repo, args.paths, suffixes=('.md',))
-            if args.paths
-            else iter_text_paths(repo, [root], suffixes=('.md',))
-        )
+        candidates = resolve_doc_paths(root, paths=args.paths, repo_root=repo)
         md_files = [
             path
             for path in candidates
             if path.name == 'README.md'
             and (args.include_archives or 'archives' not in path.parts)
-            and (args.include_translation_backup or not _is_translation_backup(path))
+            and (args.include_translation_backup or not is_translation_backup(path))
             and not _is_excluded_part(path, exclude_dirs)
             and _is_under_root(path, root)
         ]

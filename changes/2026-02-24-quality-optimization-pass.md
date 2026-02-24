@@ -13,6 +13,7 @@
 - Added changed-only skips for architecture graph and public API inventory tooling.
 - Added docs-changed-only scoping for policy Markdown checks.
 - Scoped markdownlint config to honor targeted Markdown paths.
+- Added policy gate timing summary and CLI smoke timing report with tuned defaults.
 - Added changed-only support for pip-audit and Vale runs.
 - Improved CSV option docstrings and reduced pydoclint baseline entries.
 - Added/extended compat tests to cover optional parsing and fallback import paths.
@@ -28,6 +29,7 @@
 - scripts/run/run_architecture_graphs.py
 - scripts/run/run_public_api_inventory.py
 - scripts/run/run_policy.py
+- scripts/checks/check_cli_smoke.py
 - scripts/run/run_pip_audit.py
 - scripts/run/run_vale.py
 - scripts/checks/check_markdown_lint.py
@@ -59,6 +61,8 @@
 - New env flags: `DI_EFFECT_TEST_DURATIONS`, `DI_EFFECT_COV_EPSILON`.
 - New env flag: `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY` (`--docs-changed-only`).
 - Markdown linting now writes a scoped config when paths are provided.
+- Policy runs now emit a total + slowest-step timing summary.
+- CLI smoke now emits per-command timing with a slowest list.
 
 ---
 
@@ -72,6 +76,7 @@
 ## Validation
 
 - `python -m scripts.run.run_policy`
+- `python -m scripts.checks.check_cli_smoke`
 - `python -m scripts.run.run_tests`
 
 ---

@@ -5,7 +5,6 @@
 # ============================================================================
 
 import os
-import shutil
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -26,6 +25,7 @@ from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._script_utils import CORE_PACKAGE
 from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import require_executable
 
 # ============================================================================
 # Config
@@ -86,7 +86,7 @@ def run(
     )
     env = dict(os.environ)
     env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
-    mutmut = shutil.which('mutmut')
+    mutmut = require_executable('mutmut', install_hint='Install it with: pip install mutmut')
     if not mutmut:
         evidence.emit('mutmut is not installed. Install it with: pip install mutmut')
         evidence.record_latest(

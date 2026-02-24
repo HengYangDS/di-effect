@@ -18,12 +18,13 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._doc_utils import resolve_docs_root
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -220,24 +221,6 @@ def _validate_updates_table(
     return errors
 
 
-def _resolve_root() -> Path:
-    if ROOT.is_absolute():
-        return ROOT
-    return (repo_root() / ROOT).resolve()
-
-
-def _collect_ssot_files(root: Path, raw_paths: List[Path]) -> List[Path]:
-    candidates = iter_text_paths(repo_root(), raw_paths or [root], suffixes=('.md',))
-    ssot_files: List[Path] = []
-    for path in candidates:
-        try:
-            path.relative_to(root)
-        except ValueError:
-            continue
-        ssot_files.append(path)
-    return ssot_files
-
-
 def _scan_lines(lines: List[str], path: Path) -> List[str]:
     """Return scan lines."""
     errors: List[str] = []
@@ -289,13 +272,13 @@ def _scan_file(path: Path) -> List[str]:
 
 
 def _run(args) -> int:
-    root = _resolve_root()
+    root = resolve_docs_root(str(ROOT))
     if not root.exists():
         emit_line('docs/ssot dir not found.', file=sys.stderr)
         return 2
 
     errors: List[str] = []
-    ssot_files = _collect_ssot_files(root, args.paths)
+    ssot_files = resolve_doc_paths(root, paths=args.paths, repo_root=repo_root())
     if not ssot_files:
         emit_line('No SSOT markdown files to check.')
         return 0

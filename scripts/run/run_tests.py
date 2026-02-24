@@ -37,6 +37,7 @@ from scripts._shared._script_utils import ensure_duckdb_path
 from scripts._shared._script_utils import load_env_file
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
+from scripts._shared._tooling import find_executable
 
 # ============================================================================
 # Config
@@ -349,7 +350,7 @@ def _resolve_allure_command(root: Path) -> Optional[List[str]]:
     env_path = os.environ.get('ALLURE_BIN')
     if env_path:
         return [env_path]
-    which = shutil.which('allure')
+    which = find_executable('allure')
     if which:
         return [which]
     candidates: List[Path] = []

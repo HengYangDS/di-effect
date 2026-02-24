@@ -8,6 +8,7 @@ import os
 import shlex
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
@@ -33,6 +34,11 @@ from scripts._shared._script_utils import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+SMOKE_JOB_TIER_SMALL = 8
+SMOKE_JOB_TIER_MEDIUM = 32
+SMOKE_JOB_LIMIT_SMALL = 4
+SMOKE_JOB_LIMIT_MEDIUM = 8
+SMOKE_JOB_LIMIT_LARGE = 12
 
 # ============================================================================
 # CLI
@@ -108,8 +114,9 @@ def _command_to_argv(command: str) -> Optional[List[str]]:
 
 def _run_command(
     argv: List[str], env: dict, root: Path, timeout: Optional[float]
-) -> Tuple[int, str]:
+) -> Tuple[int, str, float]:
     """Run command."""
+    started = time.monotonic()
     try:
         result = subprocess.run(
             argv,
@@ -122,11 +129,13 @@ def _run_command(
             timeout=timeout,
         )
         output = (result.stdout or '') + (result.stderr or '')
-        return result.returncode, output
+        elapsed = time.monotonic() - started
+        return result.returncode, output, elapsed
     except subprocess.TimeoutExpired as exc:
         output = ((exc.stdout or '') + (exc.stderr or '')).strip()
         message = output or f'Timeout after {timeout:.1f}s'
-        return 124, message
+        elapsed = time.monotonic() - started
+        return 124, message, elapsed
 
 
 def _should_check_version(output: str) -> bool:
@@ -143,27 +152,30 @@ def _check_entry(
     verbose: bool,
     timeout: Optional[float],
     check_version: bool,
-) -> Tuple[List[Tuple[str, str, str]], List[str]]:
+) -> Tuple[List[Tuple[str, str, str]], List[str], dict]:
     """Build check entry."""
     logs: List[str] = []
+    timing = {'command': entry.command, 'source': entry.source, 'calls': []}
     argv = _command_to_argv(entry.command)
     if not argv:
-        return [(entry.command, '--help', 'invalid command')], logs
+        return [(entry.command, '--help', 'invalid command')], logs, timing
     failures: List[Tuple[str, str, str]] = []
     help_args = [*argv, '--help']
-    code, output = _run_command(help_args, env, root, timeout)
+    code, output, elapsed = _run_command(help_args, env, root, timeout)
+    timing['calls'].append({'flag': '--help', 'seconds': elapsed, 'code': code})
     if verbose and output:
         logs.append(output.strip())
     if code != 0:
         failures.append((entry.command, '--help', output.strip()))
-        return failures, logs
+        return failures, logs, timing
     if check_version and _should_check_version(output):
-        code, version_output = _run_command([*argv, '--version'], env, root, timeout)
+        code, version_output, elapsed = _run_command([*argv, '--version'], env, root, timeout)
+        timing['calls'].append({'flag': '--version', 'seconds': elapsed, 'code': code})
         if verbose and version_output:
             logs.append(version_output.strip())
         if code != 0:
             failures.append((entry.command, '--version', version_output.strip()))
-    return failures, logs
+    return failures, logs, timing
 
 
 def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
@@ -178,8 +190,13 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
             except ValueError:
                 requested = None
     if requested is None:
-        cpu_count = os.cpu_count() or 4
-        requested = min(8, cpu_count)
+        cpu_count = os.cpu_count() or SMOKE_JOB_LIMIT_SMALL
+        if entry_count < SMOKE_JOB_TIER_SMALL:
+            requested = min(SMOKE_JOB_LIMIT_SMALL, cpu_count)
+        elif entry_count < SMOKE_JOB_TIER_MEDIUM:
+            requested = min(SMOKE_JOB_LIMIT_MEDIUM, cpu_count)
+        else:
+            requested = min(SMOKE_JOB_LIMIT_LARGE, cpu_count)
     requested = max(requested, 1)
     return min(requested, entry_count)
 
@@ -244,11 +261,12 @@ def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
     return filtered
 
 
-def _run_serial(entries, env: dict, root: Path, args) -> Tuple[List, List[str]]:
+def _run_serial(entries, env: dict, root: Path, args) -> Tuple[List, List[str], List[dict]]:
     failures = []
     logs: List[str] = []
+    timings: List[dict] = []
     for entry in entries:
-        entry_failures, entry_logs = _check_entry(
+        entry_failures, entry_logs, entry_timing = _check_entry(
             entry,
             env,
             root,
@@ -258,11 +276,14 @@ def _run_serial(entries, env: dict, root: Path, args) -> Tuple[List, List[str]]:
         )
         failures.extend(entry_failures)
         logs.extend(entry_logs)
-    return failures, logs
+        timings.append(entry_timing)
+    return failures, logs, timings
 
 
-def _run_parallel(entries, env: dict, root: Path, args, jobs: int) -> Tuple[List, List[str]]:
-    results: List[Tuple[int, List[Tuple[str, str, str]], List[str]]] = []
+def _run_parallel(
+    entries, env: dict, root: Path, args, jobs: int
+) -> Tuple[List, List[str], List[dict]]:
+    results: List[Tuple[int, List[Tuple[str, str, str]], List[str], dict]] = []
     with ThreadPoolExecutor(max_workers=jobs) as executor:
         future_map = {
             executor.submit(
@@ -279,18 +300,21 @@ def _run_parallel(entries, env: dict, root: Path, args, jobs: int) -> Tuple[List
         for future in as_completed(future_map):
             idx = future_map[future]
             try:
-                entry_failures, entry_logs = future.result()
+                entry_failures, entry_logs, entry_timing = future.result()
             except Exception as exc:
                 entry = entries[idx]
                 entry_failures = [(entry.command, 'exception', str(exc))]
                 entry_logs = []
-            results.append((idx, entry_failures, entry_logs))
+                entry_timing = {'command': entry.command, 'source': entry.source, 'calls': []}
+            results.append((idx, entry_failures, entry_logs, entry_timing))
     failures = []
     logs: List[str] = []
-    for _, entry_failures, entry_logs in sorted(results, key=lambda item: item[0]):
+    timings: List[dict] = []
+    for _, entry_failures, entry_logs, entry_timing in sorted(results, key=lambda item: item[0]):
         failures.extend(entry_failures)
         logs.extend(entry_logs)
-    return failures, logs
+        timings.append(entry_timing)
+    return failures, logs, timings
 
 
 def _emit_logs(verbose: bool, logs: List[str]) -> None:
@@ -311,6 +335,33 @@ def _emit_results(failures: List[Tuple[str, str, str]]) -> int:
     return 0
 
 
+def _emit_timing_summary(timings: List[dict], *, top_n: int = 10) -> None:
+    if not timings:
+        return
+    totals: List[Tuple[float, dict]] = []
+    total_elapsed = 0.0
+    for entry in timings:
+        entry_total = sum(call['seconds'] for call in entry['calls'])
+        totals.append((entry_total, entry))
+        total_elapsed += entry_total
+    avg = total_elapsed / len(totals) if totals else 0.0
+    emit_line(
+        'CLI smoke timing: {0} command(s), total {1:.2f}s, avg {2:.2f}s'.format(
+            len(totals), total_elapsed, avg
+        )
+    )
+    totals.sort(key=lambda item: item[0], reverse=True)
+    emit_line('Slowest CLI smoke commands:')
+    for idx, (elapsed, entry) in enumerate(totals[:top_n], start=1):
+        if entry['calls']:
+            details = ', '.join(
+                '{0}={1:.2f}s'.format(call['flag'], call['seconds']) for call in entry['calls']
+            )
+        else:
+            details = 'no timing data'
+        emit_line('{0}. {1} ({2}, total={3:.2f}s)'.format(idx, entry['command'], details, elapsed))
+
+
 def _run(args) -> int:
     """Run."""
     root = repo_root()
@@ -325,11 +376,13 @@ def _run(args) -> int:
         return 0
     jobs = _resolve_jobs(len(entries), args.jobs)
     if jobs == 1:
-        failures, logs = _run_serial(entries, env, root, args)
+        failures, logs, timings = _run_serial(entries, env, root, args)
     else:
-        failures, logs = _run_parallel(entries, env, root, args, jobs)
+        failures, logs, timings = _run_parallel(entries, env, root, args, jobs)
     _emit_logs(args.verbose, logs)
-    return _emit_results(failures)
+    exit_code = _emit_results(failures)
+    _emit_timing_summary(timings)
+    return exit_code
 
 
 # ============================================================================

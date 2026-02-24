@@ -13,6 +13,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env_bool
@@ -21,6 +22,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._tooling import require_executable
 
 # ============================================================================
 # Config
@@ -88,7 +90,7 @@ def run(
     )
     cwd_value = (args.cwd or SCRIPT_ROOT).resolve()
     if not cwd_value.exists():
-        typer.echo(f'Working directory does not exist: {cwd_value}')
+        emit_line(f'Working directory does not exist: {cwd_value}')
         return 1
 
     install_rc = _ensure_installed(install=args.install, force=args.force_install)
@@ -97,7 +99,7 @@ def run(
 
     tool_bin = _likec4_bin_path(STATE_ROOT)
     if not tool_bin.exists():
-        typer.echo('LikeC4 binary not found after install.')
+        emit_line('LikeC4 binary not found after install.')
         return 1
 
     command_args = args.command or ['--help']
@@ -164,11 +166,10 @@ def _ensure_installed(*, install: bool, force: bool) -> Optional[int]:
     if tool_bin.exists() and not force:
         return None
     if not install:
-        typer.echo('LikeC4 is not installed and --no-install was set.')
+        emit_line('LikeC4 is not installed and --no-install was set.')
         return 1
-    npm = shutil.which('npm')
+    npm = require_executable('npm', install_hint='Install Node first.')
     if not npm:
-        typer.echo('npm is not available on PATH. Install Node first.')
         return 1
     _sync_tool_config(STATE_ROOT)
     env = os.environ.copy()

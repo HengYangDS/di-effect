@@ -4,13 +4,13 @@
 # Imports
 # ============================================================================
 
-import shutil
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
@@ -20,6 +20,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import format_path
+from scripts._shared._tooling import require_executable
 
 # ============================================================================
 # Config
@@ -102,9 +103,8 @@ def run(  # noqa: PLR0913 - CLI options surface
         script_path=Path(__file__),
     )
 
-    command = shutil.which('pydeps')
+    command = require_executable('pydeps', install_hint='Install pydeps first.')
     if not command:
-        typer.echo('pydeps is not available. Install pydeps first.')
         return 1
 
     output_path = Path(args.dot_output).resolve()
@@ -124,7 +124,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
     env = apply_pythonpath()
     result = subprocess.run(args_list, check=False, env=env)
-    typer.echo(f'Dot: {format_path(output_path, SCRIPT_ROOT)}')
+    emit_line(f'Dot: {format_path(output_path, SCRIPT_ROOT)}')
     return result.returncode
 
 
