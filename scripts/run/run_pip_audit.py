@@ -126,7 +126,8 @@ def run(  # noqa: PLR0913 - CLI options surface
         return 1
 
     output_path = _resolve_output_path(args.output)
-    args_list = _build_args(command, req_paths, args, output_path)
+    cache_dir = _resolve_cache_dir(args.cache_dir)
+    args_list = _build_args(command, req_paths, args, output_path, cache_dir)
     result = subprocess.run(args_list, check=False)
     if output_path:
         emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
@@ -168,7 +169,11 @@ def _resolve_output_path(output: Optional[Path]) -> Optional[Path]:
 
 
 def _build_args(
-    command: str, req_paths: List[Path], args, output_path: Optional[Path]
+    command: str,
+    req_paths: List[Path],
+    args,
+    output_path: Optional[Path],
+    cache_dir: Optional[Path],
 ) -> List[str]:
     args_list = [command]
     for req_path in req_paths:
@@ -183,11 +188,19 @@ def _build_args(
         args_list.extend(['-s', args.service])
     if args.timeout is not None:
         args_list.extend(['--timeout', str(args.timeout)])
-    if args.cache_dir:
-        args_list.extend(['--cache-dir', str(args.cache_dir)])
+    if cache_dir:
+        args_list.extend(['--cache-dir', str(cache_dir)])
     if args.progress_spinner:
         args_list.extend(['--progress-spinner', str(args.progress_spinner)])
     return args_list
+
+
+def _resolve_cache_dir(cache_dir: Optional[Path]) -> Optional[Path]:
+    if not cache_dir:
+        return None
+    resolved = Path(cache_dir).resolve()
+    resolved.mkdir(parents=True, exist_ok=True)
+    return resolved
 
 
 # ============================================================================

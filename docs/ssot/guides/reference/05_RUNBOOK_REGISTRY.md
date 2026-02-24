@@ -107,7 +107,7 @@ and assumption schema.
 | `python -m scripts.run.run_mermaid_render`                         | Run Mermaid render checks with optional overrides.                       | `scripts/run/run_mermaid_render.py`                         |
 | `python -m scripts.run.run_mutation_tests`                         | Run mutation tests using mutmut (optional).                              | `scripts/run/run_mutation_tests.py`                         |
 | `python -m scripts.run.run_mypy`                                   | Run mypy with SSOT Python target.                                        | `scripts/run/run_mypy.py`                                   |
-| `python -m scripts.run.run_pip_audit`                              | Run pip-audit with repo defaults.                                        | `scripts/run/run_pip_audit.py`                              |
+| `python -m scripts.run.run_pip_audit`                              | Run pip-audit with defaults (timeout + cache).                           | `scripts/run/run_pip_audit.py`                              |
 | `python -m scripts.run.run_policy`                                 | Run policy gates for SSOT alignment and dependency hygiene.              | `scripts/run/run_policy.py`                                 |
 | `python -m scripts.run.run_public_api_inventory`                   | Collect public API inventory from `__all__` exports.                     | `scripts/run/run_public_api_inventory.py`                   |
 | `python -m scripts.run.run_pyan`                                   | Run pyan call graph generation with repo defaults.                       | `scripts/run/run_pyan.py`                                   |
