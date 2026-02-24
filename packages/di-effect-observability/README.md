@@ -25,6 +25,21 @@ Import explicit submodules; the package root exports no public API.
 
 ---
 
+## Quickstart
+
+```python
+from di_effect_core.hooks.core import get_global_hooks
+from di_effect_observability.logging import StructuredLoggingPlugin
+
+hooks = get_global_hooks()
+hooks.register(StructuredLoggingPlugin())
+```
+
+Install `di-effect-observability[logging]` (or `di-effect-observability[stdlib]`) to enable
+structured logging dependencies; otherwise the plugin falls back to stdlib logging.
+
+---
+
 ## Optional extras
 
 - `logging`

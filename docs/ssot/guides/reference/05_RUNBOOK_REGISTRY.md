@@ -108,7 +108,7 @@ and assumption schema.
 | `python -m scripts.run.run_mermaid_render`                         | Run Mermaid render checks with optional overrides.                       | `scripts/run/run_mermaid_render.py`                         |
 | `python -m scripts.run.run_mutation_tests`                         | Run mutation tests using mutmut (optional).                              | `scripts/run/run_mutation_tests.py`                         |
 | `python -m scripts.run.run_mypy`                                   | Run mypy with SSOT Python target.                                        | `scripts/run/run_mypy.py`                                   |
-| `python -m scripts.run.run_pip_audit`                              | Run pip-audit with defaults (timeout + cache).                           | `scripts/run/run_pip_audit.py`                              |
+| `python -m scripts.run.run_pip_audit`                              | Run pip-audit with repo defaults.                                        | `scripts/run/run_pip_audit.py`                              |
 | `python -m scripts.run.run_policy`                                 | Run policy gates for SSOT alignment and dependency hygiene.              | `scripts/run/run_policy.py`                                 |
 | `python -m scripts.run.run_public_api_inventory`                   | Collect public API inventory from `__all__` exports.                     | `scripts/run/run_public_api_inventory.py`                   |
 | `python -m scripts.run.run_pyan`                                   | Run pyan call graph generation with repo defaults.                       | `scripts/run/run_pyan.py`                                   |
@@ -323,8 +323,11 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 
 ## Benchmarks
 
-| ID  | Command | Purpose | Outputs | Notes |
-| --- | ------- | ------- | ------- | ----- |
+| ID      | Command                                           | Purpose                                   | Outputs                      | Notes                                                                            |
+| ------- | ------------------------------------------------- | ----------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------- |
+| RUN-38  | `python -m scripts.run.run_benchmarks`            | Run pytest benchmarks with repo defaults. | `var/benchmarks/latest.json` | Uses repo defaults for pytest-benchmark storage under `var/benchmarks`.          |
+| RUN-39  | `python -m scripts.benchmarks.baseline save <id>` | Save benchmark baseline snapshot.         | `var/benchmarks/.baseline/`  | Requires `latest.json`; updates `current.json` to point at the saved baseline.   |
+| RUN-39A | `python -m scripts.benchmarks.compare --fail`     | Compare benchmarks against baseline.      | stdout                       | Requires `var/benchmarks/.baseline/current.json`; exits non-zero on regressions. |
 
 ---
 
@@ -422,6 +425,7 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 - `DI_EFFECT_DIFF_BASE`: base ref for `run_changed_tests.py`.
 - `DI_EFFECT_POLICY_MODE`: override policy mode (`fast`, `full`, `scheduled`).
 - `DI_EFFECT_POLICY_CHANGED_ONLY`: set `0` to force full policy gates in CI templates.
+- `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY`: limit markdown/doc checks to changed markdown files.
 - `DI_EFFECT_MODULE_LAYOUT_FULL`: set `1` to force full module layout scans.
 - `DI_EFFECT_TEST_WORKERS`: override test worker count in `run_tests` (integer or `auto`).
 - `DI_EFFECT_TEST_DURATIONS`: override `pytest --durations` in `run_tests` (integer).

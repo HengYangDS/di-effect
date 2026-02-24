@@ -28,6 +28,8 @@ variables:
   ENABLE_PYDANTIC2_PROFILES: "0"
   DI_EFFECT_TEST_DURATIONS: "20"
   DI_EFFECT_COV_EPSILON: "0.01"
+  DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT: "600"
+  DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR: "var/cache/pip-audit"
 
 cache:
   paths:
@@ -173,3 +175,27 @@ tests:
       coverage_report:
         coverage_format: cobertura
         path: var/reports/tests/coverage.xml
+
+benchmarks:
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  cache:
+    key: benchmarks-baseline
+    paths:
+      - var/benchmarks/.baseline/
+  script:
+    - python -m scripts.run.run_benchmarks
+    - |
+      if [ -f var/benchmarks/.baseline/current.json ]; then
+        python -m scripts.benchmarks.compare --fail
+        cp var/benchmarks/latest.json var/benchmarks/.baseline/current.json
+      else
+        echo "No baseline found; seeding baseline from latest."
+        mkdir -p var/benchmarks/.baseline
+        cp var/benchmarks/latest.json var/benchmarks/.baseline/current.json
+      fi
+  artifacts:
+    when: always
+    paths:
+      - var/benchmarks/

@@ -26,12 +26,16 @@ file that matches your hosting platform.
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
 - Test jobs honor `DI_EFFECT_TEST_DURATIONS` (slow-test reporting) and `DI_EFFECT_COV_EPSILON`
   (coverage fail-under tolerance).
+- Pip-audit defaults are set via `DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT` and
+  `DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR` to stabilize networked audits.
 - `run_changed_tests` can use `.config/ci/test-impact-map.json` to map script/tool changes to test
   targets; update mappings to match local coverage expectations.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
   `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. On GitLab, ensure the image
   provides Node/npm (or extend it) before enabling.
+- Scheduled benchmark jobs (GitHub schedule/GitLab schedules) restore a cached baseline from
+  `var/benchmarks/.baseline`, compare against new results, and refresh the baseline on success.
 
 ---
 
