@@ -16,6 +16,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
@@ -43,14 +44,7 @@ DEFAULT_PATHS = (
     TOOLS_DIRNAME,
     f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}',
 )
-EXCLUDED_DIRS = {
-    '.git',
-    '.tox',
-    '.venv',
-    '__pycache__',
-    'var',
-    'venv',
-}
+EXCLUDED_DIRS = DEFAULT_SKIP_PARTS
 
 # ============================================================================
 # CLI

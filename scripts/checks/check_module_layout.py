@@ -18,6 +18,8 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
@@ -464,8 +466,8 @@ def _iter_py_files(root: Path) -> Iterable[Path]:
     return iter_paths_by_suffix(
         root,
         suffixes=['.py'],
-        skip_roots={'var'},
-        skip_parts={'__pycache__'},
+        skip_roots=DEFAULT_SKIP_ROOTS,
+        skip_parts=DEFAULT_SKIP_PARTS,
     )
 
 

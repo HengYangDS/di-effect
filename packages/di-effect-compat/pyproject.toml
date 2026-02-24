@@ -79,11 +79,17 @@ immutables = [
   "immutables>=0.20; python_version >= '3.8'",
 ]
 
+pydantic = [
+  "pydantic>=1.9,<2; python_full_version >= '3.6.1' and python_version < '3.8'",
+  "pydantic>=1.10,<2; python_version >= '3.8'",
+]
+
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
 all = [
   "di-effect-compat[immutables]",
+  "di-effect-compat[pydantic]",
 ]
 
 # ==============================================================================

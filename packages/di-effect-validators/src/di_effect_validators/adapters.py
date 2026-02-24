@@ -16,6 +16,9 @@ from typing import Sequence
 from typing import Type
 from typing import cast
 
+from di_effect_compat.pydantic import normalize_pydantic_errors
+from di_effect_compat.pydantic import resolve_model_validator
+from di_effect_compat.pydantic import resolve_pydantic_error
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.optional.core import optional
@@ -54,12 +57,7 @@ __all__ = [
 def report_from_pydantic_error(error: Exception) -> ValidationReport:
     """Build a report from a pydantic ValidationError."""
     issues = []
-    errors = []
-    if hasattr(error, 'errors'):
-        try:
-            errors = list(error.errors())
-        except (AttributeError, RuntimeError, TypeError, ValueError):
-            errors = []
+    errors = normalize_pydantic_errors(error)
     if not errors:
         return ValidationReport((issue(str(error), code=error.__class__.__name__),))
 
@@ -111,7 +109,7 @@ def report_from_marshmallow_error(error: Exception) -> ValidationReport:
 def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
     """Validate input mapping using pydantic v1."""
     pydantic = _PYDANTIC.require('di_effect_validators.pydantic')
-    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    pydantic_error = resolve_pydantic_error(pydantic)
 
     try:
         model = model_cls.parse_obj(dict(data))
@@ -123,7 +121,7 @@ def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[Validat
 def validate_pydantic2(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
     """Validate input mapping using pydantic v2."""
     pydantic = _PYDANTIC_V2.require('di_effect_validators.pydantic2')
-    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    pydantic_error = resolve_pydantic_error(pydantic)
 
     try:
         model = model_cls.model_validate(dict(data))
@@ -141,29 +139,20 @@ def validate_pydantic_any(model_cls: Any, data: Mapping[str, Any]) -> Result[Val
 
     Returns:
         Result[ValidationReport, Any]: Validation result or failure report.
-
-    Raises:
-        AttributeError: When the model lacks pydantic validation methods.
     """
     pydantic = _PYDANTIC_ANY.require('di_effect_validators.pydantic_any')
-    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    pydantic_error = resolve_pydantic_error(pydantic)
     errors = (pydantic_error, RuntimeError, TypeError, ValueError)
 
-    if hasattr(model_cls, 'model_validate'):
-        try:
-            model = model_cls.model_validate(dict(data))
-        except errors as exc:
+    version, validator = resolve_model_validator(model_cls)
+
+    try:
+        model = validator(dict(data))
+    except errors as exc:
+        if version == 'v2':
             return Failure(report_from_pydantic2_error(exc))
-        return Success(model)
-
-    if hasattr(model_cls, 'parse_obj'):
-        try:
-            model = model_cls.parse_obj(dict(data))
-        except errors as exc:
-            return Failure(report_from_pydantic_error(exc))
-        return Success(model)
-
-    raise AttributeError('Pydantic model must define model_validate or parse_obj')
+        return Failure(report_from_pydantic_error(exc))
+    return Success(model)
 
 
 def validate_marshmallow(schema: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:

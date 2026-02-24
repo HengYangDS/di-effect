@@ -15,6 +15,7 @@ from typing import List
 from typing import Optional
 from typing import Set
 
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS as _DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 
 # ============================================================================
@@ -30,16 +31,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-DEFAULT_SKIP_ROOTS: Set[str] = {
-    '.git',
-    '.venv',
-    'venv',
-    'var',
-    'node_modules',
-    'dist',
-    'build',
-    '.tox',
-}
+DEFAULT_SKIP_ROOTS: Set[str] = set(_DEFAULT_SKIP_ROOTS)
 
 # ============================================================================
 # Public API

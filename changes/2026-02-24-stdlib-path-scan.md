@@ -9,11 +9,12 @@
 ## Summary
 
 - Added generic path scanning helpers for glob- and suffix-based file discovery.
+- Added shared default skip sets for common artifact/cache directories.
 - Added root-relative glob expansion for non-recursive artifact and tooling patterns.
-- Switched glob scanning to a single-pass walk with directory pruning and optional result limits.
 - Refactored Markdown path expansion to reuse the generic scanner.
 - Reused the scanner in script doc path resolution to avoid duplicated rglob logic.
 - Reused the scanner in Python scan checks to consolidate suffix filtering.
+- Reused shared skip sets for scan-heavy checks and pyan analysis.
 - Reused root-glob scanning for artifact hygiene, tools state, baseline, and dependency checks.
 
 ---
@@ -71,4 +72,5 @@
 
 ```bash
 python -m pytest tests/unit/di_effect_stdlib/test_io_path_scan.py --no-cov
+python -m pytest tests/unit/di_effect_stdlib/test_text_markdown_paths.py --no-cov
 ```

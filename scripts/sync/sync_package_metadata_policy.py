@@ -46,6 +46,7 @@ EXTRA_NOTES = {
     'logging': 'Structured logging helpers.',
     'mcp': 'MCP adapters.',
     'orjson': 'Fast JSON serialization.',
+    'pydantic': 'Pydantic validation helpers.',
     'pandas': 'Dataframe adapters.',
     'postgres': 'Postgres connectors.',
     'redis': 'Redis protocol connectors and caching (Dragonfly compatible).',

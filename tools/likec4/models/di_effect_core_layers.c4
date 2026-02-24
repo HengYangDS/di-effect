@@ -3,16 +3,16 @@ specification {
 }
 
 model {
-  result = layer 'Result[E,T]'
-  effect = layer 'Effect[R,E,T]'
-  computation = layer 'Computation[R,E,T]'
-  dependency = layer 'Dependency Mgmt'
-  injector = layer 'Injector Orchestration'
+  layer_result = layer 'Result[E,T]'
+  layer_effect = layer 'Effect[R,E,T]'
+  layer_computation = layer 'Computation[R,E,T]'
+  layer_dependency = layer 'Dependency Mgmt'
+  layer_injector = layer 'Injector Orchestration'
 
-  result -> effect
-  effect -> computation
-  computation -> dependency
-  dependency -> injector
+  layer_result -> layer_effect
+  layer_effect -> layer_computation
+  layer_computation -> layer_dependency
+  layer_dependency -> layer_injector
 }
 
 views {

@@ -7,12 +7,12 @@ All Docs
    ../ARCHITECTURE
    ../CONTRIBUTING
    ../DECISIONS
+   ../EXAMPLES
    ../INSTALL
    ../MIGRATION
    ../QUICKSTART
    ../README
    ../TESTING
-   ../EXAMPLES
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE
    ../release/RELEASE_NOTES_v0.3.0
@@ -413,6 +413,7 @@ All Docs
    ../ssot/guides/reference/09_AUTONOMOUS_EXECUTION
    ../ssot/guides/reference/10_IDE_TOOLING
    ../ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE
+   ../ssot/guides/reference/12_SPEC_WORKFLOW
    ../ssot/guides/reference/README
    ../ssot/guides/usage/01_CODE_EXAMPLES
    ../ssot/guides/usage/02_MIGRATION_GUIDE

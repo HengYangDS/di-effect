@@ -14,6 +14,7 @@ from typing import Optional
 
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -29,18 +30,7 @@ from scripts._shared._script_utils import format_path
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyan' / 'call-graph.dot'
 
-_SKIP_DIRS = {
-    '.git',
-    '.idea',
-    '.mypy_cache',
-    '.pytest_cache',
-    '.ruff_cache',
-    '.venv',
-    'build',
-    'dist',
-    'node_modules',
-    'var',
-}
+_SKIP_DIRS = DEFAULT_SKIP_PARTS
 
 # ============================================================================
 # CLI
@@ -169,7 +159,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 
 def _should_skip(path: Path, *, exclude_patterns: List[str]) -> bool:
-    if any(part in _SKIP_DIRS for part in path.parts):
+    if any(part.lower() in _SKIP_DIRS for part in path.parts):
         return True
     if not exclude_patterns:
         return False

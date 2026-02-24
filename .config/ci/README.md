@@ -14,8 +14,10 @@ file that matches your hosting platform.
 
 ## Defaults
 
-- Templates run full policy and tests on every push; narrow the trigger if you only want the default
-  branch.
+- Policy runs in fast mode on push/PR by default; scheduled pipelines use `scheduled` mode (adds
+  full doc checks). Override with `DI_EFFECT_POLICY_MODE=fast|full|scheduled` and use
+  `DI_EFFECT_POLICY_CHANGED_ONLY=0` to force full mode.
+- GitHub template includes a weekly schedule; remove or adjust as needed.
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Additional jobs validate pydantic v1 vs v2 compatibility using optional lockfiles.
 - Pydantic2 profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in

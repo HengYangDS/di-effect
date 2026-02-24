@@ -44,6 +44,15 @@ from scripts._shared._script_utils import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_POLICY_MODE_ENV = 'DI_EFFECT_POLICY_MODE'
+_POLICY_MODE_FAST = 'fast'
+_POLICY_MODE_FULL = 'full'
+_POLICY_MODE_SCHEDULED = 'scheduled'
+_POLICY_MODES = {
+    _POLICY_MODE_FAST,
+    _POLICY_MODE_FULL,
+    _POLICY_MODE_SCHEDULED,
+}
 
 # ============================================================================
 # CLI
@@ -60,6 +69,7 @@ _DEFAULTS = SimpleNamespace(
     evidence_tag=None,
     list_gates=False,
     list_json=False,
+    policy_mode=None,
     fast=False,
     changed_only=False,
     base=None,
@@ -98,10 +108,15 @@ def run(  # noqa: PLR0913 - CLI options surface
         '--json',
         help='Emit gate list as JSON (requires --list).',
     ),
+    policy_mode: Optional[str] = typer.Option(
+        _DEFAULTS.policy_mode,
+        '--mode',
+        help='Policy mode: fast, full, or scheduled.',
+    ),
     fast: bool = typer.Option(
         _DEFAULTS.fast,
         '--fast',
-        help='Run fast policy mode.',
+        help='Run fast policy mode (changed-only).',
     ),
     changed_only: bool = typer.Option(
         _DEFAULTS.changed_only,
@@ -143,6 +158,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         evidence_tag=evidence_tag,
         list_gates=list_gates,
         list_json=list_json,
+        policy_mode=policy_mode,
         fast=fast,
         changed_only=changed_only,
         base=base,
@@ -159,6 +175,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         log_json=log_json,
         script_path=Path(__file__),
     )
+    _apply_policy_mode(args)
     _validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     if args.fast:
@@ -174,6 +191,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         root,
         changed_files,
         change_flags,
+        args.policy_mode,
         args.mermaid_jobs,
         args.mermaid_cache,
         args.mermaid_config,
@@ -185,6 +203,7 @@ def run(  # noqa: PLR0913 - CLI options surface
             change_flags=change_flags,
             changed_files=changed_files,
             list_json=args.list_json,
+            policy_mode=args.policy_mode,
         )
         return 0
     env = apply_pythonpath()
@@ -194,12 +213,14 @@ def run(  # noqa: PLR0913 - CLI options surface
         log_name='policy-gates.log',
         metadata={
             'tool': 'run_policy',
+            'policy_mode': args.policy_mode,
             'changed_only': args.changed_only,
             'base': args.base,
             'head': args.head,
         },
     )
 
+    evidence.emit(f'policy_mode={args.policy_mode}')
     if args.verbose_output:
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
 
@@ -474,15 +495,33 @@ def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -
     return targets
 
 
-def _make_step(label: str, command: List[str], requires: Optional[List[str]] = None) -> dict:
+def _make_step(
+    label: str,
+    command: List[str],
+    requires: Optional[List[str]] = None,
+    modes: Optional[List[str]] = None,
+) -> dict:
     """Build step."""
-    return {'label': label, 'command': command, 'requires': list(requires or [])}
+    return {
+        'label': label,
+        'command': command,
+        'requires': list(requires or []),
+        'modes': list(modes or []),
+    }
 
 
 def _should_run_step(
-    step: dict, *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]
+    step: dict,
+    *,
+    changed_only: bool,
+    flags: dict,
+    changed_files: Optional[List[str]],
+    policy_mode: str,
 ) -> bool:
     """Return whether run step."""
+    modes = step.get('modes') or []
+    if modes and policy_mode not in modes:
+        return False
     if not changed_only or changed_files is None:
         return True
     requires = step.get('requires') or []
@@ -498,6 +537,7 @@ def _policy_steps(
     root: Path,
     changed_files: Optional[List[str]],
     flags: dict,
+    policy_mode: str,
     mermaid_jobs: Optional[int],
     mermaid_cache: Optional[bool],
     mermaid_config: Optional[str],
@@ -505,7 +545,9 @@ def _policy_steps(
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
-    full_module_layout = get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False)
+    full_module_layout = get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False) or (
+        policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
+    )
     if changed_only or not full_module_layout:
         module_layout_command.append('--changed-only')
         if base:
@@ -755,6 +797,11 @@ def _policy_steps(
             requires=['docs_ssot_md'],
         ),
         _make_step(
+            'Check docs toctree',
+            [sys.executable, 'scripts/maintenance/generate_docs_toctree.py', '--check'],
+            requires=['docs'],
+        ),
+        _make_step(
             'Check ADR metadata',
             [sys.executable, 'scripts/checks/check_adr_metadata.py', *adr_targets]
             if adr_targets
@@ -838,6 +885,12 @@ def _policy_steps(
             requires=['docs', 'lint_config'],
         ),
         _make_step(
+            'Run full doc checks',
+            [sys.executable, 'scripts/run/run_doc_checks.py'],
+            requires=['docs'],
+            modes=[_POLICY_MODE_SCHEDULED],
+        ),
+        _make_step(
             'Check SSOT metadata',
             [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_targets]
             if ssot_targets
@@ -908,10 +961,15 @@ def _policy_steps(
 
 
 def _print_steps(
-    steps: List[dict], *, changed_only: bool, flags: dict, changed_files: Optional[List[str]]
+    steps: List[dict],
+    *,
+    changed_only: bool,
+    flags: dict,
+    changed_files: Optional[List[str]],
+    policy_mode: str,
 ) -> None:
     """Return print steps."""
-    emit_line('Policy gates:')
+    emit_line(f'Policy gates (mode={policy_mode}):')
     if changed_only:
         if changed_files is None:
             emit_line('changed_only=true (diff unavailable, showing all gates)')
@@ -919,12 +977,22 @@ def _print_steps(
             emit_line('changed_only=true (changed_files={0})'.format(len(changed_files)))
     for step in steps:
         should_run = _should_run_step(
-            step, changed_only=changed_only, flags=flags, changed_files=changed_files
+            step,
+            changed_only=changed_only,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode=policy_mode,
         )
         status = 'run' if should_run else 'skip'
         requires = step.get('requires') or []
         requires_label = ','.join(requires) if requires else '-'
-        emit_line('[{0}] {1} (requires: {2})'.format(status, step['label'], requires_label))
+        modes = step.get('modes') or []
+        modes_label = ','.join(modes) if modes else '-'
+        emit_line(
+            '[{0}] {1} (requires: {2}, modes: {3})'.format(
+                status, step['label'], requires_label, modes_label
+            )
+        )
         emit_line('  {0}'.format(' '.join(step['command'])))
 
 
@@ -934,9 +1002,11 @@ def _list_steps_payload(
     changed_only: bool,
     flags: dict,
     changed_files: Optional[List[str]],
+    policy_mode: str,
 ) -> dict:
     """Build list steps payload."""
     payload = {
+        'policy_mode': policy_mode,
         'changed_only': changed_only,
         'changed_files': len(changed_files) if changed_files is not None else None,
         'steps': [],
@@ -947,11 +1017,13 @@ def _list_steps_payload(
                 'label': step['label'],
                 'command': list(step['command']),
                 'requires': list(step.get('requires') or []),
+                'modes': list(step.get('modes') or []),
                 'will_run': _should_run_step(
                     step,
                     changed_only=changed_only,
                     flags=flags,
                     changed_files=changed_files,
+                    policy_mode=policy_mode,
                 ),
             }
         )
@@ -962,6 +1034,40 @@ def _validate_list_mode(args: SimpleNamespace) -> None:
     """Validate list mode."""
     if args.list_json and not args.list_gates:
         raise typer.BadParameter('--json requires --list.')
+
+
+def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
+    if not raw:
+        return None
+    value = raw.strip().lower()
+    if not value:
+        return None
+    if value in {'fast', 'changed', 'changed-only'}:
+        return _POLICY_MODE_FAST
+    if value in {'full', 'all'}:
+        return _POLICY_MODE_FULL
+    if value in {'scheduled', 'schedule', 'periodic'}:
+        return _POLICY_MODE_SCHEDULED
+    raise typer.BadParameter(f'Invalid policy mode {raw!r}. Use fast, full, or scheduled.')
+
+
+def _apply_policy_mode(args: SimpleNamespace) -> None:
+    mode = _normalize_policy_mode(args.policy_mode)
+    if mode is None:
+        mode = _normalize_policy_mode(get_env(_POLICY_MODE_ENV, default=None))
+    if mode is not None:
+        args.policy_mode = mode
+        if mode == _POLICY_MODE_FAST:
+            args.fast = True
+            args.changed_only = True
+        else:
+            args.fast = False
+            args.changed_only = False
+        return
+    if args.fast or args.changed_only:
+        args.policy_mode = _POLICY_MODE_FAST
+    else:
+        args.policy_mode = _POLICY_MODE_FULL
 
 
 def _resolve_changed(root: Path, args: SimpleNamespace) -> tuple:
@@ -1005,6 +1111,7 @@ def _handle_changed_only(
             root,
             None,
             change_flags,
+            args.policy_mode,
             args.mermaid_jobs,
             args.mermaid_cache,
             args.mermaid_config,
@@ -1021,6 +1128,7 @@ def _emit_gate_list(
     change_flags: dict,
     changed_files: Optional[List[str]],
     list_json: bool,
+    policy_mode: str,
 ) -> None:
     """Emit gate list."""
     if list_json:
@@ -1029,6 +1137,7 @@ def _emit_gate_list(
             changed_only=changed_only,
             flags=change_flags,
             changed_files=changed_files,
+            policy_mode=policy_mode,
         )
         sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
         sys.stdout.flush()
@@ -1038,15 +1147,20 @@ def _emit_gate_list(
             changed_only=changed_only,
             flags=change_flags,
             changed_files=changed_files,
+            policy_mode=policy_mode,
         )
 
 
-def _step_env(label: str, env: dict) -> dict:
+def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
     """Return step env."""
-    if label != 'Check pipeline specs':
-        return env
-    step_env = dict(env)
-    step_env.pop('PYTHONPATH', None)
+    step_env = env
+    if label == 'Check pipeline specs':
+        step_env = dict(env)
+        step_env.pop('PYTHONPATH', None)
+    if label == 'Check CLI smoke' and policy_mode == _POLICY_MODE_FAST:
+        if step_env is env:
+            step_env = dict(env)
+        step_env.setdefault('DI_EFFECT_CLI_SMOKE_VERSION', '0')
     return step_env
 
 
@@ -1070,12 +1184,13 @@ def _run_steps(
             changed_only=args.changed_only,
             flags=change_flags,
             changed_files=changed_files,
+            policy_mode=args.policy_mode,
         ):
             evidence.emit(f'Skipping {label} (no relevant changes).')
             continue
         ran_any = True
         evidence.emit(f'{label}...')
-        step_env = _step_env(label, env)
+        step_env = _step_env(label, env, policy_mode=args.policy_mode)
         exit_code = _run_command(step['command'], step_env, root, evidence)
         if exit_code != 0:
             break

@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-24
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -175,6 +175,7 @@ Auto-generated table. Run RUN-65 to refresh.
 | orjson   | di-effect-core, di-effect-serialization            | Fast JSON serialization.                                      |
 | pandas   | di-effect-dataeng, di-effect-dataframe             | Dataframe adapters.                                           |
 | postgres | di-effect-db, di-effect-events                     | Postgres connectors.                                          |
+| pydantic | di-effect-compat, di-effect-validators             | Pydantic validation helpers.                                  |
 | redis    | di-effect-db, di-effect-perf                       | Redis protocol connectors and caching (Dragonfly compatible). |
 
 <!-- extras-shared:end -->
@@ -201,7 +202,7 @@ Auto-generated table. Run RUN-65 to refresh.
 | di-effect-cli           | none            | rich, tqdm                                        |
 | di-effect-cloud         | none            | boto3, oss                                        |
 | di-effect-collections   | none            | bidict                                            |
-| di-effect-compat        | none            | immutables                                        |
+| di-effect-compat        | pydantic        | immutables                                        |
 | di-effect-core          | orjson          | docs, graph, makefun, wrapt                       |
 | di-effect-data          | kafka           | croniter, memmap                                  |
 | di-effect-dataeng       | pandas          | great_expectations, soda                          |
@@ -223,7 +224,7 @@ Auto-generated table. Run RUN-65 to refresh.
 | di-effect-system        | none            | filelock                                          |
 | di-effect-test          | none            | none                                              |
 | di-effect-text          | none            | humanize, inflection                              |
-| di-effect-validators    | none            | marshmallow, pydantic                             |
+| di-effect-validators    | pydantic        | marshmallow                                       |
 | di-effect-web           | none            | none                                              |
 
 <!-- extras-per-package:end -->

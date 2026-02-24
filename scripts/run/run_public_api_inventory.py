@@ -1,0 +1,244 @@
+"""Collect public API inventory from `__all__` exports."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import ast
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.logging.formatting import utc_now
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import format_path
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DEFAULT_TARGETS = [
+    SCRIPT_ROOT / 'packages' / 'di-effect-core' / 'src',
+    SCRIPT_ROOT / 'packages' / 'di-effect-compat' / 'src',
+    SCRIPT_ROOT / 'packages' / 'di-effect-stdlib' / 'src',
+]
+DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'architecture' / 'api-inventory.json'
+
+_SKIP_DIRS = {
+    '.git',
+    '.idea',
+    '.mypy_cache',
+    '.pytest_cache',
+    '.ruff_cache',
+    '.venv',
+    'build',
+    'dist',
+    'node_modules',
+    'var',
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Collect public API inventory from __all__.', add_completion=False)
+
+_TARGETS_OPTION = typer.Option(
+    None,
+    '--targets',
+    help='Target directories to scan (repeatable).',
+)
+_OUTPUT_OPTION = typer.Option(
+    DEFAULT_OUTPUT,
+    '--output',
+    help='Output JSON report path.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    targets: Optional[List[Path]] = _TARGETS_OPTION,
+    output: Path = _OUTPUT_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(targets=targets, output=output)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _iter_targets(targets: Optional[Sequence[Path]]) -> List[Path]:
+    if targets:
+        return [Path(path).resolve() for path in targets]
+    return [path.resolve() for path in DEFAULT_TARGETS]
+
+
+def _iter_py_files(root: Path) -> List[Path]:
+    paths: List[Path] = []
+    for path in iter_paths_by_suffix(root, suffixes=['.py'], skip_parts=_SKIP_DIRS):
+        if path.is_file():
+            paths.append(path)
+    return paths
+
+
+def _module_name(path: Path, root: Path) -> Optional[str]:
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
+        return None
+    if rel.suffix != '.py':
+        return None
+    parts = list(rel.with_suffix('').parts)
+    if not parts:
+        return None
+    if parts[-1] == '__init__':
+        parts = parts[:-1]
+    if not parts:
+        return None
+    return '.'.join(parts)
+
+
+def _extract_str_sequence(node: ast.AST) -> Optional[List[str]]:
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        values = []
+        for item in node.elts:
+            if not isinstance(item, ast.Constant) or not isinstance(item.value, str):
+                return None
+            values.append(item.value)
+        return values
+    return None
+
+
+def _collect_exports(tree: ast.AST) -> Tuple[List[str], bool]:
+    exports: List[str] = []
+    dynamic = False
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            if not any(
+                isinstance(target, ast.Name) and target.id == '__all__' for target in node.targets
+            ):
+                continue
+            values = _extract_str_sequence(node.value)
+            if values is None:
+                dynamic = True
+                continue
+            exports.extend(values)
+        elif isinstance(node, ast.AugAssign):
+            if not (isinstance(node.target, ast.Name) and node.target.id == '__all__'):
+                continue
+            values = _extract_str_sequence(node.value)
+            if values is None:
+                dynamic = True
+                continue
+            exports.extend(values)
+    unique = []
+    seen = set()
+    for item in exports:
+        if item in seen:
+            continue
+        seen.add(item)
+        unique.append(item)
+    return unique, dynamic
+
+
+def _scan_target(root: Path) -> Tuple[Dict[str, List[str]], List[str], List[str]]:
+    modules: Dict[str, List[str]] = {}
+    dynamic_modules: List[str] = []
+    errors: List[str] = []
+    for path in _iter_py_files(root):
+        module = _module_name(path, root)
+        if not module:
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding='utf-8'))
+        except (SyntaxError, UnicodeDecodeError) as exc:
+            errors.append(f'{path}: {exc}')
+            continue
+        exports, dynamic = _collect_exports(tree)
+        if exports:
+            modules[module] = exports
+        elif dynamic:
+            dynamic_modules.append(module)
+    return modules, dynamic_modules, errors
+
+
+def _run(args) -> int:
+    targets = _iter_targets(args.targets)
+    modules: Dict[str, List[str]] = {}
+    dynamic: List[str] = []
+    errors: List[str] = []
+
+    for root in targets:
+        if not root.exists():
+            emit_line(f'Skip missing target: {format_path(root, SCRIPT_ROOT)}')
+            continue
+        collected, dynamic_modules, failures = _scan_target(root)
+        modules.update(collected)
+        dynamic.extend(dynamic_modules)
+        errors.extend(failures)
+
+    export_count = sum(len(values) for values in modules.values())
+    payload = {
+        'generated_at': utc_now(),
+        'targets': [str(path) for path in targets],
+        'module_count': len(modules),
+        'export_count': export_count,
+        'modules': dict(sorted(modules.items())),
+        'dynamic_modules': sorted(set(dynamic)),
+        'errors': errors,
+    }
+
+    output_path = Path(args.output).resolve()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+    )
+    emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
+    emit_line(f'Modules: {payload["module_count"]}  Exports: {payload["export_count"]}')
+    if payload['dynamic_modules']:
+        emit_line(f'Dynamic modules: {len(payload["dynamic_modules"])}')
+    if payload['errors']:
+        emit_line(f'Parse errors: {len(payload["errors"])}')
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

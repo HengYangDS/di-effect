@@ -63,16 +63,34 @@ _SERVICE_OPTION = typer.Option(
     '-s',
     help='Vulnerability service override.',
 )
+_TIMEOUT_OPTION = typer.Option(
+    None,
+    '--timeout',
+    help='Socket timeout in seconds.',
+)
+_CACHE_DIR_OPTION = typer.Option(
+    None,
+    '--cache-dir',
+    help='HTTP cache directory override.',
+)
+_PROGRESS_SPINNER_OPTION = typer.Option(
+    None,
+    '--progress-spinner',
+    help='Progress spinner mode (on/off).',
+)
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
     requirements: Optional[List[Path]] = _REQUIREMENTS_OPTION,
     output: Optional[Path] = _OUTPUT_OPTION,
     format: str = _FORMAT_OPTION,
     no_deps: bool = _NO_DEPS_OPTION,
     service: Optional[str] = _SERVICE_OPTION,
+    timeout: Optional[int] = _TIMEOUT_OPTION,
+    cache_dir: Optional[Path] = _CACHE_DIR_OPTION,
+    progress_spinner: Optional[str] = _PROGRESS_SPINNER_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -83,6 +101,9 @@ def run(
         format=format,
         no_deps=no_deps,
         service=service,
+        timeout=timeout,
+        cache_dir=cache_dir,
+        progress_spinner=progress_spinner,
     )
     apply_cli_options(
         ctx,
@@ -157,6 +178,12 @@ def _build_args(
         args_list.append('--no-deps')
     if args.service:
         args_list.extend(['-s', args.service])
+    if args.timeout is not None:
+        args_list.extend(['--timeout', str(args.timeout)])
+    if args.cache_dir:
+        args_list.extend(['--cache-dir', str(args.cache_dir)])
+    if args.progress_spinner:
+        args_list.extend(['--progress-spinner', str(args.progress_spinner)])
     return args_list
 
 

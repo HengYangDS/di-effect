@@ -3,7 +3,7 @@
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
 - **Status**: Active
-- **Last Updated**: 2026-02-23
+- **Last Updated**: 2026-02-24
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -97,6 +97,8 @@ regenerate with RUN-16 or `make docs`.
   `.config/requirements/requirements-*.lock`) are versioned inputs, not runtime artifacts.
 - Runtime env templates live in `.config/env/`; tooling env manifests (conda/venv) live in
   `.config/tooling/`.
+- Lint configs live under `.config/lint/{python,markdown,prose}` and stay flat; baselines and Vale
+  styles live under `rules/lint/`.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
   `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
   `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).

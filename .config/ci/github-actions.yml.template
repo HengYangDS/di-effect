@@ -3,10 +3,13 @@ name: CI
 on:
   push:
   pull_request:
+  schedule:
+    - cron: '0 3 * * 1'
 
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_NO_PYTHON_VERSION_WARNING: "1"
+  DI_EFFECT_POLICY_MODE: ""
   DI_EFFECT_LIKEC4: "0"
   DI_EFFECT_LIKEC4_CLEAN: "1"
   ENABLE_PYDANTIC2_PROFILES: "0"
@@ -68,16 +71,34 @@ jobs:
         run: python -m scripts.run.run_likec4 -- gen mermaid --cwd tools/likec4/models
       - name: Policy gates
         run: |
-          if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" = "1" ]; then
-            if [ -n "${GITHUB_BASE_SHA:-}" ]; then
-              python -m scripts.run.run_policy --changed-only --base "${GITHUB_BASE_SHA}" --head "${GITHUB_SHA}"
-            elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
-              python -m scripts.run.run_policy --changed-only --base "${GITHUB_EVENT_BEFORE}" --head "${GITHUB_SHA}"
+          mode="${DI_EFFECT_POLICY_MODE:-}"
+          if [ -z "${mode}" ]; then
+            if [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
+              mode="scheduled"
             else
-              python -m scripts.run.run_policy
+              mode="fast"
+            fi
+          fi
+          if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" != "1" ]; then
+            mode="full"
+          fi
+          base=""
+          head=""
+          if [ -n "${GITHUB_BASE_SHA:-}" ]; then
+            base="${GITHUB_BASE_SHA}"
+            head="${GITHUB_SHA}"
+          elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            base="${GITHUB_EVENT_BEFORE}"
+            head="${GITHUB_SHA}"
+          fi
+          if [ "${mode}" = "fast" ]; then
+            if [ -n "${base}" ]; then
+              python -m scripts.run.run_policy --mode "${mode}" --base "${base}" --head "${head}"
+            else
+              python -m scripts.run.run_policy --mode "${mode}"
             fi
           else
-            python -m scripts.run.run_policy
+            python -m scripts.run.run_policy --mode "${mode}"
           fi
       - name: Upload LikeC4 artifacts
         if: ${{ env.DI_EFFECT_LIKEC4 == '1' && always() }}

@@ -16,6 +16,7 @@ from typing import Set
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from scripts._shared._bootstrap import bootstrap_script
@@ -32,20 +33,7 @@ from scripts._shared._script_utils import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-EXCLUDED_PARTS = {
-    '.git',
-    '.mypy_cache',
-    '.pytest_cache',
-    '.ruff_cache',
-    '.tox',
-    '.venv',
-    'build',
-    'dist',
-    'htmlcov',
-    'node_modules',
-    'venv',
-    'var',
-}
+EXCLUDED_PARTS = DEFAULT_SKIP_PARTS
 
 # ============================================================================
 # CLI
@@ -255,15 +243,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-EXCLUDED_PARTS = {
-    '.git',
-    '.tox',
-    '.venv',
-    'venv',
-    'var',
-}

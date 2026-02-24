@@ -1,0 +1,300 @@
+"""Generate architecture graphs and summary reports."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
+from di_effect_stdlib.logging.formatting import utc_now
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import format_path
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DEFAULT_PACKAGE = 'di_effect_core'
+DEFAULT_SOURCE = SCRIPT_ROOT / 'packages' / 'di-effect-core' / 'src'
+DEFAULT_LIKEC4_DIR = SCRIPT_ROOT / 'tools' / 'likec4' / 'models'
+DEFAULT_LIKEC4_OUTDIR = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'likec4'
+DEFAULT_SUMMARY = SCRIPT_ROOT / 'var' / 'reports' / 'architecture' / 'graph-summary.json'
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Generate architecture graphs with repo defaults.', add_completion=False)
+
+_PACKAGE_OPTION = typer.Option(
+    DEFAULT_PACKAGE,
+    '--package',
+    help='Base package/module name for graph tools.',
+)
+_SOURCE_OPTION = typer.Option(
+    DEFAULT_SOURCE,
+    '--source',
+    help='Source directory for pydeps/pyan.',
+)
+_LIKEC4_DIR_OPTION = typer.Option(
+    DEFAULT_LIKEC4_DIR,
+    '--likec4-dir',
+    help='Directory containing LikeC4 models.',
+)
+_LIKEC4_OUTDIR_OPTION = typer.Option(
+    DEFAULT_LIKEC4_OUTDIR,
+    '--likec4-outdir',
+    help='LikeC4 Mermaid output directory.',
+)
+_SUMMARY_OPTION = typer.Option(
+    DEFAULT_SUMMARY,
+    '--summary',
+    help='Summary report path.',
+)
+_CONTINUE_OPTION = typer.Option(
+    False,
+    '--continue-on-error',
+    help='Continue running steps even when a command fails.',
+)
+_SKIP_LIKEC4_OPTION = typer.Option(False, '--skip-likec4', help='Skip LikeC4 generation.')
+_SKIP_IMPORT_LINTER_OPTION = typer.Option(
+    False,
+    '--skip-import-linter',
+    help='Skip Import Linter checks.',
+)
+_SKIP_GRIMP_OPTION = typer.Option(False, '--skip-grimp', help='Skip Grimp export.')
+_SKIP_PYDEPS_OPTION = typer.Option(False, '--skip-pydeps', help='Skip pydeps export.')
+_SKIP_PYAN_OPTION = typer.Option(False, '--skip-pyan', help='Skip pyan export.')
+_SKIP_PYREVERSE_OPTION = typer.Option(False, '--skip-pyreverse', help='Skip Pyreverse export.')
+
+
+@app.command()
+def run(  # noqa: PLR0913 - CLI options surface
+    ctx: typer.Context,
+    package: str = _PACKAGE_OPTION,
+    source: Path = _SOURCE_OPTION,
+    likec4_dir: Path = _LIKEC4_DIR_OPTION,
+    likec4_outdir: Path = _LIKEC4_OUTDIR_OPTION,
+    summary: Path = _SUMMARY_OPTION,
+    continue_on_error: bool = _CONTINUE_OPTION,
+    skip_likec4: bool = _SKIP_LIKEC4_OPTION,
+    skip_import_linter: bool = _SKIP_IMPORT_LINTER_OPTION,
+    skip_grimp: bool = _SKIP_GRIMP_OPTION,
+    skip_pydeps: bool = _SKIP_PYDEPS_OPTION,
+    skip_pyan: bool = _SKIP_PYAN_OPTION,
+    skip_pyreverse: bool = _SKIP_PYREVERSE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(
+        package=package,
+        source=source,
+        likec4_dir=likec4_dir,
+        likec4_outdir=likec4_outdir,
+        summary=summary,
+        continue_on_error=continue_on_error,
+        skip_likec4=skip_likec4,
+        skip_import_linter=skip_import_linter,
+        skip_grimp=skip_grimp,
+        skip_pydeps=skip_pydeps,
+        skip_pyan=skip_pyan,
+        skip_pyreverse=skip_pyreverse,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _append_step(
+    summary: Dict[str, object],
+    *,
+    name: str,
+    status: str,
+    returncode: Optional[int] = None,
+    command: Optional[List[str]] = None,
+    outputs: Optional[Dict[str, str]] = None,
+) -> None:
+    step: Dict[str, object] = {'name': name, 'status': status}
+    if returncode is not None:
+        step['returncode'] = returncode
+    if command is not None:
+        step['command'] = command
+    if outputs:
+        step['outputs'] = outputs
+    steps = summary.setdefault('steps', [])
+    if isinstance(steps, list):
+        steps.append(step)
+
+
+def _write_summary(summary: Dict[str, object], path: Path) -> None:
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+    )
+    emit_line(f'Summary: {format_path(path, SCRIPT_ROOT)}')
+
+
+def _run_command(name: str, command: List[str]) -> int:
+    emit_line(f'Running {name}...')
+    result = subprocess.run(command, check=False, cwd=str(SCRIPT_ROOT))
+    return result.returncode
+
+
+def _run(args) -> int:
+    summary: Dict[str, object] = {
+        'generated_at': utc_now(),
+        'package': args.package,
+        'source': str(Path(args.source).resolve()),
+        'likec4_dir': str(Path(args.likec4_dir).resolve()),
+        'likec4_outdir': str(Path(args.likec4_outdir).resolve()),
+        'steps': [],
+    }
+
+    likec4_outdir = Path(args.likec4_outdir).resolve()
+    grimp_dir = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'grimp'
+    pydeps_dir = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pydeps'
+    pyan_dir = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyan'
+
+    grimp_mermaid = grimp_dir / f'{args.package}.mmd'
+    grimp_dot = grimp_dir / f'{args.package}.dot'
+    pydeps_dot = pydeps_dir / f'{args.package}.dot'
+    pyan_dot = pyan_dir / f'{args.package}-call-graph.dot'
+
+    steps = [
+        (
+            'likec4',
+            args.skip_likec4,
+            [
+                sys.executable,
+                '-m',
+                'scripts.run.run_likec4',
+                '--',
+                'gen',
+                'mermaid',
+                str(Path(args.likec4_dir).resolve()),
+                '--outdir',
+                str(likec4_outdir),
+            ],
+            {'outdir': str(likec4_outdir)},
+        ),
+        (
+            'import_linter',
+            args.skip_import_linter,
+            [sys.executable, '-m', 'scripts.run.run_import_linter'],
+            {},
+        ),
+        (
+            'grimp',
+            args.skip_grimp,
+            [
+                sys.executable,
+                '-m',
+                'scripts.run.run_grimp',
+                args.package,
+                '--mermaid',
+                str(grimp_mermaid),
+                '--graphviz',
+                str(grimp_dot),
+            ],
+            {
+                'json': str(grimp_dir / 'import-graph.json'),
+                'mermaid': str(grimp_mermaid),
+                'dot': str(grimp_dot),
+            },
+        ),
+        (
+            'pydeps',
+            args.skip_pydeps,
+            [
+                sys.executable,
+                '-m',
+                'scripts.run.run_pydeps',
+                str(Path(args.source).resolve()),
+                '--dot-output',
+                str(pydeps_dot),
+            ],
+            {'dot': str(pydeps_dot)},
+        ),
+        (
+            'pyan',
+            args.skip_pyan,
+            [
+                sys.executable,
+                '-m',
+                'scripts.run.run_pyan',
+                str(Path(args.source).resolve()),
+                '--output',
+                str(pyan_dot),
+            ],
+            {'dot': str(pyan_dot)},
+        ),
+        (
+            'pyreverse',
+            args.skip_pyreverse,
+            [sys.executable, '-m', 'scripts.run.run_pyreverse', args.package],
+            {'output': str(SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyreverse')},
+        ),
+    ]
+
+    for name, skip, command, outputs in steps:
+        if skip:
+            _append_step(summary, name=name, status='skipped')
+            continue
+        rc = _run_command(name, command)
+        status = 'ok' if rc == 0 else 'failed'
+        _append_step(
+            summary,
+            name=name,
+            status=status,
+            returncode=rc,
+            command=command,
+            outputs=outputs or None,
+        )
+        if rc != 0 and not args.continue_on_error:
+            _write_summary(summary, Path(args.summary))
+            return rc
+
+    _write_summary(summary, Path(args.summary))
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

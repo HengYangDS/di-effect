@@ -4,8 +4,10 @@
 # Imports
 # ============================================================================
 
+import json
 import os
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -16,6 +18,7 @@ from typing import Tuple
 
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -64,6 +67,8 @@ _DEFAULTS = SimpleNamespace(
     evidence_dir=None,
     evidence_tag=None,
 )
+
+_IMPACT_MAP_PATH = SCRIPT_ROOT / '.config' / 'ci' / 'test-impact-map.json'
 
 # ============================================================================
 # CLI
@@ -254,6 +259,42 @@ def _normalize_path(path: str) -> str:
     return path.replace('\\', '/')
 
 
+def _load_impact_map() -> List[dict]:
+    """Load optional test impact mappings."""
+    path = _IMPACT_MAP_PATH
+    if not path.exists():
+        return []
+    data = json.loads(read_text(path, encoding='utf-8'))
+    mappings = data.get('mappings', [])
+    normalized: List[dict] = []
+    for entry in mappings:
+        if not isinstance(entry, dict):
+            continue
+        match = entry.get('match')
+        tests = entry.get('tests')
+        if not match or not tests:
+            continue
+        normalized.append({'match': match, 'tests': list(tests)})
+    return normalized
+
+
+def _collect_from_impact_map(root: Path, path: str, mappings: List[dict]) -> List[Path]:
+    selected: List[Path] = []
+    if not mappings:
+        return selected
+    for mapping in mappings:
+        pattern = mapping.get('match')
+        tests = mapping.get('tests', [])
+        if not pattern or not tests:
+            continue
+        if fnmatch(path, pattern):
+            for test in tests:
+                candidate = root / test
+                if candidate.exists():
+                    selected.append(candidate)
+    return selected
+
+
 def _map_package_tests(root: Path, package_name: str) -> List[Path]:
     """Map package tests."""
     if not package_name.startswith('di-effect-'):
@@ -290,12 +331,14 @@ def _collect_tests(
     files: Sequence[str],
     include_integration: bool,
     include_e2e: bool,
+    impact_map: List[dict],
 ) -> Set[Path]:
     """Return collect tests."""
     selected: Set[Path] = set()
     for raw_path in files:
         path = _normalize_path(raw_path)
         selected.update(_collect_from_path(root, path))
+        selected.update(_collect_from_impact_map(root, path, impact_map))
     if include_integration:
         selected.add(root / TESTS_DIRNAME / 'integration')
     if include_e2e:
@@ -355,8 +398,17 @@ def _run(args, remainder: List[str]) -> int:
             alternatives=['explicit --base'],
             reason='ensure diff-based selection without manual input',
         )
+    impact_map = _load_impact_map()
     files = git_diff_files(root, base, args.head, merge_base=True) or []
-    selected = sorted(_collect_tests(root, files, args.include_integration, args.include_e2e))
+    selected = sorted(
+        _collect_tests(
+            root,
+            files,
+            args.include_integration,
+            args.include_e2e,
+            impact_map,
+        )
+    )
 
     pytest_args: List[str] = []
     pytest_args.extend(str(path) for path in selected)

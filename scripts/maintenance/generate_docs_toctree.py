@@ -5,23 +5,65 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
+from typing import Optional
 
 from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from scripts._shared._script_utils import repo_root
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
 
 # ============================================================================
 # Config
 # ============================================================================
 
-ROOT = repo_root()
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+ROOT = SCRIPT_ROOT
 DOCS_ROOT = ROOT / 'docs'
 OUTPUT_PATH = DOCS_ROOT / '_generated' / 'all_docs.rst'
 
 EXCLUDE_DIRS = {'_build', '_static', '_templates', '_generated'}
 EXCLUDE_FILES = {Path('index.rst')}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Generate docs toctree for linkcheck.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check without writing output.'),
+    output_path: Optional[str] = typer.Option(
+        None,
+        '--output-path',
+        help='Override output path (defaults to docs/_generated/all_docs.rst).',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(check=check, output_path=output_path)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
 
 # ============================================================================
 # Helpers
@@ -51,10 +93,45 @@ def _build_toctree(docnames: List[str]) -> str:
         '   :maxdepth: 1',
         '',
     ]
-    # all_docs.rst lives under docs/_generated, so we need to step back to docs/ root.
     lines.extend(f'   ../{name}' for name in docnames)
     lines.append('')
     return '\n'.join(lines)
+
+
+def _resolve_output_path(raw: Optional[str]) -> Path:
+    if raw:
+        path = Path(raw)
+        return path if path.is_absolute() else ROOT / path
+    return OUTPUT_PATH
+
+
+def _check_toctree(path: Path, content: str) -> int:
+    if not path.exists():
+        emit_line(f'Missing docs toctree at {path}.')
+        return 1
+    current = read_text(path, encoding='utf-8')
+    if current != content:
+        emit_line('Docs toctree is out of date. Run generate_docs_toctree.')
+        return 1
+    emit_line('Docs toctree is up to date.')
+    return 0
+
+
+def _run(args: SimpleNamespace) -> int:
+    docnames = _iter_docs()
+    output_path = _resolve_output_path(args.output_path)
+    content = _build_toctree(docnames)
+    if args.check:
+        return _check_toctree(output_path, content)
+    write_text(
+        output_path,
+        content,
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+    emit_line(f'Generated {output_path} with {len(docnames)} entries')
+    return 0
 
 
 # ============================================================================
@@ -62,17 +139,9 @@ def _build_toctree(docnames: List[str]) -> str:
 # ============================================================================
 
 
-def main() -> None:
-    docnames = _iter_docs()
-    write_text(
-        OUTPUT_PATH,
-        _build_toctree(docnames),
-        encoding='utf-8',
-        newline='\n',
-        ensure_parent=True,
-    )
-    emit_line(f'Generated {OUTPUT_PATH} with {len(docnames)} entries')
+def main() -> int:
+    return run_app(app)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

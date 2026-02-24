@@ -4,7 +4,7 @@
 - **Previous**: -
 - **Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
 - **Reading Time**: 35 minutes
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-24
 - **Status**: Active
 - **Status Notes**: Approved (Architecture Committee)
 - **Version**: 0.11
@@ -290,7 +290,7 @@ package), **Planned** (not delivered).
 | ----------------------- | -------------------- | --------------------- | -------------------------------------- | ----------- |
 | di-effect-fp            | core, compat         | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
 | di-effect-data          | core, compat         | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
-| di-effect-validators    | core                 | Validation adapters   | Minimal validation reports + adapters  | Implemented |
+| di-effect-validators    | core, compat         | Validation adapters   | Minimal validation reports + adapters  | Implemented |
 | di-effect-perf          | core, compat         | Performance analysis  | Graph stats + caching                  | Implemented |
 | di-effect-async         | core, compat         | Async enhancements    | Async scope + concurrency              | Implemented |
 | di-effect-test          | core                 | Testing utilities     | Mock injection + fixtures              | Implemented |

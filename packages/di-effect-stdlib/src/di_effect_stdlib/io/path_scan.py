@@ -13,6 +13,7 @@ import os
 from fnmatch import fnmatchcase
 from pathlib import Path
 from pathlib import PurePosixPath
+from typing import FrozenSet
 from typing import Iterable
 from typing import List
 from typing import Optional
@@ -27,10 +28,50 @@ from di_effect_stdlib.io.paths import normalize_path
 # ============================================================================
 
 __all__ = [
+    'DEFAULT_SKIP_PARTS',
+    'DEFAULT_SKIP_ROOTS',
     'iter_paths_by_glob',
     'iter_paths_by_root_glob',
     'iter_paths_by_suffix',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+DEFAULT_SKIP_ROOTS: FrozenSet[str] = frozenset(
+    {
+        '.git',
+        '.tox',
+        '.venv',
+        'venv',
+        'var',
+        'node_modules',
+        'dist',
+        'build',
+    }
+)
+
+DEFAULT_SKIP_PARTS: FrozenSet[str] = frozenset(
+    {
+        '.git',
+        '.hypothesis',
+        '.idea',
+        '.import_linter_cache',
+        '.mypy_cache',
+        '.pytest_cache',
+        '.ruff_cache',
+        '.tox',
+        '.venv',
+        '__pycache__',
+        'build',
+        'dist',
+        'htmlcov',
+        'node_modules',
+        'venv',
+        'var',
+    }
+)
 
 # ============================================================================
 # Public API

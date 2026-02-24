@@ -18,8 +18,9 @@ from typing import Optional
 from typing import Sequence
 from typing import Type
 from typing import TypeVar
-from typing import cast
 
+from di_effect_compat.pydantic import resolve_model_validator
+from di_effect_compat.pydantic import resolve_pydantic_error
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.optional.core import optional
@@ -106,7 +107,7 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     if not optional_available(_PYDANTIC):
         raise ConfigError('pydantic<2 is required for validation', dependency='pydantic')
     pydantic = _PYDANTIC.require('load_pydantic_model')
-    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    pydantic_error = resolve_pydantic_error(pydantic)
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
 
     try:
@@ -134,7 +135,7 @@ def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     if not optional_available(_PYDANTIC_V2):
         raise ConfigError('pydantic>=2 is required for validation', dependency='pydantic')
     pydantic = _PYDANTIC_V2.require('load_pydantic2_model')
-    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    pydantic_error = resolve_pydantic_error(pydantic)
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
 
     try:
@@ -164,33 +165,26 @@ def load_pydantic_any_model(model_cls: Type[Any], data: Mapping[str, Any]) -> An
     if not optional_available(_PYDANTIC_ANY):
         raise ConfigError('pydantic is required for validation', dependency='pydantic')
     pydantic = _PYDANTIC_ANY.require('load_pydantic_any_model')
-    pydantic_error = cast(Type[Exception], getattr(pydantic, 'ValidationError', ValueError))
+    pydantic_error = resolve_pydantic_error(pydantic)
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
     model_name = getattr(model_cls, '__name__', 'model')
 
-    if hasattr(model_cls, 'model_validate'):
-        try:
-            return model_cls.model_validate(dict(data))
-        except pydantic_exceptions as exc:
-            raise ConfigError(
-                'Failed to validate config with pydantic',
-                model=model_name,
-            ) from exc
+    try:
+        _unused, validator = resolve_model_validator(model_cls)
+    except AttributeError as exc:
+        raise ConfigError(
+            'Unsupported pydantic model; expected model_validate or parse_obj',
+            model=model_name,
+            dependency='pydantic',
+        ) from exc
 
-    if hasattr(model_cls, 'parse_obj'):
-        try:
-            return model_cls.parse_obj(dict(data))
-        except pydantic_exceptions as exc:
-            raise ConfigError(
-                'Failed to validate config with pydantic',
-                model=model_name,
-            ) from exc
-
-    raise ConfigError(
-        'Unsupported pydantic model; expected model_validate or parse_obj',
-        model=model_name,
-        dependency='pydantic',
-    )
+    try:
+        return validator(dict(data))
+    except pydantic_exceptions as exc:
+        raise ConfigError(
+            'Failed to validate config with pydantic',
+            model=model_name,
+        ) from exc
 
 
 def load_config(

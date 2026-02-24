@@ -1,0 +1,24 @@
+specification {
+  element step
+}
+
+model {
+  runtime_injector = step 'Injector.run'
+  runtime_scope = step 'Scope'
+  runtime_registry = step 'Registry'
+  runtime_graph = step 'DependencyGraph'
+  runtime_effect = step 'Effect'
+  runtime_result = step 'Result'
+
+  runtime_injector -> runtime_scope
+  runtime_injector -> runtime_registry
+  runtime_registry -> runtime_graph
+  runtime_injector -> runtime_effect
+  runtime_effect -> runtime_result
+}
+
+views {
+  view runtime_flow {
+    include *
+  }
+}
