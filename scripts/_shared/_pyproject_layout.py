@@ -20,7 +20,7 @@ from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 
-from ._script_utils import packages_root
+from ._script_utils import iter_package_pyprojects as _iter_package_pyprojects
 from ._script_utils import repo_root
 
 # ============================================================================
@@ -103,10 +103,7 @@ COMPAT_GROUPS = [
 
 
 def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
-    packages_dir = packages_root(root)
-    if not packages_dir.exists():
-        return []
-    return sorted(packages_dir.glob('*/pyproject.toml'))
+    return _iter_package_pyprojects(root)
 
 
 def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:

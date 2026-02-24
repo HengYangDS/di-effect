@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_cli.output import emit_line
 from scripts._shared._bootstrap import bootstrap_script
@@ -19,36 +18,13 @@ from scripts.checks import check_root_artifacts
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _collect_offenders(root: Path) -> List[Path]:
-    """Return collect offenders."""
-    offenders = [
-        root / name for name in check_root_artifacts.ROOT_ARTIFACTS if (root / name).exists()
-    ]
-    for pattern in check_root_artifacts.ROOT_GLOBS:
-        offenders.extend(root.glob(pattern))
-    seen = set()
-    unique = []
-    for path in offenders:
-        resolved = path.resolve()
-        if resolved in seen:
-            continue
-        seen.add(resolved)
-        unique.append(path)
-    return unique
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
 
 def main() -> int:
     root = repo_root()
-    offenders = _collect_offenders(root)
+    offenders = check_root_artifacts.collect_root_artifacts(root)
     if offenders:
         emit_line('Artifact hygiene smoke failed:')
         for path in offenders:

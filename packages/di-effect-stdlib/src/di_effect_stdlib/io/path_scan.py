@@ -9,13 +9,16 @@ Boundary: Does not read file contents or mutate files.
 # Imports
 # ============================================================================
 
-from fnmatch import fnmatch
+import os
+from fnmatch import fnmatchcase
 from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Set
+from typing import Tuple
 
 from di_effect_stdlib.io.paths import normalize_path
 
@@ -25,6 +28,7 @@ from di_effect_stdlib.io.paths import normalize_path
 
 __all__ = [
     'iter_paths_by_glob',
+    'iter_paths_by_root_glob',
     'iter_paths_by_suffix',
 ]
 
@@ -40,27 +44,73 @@ def iter_paths_by_glob(
     *,
     skip_roots: Optional[Set[str]] = None,
     skip_parts: Optional[Set[str]] = None,
+    limit: Optional[int] = None,
 ) -> List[Path]:
     """Return file paths under root for the given glob patterns.
 
     Args:
         root (Path): Root directory to scan.
-        patterns (Sequence[str]): Glob patterns to include.
+        patterns (Sequence[str]): Glob patterns to include (case-insensitive).
         paths (Optional[Iterable[Path]]): Optional root-relative paths to expand.
         skip_roots (Optional[Set[str]]): Root names to skip while walking.
         skip_parts (Optional[Set[str]]): Directory names to skip anywhere in paths.
+        limit (Optional[int]): Maximum number of matches to return.
 
     Returns:
         List[Path]: Matching file paths.
     """
     normalized = _normalize_patterns(patterns)
+    if not normalized or (limit is not None and limit <= 0):
+        return []
+    roots = _normalize_skip_values(skip_roots)
+    parts = _normalize_skip_values(skip_parts)
+    specs = _prepare_patterns(normalized)
+    results: List[Path] = []
+    seen: Set[Path] = set()
+    if paths:
+        _expand_paths_by_glob(root, paths, specs, roots, parts, seen, results, limit)
+        return results
+    _walk_by_glob(root, root, specs, roots, parts, seen, results, limit)
+    return results
+
+
+def iter_paths_by_root_glob(
+    root: Path,
+    patterns: Sequence[str],
+    *,
+    include_files: bool = True,
+    include_dirs: bool = True,
+    skip_roots: Optional[Set[str]] = None,
+    skip_parts: Optional[Set[str]] = None,
+) -> List[Path]:
+    """Return root-relative paths for the given glob patterns.
+
+    Args:
+        root (Path): Root directory to scan.
+        patterns (Sequence[str]): Root-relative glob patterns.
+        include_files (bool): Include files in the results.
+        include_dirs (bool): Include directories in the results.
+        skip_roots (Optional[Set[str]]): Root names to skip while walking.
+        skip_parts (Optional[Set[str]]): Directory names to skip anywhere in paths.
+
+    Returns:
+        List[Path]: Matching file or directory paths.
+    """
+    if not include_files and not include_dirs:
+        return []
+    normalized = _normalize_patterns(patterns)
     if not normalized:
         return []
-    roots = skip_roots or set()
-    parts = skip_parts or set()
-    if paths:
-        return _expand_paths_by_glob(root, paths, normalized, roots, parts)
-    return _walk_root_by_glob(root, normalized, roots, parts)
+    roots = _normalize_skip_values(skip_roots)
+    parts = _normalize_skip_values(skip_parts)
+    return _expand_root_paths_by_glob(
+        root,
+        normalized,
+        roots,
+        parts,
+        include_files=include_files,
+        include_dirs=include_dirs,
+    )
 
 
 def iter_paths_by_suffix(
@@ -70,15 +120,17 @@ def iter_paths_by_suffix(
     suffixes: Sequence[str],
     skip_roots: Optional[Set[str]] = None,
     skip_parts: Optional[Set[str]] = None,
+    limit: Optional[int] = None,
 ) -> List[Path]:
     """Return file paths under root for the given suffixes.
 
     Args:
         root (Path): Root directory to scan.
         paths (Optional[Iterable[Path]]): Optional root-relative paths to expand.
-        suffixes (Sequence[str]): File suffixes to include.
+        suffixes (Sequence[str]): File suffixes to include (case-insensitive).
         skip_roots (Optional[Set[str]]): Root names to skip while walking.
         skip_parts (Optional[Set[str]]): Directory names to skip anywhere in paths.
+        limit (Optional[int]): Maximum number of matches to return.
 
     Returns:
         List[Path]: Matching file paths.
@@ -93,6 +145,7 @@ def iter_paths_by_suffix(
         paths,
         skip_roots=skip_roots,
         skip_parts=skip_parts,
+        limit=limit,
     )
 
 
@@ -108,11 +161,21 @@ def _normalize_patterns(patterns: Sequence[str]) -> List[str]:
         pattern = raw.strip()
         if not pattern:
             continue
-        if pattern in seen:
+        pattern = pattern.replace('\\', '/')
+        key = pattern.lower()
+        if key in seen:
             continue
-        seen.add(pattern)
+        seen.add(key)
         normalized.append(pattern)
     return normalized
+
+
+def _prepare_patterns(patterns: Sequence[str]) -> List[Tuple[str, str, bool]]:
+    specs: List[Tuple[str, str, bool]] = []
+    for pattern in patterns:
+        normalized = pattern.replace('\\', '/')
+        specs.append((normalized, normalized.lower(), '/' in normalized))
+    return specs
 
 
 def _normalize_suffixes(suffixes: Sequence[str]) -> List[str]:
@@ -135,21 +198,39 @@ def _normalize_suffixes(suffixes: Sequence[str]) -> List[str]:
     return normalized
 
 
-def _is_excluded(rel_path: Path, skip_roots: Set[str], skip_parts: Set[str]) -> bool:
+def _normalize_skip_values(values: Optional[Set[str]]) -> Set[str]:
+    if not values:
+        return set()
+    return {value.strip().lower() for value in values if value.strip()}
+
+
+def _is_excluded(
+    rel_path: Path,
+    skip_roots: Set[str],
+    skip_parts: Set[str],
+    *,
+    is_dir: bool,
+) -> bool:
     if not rel_path.parts:
         return False
-    if skip_roots and rel_path.parts[0] in skip_roots:
+    parts = [part.lower() for part in rel_path.parts]
+    if skip_roots and parts[0] in skip_roots:
         return True
-    return bool(skip_parts and any(part in skip_parts for part in rel_path.parts))
+    check_parts = parts if is_dir else parts[:-1]
+    return bool(skip_parts and any(part in skip_parts for part in check_parts))
 
 
-def _matches_any(path: Path, patterns: Sequence[str]) -> bool:
-    posix_path = path.as_posix()
-    lower_path = posix_path.lower()
-    for pattern in patterns:
-        if fnmatch(posix_path, pattern):
-            return True
-        if fnmatch(lower_path, pattern.lower()):
+def _matches_any(rel_path: Path, specs: Sequence[Tuple[str, str, bool]]) -> bool:
+    posix_path = rel_path.as_posix()
+    posix_lower = posix_path.lower()
+    name_lower = rel_path.name.lower()
+    path_match = PurePosixPath(posix_lower)
+    for _pattern, pattern_lower, is_path in specs:
+        if is_path:
+            if path_match.match(pattern_lower):
+                return True
+            continue
+        if fnmatchcase(name_lower, pattern_lower):
             return True
     return False
 
@@ -157,98 +238,184 @@ def _matches_any(path: Path, patterns: Sequence[str]) -> bool:
 def _expand_paths_by_glob(
     root: Path,
     paths: Iterable[Path],
-    patterns: Sequence[str],
+    specs: Sequence[Tuple[str, str, bool]],
     skip_roots: Set[str],
     skip_parts: Set[str],
-) -> List[Path]:
-    expanded: List[Path] = []
-    seen: Set[Path] = set()
+    seen: Set[Path],
+    expanded: List[Path],
+    limit: Optional[int],
+) -> None:
     for raw in paths:
         path = normalize_path(raw, root)
         try:
             rel_path = path.relative_to(root)
         except ValueError:
             continue
-        if _is_excluded(rel_path, skip_roots, skip_parts):
-            continue
         if path.is_dir():
-            _expand_dir_paths_by_glob(root, path, patterns, skip_roots, skip_parts, seen, expanded)
+            if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=True):
+                continue
+            if _walk_by_glob(
+                root,
+                path,
+                specs,
+                skip_roots,
+                skip_parts,
+                seen,
+                expanded,
+                limit,
+            ):
+                return
             continue
-        _expand_file_path_by_glob(
-            path,
-            rel_path,
-            patterns,
-            skip_roots,
-            skip_parts,
-            seen,
-            expanded,
-        )
+        if not path.is_file():
+            continue
+        if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=False):
+            continue
+        if not _matches_any(rel_path, specs):
+            continue
+        if _append_match(path, seen, expanded, limit):
+            return
+
+
+def _expand_root_paths_by_glob(
+    root: Path,
+    patterns: Sequence[str],
+    skip_roots: Set[str],
+    skip_parts: Set[str],
+    *,
+    include_files: bool,
+    include_dirs: bool,
+) -> List[Path]:
+    expanded: List[Path] = []
+    seen: Set[Path] = set()
+    for pattern in patterns:
+        for path in _iter_root_glob_matches(root, pattern):
+            _append_root_glob_match(
+                root,
+                path,
+                skip_roots,
+                skip_parts,
+                include_files=include_files,
+                include_dirs=include_dirs,
+                seen=seen,
+                expanded=expanded,
+            )
     return expanded
 
 
-def _expand_dir_paths_by_glob(
+def _iter_root_glob_matches(root: Path, pattern: str) -> Iterable[Path]:
+    if _is_glob_pattern(pattern):
+        yield from sorted(root.glob(pattern))
+        return
+    candidate = root / pattern
+    if candidate.exists():
+        yield candidate
+
+
+def _append_root_glob_match(
     root: Path,
     path: Path,
-    patterns: Sequence[str],
     skip_roots: Set[str],
     skip_parts: Set[str],
+    *,
+    include_files: bool,
+    include_dirs: bool,
     seen: Set[Path],
     expanded: List[Path],
 ) -> None:
-    for pattern in patterns:
-        for candidate in sorted(path.rglob(pattern)):
-            if not candidate.is_file():
-                continue
-            try:
-                rel_path = candidate.relative_to(root)
-            except ValueError:
-                continue
-            if _is_excluded(rel_path, skip_roots, skip_parts):
-                continue
-            if candidate in seen:
-                continue
-            seen.add(candidate)
-            expanded.append(candidate)
-
-
-def _expand_file_path_by_glob(
-    path: Path,
-    rel_path: Path,
-    patterns: Sequence[str],
-    skip_roots: Set[str],
-    skip_parts: Set[str],
-    seen: Set[Path],
-    expanded: List[Path],
-) -> None:
-    if not path.is_file():
+    if path == root or not path.exists():
         return
-    if not _matches_any(path, patterns):
+    try:
+        rel_path = path.relative_to(root)
+    except ValueError:
         return
-    if _is_excluded(rel_path, skip_roots, skip_parts):
+    if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=path.is_dir()):
         return
-    if path in seen:
+    if path.is_file():
+        if not include_files:
+            return
+    elif path.is_dir():
+        if not include_dirs:
+            return
+    else:
         return
-    seen.add(path)
+    resolved = path.resolve()
+    if resolved in seen:
+        return
+    seen.add(resolved)
     expanded.append(path)
 
 
-def _walk_root_by_glob(
-    root: Path,
-    patterns: Sequence[str],
+def _filter_dirnames(
+    dirnames: List[str],
+    rel_dir: Path,
     skip_roots: Set[str],
     skip_parts: Set[str],
-) -> List[Path]:
-    candidates: List[Path] = []
-    seen: Set[Path] = set()
-    for pattern in patterns:
-        for path in sorted(root.rglob(pattern)):
-            if not path.is_file():
+) -> List[str]:
+    if not dirnames:
+        return []
+    is_root = not rel_dir.parts
+    filtered: List[str] = []
+    for name in dirnames:
+        key = name.lower()
+        if skip_parts and key in skip_parts:
+            continue
+        if is_root and skip_roots and key in skip_roots:
+            continue
+        filtered.append(name)
+    return filtered
+
+
+def _append_match(
+    path: Path,
+    seen: Set[Path],
+    expanded: List[Path],
+    limit: Optional[int],
+) -> bool:
+    if path in seen:
+        return False
+    seen.add(path)
+    expanded.append(path)
+    return limit is not None and len(expanded) >= limit
+
+
+def _walk_by_glob(
+    root: Path,
+    start: Path,
+    specs: Sequence[Tuple[str, str, bool]],
+    skip_roots: Set[str],
+    skip_parts: Set[str],
+    seen: Set[Path],
+    expanded: List[Path],
+    limit: Optional[int],
+) -> bool:
+    if not start.exists():
+        return False
+    try:
+        rel_start = start.relative_to(root)
+    except ValueError:
+        return False
+    if _is_excluded(rel_start, skip_roots, skip_parts, is_dir=True):
+        return False
+    for dirpath, dirnames, filenames in os.walk(start, topdown=True):
+        dir_path = Path(dirpath)
+        try:
+            rel_dir = dir_path.relative_to(root)
+        except ValueError:
+            continue
+        dirnames[:] = _filter_dirnames(dirnames, rel_dir, skip_roots, skip_parts)
+        dirnames.sort()
+        filenames.sort()
+        for filename in filenames:
+            rel_path = rel_dir / filename if rel_dir.parts else Path(filename)
+            if _is_excluded(rel_path, skip_roots, skip_parts, is_dir=False):
                 continue
-            rel_path = path.relative_to(root)
-            if _is_excluded(rel_path, skip_roots, skip_parts):
+            if not _matches_any(rel_path, specs):
                 continue
-            if path in seen:
-                continue
-            seen.add(path)
-            candidates.append(path)
-    return sorted(candidates)
+            path = dir_path / filename
+            if _append_match(path, seen, expanded, limit):
+                return True
+    return False
+
+
+def _is_glob_pattern(pattern: str) -> bool:
+    return any(char in pattern for char in '*?[')

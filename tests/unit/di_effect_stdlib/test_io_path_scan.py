@@ -94,3 +94,63 @@ def test_iter_paths_by_glob_skip_parts(tmp_path):
     )
     assert ok_path in results
     assert cache_path not in results
+
+
+def test_iter_paths_by_glob_path_patterns(tmp_path):
+    root_path = tmp_path / 'environment.yml'
+    root_path.write_text('ok', encoding='utf-8')
+    config_dir = tmp_path / 'config'
+    config_dir.mkdir()
+    config_path = config_dir / 'environment.yml'
+    config_path.write_text('ok', encoding='utf-8')
+
+    results = path_scan.iter_paths_by_glob(
+        tmp_path,
+        ['config/environment.yml'],
+    )
+    assert config_path in results
+    assert root_path not in results
+
+
+def test_iter_paths_by_glob_limit(tmp_path):
+    first = tmp_path / 'a.txt'
+    first.write_text('ok', encoding='utf-8')
+    second = tmp_path / 'b.txt'
+    second.write_text('ok', encoding='utf-8')
+
+    results = path_scan.iter_paths_by_glob(
+        tmp_path,
+        ['*.txt'],
+        limit=1,
+    )
+    assert len(results) == 1
+
+
+def test_iter_paths_by_root_glob_non_recursive(tmp_path):
+    target = tmp_path / 'tools' / 'airflow' / 'logs'
+    target.mkdir(parents=True)
+    nested = tmp_path / 'nested' / 'tools' / 'airflow' / 'logs'
+    nested.mkdir(parents=True)
+
+    results = path_scan.iter_paths_by_root_glob(
+        tmp_path,
+        ['tools/airflow/logs'],
+        include_files=False,
+    )
+    assert target in results
+    assert nested not in results
+
+
+def test_iter_paths_by_root_glob_filters_types(tmp_path):
+    file_path = tmp_path / 'requirements.txt'
+    file_path.write_text('ok', encoding='utf-8')
+    dir_path = tmp_path / 'requirements-dev'
+    dir_path.mkdir()
+
+    results = path_scan.iter_paths_by_root_glob(
+        tmp_path,
+        ['requirements*'],
+        include_dirs=False,
+    )
+    assert file_path in results
+    assert dir_path not in results

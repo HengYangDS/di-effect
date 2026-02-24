@@ -97,7 +97,7 @@ def _has_outputs(path: Path) -> bool:
     """Return whether outputs."""
     if not path.exists():
         return False
-    return bool(iter_paths_by_glob(path, ['*']))
+    return bool(iter_paths_by_glob(path, ['*'], limit=1))
 
 
 # ============================================================================

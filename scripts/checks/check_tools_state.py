@@ -5,10 +5,9 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Iterable
-from typing import List
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
 from scripts._shared._bootstrap import bootstrap_script
@@ -21,40 +20,14 @@ from scripts._shared._script_utils import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
-    """Expand patterns."""
-    targets: List[Path] = []
-    seen = set()
-    for pattern in patterns:
-        if any(char in pattern for char in '*?['):
-            matches = list(root.glob(pattern))
-        else:
-            candidate = root / pattern
-            matches = [candidate] if candidate.exists() else []
-        for path in matches:
-            if path == root or not path.exists():
-                continue
-            resolved = path.resolve()
-            if resolved in seen:
-                continue
-            seen.add(resolved)
-            targets.append(path)
-    return targets
-
-
-# ============================================================================
 # Main
 # ============================================================================
 
 
 def main() -> int:
     root = repo_root()
-    state_targets = _expand_patterns(root, TOOLS_STATE_PATTERNS)
-    cache_targets = _expand_patterns(root, TOOLS_CACHE_PATTERNS)
+    state_targets = iter_paths_by_root_glob(root, TOOLS_STATE_PATTERNS)
+    cache_targets = iter_paths_by_root_glob(root, TOOLS_CACHE_PATTERNS)
     if not state_targets and not cache_targets:
         emit_line('Tools state check passed.')
         return 0

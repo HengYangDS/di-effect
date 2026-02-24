@@ -5,8 +5,10 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import List
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
 
@@ -40,24 +42,23 @@ ROOT_ARTIFACTS = (
 ROOT_GLOBS = ('.coverage.*',)
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _collect_root_artifacts(root: Path) -> List[Path]:
+    patterns = list(ROOT_ARTIFACTS) + list(ROOT_GLOBS)
+    return iter_paths_by_root_glob(root, patterns)
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
 def main() -> int:
     root = repo_root()
-    offenders = [root / name for name in ROOT_ARTIFACTS if (root / name).exists()]
-    for pattern in ROOT_GLOBS:
-        offenders.extend(root.glob(pattern))
-    seen = set()
-    unique_offenders = []
-    for path in offenders:
-        resolved = path.resolve()
-        if resolved in seen:
-            continue
-        seen.add(resolved)
-        unique_offenders.append(path)
-    offenders = unique_offenders
+    offenders = _collect_root_artifacts(root)
     if offenders:
         emit_line('Legacy root artifacts detected:')
         for path in offenders:

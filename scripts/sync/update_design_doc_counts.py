@@ -18,6 +18,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
@@ -379,7 +380,7 @@ def _run(args) -> int:
         path.relative_to(guides_dir).as_posix(): _line_count(path) for path in guide_files
     }
 
-    adr_files = list(adr_dir.glob('*.md'))
+    adr_files = iter_paths_by_root_glob(adr_dir, ['*.md'], include_dirs=False)
     adr_lines = _sum_lines(adr_files)
     adr_files_count = len(adr_files)
 

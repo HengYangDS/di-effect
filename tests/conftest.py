@@ -24,6 +24,7 @@ import pytest
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from tests._allure import attach_json
 from tests._allure import attach_text
 from tests._allure import dynamic_epic
@@ -70,7 +71,13 @@ _LABEL_AUDIT_SAMPLE_LIMIT = 10
 
 packages_root = ROOT / 'packages'
 if packages_root.exists():
-    for pkg_dir in sorted(packages_root.glob('di-effect-*')):
+    for pkg_dir in sorted(
+        iter_paths_by_root_glob(
+            packages_root,
+            ['di-effect-*'],
+            include_files=False,
+        )
+    ):
         src_dir = pkg_dir / 'src'
         if src_dir.exists():
             PACKAGE_DIRS.append(src_dir)

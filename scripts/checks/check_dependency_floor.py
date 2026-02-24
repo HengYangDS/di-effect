@@ -9,6 +9,7 @@ from typing import Iterable
 from typing import List
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
@@ -35,12 +36,12 @@ MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
 
 
 def _iter_requirement_files(root: Path) -> List[Path]:
-    files: List[Path] = []
-    for path in sorted(root.glob('requirements*.txt')):
-        if path.name.endswith('.lock'):
-            continue
-        files.append(path)
-    return files
+    files = iter_paths_by_root_glob(
+        root,
+        ['requirements*.txt'],
+        include_dirs=False,
+    )
+    return [path for path in sorted(files) if not path.name.endswith('.lock')]
 
 
 def _iter_requirements(path: Path) -> Iterable[str]:

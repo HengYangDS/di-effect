@@ -7,13 +7,12 @@
 import shutil
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Iterable
-from typing import List
 from typing import Optional
 
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from scripts._shared._artifact_policy import TOOLS_CACHE_PATTERNS
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
 from scripts._shared._bootstrap import bootstrap_script
@@ -124,7 +123,7 @@ def run(
     if args.include_var:
         patterns.extend(VAR_PATTERNS)
         patterns.extend(VAR_LEGACY_PATTERNS)
-    targets = _expand_patterns(root, patterns)
+    targets = iter_paths_by_root_glob(root, patterns)
 
     if not targets:
         emit_line('No artifacts found.')
@@ -145,26 +144,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
-    """Expand patterns."""
-    targets: List[Path] = []
-    seen = set()
-    for pattern in patterns:
-        if any(char in pattern for char in '*?['):
-            matches = list(root.glob(pattern))
-        else:
-            candidate = root / pattern
-            matches = [candidate] if candidate.exists() else []
-        for path in matches:
-            if path == root or not path.exists():
-                continue
-            if path in seen:
-                continue
-            seen.add(path)
-            targets.append(path)
-    return targets
 
 
 def _remove_path(path: Path) -> None:

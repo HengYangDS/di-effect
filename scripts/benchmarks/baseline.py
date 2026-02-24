@@ -24,6 +24,7 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import CLIError
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -84,7 +85,11 @@ def save_baseline(name: str) -> None:
     BASELINE_DIR.mkdir(parents=True, exist_ok=True)
 
     # Find next number
-    existing = list(BASELINE_DIR.glob('[0-9][0-9][0-9][0-9]_*.json'))
+    existing = iter_paths_by_root_glob(
+        BASELINE_DIR,
+        ['[0-9][0-9][0-9][0-9]_*.json'],
+        include_dirs=False,
+    )
     next_num = len(existing) + 1
 
     # Create versioned baseline
@@ -121,7 +126,13 @@ def _list_baselines() -> None:
         emit_line('No baselines found.')
         return
 
-    baselines = sorted(BASELINE_DIR.glob('[0-9][0-9][0-9][0-9]_*.json'))
+    baselines = sorted(
+        iter_paths_by_root_glob(
+            BASELINE_DIR,
+            ['[0-9][0-9][0-9][0-9]_*.json'],
+            include_dirs=False,
+        )
+    )
 
     if not baselines:
         emit_line('No baselines found.')
@@ -153,7 +164,7 @@ def _set_baseline(number: int) -> None:
     """
     # Find baseline with this number
     pattern = f'{number:04d}_*.json'
-    matches = list(BASELINE_DIR.glob(pattern))
+    matches = iter_paths_by_root_glob(BASELINE_DIR, [pattern], include_dirs=False)
 
     if not matches:
         raise CLIError(f'No baseline found matching {pattern}')

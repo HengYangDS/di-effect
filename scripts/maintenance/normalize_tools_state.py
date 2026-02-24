@@ -7,13 +7,13 @@
 import shutil
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Iterable
 from typing import List
 from typing import Optional
 
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from scripts._shared._artifact_policy import TOOLS_STATE_PATTERNS
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -33,8 +33,6 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # ============================================================================
 
 app = typer.Typer(help='Normalize tools/ state into var/tools.', add_completion=False)
-
-# Helpers
 
 
 @app.command()
@@ -63,7 +61,7 @@ def run(
         emit_line('tools/ directory not found.')
         return 0
 
-    targets = _expand_patterns(root, TOOLS_STATE_PATTERNS)
+    targets = sorted(iter_paths_by_root_glob(root, TOOLS_STATE_PATTERNS))
     if not targets:
         emit_line('No tool state to normalize.')
         return 0
@@ -90,32 +88,6 @@ def run(
     for action in actions:
         emit_line(f'- {action}')
     return 0
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _expand_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
-    """Expand patterns."""
-    targets: List[Path] = []
-    seen = set()
-    for pattern in patterns:
-        if any(char in pattern for char in '*?['):
-            matches = list(root.glob(pattern))
-        else:
-            candidate = root / pattern
-            matches = [candidate] if candidate.exists() else []
-        for path in matches:
-            if path == root or not path.exists():
-                continue
-            resolved = path.resolve()
-            if resolved in seen:
-                continue
-            seen.add(resolved)
-            targets.append(path)
-    return sorted(targets)
 
 
 def _unique_path(path: Path) -> Path:
