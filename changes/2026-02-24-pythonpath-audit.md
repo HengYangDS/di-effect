@@ -35,7 +35,7 @@
 
 ## Validation
 
-- Not run (script wiring only).
+- `python -m scripts.run.run_doc_checks_fast docs/README.md`
 
 ---
 

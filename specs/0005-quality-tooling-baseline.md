@@ -55,6 +55,7 @@ wiring, and benchmark capture without changing core runtime behavior.
 - Follow SSOT runbook registry and repo layout guidance.
 - Do not introduce new top-level directories.
 - Keep subprocess environment wiring explicit via `apply_pythonpath`.
+- Bench runner clears pytest addopts to avoid default benchmark-disable and coverage flags.
 
 ---
 
@@ -70,7 +71,7 @@ wiring, and benchmark capture without changing core runtime behavior.
   `tests/unit/di_effect_core/test_diagnostics.py` `tests/unit/di_effect_core/test_exceptions.py`
   `tests/unit/di_effect_stdlib/test_io_path_scan.py` `tests/unit/di_effect_test/test_laws.py`
 - `python -m scripts.run.run_doc_checks_fast --paths docs/README.md` (optional)
-- `python -m scripts.run.run_benchmarks --print-only` (optional)
+- `python -m scripts.run.run_benchmarks` (optional)
 
 ---
 

@@ -127,6 +127,10 @@ def _build_command(args, output_path: Path, remainder: List[str]) -> List[str]:
         '-m',
         'pytest',
         'tests/benchmarks',
+        '-o',
+        'addopts=',
+        '--import-mode=importlib',
+        '--benchmark-storage=file://./var/benchmarks',
         '--benchmark-json',
         str(output_path),
     ]

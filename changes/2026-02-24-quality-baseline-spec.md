@@ -36,7 +36,7 @@
 
 ## Validation
 
-- `python -m scripts.run.run_benchmarks --print-only`
+- `python -m scripts.run.run_benchmarks`
 
 ---
 
