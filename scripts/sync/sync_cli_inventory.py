@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -43,6 +44,7 @@ CACHE_ENV = 'DI_EFFECT_CLI_INVENTORY_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_CLI_INVENTORY_CACHE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/cli_inventory.json')
+TIMING_ENV = 'DI_EFFECT_CLI_INVENTORY_TIMING'
 
 # ============================================================================
 # CLI
@@ -143,6 +145,20 @@ def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
 
 def _cache_key() -> str:
     return 'cli_inventory'
+
+
+def _timing_enabled() -> bool:
+    raw = os.environ.get(TIMING_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _emit_timing(enabled: bool, label: str, started: float) -> None:
+    if not enabled:
+        return
+    elapsed = time.monotonic() - started
+    emit_line('CLI inventory timing: {0}={1:.2f}s'.format(label, elapsed))
 
 
 def _load_cache(path: Path) -> dict:
@@ -250,11 +266,14 @@ def _run(args) -> int:
     if not runbook.exists():
         emit_line('Runbook registry not found.', file=sys.stderr)
         return 2
+    timing_enabled = _timing_enabled()
     cache_enabled = _resolve_cache_enabled(args.cache)
     cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
     cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
     if cache_enabled and cache_entries is not None:
+        started = time.monotonic()
         fingerprint = _compute_fingerprint(root, runbook, config_dir)
+        _emit_timing(timing_enabled, 'fingerprint', started)
         if fingerprint:
             cached = cache_entries.get(_cache_key(), {})
             if cached.get('fingerprint') == fingerprint:
@@ -263,13 +282,17 @@ def _run(args) -> int:
 
     content = read_text(runbook, encoding='utf-8-sig')
     lines = content.splitlines()
+    started = time.monotonic()
     block = _build_table()
+    _emit_timing(timing_enabled, 'build_table', started)
     updated_lines = _replace_block(lines, START_MARKER, END_MARKER, block)
     updated = '\n'.join(updated_lines)
     if content.endswith('\n'):
         updated += '\n'
 
+    started = time.monotonic()
     formatted = format_markdown(runbook, updated, config_dir=config_dir)
+    _emit_timing(timing_enabled, 'format', started)
 
     if formatted == content:
         emit_line('CLI inventory already up to date.')

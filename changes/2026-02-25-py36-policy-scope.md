@@ -81,6 +81,7 @@
 - CLI inventory parsing supports `DI_EFFECT_CLI_INVENTORY_JOBS`.
 - CLI script detection caching uses `DI_EFFECT_CLI_SCRIPT_CACHE` (and optional
   `DI_EFFECT_CLI_SCRIPT_CACHE_PATH`).
+- CLI inventory timing output uses `DI_EFFECT_CLI_INVENTORY_TIMING`.
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
