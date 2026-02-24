@@ -1408,6 +1408,9 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
         'Check markdown structure': {
             'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE': '1',
         },
+        'Check module layout': {
+            'DI_EFFECT_MODULE_LAYOUT_CACHE': '1',
+        },
     }
     updates = fast_env_overrides.get(label)
     if not updates:

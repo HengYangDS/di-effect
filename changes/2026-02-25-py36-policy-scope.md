@@ -24,6 +24,7 @@
 - Optimized CLI completions cache fingerprinting for path-scoped runs.
 - Avoided CLI inventory parsing when computing CLI completions cache inputs.
 - Reduced CLI smoke inventory overhead and tightened its cache fingerprint.
+- Added module layout caching for fast policy runs.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -37,6 +38,7 @@
 - scripts/checks/check_cli_completions.py
 - scripts/generate/generate_completions.py
 - scripts/checks/check_cli_smoke.py
+- scripts/checks/check_module_layout.py
 - scripts/checks/check_markdown_lint.py
 - scripts/run/run_markdown_format.py
 - scripts/checks/check_markdown_structure.py
@@ -69,6 +71,8 @@
   `DI_EFFECT_CLI_INVENTORY_CACHE_PATH`).
 - CLI completions caching uses `DI_EFFECT_CLI_COMPLETIONS_CACHE` (and optional
   `DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH`).
+- Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
+  `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 
 ---
 
@@ -91,6 +95,8 @@
 - CLI completions cache inputs now reuse the CLI script inventory scan without docstring parsing.
 - CLI smoke entries now reuse the CLI script inventory scan without docstring parsing.
 - CLI smoke cache fingerprints now use file stats and include the doctor CLI module.
+- Module layout checks can reuse cached results for unchanged changed-only targets in fast policy
+  runs.
 
 ---
 

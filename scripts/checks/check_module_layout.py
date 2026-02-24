@@ -5,7 +5,9 @@
 # ============================================================================
 
 import ast
+import hashlib
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
@@ -20,6 +22,7 @@ from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
@@ -59,6 +62,11 @@ DOCSTRING_MAX_LINES = 6
 DOCSTRING_BLANK_INDEX = 1
 DOCSTRING_CLOSING_QUOTES = ('"""', "'''")
 
+CACHE_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/module_layout.json')
+
 # ============================================================================
 # CLI
 # ============================================================================
@@ -87,11 +95,27 @@ def run(
     changed_only: bool = CHANGED_ONLY_OPT,
     base: Optional[str] = BASE_OPT,
     head: Optional[str] = HEAD_OPT,
+    cache: Optional[bool] = typer.Option(
+        None,
+        '--cache/--no-cache',
+        help='Use cache to skip module layout checks when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = typer.Option(
+        None,
+        '--cache-path',
+        help='Cache file path override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(changed_only=changed_only, base=base, head=head)
+    args = SimpleNamespace(
+        changed_only=changed_only,
+        base=base,
+        head=head,
+        cache=cache,
+        cache_path=cache_path,
+    )
     apply_cli_options(
         ctx,
         args,
@@ -120,6 +144,20 @@ def run(
         if target_files == []:
             return 0
 
+    cache_enabled = (
+        args.changed_only and target_files is not None and _resolve_cache_enabled(args.cache)
+    )
+    cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
+    cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
+    fingerprint = None
+    if cache_enabled and cache_entries is not None:
+        fingerprint = _compute_fingerprint(target_files, schema)
+        if fingerprint:
+            cached = cache_entries.get(_cache_key(), {})
+            if cached.get('fingerprint') == fingerprint:
+                emit_line('Module layout cache hit; skipping.')
+                return 0
+
     offenders, warnings = _collect_results(root, schema, target_files, targets)
 
     _print_issue_block('Module layout warnings:', root, warnings)
@@ -127,6 +165,8 @@ def run(
         _print_issue_block('Module layout check failed:', root, offenders)
         return 1
 
+    if cache_enabled and cache_entries is not None and not warnings and fingerprint:
+        _update_cache(cache_path, cache_entries, fingerprint)
     emit_line('Module layout check passed.')
     return 0
 
@@ -134,6 +174,93 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    if value is not None:
+        return value
+    raw = os.environ.get(CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    if value:
+        return Path(value).expanduser().resolve()
+    raw = os.environ.get(CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _cache_key() -> str:
+    return 'module_layout'
+
+
+def _load_cache(path: Path) -> dict:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cache(path: Path, entries: dict) -> None:
+    payload = {'version': CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _script_token() -> Optional[str]:
+    try:
+        stat = Path(__file__).resolve().stat()
+    except OSError:
+        return None
+    return '{0}:{1}:{2}'.format(Path(__file__).resolve().as_posix(), stat.st_mtime_ns, stat.st_size)
+
+
+def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    for path in paths:
+        try:
+            stat = path.stat()
+        except OSError:
+            return False
+        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+    return True
+
+
+def _compute_fingerprint(target_files: List[Path], schema: dict) -> Optional[str]:
+    tokens = ['version:{0}'.format(CACHE_VERSION)]
+    script_token = _script_token()
+    if script_token:
+        tokens.append('script:{0}'.format(script_token))
+    if SCHEMA_PATH.exists() and not _append_stat_tokens(tokens, [SCHEMA_PATH]):
+        return None
+    if schema:
+        tokens.append('schema:loaded')
+    if not _append_stat_tokens(tokens, sorted(path.resolve() for path in target_files)):
+        return None
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
+def _update_cache(
+    cache_path: Optional[Path], cache_entries: Optional[dict], fingerprint: str
+) -> None:
+    if cache_path is None or cache_entries is None:
+        return
+    cache_entries[_cache_key()] = {'fingerprint': fingerprint}
+    _save_cache(cache_path, cache_entries)
 
 
 def _script_import_violations(tree: ast.Module) -> List[str]:
