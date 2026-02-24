@@ -28,6 +28,8 @@ from scripts._shared._script_utils import format_path
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_REQUIREMENTS = SCRIPT_ROOT / '.config' / 'requirements' / 'requirements-dev.lock'
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'security' / 'pip-audit.json'
+DEFAULT_CACHE_DIR = SCRIPT_ROOT / 'var' / 'cache' / 'pip-audit'
+DEFAULT_TIMEOUT = 600
 
 # ============================================================================
 # CLI
@@ -65,12 +67,12 @@ _SERVICE_OPTION = typer.Option(
     help='Vulnerability service override.',
 )
 _TIMEOUT_OPTION = typer.Option(
-    None,
+    DEFAULT_TIMEOUT,
     '--timeout',
     help='Socket timeout in seconds.',
 )
 _CACHE_DIR_OPTION = typer.Option(
-    None,
+    DEFAULT_CACHE_DIR,
     '--cache-dir',
     help='HTTP cache directory override.',
 )

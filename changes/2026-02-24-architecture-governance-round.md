@@ -16,6 +16,7 @@
 - Deduplicate changed-package Python target selection in policy gates.
 - Centralize slash-path normalization for diff-driven checks.
 - Ensure run_changed_tests applies repo PYTHONPATH before invoking run_tests.
+- Default pip-audit cache directory and timeout for slow networks.
 
 ---
 
