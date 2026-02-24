@@ -5,7 +5,6 @@
 # ============================================================================
 
 import json
-import os
 import sys
 from fnmatch import fnmatch
 from pathlib import Path
@@ -33,6 +32,7 @@ from scripts._shared._run_tests_args import append_run_tests_args
 from scripts._shared._script_utils import EXAMPLES_DIRNAME
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import TESTS_DIRNAME
+from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import as_list
 from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import repo_root
@@ -442,8 +442,7 @@ def _run(args, remainder: List[str]) -> int:
     if evidence.evidence_dir:
         run_args.extend(['--evidence-dir', str(evidence.evidence_dir / 'tests')])
 
-    env = dict(os.environ)
-    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
+    env = apply_pythonpath(root=root)
     if _requires_property_tests(selected):
         env['DI_EFFECT_PROPERTY_TESTS'] = '1'
     exit_code = evidence.run_command(run_args, env=env, cwd=root)

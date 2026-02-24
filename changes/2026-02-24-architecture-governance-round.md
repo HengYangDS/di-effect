@@ -15,6 +15,7 @@
 - Extend pip-audit wrapper options for slow networks.
 - Deduplicate changed-package Python target selection in policy gates.
 - Centralize slash-path normalization for diff-driven checks.
+- Ensure run_changed_tests applies repo PYTHONPATH before invoking run_tests.
 
 ---
 
@@ -57,7 +58,10 @@
 - `python -m scripts.run.run_architecture_graphs`
 - `python -m scripts.run.run_public_api_inventory`
 - `python -m pytest tests/unit/di_effect_compat/test_pydantic_compat.py --no-cov`
-- `python -m scripts.run.run_pip_audit --timeout 300 --progress-spinner off` (timed out)
+- `python -m scripts.run.run_pip_audit --timeout 600 --cache-dir var/cache/pip-audit`
+  `--progress-spinner off`
+- `python -m scripts.run.run_changed_tests --fast`
+- `python -m scripts.run.run_tests`
 
 ---
 
