@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import hashlib
+import json
+import os
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,6 +17,7 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -27,6 +31,11 @@ from scripts._shared._script_utils import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+CACHE_ENV = 'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/markdown_structure.json')
 
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
@@ -54,11 +63,21 @@ app = typer.Typer(
 def run(
     ctx: typer.Context,
     paths: List[Path] = PATHS_ARGUMENT,
+    cache: Optional[bool] = typer.Option(
+        None,
+        '--cache/--no-cache',
+        help='Use cache to skip markdown structure checks when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = typer.Option(
+        None,
+        '--cache-path',
+        help='Cache file path override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(paths=paths)
+    args = SimpleNamespace(paths=paths, cache=cache, cache_path=cache_path)
     apply_cli_options(
         ctx,
         args,
@@ -75,6 +94,17 @@ def run(
         emit_line('No markdown files to check.')
         return 0
 
+    cache_enabled = _resolve_cache_enabled(args.cache)
+    cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
+    cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
+    fingerprint = None
+    if cache_enabled and cache_entries is not None:
+        fingerprint = _compute_fingerprint(candidates, root)
+        cached = cache_entries.get(_cache_key(), {}) if fingerprint else {}
+        if cached.get('fingerprint') == fingerprint:
+            emit_line('Markdown structure cache hit; skipping.')
+            return 0
+
     for path in candidates:
         rel_path = path.relative_to(root)
         issues.extend(_check_file(path, str(rel_path)))
@@ -86,6 +116,8 @@ def run(
         emit_line('Keep heading hierarchy (no jumps) and consistent table column counts.')
         return 1
 
+    if cache_enabled and cache_entries is not None and fingerprint:
+        _update_cache(cache_path, cache_entries, fingerprint)
     emit_line('Markdown structure check passed.')
     return 0
 
@@ -93,6 +125,91 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    if value is not None:
+        return value
+    raw = os.environ.get(CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    if value:
+        return Path(value).expanduser().resolve()
+    raw = os.environ.get(CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _cache_key() -> str:
+    return 'markdown_structure'
+
+
+def _load_cache(path: Path) -> dict:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cache(path: Path, entries: dict) -> None:
+    payload = {'version': CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
+    resolved: List[Path] = []
+    for path in paths:
+        normalized = path if path.is_absolute() else root / path
+        resolved.append(normalized.resolve())
+    return resolved
+
+
+def _script_token() -> Optional[str]:
+    try:
+        stat = Path(__file__).resolve().stat()
+    except OSError:
+        return None
+    return '{0}:{1}:{2}'.format(Path(__file__).resolve().as_posix(), stat.st_mtime_ns, stat.st_size)
+
+
+def _compute_fingerprint(paths: List[Path], root: Path) -> Optional[str]:
+    tokens = ['version:{0}'.format(CACHE_VERSION)]
+    script_token = _script_token()
+    if script_token:
+        tokens.append('script:{0}'.format(script_token))
+    for path in sorted(_normalize_fingerprint_paths(paths, root)):
+        try:
+            stat = path.stat()
+        except OSError:
+            return None
+        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
+def _update_cache(
+    cache_path: Optional[Path], cache_entries: Optional[dict], fingerprint: str
+) -> None:
+    if cache_path is None or cache_entries is None:
+        return
+    cache_entries[_cache_key()] = {'fingerprint': fingerprint}
+    _save_cache(cache_path, cache_entries)
 
 
 def _split_table_cells(line: str) -> list:

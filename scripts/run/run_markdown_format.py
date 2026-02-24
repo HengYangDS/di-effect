@@ -5,6 +5,9 @@
 # ============================================================================
 
 import fnmatch
+import hashlib
+import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -13,6 +16,8 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -56,6 +61,11 @@ EXCLUDE_PATTERNS = (
     '.tox/**',
 )
 
+CACHE_ENV = 'DI_EFFECT_MDFORMAT_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_MDFORMAT_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/mdformat.json')
+
 # ============================================================================
 # CLI
 # ============================================================================
@@ -69,7 +79,7 @@ app = typer.Typer(help='Format Markdown files with mdformat.', add_completion=Fa
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
     check: bool = typer.Option(
         _DEFAULTS.check,
@@ -86,6 +96,16 @@ def run(
         '--verbose-output',
         help='Emit verbose output.',
     ),
+    cache: Optional[bool] = typer.Option(
+        None,
+        '--cache/--no-cache',
+        help='Use cache to skip mdformat when inputs are unchanged (check only).',
+    ),
+    cache_path: Optional[str] = typer.Option(
+        None,
+        '--cache-path',
+        help='Cache file path override.',
+    ),
     evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
     evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
@@ -97,6 +117,8 @@ def run(
         check=check,
         include_ssot=include_ssot,
         verbose_output=verbose_output,
+        cache=cache,
+        cache_path=cache_path,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
         paths=paths,
@@ -136,6 +158,18 @@ def run(
 
     exit_code = 0
     try:
+        cache_enabled = args.check and _resolve_cache_enabled(args.cache)
+        cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
+        cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
+        fingerprint = None
+        if cache_enabled and cache_entries is not None:
+            fingerprint = _compute_fingerprint(config_dir, normalized_paths, root)
+            if fingerprint:
+                cache_key = _cache_key(config_dir)
+                cached = cache_entries.get(cache_key, {})
+                if cached.get('fingerprint') == fingerprint:
+                    emit_line('Markdown format cache hit; skipping.')
+                    return 0
         changed = _format_markdown_files(
             normalized_paths,
             check=args.check,
@@ -144,6 +178,8 @@ def run(
         )
         if args.check and changed:
             exit_code = 1
+        if cache_enabled and cache_entries is not None and fingerprint and not changed:
+            _update_cache(cache_path, cache_entries, config_dir, fingerprint)
         return exit_code
     finally:
         status = 'success' if exit_code == 0 else 'failed'
@@ -203,6 +239,123 @@ def _expand_paths(paths: List[Path], root: Path, *, include_ssot: bool) -> List[
             continue
         expanded.append(path)
     return expanded
+
+
+def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    if value is not None:
+        return value
+    raw = os.environ.get(CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    if value:
+        return Path(value).expanduser().resolve()
+    raw = os.environ.get(CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _resolve_config_path(config_dir: Optional[Path]) -> Optional[Path]:
+    if config_dir is None:
+        return None
+    config_path = config_dir / '.mdformat.toml'
+    if config_path.exists():
+        return config_path
+    return config_dir
+
+
+def _cache_key(config_dir: Optional[Path]) -> str:
+    config_path = _resolve_config_path(config_dir)
+    if config_path is None:
+        return 'default'
+    return config_path.resolve().as_posix()
+
+
+def _load_cache(path: Path) -> dict:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cache(path: Path, entries: dict) -> None:
+    payload = {'version': CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
+    resolved: List[Path] = []
+    for path in paths:
+        normalized = path if path.is_absolute() else root / path
+        resolved.append(normalized.resolve())
+    return resolved
+
+
+def _script_token() -> Optional[str]:
+    try:
+        stat = Path(__file__).resolve().stat()
+    except OSError:
+        return None
+    return '{0}:{1}:{2}'.format(Path(__file__).resolve().as_posix(), stat.st_mtime_ns, stat.st_size)
+
+
+def _compute_fingerprint(
+    config_dir: Optional[Path],
+    paths: List[Path],
+    root: Path,
+) -> Optional[str]:
+    tokens = ['version:{0}'.format(CACHE_VERSION)]
+    script_token = _script_token()
+    if script_token:
+        tokens.append('script:{0}'.format(script_token))
+    config_path = _resolve_config_path(config_dir)
+    if config_path is None:
+        tokens.append('config:none')
+    else:
+        try:
+            config_stat = config_path.stat()
+        except OSError:
+            return None
+        tokens.append(
+            'config:{0}:{1}:{2}'.format(
+                config_path.resolve().as_posix(), config_stat.st_mtime_ns, config_stat.st_size
+            )
+        )
+    for path in sorted(_normalize_fingerprint_paths(paths, root)):
+        try:
+            stat = path.stat()
+        except OSError:
+            return None
+        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
+def _update_cache(
+    cache_path: Optional[Path],
+    cache_entries: Optional[dict],
+    config_dir: Optional[Path],
+    fingerprint: str,
+) -> None:
+    if cache_path is None or cache_entries is None:
+        return
+    cache_entries[_cache_key(config_dir)] = {'fingerprint': fingerprint}
+    _save_cache(cache_path, cache_entries)
 
 
 def _resolve_extensions(opts: dict) -> List[str]:

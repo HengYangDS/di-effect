@@ -1380,19 +1380,33 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
     if label == 'Check pipeline specs':
         step_env = dict(env)
         step_env.pop('PYTHONPATH', None)
-    if label == 'Check CLI smoke' and policy_mode == _POLICY_MODE_FAST:
-        if step_env is env:
-            step_env = dict(env)
-        step_env.setdefault('DI_EFFECT_CLI_SMOKE_VERSION', '0')
-        step_env.setdefault('DI_EFFECT_CLI_SMOKE_CACHE', '1')
-    if label == 'Check CLI completions' and policy_mode == _POLICY_MODE_FAST:
-        if step_env is env:
-            step_env = dict(env)
-        step_env.setdefault('DI_EFFECT_CLI_COMPLETIONS_CACHE', '1')
-    if label == 'Check markdown lint' and policy_mode == _POLICY_MODE_FAST:
-        if step_env is env:
-            step_env = dict(env)
-        step_env.setdefault('DI_EFFECT_MARKDOWN_LINT_CACHE', '1')
+    if policy_mode != _POLICY_MODE_FAST:
+        return step_env
+    fast_env_overrides = {
+        'Check CLI smoke': {
+            'DI_EFFECT_CLI_SMOKE_VERSION': '0',
+            'DI_EFFECT_CLI_SMOKE_CACHE': '1',
+        },
+        'Check CLI completions': {
+            'DI_EFFECT_CLI_COMPLETIONS_CACHE': '1',
+        },
+        'Check markdown lint': {
+            'DI_EFFECT_MARKDOWN_LINT_CACHE': '1',
+        },
+        'Check markdown format (mdformat)': {
+            'DI_EFFECT_MDFORMAT_CACHE': '1',
+        },
+        'Check markdown structure': {
+            'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE': '1',
+        },
+    }
+    updates = fast_env_overrides.get(label)
+    if not updates:
+        return step_env
+    if step_env is env:
+        step_env = dict(env)
+    for key, value in updates.items():
+        step_env.setdefault(key, value)
     return step_env
 
 
