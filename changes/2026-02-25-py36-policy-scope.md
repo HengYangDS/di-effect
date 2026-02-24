@@ -12,6 +12,7 @@
 - Scoped the policy py36 check to changed Python files under package src/examples/tests/scripts.
 - Improved CLI inventory sentence parsing for decimal versions.
 - Scoped changed-only CLI gates to CLI app/tooling changes and narrowed CLI smoke targets.
+- Scoped CLI completion checks to changed CLI targets when available.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -22,6 +23,8 @@
 - scripts/checks/check_py36_compat.py
 - scripts/run/run_policy.py
 - scripts/\_shared/\_cli_inventory.py
+- scripts/checks/check_cli_completions.py
+- scripts/generate/generate_completions.py
 - docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
 - .config/ci/github-actions.yml.template
 
@@ -30,6 +33,7 @@
 ## Spec Delta
 
 - The py36 compatibility gate accepts optional path arguments for scoped runs.
+- CLI completion tooling accepts optional path arguments for scoped checks.
 
 ---
 

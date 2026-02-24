@@ -45,17 +45,23 @@ SHELLS_OPT = typer.Option(
     help='Shells to generate (repeat or comma-separated).',
 )
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='CLI script files or directories to limit completion checks.',
+)
+
 
 @app.command()
 def run(
     ctx: typer.Context,
     output_dir: str = OUTPUT_DIR_OPT,
     shells: Optional[List[str]] = SHELLS_OPT,
+    paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(output_dir=output_dir, shells=shells)
+    args = SimpleNamespace(output_dir=output_dir, shells=shells, paths=paths)
     apply_cli_options(
         ctx,
         args,
@@ -87,6 +93,9 @@ def _run(args) -> int:
     if args.shells:
         for shell in args.shells:
             command.extend(['--shell', shell])
+    if args.paths:
+        for path in args.paths:
+            command.append(str(path))
     result = run_command(command, cwd=root)
     return result.returncode
 

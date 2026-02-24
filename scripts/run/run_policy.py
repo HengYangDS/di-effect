@@ -731,6 +731,11 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         if cli_targets
         else [sys.executable, 'scripts/checks/check_cli_smoke.py']
     )
+    cli_completions_command = (
+        [sys.executable, 'scripts/checks/check_cli_completions.py', *cli_targets]
+        if cli_targets
+        else [sys.executable, 'scripts/checks/check_cli_completions.py']
+    )
     py36_step = _build_py36_step(
         root,
         changed_only=changed_only,
@@ -854,7 +859,7 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         ),
         _make_step(
             'Check CLI completions',
-            [sys.executable, 'scripts/checks/check_cli_completions.py'],
+            cli_completions_command,
             requires=['cli_completions'],
         ),
         _make_step(

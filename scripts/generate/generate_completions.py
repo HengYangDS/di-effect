@@ -64,6 +64,11 @@ SHELLS_OPTION = typer.Option(
 
 CHECK_OPTION = typer.Option(False, '--check', help='Check without writing files.')
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='CLI script files or directories to limit completion generation.',
+)
+
 
 @app.command()
 def run(
@@ -71,6 +76,7 @@ def run(
     output_dir: str = OUTPUT_DIR_OPTION,
     shells: Optional[List[str]] = SHELLS_OPTION,
     check: bool = CHECK_OPTION,
+    paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -79,6 +85,7 @@ def run(
         output_dir=output_dir,
         shells=shells,
         check=check,
+        paths=paths,
     )
     apply_cli_options(
         ctx,
@@ -224,6 +231,47 @@ def _resolve_shells(values: Optional[List[str]]) -> Tuple[Optional[List[str]], i
     return available, 0
 
 
+def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
+    targets: List[Tuple[str, bool]] = []
+    include_cli_package = False
+    for raw in paths:
+        path = raw if raw.is_absolute() else (root / raw).resolve()
+        if not path.exists():
+            continue
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            continue
+        if rel.startswith('packages/di-effect-cli/'):
+            include_cli_package = True
+        if path.is_dir():
+            prefix = rel.rstrip('/') + '/'
+            targets.append((prefix, True))
+        else:
+            targets.append((rel, False))
+    return targets, include_cli_package
+
+
+def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
+    targets, include_cli_package = _normalize_targets(root, paths)
+    if not targets and not include_cli_package:
+        return entries
+    filtered = []
+    for entry in entries:
+        if entry.source == 'di_effect_cli.doctor':
+            if include_cli_package:
+                filtered.append(entry)
+            continue
+        for target, is_dir in targets:
+            if is_dir and entry.source.startswith(target):
+                filtered.append(entry)
+                break
+            if not is_dir and entry.source == target:
+                filtered.append(entry)
+                break
+    return filtered
+
+
 def _collect_completions(
     root: Path,
     entries,
@@ -288,6 +336,11 @@ def _run(args) -> int:
         return shell_code
 
     entries = build_cli_inventory(root)
+    if args.paths:
+        entries = _filter_entries(entries, root, args.paths)
+        if not entries:
+            emit_line('No CLI entries to generate completions for.')
+            return 0
     output_root = Path(args.output_dir)
     pending, errors = _collect_completions(root, entries, shells, output_root)
 
