@@ -14,6 +14,7 @@
 - Keep mermaid/doc link checks path-scoped while parallelizing secondary tasks.
 - Normalize doc-check script import order to satisfy Ruff and align module layout.
 - Replace CLI smoke job magic numbers with named constants.
+- Simplify doc-check step builders to return lists directly (Ruff RET504).
 
 ---
 
@@ -22,6 +23,7 @@
 - `scripts/run/run_doc_checks_fast.py`
 - `scripts/checks/check_cli_smoke.py`
 - `scripts/_shared/_doc_utils.py`
+- `scripts/_shared/_doc_checks.py`
 - `scripts/checks/check_adr_metadata.py`
 - `scripts/checks/check_doc_anchors.py`
 - `scripts/checks/check_doc_modules.py`

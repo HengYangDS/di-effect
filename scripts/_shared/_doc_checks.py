@@ -127,7 +127,7 @@ def _module_command(module: str, *args: str) -> List[str]:
 
 def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
     suffix = list(rel_all) if rel_all else []
-    steps = [
+    return [
         _make_step(
             'Check markdown line breaks',
             _module_command(MARKDOWN_LINE_BREAKS, *suffix),
@@ -162,7 +162,6 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
             _module_command(MARKDOWN_LINT, *suffix),
         ),
     ]
-    return steps
 
 
 def _build_doc_links_command(
@@ -208,7 +207,7 @@ def _build_ssot_steps(
 ) -> List[Dict[str, List[str]]]:
     job_args = ['--jobs', str(doc_jobs)] if doc_jobs is not None else []
     suffix = list(rel_ssot) if rel_ssot else []
-    steps = [
+    return [
         _make_step(
             'Check SSOT doc format',
             _module_command(DOC_FORMAT, *job_args, *suffix),
@@ -238,7 +237,6 @@ def _build_ssot_steps(
             _module_command(NO_CJK, *suffix),
         ),
     ]
-    return steps
 
 
 def _build_ssot_fast_steps(
