@@ -25,12 +25,15 @@ from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._cli_inventory import build_cli_inventory
+from scripts._shared._cli_inventory import CliEntry
+from scripts._shared._cli_inventory import iter_cli_scripts
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import run_command
 
@@ -46,7 +49,7 @@ SMOKE_JOB_LIMIT_MEDIUM = 8
 SMOKE_JOB_LIMIT_LARGE = 12
 CACHE_ENV = 'DI_EFFECT_CLI_SMOKE_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_CLI_SMOKE_CACHE_PATH'
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 DEFAULT_CACHE_PATH = Path('var/cache/cli_smoke.json')
 
 # ============================================================================
@@ -305,12 +308,23 @@ def _cache_key(entry) -> str:
 
 
 def _entry_fingerprint(entry, root: Path) -> Optional[str]:
+    source_path = _resolve_entry_source_path(entry, root)
+    if source_path is None or not source_path.exists() or not source_path.is_file():
+        return None
+    try:
+        stat = source_path.stat()
+    except OSError:
+        return None
+    token = '{0}:{1}:{2}'.format(source_path.as_posix(), stat.st_mtime_ns, stat.st_size)
+    return hashlib.sha256(token.encode('utf-8')).hexdigest()
+
+
+def _resolve_entry_source_path(entry, root: Path) -> Optional[Path]:
+    if entry.source == 'di_effect_cli.doctor':
+        return package_module_path(CLI_PACKAGE, root) / 'doctor.py'
     if not entry.source.endswith('.py'):
         return None
-    source_path = (root / entry.source).resolve()
-    if not source_path.exists() or not source_path.is_file():
-        return None
-    return hashlib.sha256(source_path.read_bytes()).hexdigest()
+    return (root / entry.source).resolve()
 
 
 def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
@@ -352,6 +366,25 @@ def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
                 filtered.append(entry)
                 break
     return filtered
+
+
+def _build_smoke_entries(root: Path) -> List[CliEntry]:
+    entries: List[CliEntry] = []
+    for path in iter_cli_scripts(root):
+        rel = path.relative_to(root).as_posix()
+        module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
+        command = f'python -m {module}'
+        entries.append(CliEntry(command=command, purpose='', source=rel))
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if doctor_path.exists():
+        entries.append(
+            CliEntry(command='di-effect doctor', purpose='', source='di_effect_cli.doctor')
+        )
+        entries.append(
+            CliEntry(command='di-effect init', purpose='', source='di_effect_cli.doctor')
+        )
+    entries.sort(key=lambda item: item.command)
+    return entries
 
 
 def _run_serial(
@@ -507,7 +540,7 @@ def _run(args) -> int:
     cache_enabled = _resolve_cache_enabled(args.cache)
     cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
     cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
-    entries = build_cli_inventory(root)
+    entries = _build_smoke_entries(root)
     if args.paths:
         entries = _filter_entries(entries, root, args.paths)
     if not entries:
