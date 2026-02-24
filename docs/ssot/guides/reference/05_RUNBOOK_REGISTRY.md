@@ -426,6 +426,9 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 - `DI_EFFECT_TEST_DURATIONS`: override `pytest --durations` in `run_tests` (integer).
 - `DI_EFFECT_COV_EPSILON`: override coverage epsilon tolerance for `run_tests` (float).
 - `DI_EFFECT_TEST_ADDOPTS`: override pytest addopts in `run_tests` (set empty to disable).
+- `DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT`: override pip-audit socket timeout (seconds).
+- `DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR`: override pip-audit HTTP cache directory.
+- `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY`: proxy settings for pip-audit HTTP calls.
 - `DI_EFFECT_CLI_SMOKE_JOBS`: override CLI smoke parallelism in `check_cli_smoke`.
 - `DI_EFFECT_CLI_SMOKE_TIMEOUT`: default timeout (seconds) per CLI invocation in `check_cli_smoke`.
 - `DI_EFFECT_CLI_SMOKE_VERSION`: set `0` to skip `--version` checks in `check_cli_smoke`.
