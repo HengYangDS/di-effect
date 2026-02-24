@@ -126,6 +126,7 @@ def run(
         python_exe = selected
     env = apply_pythonpath()
     _add_warning_filter(env, 'ignore::DeprecationWarning')
+    _ensure_mypy_path(env)
     targets = _resolve_targets(root, args.paths or [])
     use_daemon = _resolve_daemon(args.daemon, targets)
     return _run_mypy(root, env, python_exe, targets, use_daemon=use_daemon)
@@ -230,6 +231,15 @@ def _add_warning_filter(env: dict, filter_spec: str) -> None:
     if filter_spec in parts:
         return
     env['PYTHONWARNINGS'] = ','.join([filter_spec, *parts])
+
+
+def _ensure_mypy_path(env: dict) -> None:
+    """Ensure MYPYPATH includes the repo python path."""
+    if env.get('MYPYPATH'):
+        return
+    pythonpath = env.get('PYTHONPATH')
+    if pythonpath:
+        env['MYPYPATH'] = pythonpath
 
 
 def _run_mypy(
