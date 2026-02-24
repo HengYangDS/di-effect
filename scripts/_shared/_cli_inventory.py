@@ -5,10 +5,15 @@
 # ============================================================================
 
 import ast
+import os
 import re
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed
 from pathlib import Path
 from typing import Iterable
 from typing import List
+from typing import Optional
+from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 
@@ -64,12 +69,30 @@ def is_cli_script(path: Path) -> bool:
 
 def build_cli_inventory(root: Path) -> List[CliEntry]:
     entries: List[CliEntry] = []
-    for path in iter_cli_scripts(root):
-        rel = path.relative_to(root).as_posix()
-        purpose = _module_docstring(path)
-        module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
-        command = f'python -m {module}'
-        entries.append(CliEntry(command=command, purpose=purpose, source=rel))
+    cli_paths = list(iter_cli_scripts(root))
+    jobs = _resolve_jobs(len(cli_paths))
+    if jobs > 1:
+        results: List[Tuple[int, Optional[CliEntry]]] = []
+        with ThreadPoolExecutor(max_workers=jobs) as executor:
+            future_map = {
+                executor.submit(_entry_from_path, root, path): idx
+                for idx, path in enumerate(cli_paths)
+            }
+            for future in as_completed(future_map):
+                idx = future_map[future]
+                try:
+                    entry = future.result()
+                except Exception:
+                    entry = None
+                results.append((idx, entry))
+        for _, entry in sorted(results, key=lambda item: item[0]):
+            if entry is not None:
+                entries.append(entry)
+    else:
+        for path in cli_paths:
+            entry = _entry_from_path(root, path)
+            if entry is not None:
+                entries.append(entry)
 
     doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
     if doctor_path.exists():
@@ -135,3 +158,29 @@ def _module_docstring(path: Path) -> str:
         return ''
     doc = ast.get_docstring(tree) or ''
     return _first_sentence(doc)
+
+
+def _entry_from_path(root: Path, path: Path) -> Optional[CliEntry]:
+    rel = path.relative_to(root).as_posix()
+    purpose = _module_docstring(path)
+    module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
+    command = f'python -m {module}'
+    return CliEntry(command=command, purpose=purpose, source=rel)
+
+
+def _resolve_jobs(entry_count: int) -> int:
+    if entry_count <= 1:
+        return 1
+    env_jobs = os.environ.get('DI_EFFECT_CLI_INVENTORY_JOBS')
+    if env_jobs:
+        try:
+            requested = int(env_jobs)
+        except ValueError:
+            requested = None
+    else:
+        requested = None
+    if requested is None:
+        cpu_count = os.cpu_count() or 1
+        requested = min(cpu_count, 4)
+    requested = max(requested, 1)
+    return min(requested, entry_count)

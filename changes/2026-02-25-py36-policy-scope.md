@@ -29,6 +29,7 @@
 - Tightened CLI inventory cache inputs to CLI scripts and inventory logic.
 - Avoided CLI inventory docstring parsing when generating completions.
 - Parallelized completion rendering with configurable jobs.
+- Parallelized CLI inventory parsing with configurable jobs.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -76,6 +77,7 @@
   `DI_EFFECT_CLI_INVENTORY_CACHE_PATH`).
 - CLI completions caching uses `DI_EFFECT_CLI_COMPLETIONS_CACHE` (and optional
   `DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH`).
+- CLI inventory parsing supports `DI_EFFECT_CLI_INVENTORY_JOBS`.
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
@@ -101,6 +103,7 @@
 - CLI completions cache inputs now reuse the CLI script inventory scan without docstring parsing.
 - CLI smoke entries now reuse the CLI script inventory scan without docstring parsing.
 - CLI smoke cache fingerprints now use file stats and include the doctor CLI module.
+- CLI inventory can parse in parallel via `DI_EFFECT_CLI_INVENTORY_JOBS`.
 - Module layout checks can reuse cached results for unchanged changed-only targets in fast policy
   runs.
 - BOM/line ending checks can reuse cached results for unchanged sources in fast policy runs.
