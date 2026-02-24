@@ -8,6 +8,8 @@ image: python:3.12
 # ==============================================================================
 stages:
   - policy
+  - docs
+  - architecture
   - legacy
   - test
 
@@ -114,6 +116,51 @@ policy:
     when: always
     paths:
       - var/artifacts/likec4/
+
+docs:
+  stage: docs
+  script:
+    - apt-get update
+    - apt-get install -y nodejs npm
+    - |
+      if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
+        python -m scripts.run.run_doc_checks
+      else
+        python -m scripts.run.run_doc_checks --skip-docs-linkcheck
+      fi
+    - python -m scripts.checks.check_doc_metrics
+  artifacts:
+    when: always
+    paths:
+      - var/artifacts/docs/
+
+architecture:
+  stage: architecture
+  script:
+    - |
+      if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
+        python -m scripts.run.run_architecture_graphs --skip-likec4
+      else
+        base=""
+        head=""
+        if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+          base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+          head="${CI_COMMIT_SHA}"
+        elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+          base="${CI_COMMIT_BEFORE_SHA}"
+          head="${CI_COMMIT_SHA}"
+        fi
+        if [ -n "${base}" ]; then
+          python -m scripts.run.run_architecture_graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
+        else
+          python -m scripts.run.run_architecture_graphs --changed-only --skip-likec4
+        fi
+      fi
+  artifacts:
+    when: always
+    paths:
+      - var/artifacts/diagrams/
+      - var/reports/architecture/
 
 legacy:
   stage: legacy

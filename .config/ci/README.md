@@ -35,6 +35,10 @@ file that matches your hosting platform.
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
   `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. On GitLab, ensure the image
   provides Node/npm (or extend it) before enabling.
+- Docs jobs run `scripts.run.run_doc_checks` (linkcheck only on schedules) and
+  `scripts.checks.check_doc_metrics`; they require Node/npm for Mermaid rendering.
+- Architecture jobs run `scripts.run.run_architecture_graphs` (changed-only by default, full on
+  schedules) and emit artifacts under `var/artifacts/diagrams` and `var/reports/architecture`.
 - Scheduled benchmark jobs (GitHub schedule/GitLab schedules) restore a cached baseline from
   `var/benchmarks/.baseline`, compare against new results, and refresh the baseline on success.
 
@@ -47,6 +51,8 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 - RUN-01 (policy gates)
 - RUN-10 (tests)
 - RUN-13 (matrix tests)
+- RUN-16/17 (docs + linkcheck)
+- RUN-50 (architecture graphs)
 
 ---
 

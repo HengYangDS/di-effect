@@ -14,6 +14,7 @@
 - Scoped changed-only CLI gates to CLI app/tooling changes and narrowed CLI smoke targets.
 - Scoped CLI completion checks to changed CLI targets when available.
 - Added an optional CLI smoke cache and skipped changes/ markdown checks in fast policy runs.
+- Added markdownlint caching for fast policy runs.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -39,6 +40,8 @@
 - Fast policy runs skip changes/ markdown checks unless `DI_EFFECT_POLICY_CHANGES_MD=1`.
 - CLI smoke caching uses `DI_EFFECT_CLI_SMOKE_CACHE` (and optional
   `DI_EFFECT_CLI_SMOKE_CACHE_PATH`).
+- Markdown lint caching uses `DI_EFFECT_MARKDOWN_LINT_CACHE` (and optional
+  `DI_EFFECT_MARKDOWN_LINT_CACHE_PATH`).
 
 ---
 
@@ -48,6 +51,7 @@
 - CLI inventory now preserves version decimals like 3.6 in the purpose field.
 - CLI smoke/inventory/completions now skip when no CLI app or tooling changes are detected.
 - CLI smoke can reuse cached results for unchanged CLI scripts in fast policy runs.
+- Markdown lint can reuse cached results for unchanged markdown targets in fast policy runs.
 
 ---
 

@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import hashlib
+import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,6 +17,8 @@ from typing import Sequence
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -33,6 +38,10 @@ from scripts._shared._tooling import run_command
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_CONFIG = MARKDOWNLINT_CONFIG
+CACHE_ENV = 'DI_EFFECT_MARKDOWN_LINT_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_MARKDOWN_LINT_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/markdownlint.json')
 
 # ============================================================================
 # CLI
@@ -56,12 +65,22 @@ app = typer.Typer(help='Run markdownlint-cli2 for the repo.', add_completion=Fal
 def run(
     ctx: typer.Context,
     config: str = LINT_CONFIG_OPTION,
+    cache: Optional[bool] = typer.Option(
+        None,
+        '--cache/--no-cache',
+        help='Use cache to skip markdownlint when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = typer.Option(
+        None,
+        '--cache-path',
+        help='Cache file path override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
-    args = SimpleNamespace(config=config, paths=paths)
+    args = SimpleNamespace(config=config, paths=paths, cache=cache, cache_path=cache_path)
     apply_cli_options(
         ctx,
         args,
@@ -80,8 +99,21 @@ def run(
         if not md_paths:
             emit_line('No markdown files to check.')
             return 0
+        cache_enabled = _resolve_cache_enabled(args.cache)
+        cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
+        cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
+        fingerprint = _compute_fingerprint(config_path, md_paths, root)
+        if cache_enabled and cache_entries is not None and fingerprint:
+            cache_key = _cache_key(config_path)
+            cached = cache_entries.get(cache_key, {})
+            if cached.get('fingerprint') == fingerprint:
+                emit_line('Markdown lint cache hit; skipping.')
+                return 0
         scoped_config = _write_scoped_config(config_path, md_paths, root)
-        return _run_markdownlint(scoped_config, [], root)
+        exit_code = _run_markdownlint(scoped_config, [], root)
+        if cache_enabled and cache_entries is not None and fingerprint:
+            _update_cache(cache_path, cache_entries, config_path, fingerprint)
+        return exit_code
     return _run_markdownlint(config_path, [], root)
 
 
@@ -116,6 +148,93 @@ def _select_command() -> Sequence[str]:
     if len(cmd) == 1:
         return _wrap_cmd(cmd[0])
     return _wrap_cmd(cmd[0]) + list(cmd[1:])
+
+
+def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    if value is not None:
+        return value
+    raw = os.environ.get(CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    if value:
+        return Path(value).expanduser().resolve()
+    raw = os.environ.get(CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _cache_key(config_path: Path) -> str:
+    return config_path.resolve().as_posix()
+
+
+def _load_cache(path: Path) -> dict:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cache(path: Path, entries: dict) -> None:
+    payload = {'version': CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:
+    resolved: List[Path] = []
+    for path in paths:
+        normalized = path if path.is_absolute() else root / path
+        resolved.append(normalized.resolve())
+    return resolved
+
+
+def _compute_fingerprint(config_path: Path, md_paths: List[Path], root: Path) -> Optional[str]:
+    try:
+        config_stat = config_path.stat()
+    except OSError:
+        return None
+    tokens = [
+        '{0}:{1}:{2}'.format(
+            config_path.resolve().as_posix(), config_stat.st_mtime_ns, config_stat.st_size
+        )
+    ]
+    for path in sorted(_normalize_fingerprint_paths(md_paths, root)):
+        try:
+            stat = path.stat()
+        except OSError:
+            return None
+        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
+def _update_cache(
+    cache_path: Optional[Path],
+    cache_entries: Optional[dict],
+    config_path: Path,
+    fingerprint: str,
+) -> None:
+    if cache_path is None or cache_entries is None:
+        return
+    cache_entries[_cache_key(config_path)] = {
+        'fingerprint': fingerprint,
+    }
+    _save_cache(cache_path, cache_entries)
 
 
 def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:
