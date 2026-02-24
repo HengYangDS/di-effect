@@ -39,15 +39,16 @@
 
 ## Spec Delta
 
--
+- None.
 
 ---
 
-## un_tests now enforces coverage thresholds after pytest using XML + epsilon tolerance.
+## Notes
 
-un_architecture_graphs and un_public_api_inventory support --changed-only with --base/--head.
-
-- New env flags: DI_EFFECT_TEST_DURATIONS, DI_EFFECT_COV_EPSILON.
+- `un_tests` now enforces coverage thresholds after pytest using XML + epsilon tolerance.
+- `un_architecture_graphs` and `un_public_api_inventory` support `--changed-only` with
+  `--base`/`--head`.
+- New env flags: `DI_EFFECT_TEST_DURATIONS`, `DI_EFFECT_COV_EPSILON`.
 
 ---
 
@@ -60,9 +61,14 @@ un_architecture_graphs and un_public_api_inventory support --changed-only with -
 
 ## Validation
 
-- python -m scripts.run.run_policy
-- python -m scripts.run.run_tests
-- python -m pytest -q -o addopts= tests/unit/di_effect_compat/test_optional.py
+```powershell
+python -m scripts.run.run_policy
+python -m pytest -q -o addopts= `
+  tests/unit/di_effect_compat/test_optional.py `
+  tests/unit/di_effect_compat/test_metadata.py `
+  tests/unit/di_effect_compat/test_zoneinfo.py `
+  tests/unit/di_effect_stdlib/test_logging_formatting.py
+```
 
 ---
 
