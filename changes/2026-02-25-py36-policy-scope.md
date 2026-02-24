@@ -26,6 +26,7 @@
 - Reduced CLI smoke inventory overhead and tightened its cache fingerprint.
 - Added module layout caching for fast policy runs.
 - Added BOM/line ending caching for fast policy runs.
+- Tightened CLI inventory cache inputs to CLI scripts and inventory logic.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -101,6 +102,7 @@
 - Module layout checks can reuse cached results for unchanged changed-only targets in fast policy
   runs.
 - BOM/line ending checks can reuse cached results for unchanged sources in fast policy runs.
+- CLI inventory cache inputs now avoid unrelated script changes.
 
 ---
 

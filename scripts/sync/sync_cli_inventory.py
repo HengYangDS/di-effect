@@ -18,13 +18,12 @@ from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from scripts._shared import _cli_inventory as cli_inventory
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._cli_inventory import build_cli_inventory
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts._shared._git_utils import git_ls_files
 from scripts._shared._mdformat_utils import format_markdown
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import CLI_PACKAGE
@@ -95,7 +94,7 @@ def _escape_cell(value: str) -> str:
 def _build_table() -> List[str]:
     """Build table."""
     root = repo_root()
-    entries = build_cli_inventory(root)
+    entries = cli_inventory.build_cli_inventory(root)
     lines = [
         '| Command | Purpose | Source |',
         '| --- | --- | --- |',
@@ -189,10 +188,9 @@ def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
 
 
 def _collect_cli_sources(root: Path) -> List[Path]:
-    candidates = git_ls_files(root, ['scripts', 'tools'], include_untracked=True) or []
     entries: List[Path] = []
     seen = set()
-    for path in candidates:
+    for path in cli_inventory.iter_cli_scripts(root):
         resolved = path.resolve()
         if resolved in seen:
             continue
@@ -211,6 +209,9 @@ def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) 
     script_token = _script_token()
     if script_token:
         tokens.append('script:{0}'.format(script_token))
+    cli_inventory_path = Path(cli_inventory.__file__).resolve()
+    if not _append_stat_tokens(tokens, [cli_inventory_path]):
+        return None
 
     config_path = (config_dir / '.mdformat.toml') if config_dir else None
     if config_path and config_path.exists() and not _append_stat_tokens(tokens, [config_path]):
