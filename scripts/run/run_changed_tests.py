@@ -5,7 +5,6 @@
 # ============================================================================
 
 import os
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,6 +24,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._git_utils import git_diff_files
 from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._run_tests_args import append_run_tests_args
 from scripts._shared._script_utils import EXAMPLES_DIRNAME
@@ -80,8 +80,6 @@ PYTEST_ARGS_OPTION = typer.Option(
     '--pytest-args',
     help='Additional pytest args (repeatable).',
 )
-
-# Helpers
 
 
 @app.command()
@@ -251,20 +249,6 @@ def _resolve_base(root: Path, base: Optional[str]) -> str:
     return resolve_diff_base(root, base, use_upstream=True)
 
 
-def _git_changed_files(root: Path, base: str, head: str) -> List[str]:
-    """Return git changed files."""
-    result = subprocess.run(
-        ['git', 'diff', '--name-only', f'{base}...{head}'],
-        cwd=str(root),
-        check=False,
-        capture_output=True,
-        universal_newlines=True,
-    )
-    if result.returncode != 0:
-        return []
-    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
-
-
 def _normalize_path(path: str) -> str:
     """Normalize path."""
     return path.replace('\\', '/')
@@ -371,7 +355,7 @@ def _run(args, remainder: List[str]) -> int:
             alternatives=['explicit --base'],
             reason='ensure diff-based selection without manual input',
         )
-    files = _git_changed_files(root, base, args.head)
+    files = git_diff_files(root, base, args.head, merge_base=True) or []
     selected = sorted(_collect_tests(root, files, args.include_integration, args.include_e2e))
 
     pytest_args: List[str] = []

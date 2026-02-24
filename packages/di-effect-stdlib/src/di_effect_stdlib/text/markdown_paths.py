@@ -15,7 +15,7 @@ from typing import List
 from typing import Optional
 from typing import Set
 
-from di_effect_stdlib.io.paths import normalize_path
+from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 
 # ============================================================================
 # Exports
@@ -62,83 +62,5 @@ def iter_markdown_paths(
     Returns:
         List[Path]: Markdown file paths under root.
     """
-    roots = skip_roots or DEFAULT_SKIP_ROOTS
-    if paths:
-        return _expand_paths(root, paths, roots)
-    return _walk_root(root, roots)
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _is_excluded(rel_path: Path, skip_roots: Set[str]) -> bool:
-    return bool(rel_path.parts) and rel_path.parts[0] in skip_roots
-
-
-def _expand_paths(root: Path, paths: Iterable[Path], skip_roots: Set[str]) -> List[Path]:
-    expanded: List[Path] = []
-    seen = set()
-    for raw in paths:
-        path = normalize_path(raw, root)
-        try:
-            rel_path = path.relative_to(root)
-        except ValueError:
-            continue
-        if path.is_dir():
-            _expand_dir_paths(root, path, skip_roots, seen, expanded)
-            continue
-        _expand_file_path(path, rel_path, skip_roots, seen, expanded)
-    return expanded
-
-
-def _expand_dir_paths(
-    root: Path,
-    path: Path,
-    skip_roots: Set[str],
-    seen: Set[Path],
-    expanded: List[Path],
-) -> None:
-    for md_path in sorted(path.rglob('*.md')):
-        if not md_path.is_file():
-            continue
-        try:
-            rel_md = md_path.relative_to(root)
-        except ValueError:
-            continue
-        if _is_excluded(rel_md, skip_roots):
-            continue
-        if md_path in seen:
-            continue
-        seen.add(md_path)
-        expanded.append(md_path)
-
-
-def _expand_file_path(
-    path: Path,
-    rel_path: Path,
-    skip_roots: Set[str],
-    seen: Set[Path],
-    expanded: List[Path],
-) -> None:
-    if not path.is_file() or path.suffix.lower() != '.md':
-        return
-    if _is_excluded(rel_path, skip_roots):
-        return
-    if path in seen:
-        return
-    seen.add(path)
-    expanded.append(path)
-
-
-def _walk_root(root: Path, skip_roots: Set[str]) -> List[Path]:
-    candidates: List[Path] = []
-    for path in sorted(root.rglob('*.md')):
-        if not path.is_file():
-            continue
-        rel_path = path.relative_to(root)
-        if _is_excluded(rel_path, skip_roots):
-            continue
-        candidates.append(path)
-    return candidates
+    roots = DEFAULT_SKIP_ROOTS if skip_roots is None else skip_roots
+    return iter_paths_by_suffix(root, paths, suffixes=('.md',), skip_roots=roots)

@@ -12,6 +12,7 @@ from typing import List
 from typing import Tuple
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import package_src_paths
@@ -65,8 +66,7 @@ SCRIPT_TOML_IMPORT_PATTERN = re.compile(
 
 
 def _iter_python_files(root: Path) -> Iterable[Path]:
-    for path in root.rglob('*.py'):
-        yield path
+    return iter_paths_by_suffix(root, suffixes=['.py'])
 
 
 def _check_line_imports(line: str) -> List[str]:

@@ -12,8 +12,8 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
-from scripts._shared._script_utils import normalize_path
 
 # ============================================================================
 # Exports
@@ -39,23 +39,14 @@ def resolve_doc_paths(
     """Resolve documentation paths under a root with optional filtering."""
     base = repo_root or docs_root
     normalized_exts = {ext.lower() for ext in extensions}
+    if not normalized_exts:
+        return []
     if normalized_exts == {'.md'}:
         candidates = iter_markdown_paths(base, paths or [docs_root])
         return _filter_under_root(candidates, docs_root)
-    if not paths:
-        return _rglob_by_extensions(docs_root, normalized_exts)
-    expanded: List[Path] = []
-    seen = set()
-    for raw in paths:
-        resolved = normalize_path(raw, base)
-        if resolved.is_dir():
-            candidates = _rglob_by_extensions(resolved, normalized_exts)
-        elif resolved.suffix.lower() in normalized_exts:
-            candidates = [resolved]
-        else:
-            continue
-        expanded.extend(_filter_under_root(candidates, docs_root, seen=seen))
-    return sorted(expanded)
+    search_paths = list(paths) if paths else [docs_root]
+    candidates = iter_paths_by_suffix(base, search_paths, suffixes=sorted(normalized_exts))
+    return _filter_under_root(candidates, docs_root)
 
 
 def resolve_worker_count(jobs: int, total: int, *, default_max: int) -> int:
@@ -74,13 +65,6 @@ def resolve_worker_count(jobs: int, total: int, *, default_max: int) -> int:
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _rglob_by_extensions(root: Path, extensions: Iterable[str]) -> List[Path]:
-    paths: List[Path] = []
-    for ext in extensions:
-        paths.extend(root.rglob(f'*{ext}'))
-    return sorted(paths)
 
 
 def _filter_under_root(

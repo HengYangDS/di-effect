@@ -6,7 +6,6 @@
 
 import os
 import re
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
@@ -24,6 +23,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import git_ls_files
 from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import SCRIPTS_DIRNAME
@@ -93,27 +93,6 @@ def run(
 # ============================================================================
 
 
-def _git_ls_files(root: Path, pathspecs: Sequence[str]) -> List[Path]:
-    """Return git ls files."""
-    result = subprocess.run(
-        ['git', 'ls-files', '--', *pathspecs],
-        cwd=str(root),
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
-    if result.returncode != 0:
-        return []
-    files: List[Path] = []
-    for line in result.stdout.splitlines():
-        entry = line.strip()
-        if not entry or not entry.endswith('.py'):
-            continue
-        files.append(root / entry)
-    return files
-
-
 def _walk_paths(root: Path, pathspecs: Sequence[str]) -> Iterable[Path]:
     """Return walk paths."""
     for spec in pathspecs:
@@ -129,7 +108,7 @@ def _walk_paths(root: Path, pathspecs: Sequence[str]) -> Iterable[Path]:
 
 def _collect_candidates(root: Path, pathspecs: Sequence[str]) -> List[Path]:
     """Return collect candidates."""
-    files = _git_ls_files(root, pathspecs)
+    files = git_ls_files(root, pathspecs)
     if files:
         return files
     return list(_walk_paths(root, pathspecs))

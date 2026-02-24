@@ -6,14 +6,13 @@
 
 import ast
 import re
-import subprocess
 from pathlib import Path
 from typing import Iterable
 from typing import List
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 
+from ._git_utils import git_ls_files
 from ._script_utils import CLI_PACKAGE
 from ._script_utils import package_module_path
 
@@ -48,7 +47,7 @@ class CliEntry(object):
 
 
 def iter_cli_scripts(root: Path) -> Iterable[Path]:
-    candidates = _git_ls_files(root, ['scripts', 'tools'])
+    candidates = git_ls_files(root, ['scripts', 'tools'], include_untracked=True) or []
     for path in candidates:
         rel = path.relative_to(root)
         if rel.parts and rel.parts[0] == 'scripts' and rel.parts[1] == '_shared':
@@ -87,35 +86,6 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _git_ls_files_output(root: Path, args: Sequence[str], pathspecs: Sequence[str]) -> List[str]:
-    """Return git ls files output."""
-    result = subprocess.run(
-        ['git', 'ls-files', *args, '--', *pathspecs],
-        cwd=str(root),
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
-    if result.returncode != 0:
-        return []
-    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
-
-
-def _git_ls_files(root: Path, pathspecs: Sequence[str]) -> List[Path]:
-    """Return git ls files."""
-    tracked = _git_ls_files_output(root, (), pathspecs)
-    untracked = _git_ls_files_output(root, ('--others', '--exclude-standard'), pathspecs)
-    seen = set()
-    files: List[Path] = []
-    for entry in tracked + untracked:
-        if entry in seen or not entry.endswith('.py'):
-            continue
-        seen.add(entry)
-        files.append(root / entry)
-    return files
 
 
 def _is_cli_script(path: Path) -> bool:
