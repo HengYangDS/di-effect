@@ -21,7 +21,7 @@
 ## Impacted Modules
 
 - `scripts/run/run_pydoclint.py`
-- `scripts/_shared/_markdown_paths.py`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/text/paths.py`
 - `scripts/checks/check_markdown_format.py`
 - `scripts/checks/check_markdown_line_breaks.py`
 - `scripts/checks/check_markdown_structure.py`

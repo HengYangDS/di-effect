@@ -9,15 +9,15 @@
 ## Summary
 
 - Added stdlib filesystem path helpers for normalization/formatting.
-- Promoted Markdown path enumeration into stdlib text helpers.
-- Updated scripts to import Markdown path helpers from stdlib.
+- Promoted text path enumeration into stdlib text helpers.
+- Updated scripts to import text path helpers from stdlib.
 
 ---
 
 ## Impacted Modules
 
 - `packages/di-effect-stdlib/src/di_effect_stdlib/io/paths.py`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/text/markdown_paths.py`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/text/paths.py`
 - `scripts/**`
 - `scripts/_shared/_script_utils.py`
 
@@ -43,5 +43,4 @@
 
 ## Migration Notes
 
-- Scripts now import `di_effect_stdlib.text.markdown_paths` instead of
-  `scripts._shared._markdown_paths`.
+- Scripts now import `di_effect_stdlib.text.paths` (via `iter_text_paths`).

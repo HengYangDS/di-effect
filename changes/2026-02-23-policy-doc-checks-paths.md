@@ -18,7 +18,7 @@
 
 ## Impacted Modules
 
-- `scripts/_shared/_markdown_paths.py`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/text/paths.py`
 - `scripts/run/run_policy.py`
 - `scripts/checks/check_doc_anchors.py`
 - `scripts/checks/check_doc_registry.py`

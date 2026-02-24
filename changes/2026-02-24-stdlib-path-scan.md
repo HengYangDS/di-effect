@@ -27,7 +27,6 @@
 ## Impacted Modules
 
 - `packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/text/markdown_paths.py`
 - `packages/di-effect-stdlib/src/di_effect_stdlib/text/paths.py`
 - `scripts/_shared/_doc_utils.py`
 - `scripts/_shared/_pyproject_layout.py`
@@ -103,8 +102,7 @@
 
 ## Migration
 
-- Replace `di_effect_stdlib.text.markdown_paths.iter_markdown_paths` with
-  `di_effect_stdlib.text.paths.iter_text_paths(root, paths, suffixes=('.md',))`.
+- Use `di_effect_stdlib.text.paths.iter_text_paths(root, paths, suffixes=('.md',))`.
 - No compatibility shim is provided; update imports directly.
 - If a custom skip set is needed, pass `skip_roots` or `skip_parts` explicitly.
 
