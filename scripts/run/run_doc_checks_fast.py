@@ -69,6 +69,12 @@ DOC_JOBS_OPTION = typer.Option(
     help='Override doc link check parallelism.',
 )
 
+JOBS_OPTION = typer.Option(
+    None,
+    '--jobs',
+    help='Override parallel command workers.',
+)
+
 MERMAID_JOBS_OPTION = typer.Option(
     None,
     '--mermaid-jobs',
@@ -95,6 +101,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     base: Optional[str] = BASE_OPTION,
     head: Optional[str] = HEAD_OPTION,
     doc_jobs: Optional[int] = DOC_JOBS_OPTION,
+    jobs: Optional[int] = JOBS_OPTION,
     mermaid_jobs: Optional[int] = MERMAID_JOBS_OPTION,
     mermaid_cache: Optional[bool] = MERMAID_CACHE_OPTION,
     mermaid_config: Optional[str] = MERMAID_CONFIG_OPTION,
@@ -107,6 +114,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         base=base,
         head=head,
         doc_jobs=doc_jobs,
+        jobs=jobs,
         mermaid_jobs=mermaid_jobs,
         mermaid_cache=mermaid_cache,
         mermaid_config=mermaid_config,
@@ -138,7 +146,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         ssot_paths=ssot_paths,
     )
     env = apply_pythonpath(root=root)
-    exit_code = _run_commands(commands, root=root, env=env)
+    exit_code = _run_commands(commands, root=root, env=env, max_workers=args.jobs)
     if exit_code != 0:
         return exit_code
 
@@ -252,6 +260,30 @@ def _build_commands(
     ]
     commands.append(('Markdown lint', markdownlint_command))
 
+    line_break_command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_markdown_line_breaks',
+        *rel_all,
+    ]
+    commands.append(('Markdown line breaks', line_break_command))
+
+    markdown_format_command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_markdown_format',
+        *rel_all,
+    ]
+    commands.append(('Markdown format', markdown_format_command))
+
+    markdown_structure_command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_markdown_structure',
+        *rel_all,
+    ]
+    commands.append(('Markdown structure', markdown_structure_command))
+
     doc_modules_command = [
         sys.executable,
         '-m',
@@ -305,14 +337,22 @@ def _build_commands(
     return commands
 
 
-def _resolve_parallelism(task_count: int) -> int:
+def _resolve_parallelism(task_count: int, override: Optional[int]) -> int:
+    if override is not None:
+        return max(1, override)
     if task_count <= 1:
         return 1
     cpu_count = os.cpu_count() or 4
     return min(4, cpu_count, task_count)
 
 
-def _run_commands(commands: Sequence[Tuple[str, List[str]]], *, root: Path, env: dict) -> int:
+def _run_commands(
+    commands: Sequence[Tuple[str, List[str]]],
+    *,
+    root: Path,
+    env: dict,
+    max_workers: Optional[int],
+) -> int:
     if not commands:
         return 0
     primary = list(commands[:2])
@@ -327,7 +367,7 @@ def _run_commands(commands: Sequence[Tuple[str, List[str]]], *, root: Path, env:
         return 0
 
     failures = False
-    max_workers = _resolve_parallelism(len(secondary))
+    max_workers = _resolve_parallelism(len(secondary), max_workers)
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         future_map = {
             executor.submit(_run_command, label, command, root=root, env=env): label
