@@ -33,7 +33,7 @@
 
 ## Validation
 
-- Not run (wrapper behavior update only).
+- `python -m scripts.run.run_likec4 -- gen mermaid --cwd tools/likec4/models`
 
 ---
 
