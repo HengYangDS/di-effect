@@ -218,7 +218,9 @@ def _configure_output(
             _CONFIGURED['value'] = True
             return
         except Exception:
-            pass
+            _configure_stdlib_logging(normalized, stream)
+            _CONFIGURED['value'] = True
+            return
     _configure_stdlib_logging(normalized, stream)
     _CONFIGURED['value'] = True
 
@@ -257,7 +259,7 @@ def _get_logger(name: str) -> Any:
 
             return get_logger(name)
         except Exception:
-            pass
+            return logging.getLogger(name)
     return logging.getLogger(name)
 
 

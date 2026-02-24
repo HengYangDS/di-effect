@@ -1,0 +1,22 @@
+specification {
+  element layer
+}
+
+model {
+  result = layer 'Result[E,T]'
+  effect = layer 'Effect[R,E,T]'
+  computation = layer 'Computation[R,E,T]'
+  dependency = layer 'Dependency Mgmt'
+  injector = layer 'Injector Orchestration'
+
+  result -> effect
+  effect -> computation
+  computation -> dependency
+  dependency -> injector
+}
+
+views {
+  view five_layers {
+    include *
+  }
+}

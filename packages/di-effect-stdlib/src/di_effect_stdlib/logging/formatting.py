@@ -71,9 +71,11 @@ def format_message(message: str, fields: Mapping[str, Any]) -> str:
         return message
     if '{' in message:
         try:
-            return message.format(**fields)
+            formatted = message.format(**fields)
         except Exception:
-            pass
+            formatted = None
+        if formatted is not None:
+            return formatted
     suffix = format_fields(fields)
     if not suffix:
         return message
