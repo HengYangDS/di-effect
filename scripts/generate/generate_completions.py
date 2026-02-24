@@ -8,6 +8,8 @@ import importlib.util
 import io
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed
 from contextlib import redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
@@ -67,6 +69,12 @@ SHELLS_OPTION = typer.Option(
 
 CHECK_OPTION = typer.Option(False, '--check', help='Check without writing files.')
 
+JOBS_OPTION = typer.Option(
+    None,
+    '--jobs',
+    help='Parallel worker count for completion rendering.',
+)
+
 PATHS_ARGUMENT = typer.Argument(
     None,
     help='CLI script files or directories to limit completion generation.',
@@ -79,6 +87,7 @@ def run(
     output_dir: str = OUTPUT_DIR_OPTION,
     shells: Optional[List[str]] = SHELLS_OPTION,
     check: bool = CHECK_OPTION,
+    jobs: Optional[int] = JOBS_OPTION,
     paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -88,6 +97,7 @@ def run(
         output_dir=output_dir,
         shells=shells,
         check=check,
+        jobs=jobs,
         paths=paths,
     )
     apply_cli_options(
@@ -234,6 +244,24 @@ def _resolve_shells(values: Optional[List[str]]) -> Tuple[Optional[List[str]], i
     return available, 0
 
 
+def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
+    """Resolve completion worker count."""
+    if entry_count <= 1:
+        return 1
+    if requested is None:
+        env_jobs = os.environ.get('DI_EFFECT_COMPLETIONS_JOBS')
+        if env_jobs:
+            try:
+                requested = int(env_jobs)
+            except ValueError:
+                requested = None
+    if requested is None:
+        cpu_count = os.cpu_count() or 1
+        requested = min(cpu_count, 4)
+    requested = max(requested, 1)
+    return min(requested, entry_count)
+
+
 def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
     targets: List[Tuple[str, bool]] = []
     include_cli_package = False
@@ -294,32 +322,83 @@ def _build_completion_entries(root: Path) -> List[CliEntry]:
     return entries
 
 
+def _collect_entry_pending(
+    root: Path,
+    entry: CliEntry,
+    prog_name: str,
+    shells: List[str],
+    output_root: Path,
+) -> Tuple[List[Tuple[Path, str]], List[str]]:
+    pending: List[Tuple[Path, str]] = []
+    errors: List[str] = []
+    try:
+        app = _load_app(root, entry.command, entry.source)
+    except (AttributeError, ImportError, OSError, TypeError, ValueError) as exc:
+        errors.append(f'Failed to load {entry.command}: {exc}')
+        return pending, errors
+
+    for shell in shells:
+        suffix = SHELL_SUFFIXES[shell]
+        content = _render_completion(app, shell, prog_name)
+        out_path = output_root / shell / f'{prog_name}.{suffix}'
+        pending.append((out_path, content))
+    return pending, errors
+
+
 def _collect_completions(
     root: Path,
     entries,
     shells: List[str],
     output_root: Path,
+    jobs: int,
 ) -> Tuple[List[Tuple[Path, str]], List[str]]:
     """Return collect completions."""
     pending: List[Tuple[Path, str]] = []
     errors: List[str] = []
     seen_prog_names: set = set()
+    work: List[Tuple[CliEntry, str]] = []
     for entry in entries:
         prog_name = _prog_name_from_entry(entry.command, entry.source)
         if prog_name == 'di-effect' and prog_name in seen_prog_names:
             continue
         seen_prog_names.add(prog_name)
-        try:
-            app = _load_app(root, entry.command, entry.source)
-        except (AttributeError, ImportError, OSError, TypeError, ValueError) as exc:
-            errors.append(f'Failed to load {entry.command}: {exc}')
-            continue
+        work.append((entry, prog_name))
 
-        for shell in shells:
-            suffix = SHELL_SUFFIXES[shell]
-            content = _render_completion(app, shell, prog_name)
-            out_path = output_root / shell / f'{prog_name}.{suffix}'
-            pending.append((out_path, content))
+    if jobs <= 1:
+        for entry, prog_name in work:
+            entry_pending, entry_errors = _collect_entry_pending(
+                root, entry, prog_name, shells, output_root
+            )
+            pending.extend(entry_pending)
+            errors.extend(entry_errors)
+        return pending, errors
+
+    results: List[Tuple[int, List[Tuple[Path, str]], List[str]]] = []
+    with ThreadPoolExecutor(max_workers=jobs) as executor:
+        future_map = {
+            executor.submit(
+                _collect_entry_pending,
+                root,
+                entry,
+                prog_name,
+                shells,
+                output_root,
+            ): idx
+            for idx, (entry, prog_name) in enumerate(work)
+        }
+        for future in as_completed(future_map):
+            idx = future_map[future]
+            try:
+                entry_pending, entry_errors = future.result()
+            except Exception as exc:
+                entry = work[idx][0]
+                entry_pending = []
+                entry_errors = [f'Failed to load {entry.command}: {exc}']
+            results.append((idx, entry_pending, entry_errors))
+
+    for _, entry_pending, entry_errors in sorted(results, key=lambda item: item[0]):
+        pending.extend(entry_pending)
+        errors.extend(entry_errors)
     return pending, errors
 
 
@@ -364,7 +443,8 @@ def _run(args) -> int:
             emit_line('No CLI entries to generate completions for.')
             return 0
     output_root = Path(args.output_dir)
-    pending, errors = _collect_completions(root, entries, shells, output_root)
+    jobs = _resolve_jobs(len(entries), args.jobs)
+    pending, errors = _collect_completions(root, entries, shells, output_root, jobs)
 
     if errors:
         emit_line('Completion generation errors:')
