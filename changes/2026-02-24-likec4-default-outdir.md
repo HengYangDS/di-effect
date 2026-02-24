@@ -9,6 +9,8 @@
 ## Summary
 
 - Default LikeC4 Mermaid output to `var/artifacts/likec4` when using the wrapper.
+- Clean default output dir on each run (opt out with `DI_EFFECT_LIKEC4_CLEAN=0`).
+- Add optional CI gating and runbook guidance for LikeC4 Mermaid generation.
 
 ---
 
@@ -16,6 +18,10 @@
 
 - `scripts/run/run_likec4.py`
 - `tools/likec4/README.md`
+- `.config/ci/README.md`
+- `.config/ci/github-actions.yml.template`
+- `.config/ci/gitlab-ci.yml.template`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
 
 ---
 
@@ -28,12 +34,14 @@
 ## Risks
 
 - Low: wrapper injects `--outdir` only for `gen mermaid` when not already set.
+- Low: default clean step deletes only `var/artifacts/likec4` (opt out via env).
 
 ---
 
 ## Validation
 
 - `python -m scripts.run.run_likec4 -- gen mermaid --cwd tools/likec4/models`
+- `python -m scripts.sync.update_design_doc_counts`
 
 ---
 

@@ -7,6 +7,8 @@ on:
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_NO_PYTHON_VERSION_WARNING: "1"
+  DI_EFFECT_LIKEC4: "0"
+  DI_EFFECT_LIKEC4_CLEAN: "1"
   ENABLE_PYDANTIC2_PROFILES: "0"
 
 jobs:
@@ -30,6 +32,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
+      - name: Setup Node
+        if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
       - &upgrade-pip
         name: Upgrade pip
         run: python -m pip install --upgrade pip
@@ -55,6 +63,9 @@ jobs:
           # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
       - name: IDE settings
         run: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+      - name: LikeC4 mermaid
+        if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
+        run: python -m scripts.run.run_likec4 -- gen mermaid --cwd tools/likec4/models
       - name: Policy gates
         run: |
           if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" = "1" ]; then
@@ -68,6 +79,12 @@ jobs:
           else
             python -m scripts.run.run_policy
           fi
+      - name: Upload LikeC4 artifacts
+        if: ${{ env.DI_EFFECT_LIKEC4 == '1' && always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: likec4-mermaid
+          path: var/artifacts/likec4
 
   # ---------------------------------------------------------------------------
   # Default Test Suite

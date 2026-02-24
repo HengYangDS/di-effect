@@ -11,9 +11,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -29,6 +31,7 @@ TOOLS_ROOT = SCRIPT_ROOT / 'tools' / 'likec4'
 STATE_ROOT = SCRIPT_ROOT / 'var' / 'tools' / 'likec4'
 CACHE_ROOT = SCRIPT_ROOT / 'var' / 'tools' / 'npm-cache'
 OUTPUT_ROOT = SCRIPT_ROOT / 'var' / 'artifacts' / 'likec4'
+_LIKEC4_CLEAN_ENV = 'DI_EFFECT_LIKEC4_CLEAN'
 _MERMAID_COMMAND_MIN_LEN = 2
 
 # ============================================================================
@@ -98,7 +101,9 @@ def run(
         return 1
 
     command_args = args.command or ['--help']
-    command_args = _apply_default_outdir(command_args)
+    command_args, use_default_outdir = _apply_default_outdir(command_args)
+    if use_default_outdir:
+        _prepare_output_root()
     return subprocess.run(
         [str(tool_bin), *command_args],
         cwd=cwd_value,
@@ -116,12 +121,12 @@ def _likec4_bin_path(state_root: Path) -> Path:
     return state_root / 'node_modules' / '.bin' / name
 
 
-def _apply_default_outdir(command: List[str]) -> List[str]:
+def _apply_default_outdir(command: List[str]) -> Tuple[List[str], bool]:
     if not _is_mermaid_codegen(command):
-        return command
+        return command, False
     if _command_has_outdir(command):
-        return command
-    return [*command, '--outdir', str(OUTPUT_ROOT)]
+        return command, False
+    return [*command, '--outdir', str(OUTPUT_ROOT)], True
 
 
 def _is_mermaid_codegen(command: List[str]) -> bool:
@@ -137,6 +142,12 @@ def _command_has_outdir(command: List[str]) -> bool:
         if arg.startswith(('--outdir=', '-o=')):
             return True
     return False
+
+
+def _prepare_output_root() -> None:
+    if get_env_bool(_LIKEC4_CLEAN_ENV, default=True):
+        shutil.rmtree(OUTPUT_ROOT, ignore_errors=True)
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
 
 
 def _sync_tool_config(state_root: Path) -> None:
