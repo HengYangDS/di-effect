@@ -58,6 +58,7 @@ and assumption schema.
 | `python -m scripts.checks.check_no_cjk`                            | Check SSOT docs for CJK characters.                                      | `scripts/checks/check_no_cjk.py`                            |
 | `python -m scripts.checks.check_optional_dependencies`             | Validate optional() usage against package optional-dependencies.         | `scripts/checks/check_optional_dependencies.py`             |
 | `python -m scripts.checks.check_optional_extras`                   | Validate optional dependency groups for SSOT/MECE.                       | `scripts/checks/check_optional_extras.py`                   |
+| `python -m scripts.checks.check_py36_compat`                       | Check Python 3.6 compatibility for source and example code.              | `scripts/checks/check_py36_compat.py`                       |
 | `python -m scripts.checks.check_pyproject_layout`                  | Check pyproject.                                                         | `scripts/checks/check_pyproject_layout.py`                  |
 | `python -m scripts.checks.check_ssot_metadata`                     | Validate SSOT metadata blocks include required fields.                   | `scripts/checks/check_ssot_metadata.py`                     |
 | `python -m scripts.checks.check_superseded_adr_refs`               | Fail if superseded ADRs are referenced without annotation.               | `scripts/checks/check_superseded_adr_refs.py`               |
@@ -101,7 +102,7 @@ and assumption schema.
 | `python -m scripts.run.run_import_linter`                          | Run Import Linter with repo-standard configuration.                      | `scripts/run/run_import_linter.py`                          |
 | `python -m scripts.run.run_integration_stack`                      | Manage the integration docker compose stack.                             | `scripts/run/run_integration_stack.py`                      |
 | `python -m scripts.run.run_integration_suite`                      | Run integration stack and connector tests.                               | `scripts/run/run_integration_suite.py`                      |
-| `python -m scripts.run.run_legacy_matrix`                          | Run a fast Python 3.                                                     | `scripts/run/run_legacy_matrix.py`                          |
+| `python -m scripts.run.run_legacy_matrix`                          | Run a fast Python 3.6/3.7 smoke matrix via run_matrix_tests.             | `scripts/run/run_legacy_matrix.py`                          |
 | `python -m scripts.run.run_likec4`                                 | Run LikeC4 CLI with repo-standard tooling layout.                        | `scripts/run/run_likec4.py`                                 |
 | `python -m scripts.run.run_markdown_format`                        | Format Markdown files with mdformat.                                     | `scripts/run/run_markdown_format.py`                        |
 | `python -m scripts.run.run_matrix_tests`                           | Run test matrix across multiple Python versions.                         | `scripts/run/run_matrix_tests.py`                           |

@@ -40,6 +40,7 @@ from scripts._shared._script_utils import TOOLS_DIRNAME
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import package_module_path
+from scripts._shared._script_utils import package_src_paths
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -385,6 +386,52 @@ def _collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> L
     return _collect_changed_package_python_targets(root, changed_files)
 
 
+def _path_under_roots(path: Path, roots: List[Path]) -> bool:
+    """Return whether path is under any of the roots."""
+    for root in roots:
+        try:
+            path.relative_to(root)
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def _py36_allowed_roots(root: Path) -> List[Path]:
+    """Return roots scanned by the Python 3.6 compatibility check."""
+    roots = [path.resolve() for path in package_src_paths(root)]
+    for extra in (EXAMPLES_DIRNAME, TESTS_DIRNAME, SCRIPTS_DIRNAME):
+        path = (root / extra).resolve()
+        if path.exists():
+            roots.append(path)
+    return roots
+
+
+def _collect_py36_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+    """Return changed Python targets for Python 3.6 compatibility."""
+    if not changed_files:
+        return []
+    allowed_roots = _py36_allowed_roots(root)
+    if not allowed_roots:
+        return []
+    normalized = _normalize_changed(changed_files)
+    targets: List[str] = []
+    seen = set()
+    for path in normalized:
+        if not path.endswith('.py'):
+            continue
+        full_path = (root / Path(path)).resolve()
+        if not full_path.is_file():
+            continue
+        if not _path_under_roots(full_path, allowed_roots):
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        targets.append(path)
+    return targets
+
+
 def _collect_changed_package_python_targets(
     root: Path, changed_files: Optional[List[str]]
 ) -> List[str]:
@@ -481,6 +528,28 @@ def _append_mypy_step(
             command,
             requires=['python', 'pyproject'],
         )
+    )
+
+
+def _build_py36_step(
+    root: Path,
+    *,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+) -> Optional[dict]:
+    """Build the Python 3.6 compatibility step when applicable."""
+    py36_targets: Optional[List[str]] = None
+    if changed_only and changed_files is not None:
+        py36_targets = _collect_py36_targets(root, changed_files)
+        if not py36_targets:
+            return None
+    command = [sys.executable, 'scripts/checks/check_py36_compat.py']
+    if py36_targets:
+        command.extend(py36_targets)
+    return _make_step(
+        'Check Python 3.6 compatibility',
+        command,
+        requires=['python'],
     )
 
 
@@ -616,6 +685,11 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         if cli_targets
         else [sys.executable, 'scripts/checks/check_cli_smoke.py']
     )
+    py36_step = _build_py36_step(
+        root,
+        changed_only=changed_only,
+        changed_files=changed_files,
+    )
     doc_checks_enabled = not (
         docs_changed_only and docs_scoped_files is not None and not markdown_targets
     )
@@ -690,11 +764,7 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
             [sys.executable, 'scripts/checks/check_package_build_targets.py'],
             requires=['packages', 'pyproject'],
         ),
-        _make_step(
-            'Check Python 3.6 compatibility',
-            [sys.executable, 'scripts/checks/check_py36_compat.py'],
-            requires=['python'],
-        ),
+        *([py36_step] if py36_step else []),
         _make_step(
             'Check CLI framework',
             [sys.executable, 'scripts/checks/check_cli_framework.py'],

@@ -115,6 +115,84 @@ jobs:
   # ---------------------------------------------------------------------------
   # Default Test Suite
   # ---------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
+  # Documentation Checks
+  # ---------------------------------------------------------------------------
+  docs:
+    runs-on: ubuntu-latest
+    needs: policy
+    steps:
+      - *checkout
+      - *setup-python-312
+      - *upgrade-pip
+      - *install-dev-deps-lock
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+      - name: Doc checks
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
+            python -m scripts.run.run_doc_checks
+          else
+            python -m scripts.run.run_doc_checks --skip-docs-linkcheck
+          fi
+      - name: Doc metrics
+        run: python -m scripts.checks.check_doc_metrics
+      - name: Upload doc artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-artifacts
+          path: var/artifacts/docs
+
+  # ---------------------------------------------------------------------------
+  # Architecture + Dependency Graphs
+  # ---------------------------------------------------------------------------
+  architecture:
+    runs-on: ubuntu-latest
+    needs: policy
+    env:
+      GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+    steps:
+      - *checkout
+      - *setup-python-312
+      - *upgrade-pip
+      - *install-dev-deps-lock
+      - name: Architecture graphs
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
+            python -m scripts.run.run_architecture_graphs --skip-likec4
+          else
+            base=""
+            head=""
+            if [ -n "${GITHUB_BASE_SHA:-}" ]; then
+              base="${GITHUB_BASE_SHA}"
+              head="${GITHUB_SHA}"
+            elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+              base="${GITHUB_EVENT_BEFORE}"
+              head="${GITHUB_SHA}"
+            fi
+            if [ -n "${base}" ]; then
+              python -m scripts.run.run_architecture_graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
+            else
+              python -m scripts.run.run_architecture_graphs --changed-only --skip-likec4
+            fi
+          fi
+      - name: Upload architecture artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-diagrams
+          path: |
+            var/artifacts/diagrams
+            var/reports/architecture
+
+  # ---------------------------------------------------------------------------
+  # Default Test Suite
+  # ---------------------------------------------------------------------------
   tests:
     runs-on: ubuntu-latest
     needs: policy

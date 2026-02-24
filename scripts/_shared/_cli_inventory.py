@@ -102,10 +102,18 @@ def _first_sentence(text: str) -> str:
     text = text.strip()
     if not text:
         return ''
-    for end in ('.', '!', '?'):
-        idx = text.find(end)
-        if idx != -1:
-            return text[: idx + 1]
+    length = len(text)
+    for idx, ch in enumerate(text):
+        if ch not in {'.', '!', '?'}:
+            continue
+        if (
+            ch == '.'
+            and 0 < idx < length - 1
+            and text[idx - 1].isdigit()
+            and text[idx + 1].isdigit()
+        ):
+            continue
+        return text[: idx + 1]
     return text
 
 
