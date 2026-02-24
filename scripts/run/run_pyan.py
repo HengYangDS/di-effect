@@ -14,6 +14,7 @@ from typing import Optional
 
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -186,7 +187,7 @@ def _iter_py_files(paths: Iterable[Path], *, exclude_patterns: List[str]) -> Lis
             continue
         if not path.is_dir():
             continue
-        for child in path.rglob('*.py'):
+        for child in iter_paths_by_suffix(path, suffixes=['.py'], skip_parts=_SKIP_DIRS):
             if _should_skip(child, exclude_patterns=exclude_patterns):
                 continue
             files.append(child)

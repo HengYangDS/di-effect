@@ -16,6 +16,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
@@ -142,10 +143,12 @@ def _context_for_path(root: Path, path: Path) -> str:
 
 def _iter_py_files(root: Path) -> Iterable[Path]:
     """Return iter py files."""
-    for path in root.rglob('*.py'):
-        if '__pycache__' in path.parts:
-            continue
-        yield path
+    return iter_paths_by_suffix(
+        root,
+        suffixes=['.py'],
+        skip_roots={'var'},
+        skip_parts={'__pycache__'},
+    )
 
 
 def _strip_blank_edges(lines: List[str]) -> List[str]:

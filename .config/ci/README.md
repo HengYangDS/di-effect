@@ -20,6 +20,8 @@ file that matches your hosting platform.
 - Additional jobs validate pydantic v1 vs v2 compatibility using optional lockfiles.
 - Pydantic2 profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in
   CI to avoid dependency conflicts.
+- Policy jobs can run changed-only when a base SHA is available; disable with
+  `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
 
 ---
 

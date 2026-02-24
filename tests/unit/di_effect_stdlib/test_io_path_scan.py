@@ -60,3 +60,37 @@ def test_iter_paths_by_suffix_filters_file(tmp_path):
         suffixes=['.md'],
     )
     assert results == []
+
+
+def test_iter_paths_by_glob_matches_patterns(tmp_path):
+    config_dir = tmp_path / 'config'
+    config_dir.mkdir()
+    env_path = config_dir / 'environment.yml'
+    env_path.write_text('ok', encoding='utf-8')
+    baseline_path = config_dir / 'lint-baseline.json'
+    baseline_path.write_text('ok', encoding='utf-8')
+
+    results = path_scan.iter_paths_by_glob(
+        tmp_path,
+        ['environment.yml', '*-baseline.json'],
+    )
+    assert env_path in results
+    assert baseline_path in results
+
+
+def test_iter_paths_by_glob_skip_parts(tmp_path):
+    cache_dir = tmp_path / 'cache' / '__pycache__'
+    cache_dir.mkdir(parents=True)
+    cache_path = cache_dir / 'skip.py'
+    cache_path.write_text('ok', encoding='utf-8')
+
+    ok_path = tmp_path / 'ok.py'
+    ok_path.write_text('ok', encoding='utf-8')
+
+    results = path_scan.iter_paths_by_glob(
+        tmp_path,
+        ['*.py'],
+        skip_parts={'__pycache__'},
+    )
+    assert ok_path in results
+    assert cache_path not in results

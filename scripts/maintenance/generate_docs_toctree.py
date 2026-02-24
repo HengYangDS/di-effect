@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import List
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.text import write_text
 from scripts._shared._script_utils import repo_root
 
@@ -29,13 +30,13 @@ EXCLUDE_FILES = {Path('index.rst')}
 
 def _iter_docs() -> List[str]:
     docnames: List[str] = []
-    for path in DOCS_ROOT.rglob('*'):
-        if path.suffix not in {'.md', '.rst'}:
-            continue
+    for path in iter_paths_by_suffix(
+        DOCS_ROOT,
+        suffixes=['.md', '.rst'],
+        skip_parts=EXCLUDE_DIRS,
+    ):
         rel = path.relative_to(DOCS_ROOT)
         if rel in EXCLUDE_FILES:
-            continue
-        if any(part in EXCLUDE_DIRS for part in rel.parts):
             continue
         docnames.append(rel.with_suffix('').as_posix())
     return sorted(set(docnames))

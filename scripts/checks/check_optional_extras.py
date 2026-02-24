@@ -16,6 +16,7 @@ from typing import Set
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -81,11 +82,7 @@ def run(
 
 
 def _iter_pyprojects(root: Path) -> Iterable[Path]:
-    for path in sorted(root.rglob('pyproject.toml')):
-        rel_parts = path.relative_to(root).parts
-        if any(part in EXCLUDED_PARTS for part in rel_parts):
-            continue
-        yield path
+    return iter_paths_by_glob(root, ['pyproject.toml'], skip_parts=EXCLUDED_PARTS)
 
 
 def _collect_duplicates(values: List[str]) -> Set[str]:

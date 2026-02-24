@@ -13,6 +13,7 @@ from typing import Optional
 
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -96,7 +97,7 @@ def _has_outputs(path: Path) -> bool:
     """Return whether outputs."""
     if not path.exists():
         return False
-    return any(entry.is_file() for entry in path.rglob('*'))
+    return bool(iter_paths_by_glob(path, ['*']))
 
 
 # ============================================================================

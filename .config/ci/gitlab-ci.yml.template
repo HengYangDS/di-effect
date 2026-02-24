@@ -20,6 +20,7 @@ variables:
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
   DI_EFFECT_MERMAID_JOBS: "8"
+  DI_EFFECT_POLICY_CHANGED_ONLY: "1"
   ENABLE_PYDANTIC2_PROFILES: "0"
 
 cache:
@@ -59,7 +60,18 @@ policy:
   stage: policy
   script:
     - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
-    - python -m scripts.run.run_policy
+    - |
+      if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" = "1" ]; then
+        if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+          python -m scripts.run.run_policy --changed-only --base "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" --head "${CI_COMMIT_SHA}"
+        elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+          python -m scripts.run.run_policy --changed-only --base "${CI_COMMIT_BEFORE_SHA}" --head "${CI_COMMIT_SHA}"
+        else
+          python -m scripts.run.run_policy
+        fi
+      else
+        python -m scripts.run.run_policy
+      fi
 
 legacy:
   stage: legacy

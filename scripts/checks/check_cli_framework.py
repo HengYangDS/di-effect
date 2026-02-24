@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import os
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,6 +16,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -99,11 +99,8 @@ def _walk_paths(root: Path, pathspecs: Sequence[str]) -> Iterable[Path]:
         start = root / spec
         if not start.exists():
             continue
-        for dirpath, dirnames, filenames in os.walk(str(start), topdown=True):
-            dirnames[:] = [name for name in dirnames if name not in EXCLUDED_DIRS]
-            for filename in filenames:
-                if filename.endswith('.py'):
-                    yield Path(dirpath) / filename
+        for path in iter_paths_by_glob(start, ['*.py'], skip_parts=EXCLUDED_DIRS):
+            yield path
 
 
 def _collect_candidates(root: Path, pathspecs: Sequence[str]) -> List[Path]:

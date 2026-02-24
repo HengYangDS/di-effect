@@ -19,6 +19,9 @@ jobs:
       DI_EFFECT_CLI_SMOKE_JOBS: "8"
       DI_EFFECT_MERMAID_CACHE: "1"
       DI_EFFECT_MERMAID_JOBS: "8"
+      DI_EFFECT_POLICY_CHANGED_ONLY: "1"
+      GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      GITHUB_EVENT_BEFORE: ${{ github.event.before }}
     steps:
       - &checkout
         uses: actions/checkout@v4
@@ -53,7 +56,18 @@ jobs:
       - name: IDE settings
         run: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
       - name: Policy gates
-        run: python -m scripts.run.run_policy
+        run: |
+          if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" = "1" ]; then
+            if [ -n "${GITHUB_BASE_SHA:-}" ]; then
+              python -m scripts.run.run_policy --changed-only --base "${GITHUB_BASE_SHA}" --head "${GITHUB_SHA}"
+            elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+              python -m scripts.run.run_policy --changed-only --base "${GITHUB_EVENT_BEFORE}" --head "${GITHUB_SHA}"
+            else
+              python -m scripts.run.run_policy
+            fi
+          else
+            python -m scripts.run.run_policy
+          fi
 
   # ---------------------------------------------------------------------------
   # Default Test Suite

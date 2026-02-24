@@ -13,6 +13,7 @@ from typing import Optional
 
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -114,9 +115,7 @@ def _find_assumption_files(base: Path, limit: int) -> List[Path]:
     if base.is_file():
         return [base]
     found: List[Path] = []
-    for path in sorted(base.rglob('assumptions.json')):
-        if not path.is_file():
-            continue
+    for path in iter_paths_by_glob(base, ['assumptions.json']):
         found.append(path)
         if limit and len(found) >= limit:
             break

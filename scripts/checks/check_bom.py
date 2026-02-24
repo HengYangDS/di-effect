@@ -9,6 +9,7 @@ from typing import Iterable
 from typing import Tuple
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
 
@@ -61,15 +62,7 @@ def _should_scan(path: Path) -> bool:
 
 
 def _iter_scan_paths(root: Path) -> Iterable[Path]:
-    for path in root.rglob('*'):
-        rel_parts = path.relative_to(root).parts
-        if any(part in EXCLUDED_PARTS for part in rel_parts):
-            continue
-        try:
-            if not path.is_file():
-                continue
-        except OSError:
-            continue
+    for path in iter_paths_by_glob(root, ['*'], skip_parts=EXCLUDED_PARTS):
         if not _should_scan(path):
             continue
         yield path

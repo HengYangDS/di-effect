@@ -19,6 +19,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -190,11 +191,11 @@ def _collect_targets(paths: Iterable[Path], root: Path, include_ssot: bool) -> L
     for path in paths:
         resolved = _normalize_path(path, root)
         if resolved.is_dir():
-            for file_path in resolved.rglob('*'):
-                if not file_path.is_file():
-                    continue
-                if file_path.suffix.lower() not in DOC_EXTENSIONS:
-                    continue
+            for file_path in iter_paths_by_suffix(
+                resolved,
+                suffixes=DOC_EXTENSIONS,
+                skip_parts={'__pycache__'},
+            ):
                 if not _should_include(file_path, root, include_ssot):
                     continue
                 targets.append(file_path)

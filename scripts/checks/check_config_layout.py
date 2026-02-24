@@ -7,6 +7,7 @@
 from pathlib import Path
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._lint_paths import BANDIT_CONFIG
 from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
@@ -79,7 +80,7 @@ def _check_runtime_env(root: Path) -> list:
 
     env_dir = root / RUNTIME_ENV_DIR
     if env_dir.is_dir():
-        for path in env_dir.rglob(RUNTIME_ENV_FILENAME):
+        for path in iter_paths_by_glob(env_dir, [RUNTIME_ENV_FILENAME]):
             rel_path = path.relative_to(root)
             issues.append(
                 f'Runtime env templates must not include {RUNTIME_ENV_FILENAME}: {rel_path}'
@@ -97,7 +98,7 @@ def _check_lint_baselines(root: Path) -> list:
     issues = []
     lint_dir = root / LINT_DIR
     if lint_dir.is_dir():
-        for path in lint_dir.rglob(LINT_BASELINE_PATTERN):
+        for path in iter_paths_by_glob(lint_dir, [LINT_BASELINE_PATTERN]):
             rel_path = path.relative_to(root)
             issues.append(f'Lint baselines must live in rules/lint/baselines: {rel_path}')
     return issues
