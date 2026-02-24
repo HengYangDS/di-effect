@@ -21,9 +21,9 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import EVIDENCE_DIR_ENV
 from di_effect_cli.runtime import EVIDENCE_LOG_ENV
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.logging.formatting import utc_now
 
 # ============================================================================
 # Exports

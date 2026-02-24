@@ -14,6 +14,7 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -23,7 +24,6 @@ from scripts._shared._evidence import EVIDENCE_DIR_OPTION
 from scripts._shared._evidence import EVIDENCE_TAG_OPTION
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import validate_evidence_options
-from scripts._shared._markdown_paths import iter_markdown_paths
 from scripts._shared._mdformat_utils import override_thematic_break_renderer
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import normalize_path

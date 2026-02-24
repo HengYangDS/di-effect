@@ -9,9 +9,9 @@ from typing import Iterable
 from typing import List
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import repo_root
-from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Config

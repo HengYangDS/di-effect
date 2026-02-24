@@ -74,6 +74,20 @@ def test_diagnostics_report_reload():
     assert len(report) >= 1
     assert list(iter(report))
 
+    assert diagnostics_core.DiagnosticsReport.from_payload(report) is report
+
+    raw_report = diagnostics_core.DiagnosticsReport.from_payload('raw')
+    assert raw_report.payload == {'value': 'raw'}
+
+    manual = diagnostics_core.DiagnosticsReport(code='C2', message='m2', payload={'x': 1})
+    data = manual.to_dict()
+    assert data['code'] == 'C2'
+    assert data['message'] == 'm2'
+    assert manual['code'] == 'C2'
+    assert manual['message'] == 'm2'
+    assert set(iter(manual)) == {'x', 'code', 'message'}
+    assert len(manual) == 3
+
 
 def test_core_exceptions_reload():
     base_path = importlib.util.find_spec('di_effect_core.exceptions.base').origin

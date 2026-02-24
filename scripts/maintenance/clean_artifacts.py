@@ -42,6 +42,7 @@ LEGACY_PATTERNS = [
     'coverage.xml',
     'junit.xml',
     '.hypothesis',
+    '.import_linter_cache',
     '.mypy_cache',
     '.pytest_cache',
     '.ruff_cache',

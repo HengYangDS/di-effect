@@ -22,7 +22,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._pyproject_io import load_project_table
-from scripts._shared._script_utils import parse_requirement_name
+from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================

@@ -115,7 +115,7 @@ def test_run_app_handles_keyboard_interrupt(monkeypatch, capsys):
 
 def test_run_app_handles_system_exit_none():
     def app(standalone_mode=False):
-        raise SystemExit()
+        raise SystemExit
 
     assert runtime_module.run_app(app) == 0
 

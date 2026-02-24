@@ -13,6 +13,8 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.io.paths import format_path as _format_path
+from di_effect_stdlib.io.paths import normalize_path as _normalize_path
 from di_effect_stdlib.io.text import read_text
 
 from ._bootstrap import configure_pycache_prefix
@@ -131,18 +133,12 @@ def apply_pythonpath(
 
 
 def normalize_path(path: Path, base: Path) -> Path:
-    expanded = path.expanduser()
-    if expanded.is_absolute():
-        return expanded
-    return base / expanded
+    return _normalize_path(path, base)
 
 
 def format_path(path: Path, root: Path) -> str:
     """Return path relative to root when possible."""
-    try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
-        return str(path)
+    return _format_path(path, root)
 
 
 def as_list(values: Optional[Iterable[str]]) -> list:

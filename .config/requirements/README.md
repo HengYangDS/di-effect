@@ -37,4 +37,4 @@ Generated dependency snapshots derived from `pyproject.toml`.
   keep dev tooling compatible (for example `markdown-it-py<4`, `packaging>=26`).
 - The dataeng profile (soda) is limited to Python >=3.9,\<3.12 because `dask-sql` wheels are
   unavailable for Python 3.12 on Windows. The py312 dataeng lock includes only shared constraints;
-  recompile with Python 3.11 to pin soda dependencies for supported versions.
+  recompile with a supported Python (3.9-3.11) to pin soda dependencies for supported versions.

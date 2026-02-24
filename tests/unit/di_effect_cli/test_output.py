@@ -5,36 +5,55 @@
 # ============================================================================
 
 import datetime
+import importlib
 import json
 import os
 from io import StringIO
 
+import di_effect_cli as cli_module
 import di_effect_cli.output as output_module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _reload_output():
+    return importlib.reload(output_module)
+
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
+def test_cli_package_reload():
+    module = importlib.reload(cli_module)
+    assert module.__all__ == []
+
+
 def test_configure_logging_toggles_env(monkeypatch):
-    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    output_module.configure_logging(True)
-    assert os.environ.get(output_module.LOG_JSON_ENV) == '1'
-    output_module.configure_logging(False)
-    assert output_module.LOG_JSON_ENV not in os.environ
+    module = _reload_output()
+    monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
+    module.configure_logging(True)
+    assert os.environ.get(module.LOG_JSON_ENV) == '1'
+    module.configure_logging(False)
+    assert module.LOG_JSON_ENV not in os.environ
 
 
 def test_emit_line_plain(monkeypatch):
-    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    module = _reload_output()
+    monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
     buffer = StringIO()
-    output_module.emit_line('hello', stream=buffer, end='\n')
+    module.emit_line('hello', stream=buffer, end='\n')
     assert buffer.getvalue() == 'hello\n'
 
 
 def test_emit_line_json(monkeypatch):
-    monkeypatch.setenv(output_module.LOG_JSON_ENV, '1')
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, '1')
     buffer = StringIO()
-    output_module.emit_line('hello', stream=buffer, end='', level='warning', user='alice')
+    module.emit_line('hello', stream=buffer, end='', level='warning', user='alice')
     payload = json.loads(buffer.getvalue())
     assert payload['message'] == 'hello'
     assert payload['level'] == 'warning'
@@ -42,34 +61,125 @@ def test_emit_line_json(monkeypatch):
 
 
 def test_is_log_json_parses_env(monkeypatch):
-    monkeypatch.setenv(output_module.LOG_JSON_ENV, ' TrUe ')
-    assert output_module.is_log_json() is True
-    monkeypatch.setenv(output_module.LOG_JSON_ENV, 'maybe')
-    assert output_module.is_log_json() is False
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, ' TrUe ')
+    assert module.is_log_json() is True
+    monkeypatch.setenv(module.LOG_JSON_ENV, 'maybe')
+    assert module.is_log_json() is False
+
+
+def test_is_log_json_handles_config_error(monkeypatch):
+    module = _reload_output()
+
+    def boom(*_args, **_kwargs):
+        raise module.ConfigError('bad')
+
+    monkeypatch.setattr(module, 'get_env_bool', boom)
+    assert module.is_log_json() is False
+
+
+def test_emit_line_uses_output_when_no_stream(monkeypatch):
+    module = _reload_output()
+    calls = []
+
+    class StubOutput:
+        def log(self, level, message, **fields):
+            calls.append((level, message, fields))
+
+    def get_output():
+        return StubOutput()
+
+    monkeypatch.setattr(module, '_get_output', get_output)
+    module.emit_line('hello', user='alice')
+    assert calls == [('info', 'hello', {'user': 'alice'})]
+
+
+def test_emit_uses_output_when_no_stream(monkeypatch):
+    module = _reload_output()
+    calls = []
+
+    class StubOutput:
+        def log(self, level, message, **fields):
+            calls.append((level, message, fields))
+
+    def get_output():
+        return StubOutput()
+
+    monkeypatch.setattr(module, '_get_output', get_output)
+    module.emit('hello', user='alice')
+    assert calls == [('info', 'hello', {'user': 'alice'})]
+
+
+def test_emit_line_no_flush(monkeypatch):
+    module = _reload_output()
+
+    class Buffer:
+        def __init__(self):
+            self.data = ''
+            self.flushed = False
+
+        def write(self, data):
+            self.data += data
+
+        def flush(self):
+            self.flushed = True
+
+    buffer = Buffer()
+    module.emit_line('hi', stream=buffer, end='!', flush=False)
+    assert buffer.data.endswith('!')
+    assert buffer.flushed is False
+
+
+def test_get_output_caches_instance(monkeypatch):
+    module = _reload_output()
+    created = []
+
+    class StubOutput:
+        def __init__(self, name, json_output):
+            created.append((name, json_output))
+
+        def log(self, level, message, **fields):
+            pass
+
+    monkeypatch.setattr(module, 'ConsoleOutput', StubOutput)
+
+    def is_log_json() -> bool:
+        return False
+
+    monkeypatch.setattr(module, 'is_log_json', is_log_json)
+    module._reset_output()
+    first = module._get_output()
+    second = module._get_output()
+    assert first is second
+    assert created == [(module._OUTPUT_NAME, False)]
 
 
 def test_format_log_message_plain_fields(monkeypatch):
-    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    rendered = output_module.format_log_message('hello', user='alice', count=2)
+    module = _reload_output()
+    monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
+    rendered = module.format_log_message('hello', user='alice', count=2)
     assert rendered == 'hello user=alice count=2'
 
 
 def test_format_log_message_formats_placeholder(monkeypatch):
-    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    rendered = output_module.format_log_message('hello {user}', user='bob')
+    module = _reload_output()
+    monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
+    rendered = module.format_log_message('hello {user}', user='bob')
     assert rendered == 'hello bob'
 
 
 def test_format_log_message_fallback_on_format_error(monkeypatch):
-    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    rendered = output_module.format_log_message('hello {user}', name='bob')
+    module = _reload_output()
+    monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
+    rendered = module.format_log_message('hello {user}', name='bob')
     assert rendered == 'hello {user} name=bob'
 
 
 def test_format_log_message_json_encodes_fields(monkeypatch):
-    monkeypatch.setenv(output_module.LOG_JSON_ENV, '1')
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, '1')
     when = datetime.date(2025, 1, 1)
-    payload = json.loads(output_module.format_log_message('hi', level='debug', when=when))
+    payload = json.loads(module.format_log_message('hi', level='debug', when=when))
     assert payload['message'] == 'hi'
     assert payload['level'] == 'debug'
     assert payload['when'] == '2025-01-01'

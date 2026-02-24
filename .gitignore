@@ -34,6 +34,7 @@ docs/_build/
 /benchmarks/
 /.pytest_cache/
 /.hypothesis/
+/.import_linter_cache/
 /.mypy_cache/
 /.ruff_cache/
 /.tox/

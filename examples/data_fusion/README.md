@@ -56,7 +56,7 @@ pip install faker
 
 ### System Requirements
 
-- Python 3.11+ (3.13 recommended for performance)
+- Python 3.12+ (3.13 recommended for performance)
 - 500 MB disk space (for temporary SQLite databases)
 - 1 GB RAM (for multi-source in-memory merging)
 

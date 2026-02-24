@@ -1,8 +1,8 @@
-"""Shared Markdown path resolution for repo scripts.
+"""Markdown path helpers.
 
-Responsibility: expand Markdown path arguments and skip ignored roots.
-Usage: import to enumerate Markdown files for lint and policy checks.
-Boundary: does not read file contents or enforce lint rules.
+Responsibility: Expand Markdown path arguments and skip ignored roots.
+Usage: Import to enumerate Markdown files for lint and policy checks.
+Boundary: Does not read file contents or enforce lint rules.
 """
 
 # ============================================================================
@@ -15,7 +15,7 @@ from typing import List
 from typing import Optional
 from typing import Set
 
-from scripts._shared._script_utils import normalize_path
+from di_effect_stdlib.io.paths import normalize_path
 
 # ============================================================================
 # Exports
@@ -27,7 +27,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 DEFAULT_SKIP_ROOTS: Set[str] = {
@@ -52,7 +52,16 @@ def iter_markdown_paths(
     *,
     skip_roots: Optional[Set[str]] = None,
 ) -> List[Path]:
-    """Return Markdown file paths under root."""
+    """Return Markdown file paths under root.
+
+    Args:
+        root (Path): Root directory to scan.
+        paths (Optional[Iterable[Path]]): Optional root-relative paths to expand.
+        skip_roots (Optional[Set[str]]): Root names to skip while walking.
+
+    Returns:
+        List[Path]: Markdown file paths under root.
+    """
     roots = skip_roots or DEFAULT_SKIP_ROOTS
     if paths:
         return _expand_paths(root, paths, roots)
@@ -60,12 +69,12 @@ def iter_markdown_paths(
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 def _is_excluded(rel_path: Path, skip_roots: Set[str]) -> bool:
-    return rel_path.parts and rel_path.parts[0] in skip_roots
+    return bool(rel_path.parts) and rel_path.parts[0] in skip_roots
 
 
 def _expand_paths(root: Path, paths: Iterable[Path], skip_roots: Set[str]) -> List[Path]:

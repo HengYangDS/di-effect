@@ -58,7 +58,7 @@ pip install acryl-datahub        # For DataHub catalog emission
 
 ### System Requirements
 
-- Python 3.11+ (3.13 recommended)
+- Python 3.12+ (3.13 recommended)
 - 1 GB disk space (for artifacts and quality reports)
 - 2 GB RAM (for quality check execution)
 - Optional: DataHub instance (for catalog integration)

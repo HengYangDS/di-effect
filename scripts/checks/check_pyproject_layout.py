@@ -13,6 +13,7 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text_optional
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -22,7 +23,6 @@ from scripts._shared._pyproject_layout import iter_package_pyprojects
 from scripts._shared._pyproject_layout import load_ecosystem_order
 from scripts._shared._pyproject_layout import render_pyproject
 from scripts._shared._script_utils import repo_root
-from di_effect_stdlib.io.text import read_text_optional
 
 # ============================================================================
 # Config

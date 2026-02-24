@@ -25,6 +25,7 @@ from typing import Tuple
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -42,7 +43,6 @@ from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import package_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
-from di_effect_stdlib.io.text import read_text
 
 try:
     from di_effect_compat.cache import cache

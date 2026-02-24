@@ -13,9 +13,9 @@ from typing import Tuple
 
 from di_effect_cli.output import emit_line
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import apply_sys_path
-from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Config

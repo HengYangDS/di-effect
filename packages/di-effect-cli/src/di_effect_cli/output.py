@@ -9,16 +9,17 @@ Boundary: No CLI parsing or process execution.
 # Imports
 # ============================================================================
 
-import json
 import os
 import sys
-from datetime import datetime
-from datetime import timezone
 from typing import Any
 from typing import Dict
 from typing import Optional
 
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.logging.formatting import format_json_message
+from di_effect_stdlib.logging.formatting import format_message
+from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
 # Exports
@@ -37,9 +38,7 @@ __all__ = [
 # ============================================================================
 
 LOG_JSON_ENV = 'DI_EFFECT_LOG_JSON'
-
-_BOOL_TRUE = {'1', 'true', 'yes', 'y', 'on'}
-_BOOL_FALSE = {'0', 'false', 'no', 'n', 'off'}
+_OUTPUT_NAME = 'di-effect.cli'
 
 # ============================================================================
 # Public API
@@ -56,6 +55,7 @@ def configure_logging(log_json: bool) -> None:
         os.environ[LOG_JSON_ENV] = '1'
     else:
         os.environ.pop(LOG_JSON_ENV, None)
+    _reset_output()
 
 
 def is_log_json() -> bool:
@@ -64,7 +64,10 @@ def is_log_json() -> bool:
     Returns:
         bool: True when JSON logging is enabled.
     """
-    return _parse_env_bool(os.environ.get(LOG_JSON_ENV), default=False)
+    try:
+        return get_env_bool(LOG_JSON_ENV, default=False)
+    except ConfigError:
+        return False
 
 
 def format_log_message(message: str, *, level: str = 'info', **fields: Any) -> str:
@@ -79,8 +82,8 @@ def format_log_message(message: str, *, level: str = 'info', **fields: Any) -> s
         str: Rendered log line.
     """
     if not is_log_json():
-        return _format_message(message, fields)
-    return _format_json_message(message, level, fields)
+        return format_message(message, fields)
+    return format_json_message(message, level, fields)
 
 
 def emit(
@@ -98,10 +101,10 @@ def emit(
         stream (Optional[Any]): Stream override; defaults to stdout.
         **fields (Any): Structured fields to include.
     """
-    target = sys.stdout if stream is None else stream
-    line = format_log_message(message, level=level, **fields)
-    target.write(line + '\n')
-    target.flush()
+    if stream is None:
+        _emit_with_output(message, level=level, **fields)
+        return
+    _emit_to_stream(message, stream, end='\n', flush=True, level=level, **fields)
 
 
 def emit_line(
@@ -127,11 +130,11 @@ def emit_line(
         **fields (Any): Structured fields to include.
     """
     message = sep.join(str(value) for value in values)
+    if stream is None and file is None and end == '\n':
+        _emit_with_output(message, level=level, **fields)
+        return
     target = stream or file or sys.stdout
-    line = format_log_message(message, level=level, **fields)
-    target.write(line + end)
-    if flush:
-        target.flush()
+    _emit_to_stream(message, target, end=end, flush=flush, level=level, **fields)
 
 
 # ============================================================================
@@ -139,49 +142,39 @@ def emit_line(
 # ============================================================================
 
 
-def _parse_env_bool(value: Optional[str], *, default: bool) -> bool:
-    if value is None:
-        return default
-    normalized = value.strip().lower()
-    if normalized in _BOOL_TRUE:
-        return True
-    if normalized in _BOOL_FALSE:
-        return False
-    return default
+def _emit_with_output(message: str, *, level: str, **fields: Any) -> None:
+    _get_output().log(level, message, **fields)
 
 
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+def _emit_to_stream(
+    message: str,
+    target: Any,
+    *,
+    end: str,
+    flush: bool,
+    level: str,
+    **fields: Any,
+) -> None:
+    line = format_log_message(message, level=level, **fields)
+    target.write(line + end)
+    if flush:
+        target.flush()
 
 
-def _format_fields(fields: Dict[str, Any]) -> str:
-    parts = []
-    for key, value in fields.items():
-        parts.append('{0}={1}'.format(key, value))
-    return ' '.join(parts)
+def _get_output() -> ConsoleOutput:
+    output: Optional[ConsoleOutput] = _OUTPUT['value']
+    if output is None:
+        output = ConsoleOutput(name=_OUTPUT_NAME, json_output=is_log_json())
+        _OUTPUT['value'] = output
+    return output
 
 
-def _format_message(message: str, fields: Dict[str, Any]) -> str:
-    if not fields:
-        return message
-    if '{' in message:
-        try:
-            return message.format(**fields)
-        except Exception:
-            pass
-    suffix = _format_fields(fields)
-    if not suffix:
-        return message
-    return '{0} {1}'.format(message, suffix)
+def _reset_output() -> None:
+    _OUTPUT['value'] = None
 
 
-def _format_json_message(message: str, level: str, fields: Dict[str, Any]) -> str:
-    payload = {
-        'ts': _utc_now(),
-        'level': level,
-        'message': message,
-    }
-    if fields:
-        for key, value in fields.items():
-            payload[key] = safe_encode(value)
-    return json.dumps(payload, ensure_ascii=True)
+# ============================================================================
+# Module State
+# ============================================================================
+
+_OUTPUT: Dict[str, Optional[ConsoleOutput]] = {'value': None}

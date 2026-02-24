@@ -88,12 +88,12 @@ def test_configure_output_structlog_path(monkeypatch):
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
     called = {}
 
-    def fake_configure(log_level, json_output, pretty):
-        called['args'] = (log_level, json_output, pretty)
+    def fake_configure(log_level, json_output, pretty, stream):
+        called['args'] = (log_level, json_output, pretty, stream)
 
     monkeypatch.setattr(logging_core, 'configure', fake_configure)
     logging_output._configure_output('error', json_output=True, pretty=False)
-    assert called['args'] == ('ERROR', True, False)
+    assert called['args'][:3] == ('ERROR', True, False)
     assert logging_output._CONFIGURED['value'] is True
 
 
@@ -109,8 +109,9 @@ def test_configure_output_structlog_failure_falls_back(monkeypatch):
 
     called = {}
 
-    def fake_configure_stdlib(level):
+    def fake_configure_stdlib(level, stream=None):
         called['level'] = level
+        called['stream'] = stream
 
     monkeypatch.setattr(logging_output, '_configure_stdlib_logging', fake_configure_stdlib)
     logging_output._configure_output('info', json_output=False, pretty=False)
@@ -123,8 +124,9 @@ def test_configure_output_fallback(monkeypatch):
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: False)
     called = {}
 
-    def fake_configure_stdlib(level):
+    def fake_configure_stdlib(level, stream=None):
         called['level'] = level
+        called['stream'] = stream
 
     monkeypatch.setattr(logging_output, '_configure_stdlib_logging', fake_configure_stdlib)
     logging_output._configure_output('info', json_output=False, pretty=False)
@@ -286,8 +288,9 @@ def test_configure_output_structlog_exception_falls_back(monkeypatch):
 
     called = {}
 
-    def fake_configure_stdlib(level):
+    def fake_configure_stdlib(level, stream=None):
         called['level'] = level
+        called['stream'] = stream
 
     monkeypatch.setattr(logging_core, 'configure', _raise)
     monkeypatch.setattr(logging_output, '_configure_stdlib_logging', fake_configure_stdlib)

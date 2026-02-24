@@ -63,7 +63,7 @@ pip install acryl-datahub  # For catalog emission
 
 ### System Requirements
 
-- Python 3.11+ (3.13 recommended for performance)
+- Python 3.12+ (3.13 recommended for performance)
 - 2 GB disk space (for monitoring artifacts)
 - 4 GB RAM (for parallel stage processing)
 - Optional: Kafka cluster (for streaming integration)

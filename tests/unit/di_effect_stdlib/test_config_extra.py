@@ -95,6 +95,12 @@ def test_load_json_parse_error(tmp_path):
         load_json_file(str(path))
 
 
+def test_load_json_with_bom(tmp_path):
+    path = tmp_path / 'bom.json'
+    path.write_text('\ufeff{"ok": true}', encoding='utf-8')
+    assert load_json_file(str(path)) == {'ok': True}
+
+
 def test_load_json_missing_path(tmp_path):
     missing = tmp_path / 'missing.json'
     with pytest.raises(ConfigError):

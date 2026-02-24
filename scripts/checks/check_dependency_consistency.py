@@ -16,7 +16,7 @@ from di_effect_cli.output import emit_line
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._pyproject_io import load_pyproject
 from scripts._shared._script_utils import iter_package_pyprojects as _iter_package_pyprojects
-from scripts._shared._script_utils import parse_requirement_name
+from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================

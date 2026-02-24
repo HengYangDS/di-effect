@@ -15,6 +15,9 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.text.sections import find_section
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -25,9 +28,6 @@ from scripts._shared._script_utils import format_path
 from scripts._shared._script_utils import iter_package_pyprojects
 from scripts._shared._script_utils import package_module_name
 from scripts._shared._script_utils import repo_root
-from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
-from di_effect_stdlib.text.sections import find_section
 
 # ============================================================================
 # Config

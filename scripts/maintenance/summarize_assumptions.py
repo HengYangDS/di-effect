@@ -13,6 +13,7 @@ from typing import Optional
 
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -20,7 +21,6 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
-from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Config

@@ -439,7 +439,7 @@ def connect(timeout: int = 30):  # Magic number
 - [ ] Output is readable and informative
 - [ ] Completes in reasonable time (\<30s for advanced)
 - [ ] No external dependencies required (or documented)
-- [ ] Works on clean Python 3.11+ environment
+- [ ] Works on clean Python 3.12+ environment
 - [ ] No hardcoded paths (use `Path(__file__).parent`)
 - [ ] No secrets committed (use environment variables)
 

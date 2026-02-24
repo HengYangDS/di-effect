@@ -12,6 +12,7 @@
 - Added logging formatting helpers for shared JSON/text formatting.
 - Updated scripts/tools imports and removed scripts/\_shared CLI/logging wrappers.
 - Aligned evidence timestamp formatting with stdlib logging helpers.
+- Default CLI output now routes through stdlib ConsoleOutput (structlog/rich when available).
 
 ---
 
@@ -55,3 +56,4 @@
 
 - Scripts/tools now import `di_effect_cli.output`/`di_effect_cli.runtime` instead of
   `scripts._shared` CLI/logging helpers.
+- Stream overrides (`file=`/`stream=`) still write directly with formatted text/JSON.

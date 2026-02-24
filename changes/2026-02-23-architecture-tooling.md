@@ -9,7 +9,7 @@
 ## Summary
 
 Adopt LikeC4 CLI as the repo-level architecture modeling tool with Mermaid export and a pinned Node
-toolchain.
+toolchain. Document Node LTS setup in the runbook for consistent onboarding.
 
 ---
 
@@ -21,6 +21,7 @@ toolchain.
 - tools/
 - scripts/
 - .node-version
+- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
 
 ---
 
@@ -48,4 +49,4 @@ toolchain.
 
 ## Migration Notes
 
-- None.
+- Runbook now includes a Node LTS setup entry aligned with `.node-version` for LikeC4 onboarding.

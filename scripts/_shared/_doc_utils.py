@@ -12,7 +12,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.config.env import get_env
-from scripts._shared._markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
 from scripts._shared._script_utils import normalize_path
 
 # ============================================================================

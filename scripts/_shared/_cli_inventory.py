@@ -12,9 +12,10 @@ from typing import Iterable
 from typing import List
 from typing import Sequence
 
+from di_effect_stdlib.io.text import read_text
+
 from ._script_utils import CLI_PACKAGE
 from ._script_utils import package_module_path
-from ._text_io import read_text
 
 # ============================================================================
 # Exports

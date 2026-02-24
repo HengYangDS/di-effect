@@ -18,6 +18,7 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._bootstrap import configure_pycache_prefix
 from scripts._shared._config import CONFIG_OPTION
@@ -31,7 +32,6 @@ from scripts._shared._script_utils import SCRIPTS_DIRNAME
 from scripts._shared._script_utils import TESTS_DIRNAME
 from scripts._shared._script_utils import TOOLS_DIRNAME
 from scripts._shared._script_utils import repo_root
-from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Config

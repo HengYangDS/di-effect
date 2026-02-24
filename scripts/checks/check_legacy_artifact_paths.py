@@ -7,10 +7,10 @@
 from pathlib import Path
 
 from di_effect_cli.output import emit_line
-from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._markdown_paths import iter_markdown_paths
-from scripts._shared._script_utils import repo_root
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._script_utils import repo_root
 
 # ============================================================================
 # Config

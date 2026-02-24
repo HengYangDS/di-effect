@@ -11,6 +11,7 @@ Boundary: No filesystem or network I/O beyond logger configuration.
 
 import importlib
 import logging
+import sys
 from typing import Any
 from typing import Mapping
 from typing import Optional
@@ -62,6 +63,7 @@ class ConsoleOutput:
         level: str = _DEFAULT_LEVEL,
         json_output: Optional[bool] = None,
         pretty: bool = False,
+        stream: Any = sys.stdout,
     ) -> None:
         """Initialize console output.
 
@@ -70,9 +72,10 @@ class ConsoleOutput:
             level (str): Log level for output.
             json_output (Optional[bool]): Emit JSON output when True (defaults to DI_EFFECT_LOG_JSON).
             pretty (bool): Pretty-print JSON output when enabled.
+            stream (Any): Output stream for console/logging backends.
         """
         self._json_output = _resolve_json_output(json_output)
-        _configure_output(level, self._json_output, pretty)
+        _configure_output(level, self._json_output, pretty, stream)
         self._logger = _get_logger(name)
         self._is_structlog = not isinstance(self._logger, logging.Logger)
 
@@ -198,7 +201,12 @@ def _format_json_message(message: str, level: str, fields: Mapping[str, Any]) ->
     return format_json_message(message, level, fields)
 
 
-def _configure_output(level: str, json_output: bool, pretty: bool) -> None:
+def _configure_output(
+    level: str,
+    json_output: bool,
+    pretty: bool,
+    stream: Any = sys.stdout,
+) -> None:
     if _CONFIGURED['value']:
         return
     normalized = _normalize_level(level)
@@ -206,27 +214,38 @@ def _configure_output(level: str, json_output: bool, pretty: bool) -> None:
         try:
             from di_effect_stdlib.logging.core import configure
 
-            configure(log_level=normalized, json_output=json_output, pretty=pretty)
+            configure(log_level=normalized, json_output=json_output, pretty=pretty, stream=stream)
             _CONFIGURED['value'] = True
             return
         except Exception:
             pass
-    _configure_stdlib_logging(normalized)
+    _configure_stdlib_logging(normalized, stream)
     _CONFIGURED['value'] = True
 
 
-def _configure_stdlib_logging(level: str) -> None:
+def _configure_stdlib_logging(level: str, stream: Any = sys.stdout) -> None:
     handler = None
     if optional_available(_RICH):
         try:
             rich_logging = importlib.import_module('rich.logging')
             handler_cls = getattr(rich_logging, 'RichHandler', None)
             if handler_cls is not None:
-                handler = handler_cls(rich_tracebacks=True)
+                console = None
+                try:
+                    rich_console = importlib.import_module('rich.console')
+                    console_cls = getattr(rich_console, 'Console', None)
+                    if console_cls is not None:
+                        console = console_cls(file=stream)
+                except Exception:
+                    console = None
+                if console is None:
+                    handler = handler_cls(rich_tracebacks=True)
+                else:
+                    handler = handler_cls(rich_tracebacks=True, console=console)
         except Exception:
             handler = None
     if handler is None:
-        logging.basicConfig(level=_level_to_int(level), format='%(message)s')
+        logging.basicConfig(level=_level_to_int(level), format='%(message)s', stream=stream)
         return
     logging.basicConfig(level=_level_to_int(level), format='%(message)s', handlers=[handler])
 
