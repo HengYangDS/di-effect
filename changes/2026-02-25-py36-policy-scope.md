@@ -19,6 +19,7 @@
 - Added markdown structure caching for fast policy runs.
 - Added markdown format caching for fast policy runs.
 - Added markdown line-break caching for fast policy runs.
+- Added CLI inventory caching for fast policy runs.
 - Added CLI completions caching for fast policy runs.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
@@ -38,6 +39,7 @@
 - scripts/checks/check_markdown_structure.py
 - scripts/checks/check_markdown_format.py
 - scripts/checks/check_markdown_line_breaks.py
+- scripts/sync/sync_cli_inventory.py
 - docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
 - .config/ci/github-actions.yml.template
 
@@ -60,6 +62,8 @@
   `DI_EFFECT_MARKDOWN_FORMAT_CACHE_PATH`).
 - Markdown line-break caching uses `DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE` (and optional
   `DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE_PATH`).
+- CLI inventory caching uses `DI_EFFECT_CLI_INVENTORY_CACHE` (and optional
+  `DI_EFFECT_CLI_INVENTORY_CACHE_PATH`).
 - CLI completions caching uses `DI_EFFECT_CLI_COMPLETIONS_CACHE` (and optional
   `DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH`).
 
@@ -78,6 +82,7 @@
   runs.
 - Markdown line-break checks can reuse cached results for unchanged markdown targets in fast policy
   runs.
+- CLI inventory checks can reuse cached results for unchanged CLI sources in fast policy runs.
 - CLI completions can reuse cached results for unchanged CLI targets in fast policy runs.
 
 ---

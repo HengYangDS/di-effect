@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import hashlib
+import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,8 +24,11 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import git_ls_files
 from scripts._shared._mdformat_utils import format_markdown
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
+from scripts._shared._script_utils import CLI_PACKAGE
+from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -33,6 +39,11 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 START_MARKER = '<!-- CLI-INVENTORY:START -->'
 END_MARKER = '<!-- CLI-INVENTORY:END -->'
+
+CACHE_ENV = 'DI_EFFECT_CLI_INVENTORY_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_CLI_INVENTORY_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/cli_inventory.json')
 
 # ============================================================================
 # CLI
@@ -45,11 +56,21 @@ app = typer.Typer(help='Sync CLI inventory block in the runbook registry.', add_
 def run(
     ctx: typer.Context,
     check: bool = typer.Option(False, '--check', help='Check without writing updates.'),
+    cache: Optional[bool] = typer.Option(
+        None,
+        '--cache/--no-cache',
+        help='Use cache to skip inventory sync when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = typer.Option(
+        None,
+        '--cache-path',
+        help='Cache file path override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(check=check)
+    args = SimpleNamespace(check=check, cache=cache, cache_path=cache_path)
     apply_cli_options(
         ctx,
         args,
@@ -103,6 +124,123 @@ def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str
     return lines[: start_idx + 1] + block_lines + lines[end_idx:]
 
 
+def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    if value is not None:
+        return value
+    raw = os.environ.get(CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    if value:
+        return Path(value).expanduser().resolve()
+    raw = os.environ.get(CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _cache_key() -> str:
+    return 'cli_inventory'
+
+
+def _load_cache(path: Path) -> dict:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cache(path: Path, entries: dict) -> None:
+    payload = {'version': CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _script_token() -> Optional[str]:
+    try:
+        stat = Path(__file__).resolve().stat()
+    except OSError:
+        return None
+    return '{0}:{1}:{2}'.format(Path(__file__).resolve().as_posix(), stat.st_mtime_ns, stat.st_size)
+
+
+def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    for path in paths:
+        try:
+            stat = path.stat()
+        except OSError:
+            return False
+        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+    return True
+
+
+def _collect_cli_sources(root: Path) -> List[Path]:
+    candidates = git_ls_files(root, ['scripts', 'tools'], include_untracked=True) or []
+    entries: List[Path] = []
+    seen = set()
+    for path in candidates:
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        entries.append(resolved)
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if doctor_path.exists():
+        resolved = doctor_path.resolve()
+        if resolved not in seen:
+            entries.append(resolved)
+    return entries
+
+
+def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) -> Optional[str]:
+    tokens = ['version:{0}'.format(CACHE_VERSION)]
+    script_token = _script_token()
+    if script_token:
+        tokens.append('script:{0}'.format(script_token))
+
+    config_path = (config_dir / '.mdformat.toml') if config_dir else None
+    if config_path and config_path.exists() and not _append_stat_tokens(tokens, [config_path]):
+        return None
+    tokens.append('runbook:{0}'.format(runbook.resolve().as_posix()))
+    if not _append_stat_tokens(tokens, [runbook.resolve()]):
+        return None
+
+    sources = _collect_cli_sources(root)
+    if not _append_stat_tokens(tokens, sorted(sources)):
+        return None
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
+def _maybe_update_cache(
+    root: Path,
+    runbook: Path,
+    config_dir: Optional[Path],
+    cache_path: Optional[Path],
+    cache_entries: Optional[dict],
+) -> None:
+    if cache_path is None or cache_entries is None:
+        return
+    fingerprint = _compute_fingerprint(root, runbook, config_dir)
+    if not fingerprint:
+        return
+    cache_entries[_cache_key()] = {'fingerprint': fingerprint}
+    _save_cache(cache_path, cache_entries)
+
+
 def _run(args) -> int:
     """Run."""
     root = repo_root()
@@ -111,6 +249,16 @@ def _run(args) -> int:
     if not runbook.exists():
         emit_line('Runbook registry not found.', file=sys.stderr)
         return 2
+    cache_enabled = _resolve_cache_enabled(args.cache)
+    cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
+    cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
+    if cache_enabled and cache_entries is not None:
+        fingerprint = _compute_fingerprint(root, runbook, config_dir)
+        if fingerprint:
+            cached = cache_entries.get(_cache_key(), {})
+            if cached.get('fingerprint') == fingerprint:
+                emit_line('CLI inventory cache hit; skipping.')
+                return 0
 
     content = read_text(runbook, encoding='utf-8-sig')
     lines = content.splitlines()
@@ -124,12 +272,14 @@ def _run(args) -> int:
 
     if formatted == content:
         emit_line('CLI inventory already up to date.')
+        _maybe_update_cache(root, runbook, config_dir, cache_path, cache_entries)
         return 0
     if args.check:
         emit_line('CLI inventory is out of date. Run python -m scripts.sync.sync_cli_inventory')
         return 1
     write_text(runbook, formatted, encoding='utf-8', newline='\n')
     emit_line('Updated CLI inventory in runbook registry.')
+    _maybe_update_cache(root, runbook, config_dir, cache_path, cache_entries)
     return 0
 
 
