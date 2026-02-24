@@ -18,6 +18,7 @@ from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._cli_inventory import is_cli_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -57,6 +58,9 @@ _POLICY_MODES = {
     _POLICY_MODE_FAST,
     _POLICY_MODE_FULL,
     _POLICY_MODE_SCHEDULED,
+}
+_CLI_TOOLING_PATHS = {
+    'scripts/_shared/_cli_inventory.py',
 }
 
 # ============================================================================
@@ -573,6 +577,14 @@ def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) ->
     return targets
 
 
+def _is_cli_script_path(path: str) -> bool:
+    return path.startswith((f'{SCRIPTS_DIRNAME}/', f'{TOOLS_DIRNAME}/')) and path.endswith('.py')
+
+
+def _is_cli_script_file(path: Path) -> bool:
+    return path.exists() and path.is_file()
+
+
 def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed CLI targets."""
     if not changed_files:
@@ -580,23 +592,57 @@ def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -
     normalized = _normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
-    include_cli_package = False
     cli_prefix = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/'
+    if any(path.startswith(cli_prefix) for path in normalized):
+        package_target = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}'
+        seen.add(package_target)
+        targets.append(package_target)
     for path in normalized:
-        if path.startswith(cli_prefix):
-            include_cli_package = True
+        if not _is_cli_script_path(path):
             continue
-        if not path.startswith((f'{SCRIPTS_DIRNAME}/', f'{TOOLS_DIRNAME}/')):
+        full_path = (root / Path(path)).resolve()
+        if not _is_cli_script_file(full_path):
+            continue
+        if not is_cli_script(full_path):
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        targets.append(path)
+    return targets
+
+
+def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
+    """Return whether deleted CLI script paths are present."""
+    for path in normalized:
+        if not _is_cli_script_path(path):
             continue
         full_path = (root / Path(path)).resolve()
         if not full_path.exists():
-            continue
-        if path not in seen:
-            seen.add(path)
-            targets.append(path)
-    if include_cli_package:
-        targets.append(f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}')
-    return targets
+            return True
+    return False
+
+
+def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> dict:
+    """Return CLI change flags for changed-only runs."""
+    flags = {
+        'cli_apps': False,
+        'cli_inventory': False,
+        'cli_completions': False,
+        'cli_smoke': False,
+    }
+    if not changed_files:
+        return flags
+    normalized = _normalize_changed(changed_files)
+    cli_tooling_changed = any(path in _CLI_TOOLING_PATHS for path in normalized)
+    cli_targets = _collect_cli_smoke_targets(root, changed_files)
+    missing_cli_scripts = _has_missing_cli_scripts(root, normalized)
+    cli_apps = bool(cli_targets) or missing_cli_scripts
+    flags['cli_apps'] = cli_apps
+    flags['cli_inventory'] = cli_apps or cli_tooling_changed
+    flags['cli_completions'] = cli_apps or cli_tooling_changed
+    flags['cli_smoke'] = bool(cli_targets)
+    return flags
 
 
 def _make_step(
@@ -768,22 +814,22 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         _make_step(
             'Check CLI framework',
             [sys.executable, 'scripts/checks/check_cli_framework.py'],
-            requires=['cli'],
+            requires=['cli_apps'],
         ),
         _make_step(
             'Check CLI config wiring',
             [sys.executable, 'scripts/checks/check_cli_config.py'],
-            requires=['cli'],
+            requires=['cli_apps'],
         ),
         _make_step(
             'Check CLI smoke',
             cli_smoke_command,
-            requires=['cli'],
+            requires=['cli_smoke'],
         ),
         _make_step(
             'Check CLI inventory',
             [sys.executable, 'scripts/sync/sync_cli_inventory.py', '--check'],
-            requires=['cli', 'docs_ssot'],
+            requires=['cli_inventory', 'docs_ssot'],
         ),
         _make_step(
             'Check IDE settings',
@@ -799,7 +845,7 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         _make_step(
             'Check CLI plugins',
             [sys.executable, '-m', 'di_effect_cli.doctor', 'doctor', 'plugins', '--check'],
-            requires=['cli'],
+            requires=['cli_apps'],
         ),
         _make_step(
             'Check plugin manifest schema',
@@ -809,7 +855,7 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         _make_step(
             'Check CLI completions',
             [sys.executable, 'scripts/checks/check_cli_completions.py'],
-            requires=['cli'],
+            requires=['cli_completions'],
         ),
         _make_step(
             'Check TypeVar imports',
@@ -1210,6 +1256,7 @@ def _resolve_changed(root: Path, args: SimpleNamespace) -> tuple:
         changed_files = git_changed_files(root, args.base, args.head)
         if changed_files is not None:
             change_flags = _build_change_flags(changed_files)
+            change_flags.update(_resolve_cli_change_flags(root, changed_files))
     return changed_files, change_flags
 
 

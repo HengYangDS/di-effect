@@ -23,6 +23,7 @@ from ._script_utils import package_module_path
 __all__ = [
     'CliEntry',
     'build_cli_inventory',
+    'is_cli_script',
     'iter_cli_scripts',
 ]
 
@@ -54,6 +55,11 @@ def iter_cli_scripts(root: Path) -> Iterable[Path]:
             continue
         if _is_cli_script(path):
             yield path
+
+
+def is_cli_script(path: Path) -> bool:
+    """Return whether a path contains a CLI app definition."""
+    return _is_cli_script(path)
 
 
 def build_cli_inventory(root: Path) -> List[CliEntry]:

@@ -11,6 +11,7 @@
 - Added path-scoped CLI support to the Python 3.6 compatibility gate.
 - Scoped the policy py36 check to changed Python files under package src/examples/tests/scripts.
 - Improved CLI inventory sentence parsing for decimal versions.
+- Scoped changed-only CLI gates to CLI app/tooling changes and narrowed CLI smoke targets.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -36,6 +37,7 @@
 
 - Changed-only policy runs skip the py36 gate when no relevant Python files changed.
 - CLI inventory now preserves version decimals like 3.6 in the purpose field.
+- CLI smoke/inventory/completions now skip when no CLI app or tooling changes are detected.
 
 ---
 
