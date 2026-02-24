@@ -5,10 +5,10 @@
 # ============================================================================
 
 import importlib.util
-import subprocess
 import sys
 
 from di_effect_cli.output import emit_line
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Main
@@ -32,7 +32,8 @@ def main() -> int:
     ]
     if len(sys.argv) > 1:
         command.extend(sys.argv[1:])
-    return subprocess.call(command)
+    result = run_command(command)
+    return result.returncode
 
 
 if __name__ == '__main__':

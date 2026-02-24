@@ -28,6 +28,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -118,14 +119,12 @@ def _run_command(
     """Run command."""
     started = time.monotonic()
     try:
-        result = subprocess.run(
+        result = run_command(
             argv,
-            check=False,
-            cwd=str(root),
+            cwd=root,
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            universal_newlines=True,
             timeout=timeout,
         )
         output = (result.stdout or '') + (result.stderr or '')

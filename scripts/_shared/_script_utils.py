@@ -132,6 +132,20 @@ def apply_pythonpath(
     return target_env
 
 
+def ensure_output_dir(path: Path) -> Path:
+    """Resolve and ensure an output directory exists."""
+    output_path = Path(path).resolve()
+    output_path.mkdir(parents=True, exist_ok=True)
+    return output_path
+
+
+def ensure_output_file(path: Path) -> Path:
+    """Resolve and ensure an output file parent directory exists."""
+    output_path = Path(path).resolve()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    return output_path
+
+
 def normalize_path(path: Path, base: Path) -> Path:
     return _normalize_path(path, base)
 

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -20,6 +18,8 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import build_module_command
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -77,19 +77,17 @@ def _run(args) -> int:
     root = repo_root()
     output_root = Path(args.output_dir)
     use_check = _has_outputs(output_root)
-    command = [
-        sys.executable,
-        '-m',
+    command = build_module_command(
         'scripts.generate.generate_completions',
         '--output-dir',
         args.output_dir,
-    ]
+    )
     if use_check:
         command.append('--check')
     if args.shells:
         for shell in args.shells:
             command.extend(['--shell', shell])
-    result = subprocess.run(command, cwd=str(root), check=False)
+    result = run_command(command, cwd=root)
     return result.returncode
 
 

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,6 +18,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -126,7 +126,7 @@ def _run(args: SimpleNamespace) -> int:
         command.append('--run-on-save')
     if args.no_run_on_save:
         command.append('--no-run-on-save')
-    result = subprocess.run(command, cwd=str(root), check=False)
+    result = run_command(command, cwd=root)
     return result.returncode
 
 

@@ -9,15 +9,14 @@
 ## Summary
 
 - Added stdlib filesystem path helpers for normalization/formatting.
-- Promoted text path enumeration into stdlib text helpers.
-- Updated scripts to import text path helpers from stdlib.
+- Consolidated path enumeration into stdlib path scan helpers.
+- Updated scripts to import path scan helpers from stdlib.
 
 ---
 
 ## Impacted Modules
 
 - `packages/di-effect-stdlib/src/di_effect_stdlib/io/paths.py`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/text/paths.py`
 - `scripts/**`
 - `scripts/_shared/_script_utils.py`
 
@@ -43,4 +42,4 @@
 
 ## Migration Notes
 
-- Scripts now import `di_effect_stdlib.text.paths` (via `iter_text_paths`).
+- Scripts now import `di_effect_stdlib.io.path_scan` (via `iter_repo_paths_by_suffix`).

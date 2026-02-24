@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -20,9 +19,11 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._lint_paths import BANDIT_CONFIG
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 from scripts._shared._tooling import require_executable
 from scripts._shared._tooling import resolve_config_path
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -100,9 +101,7 @@ def run(
     target_paths = args.targets or DEFAULT_TARGETS
     target_paths = [Path(path).resolve() for path in target_paths]
 
-    output_path = Path(args.output).resolve() if args.output else None
-    if output_path:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path = ensure_output_file(args.output) if args.output else None
 
     args_list = [command, '-c', str(config_file), '-r', *[str(path) for path in target_paths]]
     if args.format:
@@ -111,7 +110,7 @@ def run(
         args_list.extend(['-o', str(output_path)])
 
     env = apply_pythonpath()
-    result = subprocess.run(args_list, check=False, env=env)
+    result = run_command(args_list, env=env)
 
     if output_path:
         emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')

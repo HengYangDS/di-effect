@@ -6,9 +6,9 @@
 
 import json
 import os
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -30,6 +30,7 @@ from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._lint_paths import VALE_CONFIG
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import find_executable
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -285,7 +286,7 @@ def _chunk_targets(targets: List[Path], batch_size: int) -> Iterable[List[Path]]
         yield targets[idx : idx + batch_size]
 
 
-def _maybe_print_stderr(result: subprocess.CompletedProcess[str]) -> None:
+def _maybe_print_stderr(result: Any) -> None:
     if result.returncode == 0:
         return
     stderr = result.stderr.strip()
@@ -311,13 +312,7 @@ def _run_vale(
             str(config_path),
         ]
         command.extend(str(path) for path in batch)
-        result = subprocess.run(
-            command,
-            cwd=str(root),
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        result = run_command(command, cwd=root, capture_output=True)
         exit_code = max(exit_code, result.returncode)
         stdout = result.stdout.strip()
         if not stdout:

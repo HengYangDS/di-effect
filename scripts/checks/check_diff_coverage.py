@@ -26,6 +26,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -108,15 +109,12 @@ def _resolve_base(root: Path, base: Optional[str]) -> str:
     return resolve_diff_base(root, base, use_upstream=True)
 
 
-def _git_diff(root: Path, base: str, head: str) -> str:
+def _git_diff(base: str, head: str) -> str:
     """Return git diff."""
-    result = subprocess.run(
+    result = run_command(
         ['git', 'diff', '--unified=0', f'{base}...{head}'],
-        cwd=str(root),
-        check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        universal_newlines=True,
         encoding='utf-8',
         errors='replace',
     )
@@ -238,7 +236,7 @@ def _run(args) -> int:
     """Run."""
     root = repo_root()
     base = _resolve_base(root, args.base)
-    diff_text = _git_diff(root, base, args.head)
+    diff_text = _git_diff(base, args.head)
     changed = _parse_hunks(diff_text)
     if not changed:
         emit_line('No changed lines detected.')

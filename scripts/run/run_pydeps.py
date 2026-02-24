@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -19,8 +18,10 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 from scripts._shared._tooling import require_executable
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -107,8 +108,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     if not command:
         return 1
 
-    output_path = Path(args.dot_output).resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path = ensure_output_file(args.dot_output)
 
     args_list = [command, *args.targets, '--dot-output', str(output_path)]
     if args.no_output:
@@ -123,7 +123,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         args_list.extend(['--max-module-depth', str(args.max_module_depth)])
 
     env = apply_pythonpath()
-    result = subprocess.run(args_list, check=False, env=env)
+    result = run_command(args_list, env=env)
     emit_line(f'Dot: {format_path(output_path, SCRIPT_ROOT)}')
     return result.returncode
 

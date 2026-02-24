@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -18,6 +16,8 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._tooling import build_module_command
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -88,13 +88,11 @@ def run(
         script_path=Path(__file__),
     )
 
-    command = [
-        sys.executable,
-        '-m',
+    command = build_module_command(
         'scripts.checks.check_mermaid_render',
         '--root',
         args.root,
-    ]
+    )
     if args.jobs is not None:
         command.extend(['--jobs', str(args.jobs)])
     if args.cache is not None:
@@ -104,7 +102,7 @@ def run(
     if args.paths:
         command.extend([str(path) for path in args.paths])
 
-    return subprocess.run(command, check=False).returncode
+    return run_command(command).returncode
 
 
 # ============================================================================

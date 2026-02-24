@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -19,8 +18,10 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import ensure_output_dir
 from scripts._shared._script_utils import format_path
 from scripts._shared._tooling import require_executable
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -82,8 +83,7 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    output_path = Path(args.output_dir).resolve()
-    output_path.mkdir(parents=True, exist_ok=True)
+    output_path = ensure_output_dir(args.output_dir)
 
     command = require_executable('pyreverse', install_hint='Install pylint first.')
     if not command:
@@ -102,7 +102,7 @@ def run(
     ]
 
     emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
-    return subprocess.run(args, check=False, env=env).returncode
+    return run_command(args, env=env).returncode
 
 
 # ============================================================================

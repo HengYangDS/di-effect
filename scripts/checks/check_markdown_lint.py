@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,6 +24,7 @@ from scripts._shared._lint_paths import MARKDOWNLINT_CONFIG
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import resolve_npx_command
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -92,11 +92,9 @@ def run(
 
 def _probe_command(cmd: Sequence[str]) -> bool:
     try:
-        result = subprocess.run(
+        result = run_command(
             [*cmd, '--version'],
-            check=False,
             capture_output=True,
-            text=True,
         )
     except OSError:
         return False
@@ -129,7 +127,7 @@ def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:
             normalized = path if path.is_absolute() else root / path
             rel_paths.append(normalized.relative_to(root).as_posix())
         cmd.extend(rel_paths)
-    result = subprocess.run(cmd, cwd=str(root), check=False)
+    result = run_command(cmd, cwd=root)
     return result.returncode
 
 

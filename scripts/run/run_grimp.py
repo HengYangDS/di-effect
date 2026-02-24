@@ -20,6 +20,8 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import ensure_output_dir
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 
 # ============================================================================
@@ -116,12 +118,9 @@ def run(  # noqa: PLR0913 - CLI options surface
         emit_line('grimp is not available. Install grimp first.')
         return 1
 
-    output_path = Path(args.output).resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path = ensure_output_file(args.output)
 
-    cache_root = Path(args.cache_dir).resolve() if args.cache else None
-    if cache_root:
-        cache_root.mkdir(parents=True, exist_ok=True)
+    cache_root = ensure_output_dir(args.cache_dir) if args.cache else None
 
     graph = grimp.build_graph(
         *args.packages,
@@ -137,8 +136,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     )
 
     if args.mermaid:
-        mermaid_path = Path(args.mermaid).resolve()
-        mermaid_path.parent.mkdir(parents=True, exist_ok=True)
+        mermaid_path = ensure_output_file(args.mermaid)
         mermaid_path.write_text(
             _render_mermaid(payload['modules'], payload['edges']),
             encoding='utf-8',
@@ -146,8 +144,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         emit_line(f'Mermaid: {format_path(mermaid_path, SCRIPT_ROOT)}')
 
     if args.graphviz:
-        graphviz_path = Path(args.graphviz).resolve()
-        graphviz_path.parent.mkdir(parents=True, exist_ok=True)
+        graphviz_path = ensure_output_file(args.graphviz)
         graphviz_path.write_text(
             _render_dot(payload['modules'], payload['edges']),
             encoding='utf-8',

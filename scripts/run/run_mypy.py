@@ -6,7 +6,6 @@
 
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,6 +28,7 @@ from scripts._shared._python_config import load_python_config
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -163,11 +163,9 @@ def _requires_typed_ast(target: Tuple[int, int]) -> bool:
 
 def _has_typed_ast(python_exe: Path) -> bool:
     """Return whether typed ast."""
-    result = subprocess.run(
+    result = run_command(
         [str(python_exe), '-c', 'import typed_ast'],
         capture_output=True,
-        text=True,
-        check=False,
     )
     return result.returncode == 0
 
@@ -205,11 +203,9 @@ def _select_python_exe() -> Path:
 
 def _probe_mypy(python_exe: Path) -> None:
     """Return probe mypy."""
-    result = subprocess.run(
+    result = run_command(
         [str(python_exe), '-m', 'mypy', '--version'],
         capture_output=True,
-        text=True,
-        check=False,
     )
     if result.returncode != 0:
         combined = (result.stdout or '') + (result.stderr or '')
@@ -253,11 +249,10 @@ def _run_mypy(
             return _run_dmypy(root, env, python_exe, targets)
         else:
             emit_line('dmypy not available; falling back to mypy.', file=sys.stderr)
-    result = subprocess.run(
+    result = run_command(
         [str(python_exe), '-m', 'mypy', *targets],
-        cwd=str(root),
+        cwd=root,
         env=env,
-        check=False,
     )
     return result.returncode
 
@@ -299,11 +294,9 @@ def _resolve_daemon(daemon: Optional[bool], targets: List[str]) -> bool:
 
 
 def _probe_dmypy(python_exe: Path) -> bool:
-    result = subprocess.run(
+    result = run_command(
         [str(python_exe), '-m', 'mypy.dmypy', '--version'],
         capture_output=True,
-        text=True,
-        check=False,
     )
     return result.returncode == 0
 
@@ -325,7 +318,7 @@ def _run_dmypy(root: Path, env: dict, python_exe: Path, targets: List[str]) -> i
         '--',
         *targets,
     ]
-    result = subprocess.run(command, cwd=str(root), env=env, check=False)
+    result = run_command(command, cwd=root, env=env)
     return result.returncode
 
 

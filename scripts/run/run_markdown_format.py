@@ -5,7 +5,6 @@
 # ============================================================================
 
 import fnmatch
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -29,6 +28,7 @@ from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -161,13 +161,10 @@ def run(
 
 def _collect_staged_markdown(root: Path, *, include_ssot: bool) -> List[Path]:
     """Collect staged markdown files."""
-    result = subprocess.run(
+    result = run_command(
         ['git', 'diff', '--name-only', '--cached', '--diff-filter=ACMR'],
-        cwd=str(root),
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
+        cwd=root,
+        capture_output=True,
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or 'Failed to collect staged files.')

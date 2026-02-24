@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,7 +19,9 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -96,7 +97,7 @@ def run(
         emit_line(' '.join(command))
         return 0
     env = apply_pythonpath()
-    result = subprocess.run(command, cwd=str(SCRIPT_ROOT), env=env, check=False)
+    result = run_command(command, cwd=SCRIPT_ROOT, env=env)
     emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
     return result.returncode
 
@@ -116,9 +117,7 @@ def _normalize_remainder(raw_args: List[str]) -> List[str]:
 
 
 def _resolve_output_path(output: Optional[Path]) -> Path:
-    output_path = Path(output or DEFAULT_OUTPUT).resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    return output_path
+    return ensure_output_file(output or DEFAULT_OUTPUT)
 
 
 def _build_command(args, output_path: Path, remainder: List[str]) -> List[str]:

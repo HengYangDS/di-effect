@@ -24,6 +24,10 @@ from di_effect_db.sql import SQL_MODE_EXECUTE
 from di_effect_db.sql import build_sql_params
 from di_effect_db.sql import read_sql_file
 from di_effect_db.sql import resolve_sql_mode
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_drop_table_sql
+from di_effect_db.sql_builder import build_insert_sql
+from di_effect_db.sql_builder import build_select_sql
 
 # ============================================================================
 # Exports
@@ -127,8 +131,13 @@ def _read_duckdb_rows(
             if table is None:
                 raise ValueError('source.table is required for duckdb source')
             table_name = _normalize_identifier(table, field='source.table')
-            # Table name validated by _normalize_identifier.
-            cursor = conn.execute('SELECT * FROM "{}"'.format(table_name))  # nosec
+            cursor = conn.execute(
+                build_select_sql(
+                    table_name,
+                    ['*'],
+                    quote_identifiers=True,
+                )
+            )
         if mode == SQL_MODE_EXECUTE:
             committer = getattr(conn, 'commit', None)
             if callable(committer):
@@ -161,33 +170,40 @@ def _write_duckdb_rows(
     columns = [str(column) for column in rows[0]]
     for column in columns:
         _normalize_identifier(column, field='sink.columns')
-    column_defs = ', '.join(
-        '"{0}" {1}'.format(column, _sqlite_type(rows[0][column])) for column in columns
+    column_defs = [(column, _sqlite_type(rows[0][column])) for column in columns]
+    insert_sql = build_insert_sql(
+        table,
+        columns,
+        placeholder_style='qmark',
+        quote_identifiers=True,
     )
-    insert_cols = ', '.join(f'"{column}"' for column in columns)
-    placeholders = ', '.join('?' for _ in columns)
     factory = connection_factory or create_duckdb_connection
     factory = require_callable(factory, message='duckdb connection factory is not callable')
     conn = factory(database, module=module)
     try:
         if mode == 'overwrite':
-            # Table name validated by _normalize_identifier.
-            conn.execute(f'DROP TABLE IF EXISTS "{table}"')
-        # Table name and columns validated by _normalize_identifier.
-        conn.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({column_defs})')
+            conn.execute(
+                build_drop_table_sql(
+                    table,
+                    if_exists=True,
+                    quote_identifiers=True,
+                )
+            )
+        conn.execute(
+            build_create_table_sql(
+                table,
+                column_defs,
+                if_not_exists=True,
+                quote_identifiers=True,
+            )
+        )
         values = [[row.get(column) for column in columns] for row in rows]
         executemany = getattr(conn, 'executemany', None)
         if callable(executemany):
-            executemany(
-                f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',  # nosec
-                values,
-            )
+            executemany(insert_sql, values)
         else:
             for row in values:
-                conn.execute(
-                    f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',  # nosec
-                    row,
-                )
+                conn.execute(insert_sql, row)
     finally:
         closer = getattr(conn, 'close', None)
         if callable(closer):

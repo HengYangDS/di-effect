@@ -14,7 +14,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
-from di_effect_stdlib.text.paths import iter_text_paths
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from scripts._shared._script_utils import DOCS_DIRNAME as _DOCS_DIRNAME
 from scripts._shared._script_utils import repo_root as _repo_root
 
@@ -62,7 +62,7 @@ def resolve_doc_paths(
     if not normalized_exts:
         return []
     search_paths = list(paths) if paths else [docs_root]
-    candidates = iter_text_paths(
+    candidates = iter_repo_paths_by_suffix(
         base,
         search_paths,
         suffixes=sorted(normalized_exts),

@@ -7,6 +7,10 @@
 import json
 import sqlite3
 
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_drop_table_sql
+from di_effect_db.sql_builder import build_insert_sql
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -68,14 +72,25 @@ def _bootstrap_sqlite(db_path: str) -> None:
     ]
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS cdc_events')
+        cursor.execute(build_drop_table_sql('cdc_events'))
         cursor.execute(
-            'CREATE TABLE cdc_events ('
-            'pk TEXT, op TEXT, source_ts TEXT, source_seq INTEGER, ingest_ts TEXT, after_payload TEXT)'
+            build_create_table_sql(
+                'cdc_events',
+                [
+                    ('pk', 'TEXT'),
+                    ('op', 'TEXT'),
+                    ('source_ts', 'TEXT'),
+                    ('source_seq', 'INTEGER'),
+                    ('ingest_ts', 'TEXT'),
+                    ('after_payload', 'TEXT'),
+                ],
+            )
         )
         cursor.executemany(
-            'INSERT INTO cdc_events (pk, op, source_ts, source_seq, ingest_ts, after_payload) '
-            'VALUES (?, ?, ?, ?, ?, ?)',
+            build_insert_sql(
+                'cdc_events',
+                ['pk', 'op', 'source_ts', 'source_seq', 'ingest_ts', 'after_payload'],
+            ),
             [
                 (
                     event['pk'],

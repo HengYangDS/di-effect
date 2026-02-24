@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -21,6 +20,7 @@ from scripts._shared._lint_paths import IMPORT_LINTER_CONFIG
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._tooling import require_executable
 from scripts._shared._tooling import resolve_config_path
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -106,7 +106,7 @@ def run(
         for name in args.contract:
             args_list.extend(['--contract', name])
 
-    return subprocess.run(args_list, check=False, env=env).returncode
+    return run_command(args_list, env=env).returncode
 
 
 # ============================================================================

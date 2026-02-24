@@ -5,7 +5,6 @@
 # ============================================================================
 
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -29,6 +28,7 @@ from scripts._shared._script_utils import ensure_duckdb_path
 from scripts._shared._script_utils import load_env_file
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -229,7 +229,8 @@ def _compose_base_args(compose_file: Path, profiles: List[str]) -> List[str]:
 
 def _run(command: List[str], env: dict, cwd: Path) -> int:
     """Run."""
-    return subprocess.call(command, env=env, cwd=str(cwd))
+    result = run_command(command, env=env, cwd=cwd)
+    return result.returncode
 
 
 def _parse_profiles(value: str) -> List[str]:
@@ -252,13 +253,13 @@ def _service_names(profiles: List[str]) -> List[str]:
 
 def _read_docker_status() -> Optional[Dict[str, str]]:
     """Read docker status."""
-    try:
-        output = subprocess.check_output(
-            ['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}'],
-            universal_newlines=True,
-        )
-    except subprocess.CalledProcessError:
+    result = run_command(
+        ['docker', 'ps', '--format', '{{.Names}}\t{{.Status}}'],
+        capture_output=True,
+    )
+    if result.returncode != 0:
         return None
+    output = result.stdout or ''
     status_map: Dict[str, str] = {}
     for line in output.splitlines():
         if '\t' not in line:

@@ -8,7 +8,6 @@ import hashlib
 import os
 import re
 import shutil
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
@@ -40,6 +39,7 @@ from scripts._shared._lint_paths import MERMAID_CONFIG
 from scripts._shared._script_utils import normalize_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import resolve_npx_command
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -145,11 +145,9 @@ def run(
 
 def _probe_command(cmd: Sequence[str]) -> bool:
     try:
-        result = subprocess.run(
+        result = run_command(
             [*cmd, '--version'],
-            check=False,
             capture_output=True,
-            text=True,
         )
     except OSError:
         return False
@@ -293,7 +291,7 @@ def _render_block(
         '--configFile',
         str(config_path),
     ]
-    result = subprocess.run(render_cmd, cwd=str(root), check=False)
+    result = run_command(render_cmd, cwd=root)
     return result.returncode
 
 

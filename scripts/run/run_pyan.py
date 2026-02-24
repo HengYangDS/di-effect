@@ -22,6 +22,7 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 
 # ============================================================================
@@ -135,8 +136,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         emit_line('No Python files found for pyan targets.')
         return 1
 
-    output_path = Path(args.output).resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path = ensure_output_file(args.output)
 
     graph = pyan.create_callgraph(
         filenames=[str(path) for path in files],

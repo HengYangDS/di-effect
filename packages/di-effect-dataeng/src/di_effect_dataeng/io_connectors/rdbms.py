@@ -29,6 +29,11 @@ from di_effect_db.sql import build_sql_params
 from di_effect_db.sql import read_sql_file
 from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_delete_all_sql
+from di_effect_db.sql_builder import build_drop_table_sql
+from di_effect_db.sql_builder import build_insert_sql
+from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
 from di_effect_db.sqlalchemy.executor import create_sqlalchemy_executor
 
@@ -102,19 +107,34 @@ def read_rdbms_source(
     if hasattr(active_executor, 'fetch_sql') and sql_mode != SQL_MODE_EXECUTE:
         fetch_sql = active_executor.fetch_sql
         table_name = _normalize_identifier(str(table), field='source.table')
-        # Table name validated by _normalize_identifier.
-        result = fetch_sql('SELECT * FROM "{}"'.format(table_name), sql_params)  # nosec
+        result = fetch_sql(
+            build_select_sql(
+                table_name,
+                ['*'],
+                quote_identifiers=True,
+            ),
+            sql_params,
+        )
         return _normalize_rows(result)
 
     if hasattr(active_executor, 'execute_sql'):
         execute_sql = active_executor.execute_sql
         table_name = _normalize_identifier(str(table), field='source.table')
-        # Table name validated by _normalize_identifier.
-        return execute_sql('SELECT * FROM "{}"'.format(table_name), sql_params)  # nosec
+        return execute_sql(
+            build_select_sql(
+                table_name,
+                ['*'],
+                quote_identifiers=True,
+            ),
+            sql_params,
+        )
 
     table_name = _normalize_identifier(str(table), field='source.table')
-    # Table name validated by _normalize_identifier.
-    temp_sql = 'SELECT * FROM "{}"'.format(table_name)  # nosec
+    temp_sql = build_select_sql(
+        table_name,
+        ['*'],
+        quote_identifiers=True,
+    )
     with tempfile.NamedTemporaryFile(delete=False, suffix='.sql') as temp_handle:
         temp_handle.write(temp_sql.encode('utf-8'))
         temp_path = Path(temp_handle.name)
@@ -173,8 +193,12 @@ def write_rdbms_sink(  # noqa: C901 - explicit sink flow and backend branching
 
     if mode == 'overwrite' and hasattr(active_executor, 'execute_sql'):
         execute_sql = active_executor.execute_sql
-        # Table name validated by _normalize_identifier.
-        execute_sql(f'DELETE FROM "{table}"')  # nosec
+        execute_sql(
+            build_delete_all_sql(
+                table,
+                quote_identifiers=True,
+            )
+        )
 
     if hasattr(active_executor, 'execute_sql'):
         execute_sql = active_executor.execute_sql
@@ -183,10 +207,12 @@ def write_rdbms_sink(  # noqa: C901 - explicit sink flow and backend branching
             _normalize_identifier(column, field='sink.columns')
         if not columns:
             return 0
-        insert_cols = ', '.join(f'"{column}"' for column in columns)
-        placeholders = ', '.join(f':{column}' for column in columns)
-        # Table and column names validated by _normalize_identifier.
-        sql = f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})'  # nosec
+        sql = build_insert_sql(
+            table,
+            columns,
+            placeholder_style='named',
+            quote_identifiers=True,
+        )
         for row in row_list:
             execute_sql(sql, row)
         return row_count or 0
@@ -222,8 +248,13 @@ def _read_sqlite_rows(
             if table is None:
                 raise ValueError('source.table is required for sqlite fallback')
             table_name = _normalize_identifier(table, field='source.table')
-            # Table name validated by _normalize_identifier.
-            cursor.execute('SELECT * FROM "{}"'.format(table_name))  # nosec
+            cursor.execute(
+                build_select_sql(
+                    table_name,
+                    ['*'],
+                    quote_identifiers=True,
+                )
+            )
         if mode == SQL_MODE_EXECUTE:
             conn.commit()
             return cursor.rowcount
@@ -249,25 +280,35 @@ def _write_sqlite_rows(
     columns = [str(column) for column in rows[0]]
     for column in columns:
         _normalize_identifier(column, field='sink.columns')
-    column_defs = ', '.join(
-        '"{0}" {1}'.format(column, _sqlite_type(rows[0][column])) for column in columns
+    column_defs = [(column, _sqlite_type(rows[0][column])) for column in columns]
+    insert_sql = build_insert_sql(
+        table,
+        columns,
+        placeholder_style='qmark',
+        quote_identifiers=True,
     )
-    insert_cols = ', '.join(f'"{column}"' for column in columns)
-    placeholders = ', '.join('?' for _ in columns)
     conn = sqlite3.connect(database)
     cursor = None
     try:
         cursor = conn.cursor()
         if mode == 'overwrite':
-            # Table name validated by _normalize_identifier.
-            cursor.execute(f'DROP TABLE IF EXISTS "{table}"')
-        # Table and column names validated by _normalize_identifier.
-        cursor.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({column_defs})')
-        values = [[row.get(column) for column in columns] for row in rows]
-        cursor.executemany(
-            f'INSERT INTO "{table}" ({insert_cols}) VALUES ({placeholders})',  # nosec
-            values,
+            cursor.execute(
+                build_drop_table_sql(
+                    table,
+                    if_exists=True,
+                    quote_identifiers=True,
+                )
+            )
+        cursor.execute(
+            build_create_table_sql(
+                table,
+                column_defs,
+                if_not_exists=True,
+                quote_identifiers=True,
+            )
         )
+        values = [[row.get(column) for column in columns] for row in rows]
+        cursor.executemany(insert_sql, values)
         conn.commit()
     finally:
         if cursor is not None:

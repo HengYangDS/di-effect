@@ -6,6 +6,10 @@
 
 import sqlite3
 
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_drop_table_sql
+from di_effect_db.sql_builder import build_insert_sql
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -15,9 +19,18 @@ def _bootstrap_sqlite(db_path: str) -> None:
     """Bootstrap SQLite."""
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS minute_bars')
+        cursor.execute(build_drop_table_sql('minute_bars'))
         cursor.execute(
-            'CREATE TABLE minute_bars (trade_dt TEXT, symbol TEXT, price REAL, volume REAL, amount REAL)'
+            build_create_table_sql(
+                'minute_bars',
+                [
+                    ('trade_dt', 'TEXT'),
+                    ('symbol', 'TEXT'),
+                    ('price', 'REAL'),
+                    ('volume', 'REAL'),
+                    ('amount', 'REAL'),
+                ],
+            )
         )
         rows = [
             ('2024-01-02 09:31', '000001.SZ', 10.0, 100.0, 1000.0),
@@ -26,7 +39,10 @@ def _bootstrap_sqlite(db_path: str) -> None:
             ('2024-01-02 09:32', '600000.SH', 12.1, 100.0, 1210.0),
         ]
         cursor.executemany(
-            'INSERT INTO minute_bars (trade_dt, symbol, price, volume, amount) VALUES (?, ?, ?, ?, ?)',
+            build_insert_sql(
+                'minute_bars',
+                ['trade_dt', 'symbol', 'price', 'volume', 'amount'],
+            ),
             rows,
         )
         conn.commit()

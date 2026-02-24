@@ -6,7 +6,6 @@
 
 import os
 import shlex
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,6 +27,7 @@ from scripts._shared._script_utils import COMPAT_PACKAGE
 from scripts._shared._script_utils import CORE_PACKAGE
 from scripts._shared._script_utils import package_path
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -137,7 +137,7 @@ def _run_commands(lines: List[str], cwd: Path) -> int:
         args = shlex.split(line)
         if not args:
             continue
-        result = subprocess.run(args, cwd=str(current_cwd), check=False, env=env)
+        result = run_command(args, cwd=current_cwd, env=env)
         if result.returncode != 0:
             return result.returncode
     return 0

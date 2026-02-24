@@ -10,7 +10,6 @@ Boundary: only lint Python sources; skip when pydoclint is unavailable.
 # ============================================================================
 
 import importlib.util
-import subprocess
 import sys
 from pathlib import Path
 from typing import List
@@ -18,6 +17,7 @@ from typing import Set
 
 from di_effect_cli.output import emit_line
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Helpers
@@ -69,7 +69,8 @@ def main() -> int:
         'pyproject.toml',
         *targets,
     ]
-    return subprocess.call(command)
+    result = run_command(command)
+    return result.returncode
 
 
 if __name__ == '__main__':

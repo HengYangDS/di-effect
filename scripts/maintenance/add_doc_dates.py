@@ -31,6 +31,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -134,10 +135,8 @@ def _get_git_last_modified(filepath: pathlib.Path) -> str:
         Date string in YYYY-MM-DD format, or today's date if not in git
     """
     try:
-        result = subprocess.run(
+        result = run_command(
             ['git', 'log', '-1', '--format=%ci', '--', str(filepath)],
-            capture_output=True,
-            text=True,
             check=True,
             cwd=REPO_ROOT,
         )

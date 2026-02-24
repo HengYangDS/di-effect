@@ -14,6 +14,7 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
+from di_effect_db.sql_builder import build_select_sql
 from examples.data_fusion._multi_source_pit.constants import CHECKPOINT_FILENAME
 from examples.data_fusion._multi_source_pit.constants import CSV_FILENAME
 from examples.data_fusion._multi_source_pit.constants import DB_FILENAME
@@ -49,7 +50,10 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
         symbology_id='INTERNAL_V1',
     )
     sql_path = base_dir / SQL_FILENAME
-    sql_path.write_text('SELECT * FROM daily_bars', encoding='utf-8')
+    sql_path.write_text(
+        build_select_sql('daily_bars', ['*']),
+        encoding='utf-8',
+    )
     source_rdbms = rdbms_source(
         table='daily_bars',
         database=str(base_dir / DB_FILENAME),

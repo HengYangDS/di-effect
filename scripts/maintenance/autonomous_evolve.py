@@ -6,7 +6,6 @@
 
 import json
 import os
-import subprocess
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -31,6 +30,7 @@ from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -260,17 +260,10 @@ def _safe_id(value: Optional[str]) -> str:
     return candidate or 'autonomous'
 
 
-def _git_status(root: Path) -> List[str]:
+def _git_status() -> List[str]:
     """Return git status."""
     try:
-        result = subprocess.run(
-            ['git', 'status', '--porcelain'],
-            cwd=str(root),
-            check=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            universal_newlines=True,
-        )
+        result = run_command(['git', 'status', '--porcelain'], capture_output=True)
     except OSError:
         return []
     if result.returncode != 0:
@@ -639,7 +632,7 @@ def _maintenance_steps(
 
 def _commit_changes(root: Path, message: str, evidence: EvidenceSession) -> int:
     """Return commit changes."""
-    status = _git_status(root)
+    status = _git_status()
     if not status:
         evidence.emit('No changes detected; skipping commit.')
         return 0
@@ -722,7 +715,7 @@ def _run_cycle(
     steps: List[Dict[str, object]] = []
     started_at = _utc_now()
     exit_code = 0
-    git_before = _git_status(root)
+    git_before = _git_status()
 
     try:
         exec_ctx = _ExecutionContext(
@@ -739,7 +732,7 @@ def _run_cycle(
         return _execute_steps(args, exec_ctx)
     finally:
         finished_at = _utc_now()
-        git_after = _git_status(root)
+        git_after = _git_status()
         summary_ctx = _SummaryContext(
             run_id=run_id,
             profile=args.profile,

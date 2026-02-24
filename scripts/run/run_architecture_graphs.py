@@ -5,8 +5,6 @@
 # ============================================================================
 
 import json
-import subprocess
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -25,7 +23,11 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import ensure_output_dir
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
+from scripts._shared._tooling import build_module_command
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -178,18 +180,17 @@ def _append_step(
 
 
 def _write_summary(summary: Dict[str, object], path: Path) -> None:
-    path = path.resolve()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
+    output_path = ensure_output_file(path)
+    output_path.write_text(
         json.dumps(summary, indent=2, sort_keys=True) + '\n',
         encoding='utf-8',
     )
-    emit_line(f'Summary: {format_path(path, SCRIPT_ROOT)}')
+    emit_line(f'Summary: {format_path(output_path, SCRIPT_ROOT)}')
 
 
 def _run_command(name: str, command: List[str], *, env: dict) -> int:
     emit_line(f'Running {name}...')
-    result = subprocess.run(command, check=False, cwd=str(SCRIPT_ROOT), env=env)
+    result = run_command(command, cwd=SCRIPT_ROOT, env=env)
     return result.returncode
 
 
@@ -234,10 +235,10 @@ def _run(args) -> int:
         'steps': [],
     }
 
-    likec4_outdir = Path(args.likec4_outdir).resolve()
-    grimp_dir = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'grimp'
-    pydeps_dir = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pydeps'
-    pyan_dir = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyan'
+    likec4_outdir = ensure_output_dir(args.likec4_outdir)
+    grimp_dir = ensure_output_dir(SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'grimp')
+    pydeps_dir = ensure_output_dir(SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pydeps')
+    pyan_dir = ensure_output_dir(SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyan')
 
     grimp_mermaid = grimp_dir / f'{args.package}.mmd'
     grimp_dot = grimp_dir / f'{args.package}.dot'
@@ -248,9 +249,7 @@ def _run(args) -> int:
         (
             'likec4',
             args.skip_likec4,
-            [
-                sys.executable,
-                '-m',
+            build_module_command(
                 'scripts.run.run_likec4',
                 '--',
                 'gen',
@@ -258,28 +257,26 @@ def _run(args) -> int:
                 str(Path(args.likec4_dir).resolve()),
                 '--outdir',
                 str(likec4_outdir),
-            ],
+            ),
             {'outdir': str(likec4_outdir)},
         ),
         (
             'import_linter',
             args.skip_import_linter,
-            [sys.executable, '-m', 'scripts.run.run_import_linter'],
+            build_module_command('scripts.run.run_import_linter'),
             {},
         ),
         (
             'grimp',
             args.skip_grimp,
-            [
-                sys.executable,
-                '-m',
+            build_module_command(
                 'scripts.run.run_grimp',
                 args.package,
                 '--mermaid',
                 str(grimp_mermaid),
                 '--graphviz',
                 str(grimp_dot),
-            ],
+            ),
             {
                 'json': str(grimp_dir / 'import-graph.json'),
                 'mermaid': str(grimp_mermaid),
@@ -289,33 +286,29 @@ def _run(args) -> int:
         (
             'pydeps',
             args.skip_pydeps,
-            [
-                sys.executable,
-                '-m',
+            build_module_command(
                 'scripts.run.run_pydeps',
                 str(Path(args.source).resolve()),
                 '--dot-output',
                 str(pydeps_dot),
-            ],
+            ),
             {'dot': str(pydeps_dot)},
         ),
         (
             'pyan',
             args.skip_pyan,
-            [
-                sys.executable,
-                '-m',
+            build_module_command(
                 'scripts.run.run_pyan',
                 str(Path(args.source).resolve()),
                 '--output',
                 str(pyan_dot),
-            ],
+            ),
             {'dot': str(pyan_dot)},
         ),
         (
             'pyreverse',
             args.skip_pyreverse,
-            [sys.executable, '-m', 'scripts.run.run_pyreverse', args.package],
+            build_module_command('scripts.run.run_pyreverse', args.package),
             {'output': str(SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyreverse')},
         ),
     ]

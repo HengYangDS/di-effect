@@ -8,7 +8,6 @@ import json
 import os
 import shutil
 import sqlite3
-import subprocess
 import sys
 import time
 from datetime import datetime
@@ -32,6 +31,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -263,19 +263,13 @@ def _compose_exec_base(compose_file: Path) -> List[str]:
 
 def _run_command(command: Sequence[str], env: dict) -> int:
     """Run command."""
-    return subprocess.call(list(command), env=env)
+    result = run_command(command, env=env)
+    return result.returncode
 
 
 def _run_capture(command: Sequence[str], env: dict) -> str:
     """Run capture."""
-    result = subprocess.run(
-        list(command),
-        check=False,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
+    result = run_command(list(command), env=env, capture_output=True)
     if result.returncode != 0:
         return ''
     return result.stdout.strip()
@@ -619,15 +613,7 @@ with create_session() as session:
         )
 """
     command = [*_compose_exec_base(compose_file), 'python', '-']
-    result = subprocess.run(
-        command,
-        check=False,
-        env=env,
-        input=script,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
+    result = run_command(command, env=env, input=script, capture_output=True)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or 'Airflow db cleanup failed.')
     for line in result.stdout.splitlines():
@@ -732,15 +718,7 @@ with create_session() as session:
         )
 """
     command = [*_compose_exec_base(compose_file), 'python', '-']
-    result = subprocess.run(
-        command,
-        check=False,
-        env=env,
-        input=script,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
+    result = run_command(command, env=env, input=script, capture_output=True)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or 'Airflow db cleanup failed.')
     for line in result.stdout.splitlines():

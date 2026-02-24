@@ -44,6 +44,7 @@ from scripts._shared._script_utils import package_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._script_utils import resolve_env_file
 from scripts._shared._tooling import find_executable
+from scripts._shared._tooling import run_command
 
 try:
     from di_effect_compat.cache import cache
@@ -400,12 +401,17 @@ def _conda_roots_from_cmd() -> List[Path]:
         if not find_executable(exe):
             continue
         try:
-            output = subprocess.check_output(
+            result = run_command(
                 [exe, 'info', '--base'],
-                universal_newlines=True,
+                stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
-            ).strip()
-        except (OSError, subprocess.SubprocessError):
+            )
+        except OSError:
+            continue
+        if result.returncode != 0:
+            continue
+        output = (result.stdout or '').strip()
+        if not output:
             continue
         root = _normalize_root(Path(output))
         if root is not None:
@@ -721,14 +727,12 @@ def _check_ssl_module(
     """Return check ssl module."""
     command = [python_exe, '-c', 'import ssl, sys; sys.stdout.write(ssl.OPENSSL_VERSION)']
     try:
-        result = subprocess.run(
+        result = run_command(
             command,
-            check=False,
             env=env,
-            cwd=str(cwd),
+            cwd=cwd,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            universal_newlines=True,
         )
     except OSError as exc:
         message = f'Failed to check ssl for {python_exe}: {exc}\n'
@@ -771,14 +775,12 @@ def _get_python_version(
         'import sys; sys.stdout.write(f"{sys.version_info[0]}.{sys.version_info[1]}")',
     ]
     try:
-        result = subprocess.run(
+        result = run_command(
             command,
-            check=False,
             env=env,
-            cwd=str(cwd),
+            cwd=cwd,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            universal_newlines=True,
         )
     except OSError as exc:
         message = f'Failed to detect python version for {python_exe}: {exc}\n'

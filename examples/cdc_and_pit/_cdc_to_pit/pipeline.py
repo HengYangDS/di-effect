@@ -13,6 +13,7 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
+from di_effect_db.sql_builder import build_select_sql
 from examples.cdc_and_pit._cdc_to_pit.constants import CDC_TABLE
 from examples.cdc_and_pit._cdc_to_pit.constants import CHECKPOINT_FILENAME
 from examples.cdc_and_pit._cdc_to_pit.constants import CHECKPOINT_KEY
@@ -45,7 +46,10 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
         symbology_id='INTERNAL_V1',
     )
     sql_path = base_dir / SQL_FILENAME
-    sql_path.write_text(f'SELECT * FROM {CDC_TABLE}', encoding='utf-8')
+    sql_path.write_text(
+        build_select_sql(CDC_TABLE, ['*']),
+        encoding='utf-8',
+    )
     source = rdbms_source(
         table=CDC_TABLE,
         database=str(base_dir / DB_FILENAME),

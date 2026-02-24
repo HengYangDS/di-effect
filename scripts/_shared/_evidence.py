@@ -25,6 +25,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from scripts._shared._git_utils import git_head_sha
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Exports
@@ -215,7 +216,7 @@ class EvidenceSession:
         cwd: Optional[Path] = None,
     ) -> int:
         if not self._log_handle:
-            result = subprocess.run(command, check=False, env=env, cwd=str(cwd) if cwd else None)
+            result = run_command(command, env=env, cwd=cwd)
             return result.returncode
         proc = subprocess.Popen(
             list(command),

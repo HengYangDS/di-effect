@@ -5,7 +5,11 @@
 # ============================================================================
 
 import shutil
+import subprocess
+import sys
 from pathlib import Path
+from typing import Any
+from typing import Dict
 from typing import Optional
 from typing import Sequence
 
@@ -57,3 +61,47 @@ def resolve_npx_command(
         return [npx, '--yes', package]
     emit_line(f'{package} is not available. {install_hint}')
     raise SystemExit(1)
+
+
+def build_module_command(module: str, *args: str) -> list:
+    return [sys.executable, '-m', module, *args]
+
+
+def run_command(  # noqa: PLR0913
+    command: Sequence[str],
+    *,
+    cwd: Optional[Path] = None,
+    env: Optional[Dict[str, str]] = None,
+    stdin: Optional[Any] = None,
+    stdout: Optional[Any] = None,
+    stderr: Optional[Any] = None,
+    check: bool = False,
+    capture_output: bool = False,
+    timeout: Optional[float] = None,
+    text: bool = True,
+    encoding: Optional[str] = None,
+    errors: Optional[str] = None,
+    input: Optional[str] = None,
+) -> subprocess.CompletedProcess:
+    if capture_output and (stdout is not None or stderr is not None):
+        raise ValueError('capture_output cannot be used with stdout/stderr')
+    if input is not None and stdin is not None:
+        raise ValueError('input cannot be used with stdin')
+    if not text and (encoding is not None or errors is not None):
+        raise ValueError('encoding/errors require text=True')
+    cwd_value = str(cwd) if cwd is not None else None
+    return subprocess.run(
+        list(command),
+        cwd=cwd_value,
+        env=env,
+        check=check,
+        capture_output=capture_output,
+        text=text,
+        timeout=timeout,
+        encoding=encoding,
+        errors=errors,
+        stdin=stdin,
+        input=input,
+        stdout=stdout,
+        stderr=stderr,
+    )

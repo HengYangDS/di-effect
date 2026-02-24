@@ -18,6 +18,10 @@ from typing import Tuple
 
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.sql import read_sql_file
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_delete_all_sql
+from di_effect_db.sql_builder import build_replace_sql
+from di_effect_db.sql_builder import build_select_sql
 from di_effect_stdlib.config.env import get_env
 from examples.quant_scenarios._daily_factor_pipeline.constants import ENV_REQUIRED_MYSQL
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _ensure_integration_env
@@ -68,18 +72,20 @@ def _ensure_mysql_table(conn, table: str) -> None:
     """Ensure mysql table."""
     cursor = conn.cursor()
     cursor.execute(
-        f"""
-        CREATE TABLE IF NOT EXISTS {table} (
-            trade_date DATE NOT NULL,
-            symbol VARCHAR(16) NOT NULL,
-            open DOUBLE,
-            close DOUBLE,
-            volume BIGINT,
-            updated_at DATETIME NOT NULL,
-            note VARCHAR(64),
-            PRIMARY KEY (trade_date, symbol)
+        build_create_table_sql(
+            table,
+            [
+                ('trade_date', 'DATE NOT NULL'),
+                ('symbol', 'VARCHAR(16) NOT NULL'),
+                ('open', 'DOUBLE'),
+                ('close', 'DOUBLE'),
+                ('volume', 'BIGINT'),
+                ('updated_at', 'DATETIME NOT NULL'),
+                ('note', 'VARCHAR(64)'),
+            ],
+            if_not_exists=True,
+            primary_key=['trade_date', 'symbol'],
         )
-        """
     )
     cursor.close()
 
@@ -87,17 +93,17 @@ def _ensure_mysql_table(conn, table: str) -> None:
 def _clear_mysql_table(conn, table: str) -> None:
     """Return clear MySQL table."""
     cursor = conn.cursor()
-    cursor.execute(f'DELETE FROM {table}')
+    cursor.execute(build_delete_all_sql(table))
     cursor.close()
 
 
 def _replace_mysql_rows(conn, table: str, rows: Iterable[Row]) -> None:
     """Replace MySQL rows."""
     cursor = conn.cursor()
-    sql = (
-        f'RePLACE INTO {table} '
-        '(trade_date, symbol, open, close, volume, updated_at, note) '
-        'VALUES (%s, %s, %s, %s, %s, %s, %s)'
+    sql = build_replace_sql(
+        table,
+        ['trade_date', 'symbol', 'open', 'close', 'volume', 'updated_at', 'note'],
+        placeholder_style='format',
     )
     payload = [
         (
@@ -119,7 +125,11 @@ def _read_mysql_rows(conn, table: str) -> List[Row]:
     """Read MySQL rows."""
     cursor = conn.cursor()
     cursor.execute(
-        f'SELECT trade_date, symbol, open, close, volume, updated_at, note FROM {table} ORDER BY symbol'
+        build_select_sql(
+            table,
+            ['trade_date', 'symbol', 'open', 'close', 'volume', 'updated_at', 'note'],
+            order_by=['symbol'],
+        )
     )
     columns = [col[0] for col in cursor.description]
     rows = [dict(zip(columns, item)) for item in cursor.fetchall()]

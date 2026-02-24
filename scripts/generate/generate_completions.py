@@ -7,7 +7,6 @@
 import importlib.util
 import io
 import os
-import subprocess
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -33,6 +32,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._script_utils import apply_sys_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import find_executable
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -132,12 +132,7 @@ def _shell_command_ok(command: str) -> bool:
     if exe is None:
         return False
     try:
-        result = subprocess.run(
-            [exe, '--version'],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=False,
-        )
+        result = run_command([exe, '--version'], capture_output=True)
     except OSError:
         return False
     return result.returncode == 0

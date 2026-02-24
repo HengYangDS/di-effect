@@ -26,6 +26,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._git_utils import resolve_diff_base
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 
 # ============================================================================
@@ -264,8 +265,7 @@ def _run(args) -> int:
         'errors': errors,
     }
 
-    output_path = Path(args.output).resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path = ensure_output_file(args.output)
     output_path.write_text(
         json.dumps(payload, indent=2, sort_keys=True) + '\n',
         encoding='utf-8',

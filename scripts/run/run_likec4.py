@@ -6,7 +6,6 @@
 
 import os
 import shutil
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -23,6 +22,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._tooling import require_executable
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -106,10 +106,9 @@ def run(
     command_args, use_default_outdir = _apply_default_outdir(command_args)
     if use_default_outdir:
         _prepare_output_root()
-    return subprocess.run(
+    return run_command(
         [str(tool_bin), *command_args],
         cwd=cwd_value,
-        check=False,
     ).returncode
 
 
@@ -177,11 +176,10 @@ def _ensure_installed(*, install: bool, force: bool) -> Optional[int]:
     env['NPM_CONFIG_AUDIT'] = 'false'
     env['NPM_CONFIG_FUND'] = 'false'
     env['NPM_CONFIG_UPDATE_NOTIFIER'] = 'false'
-    result = subprocess.run(
+    result = run_command(
         [npm, 'ci', '--no-audit', '--no-fund'],
         cwd=STATE_ROOT,
         env=env,
-        check=False,
     )
     return result.returncode
 

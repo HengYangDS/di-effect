@@ -5,7 +5,6 @@
 # ============================================================================
 
 import os
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
@@ -30,6 +29,7 @@ from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import repo_root
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -194,7 +194,7 @@ def _collect_changed_markdown(
 
 def _run_command(label: str, command: List[str], *, root: Path, env: dict) -> int:
     emit_line(f'{label}...')
-    result = subprocess.run(command, cwd=str(root), check=False, env=env)
+    result = run_command(command, cwd=root, env=env)
     if result.returncode != 0:
         emit_line(f'Failed: {label}')
     return result.returncode

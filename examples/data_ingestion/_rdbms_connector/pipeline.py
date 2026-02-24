@@ -13,6 +13,7 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
+from di_effect_db.sql_builder import build_select_sql
 from examples.data_ingestion._rdbms_connector.constants import DB_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._rdbms_connector.constants import PIPELINE_NAME
@@ -33,7 +34,10 @@ def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
     """Build the RDBMS connector pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     sql_path = base_dir / SQL_FILENAME
-    sql_path.write_text('SELECT * FROM daily_prices', encoding='utf-8')
+    sql_path.write_text(
+        build_select_sql('daily_prices', ['*']),
+        encoding='utf-8',
+    )
     source = rdbms_source(
         table='daily_prices',
         database=str(base_dir / DB_FILENAME),

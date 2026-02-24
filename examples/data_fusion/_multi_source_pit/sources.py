@@ -11,6 +11,9 @@ from typing import Tuple
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_drop_table_sql
+from di_effect_db.sql_builder import build_insert_sql
 from examples.data_fusion._multi_source_pit.types import Row
 
 # ============================================================================
@@ -95,16 +98,38 @@ def _bootstrap_sqlite(db_path: str, rows: Iterable[Row]) -> None:
     """Bootstrap SQLite."""
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS daily_bars')
+        cursor.execute(build_drop_table_sql('daily_bars'))
         cursor.execute(
-            'CREATE TABLE daily_bars '
-            '(bar_id TEXT, symbol TEXT, trade_date TEXT, open REAL, close REAL, volume INTEGER, '
-            'updated_at INTEGER, source TEXT, vendor TEXT)'
+            build_create_table_sql(
+                'daily_bars',
+                [
+                    ('bar_id', 'TEXT'),
+                    ('symbol', 'TEXT'),
+                    ('trade_date', 'TEXT'),
+                    ('open', 'REAL'),
+                    ('close', 'REAL'),
+                    ('volume', 'INTEGER'),
+                    ('updated_at', 'INTEGER'),
+                    ('source', 'TEXT'),
+                    ('vendor', 'TEXT'),
+                ],
+            )
         )
         cursor.executemany(
-            'INSERT INTO daily_bars '
-            '(bar_id, symbol, trade_date, open, close, volume, updated_at, source, vendor) '
-            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            build_insert_sql(
+                'daily_bars',
+                [
+                    'bar_id',
+                    'symbol',
+                    'trade_date',
+                    'open',
+                    'close',
+                    'volume',
+                    'updated_at',
+                    'source',
+                    'vendor',
+                ],
+            ),
             [
                 (
                     str(row['bar_id']),

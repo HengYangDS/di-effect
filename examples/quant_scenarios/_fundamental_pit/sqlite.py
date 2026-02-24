@@ -6,6 +6,10 @@
 
 import sqlite3
 
+from di_effect_db.sql_builder import build_create_table_sql
+from di_effect_db.sql_builder import build_drop_table_sql
+from di_effect_db.sql_builder import build_insert_sql
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -15,22 +19,35 @@ def _bootstrap_sqlite(db_path: str) -> None:
     """Bootstrap SQLite."""
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
-        cursor.execute('DROP TABLE IF EXISTS daily_prices')
-        cursor.execute('DROP TABLE IF EXISTS income_statement')
-        cursor.execute('DROP TABLE IF EXISTS balance_sheet')
-        cursor.execute('DROP TABLE IF EXISTS cashflow_statement')
-        cursor.execute(
-            'CREATE TABLE daily_prices (trade_date TEXT, symbol TEXT, open REAL, close REAL)'
-        )
-        cursor.execute(
-            'CREATE TABLE income_statement (symbol TEXT, report_end TEXT, ann_date TEXT, net_income REAL)'
-        )
-        cursor.execute(
-            'CREATE TABLE balance_sheet (symbol TEXT, report_end TEXT, ann_date TEXT, total_equity REAL)'
-        )
-        cursor.execute(
-            'CREATE TABLE cashflow_statement (symbol TEXT, report_end TEXT, ann_date TEXT, operating_cashflow REAL)'
-        )
+        tables = {
+            'daily_prices': [
+                ('trade_date', 'TEXT'),
+                ('symbol', 'TEXT'),
+                ('open', 'REAL'),
+                ('close', 'REAL'),
+            ],
+            'income_statement': [
+                ('symbol', 'TEXT'),
+                ('report_end', 'TEXT'),
+                ('ann_date', 'TEXT'),
+                ('net_income', 'REAL'),
+            ],
+            'balance_sheet': [
+                ('symbol', 'TEXT'),
+                ('report_end', 'TEXT'),
+                ('ann_date', 'TEXT'),
+                ('total_equity', 'REAL'),
+            ],
+            'cashflow_statement': [
+                ('symbol', 'TEXT'),
+                ('report_end', 'TEXT'),
+                ('ann_date', 'TEXT'),
+                ('operating_cashflow', 'REAL'),
+            ],
+        }
+        for table, columns in tables.items():
+            cursor.execute(build_drop_table_sql(table))
+            cursor.execute(build_create_table_sql(table, columns))
 
         prices = [
             ('2024-01-02', '000001.SZ', 10.0, 10.5),
@@ -41,7 +58,7 @@ def _bootstrap_sqlite(db_path: str) -> None:
             ('2024-01-04', '600000.SH', 12.1, 12.5),
         ]
         cursor.executemany(
-            'INSERT INTO daily_prices (trade_date, symbol, open, close) VALUES (?, ?, ?, ?)',
+            build_insert_sql('daily_prices', ['trade_date', 'symbol', 'open', 'close']),
             prices,
         )
 
@@ -64,15 +81,24 @@ def _bootstrap_sqlite(db_path: str) -> None:
             ('600000.SH', '2023-12-31', '2024-04-18', 180.0),
         ]
         cursor.executemany(
-            'INSERT INTO income_statement (symbol, report_end, ann_date, net_income) VALUES (?, ?, ?, ?)',
+            build_insert_sql(
+                'income_statement',
+                ['symbol', 'report_end', 'ann_date', 'net_income'],
+            ),
             income_rows,
         )
         cursor.executemany(
-            'INSERT INTO balance_sheet (symbol, report_end, ann_date, total_equity) VALUES (?, ?, ?, ?)',
+            build_insert_sql(
+                'balance_sheet',
+                ['symbol', 'report_end', 'ann_date', 'total_equity'],
+            ),
             balance_rows,
         )
         cursor.executemany(
-            'INSERT INTO cashflow_statement (symbol, report_end, ann_date, operating_cashflow) VALUES (?, ?, ?, ?)',
+            build_insert_sql(
+                'cashflow_statement',
+                ['symbol', 'report_end', 'ann_date', 'operating_cashflow'],
+            ),
             cashflow_rows,
         )
         conn.commit()

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -19,9 +18,11 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._lint_paths import DOCSTR_COVERAGE_CONFIG
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 from scripts._shared._tooling import require_executable
 from scripts._shared._tooling import resolve_config_path
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -93,15 +94,14 @@ def run(
     if args.paths:
         args_list.extend([str(path) for path in args.paths])
 
-    output_path = Path(args.output).resolve() if args.output else None
+    output_path = ensure_output_file(args.output) if args.output else None
     if output_path:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
         with output_path.open('w', encoding='utf-8') as handle:
-            result = subprocess.run(args_list, check=False, stdout=handle)
+            result = run_command(args_list, stdout=handle)
         emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
         return result.returncode
 
-    result = subprocess.run(args_list, check=False)
+    result = run_command(args_list)
     return result.returncode
 
 

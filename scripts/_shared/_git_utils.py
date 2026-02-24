@@ -12,6 +12,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.config.env import get_env
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Exports
@@ -125,13 +126,11 @@ def git_ls_files(
 
 def git_ref_exists(root: Path, ref: str) -> bool:
     """Return whether a git ref exists."""
-    result = subprocess.run(
+    result = run_command(
         ['git', 'rev-parse', '--verify', ref],
-        cwd=str(root),
-        check=False,
+        cwd=root,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        universal_newlines=True,
         encoding='utf-8',
         errors='replace',
     )
@@ -140,13 +139,11 @@ def git_ref_exists(root: Path, ref: str) -> bool:
 
 def resolve_upstream(root: Path) -> Optional[str]:
     """Resolve git upstream ref."""
-    result = subprocess.run(
+    result = run_command(
         ['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'],
-        cwd=str(root),
-        check=False,
+        cwd=root,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        universal_newlines=True,
         encoding='utf-8',
         errors='replace',
     )
@@ -209,13 +206,11 @@ def _git_lines(root: Path, args: List[str]) -> Optional[List[str]]:
 
 def _run_git(root: Path, args: List[str]) -> Optional[str]:
     """Run git."""
-    result = subprocess.run(
+    result = run_command(
         ['git', *args],
-        cwd=str(root),
-        check=False,
+        cwd=root,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        universal_newlines=True,
         encoding='utf-8',
         errors='replace',
     )

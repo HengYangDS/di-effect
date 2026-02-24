@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -20,9 +19,12 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._git_utils import resolve_diff_base
+from scripts._shared._script_utils import ensure_output_dir
+from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._tooling import require_executable
+from scripts._shared._tooling import run_command
 
 # ============================================================================
 # Config
@@ -156,7 +158,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     output_path = _resolve_output_path(args.output)
     cache_dir = _resolve_cache_dir(args.cache_dir)
     args_list = _build_args(command, req_paths, args, output_path, cache_dir)
-    result = subprocess.run(args_list, check=False)
+    result = run_command(args_list)
     if output_path:
         emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
     return result.returncode
@@ -207,9 +209,7 @@ def _should_skip_changed_only(args) -> bool:
 def _resolve_output_path(output: Optional[Path]) -> Optional[Path]:
     if not output:
         return None
-    output_path = Path(output).resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    return output_path
+    return ensure_output_file(output)
 
 
 def _build_args(
@@ -242,9 +242,7 @@ def _build_args(
 def _resolve_cache_dir(cache_dir: Optional[Path]) -> Optional[Path]:
     if not cache_dir:
         return None
-    resolved = Path(cache_dir).resolve()
-    resolved.mkdir(parents=True, exist_ok=True)
-    return resolved
+    return ensure_output_dir(cache_dir)
 
 
 # ============================================================================

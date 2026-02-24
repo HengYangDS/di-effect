@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-24
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.53
+- **Version**: 2.54
 - **Decision Date**: 2026-02-10
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -225,7 +225,8 @@ P1:
 
 P2:
 
-- Expand migration/enterprise rollout templates.
+- Expand migration/enterprise rollout templates (completed 2026-02-24; see
+  guides/usage/02_MIGRATION_GUIDE.md).
 - Maintain data-platform CDC/PIT PoC smoke tests.
 
 ---
@@ -248,6 +249,7 @@ Path (single runtime truth throughout):
 
 | Version | Date       | Notes                                                                                      |
 | ------- | ---------- | ------------------------------------------------------------------------------------------ |
+| 2.54    | 2026-02-24 | Expand migration/enterprise rollout template guidance.                                     |
 | 2.53    | 2026-02-24 | Refresh cache/compilation benchmark evidence (hot path profiling).                         |
 | 2.52    | 2026-02-10 | Add ultimate evolution path and update metadata.                                           |
 | 2.51    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                     |
