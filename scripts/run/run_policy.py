@@ -1386,12 +1386,18 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
         'Check CLI smoke': {
             'DI_EFFECT_CLI_SMOKE_VERSION': '0',
             'DI_EFFECT_CLI_SMOKE_CACHE': '1',
+            'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
+        },
+        'Check CLI config wiring': {
+            'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
         },
         'Check CLI completions': {
             'DI_EFFECT_CLI_COMPLETIONS_CACHE': '1',
+            'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
         },
         'Check CLI inventory': {
             'DI_EFFECT_CLI_INVENTORY_CACHE': '1',
+            'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
         },
         'Check markdown lint': {
             'DI_EFFECT_MARKDOWN_LINT_CACHE': '1',

@@ -5,17 +5,20 @@
 # ============================================================================
 
 import ast
+import json
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
+from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 
 from ._git_utils import git_ls_files
 from ._script_utils import CLI_PACKAGE
@@ -37,6 +40,10 @@ __all__ = [
 # ============================================================================
 
 CLI_APP_RE = re.compile(r'\btyper\.Typer\b')
+CLI_SCRIPT_CACHE_ENV = 'DI_EFFECT_CLI_SCRIPT_CACHE'
+CLI_SCRIPT_CACHE_PATH_ENV = 'DI_EFFECT_CLI_SCRIPT_CACHE_PATH'
+CLI_SCRIPT_CACHE_VERSION = 1
+DEFAULT_CLI_SCRIPT_CACHE_PATH = Path('var/cache/cli_scripts.json')
 
 # ============================================================================
 # Public API
@@ -54,12 +61,10 @@ class CliEntry(object):
 
 def iter_cli_scripts(root: Path) -> Iterable[Path]:
     candidates = git_ls_files(root, ['scripts', 'tools'], include_untracked=True) or []
-    for path in candidates:
-        rel = path.relative_to(root)
-        if rel.parts and rel.parts[0] == 'scripts' and rel.parts[1] == '_shared':
-            continue
-        if _is_cli_script(path):
-            yield path
+    if not _resolve_cli_script_cache_enabled():
+        yield from _iter_cli_scripts_uncached(root, candidates)
+        return
+    yield from _iter_cli_scripts_cached(root, candidates)
 
 
 def is_cli_script(path: Path) -> bool:
@@ -115,6 +120,108 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _iter_cli_scripts_uncached(root: Path, candidates: Iterable[Path]) -> Iterable[Path]:
+    for path in candidates:
+        rel = path.relative_to(root)
+        if rel.parts and rel.parts[0] == 'scripts' and rel.parts[1] == '_shared':
+            continue
+        if _is_cli_script(path):
+            yield path
+
+
+def _iter_cli_scripts_cached(root: Path, candidates: Iterable[Path]) -> Iterable[Path]:
+    cache_path = _resolve_cli_script_cache_path(root)
+    cache_entries = _load_cli_script_cache(cache_path)
+    cache_keys = set()
+    cache_dirty = False
+    for path in candidates:
+        rel = path.relative_to(root)
+        if rel.parts and rel.parts[0] == 'scripts' and rel.parts[1] == '_shared':
+            continue
+        rel_key = rel.as_posix()
+        cache_keys.add(rel_key)
+        token = _stat_token(path)
+        if token is None:
+            if rel_key in cache_entries:
+                cache_entries.pop(rel_key, None)
+                cache_dirty = True
+            continue
+        cached = cache_entries.get(rel_key)
+        if cached and cached.get('token') == token:
+            is_cli = bool(cached.get('is_cli'))
+        else:
+            is_cli = _is_cli_script(path)
+            cache_entries[rel_key] = {'token': token, 'is_cli': is_cli}
+            cache_dirty = True
+        if is_cli:
+            yield path
+    if _prune_cli_script_cache(cache_entries, cache_keys):
+        cache_dirty = True
+    if cache_dirty:
+        _save_cli_script_cache(cache_path, cache_entries)
+
+
+def _resolve_cli_script_cache_enabled() -> bool:
+    raw = os.environ.get(CLI_SCRIPT_CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_cli_script_cache_path(root: Path) -> Path:
+    raw = os.environ.get(CLI_SCRIPT_CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CLI_SCRIPT_CACHE_PATH).resolve()
+
+
+def _load_cli_script_cache(path: Optional[Path]) -> Dict[str, dict]:
+    if path is None:
+        return {}
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    if payload.get('version') != CLI_SCRIPT_CACHE_VERSION:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cli_script_cache(path: Optional[Path], entries: Dict[str, dict]) -> None:
+    if path is None:
+        return
+    payload = {'version': CLI_SCRIPT_CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _stat_token(path: Path) -> Optional[str]:
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return '{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size)
+
+
+def _prune_cli_script_cache(entries: Dict[str, dict], keep_keys: set) -> bool:
+    removed = False
+    for key in list(entries):
+        if key not in keep_keys:
+            entries.pop(key, None)
+            removed = True
+    return removed
 
 
 def _is_cli_script(path: Path) -> bool:

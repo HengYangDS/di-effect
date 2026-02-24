@@ -30,6 +30,7 @@
 - Avoided CLI inventory docstring parsing when generating completions.
 - Parallelized completion rendering with configurable jobs.
 - Parallelized CLI inventory parsing with configurable jobs.
+- Added CLI script detection caching for faster CLI gates.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -78,6 +79,8 @@
 - CLI completions caching uses `DI_EFFECT_CLI_COMPLETIONS_CACHE` (and optional
   `DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH`).
 - CLI inventory parsing supports `DI_EFFECT_CLI_INVENTORY_JOBS`.
+- CLI script detection caching uses `DI_EFFECT_CLI_SCRIPT_CACHE` (and optional
+  `DI_EFFECT_CLI_SCRIPT_CACHE_PATH`).
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
@@ -110,6 +113,7 @@
 - CLI inventory cache inputs now avoid unrelated script changes.
 - CLI completions now reuse the CLI script inventory scan without docstring parsing.
 - CLI completions can render in parallel via `--jobs` or `DI_EFFECT_COMPLETIONS_JOBS`.
+- CLI script detection can reuse cached results via `DI_EFFECT_CLI_SCRIPT_CACHE`.
 
 ---
 
