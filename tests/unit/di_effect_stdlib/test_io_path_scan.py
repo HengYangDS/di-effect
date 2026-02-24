@@ -154,3 +154,59 @@ def test_iter_paths_by_root_glob_filters_types(tmp_path):
     )
     assert file_path in results
     assert dir_path not in results
+
+
+def test_iter_paths_by_glob_empty_patterns_and_limit(tmp_path):
+    assert path_scan.iter_paths_by_glob(tmp_path, []) == []
+    file_path = tmp_path / 'a.md'
+    file_path.write_text('ok', encoding='utf-8')
+    assert path_scan.iter_paths_by_glob(tmp_path, ['*.md'], limit=0) == []
+
+
+def test_iter_paths_by_suffix_empty(tmp_path):
+    assert path_scan.iter_paths_by_suffix(tmp_path, suffixes=[]) == []
+
+
+def test_iter_paths_by_glob_paths_outside_root(tmp_path):
+    outside = tmp_path.parent / 'outside.txt'
+    outside.write_text('ok', encoding='utf-8')
+    results = path_scan.iter_paths_by_glob(
+        tmp_path,
+        ['*.txt'],
+        paths=[outside],
+    )
+    assert results == []
+
+
+def test_iter_paths_by_root_glob_skip_roots_and_parts(tmp_path):
+    skip_root = tmp_path / 'skiproot'
+    skip_root.mkdir()
+    (skip_root / 'a.txt').write_text('skip', encoding='utf-8')
+
+    keep_root = tmp_path / 'keep'
+    keep_root.mkdir()
+    skip_dir = keep_root / 'skip'
+    skip_dir.mkdir()
+    blocked_file = skip_dir / 'b.txt'
+    blocked_file.write_text('skip', encoding='utf-8')
+
+    results = path_scan.iter_paths_by_root_glob(
+        tmp_path,
+        ['skiproot', 'keep/**'],
+        skip_roots={'skiproot'},
+        skip_parts={'skip'},
+    )
+    assert skip_root not in results
+    assert blocked_file not in results
+
+
+def test_iter_paths_by_root_glob_requires_types(tmp_path):
+    target = tmp_path / 'docs'
+    target.mkdir()
+    results = path_scan.iter_paths_by_root_glob(
+        tmp_path,
+        ['docs'],
+        include_files=False,
+        include_dirs=False,
+    )
+    assert results == []

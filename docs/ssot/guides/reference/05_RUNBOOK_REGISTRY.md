@@ -86,6 +86,7 @@ and assumption schema.
 | `python -m scripts.ops.airflow_ops`                                | Airflow docker-compose helper for pause/trigger/clean operations.        | `scripts/ops/airflow_ops.py`                                |
 | `python -m scripts.run.run_architecture_graphs`                    | Generate architecture graphs and summary reports.                        | `scripts/run/run_architecture_graphs.py`                    |
 | `python -m scripts.run.run_bandit`                                 | Run Bandit security checks with repo defaults.                           | `scripts/run/run_bandit.py`                                 |
+| `python -m scripts.run.run_benchmarks`                             | Run pytest benchmarks with repo defaults.                                | `scripts/run/run_benchmarks.py`                             |
 | `python -m scripts.run.run_changed_tests`                          | Run tests based on git changes.                                          | `scripts/run/run_changed_tests.py`                          |
 | `python -m scripts.run.run_daily_snapshots`                        | Run daily evidence snapshots for policy and data platform golden path.   | `scripts/run/run_daily_snapshots.py`                        |
 | `python -m scripts.run.run_data_platform_examples`                 | Run data platform example scripts with the repo PYTHONPATH.              | `scripts/run/run_data_platform_examples.py`                 |

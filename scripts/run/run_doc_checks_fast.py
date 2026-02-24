@@ -27,6 +27,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -144,7 +145,8 @@ def run(  # noqa: PLR0913 - CLI options surface
         docs_paths=docs_paths,
         ssot_paths=ssot_paths,
     )
-    exit_code = _run_commands(commands, root=root)
+    env = apply_pythonpath(root=root)
+    exit_code = _run_commands(commands, root=root, env=env)
     if exit_code != 0:
         return exit_code
 
@@ -218,9 +220,9 @@ def _rel_paths(root: Path, paths: Sequence[Path]) -> List[str]:
     return [path.relative_to(root).as_posix() for path in paths]
 
 
-def _run_command(label: str, command: List[str], *, root: Path) -> int:
+def _run_command(label: str, command: List[str], *, root: Path, env: dict) -> int:
     emit_line(f'{label}...')
-    result = subprocess.run(command, cwd=str(root), check=False)
+    result = subprocess.run(command, cwd=str(root), check=False, env=env)
     if result.returncode != 0:
         emit_line(f'Failed: {label}')
     return result.returncode
@@ -320,14 +322,14 @@ def _resolve_parallelism(task_count: int) -> int:
     return min(4, cpu_count, task_count)
 
 
-def _run_commands(commands: Sequence[Tuple[str, List[str]]], *, root: Path) -> int:
+def _run_commands(commands: Sequence[Tuple[str, List[str]]], *, root: Path, env: dict) -> int:
     if not commands:
         return 0
     primary = list(commands[:2])
     secondary = list(commands[2:])
 
     for label, command in primary:
-        exit_code = _run_command(label, command, root=root)
+        exit_code = _run_command(label, command, root=root, env=env)
         if exit_code != 0:
             return exit_code
 
@@ -338,7 +340,7 @@ def _run_commands(commands: Sequence[Tuple[str, List[str]]], *, root: Path) -> i
     max_workers = _resolve_parallelism(len(secondary))
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         future_map = {
-            executor.submit(_run_command, label, command, root=root): label
+            executor.submit(_run_command, label, command, root=root, env=env): label
             for label, command in secondary
         }
         for future in as_completed(future_map):

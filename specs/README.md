@@ -43,3 +43,5 @@ authoritative; specs should link to relevant SSOT/ADR entries.
 - `specs/0003-architecture-tooling-likec4.md` - Architecture tooling baseline (LikeC4 CLI + Mermaid
   export).
 - `specs/0004-architecture-checks-python.md` - Architecture checks (Import Linter + Pyreverse).
+- `specs/0005-quality-tooling-baseline.md` - Quality tooling baseline for coverage, subprocess
+  PYTHONPATH wiring, and benchmarks.

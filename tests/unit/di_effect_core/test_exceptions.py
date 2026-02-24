@@ -99,6 +99,24 @@ def test_error_context_limits():
     assert len(err.context) == 8
 
 
+def test_error_context_limit_drops_oldest_keys():
+    payload = {f'k{i}': i for i in range(12)}
+    err = Error('boom', **payload)
+    for i in range(4):
+        assert f'k{i}' not in err.context
+    for i in range(4, 12):
+        assert f'k{i}' in err.context
+
+
+def test_error_default_code_applies():
+    class DefaultCodeError(Error):
+        default_code = 'DI-DEFAULT-001'
+
+    err = DefaultCodeError('boom')
+    assert err.code == 'DI-DEFAULT-001'
+    assert err.fingerprint == 'DefaultCodeError:DI-DEFAULT-001'
+
+
 def test_error_diagnostics_payload_roundtrip():
     payload = {'code': 'C1', 'message': 'msg', 'extra': 1}
     err = Error('boom', diagnostics=payload)

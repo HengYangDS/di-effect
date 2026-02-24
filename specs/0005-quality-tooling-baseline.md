@@ -1,0 +1,80 @@
+# Quality Tooling Baseline
+
+## Context
+
+The repo relies on a mix of run scripts and quality gates. Recent failures showed that subprocesses
+can miss the repo PYTHONPATH, and performance baselines are not captured consistently. We want a
+minimal, repo-local baseline that standardizes test coverage hotspots, subprocess environment
+wiring, and benchmark capture without changing core runtime behavior.
+
+---
+
+## Goals
+
+- Raise coverage for diagnostics, error context handling, path scanning, and law helpers.
+- Ensure run scripts that spawn Python subprocesses apply the repo PYTHONPATH.
+- Provide a standard benchmark runner that writes to `var/benchmarks/latest.json`.
+- Keep all new artifacts under `var/` and reuse existing runbook patterns.
+
+---
+
+## Non-Goals
+
+- Change core runtime behavior or dependency boundaries.
+- Introduce new top-level directories or external services.
+
+---
+
+## Scope
+
+- Unit tests for diagnostics, exceptions, path scanning, and law helpers.
+- Run scripts that spawn Python subprocesses (`run_doc_checks_fast`, `run_architecture_graphs`,
+  `run_daily_snapshots`).
+- Benchmark runner script and runbook entry.
+
+---
+
+## Interfaces
+
+- `python -m scripts.run.run_doc_checks_fast`
+- `python -m scripts.run.run_architecture_graphs`
+- `python -m scripts.run.run_daily_snapshots`
+- `python -m scripts.run.run_benchmarks` (new)
+
+---
+
+## Data Contracts
+
+- Benchmarks write to `var/benchmarks/latest.json` by default.
+- Benchmarks should not write outside `var/`.
+
+---
+
+## Constraints
+
+- Follow SSOT runbook registry and repo layout guidance.
+- Do not introduce new top-level directories.
+- Keep subprocess environment wiring explicit via `apply_pythonpath`.
+
+---
+
+## Risks
+
+- Minimal; changes are test-only or tooling defaults.
+
+---
+
+## Validation
+
+- `python -m scripts.run.run_tests --no-coverage --no-report --skip-registry-sync --`
+  `tests/unit/di_effect_core/test_diagnostics.py` `tests/unit/di_effect_core/test_exceptions.py`
+  `tests/unit/di_effect_stdlib/test_io_path_scan.py` `tests/unit/di_effect_test/test_laws.py`
+- `python -m scripts.run.run_doc_checks_fast --paths docs/README.md` (optional)
+- `python -m scripts.run.run_benchmarks --print-only` (optional)
+
+---
+
+## Rollout
+
+- Add runbook entry and announce the benchmark runner in release notes.
+- Consider enabling the benchmark runner in scheduled CI only.

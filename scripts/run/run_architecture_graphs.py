@@ -24,6 +24,7 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import git_changed_files
 from scripts._shared._git_utils import resolve_diff_base
+from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import format_path
 
 # ============================================================================
@@ -186,9 +187,9 @@ def _write_summary(summary: Dict[str, object], path: Path) -> None:
     emit_line(f'Summary: {format_path(path, SCRIPT_ROOT)}')
 
 
-def _run_command(name: str, command: List[str]) -> int:
+def _run_command(name: str, command: List[str], *, env: dict) -> int:
     emit_line(f'Running {name}...')
-    result = subprocess.run(command, check=False, cwd=str(SCRIPT_ROOT))
+    result = subprocess.run(command, check=False, cwd=str(SCRIPT_ROOT), env=env)
     return result.returncode
 
 
@@ -220,6 +221,7 @@ def _should_skip_changed_only(args) -> bool:
 
 
 def _run(args) -> int:
+    env = apply_pythonpath()
     if args.changed_only and _should_skip_changed_only(args):
         emit_line('No relevant architecture changes detected; skipping graph generation.')
         return 0
@@ -322,7 +324,7 @@ def _run(args) -> int:
         if skip:
             _append_step(summary, name=name, status='skipped')
             continue
-        rc = _run_command(name, command)
+        rc = _run_command(name, command, env=env)
         status = 'ok' if rc == 0 else 'failed'
         _append_step(
             summary,

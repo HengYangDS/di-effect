@@ -5,7 +5,6 @@
 # ============================================================================
 
 import json
-import os
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -25,6 +24,7 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._script_utils import apply_pythonpath
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -170,8 +170,7 @@ def run(  # noqa: PLR0913
         if base_evidence_dir:
             evidence.emit(f'evidence_dir={base_evidence_dir}')
 
-    env = dict(os.environ)
-    env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
+    env = apply_pythonpath(root=root)
 
     steps: List[Dict[str, object]] = []
     started_at = _utc_now()

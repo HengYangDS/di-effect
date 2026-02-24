@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import pytest
+
 import di_effect_core.diagnostics.core as diagnostics_core
 
 # ============================================================================
@@ -87,3 +89,23 @@ def test_diagnostics_report_code_message_outside_payload():
     assert report['message'] == 'ok'
     assert set(iter(report)) == {'code', 'message'}
     assert len(report) == 2
+
+
+def test_diagnostics_report_skips_payload_code_message():
+    module = diagnostics_core
+    payload = {'code': 'payload', 'message': 'payload', 'x': 1}
+    report = module.DiagnosticsReport(code='override', message='override', payload=payload)
+    assert report.code == 'override'
+    assert report.message == 'override'
+    assert report.to_dict() == payload
+    assert set(iter(report)) == {'code', 'message', 'x'}
+    assert len(report) == 3
+
+
+def test_diagnostics_report_missing_code_message_lookup():
+    module = diagnostics_core
+    report = module.DiagnosticsReport(payload={'x': 1})
+    with pytest.raises(KeyError):
+        _ = report['code']
+    with pytest.raises(KeyError):
+        _ = report['message']
