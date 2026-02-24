@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import hashlib
+import json
 import os
 import shlex
 import subprocess
@@ -20,6 +22,8 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._cli_inventory import build_cli_inventory
 from scripts._shared._config import CONFIG_OPTION
@@ -40,6 +44,10 @@ SMOKE_JOB_TIER_MEDIUM = 32
 SMOKE_JOB_LIMIT_SMALL = 4
 SMOKE_JOB_LIMIT_MEDIUM = 8
 SMOKE_JOB_LIMIT_LARGE = 12
+CACHE_ENV = 'DI_EFFECT_CLI_SMOKE_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_CLI_SMOKE_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/cli_smoke.json')
 
 # ============================================================================
 # CLI
@@ -54,7 +62,7 @@ PATHS_ARGUMENT = typer.Argument(
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913 - CLI surface
     ctx: typer.Context,
     verbose: bool = typer.Option(False, '--verbose', help='Print command output.'),
     jobs: Optional[int] = typer.Option(
@@ -72,6 +80,16 @@ def run(
         '--version/--no-version',
         help='Enable or disable --version smoke checks.',
     ),
+    cache: Optional[bool] = typer.Option(
+        None,
+        '--cache/--no-cache',
+        help='Use cached CLI smoke results when available.',
+    ),
+    cache_path: Optional[str] = typer.Option(
+        None,
+        '--cache-path',
+        help='Cache file path override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -82,6 +100,8 @@ def run(
         jobs=jobs,
         timeout=timeout,
         check_version=check_version,
+        cache=cache,
+        cache_path=cache_path,
         paths=paths,
     )
     apply_cli_options(
@@ -151,12 +171,29 @@ def _check_entry(
     verbose: bool,
     timeout: Optional[float],
     check_version: bool,
+    cache_entries: Optional[dict],
+    use_cache: bool,
 ) -> Tuple[List[Tuple[str, str, str]], List[str], dict]:
     """Build check entry."""
     logs: List[str] = []
     timing = {'command': entry.command, 'source': entry.source, 'calls': []}
+    cache_key = _cache_key(entry)
+    fingerprint = _entry_fingerprint(entry, root)
+    if use_cache and cache_entries is not None and fingerprint:
+        cached = cache_entries.get(cache_key, {})
+        if cached.get('fingerprint') == fingerprint:
+            timing.update(
+                {
+                    'cached': True,
+                    'cache_key': cache_key,
+                    'fingerprint': fingerprint,
+                    'ok': True,
+                }
+            )
+            return [], logs, timing
     argv = _command_to_argv(entry.command)
     if not argv:
+        timing.update({'cache_key': cache_key, 'fingerprint': fingerprint, 'ok': False})
         return [(entry.command, '--help', 'invalid command')], logs, timing
     failures: List[Tuple[str, str, str]] = []
     help_args = [*argv, '--help']
@@ -166,6 +203,7 @@ def _check_entry(
         logs.append(output.strip())
     if code != 0:
         failures.append((entry.command, '--help', output.strip()))
+        timing.update({'cache_key': cache_key, 'fingerprint': fingerprint, 'ok': False})
         return failures, logs, timing
     if check_version and _should_check_version(output):
         code, version_output, elapsed = _run_command([*argv, '--version'], env, root, timeout)
@@ -174,6 +212,7 @@ def _check_entry(
             logs.append(version_output.strip())
         if code != 0:
             failures.append((entry.command, '--version', version_output.strip()))
+    timing.update({'cache_key': cache_key, 'fingerprint': fingerprint, 'ok': not failures})
     return failures, logs, timing
 
 
@@ -219,6 +258,61 @@ def _resolve_check_version(value: bool) -> bool:
     return raw.strip().lower() not in {'0', 'false', 'no', 'off'}
 
 
+def _resolve_cache_enabled(value: Optional[bool]) -> bool:
+    if value is not None:
+        return value
+    raw = os.environ.get(CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
+    if value:
+        return Path(value).expanduser().resolve()
+    raw = os.environ.get(CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _load_cache(path: Path) -> dict:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cache(path: Path, entries: dict) -> None:
+    payload = {'version': CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _cache_key(entry) -> str:
+    return entry.command
+
+
+def _entry_fingerprint(entry, root: Path) -> Optional[str]:
+    if not entry.source.endswith('.py'):
+        return None
+    source_path = (root / entry.source).resolve()
+    if not source_path.exists() or not source_path.is_file():
+        return None
+    return hashlib.sha256(source_path.read_bytes()).hexdigest()
+
+
 def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
     targets: List[Tuple[str, bool]] = []
     include_cli_package = False
@@ -260,7 +354,14 @@ def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
     return filtered
 
 
-def _run_serial(entries, env: dict, root: Path, args) -> Tuple[List, List[str], List[dict]]:
+def _run_serial(
+    entries,
+    env: dict,
+    root: Path,
+    args,
+    cache_entries: Optional[dict],
+    use_cache: bool,
+) -> Tuple[List, List[str], List[dict]]:
     failures = []
     logs: List[str] = []
     timings: List[dict] = []
@@ -272,6 +373,8 @@ def _run_serial(entries, env: dict, root: Path, args) -> Tuple[List, List[str], 
             args.verbose,
             args.timeout,
             args.check_version,
+            cache_entries,
+            use_cache,
         )
         failures.extend(entry_failures)
         logs.extend(entry_logs)
@@ -280,7 +383,13 @@ def _run_serial(entries, env: dict, root: Path, args) -> Tuple[List, List[str], 
 
 
 def _run_parallel(
-    entries, env: dict, root: Path, args, jobs: int
+    entries,
+    env: dict,
+    root: Path,
+    args,
+    jobs: int,
+    cache_entries: Optional[dict],
+    use_cache: bool,
 ) -> Tuple[List, List[str], List[dict]]:
     results: List[Tuple[int, List[Tuple[str, str, str]], List[str], dict]] = []
     with ThreadPoolExecutor(max_workers=jobs) as executor:
@@ -293,6 +402,8 @@ def _run_parallel(
                 args.verbose,
                 args.timeout,
                 args.check_version,
+                cache_entries,
+                use_cache,
             ): idx
             for idx, entry in enumerate(entries)
         }
@@ -334,6 +445,30 @@ def _emit_results(failures: List[Tuple[str, str, str]]) -> int:
     return 0
 
 
+def _update_cache(
+    cache_path: Optional[Path],
+    cache_entries: Optional[dict],
+    timings: List[dict],
+) -> None:
+    if cache_path is None or cache_entries is None:
+        return
+    now = int(time.time())
+    updated = False
+    for entry in timings:
+        if entry.get('cached'):
+            continue
+        if not entry.get('ok'):
+            continue
+        cache_key = entry.get('cache_key')
+        fingerprint = entry.get('fingerprint')
+        if not cache_key or not fingerprint:
+            continue
+        cache_entries[cache_key] = {'fingerprint': fingerprint, 'timestamp': now}
+        updated = True
+    if updated:
+        _save_cache(cache_path, cache_entries)
+
+
 def _emit_timing_summary(timings: List[dict], *, top_n: int = 10) -> None:
     if not timings:
         return
@@ -352,7 +487,9 @@ def _emit_timing_summary(timings: List[dict], *, top_n: int = 10) -> None:
     totals.sort(key=lambda item: item[0], reverse=True)
     emit_line('Slowest CLI smoke commands:')
     for idx, (elapsed, entry) in enumerate(totals[:top_n], start=1):
-        if entry['calls']:
+        if entry.get('cached'):
+            details = 'cached'
+        elif entry['calls']:
             details = ', '.join(
                 '{0}={1:.2f}s'.format(call['flag'], call['seconds']) for call in entry['calls']
             )
@@ -367,6 +504,9 @@ def _run(args) -> int:
     env = apply_pythonpath()
     args.timeout = _resolve_timeout(args.timeout)
     args.check_version = _resolve_check_version(args.check_version)
+    cache_enabled = _resolve_cache_enabled(args.cache)
+    cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
+    cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
     entries = build_cli_inventory(root)
     if args.paths:
         entries = _filter_entries(entries, root, args.paths)
@@ -375,11 +515,17 @@ def _run(args) -> int:
         return 0
     jobs = _resolve_jobs(len(entries), args.jobs)
     if jobs == 1:
-        failures, logs, timings = _run_serial(entries, env, root, args)
+        failures, logs, timings = _run_serial(
+            entries, env, root, args, cache_entries, cache_enabled
+        )
     else:
-        failures, logs, timings = _run_parallel(entries, env, root, args, jobs)
+        failures, logs, timings = _run_parallel(
+            entries, env, root, args, jobs, cache_entries, cache_enabled
+        )
     _emit_logs(args.verbose, logs)
     exit_code = _emit_results(failures)
+    if cache_enabled:
+        _update_cache(cache_path, cache_entries, timings)
     _emit_timing_summary(timings)
     return exit_code
 

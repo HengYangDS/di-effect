@@ -13,6 +13,7 @@
 - Improved CLI inventory sentence parsing for decimal versions.
 - Scoped changed-only CLI gates to CLI app/tooling changes and narrowed CLI smoke targets.
 - Scoped CLI completion checks to changed CLI targets when available.
+- Added an optional CLI smoke cache and skipped changes/ markdown checks in fast policy runs.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -25,6 +26,7 @@
 - scripts/\_shared/\_cli_inventory.py
 - scripts/checks/check_cli_completions.py
 - scripts/generate/generate_completions.py
+- scripts/checks/check_cli_smoke.py
 - docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
 - .config/ci/github-actions.yml.template
 
@@ -34,6 +36,9 @@
 
 - The py36 compatibility gate accepts optional path arguments for scoped runs.
 - CLI completion tooling accepts optional path arguments for scoped checks.
+- Fast policy runs skip changes/ markdown checks unless `DI_EFFECT_POLICY_CHANGES_MD=1`.
+- CLI smoke caching uses `DI_EFFECT_CLI_SMOKE_CACHE` (and optional
+  `DI_EFFECT_CLI_SMOKE_CACHE_PATH`).
 
 ---
 
@@ -42,6 +47,7 @@
 - Changed-only policy runs skip the py36 gate when no relevant Python files changed.
 - CLI inventory now preserves version decimals like 3.6 in the purpose field.
 - CLI smoke/inventory/completions now skip when no CLI app or tooling changes are detected.
+- CLI smoke can reuse cached results for unchanged CLI scripts in fast policy runs.
 
 ---
 

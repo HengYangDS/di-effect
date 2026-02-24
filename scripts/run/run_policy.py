@@ -59,6 +59,7 @@ _POLICY_MODES = {
     _POLICY_MODE_FULL,
     _POLICY_MODE_SCHEDULED,
 }
+_POLICY_CHANGES_MD_ENV = 'DI_EFFECT_POLICY_CHANGES_MD'
 _CLI_TOOLING_PATHS = {
     'scripts/_shared/_cli_inventory.py',
 }
@@ -577,6 +578,21 @@ def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) ->
     return targets
 
 
+def _include_changes_md(policy_mode: str) -> bool:
+    """Return whether changes/ markdown should be included."""
+    return get_env_bool(
+        _POLICY_CHANGES_MD_ENV,
+        default=policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED),
+    )
+
+
+def _filter_markdown_targets(markdown_targets: List[str], *, include_changes: bool) -> List[str]:
+    """Return markdown targets filtered for policy checks."""
+    if include_changes:
+        return markdown_targets
+    return [path for path in markdown_targets if not path.startswith('changes/')]
+
+
 def _is_cli_script_path(path: str) -> bool:
     return path.startswith((f'{SCRIPTS_DIRNAME}/', f'{TOOLS_DIRNAME}/')) and path.endswith('.py')
 
@@ -720,10 +736,18 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         mermaid_command.extend(['--mermaid-config', mermaid_config])
     target_files = docs_scoped_files if docs_scoped_files is not None else changed_files
     markdown_targets = _collect_markdown_targets(root, target_files)
-    docs_targets = [path for path in markdown_targets if path.startswith(f'{DOCS_DIRNAME}/')]
+    markdown_targets_for_checks = _filter_markdown_targets(
+        markdown_targets,
+        include_changes=_include_changes_md(policy_mode),
+    )
+    docs_targets = [
+        path for path in markdown_targets_for_checks if path.startswith(f'{DOCS_DIRNAME}/')
+    ]
     if docs_targets:
         mermaid_command.extend(docs_targets)
-    ssot_targets = [path for path in markdown_targets if path.startswith(f'{DOCS_DIRNAME}/ssot/')]
+    ssot_targets = [
+        path for path in markdown_targets_for_checks if path.startswith(f'{DOCS_DIRNAME}/ssot/')
+    ]
     adr_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/ssot/adr/')]
     cli_targets = _collect_cli_smoke_targets(root, target_files)
     cli_smoke_command = (
@@ -742,7 +766,7 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         changed_files=changed_files,
     )
     doc_checks_enabled = not (
-        docs_changed_only and docs_scoped_files is not None and not markdown_targets
+        docs_changed_only and docs_scoped_files is not None and not markdown_targets_for_checks
     )
     steps = [
         _make_step(
@@ -982,9 +1006,9 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
             [
                 sys.executable,
                 'scripts/checks/check_markdown_line_breaks.py',
-                *markdown_targets,
+                *markdown_targets_for_checks,
             ]
-            if markdown_targets
+            if markdown_targets_for_checks
             else [sys.executable, 'scripts/checks/check_markdown_line_breaks.py'],
             requires=['markdown', 'lint_config'],
         ),
@@ -996,9 +1020,9 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
                 'scripts.run.run_markdown_format',
                 '--check',
                 '--include-ssot',
-                *markdown_targets,
+                *markdown_targets_for_checks,
             ]
-            if markdown_targets
+            if markdown_targets_for_checks
             else [
                 sys.executable,
                 '-m',
@@ -1013,9 +1037,9 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
             [
                 sys.executable,
                 'scripts/checks/check_markdown_format.py',
-                *markdown_targets,
+                *markdown_targets_for_checks,
             ]
-            if markdown_targets
+            if markdown_targets_for_checks
             else [sys.executable, 'scripts/checks/check_markdown_format.py'],
             requires=['markdown', 'lint_config'],
         ),
@@ -1024,9 +1048,9 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
             [
                 sys.executable,
                 'scripts/checks/check_markdown_structure.py',
-                *markdown_targets,
+                *markdown_targets_for_checks,
             ]
-            if markdown_targets
+            if markdown_targets_for_checks
             else [sys.executable, 'scripts/checks/check_markdown_structure.py'],
             requires=['markdown', 'lint_config'],
         ),
@@ -1035,9 +1059,9 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
             [
                 sys.executable,
                 'scripts/checks/check_markdown_lint.py',
-                *markdown_targets,
+                *markdown_targets_for_checks,
             ]
-            if markdown_targets
+            if markdown_targets_for_checks
             else [sys.executable, 'scripts/checks/check_markdown_lint.py'],
             requires=['markdown', 'lint_config'],
         ),
@@ -1360,6 +1384,7 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
         if step_env is env:
             step_env = dict(env)
         step_env.setdefault('DI_EFFECT_CLI_SMOKE_VERSION', '0')
+        step_env.setdefault('DI_EFFECT_CLI_SMOKE_CACHE', '1')
     return step_env
 
 
