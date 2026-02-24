@@ -1385,6 +1385,10 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
             step_env = dict(env)
         step_env.setdefault('DI_EFFECT_CLI_SMOKE_VERSION', '0')
         step_env.setdefault('DI_EFFECT_CLI_SMOKE_CACHE', '1')
+    if label == 'Check CLI completions' and policy_mode == _POLICY_MODE_FAST:
+        if step_env is env:
+            step_env = dict(env)
+        step_env.setdefault('DI_EFFECT_CLI_COMPLETIONS_CACHE', '1')
     if label == 'Check markdown lint' and policy_mode == _POLICY_MODE_FAST:
         if step_env is env:
             step_env = dict(env)

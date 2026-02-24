@@ -15,6 +15,7 @@
 - Scoped CLI completion checks to changed CLI targets when available.
 - Added an optional CLI smoke cache and skipped changes/ markdown checks in fast policy runs.
 - Added markdownlint caching for fast policy runs.
+- Added CLI completions caching for fast policy runs.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -28,6 +29,7 @@
 - scripts/checks/check_cli_completions.py
 - scripts/generate/generate_completions.py
 - scripts/checks/check_cli_smoke.py
+- scripts/checks/check_markdown_lint.py
 - docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
 - .config/ci/github-actions.yml.template
 
@@ -42,6 +44,8 @@
   `DI_EFFECT_CLI_SMOKE_CACHE_PATH`).
 - Markdown lint caching uses `DI_EFFECT_MARKDOWN_LINT_CACHE` (and optional
   `DI_EFFECT_MARKDOWN_LINT_CACHE_PATH`).
+- CLI completions caching uses `DI_EFFECT_CLI_COMPLETIONS_CACHE` (and optional
+  `DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH`).
 
 ---
 
@@ -52,6 +56,7 @@
 - CLI smoke/inventory/completions now skip when no CLI app or tooling changes are detected.
 - CLI smoke can reuse cached results for unchanged CLI scripts in fast policy runs.
 - Markdown lint can reuse cached results for unchanged markdown targets in fast policy runs.
+- CLI completions can reuse cached results for unchanged CLI targets in fast policy runs.
 
 ---
 
