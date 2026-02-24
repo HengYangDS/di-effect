@@ -39,6 +39,10 @@ file that matches your hosting platform.
   `scripts.checks.check_doc_metrics`; they require Node/npm for Mermaid rendering.
 - Architecture jobs run `scripts.run.run_architecture_graphs` (changed-only by default, full on
   schedules) and emit artifacts under `var/artifacts/diagrams` and `var/reports/architecture`.
+- Docs jobs run `scripts.run.run_doc_checks` (linkcheck only on schedules) and
+  `scripts.checks.check_doc_metrics`; they require Node/npm for Mermaid rendering.
+- Architecture jobs run `scripts.run.run_architecture_graphs` (changed-only by default, full on
+  schedules) and emit artifacts under `var/artifacts/diagrams` and `var/reports/architecture`.
 - Scheduled benchmark jobs (GitHub schedule/GitLab schedules) restore a cached baseline from
   `var/benchmarks/.baseline`, compare against new results, and refresh the baseline on success.
 
@@ -51,6 +55,8 @@ These templates rely on repo tooling (see `docs/ssot/guides/reference/05_RUNBOOK
 - RUN-01 (policy gates)
 - RUN-10 (tests)
 - RUN-13 (matrix tests)
+- RUN-16/17 (docs + linkcheck)
+- RUN-50 (architecture graphs)
 - RUN-16/17 (docs + linkcheck)
 - RUN-50 (architecture graphs)
 
