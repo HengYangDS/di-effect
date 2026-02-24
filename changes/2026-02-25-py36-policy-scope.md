@@ -27,6 +27,7 @@
 - Added module layout caching for fast policy runs.
 - Added BOM/line ending caching for fast policy runs.
 - Tightened CLI inventory cache inputs to CLI scripts and inventory logic.
+- Avoided CLI inventory docstring parsing when generating completions.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -103,6 +104,7 @@
   runs.
 - BOM/line ending checks can reuse cached results for unchanged sources in fast policy runs.
 - CLI inventory cache inputs now avoid unrelated script changes.
+- CLI completions now reuse the CLI script inventory scan without docstring parsing.
 
 ---
 

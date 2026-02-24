@@ -24,12 +24,15 @@ from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._cli_inventory import build_cli_inventory
+from scripts._shared._cli_inventory import CliEntry
+from scripts._shared._cli_inventory import iter_cli_scripts
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import apply_sys_path
+from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
 from scripts._shared._tooling import find_executable
 from scripts._shared._tooling import run_command
@@ -272,6 +275,25 @@ def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
     return filtered
 
 
+def _build_completion_entries(root: Path) -> List[CliEntry]:
+    entries: List[CliEntry] = []
+    for path in iter_cli_scripts(root):
+        rel = path.relative_to(root).as_posix()
+        module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
+        command = f'python -m {module}'
+        entries.append(CliEntry(command=command, purpose='', source=rel))
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if doctor_path.exists():
+        entries.append(
+            CliEntry(command='di-effect doctor', purpose='', source='di_effect_cli.doctor')
+        )
+        entries.append(
+            CliEntry(command='di-effect init', purpose='', source='di_effect_cli.doctor')
+        )
+    entries.sort(key=lambda item: item.command)
+    return entries
+
+
 def _collect_completions(
     root: Path,
     entries,
@@ -335,7 +357,7 @@ def _run(args) -> int:
     if shell_code != 0 or shells is None:
         return shell_code
 
-    entries = build_cli_inventory(root)
+    entries = _build_completion_entries(root)
     if args.paths:
         entries = _filter_entries(entries, root, args.paths)
         if not entries:
