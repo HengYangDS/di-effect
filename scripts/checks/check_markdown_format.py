@@ -14,7 +14,7 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -70,7 +70,7 @@ def run(
     root = repo_root()
     errors = []
 
-    candidates = iter_markdown_paths(root, args.paths)
+    candidates = iter_text_paths(root, args.paths, suffixes=('.md',))
     if not candidates:
         emit_line('No markdown files to check.')
         return 0

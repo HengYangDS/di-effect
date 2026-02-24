@@ -13,7 +13,7 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -146,7 +146,7 @@ def run(  # noqa: PLR0913
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     if args.paths:
-        md_paths = iter_markdown_paths(root, args.paths)
+        md_paths = iter_text_paths(root, args.paths, suffixes=('.md',))
         if not md_paths:
             emit_line('No markdown files to check.')
             return 0
@@ -219,7 +219,7 @@ def _resolve_markdown_targets(args: SimpleNamespace, root: Path) -> tuple:
         return None, None, None
     md_paths = getattr(args, '_markdown_paths', None)
     if md_paths is None:
-        md_paths = iter_markdown_paths(root, args.paths)
+        md_paths = iter_text_paths(root, args.paths, suffixes=('.md',))
     if not md_paths:
         return [], [], []
     docs_paths, ssot_paths = _partition_docs(root, md_paths)

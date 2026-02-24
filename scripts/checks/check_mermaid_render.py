@@ -30,7 +30,7 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -183,16 +183,16 @@ def _select_command(repo: Path) -> Sequence[str]:
     raise SystemExit(1)
 
 
-def _is_excluded(path: Path) -> bool:
-    return any(part in EXCLUDE_PARTS for part in path.parts)
-
-
 def _expand_paths(paths: List[Path], repo: Path) -> List[Path]:
     expanded: List[Path] = []
     seen: Set[Path] = set()
-    for path in iter_markdown_paths(repo, paths, skip_roots=EXCLUDE_ROOTS):
-        if _is_excluded(path):
-            continue
+    for path in iter_text_paths(
+        repo,
+        paths,
+        suffixes=('.md',),
+        skip_roots=EXCLUDE_ROOTS,
+        skip_parts=EXCLUDE_PARTS,
+    ):
         if path in seen:
             continue
         seen.add(path)

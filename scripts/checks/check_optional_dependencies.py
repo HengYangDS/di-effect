@@ -17,7 +17,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from scripts._shared._bootstrap import bootstrap_script
@@ -138,7 +138,7 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
 
 def _scan_optional_usage(src_dir: Path) -> Set[str]:
     names: Set[str] = set()
-    for path in iter_paths_by_suffix(src_dir, suffixes=['.py']):
+    for path in iter_repo_paths_by_suffix(src_dir, suffixes=['.py']):
         text = read_text(path, encoding='utf-8')
         names.update(match.lower() for match in OPTIONAL_PATTERN.findall(text))
     return names

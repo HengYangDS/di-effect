@@ -21,7 +21,8 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -34,16 +35,7 @@ from scripts._shared._script_utils import repo_root
 # Config
 # ============================================================================
 
-EXCLUDE_DIRS = {
-    '.git',
-    '.venv',
-    'venv',
-    'var',
-    'node_modules',
-    'dist',
-    'build',
-    '.tox',
-}
+EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
 
 DOCS_DIR = 'docs'
 SSOT_DIR = 'ssot'
@@ -160,16 +152,14 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 
 def _is_excluded(path: Path) -> bool:
-    return any(part in EXCLUDE_DIRS for part in path.parts)
+    return any(part.lower() in EXCLUDE_PARTS for part in path.parts)
 
 
 def _expand_paths(paths: Iterable[Path], root: Path) -> List[Path]:
-    candidates = iter_markdown_paths(root, paths)
+    candidates = iter_text_paths(root, paths, suffixes=('.md',))
     expanded: List[Path] = []
     seen: Set[Path] = set()
     for path in candidates:
-        if _is_excluded(path):
-            continue
         if path in seen:
             continue
         seen.add(path)

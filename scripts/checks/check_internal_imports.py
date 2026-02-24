@@ -15,7 +15,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_cli.output import emit_line
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from scripts._shared._bootstrap import bootstrap_script
@@ -103,7 +103,7 @@ def _collect_internal_imports(src_dir: Path) -> Set[str]:
     optional_pattern = re.compile(
         r"(?:optional|require_optional)\(\s*['\"](di-effect-[^'\"]+)['\"]"
     )
-    for path in iter_paths_by_suffix(src_dir, suffixes=['.py']):
+    for path in iter_repo_paths_by_suffix(src_dir, suffixes=['.py']):
         text = read_text(path, encoding='utf-8', errors='ignore')
         imported.update(_collect_imports_from_text(text, optional_pattern))
     return imported

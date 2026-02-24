@@ -18,7 +18,7 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -80,16 +80,13 @@ def run(
 
 
 def _iter_markdown_files(paths: List[Path]) -> List[Path]:
-    candidates = iter_markdown_paths(ROOT, paths or [ROOT], skip_roots=EXCLUDE_ROOTS)
-    return [path for path in candidates if not _is_excluded(path)]
-
-
-def _is_excluded(path: Path) -> bool:
-    try:
-        rel = path.relative_to(ROOT)
-    except ValueError:
-        return False
-    return any(part in EXCLUDE_PARTS for part in rel.parts)
+    return iter_text_paths(
+        ROOT,
+        paths or [ROOT],
+        suffixes=('.md',),
+        skip_roots=EXCLUDE_ROOTS,
+        skip_parts=EXCLUDE_PARTS,
+    )
 
 
 def _normalize_line(line: str) -> Tuple[str, bool, bool]:

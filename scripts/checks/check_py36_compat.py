@@ -13,7 +13,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_cli.output import emit_line
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import package_src_paths
@@ -31,7 +31,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 def _iter_python_files(root: Path) -> Iterable[Path]:
-    return iter_paths_by_suffix(root, suffixes=['.py'])
+    return iter_repo_paths_by_suffix(root, suffixes=['.py'])
 
 
 def _has_future_annotations(tree: ast.AST) -> bool:

@@ -12,8 +12,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.config.env import get_env
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 
 # ============================================================================
 # Exports
@@ -41,11 +40,8 @@ def resolve_doc_paths(
     normalized_exts = {ext.lower() for ext in extensions}
     if not normalized_exts:
         return []
-    if normalized_exts == {'.md'}:
-        candidates = iter_markdown_paths(base, paths or [docs_root])
-        return _filter_under_root(candidates, docs_root)
     search_paths = list(paths) if paths else [docs_root]
-    candidates = iter_paths_by_suffix(base, search_paths, suffixes=sorted(normalized_exts))
+    candidates = iter_text_paths(base, search_paths, suffixes=sorted(normalized_exts))
     return _filter_under_root(candidates, docs_root)
 
 

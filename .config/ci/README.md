@@ -17,6 +17,7 @@ file that matches your hosting platform.
 - Policy runs in fast mode on push/PR by default; scheduled pipelines use `scheduled` mode (adds
   full doc checks). Override with `DI_EFFECT_POLICY_MODE=fast|full|scheduled` and use
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to force full mode.
+- `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
 - GitHub template includes a weekly schedule; remove or adjust as needed.
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Additional jobs validate pydantic v1 vs v2 compatibility using optional lockfiles.

@@ -19,7 +19,10 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import git_changed_files
+from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._script_utils import format_path
+from scripts._shared._script_utils import normalize_slash_path
 
 # ============================================================================
 # Config
@@ -81,6 +84,21 @@ _PROGRESS_SPINNER_OPTION = typer.Option(
     '--progress-spinner',
     help='Progress spinner mode (on/off).',
 )
+_CHANGED_ONLY_OPTION = typer.Option(
+    False,
+    '--changed-only',
+    help='Skip when no dependency changes are detected.',
+)
+_BASE_OPTION = typer.Option(
+    None,
+    '--base',
+    help='Base git ref for diff when using --changed-only.',
+)
+_HEAD_OPTION = typer.Option(
+    None,
+    '--head',
+    help='Head git ref for diff when using --changed-only.',
+)
 
 
 @app.command()
@@ -94,6 +112,9 @@ def run(  # noqa: PLR0913 - CLI options surface
     timeout: Optional[int] = _TIMEOUT_OPTION,
     cache_dir: Optional[Path] = _CACHE_DIR_OPTION,
     progress_spinner: Optional[str] = _PROGRESS_SPINNER_OPTION,
+    changed_only: bool = _CHANGED_ONLY_OPTION,
+    base: Optional[str] = _BASE_OPTION,
+    head: Optional[str] = _HEAD_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -107,6 +128,9 @@ def run(  # noqa: PLR0913 - CLI options surface
         timeout=timeout,
         cache_dir=cache_dir,
         progress_spinner=progress_spinner,
+        changed_only=changed_only,
+        base=base,
+        head=head,
     )
     apply_cli_options(
         ctx,
@@ -116,6 +140,10 @@ def run(  # noqa: PLR0913 - CLI options surface
         log_json=log_json,
         script_path=Path(__file__),
     )
+
+    if args.changed_only and _should_skip_changed_only(args):
+        emit_line('No dependency changes detected; skipping pip-audit.')
+        return 0
 
     req_paths = _resolve_requirements(args.requirements)
     if not _validate_requirement_paths(req_paths):
@@ -158,6 +186,26 @@ def _resolve_command() -> Optional[str]:
         emit_line('pip-audit is not available. Install pip-audit first.')
         return None
     return command
+
+
+def _is_dependency_change(path: str) -> bool:
+    normalized = normalize_slash_path(path)
+    if normalized == 'pyproject.toml':
+        return True
+    if normalized.startswith('packages/') and normalized.endswith('pyproject.toml'):
+        return True
+    return normalized.startswith('.config/requirements/')
+
+
+def _should_skip_changed_only(args) -> bool:
+    base = resolve_diff_base(SCRIPT_ROOT, args.base)
+    changed = git_changed_files(SCRIPT_ROOT, base, args.head)
+    if changed is None:
+        emit_line('Unable to resolve git diff; running full pip-audit.')
+        return False
+    if not changed:
+        return True
+    return not any(_is_dependency_change(path) for path in changed)
 
 
 def _resolve_output_path(output: Optional[Path]) -> Optional[Path]:

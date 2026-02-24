@@ -15,7 +15,7 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -77,7 +77,7 @@ def _resolve_root() -> Path:
 
 
 def _collect_ssot_files(root: Path, raw_paths: List[Path]) -> List[Path]:
-    candidates = iter_markdown_paths(repo_root(), raw_paths or [root])
+    candidates = iter_text_paths(repo_root(), raw_paths or [root], suffixes=('.md',))
     ssot_files: List[Path] = []
     for path in candidates:
         try:

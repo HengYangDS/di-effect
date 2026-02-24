@@ -25,6 +25,7 @@ from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import record_assumption
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._script_utils import CLI_PACKAGE
 from scripts._shared._script_utils import COMPAT_PACKAGE
 from scripts._shared._script_utils import CORE_PACKAGE
@@ -46,6 +47,7 @@ from scripts._shared._script_utils import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _POLICY_MODE_ENV = 'DI_EFFECT_POLICY_MODE'
+_POLICY_DOCS_CHANGED_ENV = 'DI_EFFECT_POLICY_DOCS_CHANGED_ONLY'
 _POLICY_MODE_FAST = 'fast'
 _POLICY_MODE_FULL = 'full'
 _POLICY_MODE_SCHEDULED = 'scheduled'
@@ -75,6 +77,7 @@ _DEFAULTS = SimpleNamespace(
     changed_only=False,
     base=None,
     head=None,
+    docs_changed_only=None,
     mermaid_jobs=None,
     mermaid_cache=None,
     mermaid_config=None,
@@ -134,6 +137,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         '--head',
         help='Head git ref for changed-only.',
     ),
+    docs_changed_only: Optional[bool] = typer.Option(
+        _DEFAULTS.docs_changed_only,
+        '--docs-changed-only/--docs-full',
+        help='Limit markdown/doc checks to changed markdown files.',
+    ),
     mermaid_jobs: Optional[int] = typer.Option(
         _DEFAULTS.mermaid_jobs,
         '--mermaid-jobs',
@@ -164,6 +172,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         changed_only=changed_only,
         base=base,
         head=head,
+        docs_changed_only=docs_changed_only,
         mermaid_jobs=mermaid_jobs,
         mermaid_cache=mermaid_cache,
         mermaid_config=mermaid_config,
@@ -176,6 +185,8 @@ def run(  # noqa: PLR0913 - CLI options surface
         log_json=log_json,
         script_path=Path(__file__),
     )
+    if args.docs_changed_only is None:
+        args.docs_changed_only = get_env_bool(_POLICY_DOCS_CHANGED_ENV, default=False)
     _apply_policy_mode(args)
     _validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
@@ -185,12 +196,15 @@ def run(  # noqa: PLR0913 - CLI options surface
         args.base = get_env('DI_EFFECT_DIFF_BASE', default=None)
     root = repo_root()
     changed_files, change_flags = _resolve_changed(root, args)
+    docs_scoped_files = _resolve_docs_scoped_files(root, args, changed_files)
     steps = _policy_steps(
         args.changed_only,
         args.base,
         args.head,
         root,
         changed_files,
+        docs_scoped_files,
+        args.docs_changed_only,
         change_flags,
         args.policy_mode,
         args.mermaid_jobs,
@@ -218,15 +232,18 @@ def run(  # noqa: PLR0913 - CLI options surface
             'changed_only': args.changed_only,
             'base': args.base,
             'head': args.head,
+            'docs_changed_only': args.docs_changed_only,
         },
     )
 
     evidence.emit(f'policy_mode={args.policy_mode}')
     if args.verbose_output:
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
+    if args.docs_changed_only and docs_scoped_files is None:
+        evidence.emit('docs_changed_only requested but diff unavailable; running full doc checks.')
 
-    changed_files, change_flags, steps = _handle_changed_only(
-        args, changed_files, change_flags, root, steps, evidence
+    changed_files, change_flags, docs_scoped_files, steps = _handle_changed_only(
+        args, changed_files, change_flags, docs_scoped_files, root, steps, evidence
     )
 
     exit_code = 0
@@ -521,12 +538,14 @@ def _should_run_step(
     return any(flags.get(requirement, False) for requirement in requires)
 
 
-def _policy_steps(
+def _policy_steps(  # noqa: PLR0913 - policy step builder
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],
     root: Path,
     changed_files: Optional[List[str]],
+    docs_scoped_files: Optional[List[str]],
+    docs_changed_only: bool,
     flags: dict,
     policy_mode: str,
     mermaid_jobs: Optional[int],
@@ -557,17 +576,21 @@ def _policy_steps(
         mermaid_command.append('--cache' if mermaid_cache else '--no-cache')
     if mermaid_config is not None:
         mermaid_command.extend(['--mermaid-config', mermaid_config])
-    markdown_targets = _collect_markdown_targets(root, changed_files)
+    target_files = docs_scoped_files if docs_scoped_files is not None else changed_files
+    markdown_targets = _collect_markdown_targets(root, target_files)
     docs_targets = [path for path in markdown_targets if path.startswith(f'{DOCS_DIRNAME}/')]
     if docs_targets:
         mermaid_command.extend(docs_targets)
     ssot_targets = [path for path in markdown_targets if path.startswith(f'{DOCS_DIRNAME}/ssot/')]
     adr_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/ssot/adr/')]
-    cli_targets = _collect_cli_smoke_targets(root, changed_files)
+    cli_targets = _collect_cli_smoke_targets(root, target_files)
     cli_smoke_command = (
         [sys.executable, 'scripts/checks/check_cli_smoke.py', *cli_targets]
         if cli_targets
         else [sys.executable, 'scripts/checks/check_cli_smoke.py']
+    )
+    doc_checks_enabled = not (
+        docs_changed_only and docs_scoped_files is not None and not markdown_targets
     )
     steps = [
         _make_step(
@@ -913,6 +936,28 @@ def _policy_steps(
             requires=['docs_ssot_md'],
         ),
     ]
+    if not doc_checks_enabled:
+        doc_labels = {
+            'Check doc naming',
+            'Check Mermaid label length',
+            'Check doc anchors',
+            'Check doc registry',
+            'Check docs toctree',
+            'Check ADR metadata',
+            'Check superseded ADR references',
+            'Check markdown line breaks',
+            'Check markdown format (mdformat)',
+            'Check markdown format',
+            'Check markdown structure',
+            'Check markdown lint',
+            'Check Mermaid render',
+            'Run full doc checks',
+            'Check SSOT metadata',
+            'Check version history',
+            'Check CJK in SSOT docs',
+            'Check design doc counts',
+        }
+        steps = [step for step in steps if step['label'] not in doc_labels]
     ruff_targets = _collect_ruff_targets(root, changed_files, flags)
     if sys.version_info >= (3, 7) and ruff_targets:
         steps.extend(
@@ -1072,17 +1117,30 @@ def _resolve_changed(root: Path, args: SimpleNamespace) -> tuple:
     return changed_files, change_flags
 
 
+def _resolve_docs_scoped_files(
+    root: Path, args: SimpleNamespace, changed_files: Optional[List[str]]
+) -> Optional[List[str]]:
+    """Resolve Markdown/doc scoped files."""
+    if not args.docs_changed_only:
+        return None
+    if changed_files is not None:
+        return changed_files
+    base = resolve_diff_base(root, args.base)
+    return git_changed_files(root, base, args.head)
+
+
 def _handle_changed_only(
     args: SimpleNamespace,
     changed_files: Optional[List[str]],
     change_flags: dict,
+    docs_scoped_files: Optional[List[str]],
     root: Path,
     steps: List[dict],
     evidence: EvidenceSession,
 ) -> tuple:
     """Return handle changed only."""
     if not args.changed_only:
-        return changed_files, change_flags, steps
+        return changed_files, change_flags, docs_scoped_files, steps
     if changed_files is None:
         evidence.emit('Unable to compute changed files; running full policy gates.')
         record_assumption(
@@ -1101,15 +1159,17 @@ def _handle_changed_only(
             args.head,
             root,
             None,
+            docs_scoped_files,
+            args.docs_changed_only,
             change_flags,
             args.policy_mode,
             args.mermaid_jobs,
             args.mermaid_cache,
             args.mermaid_config,
         )
-        return None, change_flags, steps
+        return None, change_flags, docs_scoped_files, steps
     evidence.emit(f'changed_files={len(changed_files)}')
-    return changed_files, change_flags, steps
+    return changed_files, change_flags, docs_scoped_files, steps
 
 
 def _emit_gate_list(

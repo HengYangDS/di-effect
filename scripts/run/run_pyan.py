@@ -15,7 +15,7 @@ from typing import Optional
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -158,9 +158,11 @@ def run(  # noqa: PLR0913 - CLI options surface
 # ============================================================================
 
 
-def _should_skip(path: Path, *, exclude_patterns: List[str]) -> bool:
-    if any(part.lower() in _SKIP_PARTS for part in path.parts):
-        return True
+def _should_skip_parts(path: Path) -> bool:
+    return any(part.lower() in _SKIP_PARTS for part in path.parts)
+
+
+def _matches_exclude(path: Path, *, exclude_patterns: List[str]) -> bool:
     if not exclude_patterns:
         return False
     posix_path = path.as_posix()
@@ -171,14 +173,18 @@ def _iter_py_files(paths: Iterable[Path], *, exclude_patterns: List[str]) -> Lis
     files: List[Path] = []
     for path in paths:
         if path.is_file() and path.suffix == '.py':
-            if _should_skip(path, exclude_patterns=exclude_patterns):
+            if _should_skip_parts(path) or _matches_exclude(
+                path, exclude_patterns=exclude_patterns
+            ):
                 continue
             files.append(path)
             continue
         if not path.is_dir():
             continue
-        for child in iter_paths_by_suffix(path, suffixes=['.py'], skip_parts=_SKIP_PARTS):
-            if _should_skip(child, exclude_patterns=exclude_patterns):
+        if _should_skip_parts(path):
+            continue
+        for child in iter_repo_paths_by_suffix(path, suffixes=['.py']):
+            if _matches_exclude(child, exclude_patterns=exclude_patterns):
                 continue
             files.append(child)
     return sorted(set(files))

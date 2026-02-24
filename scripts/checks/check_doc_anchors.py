@@ -25,8 +25,9 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -142,13 +143,17 @@ def _iter_md_files(
     paths: Optional[List[Path]],
     repo: Path,
 ) -> Iterable[Path]:
-    candidates = iter_markdown_paths(repo, paths) if paths else iter_markdown_paths(repo, [root])
+    candidates = (
+        iter_text_paths(repo, paths, suffixes=('.md',))
+        if paths
+        else iter_text_paths(repo, [root], suffixes=('.md',))
+    )
     for path in candidates:
         try:
             path.relative_to(root)
         except ValueError:
             continue
-        if exclude_dirs and any(part in exclude_dirs for part in path.parts):
+        if _is_excluded_part(path, exclude_dirs):
             continue
         if not include_archives and 'archives' in path.parts:
             continue
@@ -196,6 +201,16 @@ def _is_translation_backup(path: Path) -> bool:
     return any(part.startswith('translation-backup') for part in path.parts)
 
 
+def _normalize_exclude_dirs(raw: str) -> Set[str]:
+    parts = {part.strip() for part in raw.split(',') if part.strip()}
+    parts.update(DEFAULT_SKIP_PARTS)
+    return {part.lower() for part in parts}
+
+
+def _is_excluded_part(path: Path, exclude_dirs: Set[str]) -> bool:
+    return bool(exclude_dirs and any(part.lower() in exclude_dirs for part in path.parts))
+
+
 def _is_under_root(path: Path, root: Path) -> bool:
     try:
         path.relative_to(root)
@@ -214,7 +229,7 @@ def _is_anchor_target_allowed(
 ) -> bool:
     if not _is_under_root(path, root):
         return False
-    if exclude_dirs and any(part in exclude_dirs for part in path.parts):
+    if _is_excluded_part(path, exclude_dirs):
         return False
     if not include_archives and 'archives' in path.parts:
         return False
@@ -341,14 +356,14 @@ def _run(args) -> int:
         return 2
     slugify = default_slugify
 
-    exclude_dirs = {part for part in (p.strip() for p in args.exclude_dirs.split(',')) if part}
+    exclude_dirs = _normalize_exclude_dirs(args.exclude_dirs)
     repo = repo_root()
 
     if args.only_readmes:
         candidates = (
-            iter_markdown_paths(repo, args.paths)
+            iter_text_paths(repo, args.paths, suffixes=('.md',))
             if args.paths
-            else iter_markdown_paths(repo, [root])
+            else iter_text_paths(repo, [root], suffixes=('.md',))
         )
         md_files = [
             path
@@ -356,7 +371,7 @@ def _run(args) -> int:
             if path.name == 'README.md'
             and (args.include_archives or 'archives' not in path.parts)
             and (args.include_translation_backup or not _is_translation_backup(path))
-            and not (exclude_dirs and any(part in exclude_dirs for part in path.parts))
+            and not _is_excluded_part(path, exclude_dirs)
             and _is_under_root(path, root)
         ]
     else:

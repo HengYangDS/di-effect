@@ -14,7 +14,7 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -172,7 +172,7 @@ def _scan_ssot_file(path: Path, root: Path) -> list:
 
 
 def _collect_ssot_files(root: Path, ssot_root: Path, raw_paths: list) -> list:
-    candidates = iter_markdown_paths(root, raw_paths or [ssot_root])
+    candidates = iter_text_paths(root, raw_paths or [ssot_root], suffixes=('.md',))
     ssot_files = []
     for path in candidates:
         try:

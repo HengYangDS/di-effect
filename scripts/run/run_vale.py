@@ -20,12 +20,14 @@ from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import git_changed_files
+from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._lint_paths import VALE_CONFIG
 from scripts._shared._script_utils import repo_root
 
@@ -83,16 +85,34 @@ INCLUDE_SSOT_OPTION = typer.Option(
     '--include-ssot',
     help='Include docs/ssot files',
 )
+_CHANGED_ONLY_OPTION = typer.Option(
+    False,
+    '--changed-only',
+    help='Only lint markdown files changed in the current diff.',
+)
+_BASE_OPTION = typer.Option(
+    None,
+    '--base',
+    help='Base git ref for diff when using --changed-only.',
+)
+_HEAD_OPTION = typer.Option(
+    None,
+    '--head',
+    help='Head git ref for diff when using --changed-only.',
+)
 
 
 @app.command()
-def run(
+def run(  # noqa: PLR0913, C901 - CLI options surface
     ctx: typer.Context,
     paths: List[Path] = PATHS_ARGUMENT,
     config: str = VALE_CONFIG_OPTION,
     baseline: str = BASELINE_OPTION,
     refresh_baseline: bool = REFRESH_BASELINE_OPTION,
     include_ssot: bool = INCLUDE_SSOT_OPTION,
+    changed_only: bool = _CHANGED_ONLY_OPTION,
+    base: Optional[str] = _BASE_OPTION,
+    head: Optional[str] = _HEAD_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -103,6 +123,9 @@ def run(
         baseline=baseline,
         refresh_baseline=refresh_baseline,
         include_ssot=include_ssot,
+        changed_only=changed_only,
+        base=base,
+        head=head,
     )
     apply_cli_options(
         ctx,
@@ -123,7 +146,24 @@ def run(
     resolved_paths = list(args.paths)
     if not resolved_paths:
         resolved_paths = [root / 'docs', root / 'rules']
-    targets = _collect_targets(resolved_paths, root, args.include_ssot)
+    targets = None
+    if args.changed_only and not args.refresh_baseline:
+        base = resolve_diff_base(root, args.base)
+        changed = git_changed_files(root, base, args.head)
+        if changed is None:
+            emit_line('Unable to resolve git diff; running full Vale.')
+        else:
+            targets = _collect_changed_targets(
+                changed,
+                root,
+                include_ssot=args.include_ssot,
+                roots=resolved_paths,
+            )
+            if not targets:
+                emit_line('No documentation changes detected; skipping Vale.')
+                return 0
+    if targets is None:
+        targets = _collect_targets(resolved_paths, root, args.include_ssot)
     if not targets:
         emit_line('No documentation files found for Vale.')
         return 0
@@ -187,12 +227,42 @@ def _should_include(path: Path, root: Path, include_ssot: bool) -> bool:
     return not any(rel.startswith(prefix) for prefix in EXCLUDE_PREFIXES)
 
 
+def _is_under(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
+def _collect_changed_targets(
+    changed_files: Iterable[str],
+    root: Path,
+    *,
+    include_ssot: bool,
+    roots: Iterable[Path],
+) -> List[Path]:
+    targets: List[Path] = []
+    root_paths = [_normalize_path(path, root) for path in roots]
+    for rel in changed_files:
+        if not rel.endswith('.md'):
+            continue
+        path = (root / rel).resolve()
+        if not path.exists():
+            continue
+        if not _should_include(path, root, include_ssot):
+            continue
+        if any(_is_under(path, root_path) for root_path in root_paths):
+            targets.append(path)
+    return sorted({path.resolve() for path in targets})
+
+
 def _collect_targets(paths: Iterable[Path], root: Path, include_ssot: bool) -> List[Path]:
     targets: List[Path] = []
     for path in paths:
         resolved = _normalize_path(path, root)
         if resolved.is_dir():
-            for file_path in iter_paths_by_suffix(
+            for file_path in iter_text_paths(
                 resolved,
                 suffixes=DOC_EXTENSIONS,
                 skip_parts=DEFAULT_SKIP_PARTS,

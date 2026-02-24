@@ -16,7 +16,7 @@ from typing import Sequence
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -76,8 +76,12 @@ def run(
         emit_line(f'Config file not found: {config_path}', file=sys.stderr)
         return 2
     if args.paths:
-        md_paths = iter_markdown_paths(root, args.paths)
-        return _run_markdownlint(config_path, md_paths, root)
+        md_paths = iter_text_paths(root, args.paths, suffixes=('.md',))
+        if not md_paths:
+            emit_line('No markdown files to check.')
+            return 0
+        scoped_config = _write_scoped_config(config_path, md_paths, root)
+        return _run_markdownlint(scoped_config, [], root)
     return _run_markdownlint(config_path, [], root)
 
 
@@ -131,6 +135,66 @@ def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:
         cmd.extend(rel_paths)
     result = subprocess.run(cmd, cwd=str(root), check=False)
     return result.returncode
+
+
+def _normalize_scoped_paths(paths: List[Path], root: Path) -> List[str]:
+    rel_paths: List[str] = []
+    seen = set()
+    for path in paths:
+        normalized = path if path.is_absolute() else root / path
+        try:
+            rel = normalized.resolve().relative_to(root).as_posix()
+        except ValueError:
+            rel = str(normalized)
+        if rel in seen:
+            continue
+        seen.add(rel)
+        rel_paths.append(rel)
+    return rel_paths
+
+
+def _replace_globs_section(config_text: str, globs: List[str]) -> str:  # noqa: C901
+    lines = config_text.splitlines()
+    new_lines: List[str] = []
+    in_globs = False
+    found = False
+    for line in lines:
+        stripped = line.strip()
+        if not in_globs and stripped == 'globs:':
+            found = True
+            in_globs = True
+            new_lines.append('globs:')
+            for glob in globs:
+                new_lines.append(f'  - "{glob}"')
+            continue
+        if in_globs:
+            if line.startswith(' ') and stripped.startswith('-'):
+                continue
+            if stripped == '':
+                continue
+            if line == line.lstrip():
+                in_globs = False
+                new_lines.append(line)
+            continue
+        new_lines.append(line)
+    if not found:
+        if new_lines and new_lines[-1].strip():
+            new_lines.append('')
+        new_lines.append('globs:')
+        for glob in globs:
+            new_lines.append(f'  - "{glob}"')
+    return '\n'.join(new_lines).rstrip() + '\n'
+
+
+def _write_scoped_config(config_path: Path, md_paths: List[Path], root: Path) -> Path:
+    scoped_dir = root / 'var' / 'tmp' / 'markdownlint'
+    scoped_dir.mkdir(parents=True, exist_ok=True)
+    scoped_config = scoped_dir / '.markdownlint-cli2.yaml'
+    config_text = config_path.read_text(encoding='utf-8')
+    globs = _normalize_scoped_paths(md_paths, root)
+    scoped_text = _replace_globs_section(config_text, globs)
+    scoped_config.write_text(scoped_text, encoding='utf-8', newline='\n')
+    return scoped_config
 
 
 # ============================================================================

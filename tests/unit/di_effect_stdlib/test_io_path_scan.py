@@ -62,6 +62,37 @@ def test_iter_paths_by_suffix_filters_file(tmp_path):
     assert results == []
 
 
+def test_iter_repo_paths_by_suffix_uses_defaults(tmp_path):
+    docs_dir = tmp_path / 'docs'
+    docs_dir.mkdir()
+    doc_path = docs_dir / 'a.md'
+    doc_path.write_text('ok', encoding='utf-8')
+
+    skip_root = tmp_path / 'var'
+    skip_root.mkdir()
+    skip_path = skip_root / 'skip.md'
+    skip_path.write_text('no', encoding='utf-8')
+
+    cache_dir = tmp_path / '__pycache__'
+    cache_dir.mkdir()
+    cache_path = cache_dir / 'cache.md'
+    cache_path.write_text('no', encoding='utf-8')
+
+    results = path_scan.iter_repo_paths_by_suffix(tmp_path, suffixes=['.md'])
+    assert doc_path in results
+    assert skip_path not in results
+    assert cache_path not in results
+
+    override_results = path_scan.iter_repo_paths_by_suffix(
+        tmp_path,
+        suffixes=['.md'],
+        skip_roots=set(),
+        skip_parts=set(),
+    )
+    assert skip_path in override_results
+    assert cache_path in override_results
+
+
 def test_iter_paths_by_glob_matches_patterns(tmp_path):
     config_dir = tmp_path / 'config'
     config_dir.mkdir()

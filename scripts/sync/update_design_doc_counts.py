@@ -21,7 +21,7 @@ from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -372,10 +372,12 @@ def _run(args) -> int:
     if not archives_dir.exists():
         archives_dir = final_dir.parent / 'archives' / 'final'
 
-    core_files = iter_markdown_paths(root, [core_dir]) if core_dir.exists() else []
+    core_files = iter_text_paths(root, [core_dir], suffixes=('.md',)) if core_dir.exists() else []
     core_counts = {path.relative_to(core_dir).as_posix(): _line_count(path) for path in core_files}
     core_counts_by_name = {Path(name).name: count for name, count in core_counts.items()}
-    guide_files = iter_markdown_paths(root, [guides_dir]) if guides_dir.exists() else []
+    guide_files = (
+        iter_text_paths(root, [guides_dir], suffixes=('.md',)) if guides_dir.exists() else []
+    )
     guide_counts = {
         path.relative_to(guides_dir).as_posix(): _line_count(path) for path in guide_files
     }
@@ -384,13 +386,15 @@ def _run(args) -> int:
     adr_lines = _sum_lines(adr_files)
     adr_files_count = len(adr_files)
 
-    planning_files = iter_markdown_paths(root, [planning_dir])
+    planning_files = iter_text_paths(root, [planning_dir], suffixes=('.md',))
     planning_lines = _sum_lines(planning_files)
     planning_files_count = len(planning_files)
     planning_readme = planning_dir / 'README.md'
     planning_readme_lines = _line_count(planning_readme) if planning_readme.exists() else 0
 
-    archives_files = iter_markdown_paths(root, [archives_dir]) if archives_dir.exists() else []
+    archives_files = (
+        iter_text_paths(root, [archives_dir], suffixes=('.md',)) if archives_dir.exists() else []
+    )
     archives_lines = _sum_lines(archives_files)
     archives_files_count = len(archives_files)
 

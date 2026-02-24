@@ -14,7 +14,7 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -185,7 +185,7 @@ def _collect_staged_markdown(root: Path, *, include_ssot: bool) -> List[Path]:
 def _collect_repo_markdown(root: Path, *, include_ssot: bool) -> List[Path]:
     """Collect markdown files from the repo."""
     files: List[Path] = []
-    for path in iter_markdown_paths(root, [root]):
+    for path in iter_text_paths(root, [root], suffixes=('.md',)):
         if _is_excluded(path, root, include_ssot=include_ssot):
             continue
         files.append(path)
@@ -201,7 +201,7 @@ def _is_excluded(path: Path, root: Path, *, include_ssot: bool) -> bool:
 
 def _expand_paths(paths: List[Path], root: Path, *, include_ssot: bool) -> List[Path]:
     expanded: List[Path] = []
-    for path in iter_markdown_paths(root, paths):
+    for path in iter_text_paths(root, paths, suffixes=('.md',)):
         if _is_excluded(path, root, include_ssot=include_ssot):
             continue
         expanded.append(path)

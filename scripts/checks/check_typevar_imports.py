@@ -27,7 +27,7 @@ from typing import Set
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -190,7 +190,7 @@ def _check_files(paths: List[str]) -> List[_Violation]:
         if path.is_file() and path.suffix == '.py':
             violations.extend(_find_local_typevars(path, canonical, types_path))
         elif path.is_dir():
-            for py_file in iter_paths_by_suffix(path, suffixes=['.py']):
+            for py_file in iter_repo_paths_by_suffix(path, suffixes=['.py']):
                 violations.extend(_find_local_typevars(py_file, canonical, types_path))
     return violations
 

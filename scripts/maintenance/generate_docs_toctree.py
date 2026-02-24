@@ -12,9 +12,10 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.text.paths import DEFAULT_SKIP_PARTS
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -72,10 +73,10 @@ def run(
 
 def _iter_docs() -> List[str]:
     docnames: List[str] = []
-    for path in iter_paths_by_suffix(
+    for path in iter_text_paths(
         DOCS_ROOT,
         suffixes=['.md', '.rst'],
-        skip_parts=EXCLUDE_DIRS,
+        skip_parts=DEFAULT_SKIP_PARTS.union(EXCLUDE_DIRS),
     ):
         rel = path.relative_to(DOCS_ROOT)
         if rel in EXCLUDE_FILES:

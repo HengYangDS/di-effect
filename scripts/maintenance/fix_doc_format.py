@@ -28,7 +28,7 @@ from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
+from di_effect_stdlib.text.paths import iter_text_paths
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -120,7 +120,7 @@ def _collect_files(file: Optional[pathlib.Path], *, include_archive: bool) -> Li
     """Return the list of docs to process."""
     if file:
         return [file]
-    candidates = iter_markdown_paths(REPO_ROOT, [DOCS_ROOT])
+    candidates = iter_text_paths(REPO_ROOT, [DOCS_ROOT], suffixes=('.md',))
     if include_archive:
         return candidates
     return [path for path in candidates if '.archive' not in path.parts]

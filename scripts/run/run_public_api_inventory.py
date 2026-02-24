@@ -17,8 +17,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.logging.formatting import utc_now
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
@@ -40,8 +39,6 @@ DEFAULT_TARGETS = [
     SCRIPT_ROOT / 'packages' / 'di-effect-stdlib' / 'src',
 ]
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'architecture' / 'api-inventory.json'
-
-_SKIP_PARTS = DEFAULT_SKIP_PARTS
 
 # ============================================================================
 # CLI
@@ -119,7 +116,7 @@ def _iter_targets(targets: Optional[Sequence[Path]]) -> List[Path]:
 
 def _iter_py_files(root: Path) -> List[Path]:
     paths: List[Path] = []
-    for path in iter_paths_by_suffix(root, suffixes=['.py'], skip_parts=_SKIP_PARTS):
+    for path in iter_repo_paths_by_suffix(root, suffixes=['.py']):
         if path.is_file():
             paths.append(path)
     return paths

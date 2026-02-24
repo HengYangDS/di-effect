@@ -19,7 +19,7 @@ from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
-from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -270,7 +270,7 @@ def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
     for path in paths:
         resolved = normalize_path(path, root)
         if resolved.is_dir():
-            candidates = iter_paths_by_suffix(resolved, suffixes=['.py', '.pyi'])
+            candidates = iter_repo_paths_by_suffix(resolved, suffixes=['.py', '.pyi'])
         elif resolved.suffix.lower() in {'.py', '.pyi'}:
             candidates = [resolved]
         else:

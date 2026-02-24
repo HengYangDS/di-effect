@@ -1,7 +1,7 @@
 """Path scan helpers for stdlib.
 
 Responsibility: Enumerate file paths by glob or suffix with optional path skipping.
-Usage: Use iter_paths_by_glob/iter_paths_by_suffix to expand path arguments for tooling.
+Usage: Prefer iter_repo_paths_by_suffix for repo scans; use iter_paths_by_glob/iter_paths_by_suffix for custom skip sets.
 Boundary: Does not read file contents or mutate files.
 """
 
@@ -33,6 +33,7 @@ __all__ = [
     'iter_paths_by_glob',
     'iter_paths_by_root_glob',
     'iter_paths_by_suffix',
+    'iter_repo_paths_by_suffix',
 ]
 
 # ============================================================================
@@ -186,6 +187,40 @@ def iter_paths_by_suffix(
         paths,
         skip_roots=skip_roots,
         skip_parts=skip_parts,
+        limit=limit,
+    )
+
+
+def iter_repo_paths_by_suffix(
+    root: Path,
+    paths: Optional[Iterable[Path]] = None,
+    *,
+    suffixes: Sequence[str],
+    skip_roots: Optional[Set[str]] = None,
+    skip_parts: Optional[Set[str]] = None,
+    limit: Optional[int] = None,
+) -> List[Path]:
+    """Return file paths under root using repo default skip sets.
+
+    Args:
+        root (Path): Root directory to scan.
+        paths (Optional[Iterable[Path]]): Optional root-relative paths to expand.
+        suffixes (Sequence[str]): File suffixes to include (case-insensitive).
+        skip_roots (Optional[Set[str]]): Root names to skip while walking.
+        skip_parts (Optional[Set[str]]): Directory names to skip anywhere in paths.
+        limit (Optional[int]): Maximum number of matches to return.
+
+    Returns:
+        List[Path]: Matching file paths.
+    """
+    roots = set(DEFAULT_SKIP_ROOTS) if skip_roots is None else skip_roots
+    parts = set(DEFAULT_SKIP_PARTS) if skip_parts is None else skip_parts
+    return iter_paths_by_suffix(
+        root,
+        paths,
+        suffixes=suffixes,
+        skip_roots=roots,
+        skip_parts=parts,
         limit=limit,
     )
 
