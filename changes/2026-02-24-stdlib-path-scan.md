@@ -20,7 +20,7 @@
 - Applied shared skip sets to Mermaid render and Markdown normalization tooling.
 - Unified doc anchor exclusions with shared skip parts and case-insensitive filtering.
 - Aligned fast doc checks with shared skip parts for diff-based scans.
-- Added a generic text path helper and removed the Markdown-only helper (stub now raises).
+- Added a generic text path helper and removed the Markdown-only helper module.
 
 ---
 
@@ -97,7 +97,7 @@
 
 - Low: path expansion order for multi-suffix scans is now normalized by the shared helper.
 - Low: Markdown scans now skip shared cache/tooling parts by default.
-- Medium: markdown-only path helper removed; module now raises if still imported.
+- Medium: markdown-only path helper removed; legacy imports now fail and must migrate.
 
 ---
 
@@ -105,6 +105,7 @@
 
 - Replace `di_effect_stdlib.text.markdown_paths.iter_markdown_paths` with
   `di_effect_stdlib.text.paths.iter_text_paths(root, paths, suffixes=('.md',))`.
+- No compatibility shim is provided; update imports directly.
 - If a custom skip set is needed, pass `skip_roots` or `skip_parts` explicitly.
 
 ---
