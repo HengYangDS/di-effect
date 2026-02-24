@@ -101,6 +101,14 @@
 
 ---
 
+## Migration
+
+- Replace `di_effect_stdlib.text.markdown_paths.iter_markdown_paths` with
+  `di_effect_stdlib.text.paths.iter_text_paths(root, paths, suffixes=('.md',))`.
+- If a custom skip set is needed, pass `skip_roots` or `skip_parts` explicitly.
+
+---
+
 ## Validation
 
 ```bash
