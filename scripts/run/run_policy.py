@@ -1411,6 +1411,9 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
         'Check module layout': {
             'DI_EFFECT_MODULE_LAYOUT_CACHE': '1',
         },
+        'Check BOM markers and line endings': {
+            'DI_EFFECT_BOM_CACHE': '1',
+        },
     }
     updates = fast_env_overrides.get(label)
     if not updates:
