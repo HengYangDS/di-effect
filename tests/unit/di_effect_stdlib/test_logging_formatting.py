@@ -4,10 +4,13 @@
 # Imports
 # ============================================================================
 
+import importlib
 import json
 from collections import OrderedDict
 from datetime import datetime
 from datetime import timezone
+
+import pytest
 
 from di_effect_core.serde.core import safe_encode
 from di_effect_stdlib.logging import formatting as log_format
@@ -15,6 +18,11 @@ from di_effect_stdlib.logging import formatting as log_format
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+@pytest.fixture(autouse=True)
+def _reload_formatting():
+    importlib.reload(log_format)
 
 
 def test_utc_now_format():

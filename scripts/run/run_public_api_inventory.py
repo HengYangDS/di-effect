@@ -25,6 +25,8 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import git_changed_files
+from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._script_utils import format_path
 
 # ============================================================================
@@ -57,6 +59,21 @@ _OUTPUT_OPTION = typer.Option(
     '--output',
     help='Output JSON report path.',
 )
+_CHANGED_ONLY_OPTION = typer.Option(
+    False,
+    '--changed-only',
+    help='Skip when no relevant Python files changed.',
+)
+_BASE_OPTION = typer.Option(
+    None,
+    '--base',
+    help='Base git ref for diff when using --changed-only.',
+)
+_HEAD_OPTION = typer.Option(
+    None,
+    '--head',
+    help='Head git ref for diff when using --changed-only.',
+)
 
 
 @app.command()
@@ -64,11 +81,20 @@ def run(
     ctx: typer.Context,
     targets: Optional[List[Path]] = _TARGETS_OPTION,
     output: Path = _OUTPUT_OPTION,
+    changed_only: bool = _CHANGED_ONLY_OPTION,
+    base: Optional[str] = _BASE_OPTION,
+    head: Optional[str] = _HEAD_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(targets=targets, output=output)
+    args = SimpleNamespace(
+        targets=targets,
+        output=output,
+        changed_only=changed_only,
+        base=base,
+        head=head,
+    )
     apply_cli_options(
         ctx,
         args,
@@ -97,6 +123,36 @@ def _iter_py_files(root: Path) -> List[Path]:
         if path.is_file():
             paths.append(path)
     return paths
+
+
+def _is_under(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
+def _should_skip_changed_only(
+    targets: Sequence[Path],
+    *,
+    base: Optional[str],
+    head: Optional[str],
+) -> bool:
+    changed = git_changed_files(SCRIPT_ROOT, base, head)
+    if changed is None:
+        emit_line('Unable to resolve git diff; running full public API scan.')
+        return False
+    if not changed:
+        return True
+    target_roots = [path.resolve() for path in targets]
+    for rel in changed:
+        if not rel.endswith('.py'):
+            continue
+        path = (SCRIPT_ROOT / rel).resolve()
+        if any(_is_under(path, root) for root in target_roots):
+            return False
+    return True
 
 
 def _module_name(path: Path, root: Path) -> Optional[str]:
@@ -182,6 +238,11 @@ def _scan_target(root: Path) -> Tuple[Dict[str, List[str]], List[str], List[str]
 
 def _run(args) -> int:
     targets = _iter_targets(args.targets)
+    if args.changed_only:
+        base = resolve_diff_base(SCRIPT_ROOT, args.base)
+        if _should_skip_changed_only(targets, base=base, head=args.head):
+            emit_line('No relevant API changes detected; skipping public API inventory.')
+            return 0
     modules: Dict[str, List[str]] = {}
     dynamic: List[str] = []
     errors: List[str] = []

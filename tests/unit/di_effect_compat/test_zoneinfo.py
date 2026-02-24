@@ -9,6 +9,8 @@ import importlib
 import sys
 import types
 
+import pytest
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -69,5 +71,24 @@ def test_zoneinfo_fallbacks_when_stdlib_missing(monkeypatch):
         module = _reload_module('di_effect_compat.zoneinfo')
         assert module.ZoneInfo is backport_zoneinfo.ZoneInfo
         assert module.available_timezones is backport_zoneinfo.available_timezones
+
+    _reload_module('di_effect_compat.zoneinfo')
+
+
+def test_zoneinfo_raises_when_backport_missing(monkeypatch):
+    original_import = builtins.__import__
+
+    def _import(name, *args, **kwargs):
+        if name == 'zoneinfo':
+            raise ImportError('missing zoneinfo')
+        if name == 'backports.zoneinfo':
+            raise ImportError('missing backports')
+        return original_import(name, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(builtins, '__import__', _import)
+
+        with pytest.raises(ImportError, match='backports.zoneinfo is required'):
+            _reload_module('di_effect_compat.zoneinfo')
 
     _reload_module('di_effect_compat.zoneinfo')

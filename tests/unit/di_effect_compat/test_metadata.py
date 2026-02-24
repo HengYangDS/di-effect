@@ -4,9 +4,12 @@
 # Imports
 # ============================================================================
 
+import builtins
 import importlib
 import sys
 import types
+
+import pytest
 
 # ============================================================================
 # Helpers
@@ -82,5 +85,33 @@ def test_metadata_prefers_stdlib_when_signature_supported(monkeypatch):
         module = _reload_module('di_effect_compat.metadata')
         assert module.metadata is stdlib_metadata
         assert module.entry_points is _entry_points_with_group
+
+    _reload_module('di_effect_compat.metadata')
+
+
+def test_metadata_raises_when_backport_missing(monkeypatch):
+    def _entry_points_no_args():
+        return {}
+
+    stdlib_metadata = _stub_module(
+        'importlib.metadata',
+        PackageNotFoundError=type('PackageNotFoundError', (Exception,), {}),
+        entry_points=_entry_points_no_args,
+    )
+    original_import = builtins.__import__
+
+    def _import(name, *args, **kwargs):
+        if name == 'importlib_metadata':
+            raise ImportError('missing backport')
+        return original_import(name, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setitem(sys.modules, 'importlib.metadata', stdlib_metadata)
+        patch.setattr(importlib, 'metadata', stdlib_metadata, raising=False)
+        patch.setattr(builtins, '__import__', _import)
+        patch.setitem(sys.modules, 'importlib_metadata', None)
+
+        with pytest.raises(ImportError, match='importlib-metadata is required'):
+            _reload_module('di_effect_compat.metadata')
 
     _reload_module('di_effect_compat.metadata')

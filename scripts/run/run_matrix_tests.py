@@ -96,6 +96,7 @@ _DEFAULTS = SimpleNamespace(
     durations=None,
     fast=False,
     cov_fail_under=None,
+    cov_epsilon=None,
     no_cov_fail=False,
     env_file=None,
     no_env_file=False,
@@ -236,6 +237,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         '--cov-fail-under',
         help='Coverage fail-under threshold.',
     ),
+    cov_epsilon: Optional[float] = typer.Option(
+        _DEFAULTS.cov_epsilon,
+        '--cov-epsilon',
+        help='Coverage epsilon tolerance for fail-under comparison.',
+    ),
     no_cov_fail: bool = typer.Option(
         _DEFAULTS.no_cov_fail,
         '--no-cov-fail',
@@ -300,6 +306,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         durations=durations,
         fast=fast,
         cov_fail_under=cov_fail_under,
+        cov_epsilon=cov_epsilon,
         no_cov_fail=no_cov_fail,
         env_file=env_file,
         no_env_file=no_env_file,

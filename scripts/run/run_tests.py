@@ -10,6 +10,7 @@ import platform
 import shlex
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -59,6 +60,7 @@ _DEFAULTS = SimpleNamespace(
     coverage_json=None,
     coverage_xml=None,
     cov_fail_under=None,
+    cov_epsilon=0.01,
     no_cov_fail=False,
     junit_xml=None,
     workers=None,
@@ -158,6 +160,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         '--cov-fail-under',
         help='Coverage fail-under threshold.',
     ),
+    cov_epsilon: float = typer.Option(
+        _DEFAULTS.cov_epsilon,
+        '--cov-epsilon',
+        help='Coverage epsilon tolerance for fail-under comparison.',
+    ),
     no_cov_fail: bool = typer.Option(
         _DEFAULTS.no_cov_fail,
         '--no-cov-fail',
@@ -233,6 +240,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         coverage_json=coverage_json,
         coverage_xml=coverage_xml,
         cov_fail_under=cov_fail_under,
+        cov_epsilon=cov_epsilon,
         no_cov_fail=no_cov_fail,
         junit_xml=junit_xml,
         workers=workers,
@@ -568,10 +576,9 @@ def _apply_coverage_reports(
 
 def _apply_cov_fail(args: SimpleNamespace, pytest_args: List[str]) -> None:
     """Apply cov fail."""
-    if args.no_cov_fail:
-        pytest_args.extend(['--cov-fail-under', '0'])
-    elif args.cov_fail_under is not None:
-        pytest_args.extend(['--cov-fail-under', str(args.cov_fail_under)])
+    if args.no_coverage:
+        return
+    pytest_args.extend(['--cov-fail-under', '0'])
 
 
 def _apply_worker_args(args: SimpleNamespace, pytest_args: List[str]) -> None:
@@ -693,6 +700,48 @@ def _apply_env_workers(args: SimpleNamespace, evidence: EvidenceSession) -> None
     evidence.emit(f'Using DI_EFFECT_TEST_WORKERS={resolved}')
 
 
+def _apply_env_durations(args: SimpleNamespace, evidence: EvidenceSession) -> None:
+    """Apply DI_EFFECT_TEST_DURATIONS env override."""
+    if args.durations is not None:
+        return
+    raw = os.environ.get('DI_EFFECT_TEST_DURATIONS')
+    if not raw:
+        return
+    value = raw.strip()
+    if not value:
+        return
+    try:
+        resolved = int(value)
+    except ValueError:
+        evidence.emit(f'Ignoring DI_EFFECT_TEST_DURATIONS={raw!r} (not an integer)')
+        return
+    if resolved < 1:
+        evidence.emit(f'Ignoring DI_EFFECT_TEST_DURATIONS={raw!r} (must be >= 1)')
+        return
+    args.durations = resolved
+    evidence.emit(f'Using DI_EFFECT_TEST_DURATIONS={resolved}')
+
+
+def _apply_env_cov_epsilon(args: SimpleNamespace, evidence: EvidenceSession) -> None:
+    """Apply DI_EFFECT_COV_EPSILON env override."""
+    raw = os.environ.get('DI_EFFECT_COV_EPSILON')
+    if not raw:
+        return
+    value = raw.strip()
+    if not value:
+        return
+    try:
+        resolved = float(value)
+    except ValueError:
+        evidence.emit(f'Ignoring DI_EFFECT_COV_EPSILON={raw!r} (not a float)')
+        return
+    if resolved < 0:
+        evidence.emit(f'Ignoring DI_EFFECT_COV_EPSILON={raw!r} (must be >= 0)')
+        return
+    args.cov_epsilon = resolved
+    evidence.emit(f'Using DI_EFFECT_COV_EPSILON={resolved}')
+
+
 def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:
     """Return absolute path."""
     if not raw:
@@ -701,6 +750,111 @@ def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:
     if not path.is_absolute():
         path = root / path
     return str(path)
+
+
+def _load_cov_config(root: Path) -> Tuple[Optional[float], Optional[int]]:
+    """Load coverage fail-under and precision from pyproject."""
+    pyproject_path = root / 'pyproject.toml'
+    if not pyproject_path.exists():
+        return None, None
+    data = load_pyproject(pyproject_path)
+    tool = data.get('tool')
+    if not isinstance(tool, dict):
+        return None, None
+    coverage = tool.get('coverage')
+    if not isinstance(coverage, dict):
+        return None, None
+    report = coverage.get('report')
+    if not isinstance(report, dict):
+        return None, None
+    fail_under = report.get('fail_under')
+    precision = report.get('precision')
+    resolved_fail = float(fail_under) if isinstance(fail_under, (int, float)) else None
+    resolved_precision = int(precision) if isinstance(precision, int) else None
+    return resolved_fail, resolved_precision
+
+
+def _resolve_cov_fail_under(args: SimpleNamespace, root: Path) -> Optional[float]:
+    """Resolve coverage fail-under threshold."""
+    if args.cov_fail_under is not None:
+        return float(args.cov_fail_under)
+    fail_under, _ = _load_cov_config(root)
+    return fail_under
+
+
+def _resolve_cov_precision(root: Path) -> Optional[int]:
+    """Resolve coverage report precision."""
+    _, precision = _load_cov_config(root)
+    return precision
+
+
+def _resolve_coverage_xml_path(
+    args: SimpleNamespace,
+    report_root: Optional[Path],
+    root: Path,
+) -> Path:
+    if args.coverage_xml:
+        return Path(args.coverage_xml)
+    report_root = _resolve_report_root(report_root, root)
+    return report_root / 'coverage.xml'
+
+
+def _read_coverage_percent(path: Path) -> Optional[float]:
+    if not path.exists():
+        return None
+    try:
+        root = ET.parse(path).getroot()
+    except (ET.ParseError, OSError, ValueError):
+        return None
+    line_rate = root.attrib.get('line-rate')
+    if line_rate is None:
+        return None
+    try:
+        return float(line_rate) * 100.0
+    except (TypeError, ValueError):
+        return None
+
+
+def _enforce_coverage_threshold(
+    args: SimpleNamespace,
+    root: Path,
+    report_root: Optional[Path],
+    evidence: EvidenceSession,
+) -> int:
+    """Enforce coverage threshold with epsilon tolerance."""
+    if args.no_coverage or args.no_cov_fail:
+        return 0
+    threshold = _resolve_cov_fail_under(args, root)
+    if threshold is None:
+        return 0
+    coverage_xml = _resolve_coverage_xml_path(args, report_root, root)
+    percent = _read_coverage_percent(coverage_xml)
+    if percent is None:
+        evidence.emit('ERROR: Coverage XML missing or invalid; cannot enforce fail-under.')
+        return 1
+    epsilon = args.cov_epsilon if args.cov_epsilon is not None else 0.0
+    precision = _resolve_cov_precision(root) or 2
+    if percent + epsilon < threshold:
+        evidence.emit(
+            'FAIL Required test coverage of {threshold:.2f}% not reached. '
+            'Total coverage: {percent:.{precision}f}% (epsilon={epsilon:.2f}%).'.format(
+                threshold=threshold,
+                percent=percent,
+                precision=precision,
+                epsilon=epsilon,
+            )
+        )
+        return 1
+    evidence.emit(
+        'Required test coverage of {threshold:.2f}% reached. Total coverage: '
+        '{percent:.{precision}f}% (epsilon={epsilon:.2f}%).'.format(
+            threshold=threshold,
+            percent=percent,
+            precision=precision,
+            epsilon=epsilon,
+        )
+    )
+    return 0
 
 
 def _normalize_paths(args: SimpleNamespace, root: Path) -> None:
@@ -802,6 +956,8 @@ def _run(args, remainder: List[str]) -> int:
     exit_code = 0
     _apply_fast_mode(args)
     _apply_env_workers(args, evidence)
+    _apply_env_durations(args, evidence)
+    _apply_env_cov_epsilon(args, evidence)
     _normalize_paths(args, root)
     env = apply_pythonpath()
     _load_env_file(args, root, env, evidence)
@@ -817,6 +973,10 @@ def _run(args, remainder: List[str]) -> int:
                 return exit_code
 
         exit_code = _run_pytest_suite(args, remainder, root, env, evidence, report_root)
+        if exit_code != 0:
+            return exit_code
+
+        exit_code = _enforce_coverage_threshold(args, root, report_root, evidence)
         if exit_code != 0:
             return exit_code
 

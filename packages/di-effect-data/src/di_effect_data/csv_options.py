@@ -57,7 +57,21 @@ _CSV_QUOTING_TO_STR = {
 
 @frozen
 class CSVOptions:
-    """Normalized CSV options shared across IO engines."""
+    """Normalized CSV options shared across IO engines.
+
+    Attributes:
+        delimiter (str): Field delimiter character.
+        quotechar (str): Quote character for values.
+        escapechar (Optional[str]): Escape character override.
+        quoting (str): Quoting mode name.
+        doublequote (bool): Whether to double-escape quotes.
+        skipinitialspace (bool): Whether to skip spaces after delimiters.
+        lineterminator (str): Line terminator string.
+        strict (bool): Whether to raise on malformed CSV input.
+        fieldnames (Optional[Sequence[str]]): Optional field names for readers.
+        extrasaction (Optional[str]): Action for extra fields.
+        restval (Optional[object]): Default for missing fields.
+    """
 
     delimiter: str = ','
     quotechar: str = '"'

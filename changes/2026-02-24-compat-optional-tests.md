@@ -37,7 +37,7 @@ with shared path scan defaults.
 
 ## Validation
 
-- python -m pytest tests/unit/di_effect_compat/test_optional.py --no-cov
+- `python -m scripts.run.run_tests`
 
 ---
 

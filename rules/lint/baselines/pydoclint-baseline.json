@@ -2912,8 +2912,6 @@ packages/di-effect-data/src/di_effect_data/checkpoints.py
     DOC203: Function `resolve_checkpoint_store` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Tuple[str, CheckpointStore]']; docstring return section types: ['']
 --------------------
 packages/di-effect-data/src/di_effect_data/csv_options.py
-    DOC601: Class `CSVOptions`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
-    DOC603: Class `CSVOptions`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [delimiter: str, doublequote: bool, escapechar: Optional[str], extrasaction: Optional[str], fieldnames: Optional[Sequence[str]], lineterminator: str, quotechar: str, quoting: str, restval: Optional[object], skipinitialspace: bool, strict: bool]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC109: Function `resolve_csv_options`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Function `resolve_csv_options`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Function `resolve_csv_options`: Argument names match, but type hints in these args do not match: params

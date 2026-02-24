@@ -44,12 +44,7 @@
 
 ## Validation
 
-```bash
-python -m scripts.run.run_tests --no-coverage --no-report --skip-registry-sync -- \
-  tests/unit/di_effect_data/test_streaming.py \
-  tests/unit/di_effect_data/test_memmap.py \
-  tests/unit/di_effect_observability/test_manifest.py
-```
+- `python -m scripts.run.run_tests`
 
 ---
 

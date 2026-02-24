@@ -22,6 +22,8 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._git_utils import git_changed_files
+from scripts._shared._git_utils import resolve_diff_base
 from scripts._shared._script_utils import format_path
 
 # ============================================================================
@@ -71,6 +73,21 @@ _CONTINUE_OPTION = typer.Option(
     '--continue-on-error',
     help='Continue running steps even when a command fails.',
 )
+_CHANGED_ONLY_OPTION = typer.Option(
+    False,
+    '--changed-only',
+    help='Skip when no relevant changes are detected.',
+)
+_BASE_OPTION = typer.Option(
+    None,
+    '--base',
+    help='Base git ref for diff when using --changed-only.',
+)
+_HEAD_OPTION = typer.Option(
+    None,
+    '--head',
+    help='Head git ref for diff when using --changed-only.',
+)
 _SKIP_LIKEC4_OPTION = typer.Option(False, '--skip-likec4', help='Skip LikeC4 generation.')
 _SKIP_IMPORT_LINTER_OPTION = typer.Option(
     False,
@@ -92,6 +109,9 @@ def run(  # noqa: PLR0913 - CLI options surface
     likec4_outdir: Path = _LIKEC4_OUTDIR_OPTION,
     summary: Path = _SUMMARY_OPTION,
     continue_on_error: bool = _CONTINUE_OPTION,
+    changed_only: bool = _CHANGED_ONLY_OPTION,
+    base: Optional[str] = _BASE_OPTION,
+    head: Optional[str] = _HEAD_OPTION,
     skip_likec4: bool = _SKIP_LIKEC4_OPTION,
     skip_import_linter: bool = _SKIP_IMPORT_LINTER_OPTION,
     skip_grimp: bool = _SKIP_GRIMP_OPTION,
@@ -109,6 +129,9 @@ def run(  # noqa: PLR0913 - CLI options surface
         likec4_outdir=likec4_outdir,
         summary=summary,
         continue_on_error=continue_on_error,
+        changed_only=changed_only,
+        base=base,
+        head=head,
         skip_likec4=skip_likec4,
         skip_import_linter=skip_import_linter,
         skip_grimp=skip_grimp,
@@ -169,7 +192,37 @@ def _run_command(name: str, command: List[str]) -> int:
     return result.returncode
 
 
+def _is_under(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
+def _should_skip_changed_only(args) -> bool:
+    base = resolve_diff_base(SCRIPT_ROOT, args.base)
+    changed = git_changed_files(SCRIPT_ROOT, base, args.head)
+    if changed is None:
+        emit_line('Unable to resolve git diff; running full architecture graphs.')
+        return False
+    if not changed:
+        return True
+    targets = [
+        SCRIPT_ROOT / 'packages',
+        Path(args.likec4_dir).resolve(),
+    ]
+    for rel in changed:
+        path = (SCRIPT_ROOT / rel).resolve()
+        if any(_is_under(path, root) for root in targets):
+            return False
+    return True
+
+
 def _run(args) -> int:
+    if args.changed_only and _should_skip_changed_only(args):
+        emit_line('No relevant architecture changes detected; skipping graph generation.')
+        return 0
     summary: Dict[str, object] = {
         'generated_at': utc_now(),
         'package': args.package,

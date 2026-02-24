@@ -44,10 +44,14 @@ def test_optional_proxy_spec_mismatch():
 
 
 def test_parse_spec_and_matches_spec():
+    assert compat._parse_spec(None) is None
     assert compat._parse_spec('>=2.4') == ('>=', 2)
     assert compat._parse_spec('<3') == ('<', 3)
     assert compat._parse_spec('invalid[') is None
+    assert compat._parse_spec('>=bad') is None
     assert compat._matches_spec('2.1.0', '>=2') is True
     assert compat._matches_spec('1.0.0', '>=2') is False
     assert compat._matches_spec('1.0.0', '<2') is True
     assert compat._matches_spec('3.0.0', '<2') is False
+    assert compat._matches_spec('bad', '>=2') is False
+    assert compat._matches_spec('1.0.0', 'invalid[') is True

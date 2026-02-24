@@ -58,6 +58,7 @@ _VALUE_OPTIONS: Tuple[Tuple[str, str], ...] = (
 )
 _OPTIONAL_OPTIONS: Tuple[Tuple[str, str], ...] = (
     ('--cov-fail-under', 'cov_fail_under'),
+    ('--cov-epsilon', 'cov_epsilon'),
     ('--workers', 'workers'),
     ('--maxfail', 'maxfail'),
     ('--durations', 'durations'),
