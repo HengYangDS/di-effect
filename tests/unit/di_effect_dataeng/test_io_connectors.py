@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import re
 import tempfile
 from pathlib import Path
 from urllib.error import HTTPError
@@ -295,7 +296,8 @@ def test_read_rdbms_source_sql_file():
 
 
 def test_read_rdbms_source_requires_table_or_sql():
-    with pytest.raises(ValueError, match='source.table or sql.path'):
+    pattern = re.escape('source.table or {0}'.format(SQL_PATH))
+    with pytest.raises(ValueError, match=pattern):
         read_rdbms_source({'source.type': 'rdbms', 'source.params': {'database': ':memory:'}})
 
 
@@ -783,7 +785,8 @@ def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):
 
 
 def test_read_duckdb_source_requires_table_or_sql():
-    with pytest.raises(ValueError, match='source.table or sql.path'):
+    pattern = re.escape('source.table or {0}'.format(SQL_PATH))
+    with pytest.raises(ValueError, match=pattern):
         read_duckdb_source({'source.type': 'duckdb', 'source.params': {'database': ':memory:'}})
 
 

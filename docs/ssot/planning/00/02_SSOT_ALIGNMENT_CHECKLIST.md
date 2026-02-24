@@ -4,7 +4,7 @@
 - **Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
 - **Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Reading Time**: 10 minutes
-- **Last Updated**: 2026-02-14
+- **Last Updated**: 2026-02-25
 - **Status**: Active
 - **Status Notes**: Aligned + metadata audit
 - **Version**: 0.6
@@ -71,36 +71,36 @@
 
 ## 4. Quality Gates Alignment (Docs -> Tooling)
 
-| Item                      | SSOT Reference                                 | Status | Notes                                                                                          |
-| ------------------------- | ---------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
-| tox matrix SSOT           | docs/ssot/README.md references tox.ini         | ✅     | tox.ini added                                                                                  |
-| CI workflow               | README.md                                      | ✅     | .github/workflows/ci.yml                                                                       |
-| Matrix run logs           | tox.ini (envlist)                              | ✅     | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix                             |
-| Allure report             | README.md                                      | ✅     | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
-| Compat import gate        | ADR-032                                        | ✅     | [SSOT-14](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Tier dependency gate      | 01_ECOSYSTEM_PLAN.md                           | ✅     | [SSOT-15](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Internal import gate      | 01_ECOSYSTEM_PLAN.md                           | ✅     | [SSOT-16](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| BOM gate                  | DESIGN_STYLE_GUIDE.md                          | ✅     | [SSOT-17](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Markdown line-break lint  | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅     | [SSOT-18](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Markdown format lint      | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅     | [SSOT-19](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Legacy artifact path lint | guides/reference/04_TESTING_STRATEGY.md        | ✅     | [SSOT-20](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Pipeline spec validation  | guides/data-platform/13_SPEC_PLAN_RUNNER.md    | ✅     | [SSOT-21](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Root artifact guard       | guides/reference/06_REPO_LAYOUT.md             | ✅     | [SSOT-23](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Tools state guard         | guides/reference/06_REPO_LAYOUT.md             | ✅     | [SSOT-24](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| var layout guard          | guides/reference/06_REPO_LAYOUT.md             | ✅     | [SSOT-27](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| TypeVar import gate       | core/02/02_ADVANCED_TYPES.md                   | ✅     | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Superseded ADR refs       | adr/ADR_AUDIT_REPORT.md                        | ✅     | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| ADR metadata check        | adr/ADR_TEMPLATE.md                            | ✅     | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Mermaid label lint        | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅     | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Doc naming check          | docs/ssot/REGISTRY.md                          | ✅     | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Doc anchor check          | docs/ssot/NOTICE.md                            | ✅     | [SSOT-01](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Doc registry check        | docs/ssot/REGISTRY.md                          | ✅     | [SSOT-03](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| SSOT metadata check       | docs/ssot/REGISTRY.md                          | ✅     | [SSOT-26](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Package build target gate | guides/reference/07_PACKAGE_METADATA_POLICY.md | ✅     | [RUN-08](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                        |
-| Version history check     | docs/ssot/NOTICE.md                            | ✅     | [SSOT-06](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| CJK scan                  | docs/ssot/NOTICE.md                            | ✅     | [SSOT-07](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Doc count check           | docs/ssot/NOTICE.md                            | ✅     | [SSOT-09](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| Policy runner             | 03_CLOSED_LOOP_CHECKLIST.md                    | ✅     | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                        |
+| Item                      | SSOT Reference                                 | Status  | Notes                                                                                          |
+| ------------------------- | ---------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| tox matrix SSOT           | docs/ssot/README.md references tox.ini         | ✅      | tox.ini added                                                                                  |
+| CI workflow               | README.md                                      | Removed | CI workflows disabled; run policy gates locally (no workflow file).                            |
+| Matrix run logs           | tox.ini (envlist)                              | ✅      | py36-py313 logs refreshed (2026-02-01) in var/reports/tests/matrix                             |
+| Allure report             | README.md                                      | ✅      | var/reports/tests/allure-report regenerated (single-file + env/categories/history, 2026-02-01) |
+| Compat import gate        | ADR-032                                        | ✅      | [SSOT-14](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Tier dependency gate      | 01_ECOSYSTEM_PLAN.md                           | ✅      | [SSOT-15](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Internal import gate      | 01_ECOSYSTEM_PLAN.md                           | ✅      | [SSOT-16](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| BOM gate                  | DESIGN_STYLE_GUIDE.md                          | ✅      | [SSOT-17](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Markdown line-break lint  | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅      | [SSOT-18](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Markdown format lint      | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅      | [SSOT-19](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Legacy artifact path lint | guides/reference/04_TESTING_STRATEGY.md        | ✅      | [SSOT-20](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Pipeline spec validation  | guides/data-platform/13_SPEC_PLAN_RUNNER.md    | ✅      | [SSOT-21](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Root artifact guard       | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-23](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Tools state guard         | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-24](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| var layout guard          | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-27](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| TypeVar import gate       | core/02/02_ADVANCED_TYPES.md                   | ✅      | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Superseded ADR refs       | adr/ADR_AUDIT_REPORT.md                        | ✅      | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| ADR metadata check        | adr/ADR_TEMPLATE.md                            | ✅      | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Mermaid label lint        | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅      | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Doc naming check          | docs/ssot/REGISTRY.md                          | ✅      | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Doc anchor check          | docs/ssot/NOTICE.md                            | ✅      | [SSOT-01](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Doc registry check        | docs/ssot/REGISTRY.md                          | ✅      | [SSOT-03](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| SSOT metadata check       | docs/ssot/REGISTRY.md                          | ✅      | [SSOT-26](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Package build target gate | guides/reference/07_PACKAGE_METADATA_POLICY.md | ✅      | [RUN-08](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                        |
+| Version history check     | docs/ssot/NOTICE.md                            | ✅      | [SSOT-06](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| CJK scan                  | docs/ssot/NOTICE.md                            | ✅      | [SSOT-07](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Doc count check           | docs/ssot/NOTICE.md                            | ✅      | [SSOT-09](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| Policy runner             | 03_CLOSED_LOOP_CHECKLIST.md                    | ✅      | [RUN-01](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                        |
 
 ---
 

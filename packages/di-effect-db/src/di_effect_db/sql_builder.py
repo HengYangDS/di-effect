@@ -43,7 +43,7 @@ __all__ = [
 # ============================================================================
 
 _IDENTIFIER_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$')
-_SELECT_WILDCARD_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\\.\\*$')
+_SELECT_WILDCARD_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\.\*$')
 _NUMERIC_LITERAL_RE = re.compile(r'^[0-9]+(?:\\.[0-9]+)?$')
 _PLACEHOLDER_STYLES = {'qmark': '?', 'format': '%s', 'named': None}
 

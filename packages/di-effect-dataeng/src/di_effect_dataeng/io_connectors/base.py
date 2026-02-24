@@ -18,6 +18,13 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_PLUGIN_NAME
+from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
+from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
+from di_effect_data.metadata_keys import DDB_TABLE_TYPE
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -29,12 +36,12 @@ __all__ = []
 # ============================================================================
 
 _DDB_PARAM_KEYS = (
-    'ddb.database',
-    'ddb.target.table',
-    'ddb.table.type',
-    'ddb.table.partition',
-    'ddb.table.options',
-    'ddb.plugin.name',
+    DDB_DATABASE,
+    DDB_TARGET_TABLE,
+    DDB_TABLE_TYPE,
+    DDB_TABLE_PARTITION,
+    DDB_TABLE_OPTIONS,
+    DDB_PLUGIN_NAME,
 )
 
 # ============================================================================

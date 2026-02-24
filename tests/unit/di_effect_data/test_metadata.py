@@ -446,7 +446,7 @@ def test_validate_metadata_type_errors_step():
     assert any("cache.enabled' must be a boolean" in msg for msg in messages)
     assert any("cache.ttl_s' must be an integer" in msg for msg in messages)
     assert any("resource.cpu' must be a number" in msg for msg in messages)
-    assert any("sql.params' must be a mapping" in msg for msg in messages)
+    assert any("'{0}' must be a mapping".format(SQL_PARAMS) in msg for msg in messages)
     assert any("quality.checks' must be a list of strings" in msg for msg in messages)
     assert any("obs.drift.threshold' must be a number" in msg for msg in messages)
 
@@ -654,8 +654,8 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         scope='step',
     )
     messages = [issue.message for issue in issues]
-    assert any('sql.dialect is required' in msg for msg in messages)
-    assert any('ddb.target.table is required' in msg for msg in messages)
+    assert any('{0} is required'.format(SQL_DIALECT) in msg for msg in messages)
+    assert any('{0} is required'.format(DDB_TARGET_TABLE) in msg for msg in messages)
     assert any('cache.ttl_s must be positive' in msg for msg in messages)
     assert any('obs.volume.min cannot exceed obs.volume.max' in msg for msg in messages)
 
@@ -669,8 +669,8 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         scope='step',
     )
     messages = [issue.message for issue in issues]
-    assert any('sql.path is required' in msg for msg in messages)
-    assert any('ddb.script.path is required' in msg for msg in messages)
+    assert any('{0} is required'.format(SQL_PATH) in msg for msg in messages)
+    assert any('{0} is required'.format(DDB_SCRIPT_PATH) in msg for msg in messages)
 
     issues = validate_metadata(
         {
@@ -693,7 +693,7 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         strict=True,
         scope='step',
     )
-    assert any('sql.mode requires sql.path' in issue.message for issue in issues)
+    assert any('{0} requires {1}'.format(SQL_MODE, SQL_PATH) in issue.message for issue in issues)
 
 
 def test_validate_step_semantics_source_and_sink_requirements():
@@ -702,9 +702,9 @@ def test_validate_step_semantics_source_and_sink_requirements():
             {'source.path': '/data/orders.csv', 'sink.path': '/data/out.csv'},
             ['source.type is required', 'sink.type is required'],
         ),
-        ({'source.type': 'rdbms'}, ['source.table or sql.path is required']),
-        ({'source.type': 'duckdb'}, ['source.table or sql.path is required']),
-        ({'source.type': 'dolphindb'}, ['ddb.script.path is required']),
+        ({'source.type': 'rdbms'}, ['source.table or {0} is required'.format(SQL_PATH)]),
+        ({'source.type': 'duckdb'}, ['source.table or {0} is required'.format(SQL_PATH)]),
+        ({'source.type': 'dolphindb'}, ['{0} is required'.format(DDB_SCRIPT_PATH)]),
         ({'source.type': 'file'}, ['source.path is required']),
         (
             {'source.type': 'binlog'},

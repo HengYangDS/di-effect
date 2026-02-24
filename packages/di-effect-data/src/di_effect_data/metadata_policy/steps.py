@@ -68,7 +68,7 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='sql.dialect is required when sql.path is set',
+                message='{0} is required when {1} is set'.format(SQL_DIALECT, SQL_PATH),
                 key=SQL_DIALECT,
             )
         )
@@ -76,7 +76,7 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='sql.path is required when sql.dialect is set',
+                message='{0} is required when {1} is set'.format(SQL_PATH, SQL_DIALECT),
                 key=SQL_PATH,
             )
         )
@@ -84,7 +84,7 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='sql.mode requires sql.path',
+                message='{0} requires {1}'.format(SQL_MODE, SQL_PATH),
                 key=SQL_MODE,
             )
         )
@@ -100,7 +100,10 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='ddb.target.table is required when ddb.script.path is set',
+                message='{0} is required when {1} is set'.format(
+                    DDB_TARGET_TABLE,
+                    DDB_SCRIPT_PATH,
+                ),
                 key=DDB_TARGET_TABLE,
             )
         )
@@ -108,7 +111,10 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='ddb.script.path is required when ddb.target.table is set',
+                message='{0} is required when {1} is set'.format(
+                    DDB_SCRIPT_PATH,
+                    DDB_TARGET_TABLE,
+                ),
                 key=DDB_SCRIPT_PATH,
             )
         )
@@ -132,7 +138,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='source.table or sql.path is required when source.type=rdbms',
+                message='source.table or {0} is required when source.type=rdbms'.format(SQL_PATH),
                 key='source.table',
             )
         )
@@ -140,7 +146,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='source.table or sql.path is required when source.type=duckdb',
+                message='source.table or {0} is required when source.type=duckdb'.format(SQL_PATH),
                 key='source.table',
             )
         )
@@ -220,7 +226,7 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
-                message='ddb.script.path is required when source.type=dolphindb',
+                message='{0} is required when source.type=dolphindb'.format(DDB_SCRIPT_PATH),
                 key=DDB_SCRIPT_PATH,
             )
         )

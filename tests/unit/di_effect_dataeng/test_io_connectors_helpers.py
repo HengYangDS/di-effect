@@ -7,6 +7,8 @@
 import pytest
 
 import di_effect_dataeng.io_connectors.api as io_connectors_api
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_TABLE_TYPE
 from di_effect_dataeng.io_connectors import base as io_connectors_base
 from di_effect_dataeng.io_connectors import ftp as io_connectors_ftp
 
@@ -23,11 +25,11 @@ def test_resolve_params_and_path_errors():
 
 
 def test_merge_ddb_params_preserves_explicit():
-    metadata = {'ddb.database': 'db', 'ddb.table.type': 'tsdb'}
-    params = {'ddb.table.type': 'olap'}
+    metadata = {DDB_DATABASE: 'db', DDB_TABLE_TYPE: 'tsdb'}
+    params = {DDB_TABLE_TYPE: 'olap'}
     merged = io_connectors_base._merge_ddb_params(metadata, params)
-    assert merged['ddb.table.type'] == 'olap'
-    assert merged['ddb.database'] == 'db'
+    assert merged[DDB_TABLE_TYPE] == 'olap'
+    assert merged[DDB_DATABASE] == 'db'
 
 
 def test_coerce_bytes_and_encode_jsonl():

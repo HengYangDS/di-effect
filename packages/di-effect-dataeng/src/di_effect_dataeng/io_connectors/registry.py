@@ -314,10 +314,10 @@ def register_dolphindb_io(
         params = _merge_ddb_params(meta, params)
         if client is not None:
             if not script_path:
-                raise ValueError(
-                    'dolphindb sink requires ddb.script.path or sink.script.path '
-                    'when client is provided'
+                message = 'dolphindb sink requires {0} or sink.script.path when client is provided'.format(
+                    DDB_SCRIPT_PATH
                 )
+                raise ValueError(message)
             return client.run_script(str(script_path), params)
         sink_path = meta.get('sink.path')
         if sink_path:

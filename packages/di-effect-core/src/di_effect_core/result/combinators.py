@@ -101,7 +101,7 @@ def apply(
         Merges tracing and audit metadata across inputs.
     """
     if isinstance(func_result, Failure):
-        return func_result
+        return cast(Result[E, U], func_result)
     if isinstance(value_result, Failure):
         tracing = _merge(func_result.tracing_context, value_result.tracing_context)
         audit = _merge(func_result.audit_metadata, value_result.audit_metadata)
@@ -128,7 +128,7 @@ def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:
         Merges tracing and audit metadata across inputs.
     """
     if isinstance(left, Failure):
-        return left
+        return cast(Result[E, Tuple[T, U]], left)
     if isinstance(right, Failure):
         tracing = _merge(left.tracing_context, right.tracing_context)
         audit = _merge(left.audit_metadata, right.audit_metadata)

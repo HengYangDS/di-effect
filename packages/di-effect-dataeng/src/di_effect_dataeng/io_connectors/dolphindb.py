@@ -47,5 +47,6 @@ def read_dolphindb_source(
     if client is None:
         raise ValueError('dolphindb source requires client')
     if not script_path:
-        raise ValueError('dolphindb source requires ddb.script.path')
+        message = 'dolphindb source requires {0}'.format(DDB_SCRIPT_PATH)
+        raise ValueError(message)
     return client.run_script(str(script_path), params)

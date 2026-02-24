@@ -13,7 +13,16 @@ version = release
 
 extensions = [
     'myst_parser',
+    'sphinx.ext.autodoc',
+    'sphinx.ext.autosummary',
+    'sphinx.ext.napoleon',
+    'sphinx.ext.viewcode',
 ]
+
+autodoc_typehints = 'description'
+autodoc_member_order = 'bysource'
+napoleon_google_docstring = True
+napoleon_numpy_docstring = True
 
 myst_enable_extensions = ['colon_fence']
 myst_heading_anchors = 6

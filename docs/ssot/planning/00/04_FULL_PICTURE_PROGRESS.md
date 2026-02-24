@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-25
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.55
+- **Version**: 2.56
 - **Decision Date**: 2026-02-10
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -181,14 +181,14 @@ evidence changes.
 | Test matrix (py36-py313)                     | Complete | var/evidence/run_20260208_matrix_py36_py313_v2/matrix-tests.log                       | 0 skips, full bootstrap                                               |
 | Integration stack + connector tests          | Complete | var/evidence/run_20260208_integration_suite_real_v3/integration-suite.log             | Real connector run (DI_EFFECT_IT_REAL=1) with MSSQL enabled.          |
 | Integration stack (heavy)                    | Complete | var/evidence/run_20260208_integration_stack_heavy_v3/integration-stack.log            | Heavy profile (MSSQL + DolphinDB) healthy.                            |
-| Data platform examples (non-e2e)             | Complete | var/evidence/run_20260209_data_platform_examples_v2/data-platform-examples.log        | Stage 0/1 examples only.                                              |
+| Data platform examples (non-e2e)             | Complete | var/evidence/2026-02-25_data_platform_examples/data-platform-examples.log             | Stage 0/1 examples only.                                              |
 | Data platform e2e (quant daily)              | Complete | var/evidence/run_20260209_data_platform_e2e_v2/data-platform-examples.log             | Quant daily e2e (include_e2e; DolphinDB optional).                    |
 | Data platform golden path                    | Complete | var/evidence/run_20260209_daily_snapshot_v6/golden-path/data-platform-golden-path.log | Golden path runner evidence captured.                                 |
 | Daily evidence snapshots                     | Complete | var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log                        | Policy + golden path + examples/e2e captured under snapshot evidence. |
 | Integration + e2e Allure                     | Complete | var/evidence/2026-02-06_114927/allure-integration-e2e.log                             | Single-file Allure report                                             |
 | Full test Allure                             | Complete | var/evidence/2026-02-06_204747/allure-full.log                                        | Unit + integration + e2e + property                                   |
 | Performance checks + compile/cache profiling | Complete | var/evidence/2026-02-06_115334/                                                       | Performance checks include plan cache stats                           |
-| Compilation/cache benchmark refresh          | Complete | var/evidence/2026-02-24_perf_profile_cache_compile/benchmarks.log                     | Cache + compilation benchmarks (hot path refresh).                    |
+| Compilation/cache benchmark refresh          | Complete | var/evidence/2026-02-25_perf_profile_cache_compile/benchmarks.log                     | Cache + compilation benchmarks (hot path refresh).                    |
 | Observability label normalization            | Complete | var/evidence/2026-02-24_label_normalization/run-tests.log                             | Core + observability label parity                                     |
 
 ---
@@ -220,8 +220,8 @@ P0:
 
 P1:
 
-- Deepen compilation/cache profiling for hot paths (perf only, evidence-driven).
-- Normalize observability labels across tiers.
+- Maintain compilation/cache profiling evidence cadence (last refresh 2026-02-25).
+- Maintain observability label normalization parity (last refresh 2026-02-24).
 
 P2:
 
@@ -249,6 +249,7 @@ Path (single runtime truth throughout):
 
 | Version | Date       | Notes                                                                                      |
 | ------- | ---------- | ------------------------------------------------------------------------------------------ |
+| 2.56    | 2026-02-25 | Refresh perf profiling benchmarks + data platform example evidence.                        |
 | 2.55    | 2026-02-25 | Refresh observability label normalization evidence.                                        |
 | 2.54    | 2026-02-24 | Expand migration/enterprise rollout template guidance.                                     |
 | 2.53    | 2026-02-24 | Refresh cache/compilation benchmark evidence (hot path profiling).                         |

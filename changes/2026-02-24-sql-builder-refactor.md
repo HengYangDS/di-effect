@@ -17,6 +17,7 @@
 - Replaced hard-coded SQL/script path literals in tests/examples with builders and script helpers.
 - Externalized the Airflow container cleanup script and moved container-side SQL to SQLAlchemy Core.
 - Added `di-effect-db` as an internal dependency for data/event packages to centralize SQL helpers.
+- Removed remaining hard-coded SQL/DolphinDB metadata keys in Airflow tooling and tests.
 
 ---
 
@@ -37,6 +38,7 @@
 - `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/duckdb.py`
 - `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/rdbms.py`
 - `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/registry.py`
+- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/base.py`
 - `packages/di-effect-events/src/di_effect_events/adapters.py`
 - `packages/di-effect-events/pyproject.toml`
 - `packages/di-effect-perf/src/di_effect_perf/caching/memory.py`
@@ -71,6 +73,8 @@
 - `tests/unit/di_effect_db/test_sql.py`
 - `tests/unit/di_effect_db/test_sql_builder.py`
 - `tests/unit/di_effect_events/test_event_adapters.py`
+- `tools/airflow/dags/hot_path_reconcile_dag.py`
+- `tests/unit/di_effect_dataeng/test_io_connectors_helpers.py`
 
 ---
 

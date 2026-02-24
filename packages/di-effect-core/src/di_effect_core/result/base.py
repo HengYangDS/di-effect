@@ -379,9 +379,12 @@ def _resolve_outcomes():
     """
     global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes
-    if cached is not None:
-        return cached
     from di_effect_core.result import outcomes
+
+    if cached is not None:
+        cached_success, cached_failure = cached
+        if cached_success is outcomes.Success and cached_failure is outcomes.Failure:
+            return cached
 
     pair = (outcomes.Success, outcomes.Failure)
     _cached_outcomes = pair

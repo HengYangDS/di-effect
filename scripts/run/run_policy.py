@@ -51,6 +51,7 @@ from scripts._shared._script_utils import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _POLICY_MODE_ENV = 'DI_EFFECT_POLICY_MODE'
 _POLICY_DOCS_CHANGED_ENV = 'DI_EFFECT_POLICY_DOCS_CHANGED_ONLY'
+_POLICY_MYPY_CHANGED_ENV = 'DI_EFFECT_POLICY_MYPY_CHANGED_ONLY'
 _POLICY_MODE_FAST = 'fast'
 _POLICY_MODE_FULL = 'full'
 _POLICY_MODE_SCHEDULED = 'scheduled'
@@ -85,6 +86,7 @@ _DEFAULTS = SimpleNamespace(
     base=None,
     head=None,
     docs_changed_only=None,
+    mypy_changed_only=None,
     mermaid_jobs=None,
     mermaid_cache=None,
     mermaid_config=None,
@@ -149,6 +151,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         '--docs-changed-only/--docs-full',
         help='Limit markdown/doc checks to changed markdown files.',
     ),
+    mypy_changed_only: Optional[bool] = typer.Option(
+        _DEFAULTS.mypy_changed_only,
+        '--mypy-changed-only/--mypy-full',
+        help='Limit mypy to changed package Python files.',
+    ),
     mermaid_jobs: Optional[int] = typer.Option(
         _DEFAULTS.mermaid_jobs,
         '--mermaid-jobs',
@@ -180,6 +187,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         base=base,
         head=head,
         docs_changed_only=docs_changed_only,
+        mypy_changed_only=mypy_changed_only,
         mermaid_jobs=mermaid_jobs,
         mermaid_cache=mermaid_cache,
         mermaid_config=mermaid_config,
@@ -192,9 +200,17 @@ def run(  # noqa: PLR0913 - CLI options surface
         log_json=log_json,
         script_path=Path(__file__),
     )
-    if args.docs_changed_only is None:
-        args.docs_changed_only = get_env_bool(_POLICY_DOCS_CHANGED_ENV, default=False)
     _apply_policy_mode(args)
+    if args.docs_changed_only is None:
+        default_docs_changed = args.policy_mode != _POLICY_MODE_SCHEDULED
+        args.docs_changed_only = get_env_bool(
+            _POLICY_DOCS_CHANGED_ENV, default=default_docs_changed
+        )
+    if args.mypy_changed_only is None:
+        default_mypy_changed = args.policy_mode != _POLICY_MODE_SCHEDULED
+        args.mypy_changed_only = get_env_bool(
+            _POLICY_MYPY_CHANGED_ENV, default=default_mypy_changed
+        )
     _validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     if args.fast:
@@ -212,6 +228,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         changed_files,
         docs_scoped_files,
         args.docs_changed_only,
+        args.mypy_changed_only,
         change_flags,
         args.policy_mode,
         args.mermaid_jobs,
@@ -515,12 +532,12 @@ def _append_mypy_step(
     steps: List[dict],
     *,
     root: Path,
-    changed_only: bool,
     changed_files: Optional[List[str]],
+    mypy_changed_only: bool,
 ) -> None:
     """Append the mypy policy step when applicable."""
     mypy_targets: Optional[List[str]] = None
-    if changed_only and changed_files is not None:
+    if mypy_changed_only and changed_files is not None:
         mypy_targets = _collect_changed_package_python_targets(root, changed_files)
         if not mypy_targets:
             return
@@ -704,6 +721,7 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
     changed_files: Optional[List[str]],
     docs_scoped_files: Optional[List[str]],
     docs_changed_only: bool,
+    mypy_changed_only: bool,
     flags: dict,
     policy_mode: str,
     mermaid_jobs: Optional[int],
@@ -1161,8 +1179,8 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
     _append_mypy_step(
         steps,
         root=root,
-        changed_only=changed_only,
         changed_files=changed_files,
+        mypy_changed_only=mypy_changed_only,
     )
     return steps
 
@@ -1281,7 +1299,7 @@ def _resolve_changed(root: Path, args: SimpleNamespace) -> tuple:
     """Resolve changed."""
     changed_files: Optional[List[str]] = None
     change_flags: dict = {}
-    if args.changed_only:
+    if args.changed_only or args.docs_changed_only or args.mypy_changed_only:
         changed_files = git_changed_files(root, args.base, args.head)
         if changed_files is not None:
             change_flags = _build_change_flags(changed_files)
@@ -1333,6 +1351,7 @@ def _handle_changed_only(
             None,
             docs_scoped_files,
             args.docs_changed_only,
+            args.mypy_changed_only,
             change_flags,
             args.policy_mode,
             args.mermaid_jobs,

@@ -22,8 +22,12 @@ except ImportError:
 # ============================================================================
 
 from di_effect_data.data_map import build_data_map_snapshot
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
+from di_effect_db.script_paths import build_ddb_script_path
 from di_effect_orchestration.airflow import AirflowAdapter
 from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
 from examples.solutions.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
@@ -56,9 +60,9 @@ def _bootstrap_repo_paths() -> None:
     metadata={
         'source.type': 'dolphindb',
         'source.table': 'minute_base',
-        'ddb.database': 'dfs://market_hot',
-        'ddb.script.path': 'ddb/reconcile_minute_patch.dos',
-        'ddb.target.table': 'minute_rt',
+        DDB_DATABASE: 'dfs://market_hot',
+        DDB_SCRIPT_PATH: build_ddb_script_path('reconcile_minute_patch.dos'),
+        DDB_TARGET_TABLE: 'minute_rt',
         'sink.type': 'dolphindb',
         'sink.database': 'dfs://market_hot',
         'sink.table': 'minute_rt',

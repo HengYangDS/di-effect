@@ -1,7 +1,7 @@
 # CI Integration for Benchmarks
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-25
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -10,6 +10,9 @@
 
 Integrate benchmark regression detection into CI/CD pipelines to catch performance degradations
 before they reach production.
+
+Note: CI workflows are currently disabled in this repo; treat the workflows below as templates for
+when CI is re-enabled.
 
 ---
 

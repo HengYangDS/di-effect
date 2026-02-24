@@ -135,6 +135,8 @@ Output: `var/artifacts/docs/html/`
 Entry points:
 
 - Main index: `docs/index.rst`
+- API reference: `docs/api/index.rst`
+- Portal guide: `docs/portal/README.md`
 - SSOT index: `docs/ssot/index.rst`
 
 ### Documentation Checks

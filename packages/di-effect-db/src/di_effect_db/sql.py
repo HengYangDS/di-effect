@@ -82,7 +82,8 @@ def resolve_sql_mode(
         return SQL_MODE_FETCH
     normalized = normalize_non_empty_str(raw, field=SQL_MODE, lower=True)
     if normalized not in (SQL_MODE_EXECUTE, SQL_MODE_FETCH):
-        raise ValueError('sql.mode must be execute or fetch')
+        message = '{0} must be execute or fetch'.format(SQL_MODE)
+        raise ValueError(message)
     return normalized
 
 
@@ -93,7 +94,8 @@ def build_sql_params(
     """Build SQL params from metadata and runtime context."""
     raw_params = metadata.get(SQL_PARAMS, {})
     if raw_params and not isinstance(raw_params, Mapping):
-        raise TypeError('sql.params must be a mapping')
+        message = '{0} must be a mapping'.format(SQL_PARAMS)
+        raise TypeError(message)
     params = dict(cast(Mapping[str, object], raw_params) or {})
     schedule_time = None if runtime_ctx is None else runtime_ctx.get('schedule_time')
     if 'ds' not in params:
@@ -116,7 +118,8 @@ def run_sql_step(
         return executor.execute_path(path, params)
     if mode == SQL_MODE_FETCH:
         return executor.fetch_path(path, params)
-    raise ValueError('sql.mode must be execute or fetch')
+    message = '{0} must be execute or fetch'.format(SQL_MODE)
+    raise ValueError(message)
 
 
 # ============================================================================

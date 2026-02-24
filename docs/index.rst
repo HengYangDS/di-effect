@@ -33,6 +33,18 @@ Quick Start Paths
    CONTRIBUTING
 
 .. toctree::
+   :maxdepth: 2
+   :caption: API Reference
+
+   api/index
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Portal
+
+   portal/README
+
+.. toctree::
    :maxdepth: 1
    :caption: Guidelines
 

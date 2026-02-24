@@ -3,7 +3,7 @@
 - **Document Series**: 00 Planning (Appendix)
 - **Parent**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-25
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -20,7 +20,7 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 | Stage   | Scope                       | Status   | Evidence                                             |
 | ------- | --------------------------- | -------- | ---------------------------------------------------- |
 | Stage 0 | SSOT + Alignment            | Complete | SSOT alignment + checklist                           |
-| Stage 1 | Quality gates               | Complete | tox/CI + performance checks                          |
+| Stage 1 | Quality gates               | Complete | tox + local policy checks (CI disabled)              |
 | Stage 2 | Core/design closure         | Complete | optional graph + HybridCache policy + config helpers |
 | Stage 3 | Tier 2 extensions           | Complete | async/test/fp delivered                              |
 | Stage 4 | Tier 3 integrations         | Complete | web/db/cloud/stream adapters                         |
@@ -36,7 +36,7 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 ### Stage 1: Quality Gates
 
 - [OK] Add `tox.ini` as the Python matrix SSOT.
-- [OK] Add CI workflows for tests + doc checks + policy registry lint.
+- [Removed] CI workflows disabled; run tests/doc checks/policy locally.
 - [OK] Capture performance baselines and publish reports (optional CI job).
 - [OK] Enforce SSOT metadata lint + package build target gate (SSOT-26 + RUN-08).
 

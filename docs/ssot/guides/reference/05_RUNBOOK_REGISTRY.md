@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-24
+- **Last Updated**: 2026-02-25
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -427,6 +427,7 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 - `DI_EFFECT_POLICY_MODE`: override policy mode (`fast`, `full`, `scheduled`).
 - `DI_EFFECT_POLICY_CHANGED_ONLY`: set `0` to force full policy gates in CI templates.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY`: limit markdown/doc checks to changed markdown files.
+- `DI_EFFECT_POLICY_MYPY_CHANGED_ONLY`: limit mypy to changed package Python files.
 - `DI_EFFECT_MODULE_LAYOUT_FULL`: set `1` to force full module layout scans.
 - `DI_EFFECT_TEST_WORKERS`: override test worker count in `run_tests` (integer or `auto`).
 - `DI_EFFECT_TEST_DURATIONS`: override `pytest --durations` in `run_tests` (integer).

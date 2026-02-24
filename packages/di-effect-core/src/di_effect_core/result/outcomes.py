@@ -9,6 +9,8 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
+from typing import TYPE_CHECKING
+
 from typing_extensions import final
 
 from di_effect_compat import attrs
@@ -29,22 +31,48 @@ __all__ = [
 # Public API
 # ============================================================================
 
+if TYPE_CHECKING:
 
-@final
-@attrs.frozen
-class Success(Result[E, T]):
-    """Successful Result."""
+    @final
+    @attrs.frozen
+    class Success(Result[E, T]):
+        """Successful Result."""
 
-    value: T = attrs.field()
+        value: T = attrs.field()
 
+    @final
+    @attrs.frozen
+    class Failure(Result[E, T]):
+        """Failed Result."""
 
-@final
-@attrs.frozen
-class Failure(Result[E, T]):
-    """Failed Result."""
+        error: E = attrs.field()
+else:
+    _existing_success = globals().get('Success')
+    _existing_failure = globals().get('Failure')
 
-    error: E = attrs.field()
+    if (
+        isinstance(_existing_success, type)
+        and isinstance(_existing_failure, type)
+        and issubclass(_existing_success, Result)
+        and issubclass(_existing_failure, Result)
+    ):
+        Success = _existing_success
+        Failure = _existing_failure
+    else:
 
+        @final
+        @attrs.frozen
+        class Success(Result[E, T]):
+            """Successful Result."""
+
+            value: T = attrs.field()
+
+        @final
+        @attrs.frozen
+        class Failure(Result[E, T]):
+            """Failed Result."""
+
+            error: E = attrs.field()
 
 # ============================================================================
 # Module State

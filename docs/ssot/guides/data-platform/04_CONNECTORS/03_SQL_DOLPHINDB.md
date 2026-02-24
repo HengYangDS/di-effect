@@ -41,6 +41,25 @@ etl = pipeline("orders_etl").steps(
 )
 ```
 
+Preferred helper usage (script paths + metadata keys):
+
+```python
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_PATH
+from di_effect_data.pipeline.steps import extract_step
+from di_effect_db.script_paths import build_sql_script_path
+
+step = extract_step(
+    name="extract_orders",
+    source={"source.type": "rdbms", "source.table": "orders"},
+    outputs=("orders_raw",),
+    metadata={
+        SQL_PATH: build_sql_script_path("orders_extract.sql"),
+        SQL_DIALECT: "postgres",
+    },
+)
+```
+
 Minimal DSL:
 
 ```python

@@ -13,6 +13,9 @@ All Docs
    ../QUICKSTART
    ../README
    ../TESTING
+   ../api/di_effect_core
+   ../api/index
+   ../portal/README
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE
    ../release/RELEASE_NOTES_v0.3.0

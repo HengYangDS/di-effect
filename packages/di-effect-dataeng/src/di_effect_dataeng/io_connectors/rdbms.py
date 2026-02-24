@@ -69,7 +69,8 @@ def read_rdbms_source(
     sql_path = metadata.get(SQL_PATH)
     table = metadata.get('source.table')
     if not sql_path and not table:
-        raise ValueError('source.table or sql.path is required for rdbms source')
+        message = 'source.table or {0} is required for rdbms source'.format(SQL_PATH)
+        raise ValueError(message)
 
     sql_mode = resolve_sql_mode(metadata)
     sql_params = build_sql_params(metadata)
