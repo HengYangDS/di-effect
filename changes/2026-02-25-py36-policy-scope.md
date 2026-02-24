@@ -22,6 +22,7 @@
 - Added CLI inventory caching for fast policy runs.
 - Added CLI completions caching for fast policy runs.
 - Optimized CLI completions cache fingerprinting for path-scoped runs.
+- Avoided CLI inventory parsing when computing CLI completions cache inputs.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -86,6 +87,7 @@
 - CLI inventory checks can reuse cached results for unchanged CLI sources in fast policy runs.
 - CLI completions can reuse cached results for unchanged CLI targets in fast policy runs.
 - CLI completions now compute cache inputs from path-scoped targets without scanning the full repo.
+- CLI completions cache inputs now reuse the CLI script inventory scan without docstring parsing.
 
 ---
 

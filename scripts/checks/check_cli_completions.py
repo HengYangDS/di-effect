@@ -20,8 +20,8 @@ from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
-from scripts._shared._cli_inventory import build_cli_inventory
 from scripts._shared._cli_inventory import is_cli_script
+from scripts._shared._cli_inventory import iter_cli_scripts
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
@@ -210,30 +210,18 @@ def _collect_cli_files(root: Path, paths: List[Path]) -> List[Path]:
 
 
 def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
-    filtered = build_cli_inventory(root)
     files: List[Path] = []
     seen = set()
     cli_package_root = package_module_path('di-effect-cli', root)
-    for entry in filtered:
-        if entry.source == 'di_effect_cli.doctor':
-            for path in iter_repo_paths_by_suffix(
-                cli_package_root, paths=[cli_package_root], suffixes=['.py']
-            ):
-                resolved = path.resolve()
-                if resolved in seen:
-                    continue
-                seen.add(resolved)
-                files.append(path)
+    for path in iter_cli_scripts(root):
+        resolved = path.resolve()
+        if resolved in seen:
             continue
-        if not entry.source.endswith('.py'):
-            continue
-        path = (root / entry.source).resolve()
-        if not path.exists() or not path.is_file():
-            continue
-        if path in seen:
-            continue
-        seen.add(path)
+        seen.add(resolved)
         files.append(path)
+    doctor_path = cli_package_root / 'doctor.py'
+    if doctor_path.exists():
+        _add_paths(files, seen, _iter_cli_package_files(cli_package_root))
     return files
 
 
