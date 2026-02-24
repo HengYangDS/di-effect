@@ -28,6 +28,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 TOOLS_ROOT = SCRIPT_ROOT / 'tools' / 'likec4'
 STATE_ROOT = SCRIPT_ROOT / 'var' / 'tools' / 'likec4'
 CACHE_ROOT = SCRIPT_ROOT / 'var' / 'tools' / 'npm-cache'
+OUTPUT_ROOT = SCRIPT_ROOT / 'var' / 'artifacts' / 'likec4'
+_MERMAID_COMMAND_MIN_LEN = 2
 
 # ============================================================================
 # CLI
@@ -96,6 +98,7 @@ def run(
         return 1
 
     command_args = args.command or ['--help']
+    command_args = _apply_default_outdir(command_args)
     return subprocess.run(
         [str(tool_bin), *command_args],
         cwd=cwd_value,
@@ -111,6 +114,29 @@ def run(
 def _likec4_bin_path(state_root: Path) -> Path:
     name = 'likec4.cmd' if os.name == 'nt' else 'likec4'
     return state_root / 'node_modules' / '.bin' / name
+
+
+def _apply_default_outdir(command: List[str]) -> List[str]:
+    if not _is_mermaid_codegen(command):
+        return command
+    if _command_has_outdir(command):
+        return command
+    return [*command, '--outdir', str(OUTPUT_ROOT)]
+
+
+def _is_mermaid_codegen(command: List[str]) -> bool:
+    if len(command) < _MERMAID_COMMAND_MIN_LEN:
+        return False
+    return command[0] == 'gen' and command[1] == 'mermaid'
+
+
+def _command_has_outdir(command: List[str]) -> bool:
+    for arg in command:
+        if arg in ('--outdir', '-o'):
+            return True
+        if arg.startswith(('--outdir=', '-o=')):
+            return True
+    return False
 
 
 def _sync_tool_config(state_root: Path) -> None:

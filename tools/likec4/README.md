@@ -9,11 +9,11 @@ Config-only home for LikeC4 models and configuration. Runtime state installs in 
 - Run the CLI via the wrapper script:
 
 ```bash
-python -m scripts.run.run_likec4 -- gen mermaid --outdir var/artifacts/likec4
+python -m scripts.run.run_likec4 -- gen mermaid --cwd tools/likec4/models
 ```
 
-Pass `--cwd <dir>` to point at a directory containing `.c4` models. Use `--outdir` to keep generated
-artifacts under `var/`.
+Generated Mermaid files default to `var/artifacts/likec4`. Override with `--outdir`. Pass
+`--cwd <dir>` to point at a directory containing `.c4` models.
 
 ---
 
