@@ -17,6 +17,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.logging.formatting import utc_now
 from scripts._shared._bootstrap import bootstrap_script
@@ -38,18 +39,7 @@ DEFAULT_TARGETS = [
 ]
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'architecture' / 'api-inventory.json'
 
-_SKIP_DIRS = {
-    '.git',
-    '.idea',
-    '.mypy_cache',
-    '.pytest_cache',
-    '.ruff_cache',
-    '.venv',
-    'build',
-    'dist',
-    'node_modules',
-    'var',
-}
+_SKIP_PARTS = DEFAULT_SKIP_PARTS
 
 # ============================================================================
 # CLI
@@ -103,7 +93,7 @@ def _iter_targets(targets: Optional[Sequence[Path]]) -> List[Path]:
 
 def _iter_py_files(root: Path) -> List[Path]:
     paths: List[Path] = []
-    for path in iter_paths_by_suffix(root, suffixes=['.py'], skip_parts=_SKIP_DIRS):
+    for path in iter_paths_by_suffix(root, suffixes=['.py'], skip_parts=_SKIP_PARTS):
         if path.is_file():
             paths.append(path)
     return paths

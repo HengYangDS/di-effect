@@ -34,6 +34,7 @@ from scripts._shared._script_utils import EXAMPLES_DIRNAME
 from scripts._shared._script_utils import PACKAGES_DIRNAME
 from scripts._shared._script_utils import TESTS_DIRNAME
 from scripts._shared._script_utils import as_list
+from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -256,7 +257,7 @@ def _resolve_base(root: Path, base: Optional[str]) -> str:
 
 def _normalize_path(path: str) -> str:
     """Normalize path."""
-    return path.replace('\\', '/')
+    return normalize_slash_path(path)
 
 
 def _load_impact_map() -> List[dict]:

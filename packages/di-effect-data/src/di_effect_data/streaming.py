@@ -228,11 +228,16 @@ def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None)
         module: Optional kafka-python module override.
 
     Raises:
-        TypeError: When io_manager lacks register_source.
+        AttributeError: When io_manager lacks register_source.
     """
-    register_source = getattr(io_manager, 'register_source', None)
-    if not callable(register_source):
-        raise TypeError('io_manager must support register_source')
+    message = 'io_manager must support register_source'
+    try:
+        register_source = require_callable(
+            getattr(io_manager, 'register_source', None),
+            message=message,
+        )
+    except AttributeError as exc:
+        raise AttributeError(message) from exc
 
     def _read(meta: Metadata) -> EventList:
         return read_kafka_source(meta, module=module)

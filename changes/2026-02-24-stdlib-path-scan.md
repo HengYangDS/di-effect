@@ -14,8 +14,9 @@
 - Refactored Markdown path expansion to reuse the generic scanner.
 - Reused the scanner in script doc path resolution to avoid duplicated rglob logic.
 - Reused the scanner in Python scan checks to consolidate suffix filtering.
-- Reused shared skip sets for scan-heavy checks and pyan analysis.
+- Reused shared skip sets for scan-heavy checks, pyan analysis, and API inventory scans.
 - Reused root-glob scanning for artifact hygiene, tools state, baseline, and dependency checks.
+- Applied shared skip sets to Mermaid render and Markdown normalization tooling.
 
 ---
 
@@ -34,6 +35,7 @@
 - `scripts/checks/check_dependency_floor.py`
 - `scripts/checks/check_internal_imports.py`
 - `scripts/checks/check_module_layout.py`
+- `scripts/checks/check_mermaid_render.py`
 - `scripts/checks/check_optional_dependencies.py`
 - `scripts/checks/check_optional_extras.py`
 - `scripts/checks/check_py36_compat.py`
@@ -43,11 +45,14 @@
 - `scripts/checks/check_typevar_imports.py`
 - `scripts/maintenance/clean_artifacts.py`
 - `scripts/maintenance/generate_docs_toctree.py`
+- `scripts/maintenance/normalize_markdown_eof.py`
+- `scripts/maintenance/normalize_markdown_thematic_breaks.py`
 - `scripts/maintenance/normalize_module_layout.py`
 - `scripts/maintenance/normalize_tools_state.py`
 - `scripts/maintenance/summarize_assumptions.py`
 - `scripts/run/run_mypy.py`
 - `scripts/run/run_pyan.py`
+- `scripts/run/run_public_api_inventory.py`
 - `scripts/run/run_vale.py`
 - `scripts/smoke/smoke_artifact_hygiene.py`
 - `scripts/sync/update_design_doc_counts.py`

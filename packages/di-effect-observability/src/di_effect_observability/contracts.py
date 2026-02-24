@@ -1,7 +1,7 @@
 """Contract test helpers for observability plugins.
 
 Responsibility: Define contract test helpers for observability plugins.
-Usage: Use to emit structured logs or metrics.
+Usage: Use in tests to validate observability plugin manifests.
 Boundary: No runtime behavior beyond definitions.
 """
 
@@ -13,6 +13,7 @@ from typing import Iterable
 from typing import Optional
 
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
+from di_effect_core.optional.core import require_callable
 from di_effect_observability.manifest import PluginManifest
 
 # ============================================================================
@@ -46,11 +47,17 @@ def assert_manifest(
 
     Raises:
         AssertionError: If the manifest schema or requirements do not match.
-        TypeError: If the plugin does not expose a valid manifest.
+        AttributeError: If the plugin does not expose a manifest method.
+        TypeError: If the plugin manifest is not PluginManifest.
     """
-    manifest = getattr(plugin, 'manifest', None)
-    if not callable(manifest):
-        raise TypeError('plugin must expose manifest()')
+    message = 'plugin must expose manifest()'
+    try:
+        manifest = require_callable(
+            getattr(plugin, 'manifest', None),
+            message=message,
+        )
+    except AttributeError as exc:
+        raise AttributeError(message) from exc
     value = manifest()
     if not isinstance(value, PluginManifest):
         raise TypeError('plugin manifest must be PluginManifest')

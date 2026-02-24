@@ -36,6 +36,7 @@ from scripts._shared._script_utils import SCRIPTS_DIRNAME
 from scripts._shared._script_utils import TESTS_DIRNAME
 from scripts._shared._script_utils import TOOLS_DIRNAME
 from scripts._shared._script_utils import apply_pythonpath
+from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import package_module_path
 from scripts._shared._script_utils import repo_root
 
@@ -265,7 +266,7 @@ def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSes
 
 def _normalize_changed(paths: List[str]) -> List[str]:
     """Normalize changed."""
-    return [path.replace('\\', '/') for path in paths]
+    return [normalize_slash_path(path) for path in paths]
 
 
 def _has_prefix(paths: List[str], prefixes: List[str]) -> bool:
@@ -357,28 +358,18 @@ def _collect_ruff_targets(
 
 def _collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed package Python targets for pydoclint."""
-    if not changed_files:
-        return []
-    normalized = _normalize_changed(changed_files)
-    targets: List[str] = []
-    seen = set()
-    for path in normalized:
-        if not path.startswith(f'{PACKAGES_DIRNAME}/'):
-            continue
-        if not path.endswith(('.py', '.pyi')):
-            continue
-        full_path = (root / Path(path)).resolve()
-        if not full_path.is_file():
-            continue
-        if path in seen:
-            continue
-        seen.add(path)
-        targets.append(path)
-    return targets
+    return _collect_changed_package_python_targets(root, changed_files)
 
 
 def _collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed package Python targets for docstring coverage."""
+    return _collect_changed_package_python_targets(root, changed_files)
+
+
+def _collect_changed_package_python_targets(
+    root: Path, changed_files: Optional[List[str]]
+) -> List[str]:
+    """Return changed package Python targets."""
     if not changed_files:
         return []
     normalized = _normalize_changed(changed_files)

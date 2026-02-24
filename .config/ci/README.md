@@ -24,6 +24,8 @@ file that matches your hosting platform.
   CI to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
+- `run_changed_tests` can use `.config/ci/test-impact-map.json` to map script/tool changes to test
+  targets; update mappings to match local coverage expectations.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
   `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. On GitLab, ensure the image

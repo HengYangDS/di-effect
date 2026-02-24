@@ -12,6 +12,8 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
@@ -29,16 +31,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 ROOT = SCRIPT_ROOT
 
-EXCLUDE_DIRS = {
-    '.git',
-    '.venv',
-    'venv',
-    'node_modules',
-    'dist',
-    'build',
-    '.tox',
-    'var',
-}
+EXCLUDE_ROOTS = DEFAULT_SKIP_ROOTS
+EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
 
 # ============================================================================
 # CLI
@@ -79,7 +73,7 @@ def run(
 
 
 def _iter_markdown_files(paths: List[Path]) -> List[Path]:
-    candidates = iter_markdown_paths(ROOT, paths or [ROOT], skip_roots=EXCLUDE_DIRS)
+    candidates = iter_markdown_paths(ROOT, paths or [ROOT], skip_roots=EXCLUDE_ROOTS)
     return [path for path in candidates if not _is_excluded(path)]
 
 
@@ -88,7 +82,7 @@ def _is_excluded(path: Path) -> bool:
         rel = path.relative_to(ROOT)
     except ValueError:
         return False
-    return any(part in EXCLUDE_DIRS for part in rel.parts)
+    return any(part in EXCLUDE_PARTS for part in rel.parts)
 
 
 def _normalize(text: str) -> str:

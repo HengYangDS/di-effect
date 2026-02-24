@@ -2435,15 +2435,11 @@ packages/di-effect-core/src/di_effect_core/scope/async_ops.py
     DOC103: Function `_get_or_create_singleton_async`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [create_instance: , get_singletons: , key: DepKey, lock: Optional[Any], max_singletons: Optional[int], set_singletons: , waiters: dict].
     DOC201: Function `_get_or_create_singleton_async` does not have a return section in docstring
     DOC203: Function `_get_or_create_singleton_async` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `_get_or_create_singleton_async` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_get_or_create_singleton_async` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['Exception', 'asyncio.CancelledError'].
     DOC101: Function `_get_or_create_scoped_async`: Docstring contains fewer arguments than in function signature.
     DOC107: Function `_get_or_create_scoped_async`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
     DOC103: Function `_get_or_create_scoped_async`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [create_instance: , current_var: contextvars.ContextVar, error_message: str, getter: , key: DepKey, lock: Optional[Any], scope_id_getter: , setter: , waiters: dict].
     DOC201: Function `_get_or_create_scoped_async` does not have a return section in docstring
     DOC203: Function `_get_or_create_scoped_async` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `_get_or_create_scoped_async` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_get_or_create_scoped_async` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ContractError', 'Exception', 'asyncio.CancelledError'].
 --------------------
 packages/di-effect-core/src/di_effect_core/scope/context.py
     DOC109: Method `ScopeContext.get`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -2914,10 +2910,6 @@ packages/di-effect-data/src/di_effect_data/checkpoints.py
     DOC110: Function `resolve_checkpoint_store`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Function `resolve_checkpoint_store`: Argument names match, but type hints in these args do not match: metadata, default_type, factories
     DOC203: Function `resolve_checkpoint_store` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Tuple[str, CheckpointStore]']; docstring return section types: ['']
-    DOC101: Function `_normalize_table_name`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_normalize_table_name`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [table: str].
-    DOC201: Function `_normalize_table_name` does not have a return section in docstring
-    DOC203: Function `_normalize_table_name` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
 --------------------
 packages/di-effect-data/src/di_effect_data/csv_options.py
     DOC601: Class `CSVOptions`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)

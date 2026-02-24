@@ -27,6 +27,7 @@ from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._mdformat_utils import override_thematic_break_renderer
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import normalize_path
+from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -175,7 +176,7 @@ def _collect_staged_markdown(root: Path, *, include_ssot: bool) -> List[Path]:
         rel = line.strip()
         if not rel or not rel.lower().endswith('.md'):
             continue
-        if not include_ssot and rel.replace('\\', '/').startswith('docs/ssot/'):
+        if not include_ssot and normalize_slash_path(rel).startswith('docs/ssot/'):
             continue
         files.append(root / rel)
     return files

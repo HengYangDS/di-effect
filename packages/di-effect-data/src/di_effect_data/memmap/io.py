@@ -19,6 +19,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
+from di_effect_core.optional.core import require_callable
 from di_effect_data.memmap.runtime import _require_numpy
 from di_effect_data.memmap.spec import _MANIFEST_VERSION
 from di_effect_data.memmap.spec import MemmapDir
@@ -229,12 +230,24 @@ def register_memmap_io(io_manager: object, *, module: Optional[Any] = None) -> N
         module: Optional numpy module override.
 
     Raises:
-        TypeError: If the IO manager does not support required methods.
+        AttributeError: If the IO manager does not support required methods.
     """
-    register_source = getattr(io_manager, 'register_source', None)
-    register_sink = getattr(io_manager, 'register_sink', None)
-    if not callable(register_source) or not callable(register_sink):
-        raise TypeError('io_manager must support register_source/register_sink')
+    source_message = 'io_manager must support register_source'
+    sink_message = 'io_manager must support register_sink'
+    try:
+        register_source = require_callable(
+            getattr(io_manager, 'register_source', None),
+            message=source_message,
+        )
+    except AttributeError as exc:
+        raise AttributeError(source_message) from exc
+    try:
+        register_sink = require_callable(
+            getattr(io_manager, 'register_sink', None),
+            message=sink_message,
+        )
+    except AttributeError as exc:
+        raise AttributeError(sink_message) from exc
 
     def _read(meta: Mapping[str, object]) -> Any:
         return read_memmap_source(meta, module=module)

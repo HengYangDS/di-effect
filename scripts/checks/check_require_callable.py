@@ -25,6 +25,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _TARGET_FILENAMES = (
     'adapters.py',
+    'contracts.py',
     'plugins.py',
 )
 _CALLABLE_PATTERN = re.compile(r'\bcallable\s*\(')

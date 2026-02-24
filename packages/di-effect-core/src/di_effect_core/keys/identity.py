@@ -67,7 +67,7 @@ def key_canonical(dep_key: DepKey) -> str:
     raise TypeError('DepKey must be TypeKey or NameKey')
 
 
-def key_display(dep_key: DepKey) -> str:
+def key_display(dep_key: object) -> str:
     """Return a human-friendly display label for a dependency key.
 
     Args:
@@ -83,6 +83,12 @@ def key_display(dep_key: DepKey) -> str:
         return dep_key.display
     if isinstance(dep_key, NameKey):
         return dep_key.display or dep_key.canonical
+    display = getattr(dep_key, 'display', None)
+    if isinstance(display, str) and display:
+        return display
+    canonical = getattr(dep_key, 'canonical', None)
+    if isinstance(canonical, str) and canonical:
+        return canonical
     raise TypeError('DepKey must be TypeKey or NameKey')
 
 

@@ -30,7 +30,7 @@ from scripts._shared._script_utils import format_path
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyan' / 'call-graph.dot'
 
-_SKIP_DIRS = DEFAULT_SKIP_PARTS
+_SKIP_PARTS = DEFAULT_SKIP_PARTS
 
 # ============================================================================
 # CLI
@@ -159,7 +159,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 
 def _should_skip(path: Path, *, exclude_patterns: List[str]) -> bool:
-    if any(part.lower() in _SKIP_DIRS for part in path.parts):
+    if any(part.lower() in _SKIP_PARTS for part in path.parts):
         return True
     if not exclude_patterns:
         return False
@@ -177,7 +177,7 @@ def _iter_py_files(paths: Iterable[Path], *, exclude_patterns: List[str]) -> Lis
             continue
         if not path.is_dir():
             continue
-        for child in iter_paths_by_suffix(path, suffixes=['.py'], skip_parts=_SKIP_DIRS):
+        for child in iter_paths_by_suffix(path, suffixes=['.py'], skip_parts=_SKIP_PARTS):
             if _should_skip(child, exclude_patterns=exclude_patterns):
                 continue
             files.append(child)

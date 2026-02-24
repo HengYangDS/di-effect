@@ -38,7 +38,7 @@ def test_manifest_requires_manifest_method():
     class _Plugin:
         pass
 
-    with pytest.raises(TypeError, match='manifest'):
+    with pytest.raises(AttributeError, match='manifest'):
         assert_manifest(_Plugin())
 
 

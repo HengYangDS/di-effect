@@ -26,6 +26,8 @@ from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.text.markdown_paths import iter_markdown_paths
@@ -54,7 +56,8 @@ DEFAULT_CI_MAX_JOBS = 8
 FENCE_START_RE = re.compile(r'^\s*([`~]{3,})\s*mermaid(?:\s+.*)?$')
 FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
 
-EXCLUDE_DIRS = {'.git', '.venv', 'venv', 'var', 'node_modules', 'dist', 'build', '.tox'}
+EXCLUDE_ROOTS = DEFAULT_SKIP_ROOTS
+EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
 
 # ============================================================================
 # CLI
@@ -181,13 +184,13 @@ def _select_command(repo: Path) -> Sequence[str]:
 
 
 def _is_excluded(path: Path) -> bool:
-    return any(part in EXCLUDE_DIRS for part in path.parts)
+    return any(part in EXCLUDE_PARTS for part in path.parts)
 
 
 def _expand_paths(paths: List[Path], repo: Path) -> List[Path]:
     expanded: List[Path] = []
     seen: Set[Path] = set()
-    for path in iter_markdown_paths(repo, paths, skip_roots=EXCLUDE_DIRS):
+    for path in iter_markdown_paths(repo, paths, skip_roots=EXCLUDE_ROOTS):
         if _is_excluded(path):
             continue
         if path in seen:

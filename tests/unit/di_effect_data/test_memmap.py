@@ -517,7 +517,7 @@ def test_memmap_metadata_invalid_offset():
 
 
 def test_register_memmap_io_requires_manager():
-    with pytest.raises(TypeError):
+    with pytest.raises(AttributeError):
         register_memmap_io(object())
 
 

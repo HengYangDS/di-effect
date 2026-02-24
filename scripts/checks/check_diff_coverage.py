@@ -24,6 +24,7 @@ from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._git_utils import resolve_diff_base
+from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -212,7 +213,7 @@ def _summarize(
     for rel_path, lines in changed.items():
         if not rel_path.endswith('.py'):
             continue
-        normalized = rel_path.replace('\\', '/')
+        normalized = normalize_slash_path(rel_path)
         if normalized.startswith(ignored_prefixes):
             continue
         abs_path = _normalize_path(root, rel_path)

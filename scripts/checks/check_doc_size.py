@@ -32,6 +32,7 @@ from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text
 from scripts._shared._doc_utils import resolve_doc_paths
 from scripts._shared._doc_utils import resolve_worker_count
+from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -82,7 +83,7 @@ def _load_path_exemptions(ssot_root: Path) -> Set[str]:
         entry = line.strip()
         if not entry or entry.startswith('#'):
             continue
-        exemptions.add(entry.replace('\\', '/'))
+        exemptions.add(normalize_slash_path(entry))
     return exemptions
 
 

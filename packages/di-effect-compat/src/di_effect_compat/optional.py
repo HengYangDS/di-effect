@@ -135,10 +135,22 @@ class _OptionalProxy:
 
     @property
     def available(self) -> bool:
+        """Return True when the dependency is available."""
         self._resolve()
         return self._available
 
     def require(self, feature: str) -> Any:
+        """Return the resolved module or raise when missing.
+
+        Args:
+            feature (str): Feature label for error context.
+
+        Returns:
+            Any: Resolved module.
+
+        Raises:
+            OptionalDependencyError: When the dependency is unavailable.
+        """
         self._resolve()
         if self._available and self._module is not None:
             return self._module

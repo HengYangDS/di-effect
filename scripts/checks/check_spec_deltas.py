@@ -12,6 +12,7 @@ from typing import Optional
 from di_effect_cli.output import emit_line
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._git_utils import git_changed_files
+from scripts._shared._script_utils import normalize_slash_path
 from scripts._shared._script_utils import repo_root
 
 # ============================================================================
@@ -49,7 +50,7 @@ IGNORED_PREFIXES = (
 
 
 def _normalize_paths(paths: Iterable[str]) -> List[str]:
-    return [path.replace('\\', '/').lstrip('./') for path in paths]
+    return [normalize_slash_path(path).lstrip('./') for path in paths]
 
 
 def _has_prefix(

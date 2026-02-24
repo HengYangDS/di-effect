@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._bootstrap import bootstrap_script
@@ -126,7 +127,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     args_list = _build_args(command, req_paths, args, output_path)
     result = subprocess.run(args_list, check=False)
     if output_path:
-        typer.echo(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
+        emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
     return result.returncode
 
 
@@ -143,7 +144,7 @@ def _resolve_requirements(requirements: Optional[List[Path]]) -> List[Path]:
 def _validate_requirement_paths(req_paths: List[Path]) -> bool:
     for path in req_paths:
         if not path.exists():
-            typer.echo(f'Requirements not found: {format_path(path, SCRIPT_ROOT)}')
+            emit_line(f'Requirements not found: {format_path(path, SCRIPT_ROOT)}')
             return False
     return True
 
@@ -151,7 +152,7 @@ def _validate_requirement_paths(req_paths: List[Path]) -> bool:
 def _resolve_command() -> Optional[str]:
     command = shutil.which('pip-audit')
     if not command:
-        typer.echo('pip-audit is not available. Install pip-audit first.')
+        emit_line('pip-audit is not available. Install pip-audit first.')
         return None
     return command
 

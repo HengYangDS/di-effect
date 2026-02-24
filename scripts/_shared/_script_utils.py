@@ -141,6 +141,11 @@ def format_path(path: Path, root: Path) -> str:
     return _format_path(path, root)
 
 
+def normalize_slash_path(value: str) -> str:
+    """Return a forward-slash normalized path string."""
+    return value.replace('\\', '/')
+
+
 def as_list(values: Optional[Iterable[str]]) -> list:
     if not values:
         return []

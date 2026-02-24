@@ -328,7 +328,7 @@ def test_kafka_source_step_with_group_and_metadata():
 
 
 def test_register_kafka_io_requires_manager():
-    with pytest.raises(TypeError):
+    with pytest.raises(AttributeError):
         register_kafka_io(object())  # type: ignore[arg-type]
 
 

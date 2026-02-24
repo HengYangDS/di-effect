@@ -1,6 +1,6 @@
 """Adapters for third-party validation libraries.
 
-Responsibility: Adapt adapters for third-party validation libraries.
+Responsibility: Adapt third-party validation libraries.
 Usage: Use to bridge external systems into di-effect.
 Boundary: No orchestration or lifecycle management beyond the adapter surface.
 """
