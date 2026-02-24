@@ -1393,8 +1393,14 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
         'Check markdown lint': {
             'DI_EFFECT_MARKDOWN_LINT_CACHE': '1',
         },
+        'Check markdown format': {
+            'DI_EFFECT_MARKDOWN_FORMAT_CACHE': '1',
+        },
         'Check markdown format (mdformat)': {
             'DI_EFFECT_MDFORMAT_CACHE': '1',
+        },
+        'Check markdown line breaks': {
+            'DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE': '1',
         },
         'Check markdown structure': {
             'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE': '1',
