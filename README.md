@@ -208,6 +208,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 ### Tooling and IDE
 
 - CI templates: `.config/ci/` (GitLab/GitHub/Makefile).
+- CI workflows are disabled in this repo; run policy/tests locally.
 - Optional tooling configs: `.config/` (lint/CI/env/tooling) and `.pre-commit-config.yaml`.
 - Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs +
   canonical CLI).
