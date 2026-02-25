@@ -13,6 +13,7 @@ import os
 import shutil
 import tempfile
 import time
+import warnings
 from pathlib import Path
 from typing import Optional
 
@@ -37,6 +38,7 @@ _BENCHMARK_STORAGE = _REPO_ROOT / 'var' / 'benchmarks'
 _BENCHMARK_DEFAULTS = {'.benchmarks', 'benchmarks'}
 _BENCHMARK_FILE_SCHEME = 'file://'
 _BENCHMARK_ROOT_ARTIFACTS = (_REPO_ROOT / '.benchmarks', _REPO_ROOT / 'benchmarks')
+_BENCHMARK_ROOT_ARTIFACTS_RESOLVED = {path.resolve() for path in _BENCHMARK_ROOT_ARTIFACTS}
 
 # ============================================================================
 # Public API
@@ -114,6 +116,15 @@ def _configure_benchmark_storage(config: pytest.Config) -> None:
 
     target = _benchmark_storage_path(storage)
     if target is None:
+        return
+    if target.resolve() in _BENCHMARK_ROOT_ARTIFACTS_RESOLVED:
+        option.benchmark_storage = str(_BENCHMARK_STORAGE)
+        _BENCHMARK_STORAGE.mkdir(parents=True, exist_ok=True)
+        warnings.warn(
+            'Benchmark storage points at repo root; redirecting to var/benchmarks.',
+            pytest.PytestWarning,
+            stacklevel=2,
+        )
         return
     target.mkdir(parents=True, exist_ok=True)
 

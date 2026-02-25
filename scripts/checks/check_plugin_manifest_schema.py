@@ -4,19 +4,29 @@
 # Imports
 # ============================================================================
 
+import hashlib
 import json
+import os
 from pathlib import Path
 from typing import List
+from typing import Optional
 
 from di_effect_cli.output import emit_line
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._script_utils import apply_sys_path
+from scripts._shared._script_utils import repo_root
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+CACHE_ENV = 'DI_EFFECT_PLUGIN_MANIFEST_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_PLUGIN_MANIFEST_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/plugin_manifest_schema.json')
 
 # ============================================================================
 # Helpers
@@ -79,6 +89,72 @@ def _check_validation(errors: List[str]) -> None:
         _append_error(errors, 'Invalid manifest payload should produce errors.')
 
 
+def _resolve_cache_enabled() -> bool:
+    raw = os.environ.get(CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_cache_path(root: Path) -> Path:
+    raw = os.environ.get(CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _cache_key() -> str:
+    return 'plugin_manifest_schema'
+
+
+def _load_cache(path: Path) -> dict:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    if payload.get('version') != CACHE_VERSION:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cache(path: Path, entries: dict) -> None:
+    payload = {'version': CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    for path in paths:
+        try:
+            stat = path.stat()
+        except OSError:
+            return False
+        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+    return True
+
+
+def _compute_fingerprint(root: Path) -> Optional[str]:
+    tokens = ['version:{0}'.format(CACHE_VERSION)]
+    paths = [
+        Path(__file__).resolve(),
+        root / 'packages/di-effect-core/src/di_effect_core/hooks/plugins.py',
+        root / 'packages/di-effect-core/src/di_effect_core/events/constants.py',
+    ]
+    if not _append_stat_tokens(tokens, paths):
+        return None
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -86,6 +162,18 @@ def _check_validation(errors: List[str]) -> None:
 
 def main() -> int:
     apply_sys_path(SCRIPT_ROOT)
+    root = repo_root()
+    cache_enabled = _resolve_cache_enabled()
+    cache_path = _resolve_cache_path(root) if cache_enabled else None
+    cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
+    fingerprint = None
+    if cache_entries is not None:
+        fingerprint = _compute_fingerprint(root)
+        if fingerprint:
+            cached = cache_entries.get(_cache_key(), {})
+            if cached.get('fingerprint') == fingerprint:
+                emit_line('Plugin manifest schema cache hit; skipping.')
+                return 0
     errors: List[str] = []
     _check_schema(errors)
     _check_validation(errors)
@@ -94,6 +182,9 @@ def main() -> int:
         for message in errors:
             emit_line('- {0}'.format(message))
         return 1
+    if cache_entries is not None and cache_path is not None and fingerprint:
+        cache_entries[_cache_key()] = {'fingerprint': fingerprint}
+        _save_cache(cache_path, cache_entries)
     emit_line('Plugin manifest schema check passed.')
     return 0
 

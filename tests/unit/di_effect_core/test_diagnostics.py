@@ -109,3 +109,19 @@ def test_diagnostics_report_missing_code_message_lookup():
         _ = report['code']
     with pytest.raises(KeyError):
         _ = report['message']
+
+
+def test_diagnostics_report_code_message_accessors_and_len():
+    module = diagnostics_core
+    report = module.DiagnosticsReport(code='DI-TEST-007', message='ok', payload={'x': 2})
+    assert report['code'] == 'DI-TEST-007'
+    assert report['message'] == 'ok'
+    assert report.to_dict() == {'x': 2, 'code': 'DI-TEST-007', 'message': 'ok'}
+    assert set(iter(report)) == {'x', 'code', 'message'}
+    assert len(report) == 3
+
+
+def test_diagnostics_report_from_payload_identity_branch():
+    module = diagnostics_core
+    report = module.DiagnosticsReport(code='DI-TEST-008', message='ok', payload={'x': 1})
+    assert module.DiagnosticsReport.from_payload(report) is report

@@ -52,11 +52,14 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _POLICY_MODE_ENV = 'DI_EFFECT_POLICY_MODE'
 _POLICY_DOCS_CHANGED_ENV = 'DI_EFFECT_POLICY_DOCS_CHANGED_ONLY'
 _POLICY_MYPY_CHANGED_ENV = 'DI_EFFECT_POLICY_MYPY_CHANGED_ONLY'
+_POLICY_CLI_CHANGED_ENV = 'DI_EFFECT_POLICY_CLI_CHANGED_ONLY'
 _POLICY_MODE_FAST = 'fast'
+_POLICY_MODE_LOCAL = 'local'
 _POLICY_MODE_FULL = 'full'
 _POLICY_MODE_SCHEDULED = 'scheduled'
 _POLICY_MODES = {
     _POLICY_MODE_FAST,
+    _POLICY_MODE_LOCAL,
     _POLICY_MODE_FULL,
     _POLICY_MODE_SCHEDULED,
 }
@@ -87,6 +90,7 @@ _DEFAULTS = SimpleNamespace(
     head=None,
     docs_changed_only=None,
     mypy_changed_only=None,
+    cli_changed_only=None,
     mermaid_jobs=None,
     mermaid_cache=None,
     mermaid_config=None,
@@ -94,7 +98,7 @@ _DEFAULTS = SimpleNamespace(
 
 
 @app.command()
-def run(  # noqa: PLR0913 - CLI options surface
+def run(  # noqa: PLR0913, C901 - CLI options surface
     ctx: typer.Context,
     verbose_output: bool = typer.Option(
         _DEFAULTS.verbose_output,
@@ -156,6 +160,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         '--mypy-changed-only/--mypy-full',
         help='Limit mypy to changed package Python files.',
     ),
+    cli_changed_only: Optional[bool] = typer.Option(
+        _DEFAULTS.cli_changed_only,
+        '--cli-changed-only/--cli-full',
+        help='Limit CLI smoke/completions checks to changed CLI targets.',
+    ),
     mermaid_jobs: Optional[int] = typer.Option(
         _DEFAULTS.mermaid_jobs,
         '--mermaid-jobs',
@@ -188,6 +197,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         head=head,
         docs_changed_only=docs_changed_only,
         mypy_changed_only=mypy_changed_only,
+        cli_changed_only=cli_changed_only,
         mermaid_jobs=mermaid_jobs,
         mermaid_cache=mermaid_cache,
         mermaid_config=mermaid_config,
@@ -211,6 +221,9 @@ def run(  # noqa: PLR0913 - CLI options surface
         args.mypy_changed_only = get_env_bool(
             _POLICY_MYPY_CHANGED_ENV, default=default_mypy_changed
         )
+    if args.cli_changed_only is None:
+        default_cli_changed = args.policy_mode != _POLICY_MODE_SCHEDULED
+        args.cli_changed_only = get_env_bool(_POLICY_CLI_CHANGED_ENV, default=default_cli_changed)
     _validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     if args.fast:
@@ -229,6 +242,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         docs_scoped_files,
         args.docs_changed_only,
         args.mypy_changed_only,
+        args.cli_changed_only,
         change_flags,
         args.policy_mode,
         args.mermaid_jobs,
@@ -257,6 +271,7 @@ def run(  # noqa: PLR0913 - CLI options surface
             'base': args.base,
             'head': args.head,
             'docs_changed_only': args.docs_changed_only,
+            'cli_changed_only': args.cli_changed_only,
         },
     )
 
@@ -265,6 +280,8 @@ def run(  # noqa: PLR0913 - CLI options surface
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
     if args.docs_changed_only and docs_scoped_files is None:
         evidence.emit('docs_changed_only requested but diff unavailable; running full doc checks.')
+    if args.cli_changed_only and changed_files is None:
+        evidence.emit('cli_changed_only requested but diff unavailable; running full CLI checks.')
 
     changed_files, change_flags, docs_scoped_files, steps = _handle_changed_only(
         args, changed_files, change_flags, docs_scoped_files, root, steps, evidence
@@ -342,6 +359,12 @@ def _build_change_flags(paths: List[str]) -> dict:
         'docs_ssot': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/']),
         'planning': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/planning/']),
         'idea': _has_prefix(normalized, ['.idea/']) or _has_suffix(normalized, ['.iml']),
+        'ide_config': _has_prefix(normalized, ['.config/ide/'])
+        or _has_suffix(normalized, ['.iml'])
+        or 'scripts/sync/sync_ide_settings.py' in normalized,
+        'config': _has_prefix(normalized, ['.config/'])
+        or _has_suffix(normalized, ['.pre-commit-config.yaml'])
+        or 'scripts/checks/check_config_layout.py' in normalized,
         'requirements': _has_prefix(normalized, ['requirements'])
         or _has_suffix(normalized, ['.lock']),
         'pyproject': _has_suffix(normalized, ['pyproject.toml']),
@@ -713,7 +736,7 @@ def _should_run_step(
     return any(flags.get(requirement, False) for requirement in requires)
 
 
-def _policy_steps(  # noqa: PLR0913 - policy step builder
+def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],
@@ -722,6 +745,7 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
     docs_scoped_files: Optional[List[str]],
     docs_changed_only: bool,
     mypy_changed_only: bool,
+    cli_changed_only: bool,
     flags: dict,
     policy_mode: str,
     mermaid_jobs: Optional[int],
@@ -778,6 +802,7 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         if cli_targets
         else [sys.executable, 'scripts/checks/check_cli_completions.py']
     )
+    include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
         root,
         changed_only=changed_only,
@@ -868,10 +893,16 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
             [sys.executable, 'scripts/checks/check_cli_config.py'],
             requires=['cli_apps'],
         ),
-        _make_step(
-            'Check CLI smoke',
-            cli_smoke_command,
-            requires=['cli_smoke'],
+        *(
+            [
+                _make_step(
+                    'Check CLI smoke',
+                    cli_smoke_command,
+                    requires=['cli_smoke'],
+                )
+            ]
+            if include_cli_checks
+            else []
         ),
         _make_step(
             'Check CLI inventory',
@@ -899,10 +930,16 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
             [sys.executable, 'scripts/checks/check_plugin_manifest_schema.py'],
             requires=['core'],
         ),
-        _make_step(
-            'Check CLI completions',
-            cli_completions_command,
-            requires=['cli_completions'],
+        *(
+            [
+                _make_step(
+                    'Check CLI completions',
+                    cli_completions_command,
+                    requires=['cli_completions'],
+                )
+            ]
+            if include_cli_checks
+            else []
         ),
         _make_step(
             'Check TypeVar imports',
@@ -1182,7 +1219,21 @@ def _policy_steps(  # noqa: PLR0913 - policy step builder
         changed_files=changed_files,
         mypy_changed_only=mypy_changed_only,
     )
+    if policy_mode == _POLICY_MODE_LOCAL and changed_only and changed_files is not None:
+        _apply_local_overrides(steps)
     return steps
+
+
+def _apply_local_overrides(steps: List[dict]) -> None:
+    overrides = {
+        'Check IDE settings': ['idea', 'ide_config'],
+        'Check config layout': ['config'],
+    }
+    for step in steps:
+        requires = overrides.get(step.get('label'))
+        if not requires:
+            continue
+        step['requires'] = requires
 
 
 def _print_steps(
@@ -1269,11 +1320,13 @@ def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
         return None
     if value in {'fast', 'changed', 'changed-only'}:
         return _POLICY_MODE_FAST
+    if value in {'local', 'fast-local', 'fast_local'}:
+        return _POLICY_MODE_LOCAL
     if value in {'full', 'all'}:
         return _POLICY_MODE_FULL
     if value in {'scheduled', 'schedule', 'periodic'}:
         return _POLICY_MODE_SCHEDULED
-    raise typer.BadParameter(f'Invalid policy mode {raw!r}. Use fast, full, or scheduled.')
+    raise typer.BadParameter(f'Invalid policy mode {raw!r}. Use fast, local, full, or scheduled.')
 
 
 def _apply_policy_mode(args: SimpleNamespace) -> None:
@@ -1282,7 +1335,7 @@ def _apply_policy_mode(args: SimpleNamespace) -> None:
         mode = _normalize_policy_mode(get_env(_POLICY_MODE_ENV, default=None))
     if mode is not None:
         args.policy_mode = mode
-        if mode == _POLICY_MODE_FAST:
+        if mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}:
             args.fast = True
             args.changed_only = True
         else:
@@ -1447,6 +1500,12 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
         },
         'Check BOM markers and line endings': {
             'DI_EFFECT_BOM_CACHE': '1',
+        },
+        'Check legacy artifact paths': {
+            'DI_EFFECT_LEGACY_ARTIFACTS_CACHE': '1',
+        },
+        'Check plugin manifest schema': {
+            'DI_EFFECT_PLUGIN_MANIFEST_CACHE': '1',
         },
     }
     updates = fast_env_overrides.get(label)

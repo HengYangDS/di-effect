@@ -18,6 +18,7 @@
 - Added Result safe default-exception coverage tests and refreshed testing/perf guidance.
 - Refined CLI config/cache checks and docstrings to satisfy lint/format policies.
 - Hardened CLI plugin cache coverage and ensured benchmark artifacts are cleaned from repo root.
+- Added CLI changed-only gating for smoke/completions and expanded serde/diagnostics coverage.
 - Added helper-based SQL metadata snippet to the SQL/DolphinDB connector guide.
 - Documented policy env coverage changes and CI-disabled status in planning/runbook/perf docs.
 - Enabled Sphinx autodoc/numerical docstring support and added portal/API navigation stubs.
@@ -66,6 +67,8 @@
 - `conftest.py`
 - `tests/unit/di_effect_cli/test_doctor_plugins_helpers.py`
 - `tests/unit/di_effect_cli/test_doctor_plugins_command.py`
+- `tests/unit/di_effect_core/test_diagnostics.py`
+- `tests/unit/di_effect_core/test_serde_exceptions.py`
 
 ---
 

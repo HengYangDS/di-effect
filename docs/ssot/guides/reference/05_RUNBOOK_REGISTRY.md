@@ -442,6 +442,7 @@ CI workflows are disabled; use these local commands instead.
 - `DI_EFFECT_POLICY_CHANGED_ONLY`: set `0` to force full policy gates in CI templates.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY`: limit markdown/doc checks to changed markdown files.
 - `DI_EFFECT_POLICY_MYPY_CHANGED_ONLY`: limit mypy to changed package Python files.
+- `DI_EFFECT_POLICY_CLI_CHANGED_ONLY`: limit CLI smoke/completions checks to changed CLI targets.
 - `DI_EFFECT_MODULE_LAYOUT_FULL`: set `1` to force full module layout scans.
 - `DI_EFFECT_TEST_WORKERS`: override test worker count in `run_tests` (integer or `auto`).
 - `DI_EFFECT_TEST_DURATIONS`: override `pytest --durations` in `run_tests` (integer).
