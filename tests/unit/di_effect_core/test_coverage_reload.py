@@ -66,7 +66,10 @@ def test_pmap_reload_roundtrip():
 
 def test_diagnostics_report_reload():
     path = importlib.util.find_spec('di_effect_core.diagnostics.core').origin
-    diagnostics_core = _load_module(path, 'diagnostics_core_reload')
+    diagnostics_core = _load_module(
+        path,
+        'di_effect_core.diagnostics.core.__coverage__',
+    )
     payload = {'code': 'C1', 'message': 'msg', 'extra': 1}
     report = diagnostics_core.DiagnosticsReport.from_payload(payload)
     assert report['extra'] == 1
@@ -94,9 +97,9 @@ def test_core_exceptions_reload():
     config_path = importlib.util.find_spec('di_effect_core.exceptions.config').origin
     optional_path = importlib.util.find_spec('di_effect_core.exceptions.optional').origin
 
-    base_exc = _load_module(base_path, 'exceptions_base_reload')
-    config_exc = _load_module(config_path, 'exceptions_config_reload')
-    optional_exc = _load_module(optional_path, 'exceptions_optional_reload')
+    base_exc = _load_module(base_path, 'di_effect_core.exceptions.base.__coverage__')
+    config_exc = _load_module(config_path, 'di_effect_core.exceptions.config.__coverage__')
+    optional_exc = _load_module(optional_path, 'di_effect_core.exceptions.optional.__coverage__')
 
     err = base_exc.Error('boom', code='E1', answer=42, diagnostics={'extra': 9})
     assert err.context['answer'] == 42
@@ -110,3 +113,46 @@ def test_core_exceptions_reload():
     assert isinstance(config_error, Exception)
     dependency_error = optional_exc.DependencyError('missing optional')
     assert dependency_error.default_code == 'DI-OPT-001'
+
+
+def test_serde_core_reload():
+    path = importlib.util.find_spec('di_effect_core.serde.core').origin
+    serde_core = _load_module(path, 'di_effect_core.serde.core.__coverage__')
+    payload = serde_core.safe_encode({'alpha': 1})
+    assert payload == {'alpha': 1}
+    assert serde_core.safe_encode(['ok']) == ['ok']
+
+
+def test_serde_exceptions_reload():
+    path = importlib.util.find_spec('di_effect_core.serde.exceptions').origin
+    serde_exceptions = _load_module(
+        path,
+        'di_effect_core.serde.exceptions.__coverage__',
+    )
+    payload = serde_exceptions.serialize_exception(ValueError('boom'))
+    assert payload['type'] == 'ValueError'
+    assert payload['message'] == 'boom'
+
+
+def test_result_safe_reload():
+    path = importlib.util.find_spec('di_effect_core.result.safe').origin
+    safe_mod = _load_module(path, 'di_effect_core.result.safe.__coverage__')
+    ok = safe_mod.attempt(lambda value: value + 1, 1)
+    assert ok.is_success()
+
+
+def test_result_outcomes_reload_fresh_module():
+    from di_effect_core.result.base import Result
+
+    path = importlib.util.find_spec('di_effect_core.result.outcomes').origin
+    original_sealed = Result._sealed
+    Result._sealed = False
+    try:
+        outcomes = _load_module(path, 'di_effect_core.result.outcomes.__coverage__')
+    finally:
+        Result._sealed = original_sealed
+
+    success = outcomes.Success(7)
+    failure = outcomes.Failure(ValueError('boom'))
+    assert success.value == 7
+    assert isinstance(failure.error, ValueError)

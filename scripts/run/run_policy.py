@@ -1452,7 +1452,7 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
     if label == 'Check pipeline specs':
         step_env = dict(env)
         step_env.pop('PYTHONPATH', None)
-    if policy_mode != _POLICY_MODE_FAST:
+    if policy_mode not in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}:
         return step_env
     fast_env_overrides = {
         'Check CLI smoke': {

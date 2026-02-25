@@ -36,6 +36,7 @@
 - CLI inventory fingerprinting now prefers docstring hashes when cached.
 - Added plugin manifest and legacy artifact path caches.
 - Added local policy mode to skip IDE/config layout when unchanged.
+- Local policy mode now reuses fast-policy cache overrides.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -102,6 +103,7 @@
 - Legacy artifact path caching uses `DI_EFFECT_LEGACY_ARTIFACTS_CACHE` (and optional
   `DI_EFFECT_LEGACY_ARTIFACTS_CACHE_PATH`).
 - Local policy mode supports `DI_EFFECT_POLICY_MODE=local` (or `--mode local`).
+- Local policy mode reuses fast-policy cache env overrides.
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
@@ -143,6 +145,7 @@
 - Plugin manifest schema checks can reuse cached results in fast policy runs.
 - Legacy artifact path checks can reuse cached results in fast policy runs.
 - Local policy mode skips IDE/config layout checks when those areas are unchanged.
+- Local policy mode reuses fast-policy cache overrides for cacheable checks.
 
 ---
 
