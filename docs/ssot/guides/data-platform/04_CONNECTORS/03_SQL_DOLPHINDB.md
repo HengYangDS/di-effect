@@ -290,7 +290,6 @@ Example (TSDB target):
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.metadata_keys import DDB_DATABASE
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
-from di_effect_db.script_paths import build_ddb_script_path
 
 sink = dolphindb_sink(
     database="dfs://warehouse",

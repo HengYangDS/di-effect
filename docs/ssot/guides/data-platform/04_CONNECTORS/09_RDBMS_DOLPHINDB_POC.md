@@ -34,7 +34,7 @@ writes to DolphinDB (`sink.type = dolphindb`) and a CSV export sink.
 ## Capability Statement
 
 - `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
-- `sql.path` + `sql.dialect` define the script and dialect (`mysql` shown).
+- `resource.uri` + `sql.dialect` define the script and dialect (`mysql` shown).
 - `sink.type = dolphindb` + `sink.database` + `sink.table` describe DolphinDB outputs.
 - Multi-sink fan-out is inferred via shared `inputs/outputs`; explicit edges stay optional.
 
@@ -59,7 +59,7 @@ extract = extract_step(
     name="extract_rdbms",
     source=rdbms_source(table="orders", database="/tmp/orders.db"),
     outputs=("orders_raw",),
-    metadata={"sql.path": "/tmp/orders.sql", "sql.dialect": "mysql"},
+    metadata={"resource.uri": "/tmp/orders.sql", "sql.dialect": "mysql"},
 )
 
 load_ddb = load_step(
