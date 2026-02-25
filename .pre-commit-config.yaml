@@ -69,6 +69,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^(packages/|examples/|scripts/|tools/|tests/)
+      - id: check-script-literals
+        name: Check script literals (SQL/DDB)
+        entry: python -m scripts.checks.check_script_literals
+        language: system
+        pass_filenames: false
+        files: \.(py|pyi|md|rst|toml|json|ya?ml)$
 
       # ------------------------------------------------------------------------
       # Repository Policy and Metadata

@@ -1,0 +1,5 @@
+// DWD to DM aggregate (example).
+src = loadTable("dfs://dwd", "orders_detail")
+agg = select customer_id, sum(amount) as total_amount, count(*) as order_count from src group by customer_id
+target = loadTable("dfs://dm", "orders_summary")
+tableInsert(target, agg)

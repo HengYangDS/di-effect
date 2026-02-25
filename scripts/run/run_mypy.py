@@ -51,6 +51,8 @@ PREFERRED_ENV_NAMES = (
     'py314',
 )
 DMYPY_FALLBACK_CODE = 2
+DMYPY_MIN_TARGETS_ENV = 'DI_EFFECT_MYPY_DAEMON_MIN_TARGETS'
+DMYPY_MIN_TARGETS_DEFAULT = 25
 
 # ============================================================================
 # CLI
@@ -304,7 +306,26 @@ def _resolve_daemon(daemon: Optional[bool], targets: List[str]) -> bool:
     raw = get_env('DI_EFFECT_MYPY_DAEMON', default=None)
     if raw is not None:
         return get_env_bool('DI_EFFECT_MYPY_DAEMON', default=False)
-    return bool(targets)
+    min_targets = _resolve_dmypy_min_targets()
+    return len(targets) >= min_targets
+
+
+def _resolve_dmypy_min_targets() -> int:
+    raw = get_env(DMYPY_MIN_TARGETS_ENV, default=None)
+    if raw is None:
+        return DMYPY_MIN_TARGETS_DEFAULT
+    try:
+        value = int(raw)
+    except ValueError:
+        emit_line(
+            f'{DMYPY_MIN_TARGETS_ENV} must be an integer; '
+            f'using default {DMYPY_MIN_TARGETS_DEFAULT}.',
+            file=sys.stderr,
+        )
+        return DMYPY_MIN_TARGETS_DEFAULT
+    if value < 1:
+        return 1
+    return value
 
 
 def _probe_dmypy(python_exe: Path) -> bool:

@@ -45,6 +45,22 @@ Back: [README.md](README.md)
 
 ---
 
+## Decision Tree
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  S[Need format] --> A{Human edit?}
+  A -->|Yes| T[TOML]
+  A -->|No| B{Tool bound?}
+  B -->|Yes| C[Tool format]
+  B -->|No| D{Strict schema?}
+  D -->|Yes| E[XML/Proto/Avro]
+  D -->|No| F[JSON]
+```
+
+---
+
 ## Repo Examples
 
 - TOML: `pyproject.toml`, `resources/packs/examples/manifest.toml`,
@@ -112,6 +128,19 @@ These are not default choices. Use only when ecosystem or contract constraints r
 
 - Use for wire protocols or high-throughput storage.
 - Not suitable for human-authored repo config.
+
+---
+
+## Migration Checklist
+
+1. Identify the file owner and consumer (human, tool, or API).
+2. Verify tool constraints (required format, schema expectations).
+3. Choose the format via the decision filters and tree.
+4. If changing format, define the source of truth and export path.
+5. Update loaders/adapters (core parsers remain TOML/JSON only).
+6. Add or update tests/snapshots to lock behavior.
+7. Regenerate derived artifacts and keep outputs under `var/` unless SSOT requires versioning.
+8. Run `python -m scripts.run.run_doc_checks` when doc references change.
 
 ---
 

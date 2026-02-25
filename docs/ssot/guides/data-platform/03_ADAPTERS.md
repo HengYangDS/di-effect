@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-25
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -468,6 +468,13 @@ pipeline_meta = {
     "sla.max_duration_s": 3600,
 }
 
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PARAMS
+
 step_meta = {
     "quality.checks": ["row_count", "schema"],
     "quality.severity": "fail",
@@ -476,9 +483,9 @@ step_meta = {
     "checkpoint.store.uri": "redis://checkpoint:6379/0",
     "checkpoint.interval": 1000,
     "resource.uri": "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
-    "sql.dialect": "postgres",
-    "sql.mode": "extract",
-    "sql.params": {"ds": "2024-01-01"},
+    SQL_DIALECT: "postgres",
+    SQL_MODE: "extract",
+    SQL_PARAMS: {"ds": "2024-01-01"},
     "source.type": "rdbms",
     "source.table": "orders",
     "sink.type": "file",
@@ -510,9 +517,9 @@ For DolphinDB-specific metadata, use a dedicated step payload:
 ```python
 ddb_step_meta = {
     "resource.uri": "res://di-effect/examples/ddb/examples/orders/derive_orders@v1",
-    "ddb.database": "dfs://dwd",
-    "ddb.target.table": "orders_detail",
-    "ddb.params": {"src_table": "orders"},
+    DDB_DATABASE: "dfs://dwd",
+    DDB_TARGET_TABLE: "orders_detail",
+    DDB_PARAMS: {"src_table": "orders"},
 }
 ```
 

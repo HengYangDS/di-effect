@@ -30,7 +30,7 @@ from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 
-DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/tests/read_orders@v1'
+DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
 
 # ============================================================================
 # Tests

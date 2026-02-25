@@ -47,7 +47,7 @@ from di_effect_db.sql_builder import build_select_literal_sql
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_comparison
 
-DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/tests/read_orders@v1'
+DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
 
 # ============================================================================
 # Helpers
@@ -454,7 +454,7 @@ def test_register_dolphindb_io_merges_table_intent():
         {
             'sink.type': 'dolphindb',
             'sink.table': 'orders',
-            RESOURCE_URI: 'res://di-effect/examples/ddb/tests/write_orders@v1',
+            RESOURCE_URI: 'res://di-effect/examples/ddb/examples/orders/load_orders@v1',
             RESOURCE_TYPE: 'ddb',
             DDB_TARGET_TABLE: 'orders',
             DDB_TABLE_TYPE: 'tsdb',
@@ -465,7 +465,7 @@ def test_register_dolphindb_io_merges_table_intent():
     )
     assert client.calls
     script_path, params = client.calls[0]
-    assert script_path == 'res://di-effect/examples/ddb/tests/write_orders@v1'
+    assert script_path == 'res://di-effect/examples/ddb/examples/orders/load_orders@v1'
     assert params['mode'] == 'append'
     assert params[DDB_TARGET_TABLE] == 'orders'
     assert params[DDB_TABLE_TYPE] == 'tsdb'

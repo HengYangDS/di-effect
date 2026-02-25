@@ -1,0 +1,4 @@
+// Load raw orders into ODS (example).
+src = loadTable("dfs://staging", "orders_raw")
+target = loadTable("dfs://ods", "orders")
+tableInsert(target, src)

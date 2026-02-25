@@ -1,0 +1,5 @@
+// Derive orders detail (example).
+src = loadTable("dfs://ods", "orders")
+dst = select * from src where amount > 0
+target = loadTable("dfs://dwd", "orders_detail")
+tableInsert(target, dst)

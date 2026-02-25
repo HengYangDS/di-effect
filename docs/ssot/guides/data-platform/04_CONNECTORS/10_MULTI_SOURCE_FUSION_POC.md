@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-25
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -51,6 +51,7 @@ File: `examples/data_fusion/multi_source_fusion.py`
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink, file_source
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 
@@ -62,7 +63,10 @@ extract_rdbms = extract_step(
     name="extract_rdbms",
     source=rdbms_source(table="daily_bars", database="/tmp/a_share_daily_bars.db"),
     outputs=("bars_rdbms",),
-    metadata={"resource.uri": "/tmp/a_share_daily_bars.sql", "sql.dialect": "mysql"},
+    metadata={
+        "resource.uri": "res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1",
+        SQL_DIALECT: "mysql",
+    },
 )
 
 extract_csv = extract_step(

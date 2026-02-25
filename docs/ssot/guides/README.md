@@ -1,6 +1,6 @@
 # Guides Index
 
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-25
 - **Scope**: current guides and reference materials
 - **Status**: Active
 - **Reference map**: [data platform SSOT](data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu
@@ -11,7 +11,7 @@
 ## Reference
 
 - [reference/README.md](reference/README.md) - quick reference, cheat sheet, glossary, testing,
-  runbook, autonomy
+  runbook, autonomy, format selection
 
 ---
 

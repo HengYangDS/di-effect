@@ -1,7 +1,7 @@
 # DI+Effect Framework - SSOT Design Documentation
 
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-25
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
@@ -34,16 +34,16 @@
 
 ### Section Indexes
 
-- **[Core Design](core/README.md)** - Runtime architecture (18 docs)
-- **[ADRs](adr/README.md)** - Architecture Decision Records (36 docs)
-- **[Guides](guides/README.md)** - Developer guides (74 docs)
-- **[Planning](planning/README.md)** - Roadmap and execution (4 docs)
+- **[Core Design](core/README.md)** - Runtime architecture (24 docs)
+- **[ADRs](adr/README.md)** - Architecture Decision Records (41 docs)
+- **[Guides](guides/README.md)** - Developer guides (87 docs)
+- **[Planning](planning/README.md)** - Roadmap and execution (6 docs)
 
 ---
 
 ## Documentation Map
 
-### Core Design (18 documents)
+### Core Design (24 documents)
 
 **Purpose**: Runtime architecture, types, implementation
 
@@ -59,7 +59,7 @@
 
 **Entry**: [core/README.md](core/README.md)
 
-### Architecture Decision Records (36 documents)
+### Architecture Decision Records (41 documents)
 
 **Purpose**: Formal architecture decisions
 
@@ -80,22 +80,22 @@ Key ADRs:
 
 **Template**: [ADR_TEMPLATE.md](adr/ADR_TEMPLATE.md)
 
-### Guides (74 documents)
+### Guides (87 documents)
 
 **Purpose**: Developer guides and best practices
 
 | Category          | Documents | Description                                      |
 | ----------------- | --------- | ------------------------------------------------ |
-| **Reference**     | 10        | Cheatsheets, glossary, runbooks, repo layout     |
-| **Design**        | 2         | Style guides, documentation organization         |
-| **Usage**         | 3         | Code examples, migration, enterprise positioning |
-| **FP**            | 1         | Functional programming patterns                  |
-| **Performance**   | 6         | Benchmarks, tuning, monitoring                   |
-| **Data Platform** | 50+       | Data engineering patterns and POCs               |
+| **Reference**     | 15        | Cheatsheets, glossary, runbooks, repo layout     |
+| **Design**        | 3         | Style guides, documentation organization         |
+| **Usage**         | 9         | Code examples, migration, enterprise positioning |
+| **FP**            | 2         | Functional programming patterns                  |
+| **Performance**   | 7         | Benchmarks, tuning, monitoring                   |
+| **Data Platform** | 50        | Data engineering patterns and POCs               |
 
 **Entry**: [guides/README.md](guides/README.md)
 
-### Planning (4 documents)
+### Planning (6 documents)
 
 **Purpose**: Roadmap and execution tracking
 
@@ -142,12 +142,12 @@ Key ADRs:
 
 ## Documentation Statistics
 
-- **Total Documents**: 144 markdown files
-- **Core Design**: 18 documents (architecture, types, implementation)
-- **ADRs**: 36 documents (formal decisions)
-- **Guides**: 74 documents (usage, performance, data platform)
-- **Planning**: 4 documents (roadmap, progress tracking)
-- **README Indexes**: 12 navigation files
+- **Total Documents**: 166 markdown files
+- **Core Design**: 24 documents (architecture, types, implementation)
+- **ADRs**: 41 documents (formal decisions)
+- **Guides**: 87 documents (usage, performance, data platform)
+- **Planning**: 6 documents (roadmap, progress tracking)
+- **README Indexes**: 14 navigation files
 
 **Largest Documents**:
 
@@ -198,6 +198,7 @@ All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linkin
 
 | Date       | Update                                                                       |
 | ---------- | ---------------------------------------------------------------------------- |
+| 2026-02-25 | Add format selection guide with decision tree and migration checklist        |
 | 2026-02-20 | Restructure SSOT README for clarity; update structure and reading references |
 | 2026-02-19 | Update resource limits and metrics documentation                             |
 | 2026-02-14 | Add ADR-036 (Resource Limits Placement)                                      |

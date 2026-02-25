@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-25
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -34,7 +34,7 @@ writes to DolphinDB (`sink.type = dolphindb`) and a CSV export sink.
 ## Capability Statement
 
 - `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
-- `resource.uri` + `sql.dialect` define the script and dialect (`mysql` shown).
+- `resource.uri` + `SQL_DIALECT` define the script and dialect (`mysql` shown).
 - `sink.type = dolphindb` + `sink.database` + `sink.table` describe DolphinDB outputs.
 - Multi-sink fan-out is inferred via shared `inputs/outputs`; explicit edges stay optional.
 
@@ -48,6 +48,7 @@ File: `examples/data_ingestion/rdbms_connector.py`
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 
@@ -59,7 +60,10 @@ extract = extract_step(
     name="extract_rdbms",
     source=rdbms_source(table="orders", database="/tmp/orders.db"),
     outputs=("orders_raw",),
-    metadata={"resource.uri": "/tmp/orders.sql", "sql.dialect": "mysql"},
+    metadata={
+        "resource.uri": "res://di-effect/examples/sql/common/examples/orders/orders_extract@v1",
+        SQL_DIALECT: "mysql",
+    },
 )
 
 load_ddb = load_step(
@@ -117,7 +121,7 @@ run_pipeline_with_io(spec, io_manager)
 ## Execution Notes
 
 - The PoC uses SQLite as a dependency-free stand-in for RDBMS; production uses MySQL/Postgres/MSSQL.
-- `sql.dialect = mysql` shows the intended SQL dialect for the script path.
+- `SQL_DIALECT = "mysql"` shows the intended SQL dialect for the script path.
 - The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring
   injects a real `DolphinDbClient`.
 - CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.

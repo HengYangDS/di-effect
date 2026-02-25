@@ -20,6 +20,7 @@ from typing_extensions import Protocol
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_db.sql_keys import SQL_MODE
 from di_effect_db.sql_keys import SQL_PARAMS
+from di_effect_stdlib.resources import is_resource_uri
 from di_effect_stdlib.resources import resolve_resource_path
 
 # ============================================================================
@@ -114,6 +115,8 @@ def run_sql_step(
     mode: str,
 ) -> object:
     """Execute or fetch SQL based on mode."""
+    if is_resource_uri(path) or path.startswith('file://'):
+        path = str(resolve_resource_path(path, resource_type='sql'))
     mode = normalize_non_empty_str(mode, field=SQL_MODE, lower=True)
     if mode == SQL_MODE_EXECUTE:
         return executor.execute_path(path, params)

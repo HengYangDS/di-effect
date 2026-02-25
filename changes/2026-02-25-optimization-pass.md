@@ -15,12 +15,15 @@
 - Clarified `.config` governance and enforced allowed config entries.
 - Tightened docstring lint strictness (Google style + style mismatch checks).
 - Accelerated pre-commit mypy by scoping to package files and changed inputs.
+- Skip dmypy startup for small target sets (configurable threshold) to reduce local policy latency.
 - Added Result safe default-exception coverage tests and refreshed testing/perf guidance.
 - Refined CLI config/cache checks and docstrings to satisfy lint/format policies.
 - Hardened CLI plugin cache coverage and ensured benchmark artifacts are cleaned from repo root.
 - Added CLI changed-only gating for smoke/completions and expanded serde/diagnostics coverage.
 - Reloaded core coverage modules to capture module-level lines for serde/result/outcomes/exceptions.
 - Added helper-based SQL metadata snippet to the SQL/DolphinDB connector guide.
+- Added script literal guardrails to prevent legacy SQL/DDB script path key regressions.
+- Added script literal policy gate to block hard-coded SQL/DDB metadata keys and script paths.
 - Documented policy env coverage changes and CI-disabled status in planning/runbook/perf docs.
 - Enabled Sphinx autodoc/numerical docstring support and added portal/API navigation stubs.
 
@@ -30,6 +33,7 @@
 
 - `.pre-commit-config.yaml`
 - `scripts/run/run_policy.py`
+- `scripts/checks/check_script_literals.py`
 - `scripts/checks/check_config_layout.py`
 - `scripts/checks/check_cli_config.py`
 - `scripts/checks/check_cli_framework.py`
@@ -84,6 +88,7 @@
 
 - Policy defaults now scope doc/mypy checks to changed files unless scheduled mode is used.
 - Pre-commit mypy now scopes to package files/changes (full mypy remains in RUN-01).
+- dmypy is skipped for small target sets unless overridden via `DI_EFFECT_MYPY_DAEMON_MIN_TARGETS`.
 
 ---
 

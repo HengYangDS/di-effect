@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-25
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -193,39 +193,39 @@ Rules:
 
 ```yaml
 pipeline:
- name: orders_etl
- metadata:
- trigger.type: event
- trigger.source: dataset
- trigger.event: ds://orders_raw
+  name: orders_etl
+  metadata:
+    trigger.type: event
+    trigger.source: dataset
+    trigger.event: ds://orders_raw
 steps:
-- name: extract_orders
- source:
- type: rdbms
- resource.uri: res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1
- sql.dialect: postgres
-- name: load_orders
- sink:
- type: duckdb
- database: /data/warehouse.duckdb
- table: orders
- mode: append
+  - name: extract_orders
+    source:
+      type: rdbms
+      resource.uri: res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1
+      sql.dialect: postgres
+  - name: load_orders
+    sink:
+      type: duckdb
+      database: /data/warehouse.duckdb
+      table: orders
+      mode: append
 ```
 
 Multi-source override (YAML, minimal):
 
 ```yaml
 steps:
-- name: extract_orders
-   source:
-     type: rdbms
-     resource.uri: res://di-effect/examples/sql/postgres/examples/orders/orders_primary@v1
-     sql.dialect: postgres
-     source.candidates:
-    - s3://raw/orders_backup
-     source.failover.mode: auto
-     source.degrade.policy: last_success
-     source.degrade.max_staleness_s: 86400
+  - name: extract_orders
+    source:
+      type: rdbms
+      resource.uri: res://di-effect/examples/sql/postgres/examples/orders/orders_primary@v1
+      sql.dialect: postgres
+      source.candidates:
+        - s3://raw/orders_backup
+      source.failover.mode: auto
+      source.degrade.policy: last_success
+      source.degrade.max_staleness_s: 86400
 ```
 
 Precedence:

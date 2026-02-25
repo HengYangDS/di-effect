@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-25
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -103,7 +103,7 @@ def scale_factors(rows):
 
 
 extract = dolphindb_source(
-    script_path="ddb/read_factors.dos",
+    resource_uri="res://di-effect/examples/ddb/examples/read_factors@v1",
     target_table="factor_snapshot",
     database="dfs://warehouse",
 )

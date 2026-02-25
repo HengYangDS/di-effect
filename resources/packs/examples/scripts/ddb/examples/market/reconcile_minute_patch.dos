@@ -1,0 +1,17 @@
+// Reconcile minute patch (example).
+// Expected inputs: minute_base, minute_patch (tables).
+// This stub returns minute_base when available.
+
+if (!existsDatabase("dfs://market_hot")) {
+    db = database("dfs://market_hot", VALUE, 2026.01.01..2026.12.31)
+} else {
+    db = database("dfs://market_hot")
+}
+
+if (existsTable(db, "minute_base")) {
+    base = loadTable(db, "minute_base")
+} else {
+    base = table(0:0, `ts`symbol`price, [TIMESTAMP, SYMBOL, DOUBLE])
+}
+
+base

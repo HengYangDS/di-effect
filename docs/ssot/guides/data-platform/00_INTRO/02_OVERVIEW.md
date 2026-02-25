@@ -1,6 +1,6 @@
 # Data Platform - Overview
 
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-25
 - **Scope**: di-effect-core extensions (data platform DSL + orchestration adapters)
 - **Status**: Active
 - **Maturity**: Draft (design-ready)

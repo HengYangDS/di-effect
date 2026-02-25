@@ -1,0 +1,5 @@
+// ODS to DWD transform (example).
+src = loadTable("dfs://ods", "orders")
+dst = select order_id, customer_id, amount, status, created_at from src
+target = loadTable("dfs://dwd", "orders_detail")
+tableInsert(target, dst)

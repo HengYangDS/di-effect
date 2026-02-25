@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-25
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -406,16 +406,19 @@ SLA and cost guardrails:
 
 Example (budget pinned):
 
-```yaml
-pipeline:
-  metadata:
-    sla.max_duration_s: 900
-steps:
-  - name: extract_orders
-    retries: 0
-    metadata:
-      sql.params:
-        retry_profile: fast
+```python
+from di_effect_data.metadata_keys import SQL_PARAMS
+
+pipeline_override = {
+    "pipeline": {"metadata": {"sla.max_duration_s": 900}},
+    "steps": [
+        {
+            "name": "extract_orders",
+            "retries": 0,
+            "metadata": {SQL_PARAMS: {"retry_profile": "fast"}},
+        }
+    ],
+}
 ```
 
 Retry budget decision (SLA vs cost):

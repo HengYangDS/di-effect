@@ -19,7 +19,7 @@ from di_effect_db.sql_builder import build_select_literal_sql
 # Tests
 # ============================================================================
 
-SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/tests/orders@v1'
+SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1'
 
 
 def test_script_hash_helpers():

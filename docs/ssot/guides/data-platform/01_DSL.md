@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-25
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -190,7 +190,7 @@ from di_effect_data.pipeline.steps import pipeline, sql_step
 etl = pipeline("orders_sql").steps(
     sql_step(
         name="extract_orders",
-        path="sql/orders_extract.sql",
+        resource_uri="res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
         dialect="postgres",
         outputs=("orders_raw",),
     )
@@ -290,8 +290,8 @@ Key takeaways:
 
 | Pattern        | App code                     | Metadata focus                                      | Best fit                |
 | -------------- | ---------------------------- | --------------------------------------------------- | ----------------------- |
-| SQL extract    | `sql_step`                   | `sql.*`, `outputs`                                  | RDBMS to file/warehouse |
-| ELT in-db      | `dolphindb_step`             | `ddb.*`, `inputs/outputs`                           | in-db transforms        |
+| SQL extract    | `sql_step`                   | `SQL_*`, `outputs`                                  | RDBMS to file/warehouse |
+| ELT in-db      | `dolphindb_step`             | `DDB_*`, `inputs/outputs`                           | in-db transforms        |
 | Extract + load | `extract_step` + `load_step` | `source.*`, `sink.*`                                | file/API ingestion      |
 | Multi-source   | `extract_step` + `sql_step`  | `source.*`, `source.candidates`, `source.degrade.*` | primary + backup fusion |
 | Multi-sink     | `load_step` + shared outputs | `sink.*` per step                                   | dual persistence        |
@@ -299,6 +299,7 @@ Key takeaways:
 Minimal in-db ELT (DolphinDB):
 
 ```python
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 
 ddb = pipeline("orders_elt").steps(
@@ -307,7 +308,7 @@ ddb = pipeline("orders_elt").steps(
         resource_uri="res://di-effect/examples/ddb/examples/orders/derive_orders@v1",
         inputs=("ods_orders",),
         outputs=("dwd_orders_detail",),
-        metadata={"ddb.target.table": "orders_detail"},
+        metadata={DDB_TARGET_TABLE: "orders_detail"},
     )
 )
 ```
@@ -317,13 +318,15 @@ Minimal multi-source fusion:
 ```python
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.io_spec.object_store import s3_source
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 
 PRIMARY = rdbms_source(table="orders")
 PRIMARY.update(
     {
         "resource.uri": "res://di-effect/examples/sql/postgres/examples/orders/orders_primary@v1",
-        "sql.dialect": "postgres",
+        SQL_DIALECT: "postgres",
         "source.candidates": ["s3://raw/orders_backup"],
         "source.failover.mode": "auto",
         "source.degrade.policy": "last_success",
@@ -343,7 +346,7 @@ fusion = pipeline("orders_fusion").steps(
         inputs=("orders_a", "orders_b"),
         outputs=("orders_curated",),
         metadata={
-            "sql.mode": "execute",
+            SQL_MODE: "execute",
             "sink.mode": "merge",
             "backfill.dedup_key": "order_id",
         },

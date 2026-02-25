@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-25
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -729,7 +729,7 @@ from di_effect_core.markers.injection import Inject
 
 
 class DolphinDbClient:
-    def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
+    def run_script(self, resource_uri: str, params: Mapping[str, object]) -> object:
         return None
 
 
@@ -742,10 +742,10 @@ class DolphinDbSession(DolphinDbClient):
 
 def run_ddb_step(
     client: DolphinDbClient,
-    script_path: str,
+    resource_uri: str,
     params: Mapping[str, object],
 ) -> object:
-    return client.run_script(script_path, params)
+    return client.run_script(resource_uri, params)
 
 
 @frozen(slots=True)

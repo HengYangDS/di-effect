@@ -72,7 +72,8 @@ def read_rdbms_source(  # noqa: C901 - explicit connector branching
     sql_path = str(resource_uri) if resource_uri else None
     table = metadata.get('source.table')
     if RESOURCE_URI not in metadata and SQL_PATH in metadata:
-        raise ValueError('sql.path is deprecated; use resource.uri')
+        message = '{0} is deprecated; use {1}'.format(SQL_PATH, RESOURCE_URI)
+        raise ValueError(message)
     if not sql_path and not table:
         message = 'source.table or {0} is required for rdbms source'.format(RESOURCE_URI)
         raise ValueError(message)

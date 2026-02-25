@@ -1052,6 +1052,10 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_legacy_artifact_paths.py'],
         ),
         _make_step(
+            'Check script literals',
+            [sys.executable, 'scripts/checks/check_script_literals.py'],
+        ),
+        _make_step(
             'Check Mermaid label length',
             [
                 sys.executable,

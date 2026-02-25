@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-22
+- **Last Updated**: 2026-02-25
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -132,7 +132,7 @@ spec = (
 
 > **Section Goal**: Capture the in-db factor logic and script submission entry point.
 
-File: `resources/packs/examples/scripts/ddb/examples/quant_scenarios/quant_factor_daily.dos`
+Resource URI: `res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1`
 
 ```text
 def calc_daily_factor_asof(td, source_table, target_table, as_of_ts) {
@@ -463,9 +463,8 @@ _register_scripts(base_dir)
 ## Evidence Bundle
 
 - Example: `examples/quant_scenarios/daily_factor_pipeline.py`
-- SQL: `resources/packs/examples/scripts/sql/common/examples/quant_scenarios/a_share_daily.sql`
-- DolphinDB script:
-  `resources/packs/examples/scripts/ddb/examples/quant_scenarios/quant_factor_daily.dos`
+- SQL: `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`
+- DolphinDB script: `res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1`
 - E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

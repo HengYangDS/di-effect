@@ -32,8 +32,8 @@ from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.metadata_validation import _validate_value_type
 from di_effect_data.metadata_validation import validate_metadata
 
-SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/tests/extract@v1'
-DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/tests/job@v1'
+SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1'
+DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
 
 # ============================================================================
 # Helpers

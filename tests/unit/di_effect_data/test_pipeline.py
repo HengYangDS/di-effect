@@ -36,8 +36,8 @@ from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import sql_step
 from di_effect_data.pipeline.steps import step
 
-SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/tests/orders@v1'
-DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/tests/derive_orders@v1'
+SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1'
+DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
 
 # ============================================================================
 # Helpers
@@ -848,7 +848,7 @@ def test_sql_step_populates_metadata_and_keeps_override():
 def test_sql_step_accepts_mode_param():
     step_spec = sql_step(
         name='merge_orders',
-        resource_uri='res://di-effect/examples/sql/postgres/tests/merge_orders@v1',
+        resource_uri='res://di-effect/examples/sql/postgres/examples/orders/merge_orders@v1',
         dialect='postgres',
         mode='execute',
     )
@@ -890,7 +890,7 @@ def test_sql_step_rejects_invalid_params():
     with pytest.raises(TypeError):
         sql_step(  # type: ignore[arg-type]
             name='bad',
-            resource_uri='res://di-effect/examples/sql/postgres/tests/test@v1',
+            resource_uri=SQL_RESOURCE_URI,
             dialect='postgres',
             params=['nope'],
         )

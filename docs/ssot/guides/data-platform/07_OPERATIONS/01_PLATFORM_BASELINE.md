@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-25
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -356,9 +356,11 @@ from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
 
 artifact = ScriptArtifact(
-    script_id="orders.sql",
-    path="sql/orders.sql",
-    hash=compute_hash_path("sql/orders.sql"),
+    script_id="orders_extract",
+    path="res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
+    hash=compute_hash_path(
+        "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1"
+    ),
     owner="data-platform",
 )
 registry = ScriptRegistry([artifact])
