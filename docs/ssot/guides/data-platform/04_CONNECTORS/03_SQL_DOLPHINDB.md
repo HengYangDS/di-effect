@@ -694,13 +694,12 @@ Key takeaways:
 
 ```python
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
-from di_effect_data.pipeline.steps import pipeline, dolphindb_step
-from di_effect_db.script_paths import build_ddb_script_path
+from di_effect_data.pipeline.steps import dolphindb_step, pipeline
 
 ddb = pipeline("orders_dwd").steps(
     dolphindb_step(
         name="derive_orders",
-        script_path=build_ddb_script_path("derive_orders.dos"),
+        resource_uri="res://di-effect/examples/ddb/examples/orders/derive_orders@v1",
         params={"src_db": "dfs://ods", "src_table": "orders"},
         metadata={
             DDB_DATABASE: "dfs://dwd",
@@ -712,7 +711,7 @@ ddb = pipeline("orders_dwd").steps(
 )
 ```
 
-DolphinDB script (`build_ddb_script_path("derive_orders.dos")`):
+DolphinDB script (`res://di-effect/examples/ddb/examples/orders/derive_orders@v1`):
 
 ```text
 src = loadTable("dfs://ods", "orders")
@@ -822,14 +821,14 @@ from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 layered = pipeline("orders_layers").steps(
     dolphindb_step(
         name="ods_to_dwd",
-        script_path=build_ddb_script_path("ods_to_dwd.dos"),
+        resource_uri="res://di-effect/examples/ddb/examples/orders/ods_to_dwd@v1",
         inputs=("ods_orders",),
         outputs=("dwd_orders_detail",),
         metadata={DDB_TARGET_TABLE: "orders_detail"},
     ),
     dolphindb_step(
         name="dwd_to_dm",
-        script_path=build_ddb_script_path("dwd_to_dm.dos"),
+        resource_uri="res://di-effect/examples/ddb/examples/orders/dwd_to_dm@v1",
         inputs=("dwd_orders_detail",),
         outputs=("dm_orders_summary",),
         metadata={DDB_TARGET_TABLE: "orders_summary"},
@@ -851,15 +850,15 @@ pipeline_meta = {
 
 script_registry = {
     "extract": {
-        "path": build_sql_script_path("orders_extract.sql"),
+        "path": "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
         "hash": "sha256:0123456789abcdef",
     },
     "transform": {
-        "path": build_sql_script_path("transform_orders.sql"),
+        "path": "res://di-effect/examples/sql/postgres/examples/orders/transform_orders@v1",
         "hash": "sha256:abcdef0123456789",
     },
     "load": {
-        "path": build_sql_script_path("load_orders.sql"),
+        "path": "res://di-effect/examples/sql/postgres/examples/orders/load_orders@v1",
         "hash": "sha256:fedcba9876543210",
     },
 }
