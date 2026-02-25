@@ -186,19 +186,15 @@ Notes:
 ```python
 from di_effect_data.io_spec.duckdb import duckdb_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.metadata_keys import DDB_DATABASE
-from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_keys import SQL_PATH
-from di_effect_data.pipeline.steps import pipeline, step, extract_step, load_step
-from di_effect_db.script_paths import build_ddb_script_path
-from di_effect_db.script_paths import build_sql_script_path
+from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 SRC = rdbms_source(table="orders")
 SRC.update(
     {
-        SQL_PATH: build_sql_script_path("orders_extract.sql"),
+        RESOURCE_URI: "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
         SQL_DIALECT: "postgres",
         SQL_PARAMS: {"ds": "2024-01-01"},
     }
@@ -255,27 +251,27 @@ Notes:
 
 ### Connector Type Matrix
 
-| Type        | Role   | Required Keys                         | Optional Keys                | Notes               |
-| ----------- | ------ | ------------------------------------- | ---------------------------- | ------------------- |
-| `rdbms`     | source | `SQL_PATH` or `source.table`          | `SQL_PARAMS`                 | Uses `SQL_DIALECT`  |
-| `duckdb`    | source | `SQL_PATH` or `source.table`          | `source.params`              | DuckDB local DB     |
-| `file`      | source | `source.path`                         | `source.format`              | csv/parquet/feather |
-| `ftp`       | source | `source.uri`                          | `source.format`              | ftp(s)              |
-| `s3`        | source | `source.uri`                          | `source.format`              | s3, s3a, or oss     |
-| `api`       | source | `source.url`                          | `source.params`              | GET or POST         |
-| `dolphindb` | source | `DDB_SCRIPT_PATH`, `DDB_TARGET_TABLE` | `DDB_DATABASE`, `DDB_PARAMS` | script-driven       |
-| `file`      | sink   | `sink.path`, `sink.format`            | -                            | csv/parquet/feather |
-| `s3`        | sink   | `sink.uri`, `sink.format`             | -                            | object storage      |
-| `duckdb`    | sink   | `sink.table`                          | `sink.database`, `sink.mode` | append/overwrite    |
-| `dolphindb` | sink   | `sink.table`                          | `sink.database`, `sink.mode` | table load          |
+| Type        | Role   | Required Keys                      | Optional Keys                | Notes               |
+| ----------- | ------ | ---------------------------------- | ---------------------------- | ------------------- |
+| `rdbms`     | source | `RESOURCE_URI` or `source.table`   | `SQL_PARAMS`                 | Uses `SQL_DIALECT`  |
+| `duckdb`    | source | `RESOURCE_URI` or `source.table`   | `source.params`              | DuckDB local DB     |
+| `file`      | source | `source.path`                      | `source.format`              | csv/parquet/feather |
+| `ftp`       | source | `source.uri`                       | `source.format`              | ftp(s)              |
+| `s3`        | source | `source.uri`                       | `source.format`              | s3, s3a, or oss     |
+| `api`       | source | `source.url`                       | `source.params`              | GET or POST         |
+| `dolphindb` | source | `RESOURCE_URI`, `DDB_TARGET_TABLE` | `DDB_DATABASE`, `DDB_PARAMS` | script-driven       |
+| `file`      | sink   | `sink.path`, `sink.format`         | -                            | csv/parquet/feather |
+| `s3`        | sink   | `sink.uri`, `sink.format`          | -                            | object storage      |
+| `duckdb`    | sink   | `sink.table`                       | `sink.database`, `sink.mode` | append/overwrite    |
+| `dolphindb` | sink   | `sink.table`                       | `sink.database`, `sink.mode` | table load          |
 
 Notes:
 
 - Use `sink.mode` for append, overwrite, or merge behavior.
-- For RDBMS, prefer `SQL_PATH` to keep SQL in files.
+- For RDBMS, prefer `RESOURCE_URI` (res://) to keep SQL in files.
 - For any source type, `source.candidates` and `source.degrade.*` enable failover and bounded
   degradation.
-- When `DDB_SCRIPT_PATH` is present, `DDB_TARGET_TABLE` is required (source or sink).
+- When `RESOURCE_URI` points to a DolphinDB script, `DDB_TARGET_TABLE` is required (source or sink).
 
 ### DolphinDB Warehouse Metadata (SSOT)
 
@@ -330,14 +326,14 @@ Notes:
 
 ### ETL Recipes - Minimal DSL
 
-| Recipe                | Source                           | Sink                      | Required Keys                                                     |
-| --------------------- | -------------------------------- | ------------------------- | ----------------------------------------------------------------- |
-| RDBMS -> File         | `source.type=rdbms`              | `sink.type=file`          | `SQL_PATH`, `SQL_DIALECT`, `sink.path`, `sink.format`             |
-| RDBMS -> DuckDB       | `source.type=rdbms`              | `sink.type=duckdb`        | `SQL_PATH`, `SQL_DIALECT`, `sink.table`                           |
-| File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table`      |
-| API -> S3/File        | `source.type=api`                | `sink.type` in {s3, file} | `source.url`, `sink.uri` or `sink.path`, `sink.format`            |
-| S3/File -> DolphinDB  | `source.type` in {s3, file}      | `sink.type=dolphindb`     | `source.uri` or `source.path`, `source.format`, `sink.table`      |
-| DolphinDB -> File     | `source.type=dolphindb`          | `sink.type=file`          | `DDB_SCRIPT_PATH`, `DDB_TARGET_TABLE`, `sink.path`, `sink.format` |
+| Recipe                | Source                           | Sink                      | Required Keys                                                  |
+| --------------------- | -------------------------------- | ------------------------- | -------------------------------------------------------------- |
+| RDBMS -> File         | `source.type=rdbms`              | `sink.type=file`          | `RESOURCE_URI`, `SQL_DIALECT`, `sink.path`, `sink.format`      |
+| RDBMS -> DuckDB       | `source.type=rdbms`              | `sink.type=duckdb`        | `RESOURCE_URI`, `SQL_DIALECT`, `sink.table`                    |
+| File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table`   |
+| API -> S3/File        | `source.type=api`                | `sink.type` in {s3, file} | `source.url`, `sink.uri` or `sink.path`, `sink.format`         |
+| S3/File -> DolphinDB  | `source.type` in {s3, file}      | `sink.type=dolphindb`     | `source.uri` or `source.path`, `source.format`, `sink.table`   |
+| DolphinDB -> File     | `source.type=dolphindb`          | `sink.type=file`          | `RESOURCE_URI`, `DDB_TARGET_TABLE`, `sink.path`, `sink.format` |
 
 Notes:
 
@@ -384,20 +380,18 @@ extract_step(
 
 ```python
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
-from di_effect_data.pipeline.steps import pipeline, sql_step, dolphindb_step
-from di_effect_db.script_paths import build_ddb_script_path
-from di_effect_db.script_paths import build_sql_script_path
+from di_effect_data.pipeline.steps import dolphindb_step, pipeline, sql_step
 
 sql_to_ddb = pipeline("orders_elt").steps(
     sql_step(
         name="extract_orders",
-        path=build_sql_script_path("orders_extract.sql"),
+        resource_uri="res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
         dialect="postgres",
         outputs=("orders_stage",),
     ),
     dolphindb_step(
         name="load_orders",
-        script_path=build_ddb_script_path("load_orders.dos"),
+        resource_uri="res://di-effect/examples/ddb/examples/orders/load_orders@v1",
         inputs=("orders_stage",),
         outputs=("dwd_orders_detail",),
         metadata={DDB_TARGET_TABLE: "orders_detail"},
@@ -445,16 +439,15 @@ Example (primary + backup + merge):
 ```python
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.io_spec.object_store import s3_source
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_MODE
-from di_effect_data.metadata_keys import SQL_PATH
-from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
-from di_effect_db.script_paths import build_sql_script_path
+from di_effect_data.pipeline.steps import extract_step, pipeline, sql_step
 
 PRIMARY = rdbms_source(table="orders")
 PRIMARY.update(
     {
-        SQL_PATH: build_sql_script_path("orders_primary.sql"),
+        RESOURCE_URI: "res://di-effect/examples/sql/postgres/examples/orders/orders_primary@v1",
         SQL_DIALECT: "postgres",
         "source.candidates": ["s3://raw/orders_backup"],
         "source.failover.mode": "auto",
@@ -470,7 +463,7 @@ fusion = pipeline("orders_fusion").steps(
     extract_step(name="extract_backup", source=BACKUP, outputs=("orders_b",)),
     sql_step(
         name="merge_orders",
-        path=build_sql_script_path("merge_orders.sql"),
+        resource_uri="res://di-effect/examples/sql/postgres/examples/orders/merge_orders@v1",
         dialect="postgres",
         inputs=("orders_a", "orders_b"),
         outputs=("orders_curated",),
