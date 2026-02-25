@@ -26,6 +26,7 @@
 - Reduced CLI smoke inventory overhead and tightened its cache fingerprint.
 - Added module layout caching for fast policy runs.
 - Added BOM/line ending caching for fast policy runs.
+- Scoped BOM/line ending checks to changed text files in changed-only runs.
 - Tightened CLI inventory cache inputs to CLI scripts and inventory logic.
 - Avoided CLI inventory docstring parsing when generating completions.
 - Parallelized completion rendering with configurable jobs.
@@ -107,6 +108,7 @@
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
+- BOM/line ending checks accept optional path arguments for changed-only runs.
 
 ---
 
@@ -133,6 +135,7 @@
 - Module layout checks can reuse cached results for unchanged changed-only targets in fast policy
   runs.
 - BOM/line ending checks can reuse cached results for unchanged sources in fast policy runs.
+- BOM/line ending checks are path-scoped in changed-only policy runs.
 - CLI inventory cache inputs now avoid unrelated script changes.
 - CLI completions now reuse the CLI script inventory scan without docstring parsing.
 - CLI completions can render in parallel via `--jobs` or `DI_EFFECT_COMPLETIONS_JOBS`.

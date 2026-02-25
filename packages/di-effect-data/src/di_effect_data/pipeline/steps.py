@@ -23,12 +23,12 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.runtime.effect import Effect
 from di_effect_data.metadata_keys import DDB_DATABASE
 from di_effect_data.metadata_keys import DDB_PARAMS
-from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.runtime import RunContext
 
 if TYPE_CHECKING:
@@ -186,8 +186,8 @@ def load_step(
 def sql_step(  # noqa: PLR0913 - pipeline step parameters
     *,
     name: str,
-    path: str,
-    dialect: str,
+    resource_uri: str,
+    dialect: Optional[str] = None,
     inputs: Optional[Sequence[str]] = None,
     outputs: Optional[Sequence[str]] = None,
     mode: Optional[str] = None,
@@ -198,14 +198,50 @@ def sql_step(  # noqa: PLR0913 - pipeline step parameters
     metadata: Optional[Mapping[str, object]] = None,
     run_context: Optional[RunContext] = None,
 ) -> 'StepSpec':
-    """Create a SQL step with script metadata."""
-    from di_effect_data.pipeline.spec.core import StepSpec
+    """Create a SQL step with resource metadata.
 
-    sql_path = normalize_non_empty_str(path, field=SQL_PATH)
-    sql_dialect = normalize_non_empty_str(dialect, field=SQL_DIALECT)
+    Args:
+        name (str): Step name.
+        resource_uri (str): SQL resource URI or path.
+        dialect (Optional[str]): SQL dialect when resource_uri is not a res:// URI.
+        inputs (Optional[Sequence[str]]): Input dataset names.
+        outputs (Optional[Sequence[str]]): Output dataset names.
+        mode (Optional[str]): Optional execution mode.
+        params (Optional[Mapping[str, object]]): Optional SQL parameter mapping.
+        retries (int): Retry count.
+        timeout_s (Optional[int]): Timeout in seconds.
+        tags (Optional[Sequence[str]]): Optional tags.
+        metadata (Optional[Mapping[str, object]]): Additional step metadata.
+        run_context (Optional[RunContext]): Optional run context override.
+
+    Returns:
+        StepSpec: Step specification.
+
+    Raises:
+        TypeError: If params is not a mapping.
+        ValueError: If dialect is missing for non-resource URIs or conflicts with resource_uri.
+    """
+    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_stdlib.resources import is_resource_uri
+    from di_effect_stdlib.resources import parse_resource_uri
+
+    resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
     merged = dict(metadata or {})
-    merged[SQL_PATH] = sql_path
-    merged[SQL_DIALECT] = sql_dialect
+    merged[RESOURCE_URI] = resolved_uri
+    merged[RESOURCE_TYPE] = 'sql'
+    resolved_dialect = dialect
+    parsed = None
+    if is_resource_uri(resolved_uri):
+        parsed = parse_resource_uri(resolved_uri)
+        if resolved_dialect is None:
+            resolved_dialect = parsed.dialect
+    if resolved_dialect is None and parsed is None:
+        raise ValueError('sql.dialect is required when resource.uri is not a res:// URI')
+    if resolved_dialect is not None:
+        normalized_dialect = normalize_non_empty_str(resolved_dialect, field=SQL_DIALECT)
+        if parsed is not None and parsed.dialect and parsed.dialect != normalized_dialect:
+            raise ValueError('sql.dialect must match resource.uri dialect')
+        merged[SQL_DIALECT] = normalized_dialect
     if mode is not None:
         merged[SQL_MODE] = normalize_non_empty_str(mode, field=SQL_MODE)
     if params:
@@ -228,7 +264,7 @@ def sql_step(  # noqa: PLR0913 - pipeline step parameters
 def dolphindb_step(  # noqa: PLR0913 - pipeline step parameters
     *,
     name: str,
-    script_path: str,
+    resource_uri: str,
     inputs: Optional[Sequence[str]] = None,
     outputs: Optional[Sequence[str]] = None,
     database: Optional[str] = None,
@@ -240,12 +276,34 @@ def dolphindb_step(  # noqa: PLR0913 - pipeline step parameters
     metadata: Optional[Mapping[str, object]] = None,
     run_context: Optional[RunContext] = None,
 ) -> 'StepSpec':
-    """Create a DolphinDB in-db transform step."""
+    """Create a DolphinDB in-db transform step.
+
+    Args:
+        name (str): Step name.
+        resource_uri (str): DolphinDB resource URI or path.
+        inputs (Optional[Sequence[str]]): Input dataset names.
+        outputs (Optional[Sequence[str]]): Output dataset names.
+        database (Optional[str]): Optional database name.
+        target_table (Optional[str]): Optional target table name.
+        params (Optional[Mapping[str, object]]): Optional DolphinDB parameter mapping.
+        retries (int): Retry count.
+        timeout_s (Optional[int]): Timeout in seconds.
+        tags (Optional[Sequence[str]]): Optional tags.
+        metadata (Optional[Mapping[str, object]]): Additional step metadata.
+        run_context (Optional[RunContext]): Optional run context override.
+
+    Returns:
+        StepSpec: Step specification.
+
+    Raises:
+        TypeError: If params is not a mapping.
+    """
     from di_effect_data.pipeline.spec.core import StepSpec
 
-    script_path = normalize_non_empty_str(script_path, field=DDB_SCRIPT_PATH)
+    resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
     merged = dict(metadata or {})
-    merged[DDB_SCRIPT_PATH] = script_path
+    merged[RESOURCE_URI] = resolved_uri
+    merged[RESOURCE_TYPE] = 'ddb'
     if database is not None:
         merged[DDB_DATABASE] = normalize_non_empty_str(database, field=DDB_DATABASE)
     if target_table is not None:

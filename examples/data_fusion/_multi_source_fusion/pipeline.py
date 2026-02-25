@@ -10,8 +10,8 @@ from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.files import file_source
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
@@ -45,7 +45,7 @@ def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> Pip
         name='extract_rdbms',
         source=rdbms_source(table='daily_bars', database=str(db_path)),
         outputs=('bars_rdbms',),
-        metadata={SQL_PATH: str(sql_path), SQL_DIALECT: 'mysql'},
+        metadata={RESOURCE_URI: str(sql_path), SQL_DIALECT: 'mysql'},
     )
     extract_csv = extract_step(
         name='extract_csv',

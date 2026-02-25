@@ -67,6 +67,22 @@ _POLICY_CHANGES_MD_ENV = 'DI_EFFECT_POLICY_CHANGES_MD'
 _CLI_TOOLING_PATHS = {
     'scripts/_shared/_cli_inventory.py',
 }
+_TEXT_SUFFIXES = {
+    '.py',
+    '.pyi',
+    '.md',
+    '.rst',
+    '.txt',
+    '.toml',
+    '.yaml',
+    '.yml',
+    '.json',
+    '.cfg',
+    '.ini',
+    '.sh',
+    '.bat',
+    '.ps1',
+}
 
 # ============================================================================
 # CLI
@@ -338,6 +354,10 @@ def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
     return any(path.endswith(suffix) for path in paths for suffix in suffixes)
 
 
+def _is_text_path(path: str) -> bool:
+    return any(path.endswith(suffix) for suffix in _TEXT_SUFFIXES)
+
+
 def _build_change_flags(paths: List[str]) -> dict:
     """Build change flags."""
     normalized = _normalize_changed(paths)
@@ -369,6 +389,7 @@ def _build_change_flags(paths: List[str]) -> dict:
         or _has_suffix(normalized, ['.lock']),
         'pyproject': _has_suffix(normalized, ['pyproject.toml']),
         'python': _has_suffix(normalized, ['.py']),
+        'text': any(_is_text_path(path) for path in normalized),
         'markdown': _has_suffix(normalized, ['.md']),
         'docs_ssot_md': any(
             path.startswith(f'{DOCS_DIRNAME}/ssot/') and path.endswith('.md') for path in normalized
@@ -668,6 +689,26 @@ def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -
     return targets
 
 
+def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+    """Return text file targets for BOM checks."""
+    if not changed_files:
+        return []
+    normalized = _normalize_changed(changed_files)
+    targets: List[str] = []
+    seen = set()
+    for path in normalized:
+        if not _is_text_path(path):
+            continue
+        full_path = (root / Path(path)).resolve()
+        if not full_path.exists() or not full_path.is_file():
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        targets.append(path)
+    return targets
+
+
 def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
     """Return whether deleted CLI script paths are present."""
     for path in normalized:
@@ -802,6 +843,11 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
         if cli_targets
         else [sys.executable, 'scripts/checks/check_cli_completions.py']
     )
+    bom_command = [sys.executable, 'scripts/checks/check_bom.py']
+    if changed_only and changed_files is not None:
+        bom_targets = _collect_bom_targets(root, changed_files)
+        if bom_targets:
+            bom_command.extend(bom_targets)
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
         root,
@@ -977,8 +1023,8 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
         ),
         _make_step(
             'Check BOM markers and line endings',
-            [sys.executable, 'scripts/checks/check_bom.py'],
-            requires=[],
+            bom_command,
+            requires=['text'],
         ),
         _make_step(
             'Check doc naming',

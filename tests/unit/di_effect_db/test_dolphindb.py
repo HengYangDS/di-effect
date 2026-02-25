@@ -21,6 +21,7 @@ from di_effect_db.dolphindb.pool import DolphinDbSessionPool
 from di_effect_db.dolphindb.providers import dolphindb_pooled_client
 from di_effect_db.script_paths import build_ddb_script_path
 from di_effect_db.sessions import pool as pool_module
+from di_effect_stdlib.resources import resolve_resource_path
 
 # ============================================================================
 # Helpers
@@ -197,25 +198,28 @@ def test_create_dolphindb_session_falls_back_to_url_only():
 def test_run_dolphindb_script_prefers_run_file():
     session = _RunFileSession()
     script_path = build_ddb_script_path('derive_orders.dos')
+    resolved_path = str(resolve_resource_path(script_path, resource_type='ddb'))
     result = run_dolphindb_script(session, script_path, {'src': 'orders'})
     assert result == 'ok'
-    assert session.calls == [('runFile', script_path, {'src': 'orders'})]
+    assert session.calls == [('runFile', resolved_path, {'src': 'orders'})]
 
 
 def test_run_dolphindb_script_handles_params_fallback():
     session = _RunFileNoParamsSession()
     script_path = build_ddb_script_path('derive_orders.dos')
+    resolved_path = str(resolve_resource_path(script_path, resource_type='ddb'))
     result = run_dolphindb_script(session, script_path, {'src': 'orders'})
     assert result == 'ok'
-    assert session.calls == [('runFile', script_path)]
+    assert session.calls == [('runFile', resolved_path)]
 
 
 def test_run_dolphindb_script_handles_empty_params():
     session = _RunFileNoParamsSession()
     script_path = build_ddb_script_path('derive_orders.dos')
+    resolved_path = str(resolve_resource_path(script_path, resource_type='ddb'))
     result = run_dolphindb_script(session, script_path, {})
     assert result == 'ok'
-    assert session.calls == [('runFile', script_path)]
+    assert session.calls == [('runFile', resolved_path)]
 
 
 def test_run_dolphindb_script_uses_run_inline(tmp_path):
@@ -313,18 +317,20 @@ def test_dolphindb_pooled_client_runs_script():
     pool = DolphinDbSessionPool('ddb://localhost', session_factory=factory, max_size=1)
     client = DolphinDbPooledClient(pool)
     script_path = build_ddb_script_path('derive_orders.dos')
+    resolved_path = str(resolve_resource_path(script_path, resource_type='ddb'))
     result = client.run_script(script_path, {'src': 'orders'})
     assert result == 'ok'
-    assert session.calls == [('runFile', script_path, {'src': 'orders'})]
+    assert session.calls == [('runFile', resolved_path, {'src': 'orders'})]
 
 
 def test_dolphindb_session_wrapper_runs_script():
     session = _RunFileSession()
     wrapper = DolphinDbSession('ddb://localhost', session=session)
     script_path = build_ddb_script_path('derive_orders.dos')
+    resolved_path = str(resolve_resource_path(script_path, resource_type='ddb'))
     result = wrapper.run_script(script_path, {'k': 1})
     assert result == 'ok'
-    assert session.calls == [('runFile', script_path, {'k': 1})]
+    assert session.calls == [('runFile', resolved_path, {'k': 1})]
 
 
 def test_dolphindb_session_wrapper_run_inline_requires_result():

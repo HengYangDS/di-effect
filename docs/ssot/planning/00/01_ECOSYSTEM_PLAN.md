@@ -286,27 +286,27 @@ package), **Planned** (not delivered).
 
 ### 9.2 Tier 2: Domain Extensions
 
-| Package                 | Dependencies         | Responsibility        | Core Value                             | Status      |
-| ----------------------- | -------------------- | --------------------- | -------------------------------------- | ----------- |
-| di-effect-fp            | core, compat         | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
-| di-effect-data          | core, compat, db     | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
-| di-effect-validators    | core, compat         | Validation adapters   | Minimal validation reports + adapters  | Implemented |
-| di-effect-perf          | core, compat         | Performance analysis  | Graph stats + caching                  | Implemented |
-| di-effect-async         | core, compat         | Async enhancements    | Async scope + concurrency              | Implemented |
-| di-effect-test          | core                 | Testing utilities     | Mock injection + fixtures              | Implemented |
-| di-effect-cli           | core, compat, stdlib | CLI helpers           | Rich/typer/tqdm adapters               | Implemented |
-| di-effect-text          | core                 | Text helpers          | inflection/humanize adapters           | Implemented |
-| di-effect-security      | core, compat         | Security helpers      | bcrypt/pyjwt/crypto adapters           | Implemented |
-| di-effect-serialization | core, compat         | Serialization helpers | orjson/msgpack adapters                | Implemented |
-| di-effect-system        | core                 | System helpers        | filelock adapter                       | Implemented |
-| di-effect-collections   | core                 | Collection helpers    | bidict adapter                         | Implemented |
+| Package                 | Dependencies             | Responsibility        | Core Value                             | Status      |
+| ----------------------- | ------------------------ | --------------------- | -------------------------------------- | ----------- |
+| di-effect-fp            | core, compat             | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
+| di-effect-data          | core, compat, stdlib, db | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
+| di-effect-validators    | core, compat             | Validation adapters   | Minimal validation reports + adapters  | Implemented |
+| di-effect-perf          | core, compat             | Performance analysis  | Graph stats + caching                  | Implemented |
+| di-effect-async         | core, compat             | Async enhancements    | Async scope + concurrency              | Implemented |
+| di-effect-test          | core                     | Testing utilities     | Mock injection + fixtures              | Implemented |
+| di-effect-cli           | core, compat, stdlib     | CLI helpers           | Rich/typer/tqdm adapters               | Implemented |
+| di-effect-text          | core                     | Text helpers          | inflection/humanize adapters           | Implemented |
+| di-effect-security      | core, compat             | Security helpers      | bcrypt/pyjwt/crypto adapters           | Implemented |
+| di-effect-serialization | core, compat             | Serialization helpers | orjson/msgpack adapters                | Implemented |
+| di-effect-system        | core                     | System helpers        | filelock adapter                       | Implemented |
+| di-effect-collections   | core                     | Collection helpers    | bidict adapter                         | Implemented |
 
 ### 9.3 Tier 3: Integrations
 
 | Package          | Dependencies         | Responsibility        | Core Value                                                                           | Status      |
 | ---------------- | -------------------- | --------------------- | ------------------------------------------------------------------------------------ | ----------- |
 | di-effect-web    | core, compat, stdlib | Web integration       | Request scope + context builders + framework adapters                                | Implemented |
-| di-effect-db     | core, compat         | DB integration        | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
+| di-effect-db     | core, compat, stdlib | DB integration        | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
 | di-effect-cloud  | core, compat         | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers                              | Implemented |
 | di-effect-stream | core, compat, stdlib | Messaging             | Message scope + context builders + Kafka/RabbitMQ adapters                           | Implemented |
 

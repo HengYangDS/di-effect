@@ -417,6 +417,7 @@ All Docs
    ../ssot/guides/reference/10_IDE_TOOLING
    ../ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE
    ../ssot/guides/reference/12_SPEC_WORKFLOW
+   ../ssot/guides/reference/13_FORMAT_SELECTION_GUIDE
    ../ssot/guides/reference/README
    ../ssot/guides/usage/01_CODE_EXAMPLES
    ../ssot/guides/usage/02_MIGRATION_GUIDE

@@ -22,6 +22,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional.core import optional
 from di_effect_db.dolphindb.config import DdbConfig
+from di_effect_stdlib.resources import resolve_resource_path
 
 # ============================================================================
 # Dependency Guard
@@ -111,6 +112,8 @@ def run_dolphindb_script(
 ) -> object:
     """Execute a DolphinDB script on an existing session."""
     params = params or {}
+    resolved_path = resolve_resource_path(script_path, resource_type='ddb')
+    script_path = str(resolved_path)
     try:
         run_file = _resolve_run_file(session)
     except AttributeError as exc:

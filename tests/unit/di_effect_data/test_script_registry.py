@@ -13,12 +13,13 @@ from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
 from di_effect_data.script_registry import compute_hash_text
 from di_effect_data.script_registry import is_valid_hash
-from di_effect_db.script_paths import build_sql_script_path
 from di_effect_db.sql_builder import build_select_literal_sql
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/tests/orders@v1'
 
 
 def test_script_hash_helpers():
@@ -40,7 +41,7 @@ def test_script_artifact_roundtrip():
     digest = compute_hash_text(build_select_literal_sql('1'))
     artifact = ScriptArtifact(
         script_id='orders_extract',
-        path=build_sql_script_path('orders.sql'),
+        path=SQL_RESOURCE_URI,
         hash=digest,
         owner='data-platform',
         params={'limit': 10},
@@ -66,7 +67,7 @@ def test_script_registry_save_load(tmp_path: Path):
         entries=[
             ScriptArtifact(
                 script_id='orders_extract',
-                path=build_sql_script_path('orders.sql'),
+                path=SQL_RESOURCE_URI,
                 hash=digest,
             )
         ]

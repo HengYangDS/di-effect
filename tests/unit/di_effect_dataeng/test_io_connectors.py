@@ -16,14 +16,14 @@ from di_effect_data.io_runtime import IOManager
 from di_effect_data.metadata_keys import DDB_DATABASE
 from di_effect_data.metadata_keys import DDB_PARAMS
 from di_effect_data.metadata_keys import DDB_PLUGIN_NAME
-from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
 from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
 from di_effect_data.metadata_keys import DDB_TABLE_TYPE
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_dataeng.io_connectors.api import read_api_source
 from di_effect_dataeng.io_connectors.binlog import read_binlog_source
 from di_effect_dataeng.io_connectors.dolphindb import read_dolphindb_source
@@ -39,7 +39,6 @@ from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_dataeng.io_connectors.registry import register_object_store_io
 from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 from di_effect_dataeng.io_connectors.registry import register_redis_snapshot_io
-from di_effect_db.script_paths import build_ddb_script_path
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_create_table_sql
 from di_effect_db.sql_builder import build_delete_all_sql
@@ -47,6 +46,8 @@ from di_effect_db.sql_builder import build_insert_sql
 from di_effect_db.sql_builder import build_select_literal_sql
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_comparison
+
+DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/tests/read_orders@v1'
 
 # ============================================================================
 # Helpers
@@ -287,7 +288,8 @@ def test_read_rdbms_source_sql_file():
             {
                 'source.type': 'rdbms',
                 'source.params': {'database': str(db_path)},
-                SQL_PATH: str(sql_path),
+                RESOURCE_URI: str(sql_path),
+                RESOURCE_TYPE: 'sql',
                 SQL_PARAMS: {'min_id': 1},
             }
         )
@@ -296,7 +298,7 @@ def test_read_rdbms_source_sql_file():
 
 
 def test_read_rdbms_source_requires_table_or_sql():
-    pattern = re.escape('source.table or {0}'.format(SQL_PATH))
+    pattern = re.escape('source.table or {0}'.format(RESOURCE_URI))
     with pytest.raises(ValueError, match=pattern):
         read_rdbms_source({'source.type': 'rdbms', 'source.params': {'database': ':memory:'}})
 
@@ -400,7 +402,8 @@ def test_register_dolphindb_io_fallback_path():
 def test_read_dolphindb_source_merges_table_intent():
     client = _StubDdbClient()
     meta = {
-        DDB_SCRIPT_PATH: build_ddb_script_path('read_orders.dos'),
+        RESOURCE_URI: DDB_RESOURCE_URI,
+        RESOURCE_TYPE: 'ddb',
         DDB_TARGET_TABLE: 'orders',
         DDB_DATABASE: 'dfs://warehouse',
         DDB_TABLE_TYPE: 'tsdb',
@@ -413,7 +416,7 @@ def test_read_dolphindb_source_merges_table_intent():
     assert result == {'ok': True}
     assert client.calls
     script_path, params = client.calls[0]
-    assert script_path == build_ddb_script_path('read_orders.dos')
+    assert script_path == DDB_RESOURCE_URI
     assert params['limit'] == 10
     assert params[DDB_TARGET_TABLE] == 'orders'
     assert params[DDB_TABLE_TYPE] == 'tsdb'
@@ -425,7 +428,8 @@ def test_read_dolphindb_source_merges_table_intent():
 def test_read_dolphindb_source_preserves_explicit_params():
     client = _StubDdbClient()
     meta = {
-        DDB_SCRIPT_PATH: build_ddb_script_path('read_orders.dos'),
+        RESOURCE_URI: DDB_RESOURCE_URI,
+        RESOURCE_TYPE: 'ddb',
         DDB_TARGET_TABLE: 'orders',
         DDB_DATABASE: 'dfs://warehouse',
         DDB_TABLE_TYPE: 'tsdb',
@@ -450,7 +454,8 @@ def test_register_dolphindb_io_merges_table_intent():
         {
             'sink.type': 'dolphindb',
             'sink.table': 'orders',
-            DDB_SCRIPT_PATH: build_ddb_script_path('write_orders.dos'),
+            RESOURCE_URI: 'res://di-effect/examples/ddb/tests/write_orders@v1',
+            RESOURCE_TYPE: 'ddb',
             DDB_TARGET_TABLE: 'orders',
             DDB_TABLE_TYPE: 'tsdb',
             DDB_TABLE_PARTITION: {'type': 'hash', 'columns': ['symbol'], 'buckets': 8},
@@ -460,7 +465,7 @@ def test_register_dolphindb_io_merges_table_intent():
     )
     assert client.calls
     script_path, params = client.calls[0]
-    assert script_path == build_ddb_script_path('write_orders.dos')
+    assert script_path == 'res://di-effect/examples/ddb/tests/write_orders@v1'
     assert params['mode'] == 'append'
     assert params[DDB_TARGET_TABLE] == 'orders'
     assert params[DDB_TABLE_TYPE] == 'tsdb'
@@ -691,7 +696,7 @@ def test_read_rdbms_source_uses_execute_sql():
     assert rows == [{'order_id': 2}]
 
 
-def test_read_rdbms_source_with_sql_path_executor(tmp_path):
+def test_read_rdbms_source_with_resource_uri_executor(tmp_path):
     sql_path = tmp_path / 'orders.sql'
     sql_path.write_text(build_select_literal_sql('1', alias='order_id'), encoding='utf-8')
 
@@ -711,7 +716,8 @@ def test_read_rdbms_source_with_sql_path_executor(tmp_path):
     result = read_rdbms_source(
         {
             'source.type': 'rdbms',
-            SQL_PATH: str(sql_path),
+            RESOURCE_URI: str(sql_path),
+            RESOURCE_TYPE: 'sql',
             SQL_MODE: 'execute',
         },
         executor=executor,
@@ -785,7 +791,7 @@ def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):
 
 
 def test_read_duckdb_source_requires_table_or_sql():
-    pattern = re.escape('source.table or {0}'.format(SQL_PATH))
+    pattern = re.escape('source.table or {0}'.format(RESOURCE_URI))
     with pytest.raises(ValueError, match=pattern):
         read_duckdb_source({'source.type': 'duckdb', 'source.params': {'database': ':memory:'}})
 

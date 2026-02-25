@@ -23,12 +23,14 @@ from di_effect_data.io_spec.redis import redis_source
 from di_effect_data.metadata_keys import DDB_DATABASE
 from di_effect_data.metadata_keys import DDB_PARAMS
 from di_effect_data.metadata_keys import DDB_PLUGIN_NAME
-from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
 from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
 from di_effect_data.metadata_keys import DDB_TABLE_TYPE
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
-from di_effect_db.script_paths import build_ddb_script_path
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
+
+DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/tests/read_orders@v1'
 
 # ============================================================================
 # Tests
@@ -105,15 +107,16 @@ def test_dolphindb_sink_allows_optional_path() -> None:
     }
 
 
-def test_dolphindb_source_accepts_script_path() -> None:
+def test_dolphindb_source_accepts_resource_uri() -> None:
     meta = dolphindb_source(
-        script_path=build_ddb_script_path('read_orders.dos'),
+        resource_uri=DDB_RESOURCE_URI,
         target_table='orders',
         params={'limit': 10},
     )
     assert meta == {
         'type': 'dolphindb',
-        DDB_SCRIPT_PATH: build_ddb_script_path('read_orders.dos'),
+        RESOURCE_URI: DDB_RESOURCE_URI,
+        RESOURCE_TYPE: 'ddb',
         DDB_TARGET_TABLE: 'orders',
         'params': {'limit': 10},
     }
@@ -224,7 +227,7 @@ def test_io_spec_helpers_cover_optional_paths() -> None:
     assert meta['params']['mode'] == 'append'
 
     meta = dolphindb_source(
-        script_path=build_ddb_script_path('read_orders.dos'),
+        resource_uri=DDB_RESOURCE_URI,
         target_table='orders',
         database='dfs://warehouse',
         params={'limit': 10},

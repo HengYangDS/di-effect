@@ -11,9 +11,6 @@ Boundary: Example-only; not part of library APIs.
 
 from pathlib import Path
 
-from di_effect_db.script_paths import build_script_path
-from di_effect_db.script_paths import build_sql_script_path
-
 # ============================================================================
 # Config
 # ============================================================================
@@ -22,8 +19,8 @@ TABLE_NAME = 'a_share_daily'
 CHECKPOINT_KEY = 'a_share_daily_snapshot'
 ZIPPER_STATE_KEY = 'a_share_daily_zipper_state'
 BASE_DIR = Path(__file__).resolve().parents[1]
-SQL_PATH = BASE_DIR / build_sql_script_path('a_share_daily.sql')
-DOS_PATH = BASE_DIR / build_script_path('scripts', 'quant_factor_daily.dos')
+SQL_RESOURCE_URI = 'res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1'
+DOS_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1'
 REPO_ROOT = BASE_DIR.parents[1]
 ENV_FALLBACK_FILES = (
     REPO_ROOT / '.config' / 'env' / 'integration' / '.env.integration.local',

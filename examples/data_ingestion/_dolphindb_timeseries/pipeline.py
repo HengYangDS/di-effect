@@ -10,7 +10,6 @@ from di_effect_data.io_spec.dolphindb import dolphindb_source
 from di_effect_data.memmap.steps import memmap_sink_step
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import pipeline
-from di_effect_db.script_paths import build_ddb_script_path
 from examples.data_ingestion._dolphindb_timeseries.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._dolphindb_timeseries.constants import MANIFEST_NAME
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DIRNAME
@@ -18,6 +17,7 @@ from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DTYPE
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_FILES
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_SHAPE
 from examples.data_ingestion._dolphindb_timeseries.constants import PIPELINE_NAME
+from examples.data_ingestion._dolphindb_timeseries.constants import READ_FACTORS_RESOURCE_URI
 from examples.data_ingestion._dolphindb_timeseries.steps import scale_factors
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
@@ -34,7 +34,7 @@ def build_dolphindb_memmap_poc(base_dir: Path) -> object:
     extract = extract_step(
         name='extract_ddb',
         source=dolphindb_source(
-            script_path=build_ddb_script_path('read_factors.dos'),
+            resource_uri=READ_FACTORS_RESOURCE_URI,
             target_table='factor_snapshot',
             database='dfs://warehouse',
             ddb_params={'as_of': DEFAULT_TRADE_DATE},

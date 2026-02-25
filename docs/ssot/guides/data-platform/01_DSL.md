@@ -304,7 +304,7 @@ from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 ddb = pipeline("orders_elt").steps(
     dolphindb_step(
         name="derive_orders",
-        script_path="ddb/derive_orders.dos",
+        resource_uri="res://di-effect/examples/ddb/examples/orders/derive_orders@v1",
         inputs=("ods_orders",),
         outputs=("dwd_orders_detail",),
         metadata={"ddb.target.table": "orders_detail"},
@@ -322,7 +322,7 @@ from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
 PRIMARY = rdbms_source(table="orders")
 PRIMARY.update(
     {
-        "sql.path": "sql/orders_primary.sql",
+        "resource.uri": "res://di-effect/examples/sql/postgres/examples/orders/orders_primary@v1",
         "sql.dialect": "postgres",
         "source.candidates": ["s3://raw/orders_backup"],
         "source.failover.mode": "auto",
@@ -338,7 +338,7 @@ fusion = pipeline("orders_fusion").steps(
     extract_step(name="extract_backup", source=BACKUP, outputs=("orders_b",)),
     sql_step(
         name="merge_orders",
-        path="sql/merge_orders.sql",
+        resource_uri="res://di-effect/examples/sql/postgres/examples/orders/merge_orders@v1",
         dialect="postgres",
         inputs=("orders_a", "orders_b"),
         outputs=("orders_curated",),

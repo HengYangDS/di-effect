@@ -561,7 +561,7 @@ example = { orders = "order_id", customers = "customer_id" }
 key = "sql.path"
 scope = "step"
 type = "str"
-purpose = "SQL script path."
+purpose = "Deprecated. Use resource.uri."
 example = "sql/orders_extract.sql"
 
 [[keys]]
@@ -586,6 +586,34 @@ scope = "step"
 type = "dict"
 purpose = "SQL params."
 example = { ds = "2024-01-01" }
+
+[[keys]]
+key = "resource.uri"
+scope = "step"
+type = "str"
+purpose = "Logical resource URI (primary script reference)."
+example = "res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1"
+
+[[keys]]
+key = "resource.type"
+scope = "step"
+type = "str"
+purpose = "Resolved resource type."
+example = "sql"
+
+[[keys]]
+key = "resource.pack"
+scope = "step"
+type = "str"
+purpose = "Resolved resource pack name."
+example = "examples"
+
+[[keys]]
+key = "resource.cid"
+scope = "step"
+type = "str"
+purpose = "Resolved resource content id (sha256)."
+example = "sha256:..."
 
 [[keys]]
 key = "sink.type"
@@ -657,7 +685,7 @@ example = "zipper"
 key = "ddb.script.path"
 scope = "step"
 type = "str"
-purpose = "DolphinDB script path."
+purpose = "Deprecated. Use resource.uri."
 example = "ddb/derive_orders.dos"
 
 [[keys]]

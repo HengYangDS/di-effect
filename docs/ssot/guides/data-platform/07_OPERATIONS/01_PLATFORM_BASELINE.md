@@ -364,6 +364,14 @@ artifact = ScriptArtifact(
 registry = ScriptRegistry([artifact])
 ```
 
+### Resource Packs (Unified Scripts)
+
+- Scripts live under `resources/packs/<pack>/scripts/...` and are addressed via `res://` URIs.
+- Pipelines can reference resource URIs directly (e.g.,
+  `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`).
+- The registry at `resources/registry/resources.json` maps URIs to immutable `sha256:` content ids.
+- Release locks in `resources/locks/release.lock.json` pin hashes for reproducible runs.
+
 ### Promotion Stages - Submit -> Prod
 
 | Stage  | Owner       | Inputs                               | Gates                                                                         | Output        |

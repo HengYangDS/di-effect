@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-02-25T09:27:23.5795381+00:00",
+  "resources": [
+    {
+      "cid": "sha256:c81bfe2b908fa20d7d8d70352aa2585368e94d148cb60f73c3bbb39fd1dd42f4",
+      "dialect": "common",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "scripts/sql/common/examples/quant_scenarios/a_share_daily.sql",
+      "tags": [
+        "examples",
+        "sql",
+        "quant_scenarios"
+      ],
+      "type": "sql",
+      "uri": "res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1",
+      "version": "v1"
+    },
+    {
+      "cid": "sha256:ee3fa54732014e38ada4d40adeff76bf8ddab333ed26fca0c82a2e431ec3b65d",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "scripts/ddb/examples/quant_scenarios/quant_factor_daily.dos",
+      "tags": [
+        "examples",
+        "ddb",
+        "quant_scenarios"
+      ],
+      "type": "ddb",
+      "uri": "res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1",
+      "version": "v1"
+    },
+    {
+      "cid": "sha256:59ce9a8e5760dc814d6fdb6f07bbae92e4287f49ba0b61c36618aaacbc10f1d2",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "scripts/ddb/examples/derive_orders.dos",
+      "tags": [
+        "examples",
+        "ddb"
+      ],
+      "type": "ddb",
+      "uri": "res://di-effect/examples/ddb/examples/derive_orders@v1",
+      "version": "v1"
+    },
+    {
+      "cid": "sha256:59ce9a8e5760dc814d6fdb6f07bbae92e4287f49ba0b61c36618aaacbc10f1d2",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "scripts/ddb/examples/read_factors.dos",
+      "tags": [
+        "examples",
+        "ddb"
+      ],
+      "type": "ddb",
+      "uri": "res://di-effect/examples/ddb/examples/read_factors@v1",
+      "version": "v1"
+    }
+  ],
+  "schema_version": 1
+}

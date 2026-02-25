@@ -11,11 +11,11 @@ from typing import Mapping
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import RESOURCE_URI as RESOURCE_URI_KEY
 from di_effect_data.metadata_keys import SQL_DIALECT as SQL_DIALECT_KEY
-from di_effect_data.metadata_keys import SQL_PATH as SQL_PATH_KEY
 from di_effect_data.pipeline.steps import extract_step
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
-from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_PATH
+from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_RESOURCE_URI
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 
 # ============================================================================
@@ -86,7 +86,7 @@ def _build_quant_daily_extract_step(source_mysql: Mapping[str, object], checkpoi
         source=source_mysql,
         outputs=('daily_snapshot',),
         metadata={
-            SQL_PATH_KEY: str(SQL_PATH),
+            RESOURCE_URI_KEY: str(SQL_RESOURCE_URI),
             SQL_DIALECT_KEY: 'mysql',
             'checkpoint.key': CHECKPOINT_KEY,
             'checkpoint.store.type': 'file',

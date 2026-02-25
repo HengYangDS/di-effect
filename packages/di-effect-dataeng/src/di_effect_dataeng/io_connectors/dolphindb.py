@@ -13,7 +13,8 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_data.metadata_keys import DDB_PARAMS
-from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_dataeng.io_connectors.base import _merge_ddb_params
 from di_effect_dataeng.io_connectors.base import _resolve_params
 from di_effect_db.dolphindb.client import DolphinDbClient
@@ -37,7 +38,7 @@ def read_dolphindb_source(
     client: Optional[DolphinDbClient] = None,
 ) -> object:
     """Read from DolphinDB via a script path and client."""
-    script_path = metadata.get(DDB_SCRIPT_PATH) or metadata.get('source.script.path')
+    script_path = metadata.get(RESOURCE_URI)
     params = (
         _resolve_params(metadata, DDB_PARAMS)
         if DDB_PARAMS in metadata
@@ -47,6 +48,9 @@ def read_dolphindb_source(
     if client is None:
         raise ValueError('dolphindb source requires client')
     if not script_path:
-        message = 'dolphindb source requires {0}'.format(DDB_SCRIPT_PATH)
+        message = 'dolphindb source requires {0}'.format(RESOURCE_URI)
         raise ValueError(message)
+    resource_type = metadata.get(RESOURCE_TYPE)
+    if resource_type is not None and str(resource_type) != 'ddb':
+        raise ValueError('resource.type must be ddb for dolphindb source')
     return client.run_script(str(script_path), params)

@@ -11,7 +11,6 @@ Boundary: Does not manage connections or transactions.
 
 from datetime import date
 from datetime import datetime
-from pathlib import Path
 from typing import Mapping
 from typing import Optional
 from typing import cast
@@ -21,6 +20,7 @@ from typing_extensions import Protocol
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_db.sql_keys import SQL_MODE
 from di_effect_db.sql_keys import SQL_PARAMS
+from di_effect_stdlib.resources import resolve_resource_path
 
 # ============================================================================
 # Exports
@@ -62,9 +62,10 @@ class SqlExecutor(Protocol):
 
 
 def read_sql_file(path: str) -> str:
-    """Read SQL contents from a file path."""
+    """Read SQL contents from a file path or resource URI."""
     normalized = normalize_non_empty_str(path, field='path')
-    return Path(normalized).read_text(encoding='utf-8')
+    resolved = resolve_resource_path(normalized, resource_type='sql')
+    return resolved.read_text(encoding='utf-8')
 
 
 def resolve_sql_mode(

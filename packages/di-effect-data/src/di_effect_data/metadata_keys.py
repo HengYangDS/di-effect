@@ -29,6 +29,10 @@ __all__ = [
     'DDB_TABLE_PARTITION',
     'DDB_TABLE_TYPE',
     'DDB_TARGET_TABLE',
+    'RESOURCE_CID',
+    'RESOURCE_PACK',
+    'RESOURCE_TYPE',
+    'RESOURCE_URI',
     'SQL_DIALECT',
     'SQL_MODE',
     'SQL_PARAMS',
@@ -47,3 +51,8 @@ DDB_TABLE_TYPE: Final[str] = 'ddb.table.type'
 DDB_TABLE_PARTITION: Final[str] = 'ddb.table.partition'
 DDB_TABLE_OPTIONS: Final[str] = 'ddb.table.options'
 DDB_PLUGIN_NAME: Final[str] = 'ddb.plugin.name'
+
+RESOURCE_URI: Final[str] = 'resource.uri'
+RESOURCE_TYPE: Final[str] = 'resource.type'
+RESOURCE_PACK: Final[str] = 'resource.pack'
+RESOURCE_CID: Final[str] = 'resource.cid'

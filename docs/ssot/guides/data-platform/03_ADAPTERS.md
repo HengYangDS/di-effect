@@ -475,7 +475,7 @@ step_meta = {
     "checkpoint.store.type": "redis",
     "checkpoint.store.uri": "redis://checkpoint:6379/0",
     "checkpoint.interval": 1000,
-    "sql.path": "sql/orders_extract.sql",
+    "resource.uri": "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
     "sql.dialect": "postgres",
     "sql.mode": "extract",
     "sql.params": {"ds": "2024-01-01"},
@@ -502,7 +502,14 @@ step_meta = {
     "schema.format": "arrow",
     "schema.registry": "datahub",
     "governance.redact_keys": ["ssn", "email"],
-    "ddb.script.path": "ddb/derive_orders.dos",
+}
+```
+
+For DolphinDB-specific metadata, use a dedicated step payload:
+
+```python
+ddb_step_meta = {
+    "resource.uri": "res://di-effect/examples/ddb/examples/orders/derive_orders@v1",
     "ddb.database": "dfs://dwd",
     "ddb.target.table": "orders_detail",
     "ddb.params": {"src_table": "orders"},

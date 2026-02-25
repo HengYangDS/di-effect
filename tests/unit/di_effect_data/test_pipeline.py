@@ -14,12 +14,12 @@ from di_effect_core.result.outcomes import Success
 from di_effect_core.runtime.effect import Effect
 from di_effect_data.metadata_keys import DDB_DATABASE
 from di_effect_data.metadata_keys import DDB_PARAMS
-from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.constants import LEVEL_WARNING
 from di_effect_data.pipeline.builder import PipelineBuilder
@@ -35,8 +35,9 @@ from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import sql_step
 from di_effect_data.pipeline.steps import step
-from di_effect_db.script_paths import build_ddb_script_path
-from di_effect_db.script_paths import build_sql_script_path
+
+SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/tests/orders@v1'
+DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/tests/derive_orders@v1'
 
 # ============================================================================
 # Helpers
@@ -833,12 +834,13 @@ def test_load_step_maps_params_alias():
 def test_sql_step_populates_metadata_and_keeps_override():
     step_spec = sql_step(
         name='extract_orders',
-        path=build_sql_script_path('orders.sql'),
+        resource_uri=SQL_RESOURCE_URI,
         dialect='postgres',
         outputs=('orders',),
         metadata={SQL_MODE: 'execute'},
     )
-    assert step_spec.metadata[SQL_PATH] == build_sql_script_path('orders.sql')
+    assert step_spec.metadata[RESOURCE_URI] == SQL_RESOURCE_URI
+    assert step_spec.metadata[RESOURCE_TYPE] == 'sql'
     assert step_spec.metadata[SQL_DIALECT] == 'postgres'
     assert step_spec.metadata[SQL_MODE] == 'execute'
 
@@ -846,7 +848,7 @@ def test_sql_step_populates_metadata_and_keeps_override():
 def test_sql_step_accepts_mode_param():
     step_spec = sql_step(
         name='merge_orders',
-        path=build_sql_script_path('merge.sql'),
+        resource_uri='res://di-effect/examples/sql/postgres/tests/merge_orders@v1',
         dialect='postgres',
         mode='execute',
     )
@@ -856,12 +858,13 @@ def test_sql_step_accepts_mode_param():
 def test_dolphindb_step_sets_metadata():
     step_spec = dolphindb_step(
         name='derive_orders',
-        script_path=build_ddb_script_path('derive_orders.dos'),
+        resource_uri=DDB_RESOURCE_URI,
         database='dfs://dwd',
         target_table='orders_detail',
         params={'src_table': 'orders'},
     )
-    assert step_spec.metadata[DDB_SCRIPT_PATH] == build_ddb_script_path('derive_orders.dos')
+    assert step_spec.metadata[RESOURCE_URI] == DDB_RESOURCE_URI
+    assert step_spec.metadata[RESOURCE_TYPE] == 'ddb'
     assert step_spec.metadata[DDB_DATABASE] == 'dfs://dwd'
     assert step_spec.metadata[DDB_TARGET_TABLE] == 'orders_detail'
     assert step_spec.metadata[DDB_PARAMS] == {'src_table': 'orders'}
@@ -887,7 +890,7 @@ def test_sql_step_rejects_invalid_params():
     with pytest.raises(TypeError):
         sql_step(  # type: ignore[arg-type]
             name='bad',
-            path=build_sql_script_path('test.sql'),
+            resource_uri='res://di-effect/examples/sql/postgres/tests/test@v1',
             dialect='postgres',
             params=['nope'],
         )
@@ -896,7 +899,7 @@ def test_sql_step_rejects_invalid_params():
 def test_sql_step_sets_params_metadata():
     step_spec = sql_step(
         name='extract_orders',
-        path=build_sql_script_path('orders.sql'),
+        resource_uri=SQL_RESOURCE_URI,
         dialect='postgres',
         params={'limit': 10},
     )
@@ -907,7 +910,7 @@ def test_dolphindb_step_rejects_invalid_params():
     with pytest.raises(TypeError):
         dolphindb_step(
             name='bad',
-            script_path=build_ddb_script_path('derive_orders.dos'),
+            resource_uri=DDB_RESOURCE_URI,
             params=['nope'],  # type: ignore[arg-type]
         )
 
@@ -932,9 +935,10 @@ def test_extract_step_skips_alias_when_prefixed_present():
 def test_dolphindb_step_optional_fields_absent():
     step_spec = dolphindb_step(
         name='derive_orders',
-        script_path=build_ddb_script_path('derive_orders.dos'),
+        resource_uri=DDB_RESOURCE_URI,
     )
-    assert step_spec.metadata[DDB_SCRIPT_PATH] == build_ddb_script_path('derive_orders.dos')
+    assert step_spec.metadata[RESOURCE_URI] == DDB_RESOURCE_URI
+    assert step_spec.metadata[RESOURCE_TYPE] == 'ddb'
     assert DDB_DATABASE not in step_spec.metadata
     assert DDB_TARGET_TABLE not in step_spec.metadata
     assert DDB_PARAMS not in step_spec.metadata

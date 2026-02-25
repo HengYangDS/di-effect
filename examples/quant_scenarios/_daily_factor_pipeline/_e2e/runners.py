@@ -24,7 +24,7 @@ from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _ensure_p
 from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _prepare_e2e_state
 from examples.quant_scenarios._daily_factor_pipeline.airflow import _export_airflow_payload
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
-from examples.quant_scenarios._daily_factor_pipeline.constants import DOS_PATH
+from examples.quant_scenarios._daily_factor_pipeline.constants import DOS_RESOURCE_URI
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _connect_dolphindb_from_env
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _ddb_env_config
@@ -130,7 +130,7 @@ def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str
         if ddb_enabled and ddb_session is not None:
             ddb_result = _run_dolphindb_factor_script(
                 ddb_session,
-                script_path=DOS_PATH,
+                resource_uri=DOS_RESOURCE_URI,
                 trade_date=trade_date,
                 as_of_ts=as_of_ts,
                 source_table='a_share_daily_zipper',

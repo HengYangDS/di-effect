@@ -23,6 +23,9 @@ from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
 from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
 from di_effect_data.metadata_keys import DDB_TABLE_TYPE
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
+from di_effect_stdlib.resources import is_resource_uri
 
 # ============================================================================
 # Exports
@@ -53,18 +56,18 @@ def dolphindb_sink(
     """Build a DolphinDB sink spec.
 
     Args:
-        database: Database name.
-        table: Table name.
-        path: Optional table path.
-        mode: Optional sink mode.
-        table_type: Optional table type.
-        table_partition: Optional partition config.
-        table_options: Optional table options.
-        plugin_name: Optional plugin name.
-        params: Optional parameter mapping.
+        database (str): Database name.
+        table (str): Table name.
+        path (Optional[str]): Optional table path.
+        mode (Optional[str]): Optional sink mode.
+        table_type (Optional[str]): Optional table type.
+        table_partition (Optional[Mapping[str, object]]): Optional partition config.
+        table_options (Optional[Mapping[str, object]]): Optional table options.
+        plugin_name (Optional[str]): Optional plugin name.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Sink spec mapping.
+        Dict[str, object]: Sink spec mapping.
     """
     payload: Dict[str, object] = {
         'type': 'dolphindb',
@@ -98,7 +101,8 @@ def dolphindb_sink(
 
 def dolphindb_source(
     *,
-    script_path: str,
+    resource_uri: Optional[str] = None,
+    script_path: Optional[str] = None,
     target_table: str,
     database: Optional[str] = None,
     params: Optional[Mapping[str, object]] = None,
@@ -107,19 +111,34 @@ def dolphindb_source(
     """Build a DolphinDB source spec.
 
     Args:
-        script_path: Script path to execute.
-        target_table: Target table name.
-        database: Optional database name.
-        params: Optional parameter mapping.
-        ddb_params: Optional DolphinDB parameter mapping.
+        resource_uri (Optional[str]): Resource URI to execute.
+        script_path (Optional[str]): Legacy script path when a resource URI is not provided.
+        target_table (str): Target table name.
+        database (Optional[str]): Optional database name.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
+        ddb_params (Optional[Mapping[str, object]]): Optional DolphinDB parameter mapping.
 
     Returns:
-        Source spec mapping.
+        Dict[str, object]: Source spec mapping.
+
+    Raises:
+        ValueError: If resource_uri/script_path are missing or both provided.
     """
+    if resource_uri is None and script_path is None:
+        raise ValueError('dolphindb_source requires resource_uri or script_path')
+    if resource_uri is not None and script_path is not None:
+        raise ValueError('dolphindb_source accepts either resource_uri or script_path, not both')
+    if resource_uri is None:
+        resolved_uri = normalize_non_empty_str(script_path, field=DDB_SCRIPT_PATH)
+    else:
+        resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
     payload: Dict[str, object] = {
         'type': 'dolphindb',
-        DDB_SCRIPT_PATH: normalize_non_empty_str(script_path, field=DDB_SCRIPT_PATH),
+        RESOURCE_URI: resolved_uri,
+        RESOURCE_TYPE: 'ddb',
     }
+    if script_path is not None or (resource_uri is not None and not is_resource_uri(resolved_uri)):
+        payload[DDB_SCRIPT_PATH] = resolved_uri
     payload[DDB_TARGET_TABLE] = normalize_non_empty_str(target_table, field=DDB_TARGET_TABLE)
     if database is not None:
         payload[DDB_DATABASE] = normalize_non_empty_str(database, field=DDB_DATABASE)

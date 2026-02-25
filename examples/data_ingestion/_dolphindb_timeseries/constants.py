@@ -11,3 +11,4 @@ MANIFEST_NAME = 'factors.manifest.json'
 MEMMAP_SHAPE = (2, 3)
 MEMMAP_DTYPE = 'float32'
 MEMMAP_FILES = ('part-0000.dat', 'part-0001.dat', 'part-0002.dat')
+READ_FACTORS_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/read_factors@v1'

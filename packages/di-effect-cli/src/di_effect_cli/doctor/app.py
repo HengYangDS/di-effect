@@ -16,6 +16,7 @@ from di_effect_cli.doctor.commands.graph import register_graph_command
 from di_effect_cli.doctor.commands.init_command import register_init_command
 from di_effect_cli.doctor.commands.plan import register_plan_command
 from di_effect_cli.doctor.commands.plugins import register_plugins_command
+from di_effect_cli.resources import register_resources_command
 
 # ============================================================================
 # Exports
@@ -45,6 +46,7 @@ def build_app():
     register_plugins_command(doctor, typer)
     register_config_command(doctor, typer)
     register_init_command(app, typer)
+    register_resources_command(app, typer)
 
     app.add_typer(doctor, name='doctor')
     plugins.register_plugins(app, typer)

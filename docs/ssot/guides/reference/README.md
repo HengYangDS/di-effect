@@ -1,7 +1,7 @@
 # Guides - Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-23
+- **Last Updated**: 2026-02-25
 - **Reference map**: [Overview](../data-platform/00_INTRO/02_OVERVIEW.md)
 - **Back**: [../README.md](../README.md)
 
@@ -20,3 +20,4 @@
 - [10_IDE_TOOLING.md](10_IDE_TOOLING.md): IDE tooling alignment (PyCharm + Ruff + Mypy).
 - [11_DOCUMENTATION_STYLE_GUIDE.md](11_DOCUMENTATION_STYLE_GUIDE.md): documentation style guide.
 - [12_SPEC_WORKFLOW.md](12_SPEC_WORKFLOW.md): repo-local SpecKit workflow.
+- [13_FORMAT_SELECTION_GUIDE.md](13_FORMAT_SELECTION_GUIDE.md): file format selection guide.

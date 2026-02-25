@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://di-effect.dev/schema/resource-lock.json",
+  "title": "di-effect resource lock",
+  "type": "object",
+  "required": ["schema_version", "release", "resources"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "release": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string"},
+    "packs": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    }
+  }
+}

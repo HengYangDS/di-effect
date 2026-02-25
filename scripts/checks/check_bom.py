@@ -7,8 +7,11 @@
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Iterable
+from typing import List
+from typing import Optional
 from typing import Tuple
 
 from di_effect_cli.output import emit_line
@@ -129,6 +132,76 @@ def _print_offenders(title: str, offenders: Iterable[Path]) -> None:
         emit_line(f'- {path}')
 
 
+def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
+    for candidate in iter_paths_by_glob(path, ['*'], skip_parts=EXCLUDED_PARTS):
+        if not _should_scan(candidate):
+            continue
+        yield candidate
+
+
+def _resolve_scan_paths(root: Path, raw_paths: Iterable[str]) -> List[Path]:
+    resolved: List[Path] = []
+    seen = set()
+    for raw in raw_paths:
+        if not raw:
+            continue
+        candidate = Path(raw)
+        if not candidate.is_absolute():
+            candidate = (root / candidate).resolve()
+        if not candidate.exists():
+            continue
+        if candidate.is_dir():
+            for entry in _iter_paths_for_dir(candidate):
+                resolved_path = entry.resolve()
+                if resolved_path in seen:
+                    continue
+                seen.add(resolved_path)
+                resolved.append(resolved_path)
+            continue
+        if not _should_scan(candidate):
+            continue
+        resolved_path = candidate.resolve()
+        if resolved_path in seen:
+            continue
+        seen.add(resolved_path)
+        resolved.append(resolved_path)
+    return resolved
+
+
+def _prepare_scan(root: Path, raw_paths: List[str]) -> Tuple[List[Path], bool]:
+    if raw_paths:
+        return _resolve_scan_paths(root, raw_paths), False
+    return list(_iter_scan_paths(root)), _resolve_cache_enabled()
+
+
+def _resolve_cache_state(root: Path, cache_enabled: bool) -> Tuple[Optional[Path], Optional[dict]]:
+    if not cache_enabled:
+        return None, None
+    cache_path = _resolve_cache_path(root)
+    return cache_path, _load_cache(cache_path)
+
+
+def _check_cache(cache_entries: dict, paths: Iterable[Path]) -> Tuple[bool, str]:
+    fingerprint = _compute_fingerprint(paths)
+    cached = cache_entries.get('bom', {})
+    if cached.get('fingerprint') == fingerprint:
+        emit_line('BOM/line ending cache hit; skipping.')
+        return True, fingerprint
+    return False, fingerprint
+
+
+def _scan_paths(root: Path, paths: Iterable[Path]) -> Tuple[List[Path], List[Path]]:
+    offenders: List[Path] = []
+    crlf_offenders: List[Path] = []
+    for path in paths:
+        has_bom, has_crlf = _scan_file(path)
+        if has_bom:
+            offenders.append(path.relative_to(root))
+        if has_crlf:
+            crlf_offenders.append(path.relative_to(root))
+    return offenders, crlf_offenders
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -136,25 +209,16 @@ def _print_offenders(title: str, offenders: Iterable[Path]) -> None:
 
 def main() -> int:
     root = repo_root()
-    paths = list(_iter_scan_paths(root))
-    cache_enabled = _resolve_cache_enabled()
-    cache_path = _resolve_cache_path(root) if cache_enabled else None
-    cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
-    if cache_enabled and cache_entries is not None:
-        fingerprint = _compute_fingerprint(paths)
-        cached = cache_entries.get('bom', {})
-        if cached.get('fingerprint') == fingerprint:
-            emit_line('BOM/line ending cache hit; skipping.')
+    raw_paths = [arg for arg in sys.argv[1:] if arg]
+    paths, cache_enabled = _prepare_scan(root, raw_paths)
+    cache_path, cache_entries = _resolve_cache_state(root, cache_enabled)
+    fingerprint = None
+    if cache_entries is not None:
+        cache_hit, fingerprint = _check_cache(cache_entries, paths)
+        if cache_hit:
             return 0
 
-    offenders = []
-    crlf_offenders = []
-    for path in paths:
-        has_bom, has_crlf = _scan_file(path)
-        if has_bom:
-            offenders.append(path.relative_to(root))
-        if has_crlf:
-            crlf_offenders.append(path.relative_to(root))
+    offenders, crlf_offenders = _scan_paths(root, paths)
 
     failed = False
     if offenders:
@@ -167,8 +231,8 @@ def main() -> int:
         return 1
 
     emit_line('BOM/line ending check passed.')
-    if cache_enabled and cache_entries is not None:
-        cache_entries['bom'] = {'fingerprint': _compute_fingerprint(paths)}
+    if cache_entries is not None and fingerprint:
+        cache_entries['bom'] = {'fingerprint': fingerprint}
         _save_cache(cache_path, cache_entries)
     return 0
 

@@ -22,6 +22,7 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_stdlib.resources import resolve_resource_path
 
 # ============================================================================
 # Exports
@@ -74,16 +75,17 @@ def compute_hash_text(text: str) -> str:
 
 
 def compute_hash_path(path: str) -> str:
-    """Compute a sha256 hash string for a file on disk.
+    """Compute a sha256 hash string for a file on disk or resource URI.
 
     Args:
-        path: File path to hash.
+        path: File path or resource URI to hash.
 
     Returns:
         sha256 digest prefixed with ``sha256:``.
     """
     path = normalize_non_empty_str(path, field='path')
-    payload = Path(path).read_bytes()
+    resolved = resolve_resource_path(path)
+    payload = Path(resolved).read_bytes()
     return compute_hash_bytes(payload)
 
 

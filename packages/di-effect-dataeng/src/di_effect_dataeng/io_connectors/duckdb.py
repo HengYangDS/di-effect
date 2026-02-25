@@ -16,6 +16,8 @@ from typing import Sequence
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_dataeng.io_connectors.base import _resolve_params
@@ -58,11 +60,17 @@ def read_duckdb_source(
 ) -> object:
     """Read rows from a DuckDB source."""
     params = _resolve_params(metadata, 'source.params')
-    sql_path = metadata.get(SQL_PATH)
+    resource_uri = metadata.get(RESOURCE_URI)
+    sql_path = str(resource_uri) if resource_uri else None
     table = metadata.get('source.table')
+    if RESOURCE_URI not in metadata and SQL_PATH in metadata:
+        raise ValueError('sql.path is deprecated; use resource.uri')
     if not sql_path and not table:
-        message = 'source.table or {0} is required for duckdb source'.format(SQL_PATH)
+        message = 'source.table or {0} is required for duckdb source'.format(RESOURCE_URI)
         raise ValueError(message)
+    resource_type = metadata.get(RESOURCE_TYPE)
+    if resource_type is not None and str(resource_type) != 'sql':
+        raise ValueError('resource.type must be sql for duckdb source')
 
     sql_mode = resolve_sql_mode(metadata)
     sql_params = build_sql_params(metadata)

@@ -30,12 +30,11 @@ Key takeaways:
 
 ```python
 from di_effect_data.pipeline.steps import pipeline, sql_step
-from di_effect_db.script_paths import build_sql_script_path
 
 etl = pipeline("orders_etl").steps(
     sql_step(
         name="extract_orders",
-        path=build_sql_script_path("orders_extract.sql"),
+        resource_uri="res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
         dialect="postgres",
         outputs=("orders_raw",),
     )
@@ -45,18 +44,16 @@ etl = pipeline("orders_etl").steps(
 Preferred helper usage (script paths + metadata keys):
 
 ```python
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.pipeline.steps import extract_step
-from di_effect_db.script_paths import build_sql_script_path
 
 step = extract_step(
     name="extract_orders",
     source={"source.type": "rdbms", "source.table": "orders"},
     outputs=("orders_raw",),
     metadata={
-        SQL_PATH: build_sql_script_path("orders_extract.sql"),
+        RESOURCE_URI: "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
         SQL_DIALECT: "postgres",
     },
 )
@@ -67,13 +64,14 @@ Minimal DSL:
 ```python
 from typing import Mapping
 
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_db.sql import SqlExecutor
 from di_effect_db.sql import build_sql_params
 from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
+from di_effect_stdlib.resources import resolve_resource_path
 
 
 def run_step(
@@ -81,7 +79,8 @@ def run_step(
 ) -> object:
     params = build_sql_params(meta, runtime_ctx)
     mode = resolve_sql_mode(meta)
-    return run_sql_step(executor, path=meta[SQL_PATH], params=params, mode=mode)
+    sql_path = resolve_resource_path(str(meta[RESOURCE_URI]), resource_type="sql")
+    return run_sql_step(executor, path=str(sql_path), params=params, mode=mode)
 ```
 
 Notes:

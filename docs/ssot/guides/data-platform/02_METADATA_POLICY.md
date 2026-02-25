@@ -202,7 +202,7 @@ steps:
 - name: extract_orders
  source:
  type: rdbms
- sql.path: sql/orders_extract.sql
+ resource.uri: res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1
  sql.dialect: postgres
 - name: load_orders
  sink:
@@ -219,7 +219,7 @@ steps:
 - name: extract_orders
    source:
      type: rdbms
-     sql.path: sql/orders_primary.sql
+     resource.uri: res://di-effect/examples/sql/postgres/examples/orders/orders_primary@v1
      sql.dialect: postgres
      source.candidates:
     - s3://raw/orders_backup

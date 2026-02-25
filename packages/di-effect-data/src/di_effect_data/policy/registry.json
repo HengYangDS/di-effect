@@ -274,7 +274,7 @@
       "enum": [],
       "example": "ddb/derive_orders.dos",
       "key": "ddb.script.path",
-      "purpose": "DolphinDB script path.",
+      "purpose": "Deprecated. Use resource.uri.",
       "scope": "step",
       "type": "str"
     },
@@ -995,6 +995,14 @@
     },
     {
       "enum": [],
+      "example": "sha256:...",
+      "key": "resource.cid",
+      "purpose": "Resolved resource content id (sha256).",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": 8,
       "key": "resource.concurrency",
       "purpose": "Concurrency limit.",
@@ -1027,9 +1035,33 @@
     },
     {
       "enum": [],
+      "example": "examples",
+      "key": "resource.pack",
+      "purpose": "Resolved resource pack name.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
       "example": "etl-heavy",
       "key": "resource.queue",
       "purpose": "Execution queue.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "sql",
+      "key": "resource.type",
+      "purpose": "Resolved resource type.",
+      "scope": "step",
+      "type": "str"
+    },
+    {
+      "enum": [],
+      "example": "res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1",
+      "key": "resource.uri",
+      "purpose": "Logical resource URI (primary script reference).",
       "scope": "step",
       "type": "str"
     },
@@ -1381,7 +1413,7 @@
       "enum": [],
       "example": "sql/orders_extract.sql",
       "key": "sql.path",
-      "purpose": "SQL script path.",
+      "purpose": "Deprecated. Use resource.uri.",
       "scope": "step",
       "type": "str"
     },

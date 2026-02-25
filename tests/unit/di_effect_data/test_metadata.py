@@ -13,6 +13,8 @@ import pytest
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.metadata_keys import SQL_PARAMS
@@ -29,8 +31,9 @@ from di_effect_data.metadata_registry.parsing import is_valid_metadata_key
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.metadata_validation import _validate_value_type
 from di_effect_data.metadata_validation import validate_metadata
-from di_effect_db.script_paths import build_ddb_script_path
-from di_effect_db.script_paths import build_sql_script_path
+
+SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/tests/extract@v1'
+DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/tests/job@v1'
 
 # ============================================================================
 # Helpers
@@ -642,9 +645,9 @@ def test_validate_step_semantics_kafka_requires_params():
 def test_validate_step_semantics_sql_ddb_cache_obs():
     issues = validate_metadata(
         {
-            SQL_PATH: build_sql_script_path('extract.sql'),
+            SQL_PATH: 'sql/extract.sql',
             SQL_MODE: 'extract',
-            DDB_SCRIPT_PATH: build_ddb_script_path('job.dos'),
+            DDB_SCRIPT_PATH: 'ddb/job.dos',
             'cache.ttl_s': 0,
             'obs.volume.min': 10,
             'obs.volume.max': 5,
@@ -654,8 +657,14 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         scope='step',
     )
     messages = [issue.message for issue in issues]
-    assert any('{0} is required'.format(SQL_DIALECT) in msg for msg in messages)
-    assert any('{0} is required'.format(DDB_TARGET_TABLE) in msg for msg in messages)
+    assert any('sql.path is deprecated' in msg for msg in messages)
+    assert any('resource.uri is required for SQL steps' in msg for msg in messages)
+    assert any('{0} requires {1}'.format(SQL_MODE, RESOURCE_URI) in msg for msg in messages)
+    assert any('ddb.script.path is deprecated' in msg for msg in messages)
+    assert any(
+        '{0} is required when {1} is set'.format(DDB_TARGET_TABLE, RESOURCE_URI) in msg
+        for msg in messages
+    )
     assert any('cache.ttl_s must be positive' in msg for msg in messages)
     assert any('obs.volume.min cannot exceed obs.volume.max' in msg for msg in messages)
 
@@ -669,14 +678,28 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         scope='step',
     )
     messages = [issue.message for issue in issues]
-    assert any('{0} is required'.format(SQL_PATH) in msg for msg in messages)
-    assert any('{0} is required'.format(DDB_SCRIPT_PATH) in msg for msg in messages)
+    assert any('{0} is required for SQL steps'.format(RESOURCE_URI) in msg for msg in messages)
+    assert any(
+        '{0} is required when {1} is set'.format(RESOURCE_URI, DDB_TARGET_TABLE) in msg
+        for msg in messages
+    )
 
     issues = validate_metadata(
         {
-            SQL_PATH: build_sql_script_path('extract.sql'),
+            RESOURCE_URI: SQL_RESOURCE_URI,
+            RESOURCE_TYPE: 'sql',
             SQL_DIALECT: 'postgres',
-            DDB_SCRIPT_PATH: build_ddb_script_path('job.dos'),
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert issues == []
+
+    issues = validate_metadata(
+        {
+            RESOURCE_URI: DDB_RESOURCE_URI,
+            RESOURCE_TYPE: 'ddb',
             DDB_TARGET_TABLE: 'orders',
         },
         registry=DEFAULT_METADATA_REGISTRY,
@@ -693,7 +716,9 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         strict=True,
         scope='step',
     )
-    assert any('{0} requires {1}'.format(SQL_MODE, SQL_PATH) in issue.message for issue in issues)
+    assert any(
+        '{0} requires {1}'.format(SQL_MODE, RESOURCE_URI) in issue.message for issue in issues
+    )
 
 
 def test_validate_step_semantics_source_and_sink_requirements():
@@ -702,9 +727,9 @@ def test_validate_step_semantics_source_and_sink_requirements():
             {'source.path': '/data/orders.csv', 'sink.path': '/data/out.csv'},
             ['source.type is required', 'sink.type is required'],
         ),
-        ({'source.type': 'rdbms'}, ['source.table or {0} is required'.format(SQL_PATH)]),
-        ({'source.type': 'duckdb'}, ['source.table or {0} is required'.format(SQL_PATH)]),
-        ({'source.type': 'dolphindb'}, ['{0} is required'.format(DDB_SCRIPT_PATH)]),
+        ({'source.type': 'rdbms'}, ['source.table or {0} is required'.format(RESOURCE_URI)]),
+        ({'source.type': 'duckdb'}, ['source.table or {0} is required'.format(RESOURCE_URI)]),
+        ({'source.type': 'dolphindb'}, ['{0} is required'.format(RESOURCE_URI)]),
         ({'source.type': 'file'}, ['source.path is required']),
         (
             {'source.type': 'binlog'},
@@ -729,13 +754,13 @@ def test_validate_step_semantics_source_and_sink_requirements():
     ok_cases = [
         {
             'source.type': 'rdbms',
-            SQL_PATH: build_sql_script_path('extract.sql'),
+            RESOURCE_URI: SQL_RESOURCE_URI,
             SQL_DIALECT: 'postgres',
         },
         {'source.type': 'duckdb', 'source.table': 'orders'},
         {
             'source.type': 'dolphindb',
-            DDB_SCRIPT_PATH: build_ddb_script_path('read_orders.dos'),
+            RESOURCE_URI: DDB_RESOURCE_URI,
             DDB_TARGET_TABLE: 'orders',
         },
         {

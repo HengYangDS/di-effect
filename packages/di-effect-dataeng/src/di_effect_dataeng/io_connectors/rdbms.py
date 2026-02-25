@@ -19,6 +19,8 @@ from typing import Sequence
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_dataeng.io_connectors.base import _normalize_rows
@@ -58,7 +60,7 @@ _IDENTIFIER_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 # ============================================================================
 
 
-def read_rdbms_source(
+def read_rdbms_source(  # noqa: C901 - explicit connector branching
     metadata: Mapping[str, object],
     *,
     executor: Optional[object] = None,
@@ -66,11 +68,17 @@ def read_rdbms_source(
 ) -> object:
     """Read rows from an RDBMS source using SQLAlchemy or sqlite fallback."""
     params = _resolve_params(metadata, 'source.params')
-    sql_path = metadata.get(SQL_PATH)
+    resource_uri = metadata.get(RESOURCE_URI)
+    sql_path = str(resource_uri) if resource_uri else None
     table = metadata.get('source.table')
+    if RESOURCE_URI not in metadata and SQL_PATH in metadata:
+        raise ValueError('sql.path is deprecated; use resource.uri')
     if not sql_path and not table:
-        message = 'source.table or {0} is required for rdbms source'.format(SQL_PATH)
+        message = 'source.table or {0} is required for rdbms source'.format(RESOURCE_URI)
         raise ValueError(message)
+    resource_type = metadata.get(RESOURCE_TYPE)
+    if resource_type is not None and str(resource_type) != 'sql':
+        raise ValueError('resource.type must be sql for rdbms source')
 
     sql_mode = resolve_sql_mode(metadata)
     sql_params = build_sql_params(metadata)
