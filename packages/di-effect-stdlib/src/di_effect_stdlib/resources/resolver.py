@@ -17,6 +17,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 from di_effect_compat import attrs
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -362,7 +363,10 @@ class ResourceResolver:
 
     def _resolve_file_uri(self, value: str) -> ResolvedResource:
         parsed = urlparse(value)
-        path = Path(parsed.path)
+        path_value = url2pathname(parsed.path)
+        if parsed.netloc:
+            path_value = f'//{parsed.netloc}{path_value}'
+        path = Path(path_value)
         return ResolvedResource(value=value, path=path, source='file')
 
     def _registry_path(self) -> Optional[Path]:
