@@ -59,6 +59,13 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         verbose: bool = verbose_option,
         strict: bool = strict_option,
     ) -> None:
+        cache_ctx = plugins.resolve_plugins_cache_context()
+        fingerprint = plugins.compute_plugins_fingerprint() if cache_ctx else None
+        if strict and cache_ctx and fingerprint:
+            cached = plugins.plugins_cache_hit(cache_ctx, fingerprint)
+            if cached:
+                rich_print('CLI plugins cache hit; skipping.')
+                return
         infos = plugins.inspect_plugins(typer, reserved=RESERVED_COMMANDS)
         include_details = verbose or strict
         payload = [info.to_dict(verbose=include_details) for info in infos]
@@ -92,6 +99,8 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
                     dist = item.get('distribution') or 'unknown'
                     version = item.get('version') or 'unknown'
                     rich_print(f'  distribution: {dist} {version}')
+        if cache_ctx and fingerprint:
+            plugins.update_plugins_cache(cache_ctx, fingerprint, ok=not failures)
         if strict and failures:
             rich_print('Plugin check failed.')
             raise typer.Exit(code=1)

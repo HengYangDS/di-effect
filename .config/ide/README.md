@@ -2,6 +2,11 @@
 
 Tracked IDE templates for consistent, cross-platform settings.
 
+## Role
+
+- **Role**: Template inputs (synced from SSOT).
+- **Consumers**: `scripts.run.run_ide_apply` and local IDE settings.
+
 ---
 
 ## PyCharm

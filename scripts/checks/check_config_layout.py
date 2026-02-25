@@ -30,6 +30,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 ROOT_PRE_COMMIT = Path('.pre-commit-config.yaml')
 LEGACY_PRE_COMMIT = Path('.config/lint/pre-commit-config.yaml')
+CONFIG_ROOT = Path('.config')
 TOOLING_CONDA_ENV = Path('.config/tooling/conda/environment.yml')
 RUNTIME_ENV_DIR = Path('.config/env')
 RUNTIME_CONDA_DIR = RUNTIME_ENV_DIR / 'conda'
@@ -56,6 +57,15 @@ LINT_FORBIDDEN_PATHS = [
     LINT_PROSE_DIR / 'vale',
 ]
 LINT_FLAT_DIRS = [LINT_PYTHON_DIR, LINT_PROSE_DIR, LINT_MARKDOWN_DIR]
+CONFIG_ALLOWED_DIRS = {
+    'ci',
+    'env',
+    'ide',
+    'lint',
+    'requirements',
+    'tooling',
+}
+CONFIG_ALLOWED_FILES = {'README.md'}
 
 # ============================================================================
 # Helpers
@@ -70,6 +80,23 @@ def _check_root_files(root: Path) -> list:
         issues.append('Legacy pre-commit config still exists: .config/lint/pre-commit-config.yaml')
     if not (root / TOOLING_CONDA_ENV).is_file():
         issues.append('Missing tooling conda env file: .config/tooling/conda/environment.yml')
+    return issues
+
+
+def _check_config_root_entries(root: Path) -> list:
+    issues = []
+    config_root = root / CONFIG_ROOT
+    if not config_root.is_dir():
+        issues.append('Missing config root directory: .config')
+        return issues
+    for entry in config_root.iterdir():
+        rel = entry.relative_to(root).as_posix()
+        if entry.is_dir():
+            if entry.name not in CONFIG_ALLOWED_DIRS:
+                issues.append(f'Unexpected config directory: {rel}')
+            continue
+        if entry.is_file() and entry.name not in CONFIG_ALLOWED_FILES:
+            issues.append(f'Unexpected config file: {rel}')
     return issues
 
 
@@ -171,6 +198,7 @@ def main() -> int:
     root = repo_root()
     issues = []
     issues.extend(_check_root_files(root))
+    issues.extend(_check_config_root_entries(root))
     issues.extend(_check_runtime_env(root))
     issues.extend(_check_legacy_ide_module(root))
     issues.extend(_check_lint_baselines(root))

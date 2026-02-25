@@ -1,7 +1,7 @@
 # Guides - Performance
 
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-25
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 - **Back**: [../README.md](../README.md)
@@ -13,6 +13,9 @@ deployments.
 
 **Philosophy**: Use standard tooling (pytest-benchmark) and clear separation of concerns (tests /
 tools / data / docs).
+
+Perf observability for developer workflows (policy/tests) is tracked under `var/reports/perf/`
+(local, gitignored). Use these baselines to spot regressions in gate runtime.
 
 ---
 

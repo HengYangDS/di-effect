@@ -3,16 +3,24 @@
 Non-runtime configs and templates live here to keep the repo root minimal. These files are required
 by policy gates and CI templates but optional for day-to-day development.
 
+## Layer Model
+
+- **Source**: Curated inputs (human-maintained templates and configs).
+- **Generated**: Script outputs derived from SSOT (regenerate, do not edit by hand).
+- **Consumers**: The scripts, hooks, or external systems that read the config.
+
+---
+
 ## Directory Map
 
-| Path                    | Purpose                                            | Source/Notes                                                   |
-| ----------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
-| `.config/ci/`           | CI templates (GitHub, GitLab, Makefile, Renovate). | Copy into actual CI config; see `.config/ci/README.md`.        |
-| `.config/env/`          | Runtime `.env` templates.                          | `.env` only; enforced by `scripts.checks.check_config_layout`. |
-| `.config/ide/pycharm/`  | PyCharm template.                                  | Sync via `make ide-sync`, apply via `make ide-apply`.          |
-| `.config/lint/`         | Lint/format configs.                               | Baselines and Vale styles live in `rules/lint/`.               |
-| `.config/requirements/` | Generated requirement manifests.                   | RUN-61/RUN-63/RUN-72/RUN-73. Do not edit by hand.              |
-| `.config/tooling/`      | Tooling env manifests (for example, Conda).        | See `.config/tooling/README.md`.                               |
+| Path                    | Role      | Source of Truth                                | Primary Consumers                           |
+| ----------------------- | --------- | ---------------------------------------------- | ------------------------------------------- |
+| `.config/ci/`           | Source    | Curated CI templates                           | External CI configs, policy/test pipelines  |
+| `.config/env/`          | Source    | Runtime `.env` templates                       | Integration stack + runtime tooling         |
+| `.config/ide/pycharm/`  | Template  | SSOT + synced IDE defaults                     | `scripts.run.run_ide_apply`, local `.idea/` |
+| `.config/lint/`         | Source    | Lint/format configs                            | Pre-commit + `scripts.run.run_*` lint gates |
+| `.config/requirements/` | Generated | `pyproject.toml` + RUN-61/RUN-63/RUN-72/RUN-73 | ENV-02/03/04/17/18 + CI install steps       |
+| `.config/tooling/`      | Source    | Tooling env manifests (conda/venv templates)   | ENV-01 + local tooling bootstrap            |
 
 ---
 
@@ -23,6 +31,7 @@ by policy gates and CI templates but optional for day-to-day development.
 - Runtime templates live only under `.config/env/`; tooling envs live under `.config/tooling/`.
 - Lint baselines belong to `rules/lint/baselines/`, not `.config/lint/`.
 - Requirements files are generated from `pyproject.toml`; regenerate instead of editing by hand.
+- `.config/` is a curated config surface. Do not store runtime artifacts or outputs here.
 
 ---
 
@@ -33,6 +42,11 @@ by policy gates and CI templates but optional for day-to-day development.
 - Install: ENV-19. Hooks: RUN-93. Run all: RUN-96.
 - Markdown checks run via `scripts.run.run_doc_checks_fast` (hook: `doc-checks-fast`).
 - Doc metrics are a manual hook (`pre-commit run --all-files --hook-stage manual`).
+
+### Root placement (why `.pre-commit-config.yaml` is here)
+
+- pre-commit discovers configs by walking upward from the git root; keeping the file at the repo
+  root avoids tool-specific flags and keeps hooks consistent across clones.
 
 ### CI templates
 

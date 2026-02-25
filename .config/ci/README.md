@@ -3,6 +3,13 @@
 Platform-agnostic CI templates for policy, tests, and compatibility gates. Copy and customize the
 file that matches your hosting platform.
 
+## Role
+
+- **Role**: Source templates (curated).
+- **Consumers**: `.github/workflows/`, `.gitlab-ci.yml`, or external CI configs.
+
+---
+
 ## Templates
 
 - github-actions.yml.template

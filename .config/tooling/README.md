@@ -2,6 +2,11 @@
 
 Developer tooling environment manifests (not runtime `.env` templates).
 
+## Role
+
+- **Role**: Source manifests for local dev tooling.
+- **Consumers**: ENV-01 + bootstrap tooling.
+
 ---
 
 ## Rules

@@ -2,6 +2,13 @@
 
 Generated dependency snapshots derived from `pyproject.toml`.
 
+## Role
+
+- **Role**: Generated outputs (do not edit by hand).
+- **Consumers**: ENV-02/03/04/17/18 + CI install steps.
+
+---
+
 ## Files
 
 - `requirements-dev.txt`: dev requirements (RUN-61).

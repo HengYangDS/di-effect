@@ -1,7 +1,7 @@
 # Testing Strategy
 
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-25
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -142,6 +142,21 @@ Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Gu
 
 Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07. See
 [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
+
+---
+
+## Coverage Targets and Hotspots
+
+- Targets: line >= 95%, branch >= 90%, critical paths >= 100%.
+- Use `var/reports/tests/coverage.xml` (RUN-10) to identify hotspots before adding regressions.
+
+Current hotspot clusters to prioritize when adding regression tests:
+
+- `packages/di-effect-core/src/di_effect_core/serde/` (core serialization)
+- `packages/di-effect-core/src/di_effect_core/result/safe.py` (Result wrappers)
+- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/` (connector adapters)
+- `packages/di-effect-data/src/di_effect_data/memmap/` (memmap storage)
+- `packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py` (path scanning helpers)
 
 ---
 

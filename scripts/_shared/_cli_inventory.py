@@ -5,6 +5,7 @@
 # ============================================================================
 
 import ast
+import hashlib
 import json
 import os
 import re
@@ -31,6 +32,7 @@ from ._script_utils import package_module_path
 __all__ = [
     'CliEntry',
     'build_cli_inventory',
+    'collect_cli_docstring_fingerprints',
     'is_cli_script',
     'iter_cli_scripts',
 ]
@@ -84,6 +86,25 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
     _finalize_docstring_cache(cache_ctx)
     entries.sort(key=lambda item: item.command)
     return entries
+
+
+def collect_cli_docstring_fingerprints(root: Path) -> Optional[List[str]]:
+    """Return docstring fingerprint tokens for CLI sources when cache enabled."""
+    cache_ctx = _resolve_docstring_cache(root)
+    if cache_ctx is None:
+        return None
+    tokens: List[str] = []
+    for path in iter_cli_scripts(root):
+        doc = _module_docstring(path, cache_ctx=cache_ctx)
+        digest = hashlib.sha256(doc.encode('utf-8')).hexdigest()
+        tokens.append('{0}:{1}'.format(path.as_posix(), digest))
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if doctor_path.exists():
+        doc = _module_docstring(doctor_path, cache_ctx=cache_ctx)
+        digest = hashlib.sha256(doc.encode('utf-8')).hexdigest()
+        tokens.append('{0}:{1}'.format(doctor_path.as_posix(), digest))
+    _finalize_docstring_cache(cache_ctx)
+    return tokens
 
 
 # ============================================================================

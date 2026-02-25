@@ -1408,7 +1408,11 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
             'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
         },
         'Check CLI config wiring': {
+            'DI_EFFECT_CLI_CONFIG_CACHE': '1',
             'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
+        },
+        'Check CLI framework': {
+            'DI_EFFECT_CLI_FRAMEWORK_CACHE': '1',
         },
         'Check CLI completions': {
             'DI_EFFECT_CLI_COMPLETIONS_CACHE': '1',
@@ -1419,6 +1423,9 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
             'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
             'DI_EFFECT_CLI_DOCSTRING_CACHE': '1',
             'DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED': '1',
+        },
+        'Check CLI plugins': {
+            'DI_EFFECT_CLI_PLUGINS_CACHE': '1',
         },
         'Check markdown lint': {
             'DI_EFFECT_MARKDOWN_LINT_CACHE': '1',

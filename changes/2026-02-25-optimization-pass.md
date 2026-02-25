@@ -12,6 +12,11 @@
 - Fixed SQL builder wildcard matching for `table.*` column selectors.
 - Expanded SQL builder/SQLite pragma tests to close coverage gaps and validate error paths.
 - Hardened Result outcome caching to survive outcome module reloads.
+- Clarified `.config` governance and enforced allowed config entries.
+- Tightened docstring lint strictness (Google style + style mismatch checks).
+- Accelerated pre-commit mypy by scoping to package files and changed inputs.
+- Added Result safe default-exception coverage tests and refreshed testing/perf guidance.
+- Refined CLI config/cache checks and docstrings to satisfy lint/format policies.
 - Added helper-based SQL metadata snippet to the SQL/DolphinDB connector guide.
 - Documented policy env coverage changes and CI-disabled status in planning/runbook/perf docs.
 - Enabled Sphinx autodoc/numerical docstring support and added portal/API navigation stubs.
@@ -20,18 +25,35 @@
 
 ## Impacted Modules
 
+- `.pre-commit-config.yaml`
 - `scripts/run/run_policy.py`
+- `scripts/checks/check_config_layout.py`
+- `scripts/checks/check_cli_config.py`
+- `scripts/checks/check_cli_framework.py`
+- `packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py`
 - `packages/di-effect-db/src/di_effect_db/sql_builder.py`
 - `packages/di-effect-core/src/di_effect_core/result/base.py`
 - `packages/di-effect-core/src/di_effect_core/result/outcomes.py`
 - `packages/di-effect-core/src/di_effect_core/result/combinators.py`
 - `tests/unit/di_effect_db/test_sql_builder.py`
 - `tests/unit/di_effect_db/test_sqlite_pragmas.py`
+- `tests/unit/di_effect_core/test_result.py`
+- `.config/README.md`
+- `.config/ci/README.md`
+- `.config/env/README.md`
+- `.config/ide/README.md`
+- `.config/lint/README.md`
+- `.config/lint/python/README.md`
+- `.config/requirements/README.md`
+- `.config/tooling/README.md`
 - `docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`
+- `docs/ssot/guides/reference/04_TESTING_STRATEGY.md`
 - `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`
 - `docs/ssot/planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
 - `docs/ssot/guides/perf/04_CI_INTEGRATION.md`
+- `docs/ssot/guides/perf/README.md`
 - `docs/README.md`
 - `docs/conf.py`
 - `docs/index.rst`
@@ -39,6 +61,7 @@
 - `docs/api/index.rst`
 - `docs/api/di_effect_core.rst`
 - `docs/portal/README.md`
+- `pyproject.toml`
 
 ---
 
@@ -51,6 +74,7 @@
 ## Risks
 
 - Policy defaults now scope doc/mypy checks to changed files unless scheduled mode is used.
+- Pre-commit mypy now scopes to package files/changes (full mypy remains in RUN-01).
 
 ---
 

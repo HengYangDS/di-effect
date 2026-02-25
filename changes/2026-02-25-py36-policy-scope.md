@@ -32,6 +32,8 @@
 - Parallelized CLI inventory parsing with configurable jobs.
 - Added CLI script detection caching for faster CLI gates.
 - Added CLI inventory docstring caching and optional format skip.
+- Added CLI config/framework caches and CLI plugins cache.
+- CLI inventory fingerprinting now prefers docstring hashes when cached.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
 - Added docs and architecture jobs to the GitHub Actions template.
 
@@ -87,6 +89,12 @@
   `DI_EFFECT_CLI_DOCSTRING_CACHE_PATH`).
 - CLI inventory can skip formatting when unchanged via
   `DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED`.
+- CLI config wiring caching uses `DI_EFFECT_CLI_CONFIG_CACHE` (and optional
+  `DI_EFFECT_CLI_CONFIG_CACHE_PATH`).
+- CLI framework caching uses `DI_EFFECT_CLI_FRAMEWORK_CACHE` (and optional
+  `DI_EFFECT_CLI_FRAMEWORK_CACHE_PATH`).
+- CLI plugins caching uses `DI_EFFECT_CLI_PLUGINS_CACHE` (and optional
+  `DI_EFFECT_CLI_PLUGINS_CACHE_PATH`).
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
@@ -122,6 +130,9 @@
 - CLI script detection can reuse cached results via `DI_EFFECT_CLI_SCRIPT_CACHE`.
 - CLI inventory can reuse cached docstrings for unchanged CLI scripts.
 - CLI inventory can skip mdformat when the inventory block is unchanged.
+- CLI inventory fingerprinting uses docstring hashes when the docstring cache is enabled.
+- CLI config/framework checks can reuse cached results in fast policy runs.
+- CLI plugins checks can reuse cached results in fast policy runs.
 
 ---
 

@@ -244,6 +244,11 @@ def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) 
     if not _append_stat_tokens(tokens, [runbook.resolve()]):
         return None
 
+    docstring_tokens = cli_inventory.collect_cli_docstring_fingerprints(root)
+    if docstring_tokens is not None:
+        tokens.extend(sorted(docstring_tokens))
+        return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
     sources = _collect_cli_sources(root)
     if not _append_stat_tokens(tokens, sorted(sources)):
         return None

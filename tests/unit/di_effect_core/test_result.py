@@ -196,6 +196,29 @@ def test_safe_helpers_error_paths():
     assert flat_error.audit_metadata['b'] == 2
 
 
+def test_safe_helpers_default_exceptions():
+    @safe()
+    def fail_type() -> int:
+        raise TypeError('boom')
+
+    assert fail_type().is_failure()
+
+    success = Result.success(1, tracing={'a': 1})
+
+    def explode(_value: int) -> int:
+        raise ValueError('boom')
+
+    mapped = map_safe(success, explode)
+    assert mapped.is_failure()
+    assert mapped.tracing_context['a'] == 1
+
+    def explode_flat(_value: int):
+        raise ValueError('boom')
+
+    flat_mapped = flat_map_safe(success, explode_flat)
+    assert flat_mapped.is_failure()
+
+
 def test_to_log_dict_redacts_metadata():
     result = Result.success(1, tracing={'token': 'secret', 'ok': True}, audit={'id': 3})
     payload = to_log_dict(result, redact_keys={'token'})

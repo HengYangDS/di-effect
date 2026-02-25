@@ -421,6 +421,20 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 ---
 
+## CI Local Equivalents
+
+CI workflows are disabled; use these local commands instead.
+
+| CI Job         | Local Command                          | Notes  |
+| -------------- | -------------------------------------- | ------ |
+| Policy gates   | `python -m scripts.run.run_policy`     | RUN-01 |
+| Tests          | `python -m scripts.run.run_tests`      | RUN-10 |
+| Docs checks    | `python -m scripts.run.run_doc_checks` | RUN-16 |
+| Lint + format  | `make lint`                            | RUN-76 |
+| Pre-commit all | `python -m pre_commit run --all-files` | RUN-96 |
+
+---
+
 ## Environment Flags (Selected)
 
 - `DI_EFFECT_DIFF_BASE`: base ref for `run_changed_tests.py`.

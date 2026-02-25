@@ -3,6 +3,11 @@
 Runtime `.env` templates for applications and integration stacks. Tooling environments live under
 `.config/tooling/`.
 
+## Role
+
+- **Role**: Source templates for runtime envs.
+- **Consumers**: integration stack + runtime tooling (never CI locks).
+
 ---
 
 ## Rules

@@ -4,15 +4,20 @@
 # Imports
 # ============================================================================
 
+import hashlib
+import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._cli_inventory import iter_cli_scripts
 from scripts._shared._config import CONFIG_OPTION
@@ -36,6 +41,10 @@ REQUIRED_TOKENS = (
 )
 SCRIPT_PATH_TOKEN = 'script_path=Path(__file__)'
 DOC_PATH = Path('docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md')
+CACHE_ENV = 'DI_EFFECT_CLI_CONFIG_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_CLI_CONFIG_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/cli_config.json')
 
 # ============================================================================
 # CLI
@@ -76,15 +85,101 @@ def _missing_tokens(text: str) -> List[str]:
     return missing
 
 
-def _run() -> int:
-    """Run."""
-    root = repo_root()
-    failures: List[str] = []
+def _resolve_cache_enabled() -> bool:
+    raw = os.environ.get(CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
 
+
+def _resolve_cache_path(root: Path) -> Path:
+    raw = os.environ.get(CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (root / DEFAULT_CACHE_PATH).resolve()
+
+
+def _cache_key() -> str:
+    return 'cli_config'
+
+
+def _load_cache(path: Path) -> dict:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    if payload.get('version') != CACHE_VERSION:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_cache(path: Path, entries: dict) -> None:
+    payload = {'version': CACHE_VERSION, 'entries': entries}
+    write_text(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
+
+
+def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
+    for path in paths:
+        try:
+            stat = path.stat()
+        except OSError:
+            return False
+        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+    return True
+
+
+def _compute_fingerprint(root: Path) -> Optional[str]:
+    tokens = ['version:{0}'.format(CACHE_VERSION)]
+    if not _append_stat_tokens(tokens, [Path(__file__).resolve()]):
+        return None
+    doc_path = root / DOC_PATH
+    if doc_path.exists() and not _append_stat_tokens(tokens, [doc_path.resolve()]):
+        return None
+    sources = [path.resolve() for path in iter_cli_scripts(root)]
+    if sources and not _append_stat_tokens(tokens, sorted(sources)):
+        return None
+    if not sources:
+        tokens.append('sources:none')
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
+def _resolve_cache_state(root: Path) -> Tuple[Optional[Path], Optional[dict]]:
+    if not _resolve_cache_enabled():
+        return None, None
+    cache_path = _resolve_cache_path(root)
+    if not cache_path:
+        return None, None
+    return cache_path, _load_cache(cache_path)
+
+
+def _resolve_cache_fingerprint(
+    root: Path, cache_entries: Optional[dict]
+) -> Tuple[Optional[str], bool]:
+    if cache_entries is None:
+        return None, False
+    fingerprint = _compute_fingerprint(root)
+    if not fingerprint:
+        return None, False
+    cached = cache_entries.get(_cache_key(), {})
+    return fingerprint, cached.get('fingerprint') == fingerprint
+
+
+def _collect_failures(root: Path) -> List[str]:
+    failures: List[str] = []
     doc_path = root / DOC_PATH
     if not doc_path.exists():
         failures.append('Missing CLI config doc: {0}'.format(DOC_PATH.as_posix()))
-
     for path in iter_cli_scripts(root):
         try:
             text = read_text(path, encoding='utf-8-sig')
@@ -94,12 +189,27 @@ def _run() -> int:
         if missing:
             rel = path.relative_to(root).as_posix()
             failures.append('{0} missing: {1}'.format(rel, ', '.join(missing)))
+    return failures
 
+
+def _run() -> int:
+    """Run."""
+    root = repo_root()
+    cache_path, cache_entries = _resolve_cache_state(root)
+    fingerprint, cache_hit = _resolve_cache_fingerprint(root, cache_entries)
+    if cache_hit:
+        emit_line('CLI config wiring cache hit; skipping.')
+        return 0
+
+    failures = _collect_failures(root)
     if failures:
         emit_line('CLI config wiring issues:')
         for message in failures:
             emit_line('- {0}'.format(message))
         return 1
+    if cache_entries is not None and cache_path is not None and fingerprint:
+        cache_entries[_cache_key()] = {'fingerprint': fingerprint}
+        _save_cache(cache_path, cache_entries)
     emit_line('CLI config wiring check passed.')
     return 0
 

@@ -2,6 +2,11 @@
 
 Centralized linting and formatting configs used by repo tooling and pre-commit hooks.
 
+## Role
+
+- **Role**: Source configuration (curated inputs).
+- **Consumers**: pre-commit hooks, `scripts.run.run_*`, and policy gates.
+
 ---
 
 ## Layout
@@ -28,6 +33,7 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 - Baselines live under `rules/lint/baselines/` (Vale + pydoclint).
 - Vale styles live under `rules/lint/vale/styles/`.
 - Docstring lint config lives in `pyproject.toml` under `tool.pydoclint`.
+- Docstring style is Google, enforced by ruff + pydoclint.
 
 ---
 

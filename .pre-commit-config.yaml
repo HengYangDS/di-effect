@@ -46,9 +46,10 @@ repos:
         types: [python]
       - id: mypy
         name: Mypy type check (SSOT)
-        entry: python -m scripts.run.run_mypy
+        entry: python -m scripts.run.run_mypy --no-daemon
         language: system
-        pass_filenames: false
+        pass_filenames: true
+        files: ^packages/
         types: [python]
       - id: check-module-layout
         name: Check module layout (RUN-95)

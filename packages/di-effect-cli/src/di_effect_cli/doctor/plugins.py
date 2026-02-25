@@ -9,7 +9,10 @@ Boundary: Does not execute plugin code beyond inspection.
 # Imports
 # ============================================================================
 
+import hashlib
+import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -36,10 +39,23 @@ from di_effect_core.optional.core import require_callable
 # ============================================================================
 
 __all__ = [
+    'compute_plugins_fingerprint',
     'inspect_plugins',
+    'plugins_cache_hit',
     'register_plugins',
+    'resolve_plugins_cache_context',
+    'update_plugins_cache',
     'write_plugin_snapshot',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+PLUGIN_CACHE_ENV = 'DI_EFFECT_CLI_PLUGINS_CACHE'
+PLUGIN_CACHE_PATH_ENV = 'DI_EFFECT_CLI_PLUGINS_CACHE_PATH'
+PLUGIN_CACHE_VERSION = 1
+DEFAULT_PLUGIN_CACHE_PATH = Path('var/cache/cli_plugins.json')
 
 # ============================================================================
 # Public API
@@ -78,9 +94,141 @@ def register_plugins(app, typer) -> None:
     _register_plugins(app, typer)
 
 
+def resolve_plugins_cache_context() -> Optional[dict]:
+    """Return plugin cache context when enabled.
+
+    Returns:
+        Optional[dict]: Cache context payload with path + entries, or None.
+    """
+    if not _resolve_plugin_cache_enabled():
+        return None
+    cache_path = _resolve_plugin_cache_path()
+    entries = _load_plugin_cache(cache_path)
+    return {'path': cache_path, 'entries': entries}
+
+
+def compute_plugins_fingerprint() -> Optional[str]:
+    """Return plugins fingerprint for caching.
+
+    Returns:
+        Optional[str]: Fingerprint string for the current plugin set.
+    """
+    tokens = ['version:{0}'.format(PLUGIN_CACHE_VERSION)]
+    entry_tokens = [_entrypoint_token(ep) for ep in _iter_entry_points(PLUGIN_GROUP)]
+    tokens.extend(sorted(entry_tokens))
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
+def plugins_cache_hit(cache_ctx: Optional[dict], fingerprint: Optional[str]) -> Optional[dict]:
+    """Return cached entry when fingerprint matches and ok.
+
+    Args:
+        cache_ctx (Optional[dict]): Cache context dictionary (or None when cache is disabled).
+        fingerprint (Optional[str]): Expected fingerprint to match.
+
+    Returns:
+        Optional[dict]: Cached entry when a valid hit is found.
+    """
+    if not cache_ctx or not fingerprint:
+        return None
+    cached = cache_ctx['entries'].get(_cache_key(), {})
+    if cached.get('fingerprint') == fingerprint and cached.get('ok'):
+        return cached
+    return None
+
+
+def update_plugins_cache(cache_ctx: Optional[dict], fingerprint: Optional[str], ok: bool) -> None:
+    """Update plugin cache entry.
+
+    Args:
+        cache_ctx (Optional[dict]): Cache context dictionary (or None when cache is disabled).
+        fingerprint (Optional[str]): Fingerprint for the current plugin set.
+        ok (bool): Whether the inspection succeeded.
+    """
+    if not cache_ctx or not fingerprint:
+        return
+    cache_ctx['entries'][_cache_key()] = {'fingerprint': fingerprint, 'ok': ok}
+    _save_plugin_cache(cache_ctx['path'], cache_ctx['entries'])
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _resolve_plugin_cache_enabled() -> bool:
+    raw = os.environ.get(PLUGIN_CACHE_ENV)
+    if raw is None:
+        return False
+    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _resolve_plugin_cache_path() -> Path:
+    raw = os.environ.get(PLUGIN_CACHE_PATH_ENV)
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (Path.cwd() / DEFAULT_PLUGIN_CACHE_PATH).resolve()
+
+
+def _cache_key() -> str:
+    return 'cli_plugins'
+
+
+def _load_plugin_cache(path: Path) -> dict:
+    try:
+        content = path.read_text(encoding='utf-8')
+    except OSError:
+        return {}
+    try:
+        payload = json.loads(content)
+    except json.JSONDecodeError:
+        return {}
+    if payload.get('version') != PLUGIN_CACHE_VERSION:
+        return {}
+    entries = payload.get('entries', {})
+    return entries if isinstance(entries, dict) else {}
+
+
+def _save_plugin_cache(path: Path, entries: dict) -> None:
+    payload = {'version': PLUGIN_CACHE_VERSION, 'entries': entries}
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(payload, indent=2, sort_keys=True) + '\n',
+            encoding='utf-8',
+        )
+    except OSError:
+        return
+
+
+def _entrypoint_token(ep: object) -> str:
+    name = getattr(ep, 'name', None) or 'unknown'
+    value, dist_name, dist_version = _entrypoint_details(ep)
+    module = None
+    if value:
+        module = value.split(':', 1)[0]
+    module = module or getattr(ep, 'module', None)
+    origin_token = _entrypoint_origin_token(module)
+    token = '{0}:{1}:{2}:{3}'.format(name, value or '', dist_name or '', dist_version or '')
+    if origin_token:
+        token = '{0}:{1}'.format(token, origin_token)
+    return token
+
+
+def _entrypoint_origin_token(module: Optional[str]) -> Optional[str]:
+    if not module:
+        return None
+    try:
+        spec = importlib.util.find_spec(module)
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin:
+        return None
+    try:
+        stat = Path(spec.origin).stat()
+    except OSError:
+        return None
+    return '{0}:{1}:{2}'.format(spec.origin, stat.st_mtime_ns, stat.st_size)
 
 
 def _iter_entry_points(group: str) -> Iterable[object]:

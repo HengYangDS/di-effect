@@ -2,6 +2,13 @@
 
 Configs for Python-focused linting and architecture checks.
 
+## Role
+
+- **Role**: Source configuration (curated inputs).
+- **Consumers**: pre-commit + policy gates (RUN-01) + direct runbook commands.
+
+---
+
 ## Files
 
 - `bandit.toml`: Bandit config (`scripts.run.run_bandit`).
@@ -19,6 +26,12 @@ Configs for Python-focused linting and architecture checks.
 - Style lint: ruff pydocstyle/pydoclint (`python -m ruff check`), Google convention.
 - Signature lint: pydoclint (`scripts.run.run_pydoclint`), Google style + baseline.
 - Coverage: docstr-coverage (`scripts.run.run_docstr_coverage`).
+
+Strictness notes:
+
+- Google style is enforced end-to-end (ruff pydocstyle + pydoclint).
+- Pydoclint validates argument/return/yield consistency and style match.
+- Docstring coverage remains policy-gated (target: 95%+).
 
 ---
 
