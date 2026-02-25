@@ -130,3 +130,83 @@ def test_plugins_command_manifest_errors(monkeypatch):
     result = CliRunner().invoke(cli, ['doctor', 'plugins', '--verbose'])
     assert result.exit_code == 0
     assert 'manifest.' in result.output
+
+
+def test_plugins_command_json_output(monkeypatch):
+    import typer
+
+    class DummyEntryPoint:
+        def __init__(self, name, target):
+            self.name = name
+            self._target = target
+
+        def load(self):
+            return self._target
+
+    entries = [DummyEntryPoint('alpha', typer.Typer())]
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'plugins', '--json'])
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['plugins'][0]['name'] == 'alpha'
+
+
+def test_plugins_command_json_strict_failure(monkeypatch, tmp_path):
+    class DummyEntryPoint:
+        def __init__(self, name, target):
+            self.name = name
+            self._target = target
+
+        def load(self):
+            return self._target
+
+    entries = [DummyEntryPoint('bad', object())]
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    monkeypatch.setenv('DI_EFFECT_EVIDENCE_DIR', str(tmp_path))
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'plugins', '--json', '--check'])
+    assert result.exit_code == 1
+    payload = json.loads(result.output)
+    assert payload['plugins'][0]['status'] == 'invalid'
+
+
+def test_plugins_command_strict_cache_hit(monkeypatch, tmp_path):
+    cache_path = tmp_path / 'cli_plugins.json'
+    plugins._save_plugin_cache(cache_path, {'cli_plugins': {'fingerprint': 'abc', 'ok': True}})
+    monkeypatch.setenv(plugins.PLUGIN_CACHE_ENV, '1')
+    monkeypatch.setenv(plugins.PLUGIN_CACHE_PATH_ENV, str(cache_path))
+    monkeypatch.setattr(plugins, 'compute_plugins_fingerprint', lambda: 'abc')
+    monkeypatch.setattr(
+        plugins,
+        'inspect_plugins',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('inspect called')),
+    )
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'plugins', '--check'])
+    assert result.exit_code == 0
+    assert 'CLI plugins cache hit; skipping.' in result.output
+
+
+def test_plugins_command_updates_cache(monkeypatch, tmp_path):
+    import typer
+
+    class DummyEntryPoint:
+        def __init__(self, name, target):
+            self.name = name
+            self._target = target
+
+        def load(self):
+            return self._target
+
+    entries = [DummyEntryPoint('alpha', typer.Typer())]
+    cache_path = tmp_path / 'cli_plugins.json'
+    monkeypatch.setenv(plugins.PLUGIN_CACHE_ENV, '1')
+    monkeypatch.setenv(plugins.PLUGIN_CACHE_PATH_ENV, str(cache_path))
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: entries)
+    monkeypatch.setattr(plugins, 'compute_plugins_fingerprint', lambda: 'abc')
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'plugins'])
+    assert result.exit_code == 0
+    loaded = plugins._load_plugin_cache(cache_path)
+    assert loaded['cli_plugins']['fingerprint'] == 'abc'

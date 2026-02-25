@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-02-25
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
-- **Version**: 2.56
+- **Version**: 2.57
 - **Decision Date**: 2026-02-10
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
@@ -227,7 +227,8 @@ P2:
 
 - Expand migration/enterprise rollout templates (completed 2026-02-24; see
   guides/usage/02_MIGRATION_GUIDE.md).
-- Maintain data-platform CDC/PIT PoC smoke tests.
+- Maintain data-platform CDC/PIT PoC smoke tests (last refresh 2026-02-25; evidence
+  var/evidence/2026-02-25_cdc_pit_smoke/pipeline-specs.log).
 
 ---
 
@@ -249,6 +250,7 @@ Path (single runtime truth throughout):
 
 | Version | Date       | Notes                                                                                      |
 | ------- | ---------- | ------------------------------------------------------------------------------------------ |
+| 2.57    | 2026-02-25 | Refresh CDC/PIT PoC smoke evidence.                                                        |
 | 2.56    | 2026-02-25 | Refresh perf profiling benchmarks + data platform example evidence.                        |
 | 2.55    | 2026-02-25 | Refresh observability label normalization evidence.                                        |
 | 2.54    | 2026-02-24 | Expand migration/enterprise rollout template guidance.                                     |

@@ -4,7 +4,9 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -181,3 +183,94 @@ def test_write_plugin_snapshot_oserror(monkeypatch, tmp_path):
         plugins.Path, 'write_text', lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError('boom'))
     )
     plugins.write_plugin_snapshot([{'name': 'demo'}])
+
+
+def test_resolve_plugin_cache_enabled(monkeypatch):
+    monkeypatch.delenv(plugins.PLUGIN_CACHE_ENV, raising=False)
+    assert plugins._resolve_plugin_cache_enabled() is False
+    monkeypatch.setenv(plugins.PLUGIN_CACHE_ENV, 'yes')
+    assert plugins._resolve_plugin_cache_enabled() is True
+
+
+def test_resolve_plugin_cache_path_env(monkeypatch, tmp_path):
+    cache_path = tmp_path / 'cache.json'
+    monkeypatch.setenv(plugins.PLUGIN_CACHE_PATH_ENV, str(cache_path))
+    assert plugins._resolve_plugin_cache_path() == cache_path.resolve()
+
+
+def test_load_plugin_cache_invalid_json(tmp_path):
+    cache_path = tmp_path / 'cache.json'
+    cache_path.write_text('{bad', encoding='utf-8')
+    assert plugins._load_plugin_cache(cache_path) == {}
+
+
+def test_load_plugin_cache_wrong_version(tmp_path):
+    cache_path = tmp_path / 'cache.json'
+    cache_path.write_text('{"version": 0, "entries": {"x": 1}}', encoding='utf-8')
+    assert plugins._load_plugin_cache(cache_path) == {}
+
+
+def test_load_plugin_cache_entries_not_mapping(tmp_path):
+    cache_path = tmp_path / 'cache.json'
+    cache_path.write_text('{"version": 1, "entries": []}', encoding='utf-8')
+    assert plugins._load_plugin_cache(cache_path) == {}
+
+
+def test_save_and_load_plugin_cache(tmp_path):
+    cache_path = tmp_path / 'cache.json'
+    entries = {'cli_plugins': {'fingerprint': 'abc', 'ok': True}}
+    plugins._save_plugin_cache(cache_path, entries)
+    assert plugins._load_plugin_cache(cache_path) == entries
+
+
+def test_resolve_plugins_cache_context_enabled(monkeypatch, tmp_path):
+    cache_path = tmp_path / 'cli_plugins.json'
+    plugins._save_plugin_cache(cache_path, {})
+    monkeypatch.setenv(plugins.PLUGIN_CACHE_ENV, '1')
+    monkeypatch.setenv(plugins.PLUGIN_CACHE_PATH_ENV, str(cache_path))
+    ctx = plugins.resolve_plugins_cache_context()
+    assert ctx is not None
+    assert ctx['path'] == cache_path.resolve()
+    assert ctx['entries'] == {}
+
+
+def test_plugins_cache_hit_and_update(tmp_path):
+    cache_path = tmp_path / 'cache.json'
+    cache_ctx = {'path': cache_path, 'entries': {}}
+    assert plugins.plugins_cache_hit(cache_ctx, 'abc') is None
+    plugins.update_plugins_cache(cache_ctx, 'abc', ok=True)
+    loaded = plugins._load_plugin_cache(cache_path)
+    assert loaded['cli_plugins']['fingerprint'] == 'abc'
+    assert plugins.plugins_cache_hit({'entries': loaded}, 'abc') is not None
+
+
+def test_entrypoint_origin_token(monkeypatch, tmp_path):
+    target = tmp_path / 'demo.py'
+    target.write_text('value = 1', encoding='utf-8')
+    monkeypatch.setattr(
+        importlib.util, 'find_spec', lambda _module: SimpleNamespace(origin=str(target))
+    )
+    token = plugins._entrypoint_origin_token('demo')
+    assert token is not None
+    assert str(target) in token
+
+
+def test_entrypoint_origin_token_missing_module():
+    assert plugins._entrypoint_origin_token(None) is None
+
+
+def test_compute_plugins_fingerprint_stable(monkeypatch):
+    class DummyEp:
+        name = 'alpha'
+        value = 'alpha:app'
+        dist = None
+
+    monkeypatch.setattr(plugins, '_iter_entry_points', lambda _group: [DummyEp()])
+    monkeypatch.setattr(plugins, '_entrypoint_origin_token', lambda _module: 'origin')
+    first = plugins.compute_plugins_fingerprint()
+    second = plugins.compute_plugins_fingerprint()
+    assert first == second
+
+
+def test_optional_callable_non_callable():
+    assert plugins._optional_callable('nope', message='demo') is None

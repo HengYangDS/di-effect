@@ -30,11 +30,12 @@ Key takeaways:
 
 ```python
 from di_effect_data.pipeline.steps import pipeline, sql_step
+from di_effect_db.script_paths import build_sql_script_path
 
 etl = pipeline("orders_etl").steps(
     sql_step(
         name="extract_orders",
-        path="sql/orders_extract.sql",
+        path=build_sql_script_path("orders_extract.sql"),
         dialect="postgres",
         outputs=("orders_raw",),
     )
@@ -45,6 +46,7 @@ Preferred helper usage (script paths + metadata keys):
 
 ```python
 from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_PARAMS
 from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_db.script_paths import build_sql_script_path
@@ -65,6 +67,9 @@ Minimal DSL:
 ```python
 from typing import Mapping
 
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_db.sql import SqlExecutor
 from di_effect_db.sql import build_sql_params
 from di_effect_db.sql import resolve_sql_mode
@@ -76,7 +81,7 @@ def run_step(
 ) -> object:
     params = build_sql_params(meta, runtime_ctx)
     mode = resolve_sql_mode(meta)
-    return run_sql_step(executor, path=meta["sql.path"], params=params, mode=mode)
+    return run_sql_step(executor, path=meta[SQL_PATH], params=params, mode=mode)
 ```
 
 Notes:
@@ -84,8 +89,8 @@ Notes:
 - Analysts edit `.sql`; app code points to paths and datasets.
 - Connections and credentials are injected via providers.
 - `outputs` map to file sinks (csv/parquet/feather) or DB tables via IO managers.
-- Use `sql.params` for runtime values.
-- Use `sql.mode='execute'` for DDL or merge operations.
+- Use `SQL_PARAMS` for runtime values.
+- Use `SQL_MODE="execute"` for DDL or merge operations.
 
 ### Separation of Concerns - SQL-First
 
@@ -182,14 +187,21 @@ Notes:
 ```python
 from di_effect_data.io_spec.duckdb import duckdb_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.pipeline.steps import pipeline, step, extract_step, load_step
+from di_effect_db.script_paths import build_ddb_script_path
+from di_effect_db.script_paths import build_sql_script_path
 
 SRC = rdbms_source(table="orders")
 SRC.update(
     {
-        "sql.path": "sql/orders_extract.sql",
-        "sql.dialect": "postgres",
-        "sql.params": {"ds": "2024-01-01"},
+        SQL_PATH: build_sql_script_path("orders_extract.sql"),
+        SQL_DIALECT: "postgres",
+        SQL_PARAMS: {"ds": "2024-01-01"},
     }
 )
 SINK = duckdb_sink(
@@ -246,13 +258,13 @@ Notes:
 
 | Type        | Role   | Required Keys                         | Optional Keys                | Notes               |
 | ----------- | ------ | ------------------------------------- | ---------------------------- | ------------------- |
-| `rdbms`     | source | `sql.path` or `source.table`          | `sql.params`                 | Uses `sql.dialect`  |
-| `duckdb`    | source | `sql.path` or `source.table`          | `source.params`              | DuckDB local DB     |
+| `rdbms`     | source | `SQL_PATH` or `source.table`          | `SQL_PARAMS`                 | Uses `SQL_DIALECT`  |
+| `duckdb`    | source | `SQL_PATH` or `source.table`          | `source.params`              | DuckDB local DB     |
 | `file`      | source | `source.path`                         | `source.format`              | csv/parquet/feather |
 | `ftp`       | source | `source.uri`                          | `source.format`              | ftp(s)              |
 | `s3`        | source | `source.uri`                          | `source.format`              | s3, s3a, or oss     |
 | `api`       | source | `source.url`                          | `source.params`              | GET or POST         |
-| `dolphindb` | source | `ddb.script.path`, `ddb.target.table` | `ddb.database`, `ddb.params` | script-driven       |
+| `dolphindb` | source | `DDB_SCRIPT_PATH`, `DDB_TARGET_TABLE` | `DDB_DATABASE`, `DDB_PARAMS` | script-driven       |
 | `file`      | sink   | `sink.path`, `sink.format`            | -                            | csv/parquet/feather |
 | `s3`        | sink   | `sink.uri`, `sink.format`             | -                            | object storage      |
 | `duckdb`    | sink   | `sink.table`                          | `sink.database`, `sink.mode` | append/overwrite    |
@@ -261,10 +273,10 @@ Notes:
 Notes:
 
 - Use `sink.mode` for append, overwrite, or merge behavior.
-- For RDBMS, prefer `sql.path` to keep SQL in files.
+- For RDBMS, prefer `SQL_PATH` to keep SQL in files.
 - For any source type, `source.candidates` and `source.degrade.*` enable failover and bounded
   degradation.
-- When `ddb.script.path` is present, `ddb.target.table` is required (source or sink).
+- When `DDB_SCRIPT_PATH` is present, `DDB_TARGET_TABLE` is required (source or sink).
 
 ### DolphinDB Warehouse Metadata (SSOT)
 
@@ -281,6 +293,9 @@ Example (TSDB target):
 
 ```python
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_db.script_paths import build_ddb_script_path
 
 sink = dolphindb_sink(
     database="dfs://warehouse",
@@ -318,12 +333,12 @@ Notes:
 
 | Recipe                | Source                           | Sink                      | Required Keys                                                     |
 | --------------------- | -------------------------------- | ------------------------- | ----------------------------------------------------------------- |
-| RDBMS -> File         | `source.type=rdbms`              | `sink.type=file`          | `sql.path`, `sql.dialect`, `sink.path`, `sink.format`             |
-| RDBMS -> DuckDB       | `source.type=rdbms`              | `sink.type=duckdb`        | `sql.path`, `sql.dialect`, `sink.table`                           |
+| RDBMS -> File         | `source.type=rdbms`              | `sink.type=file`          | `SQL_PATH`, `SQL_DIALECT`, `sink.path`, `sink.format`             |
+| RDBMS -> DuckDB       | `source.type=rdbms`              | `sink.type=duckdb`        | `SQL_PATH`, `SQL_DIALECT`, `sink.table`                           |
 | File/FTP/S3 -> DuckDB | `source.type` in {file, ftp, s3} | `sink.type=duckdb`        | `source.path` or `source.uri`, `source.format`, `sink.table`      |
 | API -> S3/File        | `source.type=api`                | `sink.type` in {s3, file} | `source.url`, `sink.uri` or `sink.path`, `sink.format`            |
 | S3/File -> DolphinDB  | `source.type` in {s3, file}      | `sink.type=dolphindb`     | `source.uri` or `source.path`, `source.format`, `sink.table`      |
-| DolphinDB -> File     | `source.type=dolphindb`          | `sink.type=file`          | `ddb.script.path`, `ddb.target.table`, `sink.path`, `sink.format` |
+| DolphinDB -> File     | `source.type=dolphindb`          | `sink.type=file`          | `DDB_SCRIPT_PATH`, `DDB_TARGET_TABLE`, `sink.path`, `sink.format` |
 
 Notes:
 
@@ -369,21 +384,24 @@ extract_step(
 ### Connector Contract - Minimal
 
 ```python
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 from di_effect_data.pipeline.steps import pipeline, sql_step, dolphindb_step
+from di_effect_db.script_paths import build_ddb_script_path
+from di_effect_db.script_paths import build_sql_script_path
 
 sql_to_ddb = pipeline("orders_elt").steps(
     sql_step(
         name="extract_orders",
-        path="sql/orders_extract.sql",
+        path=build_sql_script_path("orders_extract.sql"),
         dialect="postgres",
         outputs=("orders_stage",),
     ),
     dolphindb_step(
         name="load_orders",
-        script_path="ddb/load_orders.dos",
+        script_path=build_ddb_script_path("load_orders.dos"),
         inputs=("orders_stage",),
         outputs=("dwd_orders_detail",),
-        metadata={"ddb.target.table": "orders_detail"},
+        metadata={DDB_TARGET_TABLE: "orders_detail"},
     ),
 )
 ```
@@ -411,7 +429,7 @@ class DolphinDbClient(Protocol):
 Notes:
 
 - `orders_stage` must be in a staging location readable by DolphinDB.
-- Use `sql.mode='execute'` for DDL or merge operations when needed.
+- Use `SQL_MODE="execute"` for DDL or merge operations when needed.
 
 ### Multi-source Fusion - Minimal DSL
 
@@ -428,13 +446,17 @@ Example (primary + backup + merge):
 ```python
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.io_spec.object_store import s3_source
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
+from di_effect_db.script_paths import build_sql_script_path
 
 PRIMARY = rdbms_source(table="orders")
 PRIMARY.update(
     {
-        "sql.path": "sql/orders_primary.sql",
-        "sql.dialect": "postgres",
+        SQL_PATH: build_sql_script_path("orders_primary.sql"),
+        SQL_DIALECT: "postgres",
         "source.candidates": ["s3://raw/orders_backup"],
         "source.failover.mode": "auto",
         "source.degrade.policy": "last_success",
@@ -449,12 +471,12 @@ fusion = pipeline("orders_fusion").steps(
     extract_step(name="extract_backup", source=BACKUP, outputs=("orders_b",)),
     sql_step(
         name="merge_orders",
-        path="sql/merge_orders.sql",
+        path=build_sql_script_path("merge_orders.sql"),
         dialect="postgres",
         inputs=("orders_a", "orders_b"),
         outputs=("orders_curated",),
         metadata={
-            "sql.mode": "execute",
+            SQL_MODE: "execute",
             "sink.mode": "merge",
             "backfill.dedup_key": "order_id",
             "source.params": {
@@ -679,16 +701,18 @@ Key takeaways:
 - Connection and pooling are owned by platform providers.
 
 ```python
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 from di_effect_data.pipeline.steps import pipeline, dolphindb_step
+from di_effect_db.script_paths import build_ddb_script_path
 
 ddb = pipeline("orders_dwd").steps(
     dolphindb_step(
         name="derive_orders",
-        script_path="ddb/derive_orders.dos",
+        script_path=build_ddb_script_path("derive_orders.dos"),
         params={"src_db": "dfs://ods", "src_table": "orders"},
         metadata={
-            "ddb.database": "dfs://dwd",
-            "ddb.target.table": "orders_detail",
+            DDB_DATABASE: "dfs://dwd",
+            DDB_TARGET_TABLE: "orders_detail",
         },
         inputs=("ods_orders",),
         outputs=("dwd_orders_detail",),
@@ -696,7 +720,7 @@ ddb = pipeline("orders_dwd").steps(
 )
 ```
 
-DolphinDB script (`ddb/derive_orders.dos`):
+DolphinDB script (`build_ddb_script_path("derive_orders.dos")`):
 
 ```text
 src = loadTable("dfs://ods", "orders")
@@ -751,11 +775,11 @@ def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
 Notes:
 
 - Results stay inside DolphinDB; steps return metadata or row counts.
-- `ddb.*` metadata declares database and target table policies.
+- `DDB_*` metadata declares database and target table policies.
 - Scripts are versioned for rollback and audit.
 - Prefer `tableInsert` for DFS tables to capture inserted row counts.
 - Use `inputs/outputs` for lineage even when data stays in DB.
-- `ddb.target.table` should match the table written.
+- `DDB_TARGET_TABLE` should match the table written.
 
 Pooling (optional):
 
@@ -806,17 +830,17 @@ from di_effect_data.pipeline.steps import pipeline, dolphindb_step
 layered = pipeline("orders_layers").steps(
     dolphindb_step(
         name="ods_to_dwd",
-        script_path="ddb/ods_to_dwd.dos",
+        script_path=build_ddb_script_path("ods_to_dwd.dos"),
         inputs=("ods_orders",),
         outputs=("dwd_orders_detail",),
-        metadata={"ddb.target.table": "orders_detail"},
+        metadata={DDB_TARGET_TABLE: "orders_detail"},
     ),
     dolphindb_step(
         name="dwd_to_dm",
-        script_path="ddb/dwd_to_dm.dos",
+        script_path=build_ddb_script_path("dwd_to_dm.dos"),
         inputs=("dwd_orders_detail",),
         outputs=("dm_orders_summary",),
-        metadata={"ddb.target.table": "orders_summary"},
+        metadata={DDB_TARGET_TABLE: "orders_summary"},
     ),
 )
 ```
@@ -834,12 +858,18 @@ pipeline_meta = {
 }
 
 script_registry = {
-    "extract": {"path": "sql/orders_extract.sql", "hash": "sha256:0123456789abcdef"},
+    "extract": {
+        "path": build_sql_script_path("orders_extract.sql"),
+        "hash": "sha256:0123456789abcdef",
+    },
     "transform": {
-        "path": "sql/transform_orders.sql",
+        "path": build_sql_script_path("transform_orders.sql"),
         "hash": "sha256:abcdef0123456789",
     },
-    "load": {"path": "sql/load_orders.sql", "hash": "sha256:fedcba9876543210"},
+    "load": {
+        "path": build_sql_script_path("load_orders.sql"),
+        "hash": "sha256:fedcba9876543210",
+    },
 }
 ```
 

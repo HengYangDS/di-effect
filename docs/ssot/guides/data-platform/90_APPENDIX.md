@@ -290,8 +290,8 @@ Key enums and constraints:
 | Runtime           | `trigger.type`, `trigger.source`, `cache.ttl_s`, `lifecycle.retention_days`                               | `schedule`/`event`/`manual`; `dataset`/`kafka`/`http`/`custom`; ttl positive int or omitted; retention positive int                                                                                                                                                                     |
 | Observability     | `obs.freshness_sla_s`, `obs.volume.min` / `obs.volume.max`, `obs.drift.method`, `obs.drift.threshold`     | SLA seconds; row bounds; `psi`/`ks` + numeric threshold                                                                                                                                                                                                                                 |
 | Backfill          | `backfill.event_window`, `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy`                | ISO-8601 duration or range; max replays; dedup field; `drop`/`reprocess`/`quarantine`                                                                                                                                                                                                   |
-| SQL               | `sql.path`, `sql.dialect`, `sql.mode`, `sql.params`                                                       | `.sql` path; `postgres`/`mysql`/`mssql`; `extract`/`execute`; params mapping                                                                                                                                                                                                            |
-| DolphinDB         | `ddb.script.path`, `ddb.database`, `ddb.target.table`, `ddb.params`                                       | script path; database path; target table; params mapping                                                                                                                                                                                                                                |
+| SQL               | `SQL_PATH`, `SQL_DIALECT`, `SQL_MODE`, `SQL_PARAMS`                                                       | `.sql` path; `postgres`/`mysql`/`mssql`; `extract`/`execute`; params mapping                                                                                                                                                                                                            |
+| DolphinDB         | `DDB_SCRIPT_PATH`, `DDB_DATABASE`, `DDB_TARGET_TABLE`, `DDB_PARAMS`                                       | script path; database path; target table; params mapping                                                                                                                                                                                                                                |
 | Source/Sink       | `source.type`, `source.format`, `source.params`, `sink.type`, `sink.format`, `sink.mode`, `sink.database` | `rdbms`/`duckdb`/`file`/`ftp`/`s3`/`oss`/`api`/`redis`/`binlog`/`kafka`/`memmap`/`dolphindb`; `csv`/`parquet`/`feather`/`json`/`jsonl`/`binlog-jsonl`; params for API/Kafka; `file`/`s3`/`oss`/`ftp`/`duckdb`/`dolphindb`/`rdbms`/`memmap`; `append`/`overwrite`/`merge`; database path |
 | Source resilience | `source.candidates`, `source.failover.mode`, `source.degrade.policy`, `source.degrade.max_staleness_s`    | ordered list; `none`/`auto`/`manual`; `stop`/`last_success`; positive int                                                                                                                                                                                                               |
 
@@ -343,9 +343,9 @@ Summary:
   `trigger.event`.
 - `backfill.*`: require `backfill.window` or `backfill.event_window`; event window only for event
   triggers.
-- `sql.*`: `sql.path` + `sql.dialect` together; `sql.mode` requires `sql.path`; allow listed
+- `SQL_*`: `SQL_PATH` + `SQL_DIALECT` together; `SQL_MODE` requires `SQL_PATH`; allow listed
   dialects/modes.
-- `ddb.*`: `ddb.script.path` + `ddb.target.table` together.
+- `DDB_*`: `DDB_SCRIPT_PATH` + `DDB_TARGET_TABLE` together.
 - `source.*`: required fields vary by source type; failover/degrade rules apply when
   `source.candidates` or `source.degrade.*` are set.
 - `sink.*`: required fields vary by sink type; `sink.mode` restricted to allowed values.
@@ -374,31 +374,31 @@ Notes:
 - `backfill.late_policy` in {drop,reprocess,quarantine}.
 - `backfill.max_runs` must be positive.
 
-#### `sql.*`
+#### `SQL_*`
 
-- `sql.path` and `sql.dialect` required together.
-- `sql.mode` requires `sql.path`.
-- `sql.dialect` in {postgres,mysql,mssql}.
-- `sql.mode` in {extract,execute}.
+- `SQL_PATH` and `SQL_DIALECT` required together.
+- `SQL_MODE` requires `SQL_PATH`.
+- `SQL_DIALECT` in {postgres,mysql,mssql}.
+- `SQL_MODE` in {extract,execute}.
 
-#### `ddb.*`
+#### `DDB_*`
 
-- `ddb.script.path` and `ddb.target.table` required together.
+- `DDB_SCRIPT_PATH` and `DDB_TARGET_TABLE` required together.
 - `ddb.table.type`/`ddb.table.partition`/`ddb.table.options` are optional descriptors for table
   intent.
 
 #### `source.*`
 
 - `source.type` in {rdbms,duckdb,file,ftp,s3,oss,api,redis,binlog,kafka,memmap,dolphindb}.
-  - `rdbms` requires `sql.path` or `source.table`.
+  - `rdbms` requires `SQL_PATH` or `source.table`.
   - `file` requires `source.path`.
   - `ftp`/`s3`/`oss` require `source.uri`.
   - `file`/`ftp`/`s3`/`oss` require `source.format`.
   - `kafka` requires `source.params` or `source.uri`.
   - `api` requires `source.url`.
   - `memmap` requires `source.path` + `memmap.dtype` + `memmap.shape`.
-  - `dolphindb` requires `ddb.script.path` and `ddb.target.table`.
-  - `duckdb` requires `source.table` or `sql.path` (database via `source.params.database` or
+  - `dolphindb` requires `DDB_SCRIPT_PATH` and `DDB_TARGET_TABLE`.
+  - `duckdb` requires `source.table` or `SQL_PATH` (database via `source.params.database` or
     `source.path`).
 
 **Continued**:

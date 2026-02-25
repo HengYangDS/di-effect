@@ -36,6 +36,7 @@ _DEFAULT_BASETEMP = Path(tempfile.gettempdir()) / 'di-effect-pytest'
 _BENCHMARK_STORAGE = _REPO_ROOT / 'var' / 'benchmarks'
 _BENCHMARK_DEFAULTS = {'.benchmarks', 'benchmarks'}
 _BENCHMARK_FILE_SCHEME = 'file://'
+_BENCHMARK_ROOT_ARTIFACTS = (_REPO_ROOT / '.benchmarks', _REPO_ROOT / 'benchmarks')
 
 # ============================================================================
 # Public API
@@ -48,6 +49,7 @@ def pytest_configure(config: pytest.Config) -> None:
     _configure_basetemp(config)
     _configure_benchmark_storage(config)
     _cleanup_root_pycache()
+    _cleanup_root_benchmarks()
 
 
 @pytest.hookimpl(trylast=True)
@@ -55,6 +57,7 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     """Finalize pytest session and remove stray caches."""
     _ = (session, exitstatus)
     _cleanup_root_pycache()
+    _cleanup_root_benchmarks()
 
 
 # ============================================================================
@@ -132,3 +135,17 @@ def _cleanup_root_pycache() -> None:
         candidate.unlink()
     except OSError:
         return
+
+
+def _cleanup_root_benchmarks() -> None:
+    """Remove stray benchmark artifacts from the repo root."""
+    for candidate in _BENCHMARK_ROOT_ARTIFACTS:
+        if not candidate.exists():
+            continue
+        if candidate.is_dir():
+            shutil.rmtree(candidate, ignore_errors=True)
+            continue
+        try:
+            candidate.unlink()
+        except OSError:
+            continue
