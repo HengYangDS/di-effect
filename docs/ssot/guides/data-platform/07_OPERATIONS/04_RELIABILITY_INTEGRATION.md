@@ -885,7 +885,7 @@ steps:
   - name: extract_orders
     metadata:
       source.type: rdbms
-      sql.path: sql/orders_extract.sql
+      resource.uri: res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1
       sql.dialect: postgres
       sql.params:
         retry_profile: slow
@@ -910,14 +910,14 @@ Capability matrix (minimal):
 
 Connector capability matrix (by source/sink):
 
-| System    | Incremental | Idempotent | Replay  | Notes                      |
-| --------- | ----------- | ---------- | ------- | -------------------------- |
-| RDBMS     | yes         | yes        | window  | use `sql.path` + watermark |
-| S3/File   | partial     | yes        | window  | rely on partitioning       |
-| API       | partial     | no         | bounded | rate limits                |
-| FTP       | no          | no         | manual  | extract-only               |
-| DuckDB    | n/a         | yes        | window  | local sink                 |
-| DolphinDB | yes         | yes        | window  | `ddb.*` scripts            |
+| System    | Incremental | Idempotent | Replay  | Notes                          |
+| --------- | ----------- | ---------- | ------- | ------------------------------ |
+| RDBMS     | yes         | yes        | window  | use `resource.uri` + watermark |
+| S3/File   | partial     | yes        | window  | rely on partitioning           |
+| API       | partial     | no         | bounded | rate limits                    |
+| FTP       | no          | no         | manual  | extract-only                   |
+| DuckDB    | n/a         | yes        | window  | local sink                     |
+| DolphinDB | yes         | yes        | window  | `ddb.*` scripts                |
 
 Acceptance checklist (end-to-end):
 

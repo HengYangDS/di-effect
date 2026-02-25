@@ -35,7 +35,7 @@ alongside the PIT sink.
 
 ## Capability Statement
 
-- `source.type = rdbms` + `source.table` + `sql.path` describe CDC extraction (MySQL-style).
+- `source.type = rdbms` + `source.table` + `resource.uri` describe CDC extraction (MySQL-style).
 - `checkpoint.*` metadata captures resume state for CDC.
 - PIT merge produces a zipper table with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted as a file sink for audit and replay.
@@ -57,7 +57,7 @@ extract = extract_step(
     source=rdbms_source(table="cdc_events", database="/tmp/cdc.db"),
     outputs=("bars_cdc",),
     metadata={
-        "sql.path": "/tmp/cdc_events.sql",
+        "resource.uri": "/tmp/cdc_events.sql",
         "sql.dialect": "mysql",
         "checkpoint.key": "a_share_daily_bars:cdc",
         "checkpoint.store.type": "file",

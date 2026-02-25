@@ -56,7 +56,7 @@ extract_rdbms = extract_step(
     name="extract_rdbms",
     source=rdbms_source(table="daily_bars", database="/tmp/a_share_daily_bars.db"),
     outputs=("bars_rdbms",),
-    metadata={"sql.path": "/tmp/a_share_daily_bars.sql", "sql.dialect": "mysql"},
+    metadata={"resource.uri": "/tmp/a_share_daily_bars.sql", "sql.dialect": "mysql"},
 )
 
 extract_csv = extract_step(
