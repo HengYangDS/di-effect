@@ -13,6 +13,7 @@
 
 - [Signals vs Metadata Keys (Canonical)](#signals-vs-metadata-keys-canonical)
 - [Script Parameter Contract and Binding](#script-parameter-contract-and-binding)
+- [SQL/DolphinDB Script Migration Checklist](#sqldolphindb-script-migration-checklist)
 - [Config Overrides and Validation Order](#config-overrides-and-validation-order)
 - [Runtime Policy Evaluation Order](#runtime-policy-evaluation-order)
 - [Caching, Resources, SLA, Schema, Retention, Governance](#caching-resources-sla-schema-retention-governance)
@@ -70,6 +71,23 @@ Rules:
 - Parameter schemas live in `scripts-repo/schemas`.
 - Validation belongs to adapters.
 - Runtime context includes `schedule_time`, `run_id`, and `partition.key`.
+
+---
+
+## SQL/DolphinDB Script Migration Checklist
+
+> **Goal**: Replace legacy SQL path and DDB script path metadata keys with resource URIs without
+> breaking runs.
+
+1. Inventory pipelines using legacy SQL path or DDB script path metadata keys (CI gate
+   `check_script_literals` fails).
+2. Register scripts in resource packs and add `resource.uri` (use `res://<pack>/<path>@<version>`).
+3. Set `resource.type=sql` or `resource.type=ddb` and remove legacy keys.
+4. Update YAML overrides and runtime metadata to pass `resource.uri`; keep
+   `sql.params`/`ddb.params`.
+5. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
+6. Canary a run and verify `di-effect resources resolve` points at the expected file.
+7. Remove legacy file paths from docs/examples and update script registry references.
 
 ---
 

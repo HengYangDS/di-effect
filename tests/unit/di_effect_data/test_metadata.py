@@ -31,6 +31,8 @@ from di_effect_data.metadata_registry.parsing import is_valid_metadata_key
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.metadata_validation import _validate_value_type
 from di_effect_data.metadata_validation import validate_metadata
+from di_effect_stdlib.resources import build_ddb_logical_path
+from di_effect_stdlib.resources import build_sql_logical_path
 
 SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1'
 DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
@@ -645,9 +647,9 @@ def test_validate_step_semantics_kafka_requires_params():
 def test_validate_step_semantics_sql_ddb_cache_obs():
     issues = validate_metadata(
         {
-            SQL_PATH: 'sql/extract.sql',
+            SQL_PATH: build_sql_logical_path(name='extract'),
             SQL_MODE: 'extract',
-            DDB_SCRIPT_PATH: 'ddb/job.dos',
+            DDB_SCRIPT_PATH: build_ddb_logical_path(name='job'),
             'cache.ttl_s': 0,
             'obs.volume.min': 10,
             'obs.volume.max': 5,
@@ -657,10 +659,10 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         scope='step',
     )
     messages = [issue.message for issue in issues]
-    assert any('sql.path is deprecated' in msg for msg in messages)
+    assert any('{0} is deprecated'.format(SQL_PATH) in msg for msg in messages)
     assert any('resource.uri is required for SQL steps' in msg for msg in messages)
     assert any('{0} requires {1}'.format(SQL_MODE, RESOURCE_URI) in msg for msg in messages)
-    assert any('ddb.script.path is deprecated' in msg for msg in messages)
+    assert any('{0} is deprecated'.format(DDB_SCRIPT_PATH) in msg for msg in messages)
     assert any(
         '{0} is required when {1} is set'.format(DDB_TARGET_TABLE, RESOURCE_URI) in msg
         for msg in messages

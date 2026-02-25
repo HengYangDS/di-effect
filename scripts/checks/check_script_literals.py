@@ -35,16 +35,10 @@ SCAN_SUFFIXES = (
 
 ALLOWED_PATHS = frozenset(
     {
-        'packages/di-effect-db/src/di_effect_db/script_paths.py',
         'packages/di-effect-db/src/di_effect_db/sql_keys.py',
         'packages/di-effect-data/src/di_effect_data/metadata_keys.py',
         'packages/di-effect-data/src/di_effect_data/policy/registry.json',
         'packages/di-effect-data/src/di_effect_data/policy/registry.toml',
-        'resources/registry/resources.json',
-        'docs/ssot/guides/data-platform/90_APPENDIX.md',
-        'packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py',
-        'tests/unit/di_effect_data/test_metadata.py',
-        'tests/unit/di_effect_stdlib/test_resources.py',
         'scripts/checks/check_script_literals.py',
     }
 )

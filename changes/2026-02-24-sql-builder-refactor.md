@@ -10,8 +10,8 @@
 
 - Expanded `di_effect_db.sql_builder` with literal SELECT support, WHERE clause helpers, and literal
   value expressions for insert/replace.
-- Added `di_effect_db.script_paths`, `di_effect_db.sql_keys`, `di_effect_db.sqlite_pragmas`, and
-  `di_effect_data.metadata_keys` to centralize SQL/DolphinDB metadata and path construction.
+- Added `di_effect_db.sql_keys`, `di_effect_db.sqlite_pragmas`, and `di_effect_data.metadata_keys`
+  to centralize SQL/DolphinDB metadata with `resource.uri`-based script resolution.
 - Refactored checkpoint/event stores, dataeng connectors, and Airflow ops cleanup to use builder-
   backed SQL assembly.
 - Replaced hard-coded SQL/script path literals in tests/examples with builders and script helpers.
@@ -24,7 +24,6 @@
 ## Impacted Modules
 
 - `packages/di-effect-db/src/di_effect_db/sql_builder.py`
-- `packages/di-effect-db/src/di_effect_db/script_paths.py`
 - `packages/di-effect-db/src/di_effect_db/sql_keys.py`
 - `packages/di-effect-db/src/di_effect_db/sqlite_pragmas.py`
 - `packages/di-effect-db/src/di_effect_db/sql.py`
@@ -69,7 +68,6 @@
 - `tests/unit/di_effect_db/test_adbc.py`
 - `tests/unit/di_effect_db/test_connectors.py`
 - `tests/unit/di_effect_db/test_dolphindb.py`
-- `tests/unit/di_effect_db/test_script_paths.py`
 - `tests/unit/di_effect_db/test_sql.py`
 - `tests/unit/di_effect_db/test_sql_builder.py`
 - `tests/unit/di_effect_events/test_event_adapters.py`
@@ -87,7 +85,7 @@
 ## Risks
 
 - Identifier normalization now rejects invalid table/column names provided at runtime.
-- Script path helpers reject path separators; callers must pass segments.
+- Resource URIs must resolve via the pack registry and lock; missing entries break execution.
 - Literal value expressions in insert/replace builders must be trusted SQL fragments.
 - Airflow container cleanup now depends on `DI_EFFECT_AIRFLOW_PAYLOAD` being set when invoked.
 
@@ -104,5 +102,5 @@
 ## Migration Notes
 
 - Ensure table/column identifiers are valid (`[A-Za-z_][A-Za-z0-9_]*(.[A-Za-z_][A-Za-z0-9_]*)*`).
-- Use `build_sql_script_path` / `build_ddb_script_path` to construct script paths.
+- Use `resource.uri` (res://) with resource packs instead of constructing script paths.
 - Use `quote_identifiers=True` when emitting SQL for quoted identifiers.

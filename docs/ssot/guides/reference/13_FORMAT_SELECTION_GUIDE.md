@@ -140,7 +140,8 @@ These are not default choices. Use only when ecosystem or contract constraints r
 5. Update loaders/adapters (core parsers remain TOML/JSON only).
 6. Add or update tests/snapshots to lock behavior.
 7. Regenerate derived artifacts and keep outputs under `var/` unless SSOT requires versioning.
-8. Run `python -m scripts.run.run_doc_checks` when doc references change.
+8. Run `python -m scripts.checks.check_format_selection` (or `python -m scripts.run.run_policy`).
+9. Run `python -m scripts.run.run_doc_checks` when doc references change.
 
 ---
 

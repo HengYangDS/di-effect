@@ -14,7 +14,7 @@ Result
 Effect
 ------
 
-.. automodule:: di_effect_core.effect
+.. automodule:: di_effect_core.runtime.effect
    :members:
    :undoc-members:
    :show-inheritance:

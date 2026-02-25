@@ -24,6 +24,9 @@
 - Added helper-based SQL metadata snippet to the SQL/DolphinDB connector guide.
 - Added script literal guardrails to prevent legacy SQL/DDB script path key regressions.
 - Added script literal policy gate to block hard-coded SQL/DDB metadata keys and script paths.
+- Centralized resource relpath construction and derived registry resolution from resource URIs.
+- Removed hard-coded SQL/DDB legacy path samples in the appendix and tests.
+- Removed resource registry path fields to avoid redundant script path storage.
 - Documented policy env coverage changes and CI-disabled status in planning/runbook/perf docs.
 - Enabled Sphinx autodoc/numerical docstring support and added portal/API navigation stubs.
 
@@ -34,6 +37,14 @@
 - `.pre-commit-config.yaml`
 - `scripts/run/run_policy.py`
 - `scripts/checks/check_script_literals.py`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/resources/paths.py`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/resources/__init__.py`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/resources/types.py`
+- `resources/registry/resources.json`
+- `tests/unit/di_effect_stdlib/test_resources.py`
+- `tests/unit/di_effect_data/test_metadata.py`
+- `docs/ssot/guides/data-platform/90_APPENDIX.md`
 - `scripts/checks/check_config_layout.py`
 - `scripts/checks/check_cli_config.py`
 - `scripts/checks/check_cli_framework.py`

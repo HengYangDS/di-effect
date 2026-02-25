@@ -873,30 +873,40 @@ Retry/backoff profiles (adapter-owned):
 
 Notes:
 
-- Configure profile via `source.params.retry_profile` or `sql.params.retry_profile`.
+- Configure profile via `source.params.retry_profile` or `SQL_PARAMS["retry_profile"]`.
 - Connector retries handle transient IO; orchestrator retries handle step-level failure.
 - Avoid double-retry: if connector retries, keep orchestrator retries low.
 - Retry only after idempotent write or with `backfill.dedup_key`.
 
 Retry profile config (minimal):
 
-```yaml
-steps:
-  - name: extract_orders
-    metadata:
-      source.type: rdbms
-      resource.uri: res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1
-      sql.dialect: postgres
-      sql.params:
-        retry_profile: slow
-  - name: load_orders
-    metadata:
-      sink.type: duckdb
-      sink.table: orders_detail
-      sink.mode: merge
-      backfill.dedup_key: order_id
-      source.params:
-        retry_profile: bounded
+```python
+from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_PARAMS
+
+retry_profile_override = {
+    "steps": [
+        {
+            "name": "extract_orders",
+            "metadata": {
+                "source.type": "rdbms",
+                "resource.uri": "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
+                SQL_DIALECT: "postgres",
+                SQL_PARAMS: {"retry_profile": "slow"},
+            },
+        },
+        {
+            "name": "load_orders",
+            "metadata": {
+                "sink.type": "duckdb",
+                "sink.table": "orders_detail",
+                "sink.mode": "merge",
+                "backfill.dedup_key": "order_id",
+                "source.params": {"retry_profile": "bounded"},
+            },
+        },
+    ]
+}
 ```
 
 Capability matrix (minimal):
@@ -917,7 +927,7 @@ Connector capability matrix (by source/sink):
 | API       | partial     | no         | bounded | rate limits                    |
 | FTP       | no          | no         | manual  | extract-only                   |
 | DuckDB    | n/a         | yes        | window  | local sink                     |
-| DolphinDB | yes         | yes        | window  | `ddb.*` scripts                |
+| DolphinDB | yes         | yes        | window  | `DDB_*` scripts                |
 
 Acceptance checklist (end-to-end):
 

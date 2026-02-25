@@ -91,6 +91,15 @@ Notes:
 - Use `SQL_PARAMS` for runtime values.
 - Use `SQL_MODE="execute"` for DDL or merge operations.
 
+### Resource Resolution Behavior (Summary)
+
+- Preferred: `res://` URIs resolved via the registry or pack layout.
+- Accepted: `file://` and absolute paths (local development only).
+- Legacy: relative SQL/DDB paths resolve under `scripts/` and pack roots.
+- SQL legacy paths insert the pack name after the dialect.
+- If no dialect is provided, `common` is tried first.
+- Single-file legacy paths search one domain level under the pack. Prefer URIs to avoid ambiguity.
+
 ### Separation of Concerns - SQL-First
 
 | Concern          | Owner    | Artifact     | Notes                      |

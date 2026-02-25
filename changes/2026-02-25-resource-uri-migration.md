@@ -1,0 +1,55 @@
+# Resource URI Migration (SQL/DolphinDB Scripts)
+
+## Date
+
+2026-02-25
+
+---
+
+## Summary
+
+- Remove legacy SQL/DDB path metadata keys in favor of `resource.uri` + `resource.type`.
+- Add a policy gate that blocks literal script-path keys and hard-coded SQL/DDB paths.
+- Resolve resource URIs for SQL execution and DolphinDB specs via registry-backed packs.
+- Extend legacy fallback resolution for single-segment SQL and DDB paths with test coverage.
+
+---
+
+## Impacted Modules
+
+- `packages/di-effect-db/src/di_effect_db/sql.py`
+- `packages/di-effect-data/src/di_effect_data/io_spec/dolphindb.py`
+- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/duckdb.py`
+- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/rdbms.py`
+- `scripts/checks/check_script_literals.py`
+- `resources/registry/resources.json`
+- `resources/packs/examples/scripts/**`
+- `docs/ssot/guides/data-platform/02_METADATA_POLICY.md`
+- `packages/di-effect-db/src/di_effect_db/script_paths.py` (removed)
+
+---
+
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- Pipelines still using legacy SQL/DDB path keys will fail CI due to the script-literal gate.
+
+---
+
+## Migration Notes
+
+- Use `resource.uri` with `res://<pack>/<path>@<version>` and set `resource.type` to `sql` or `ddb`.
+- Keep SQL/DDB params unchanged; only the script locator changes.
+- See the checklist in `docs/ssot/guides/data-platform/02_METADATA_POLICY.md`.
+
+---
+
+## Validation
+
+- `python -m scripts.checks.check_script_literals`
+- `python -m scripts.run.run_policy`

@@ -85,9 +85,9 @@ class ResourceRecord:
     Attributes:
         uri (str): Canonical resource URI.
         cid (str): Content identifier hash.
-        path (str): Relative path within the resource pack.
         type (str): Resource type (sql/ddb/etc).
         pack (str): Resource pack identifier.
+        path (Optional[str]): Relative path within the resource pack.
         version (Optional[str]): Optional version string.
         dialect (Optional[str]): Optional dialect segment.
         owner (Optional[str]): Optional owner identifier.
@@ -96,9 +96,9 @@ class ResourceRecord:
 
     uri: str
     cid: str
-    path: str
     type: str
     pack: str
+    path: Optional[str] = None
     version: Optional[str] = None
     dialect: Optional[str] = None
     owner: Optional[str] = None
@@ -108,7 +108,10 @@ class ResourceRecord:
         """Normalize record fields and tags."""
         object.__setattr__(self, 'uri', normalize_non_empty_str(self.uri, field='uri'))
         object.__setattr__(self, 'cid', normalize_non_empty_str(self.cid, field='cid'))
-        object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
+        if self.path:
+            object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
+        else:
+            object.__setattr__(self, 'path', None)
         object.__setattr__(self, 'type', normalize_non_empty_str(self.type, field='type'))
         object.__setattr__(self, 'pack', normalize_non_empty_str(self.pack, field='pack'))
         if self.version is not None:
@@ -144,7 +147,7 @@ class ResourceRecord:
         return cls(
             uri=str(payload.get('uri') or ''),
             cid=str(payload.get('cid') or payload.get('hash') or ''),
-            path=str(payload.get('path') or ''),
+            path=payload.get('path') and str(payload.get('path')),
             type=str(payload.get('type') or ''),
             pack=str(payload.get('pack') or ''),
             version=payload.get('version') and str(payload.get('version')),

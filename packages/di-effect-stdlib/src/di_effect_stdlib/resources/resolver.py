@@ -21,6 +21,11 @@ from urllib.request import url2pathname
 
 from di_effect_compat import attrs
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
+from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
+from di_effect_stdlib.resources.paths import SCRIPTS_DIR
+from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
+from di_effect_stdlib.resources.paths import build_resource_relpath_from_uri
 from di_effect_stdlib.resources.registry import ResourceRegistry
 from di_effect_stdlib.resources.types import ResourceRecord
 from di_effect_stdlib.resources.types import ResourceUri
@@ -49,9 +54,6 @@ _CID_PREFIXES = ('cid:', 'sha256:')
 _MIN_URI_PARTS = 3
 _MIN_SQL_SEGMENTS = 3
 _MIN_GENERIC_SEGMENTS = 2
-_SQL_RESOURCE_TYPE = 'sql'
-_DDB_RESOURCE_TYPE = 'ddb'
-_DEFAULT_SQL_DIALECT = 'common'
 
 # ============================================================================
 # Public API
@@ -178,7 +180,7 @@ def parse_resource_uri(value: str) -> ResourceUri:
     resource_type = _normalize_type(parts[1])
     remainder = parts[2:]
     name, version = _split_name_version(remainder[-1])
-    if resource_type == _SQL_RESOURCE_TYPE:
+    if resource_type == SQL_RESOURCE_TYPE:
         if len(remainder) < _MIN_SQL_SEGMENTS:
             raise ValueError('sql resource uri must include dialect/scope/name')
         dialect = remainder[0]
@@ -287,7 +289,14 @@ class ResourceResolver:
         root = self._pack_root(record.pack)
         if root is None:
             raise FileNotFoundError(f'pack root not found: {record.pack}')
-        path = root / record.path
+        rel = record.path
+        if not rel:
+            rel = _resource_uri_relative_path(parse_resource_uri(record.uri))
+        else:
+            expected = _resource_uri_relative_path(parse_resource_uri(record.uri))
+            if rel != expected:
+                raise ValueError(f'resource path mismatch for {record.uri}')
+        path = root / rel
         if self.config.verify:
             _verify_hash(path, record.cid)
         return ResolvedResource(
@@ -315,7 +324,7 @@ class ResourceResolver:
     def _resolve_relative(self, value: str) -> Optional[Path]:
         normalized = _normalize_rel_path(value)
         for root in self._candidate_roots():
-            for prefix in ('', 'scripts'):
+            for prefix in ('', SCRIPTS_DIR):
                 candidate = root / prefix / normalized
                 if candidate.exists():
                     return candidate
@@ -334,23 +343,11 @@ class ResourceResolver:
         parts = [part for part in value.split('/') if part]
         if len(parts) < _MIN_GENERIC_SEGMENTS:
             return None
-        resource_type = parts[0]
-        rest = parts[1:]
-        if resource_type == _DDB_RESOURCE_TYPE:
-            candidate = root / 'scripts' / _DDB_RESOURCE_TYPE / pack_name / Path(*rest)
-            if candidate.exists():
-                return candidate
-        if resource_type == _SQL_RESOURCE_TYPE:
-            candidate = (
-                root
-                / 'scripts'
-                / _SQL_RESOURCE_TYPE
-                / _DEFAULT_SQL_DIALECT
-                / pack_name
-                / Path(*rest)
-            )
-            if candidate.exists():
-                return candidate
+        resource_type, *rest = parts
+        if resource_type == DDB_RESOURCE_TYPE:
+            return _resolve_legacy_ddb(root, pack_name, rest)
+        if resource_type == SQL_RESOURCE_TYPE:
+            return _resolve_legacy_sql(root, pack_name, rest)
         return None
 
     def _pack_name_for_root(self, root: Path) -> Optional[str]:
@@ -425,7 +422,7 @@ def resolve_resource_path(
 def _normalize_type(value: str) -> str:
     value = normalize_non_empty_str(value, field='type', lower=True)
     if value == 'dos':
-        return _DDB_RESOURCE_TYPE
+        return DDB_RESOURCE_TYPE
     return value
 
 
@@ -437,16 +434,7 @@ def _split_name_version(raw: str) -> Tuple[str, Optional[str]]:
 
 
 def _resource_uri_relative_path(uri: ResourceUri) -> str:
-    domain = '/'.join(uri.domain)
-    if uri.type == _SQL_RESOURCE_TYPE:
-        dialect = uri.dialect or _DEFAULT_SQL_DIALECT
-        tail = '/'.join(part for part in (dialect, uri.scope, domain, uri.name) if part)
-        return f'scripts/sql/{tail}.sql'
-    if uri.type == _DDB_RESOURCE_TYPE:
-        tail = '/'.join(part for part in (uri.scope, domain, uri.name) if part)
-        return f'scripts/ddb/{tail}.dos'
-    tail = '/'.join(part for part in (uri.scope, domain, uri.name) if part)
-    return f'scripts/{uri.type}/{tail}'
+    return build_resource_relpath_from_uri(uri)
 
 
 def _env_flag(name: str) -> bool:
@@ -527,3 +515,70 @@ def _normalize_cid(value: str) -> str:
 def _compute_cid_path(path: Path) -> str:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     return f'sha256:{digest}'
+
+
+def _resolve_legacy_ddb(root: Path, pack_name: str, rest: Sequence[str]) -> Optional[Path]:
+    pack_root = root / SCRIPTS_DIR / DDB_RESOURCE_TYPE / pack_name
+    candidate = pack_root / Path(*rest)
+    if candidate.exists():
+        return candidate
+    if len(rest) == 1:
+        return _find_legacy_leaf(pack_root, rest[0])
+    return None
+
+
+def _resolve_legacy_sql(root: Path, pack_name: str, rest: Sequence[str]) -> Optional[Path]:
+    sql_root = root / SCRIPTS_DIR / SQL_RESOURCE_TYPE
+    pack_root = sql_root / DEFAULT_SQL_DIALECT / pack_name
+    candidate = pack_root / Path(*rest)
+    if candidate.exists():
+        return candidate
+    dialect_candidate = _resolve_legacy_sql_dialect(sql_root, pack_name, rest)
+    if dialect_candidate is not None:
+        return dialect_candidate
+    if len(rest) == 1:
+        legacy_candidate = _find_legacy_leaf(pack_root, rest[0])
+        if legacy_candidate is not None:
+            return legacy_candidate
+        return _find_legacy_sql_leaf(sql_root, pack_name, rest[0])
+    return None
+
+
+def _resolve_legacy_sql_dialect(
+    sql_root: Path, pack_name: str, rest: Sequence[str]
+) -> Optional[Path]:
+    if not rest:
+        return None
+    dialect_dir = sql_root / rest[0]
+    if not dialect_dir.is_dir():
+        return None
+    candidate = dialect_dir / pack_name / Path(*rest[1:])
+    if candidate.exists():
+        return candidate
+    return None
+
+
+def _find_legacy_leaf(root: Path, filename: str) -> Optional[Path]:
+    if not root.exists() or not root.is_dir():
+        return None
+    candidate = root / filename
+    if candidate.exists():
+        return candidate
+    for entry in sorted(root.iterdir()):
+        if entry.is_dir():
+            candidate = entry / filename
+            if candidate.exists():
+                return candidate
+    return None
+
+
+def _find_legacy_sql_leaf(sql_root: Path, pack_name: str, filename: str) -> Optional[Path]:
+    if not sql_root.exists() or not sql_root.is_dir():
+        return None
+    for dialect_dir in sorted(sql_root.iterdir()):
+        if not dialect_dir.is_dir():
+            continue
+        candidate = _find_legacy_leaf(dialect_dir / pack_name, filename)
+        if candidate is not None:
+            return candidate
+    return None

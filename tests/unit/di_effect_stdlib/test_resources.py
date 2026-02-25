@@ -14,8 +14,15 @@ import json
 from pathlib import Path
 
 from di_effect_stdlib.resources import ResourceResolverConfig
+from di_effect_stdlib.resources import build_ddb_logical_path
+from di_effect_stdlib.resources import build_ddb_relpath
+from di_effect_stdlib.resources import build_sql_logical_path
+from di_effect_stdlib.resources import build_sql_relpath
 from di_effect_stdlib.resources import parse_resource_uri
 from di_effect_stdlib.resources import resolve_resource_path
+from di_effect_stdlib.resources.paths import SCRIPTS_DIR
+from di_effect_stdlib.resources.paths import SQL_EXTENSION
+from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 
 # ============================================================================
 # Tests
@@ -39,7 +46,13 @@ def test_parse_resource_uri_sql():
 def test_resolve_resource_uri_with_registry(tmp_path: Path):
     packs_root = tmp_path / 'packs'
     pack_root = packs_root / 'examples'
-    script_path = pack_root / 'scripts' / 'sql' / 'common' / 'examples' / 'demo' / 'sample.sql'
+    relpath = build_sql_relpath(
+        name='sample',
+        dialect='common',
+        scope='examples',
+        domain=('demo',),
+    )
+    script_path = pack_root / Path(relpath)
     script_path.parent.mkdir(parents=True)
     script_path.write_text('select 1', encoding='utf-8')
     digest = hashlib.sha256(script_path.read_bytes()).hexdigest()
@@ -50,7 +63,6 @@ def test_resolve_resource_uri_with_registry(tmp_path: Path):
             {
                 'uri': uri,
                 'cid': f'sha256:{digest}',
-                'path': 'scripts/sql/common/examples/demo/sample.sql',
                 'type': 'sql',
                 'dialect': 'common',
                 'pack': 'examples',
@@ -68,9 +80,45 @@ def test_resolve_resource_uri_with_registry(tmp_path: Path):
 
 def test_resolve_relative_uses_scripts_prefix(tmp_path: Path):
     root = tmp_path / 'root'
-    target = root / 'scripts' / 'sql' / 'foo.sql'
+    target = root / SCRIPTS_DIR / SQL_RESOURCE_TYPE / ('foo' + SQL_EXTENSION)
     target.parent.mkdir(parents=True)
     target.write_text('select 1', encoding='utf-8')
     config = ResourceResolverConfig(roots=(root,))
-    resolved = resolve_resource_path('sql/foo.sql', config=config)
+    legacy_path = build_sql_logical_path(name='foo')
+    resolved = resolve_resource_path(legacy_path, config=config)
     assert resolved == target
+
+
+def test_resolve_legacy_ddb_single_segment_uses_pack_domain(tmp_path: Path):
+    packs_root = tmp_path / 'packs'
+    pack_root = packs_root / 'examples'
+    relpath = build_ddb_relpath(
+        name='derive_orders',
+        scope='examples',
+        domain=('orders',),
+    )
+    script_path = pack_root / Path(relpath)
+    script_path.parent.mkdir(parents=True)
+    script_path.write_text('// legacy ddb', encoding='utf-8')
+    config = ResourceResolverConfig(packs_root=packs_root)
+    legacy_path = build_ddb_logical_path(name='derive_orders')
+    resolved = resolve_resource_path(legacy_path, config=config)
+    assert resolved == script_path
+
+
+def test_resolve_legacy_sql_single_segment_uses_pack_domain(tmp_path: Path):
+    packs_root = tmp_path / 'packs'
+    pack_root = packs_root / 'examples'
+    relpath = build_sql_relpath(
+        name='orders_extract',
+        dialect='postgres',
+        scope='examples',
+        domain=('orders',),
+    )
+    script_path = pack_root / Path(relpath)
+    script_path.parent.mkdir(parents=True)
+    script_path.write_text('select 1', encoding='utf-8')
+    config = ResourceResolverConfig(packs_root=packs_root)
+    legacy_path = build_sql_logical_path(name='orders_extract')
+    resolved = resolve_resource_path(legacy_path, config=config)
+    assert resolved == script_path
