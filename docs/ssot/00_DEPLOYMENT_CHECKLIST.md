@@ -52,11 +52,11 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 ### Account and Project Setup
 
-- [ ] Create ReadTheDocs account (if needed). URL: [readthedocs.org](https://readthedocs.org/).
-  Login via GitHub OAuth.
+- [ ] Create ReadTheDocs account (if needed). URL:
+  [app.readthedocs.org](https://app.readthedocs.org/accounts/login/). Login via GitHub OAuth.
 - [ ] Import project. URL:
-  [readthedocs.org/dashboard/import](https://readthedocs.org/dashboard/import/). Select repository
-  `anthropics/di-effect` (or fork), project name `di-effect`.
+  [app.readthedocs.org/dashboard/import](https://app.readthedocs.org/accounts/login/?next=/dashboard/import/).
+  Select repository `anthropics/di-effect` (or fork), project name `di-effect`.
 
 ### Project Configuration
 
@@ -248,9 +248,9 @@ Nice-to-have (non-blocking):
 
 ReadTheDocs support:
 
-- Documentation: [docs.readthedocs.io](https://docs.readthedocs.io/)
-- Community: [community.readthedocs.org](https://readthedocs.org/)
-- Status: [status.readthedocs.io](https://status.readthedocs.io/)
+- Documentation: [docs.readthedocs.com](https://docs.readthedocs.com/platform/stable/)
+- Support: [ReadTheDocs support](https://docs.readthedocs.com/platform/latest/support.html)
+- Status: [status.readthedocs.io](https://status.readthedocs.io/en/latest/)
 
 Project contacts:
 

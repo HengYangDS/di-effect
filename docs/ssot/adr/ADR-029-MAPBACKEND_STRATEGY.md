@@ -253,7 +253,7 @@ hidden behind the compat boundary.
 - **ADR-027**: Hook contracts and event taxonomy
 - **ADR-032**: Compatibility base boundary
 - immutables: <https://github.com/MagicStack/immutables>
-- pyrsistent: <https://pyrsistent.readthedocs.io/>
+- pyrsistent: <https://pyrsistent.readthedocs.io/en/v0.21.0/>
 
 ---
 

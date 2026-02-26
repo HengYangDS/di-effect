@@ -211,7 +211,7 @@ flowchart LR
 - **ADR-015**: OpenTelemetry integration
 - **ADR-026**: Serde safe encoding contract
 - **ADR-027**: Hook contracts and event taxonomy
-- structlog: <https://www.structlog.org/>
+- structlog: <https://www.structlog.org/en/stable/>
 - prometheus-client: <https://pypi.org/project/prometheus-client/>
 
 ---

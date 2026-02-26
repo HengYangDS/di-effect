@@ -225,6 +225,6 @@ var/benchmarks/                # Generated data (gitignored)
 
 ## See Also
 
-- [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/)
+- [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/en/latest/)
 - [Resource Limits ADR](../../adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md)
 - [Observability Strategy ADR](../../adr/ADR-011-OBSERVABILITY_STRATEGY.md)

@@ -346,8 +346,8 @@ immutability semantics and version retention.
 
 **Continued**:
 
-- pyrsistent: <https://pyrsistent.readthedocs.io/>
-- attrs: <https://www.attrs.org/>
+- pyrsistent: <https://pyrsistent.readthedocs.io/en/v0.21.0/>
+- attrs: <https://www.attrs.org/en/stable/>
 - Persistent data structures: <https://en.wikipedia.org/wiki/Persistent_data_structure>
 - HAMT: <https://en.wikipedia.org/wiki/Hash_array_mapped_trie>
 

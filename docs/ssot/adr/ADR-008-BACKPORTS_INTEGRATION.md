@@ -326,7 +326,7 @@ flowchart LR
 
 **Continued**:
 
-- async_generator: <https://pypi.org/project/async-generator/>
+- async_generator: <https://pypi.org/project/async_generator/>
 - tomli: <https://pypi.org/project/tomli/>
 
 ---

@@ -221,7 +221,7 @@ the Injector.
 
 **Continued**:
 
-- marshmallow: <https://marshmallow.readthedocs.io/>
+- marshmallow: <https://marshmallow.readthedocs.io/en/latest/>
 - pydantic v1: <https://docs.pydantic.dev/1.10/>
 
 ---

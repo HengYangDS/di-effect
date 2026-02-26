@@ -1,0 +1,53 @@
+# Format Selection Policy Enforcement
+
+## Date
+
+2026-02-25
+
+---
+
+## Summary
+
+- Formalize format selection rules (JSON/TOML/YAML + conditional formats) in SSOT.
+- Enforce format selection with a new policy check and gate integration.
+- Normalize external links and ignore internal GitLab redirects for linkcheck stability.
+
+---
+
+## Impacted Modules
+
+- `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
+- `scripts/checks/check_format_selection.py`
+- `scripts/run/run_policy.py`
+- `docs/conf.py`
+- `docs/ssot/00_DEPLOYMENT_CHECKLIST.md`
+- `docs/ssot/.size_exemptions.txt`
+
+---
+
+## Spec Delta
+
+- Add a deterministic format selection guide and decision tree.
+- Add a repo gate that fails on non-tool-bound YAML/XML/INI/other formats outside approved paths.
+- Normalize redirecting external links in SSOT and ignore internal GitLab redirects in linkcheck.
+
+---
+
+## Risks
+
+- New format-selection gate may flag legacy files until migrated or scoped to tool paths.
+- Linkcheck ignore for internal GitLab could hide real link issues on that host.
+
+---
+
+## Validation
+
+- `python -m scripts.checks.check_format_selection`
+- `python -m scripts.run.run_doc_checks --log-json`
+
+---
+
+## Migration Notes
+
+- Keep canonical data in TOML/JSON; restrict other formats to tool-bound directories.
+- Update external links to their canonical targets to avoid linkcheck redirects.
