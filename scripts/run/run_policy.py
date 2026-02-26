@@ -1041,6 +1041,24 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             requires=['docs_ssot_md'],
         ),
         _make_step(
+            'Check doc placeholders',
+            [
+                sys.executable,
+                'scripts/maintenance/scan_placeholders.py',
+                '--root',
+                'docs/ssot',
+                *ssot_targets,
+            ]
+            if ssot_targets
+            else [
+                sys.executable,
+                'scripts/maintenance/scan_placeholders.py',
+                '--root',
+                'docs/ssot',
+            ],
+            requires=['docs_ssot_md'],
+        ),
+        _make_step(
             'Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']
         ),
         _make_step(
@@ -1091,6 +1109,18 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             'Generate compliance report',
             [sys.executable, 'scripts/run/run_compliance_report.py'],
             requires=['text'],
+        ),
+        _make_step(
+            'Check compliance diff',
+            [
+                sys.executable,
+                'scripts/maintenance/diff_compliance_report.py',
+                '--baseline',
+                'resources/locks/format-compliance.baseline.json',
+                '--fail-on-new',
+            ],
+            requires=['text'],
+            modes=[_POLICY_MODE_SCHEDULED],
         ),
         _make_step(
             'Generate format migration audit',
@@ -1258,6 +1288,7 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
     if not doc_checks_enabled:
         doc_labels = {
             'Check doc naming',
+            'Check doc placeholders',
             'Check Mermaid label length',
             'Check doc anchors',
             'Check doc registry',

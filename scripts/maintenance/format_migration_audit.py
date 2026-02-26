@@ -5,17 +5,20 @@
 # Imports
 # ============================================================================
 
+import fnmatch
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Sequence
 from typing import Tuple
 
-from di_effect_cli.format_selection import _is_lock_path
-from di_effect_cli.format_selection import _is_schema_path
-from di_effect_cli.format_selection import _is_test_path
+from di_effect_cli.format_selection import is_lock_path
+from di_effect_cli.format_selection import is_schema_path
+from di_effect_cli.format_selection import is_test_path
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
@@ -53,6 +56,13 @@ _PRIORITY_PREFIXES: Tuple[Tuple[str, int], ...] = (
 )
 
 _TOOL_PREFIXES = ('.config/', '.github/', 'tools/', 'rules/')
+_CODEOWNERS_CANDIDATES = (
+    'CODEOWNERS',
+    '.github/CODEOWNERS',
+    'docs/CODEOWNERS',
+    'docs/ssot/CODEOWNERS',
+)
+_MIN_CODEOWNERS_COLUMNS = 2
 
 # ============================================================================
 # CLI
@@ -67,6 +77,16 @@ _OUTPUT_MD_OPTION = typer.Option(
     help='Output Markdown report path (use "-" to skip).',
 )
 _CHECK_OPTION = typer.Option(False, '--check', help='Check without writing output.')
+_PATH_OPTION = typer.Option(
+    None,
+    '--path',
+    help='Limit report to repo-relative paths (repeatable).',
+)
+_OWNER_OPTION = typer.Option(
+    None,
+    '--owner',
+    help='Limit report to CODEOWNERS owners (repeatable).',
+)
 
 
 @app.command()
@@ -75,11 +95,19 @@ def run(
     output: Path = _OUTPUT_OPTION,
     output_md: str = _OUTPUT_MD_OPTION,
     check: bool = _CHECK_OPTION,
+    paths: Optional[List[str]] = _PATH_OPTION,
+    owners: Optional[List[str]] = _OWNER_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(output=output, output_md=output_md, check=check)
+    args = SimpleNamespace(
+        output=output,
+        output_md=output_md,
+        check=check,
+        paths=paths or [],
+        owners=owners or [],
+    )
     apply_cli_options(
         ctx,
         args,
@@ -104,19 +132,109 @@ def _priority_for(path: str) -> int:
     return 9
 
 
+def _normalize_path_filter(value: str, root: Path) -> str:
+    candidate = Path(value)
+    if candidate.is_absolute():
+        try:
+            candidate = candidate.relative_to(root)
+        except ValueError:
+            return candidate.as_posix()
+    return candidate.as_posix().lstrip('./')
+
+
+def _normalize_path_filters(values: Sequence[str], root: Path) -> List[str]:
+    seen = set()
+    normalized: List[str] = []
+    for value in values:
+        cleaned = value.strip()
+        if not cleaned:
+            continue
+        rel = _normalize_path_filter(cleaned, root)
+        if rel in seen:
+            continue
+        seen.add(rel)
+        normalized.append(rel)
+    return normalized
+
+
+def _normalize_owner_filters(values: Sequence[str]) -> List[str]:
+    seen = set()
+    normalized: List[str] = []
+    for value in values:
+        cleaned = value.strip()
+        if not cleaned:
+            continue
+        if cleaned in seen:
+            continue
+        seen.add(cleaned)
+        normalized.append(cleaned)
+    return normalized
+
+
+def _matches_path_filters(rel: str, filters: Sequence[str]) -> bool:
+    if not filters:
+        return True
+    for entry in filters:
+        prefix = entry.rstrip('/')
+        if rel == prefix or rel.startswith(f'{prefix}/'):
+            return True
+    return False
+
+
+def _resolve_codeowners_path(root: Path) -> Optional[Path]:
+    for candidate in _CODEOWNERS_CANDIDATES:
+        path = (root / candidate).resolve()
+        if path.exists():
+            return path
+    return None
+
+
+def _load_codeowners(path: Path) -> List[Tuple[str, List[str]]]:
+    entries: List[Tuple[str, List[str]]] = []
+    for line in read_text(path, encoding='utf-8').splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#'):
+            continue
+        parts = stripped.split()
+        if len(parts) < _MIN_CODEOWNERS_COLUMNS:
+            continue
+        pattern = parts[0]
+        owners = parts[1:]
+        entries.append((pattern, owners))
+    return entries
+
+
+def _match_codeowners(pattern: str, rel: str) -> bool:
+    candidate = rel.lstrip('/')
+    normalized = pattern.strip()
+    if normalized.startswith('/'):
+        normalized = normalized[1:]
+    if normalized.endswith('/'):
+        normalized = normalized.rstrip('/') + '/**'
+    return fnmatch.fnmatch(candidate, normalized)
+
+
+def _resolve_owners(rel: str, entries: Sequence[Tuple[str, List[str]]]) -> List[str]:
+    matched: List[str] = []
+    for pattern, owners in entries:
+        if _match_codeowners(pattern, rel):
+            matched = owners
+    return matched
+
+
 def _classify_candidate(path: str) -> Dict[str, object]:
     action = 'migrate_to_toml'
     recommended = 'toml'
     rationale = 'Human-authored config default.'
-    if _is_test_path(path):
+    if is_test_path(path):
         action = 'allowlist_json'
         recommended = 'json'
         rationale = 'Test artifacts should remain JSON.'
-    elif _is_schema_path(path):
+    elif is_schema_path(path):
         action = 'allowlist_json'
         recommended = 'json'
         rationale = 'Schema artifacts should remain JSON.'
-    elif _is_lock_path(path):
+    elif is_lock_path(path):
         action = 'allowlist_json'
         recommended = 'json'
         rationale = 'Lock artifacts should remain JSON.'
@@ -132,55 +250,105 @@ def _classify_candidate(path: str) -> Dict[str, object]:
     }
 
 
-def _build_report(root: Path) -> Dict[str, object]:
+def _build_report(
+    root: Path,
+    *,
+    path_filters: Sequence[str],
+    owner_filters: Sequence[str],
+    codeowners_path: Optional[Path],
+) -> Dict[str, object]:
     allowlist_violations = collect_json_allowlist_violations(root)
     disallowed = collect_json_violations(root)
+    normalized_paths = _normalize_path_filters(path_filters, root)
+    normalized_owners = _normalize_owner_filters(owner_filters)
+    owner_entries = _load_codeowners(codeowners_path) if codeowners_path else []
 
     candidates: List[Dict[str, object]] = []
     for path in sorted(set(allowlist_violations)):
-        entry = {'path': path, 'status': 'allowlist_violation'}
+        if not _matches_path_filters(path, normalized_paths):
+            continue
+        owners = _resolve_owners(path, owner_entries) if owner_entries else []
+        if normalized_owners and not (set(owners) & set(normalized_owners)):
+            continue
+        entry = {'path': path, 'status': 'allowlist_violation', 'owners': owners}
         entry.update(_classify_candidate(path))
         candidates.append(entry)
 
     for path, reason in sorted(disallowed):
-        entry = {'path': path, 'status': 'disallowed_json', 'policy_reason': reason}
+        if not _matches_path_filters(path, normalized_paths):
+            continue
+        owners = _resolve_owners(path, owner_entries) if owner_entries else []
+        if normalized_owners and not (set(owners) & set(normalized_owners)):
+            continue
+        entry = {
+            'path': path,
+            'status': 'disallowed_json',
+            'policy_reason': reason,
+            'owners': owners,
+        }
         entry.update(_classify_candidate(path))
         candidates.append(entry)
 
     counts_by_action: Dict[str, int] = {}
     counts_by_status: Dict[str, int] = {}
+    counts_by_owner: Dict[str, int] = {}
     for entry in candidates:
         action = entry.get('action', 'unknown')
         status = entry.get('status', 'unknown')
         counts_by_action[action] = counts_by_action.get(action, 0) + 1
         counts_by_status[status] = counts_by_status.get(status, 0) + 1
+        owners = entry.get('owners') or []
+        if not owners:
+            counts_by_owner['unowned'] = counts_by_owner.get('unowned', 0) + 1
+            continue
+        for owner in owners:
+            counts_by_owner[owner] = counts_by_owner.get(owner, 0) + 1
 
     candidates_sorted = sorted(candidates, key=lambda item: (item['priority'], item['path']))
 
     return {
         'generated_at': utc_now(),
         'root': str(root),
+        'filters': {
+            'paths': normalized_paths,
+            'owners': normalized_owners,
+        },
+        'owners_source': format_path(codeowners_path, root) if codeowners_path else None,
         'total_candidates': len(candidates_sorted),
         'counts_by_action': counts_by_action,
         'counts_by_status': counts_by_status,
+        'counts_by_owner': counts_by_owner,
         'candidates': candidates_sorted,
     }
 
 
 def _format_markdown(report: Dict[str, object]) -> str:
+    filters = report.get('filters') if isinstance(report.get('filters'), dict) else {}
+    path_filters = filters.get('paths') if isinstance(filters.get('paths'), list) else []
+    owner_filters = filters.get('owners') if isinstance(filters.get('owners'), list) else []
+    filter_lines = []
+    if path_filters:
+        filter_lines.append('paths={0}'.format(', '.join(path_filters)))
+    if owner_filters:
+        filter_lines.append('owners={0}'.format(', '.join(owner_filters)))
+    filter_label = 'None' if not filter_lines else '; '.join(filter_lines)
     lines = [
         '# Format Migration Backlog',
         '',
         f'Generated: {report.get("generated_at", "")}',
+        f'Filters: {filter_label}',
         '',
-        '| Priority | Path | Status | Action | Recommended | Rationale |',
-        '| --- | --- | --- | --- | --- | --- |',
+        '| Priority | Path | Owners | Status | Action | Recommended | Rationale |',
+        '| --- | --- | --- | --- | --- | --- | --- |',
     ]
     for entry in report.get('candidates', []):
+        owners = entry.get('owners') or []
+        owner_label = ', '.join(owners) if owners else '-'
         lines.append(
-            '| {0} | `{1}` | {2} | {3} | {4} | {5} |'.format(
+            '| {0} | `{1}` | {2} | {3} | {4} | {5} | {6} |'.format(
                 entry.get('priority', ''),
                 entry.get('path', ''),
+                owner_label,
                 entry.get('status', ''),
                 entry.get('action', ''),
                 entry.get('recommended_format', ''),
@@ -230,7 +398,17 @@ def _write_report(
 
 
 def _run(args, *, root: Path) -> int:
-    report = _build_report(root)
+    codeowners_path = _resolve_codeowners_path(root)
+    owners_filter = _normalize_owner_filters(args.owners)
+    if owners_filter and codeowners_path is None:
+        emit_line('CODEOWNERS not found; --owner filter is unavailable.', file=sys.stderr)
+        return 2
+    report = _build_report(
+        root,
+        path_filters=args.paths,
+        owner_filters=owners_filter,
+        codeowners_path=codeowners_path,
+    )
     return _write_report(
         report,
         args.output,

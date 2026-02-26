@@ -30,6 +30,9 @@ __all__ = [
     'allowed_prefixes_for_extension',
     'is_extension_allowed',
     'is_json_allowed',
+    'is_lock_path',
+    'is_schema_path',
+    'is_test_path',
     'is_tool_bound_prefix',
 ]
 
@@ -159,18 +162,37 @@ def is_tool_bound_prefix(rel: str) -> bool:
     return any(rel.startswith(prefix) for prefix in TOOL_PREFIXES)
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
+def is_schema_path(rel: str) -> bool:
+    """Return True when the path looks like a schema artifact.
 
+    Args:
+        rel (str): Path relative to the repo root.
 
-def _is_schema_path(rel: str) -> bool:
+    Returns:
+        bool: True when the path targets a schema artifact.
+    """
     return rel.endswith('.schema.json') or '/schema/' in rel
 
 
-def _is_lock_path(rel: str) -> bool:
+def is_lock_path(rel: str) -> bool:
+    """Return True when the path looks like a lock artifact.
+
+    Args:
+        rel (str): Path relative to the repo root.
+
+    Returns:
+        bool: True when the path targets a lock artifact.
+    """
     return rel.endswith('.lock.json') or 'lock' in Path(rel).name
 
 
-def _is_test_path(rel: str) -> bool:
+def is_test_path(rel: str) -> bool:
+    """Return True when the path looks like a test artifact.
+
+    Args:
+        rel (str): Path relative to the repo root.
+
+    Returns:
+        bool: True when the path targets a test artifact.
+    """
     return rel.startswith('tests/') or '/tests/' in rel

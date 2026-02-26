@@ -25,12 +25,12 @@ from di_effect_cli.format_selection import EXT_ALLOWLIST
 from di_effect_cli.format_selection import JSON_ALLOWED_FILES
 from di_effect_cli.format_selection import JSON_ALLOWED_PREFIXES
 from di_effect_cli.format_selection import TOOL_PREFIXES
-from di_effect_cli.format_selection import _is_lock_path
-from di_effect_cli.format_selection import _is_schema_path
-from di_effect_cli.format_selection import _is_test_path
 from di_effect_cli.format_selection import allowed_prefixes_for_extension
 from di_effect_cli.format_selection import is_extension_allowed
 from di_effect_cli.format_selection import is_json_allowed
+from di_effect_cli.format_selection import is_lock_path
+from di_effect_cli.format_selection import is_schema_path
+from di_effect_cli.format_selection import is_test_path
 
 # ============================================================================
 # Exports
@@ -156,7 +156,7 @@ def _recommend_format(rel: str, ext: str) -> Dict[str, str]:
     if ext in ('.yaml', '.yml'):
         return {'format': 'yaml', 'rationale': 'Tool-bound YAML format.'}
     if ext == '.json':
-        if _is_schema_path(rel) or _is_lock_path(rel) or _is_test_path(rel):
+        if is_schema_path(rel) or is_lock_path(rel) or is_test_path(rel):
             return {'format': 'json', 'rationale': 'Machine output, schema, or test artifact.'}
         if is_json_allowed(rel):
             return {'format': 'json', 'rationale': 'Allowlisted JSON artifact.'}

@@ -1,0 +1,193 @@
+"""Tests for resource command helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from di_effect_cli import resources as resources_module
+from di_effect_cli.resources import commands as resources_commands
+from di_effect_stdlib.resources import ResolvedResource
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_resolve_config_defaults():
+    config = resources_commands._resolve_config(
+        packs_root=None,
+        registry=None,
+        roots=None,
+        strict=False,
+        verify=True,
+    )
+    assert config.packs_root is None
+    assert config.registry_path is None
+    assert config.roots == ()
+    assert config.strict is False
+    assert config.verify is True
+
+
+def test_resolve_path_handles_none():
+    assert resources_commands._resolve_path(None) is None
+    assert resources_commands._resolve_path('') is None
+
+
+def test_resolve_path_handles_oserror(monkeypatch, tmp_path):
+    def _raise(self, *args, **kwargs):
+        raise OSError('boom')
+
+    monkeypatch.setattr(Path, 'resolve', _raise, raising=True)
+    value = str(tmp_path / 'alpha')
+    path = resources_commands._resolve_path(value)
+    assert path == Path(value).expanduser()
+
+
+def test_resolve_paths_filters_empty(tmp_path):
+    values = [str(tmp_path / 'one'), '', str(tmp_path / 'two')]
+    paths = resources_commands._resolve_paths(values)
+    assert [path.name for path in paths] == ['one', 'two']
+
+
+def test_serialize_resolved():
+    resolved = ResolvedResource(
+        value='foo',
+        path=Path('alpha'),
+        source='absolute',
+        uri=None,
+        cid='cid:123',
+        pack='pack',
+        type='sql',
+        version='1.0',
+        dialect='postgres',
+    )
+    payload = resources_commands._serialize_resolved(resolved)
+    assert payload['value'] == 'foo'
+    assert payload['path'] == 'alpha'
+    assert payload['source'] == 'absolute'
+    assert payload['uri'] is None
+    assert payload['cid'] == 'cid:123'
+
+
+def test_resources_command_resolve_path(tmp_path, monkeypatch):
+    import typer
+
+    captured = {}
+
+    def fake_emit_line(*values, **kwargs):
+        captured['values'] = values
+        captured['kwargs'] = kwargs
+
+    monkeypatch.setattr(resources_commands, 'emit_line', fake_emit_line)
+    app = typer.Typer()
+    resources_commands.register_resources_command(app, typer)
+    target = tmp_path / 'data.txt'
+    target.write_text('ok', encoding='utf-8')
+
+    result = CliRunner().invoke(app, ['resources', 'resolve', str(target)])
+    assert result.exit_code == 0
+    assert captured['values'] == (str(target),)
+
+
+def test_resources_command_resolve_json(tmp_path, monkeypatch):
+    import typer
+
+    captured = {}
+
+    def fake_emit_line(*values, **kwargs):
+        captured['values'] = values
+        captured['kwargs'] = kwargs
+
+    monkeypatch.setattr(resources_commands, 'emit_line', fake_emit_line)
+    app = typer.Typer()
+    resources_commands.register_resources_command(app, typer)
+    target = tmp_path / 'data.txt'
+    target.write_text('ok', encoding='utf-8')
+
+    result = CliRunner().invoke(app, ['resources', 'resolve', str(target), '--json'])
+    assert result.exit_code == 0
+    payload = json.loads(captured['values'][0])
+    assert payload['value'] == str(target)
+    assert payload['path'] == str(target)
+    assert payload['source'] == 'absolute'
+
+
+def test_resources_command_builds_config(tmp_path, monkeypatch):
+    import typer
+
+    captured = {}
+
+    class StubResolver:
+        def __init__(self, config):
+            captured['config'] = config
+
+        def resolve(self, value, resource_type=None):
+            captured['value'] = value
+            captured['type'] = resource_type
+            return ResolvedResource(
+                value=value,
+                path=tmp_path / 'resolved.txt',
+                source='absolute',
+            )
+
+    def fake_emit_line(*values, **kwargs):
+        captured['emit'] = values
+        captured['emit_kwargs'] = kwargs
+
+    monkeypatch.setattr(resources_commands, 'ResourceResolver', StubResolver)
+    monkeypatch.setattr(resources_commands, 'emit_line', fake_emit_line)
+
+    app = typer.Typer()
+    resources_commands.register_resources_command(app, typer)
+    registry = tmp_path / 'registry.json'
+    packs_root = tmp_path / 'packs'
+    root_one = tmp_path / 'root1'
+    root_two = tmp_path / 'root2'
+
+    result = CliRunner().invoke(
+        app,
+        [
+            'resources',
+            'resolve',
+            'alpha',
+            '--type',
+            'sql',
+            '--registry',
+            str(registry),
+            '--packs-root',
+            str(packs_root),
+            '--root',
+            str(root_one),
+            '--root',
+            str(root_two),
+            '--strict',
+            '--no-verify',
+        ],
+    )
+    assert result.exit_code == 0
+    config = captured['config']
+    assert config.packs_root == packs_root.resolve()
+    assert config.registry_path == registry.resolve()
+    assert config.roots == (root_one.resolve(), root_two.resolve())
+    assert config.strict is True
+    assert config.verify is False
+    assert captured['value'] == 'alpha'
+    assert captured['type'] == 'sql'
+
+
+def test_resources_register_delegates(monkeypatch):
+    calls = []
+
+    def fake_register(app, typer):
+        calls.append((app, typer))
+
+    monkeypatch.setattr(resources_module._commands, 'register_resources_command', fake_register)
+    app = object()
+    typer = object()
+    resources_module.register_resources_command(app, typer)
+    assert calls == [(app, typer)]

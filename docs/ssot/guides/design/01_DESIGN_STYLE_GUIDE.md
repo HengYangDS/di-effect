@@ -343,7 +343,7 @@ Mermaid labels.
 ### 6.2 Title Rules
 
 - **Length**: 8-32 characters, keep it short but descriptive.
-- **Format**: `ADR-XXX: Noun Phrase` or `ADR-XXX: Verb + Noun`.
+- **Format**: `ADR-123: Noun Phrase` or `ADR-123: Verb + Noun`.
 - **Bilingual**: Optional English subtitle in parentheses.
 
 Examples:
@@ -351,7 +351,7 @@ Examples:
 - `ADR-003: Effect Standardization`
 - `ADR-006: Constructor Injection`
 - `ADR-001: Immutability (Immutability for Core)`
-- Counterexample: `ADR-XXX: Detailed Plan for Designing the Effect Type System`
+- Counterexample: `ADR-123: Detailed Plan for Designing the Effect Type System`
 
 ### 6.3 Full Template
 

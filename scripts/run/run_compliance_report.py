@@ -11,8 +11,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.format_selection import DISALLOWED_JSON
-from di_effect_cli.format_selection import is_json_allowed
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
@@ -26,10 +24,13 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._format_selection import collect_extension_violations
+from scripts._shared._format_selection import collect_json_allowlist_violations
+from scripts._shared._format_selection import collect_json_violations
 from scripts._shared._git_utils import git_ls_files
 from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 from scripts._shared._script_utils import repo_root
+from scripts.checks import check_format_template_schema
 from scripts.checks import check_script_literals
 
 # ============================================================================
@@ -144,18 +145,20 @@ def _collect_format_selection(root: Path) -> Dict[str, object]:
         )
         or []
     )
+    allowlist_violations = set(collect_json_allowlist_violations(root))
+    disallowed_pairs = collect_json_violations(root)
+    disallowed_map = dict(disallowed_pairs)
+    disallowed: List[Dict[str, str]] = [
+        {'path': rel, 'reason': reason} for rel, reason in sorted(disallowed_map.items())
+    ]
     allowed = 0
-    allowlist_violations: List[str] = []
-    disallowed: List[Dict[str, str]] = []
     for path in json_paths:
         rel = format_path(path, root)
-        if rel in DISALLOWED_JSON:
-            disallowed.append({'path': rel, 'reason': DISALLOWED_JSON[rel]})
+        if rel in disallowed_map:
             continue
-        if is_json_allowed(rel):
-            allowed += 1
-        else:
-            allowlist_violations.append(rel)
+        if rel in allowlist_violations:
+            continue
+        allowed += 1
 
     extension_violations = [
         {'path': rel, 'extension': ext} for rel, ext in collect_extension_violations(root)
@@ -202,6 +205,10 @@ def _collect_resource_registry(root: Path) -> Dict[str, object]:
     }
 
 
+def _collect_format_template_schema(root: Path) -> Dict[str, object]:
+    return check_format_template_schema._build_report(root)
+
+
 def _collect_ir_status(root: Path) -> Dict[str, object]:
     runtime_path = (
         root / 'packages' / 'di-effect-data' / 'src' / 'di_effect_data' / 'ir' / 'runtime.py'
@@ -229,10 +236,24 @@ def _build_report(root: Path) -> Dict[str, object]:
     return {
         'generated_at': utc_now(),
         'format_selection': _collect_format_selection(root),
+        'format_template_schema': _collect_format_template_schema(root),
         'script_literals': _collect_script_literals(root),
         'resource_registry': _collect_resource_registry(root),
         'ir_runtime': _collect_ir_status(root),
     }
+
+
+def _sync_nested_generated_at(
+    report_payload: Dict[str, object],
+    current_payload: Dict[str, object],
+    key: str,
+) -> None:
+    nested = report_payload.get(key)
+    current_nested = current_payload.get(key)
+    if not isinstance(nested, dict) or not isinstance(current_nested, dict):
+        return
+    if 'generated_at' in nested and 'generated_at' in current_nested:
+        nested['generated_at'] = current_nested.get('generated_at')
 
 
 def _write_report(
@@ -261,6 +282,11 @@ def _write_report(
             current_payload = None
         if isinstance(current_payload, dict) and 'generated_at' in current_payload:
             report_payload['generated_at'] = current_payload.get('generated_at')
+            _sync_nested_generated_at(
+                report_payload,
+                current_payload,
+                'format_template_schema',
+            )
         content = json.dumps(report_payload, indent=2, sort_keys=True) + '\n'
         if current != content:
             _emit('Compliance report is out of date. Run run_compliance_report.')

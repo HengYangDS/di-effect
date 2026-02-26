@@ -64,8 +64,18 @@
 ### Templates and Placeholders
 
 - Templates live under `docs/ssot/adr/templates/` (other template dirs require SSOT approval).
-- Placeholder tokens (`TODO`, `TBD`, `XXX`, `FIXME`) are allowed only in template directories or
-  fenced code blocks.
+
+- Placeholder tokens are allowed only in template directories or fenced code blocks.
+
+- Allowed placeholder tokens:
+
+  ```text
+  TODO
+  TBD
+  XXX
+  FIXME
+  ```
+
 - Placeholder scans use `python -m scripts.maintenance.scan_placeholders`.
 
 ---
