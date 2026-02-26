@@ -11,6 +11,7 @@ from di_effect_data.ir.cas import cas_root
 from di_effect_data.ir.cas import write_cas_json
 from di_effect_data.ir.envelope import build_ir_envelope
 from di_effect_data.ir.pipeline import build_pipeline_ir
+from di_effect_data.ir.query import build_query_logical_ir
 from di_effect_data.ir.runtime import emit_pipeline_ir
 from di_effect_data.ir.runtime import get_ir_mode
 from di_effect_data.ir.runtime import should_emit_ir
@@ -18,6 +19,7 @@ from di_effect_data.ir.runtime import should_emit_ir
 __all__ = [
     'build_ir_envelope',
     'build_pipeline_ir',
+    'build_query_logical_ir',
     'cas_root',
     'emit_pipeline_ir',
     'get_ir_mode',

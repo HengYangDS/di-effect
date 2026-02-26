@@ -1,8 +1,8 @@
-# ADR-042: Unified IR Foundation and Audit Envelope
+# ADR-037: Unified IR Foundation and Audit Envelope
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
-- **Status**: Draft
+- **Status**: Accepted
 - **Decision Date**: 2026-02-26
 - **Updated**: 2026-02-26
 - **Latest Version**: 1.0

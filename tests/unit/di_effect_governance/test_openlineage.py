@@ -73,6 +73,28 @@ def test_openlineage_run_event_payload():
     assert len(event['outputs']) == 1
 
 
+def test_openlineage_run_event_facets():
+    event = openlineage_run_event(
+        'START',
+        run_id='run-1',
+        job_name='etl',
+        run_facets={'ir': {'ir.mode': 'shadow'}},
+        job_facets={'meta': {'team': 'data'}},
+    )
+    assert event['run']['facets']['ir']['ir.mode'] == 'shadow'
+    assert event['job']['facets']['meta']['team'] == 'data'
+
+
+def test_openlineage_run_event_ir_envelope():
+    event = openlineage_run_event(
+        'START',
+        run_id='run-1',
+        job_name='etl',
+        ir_envelope={'pipeline.ir.hash': 'sha256:abc'},
+    )
+    assert event['run']['facets']['ir']['pipeline.ir.hash'] == 'sha256:abc'
+
+
 def test_emit_openlineage_event_with_client():
     client = FakeClient()
     payload = {'eventType': 'COMPLETE'}

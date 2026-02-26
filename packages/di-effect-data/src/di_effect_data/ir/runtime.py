@@ -17,6 +17,7 @@ from di_effect_data.ir.cas import write_cas_json
 from di_effect_data.ir.constants import IR_MODE_ENV
 from di_effect_data.ir.envelope import build_ir_envelope
 from di_effect_data.ir.pipeline import build_pipeline_ir
+from di_effect_data.ir.query import build_query_logical_ir
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.pipeline.spec.core import PipelineSpec
 
@@ -93,9 +94,14 @@ def emit_pipeline_ir(
     resolved_mode = get_ir_mode(ir_mode)
     payload = build_pipeline_ir(spec)
     cas = write_cas_json('pipeline-ir', payload, root=cas_root)
+    query_payload = build_query_logical_ir(spec)
+    query_cas = None
+    if query_payload:
+        query_cas = write_cas_json('query-ir-logical', query_payload, root=cas_root)
     envelope = build_ir_envelope(
         spec,
         pipeline_hash=str(cas['hash']),
+        query_logical_hash=str(query_cas['hash']) if query_cas else None,
         profile=profile,
         registry=registry,
         ir_mode=resolved_mode,
@@ -104,6 +110,7 @@ def emit_pipeline_ir(
     return {
         'payload': payload,
         'cas': cas,
+        'query_logical': {'payload': query_payload, 'cas': query_cas} if query_payload else None,
         'envelope': envelope,
     }
 

@@ -12,6 +12,9 @@ from typing import Optional
 
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.io_runtime import run_pipeline_with_io
+from di_effect_data.ir.runtime import emit_pipeline_ir
+from di_effect_data.ir.runtime import get_ir_mode
+from di_effect_data.ir.runtime import should_emit_ir
 from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.audit import build_audit_event
@@ -53,6 +56,12 @@ def run_a_share_fundamental_pit(
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
         spec = build_a_share_fundamental_pit_poc(base_dir)
+        ir_envelope = None
+        if should_emit_ir():
+            try:
+                ir_envelope = emit_pipeline_ir(spec, ir_mode=get_ir_mode())['envelope']
+            except Exception:
+                ir_envelope = None
         result = run_pipeline_with_io(spec, io_manager)
         data_map = build_data_map_snapshot(spec)
         catalog = Catalog()
@@ -101,12 +110,14 @@ def run_a_share_fundamental_pit(
             job_name=spec.name,
             inputs=('prices', 'fundamentals_pit'),
             outputs=('factors', 'orders'),
+            ir_envelope=ir_envelope,
         )
         audit_event = build_audit_event(
             'publish',
             actor='quant-platform',
             asset=factor_asset,
             run_id=RUN_ID,
+            ir=ir_envelope,
             metadata={'source': 'pipeline'},
         )
         sinks_dir = base_dir / OUTPUT_DIRNAME

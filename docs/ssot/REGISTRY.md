@@ -157,13 +157,13 @@ Rules:
 | DOC-ADR-033 | adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md          | ADR      | Accepted   |       |
 | DOC-ADR-034 | adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md       | ADR      | Accepted   |       |
 | DOC-ADR-035 | adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md   | ADR      | Accepted   |       |
-| DOC-ADR-036 | adr/ADR_AUDIT_REPORT.md                         | ADR      | Active     |       |
-| DOC-ADR-037 | adr/ADR_DEPENDENCY_MAP.md                       | ADR      | Active     |       |
-| DOC-ADR-038 | adr/ADR_INDEX.md                                | ADR      | Active     |       |
-| DOC-ADR-039 | adr/ADR_TEMPLATE.md                             | Template | Draft      |       |
-| DOC-ADR-040 | adr/README.md                                   | Index    | Active     |       |
-| DOC-ADR-041 | adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md        | ADR      | Accepted   |       |
-| DOC-ADR-042 | adr/ADR-042-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md | ADR      | Draft      |       |
+| DOC-ADR-036 | adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md        | ADR      | Accepted   |       |
+| DOC-ADR-037 | adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md | ADR      | Accepted   |       |
+| DOC-ADR-038 | adr/ADR_AUDIT_REPORT.md                         | ADR      | Active     |       |
+| DOC-ADR-039 | adr/ADR_DEPENDENCY_MAP.md                       | ADR      | Active     |       |
+| DOC-ADR-040 | adr/ADR_INDEX.md                                | ADR      | Active     |       |
+| DOC-ADR-041 | adr/ADR_TEMPLATE.md                             | Template | Draft      |       |
+| DOC-ADR-042 | adr/README.md                                   | Index    | Active     |       |
 
 ### 4.4 Guides
 
@@ -280,7 +280,9 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| 3.5     | 2026-02-26 | Register ADR-042 and IR execution plan.                                                                               |
+| 3.7     | 2026-02-26 | Align ADR-037 status with ADR metadata and ADR index.                                                                 |
+| 3.6     | 2026-02-26 | Reassign ADR Doc IDs to align ADR-036/ADR-037 numbering.                                                              |
+| 3.5     | 2026-02-26 | Register ADR-037 and IR execution plan.                                                                               |
 | 3.4     | 2026-02-25 | Register format selection guide.                                                                                      |
 | 3.3     | 2026-02-23 | Register SpecKit workflow guide.                                                                                      |
 | 3.2     | 2026-02-21 | Register appendices (roadmap, ecosystem plan, examples FAQ, core types, CDC merge) and documentation style guide.     |

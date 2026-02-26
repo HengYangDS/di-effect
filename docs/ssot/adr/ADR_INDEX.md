@@ -81,7 +81,7 @@ change filenames.
 **Continued**:
 
 - ADR-035 Orchestration Adapter Contract (Accepted)
-- ADR-042 Unified IR Foundation and Audit Envelope (Draft)
+- ADR-037 Unified IR Foundation and Audit Envelope (Accepted)
 
 ### L4 - Tooling and diagnostics
 
@@ -138,4 +138,4 @@ change filenames.
 | ADR-034 | Pipeline DSL Extension Contract                       | Accepted   | Extension | Implementation gates: determinism tests (spec build/compile) + policy registry (`di_effect_data/policy/registry.toml`) lint       |
 | ADR-035 | Orchestration Adapter Contract                        | Accepted   | Extension | Implementation gates: parity tests + deterministic export ordering + policy registry (`di_effect_data/policy/registry.toml`) lint |
 | ADR-036 | Resource Limits and Safety Boundaries Placement       | Accepted   | Global    | Core vs perf vs observability package boundaries SSOT                                                                             |
-| ADR-042 | Unified IR Foundation and Audit Envelope              | Draft      | Extension | Pipeline IR + Substrait logical IR + audit envelope                                                                               |
+| ADR-037 | Unified IR Foundation and Audit Envelope              | Accepted   | Extension | Pipeline IR + Substrait logical IR + audit envelope                                                                               |

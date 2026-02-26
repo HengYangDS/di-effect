@@ -117,6 +117,7 @@ policy:
     when: always
     paths:
       - var/artifacts/likec4/
+      - var/reports/compliance/
 
 docs:
   stage: docs

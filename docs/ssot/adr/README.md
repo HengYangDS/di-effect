@@ -46,7 +46,7 @@ This directory contains ADRs for the di-effect-core framework.
 | [ADR-025](./ADR-025-OPTIONAL-DEPENDENCIES.md)            | Optional Dependency Resolution Policy        | Dependency management | Accepted |
 | [ADR-027](./ADR-027-HOOK_CONTRACTS.md)                   | Hook Contracts and Event Taxonomy            | Observability         | Accepted |
 | [ADR-034](./ADR-034-PIPELINE_DSL_SPECIFICATION.md)       | Pipeline DSL Extension Contract              | Pipeline DSL          | Accepted |
-| [ADR-042](./ADR-042-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md) | Unified IR Foundation and Audit Envelope     | IR + governance       | Draft    |
+| [ADR-037](./ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md) | Unified IR Foundation and Audit Envelope     | IR + governance       | Accepted |
 
 ### P2 - Extensions and optional
 

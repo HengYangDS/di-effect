@@ -6,7 +6,7 @@
 - **Reading Time**: 20 minutes
 - **Last Updated**: 2026-02-26
 - **Status**: Active
-- **Status Notes**: Proposed (pending ADR-042 acceptance)
+- **Status Notes**: Active (ADR-037 accepted; Phase 0 delivered; Phase 1 scaffolded)
 - **Version**: 0.1
 - **Decision Date**: 2026-02-26
 - **Scope**: IR foundation, Substrait logical IR, audit envelope, dual-path migration
@@ -51,7 +51,7 @@ Key outcomes in the first month:
 
 ## 4. Dependencies
 
-- ADR-042 (IR foundation and audit envelope).
+- ADR-037 (IR foundation and audit envelope).
 - ADR-034 (Pipeline DSL contract).
 - ADR-035 (Adapter parity rules).
 - Policy registry SSOT (`di_effect_data/policy/registry.toml`).
@@ -109,5 +109,5 @@ Rollback rules:
 
 ## 8. References
 
-- [../../adr/ADR-042-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md](../../adr/ADR-042-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
+- [../../adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md](../../adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
 - [../../guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md)

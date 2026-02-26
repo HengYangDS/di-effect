@@ -85,8 +85,8 @@ Rules:
 4. Update YAML overrides and runtime metadata to pass `resource.uri`; keep
    `sql.params`/`ddb.params`.
 5. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
-6. Verify strict resource resolution is enabled by default; only set `DI_EFFECT_RESOURCE_LEGACY=1`
-   for short-lived legacy fallbacks.
+6. Verify strict resource resolution is enabled by default; legacy pack-relative fallbacks are
+   removed.
 7. Canary a run and verify `di-effect resources resolve` points at the expected file.
 8. Remove legacy file paths from docs/examples and update script registry references.
 9. Confirm no legacy script path keys remain in pipelines, overrides, or docs.
@@ -186,7 +186,7 @@ Notes:
 
 - Use `workload.class` with `resource.queue` and `resource.concurrency`.
 - Keep legal hold decisions in audit logs.
-- Resource resolution is strict by default; allow legacy lookups only when explicitly enabled.
+- Resource resolution is strict by default; legacy pack-relative lookups are not supported.
 
 ---
 

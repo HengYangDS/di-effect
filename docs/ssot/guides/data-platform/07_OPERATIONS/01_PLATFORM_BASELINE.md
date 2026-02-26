@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-26
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -373,6 +373,8 @@ registry = ScriptRegistry([artifact])
   `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`).
 - The registry at `resources/registry/resources.json` maps URIs to immutable `sha256:` content ids.
 - Release locks in `resources/locks/release.lock.json` pin hashes for reproducible runs.
+- External or partner packs are added via `resources/pack-sources.toml` or `DI_EFFECT_PACKS_ROOTS`.
+  Absolute paths are allowed and preferred for cross-repo integration.
 
 ### Promotion Stages - Submit -> Prod
 

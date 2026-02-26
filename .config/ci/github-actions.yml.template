@@ -106,6 +106,13 @@ jobs:
           else
             python -m scripts.run.run_policy --mode "${mode}"
           fi
+      - name: Upload compliance report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-report
+          path: var/reports/compliance
+          if-no-files-found: warn
       - name: Upload LikeC4 artifacts
         if: ${{ env.DI_EFFECT_LIKEC4 == '1' && always() }}
         uses: actions/upload-artifact@v4

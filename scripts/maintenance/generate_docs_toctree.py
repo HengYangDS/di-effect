@@ -32,7 +32,10 @@ DOCS_ROOT = ROOT / 'docs'
 OUTPUT_PATH = DOCS_ROOT / '_generated' / 'all_docs.rst'
 
 EXCLUDE_DIRS = {'_build', '_static', '_templates', '_generated'}
-EXCLUDE_FILES = {Path('index.rst')}
+EXCLUDE_FILES = {
+    Path('index.rst'),
+    Path('research/creative_mode_template.md'),
+}
 
 # ============================================================================
 # CLI

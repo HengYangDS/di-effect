@@ -75,6 +75,18 @@ repos:
         language: system
         pass_filenames: false
         files: \.(py|pyi|md|rst|toml|json|ya?ml)$
+      - id: check-format-selection
+        name: Check format selection (SSOT)
+        entry: python -m scripts.checks.check_format_selection
+        language: system
+        pass_filenames: false
+        files: \.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp)$
+      - id: run-compliance-report
+        name: Compliance report (format selection)
+        entry: python -m scripts.run.run_compliance_report
+        language: system
+        pass_filenames: false
+        files: \.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp|py|md)$
 
       # ------------------------------------------------------------------------
       # Repository Policy and Metadata

@@ -14,9 +14,7 @@ import json
 from pathlib import Path
 
 from di_effect_stdlib.resources import ResourceResolverConfig
-from di_effect_stdlib.resources import build_ddb_logical_path
 from di_effect_stdlib.resources import build_ddb_relpath
-from di_effect_stdlib.resources import build_sql_logical_path
 from di_effect_stdlib.resources import build_sql_relpath
 from di_effect_stdlib.resources import parse_resource_uri
 from di_effect_stdlib.resources import resolve_resource_path
@@ -84,64 +82,29 @@ def test_resolve_relative_uses_scripts_prefix(tmp_path: Path):
     target.parent.mkdir(parents=True)
     target.write_text('select 1', encoding='utf-8')
     config = ResourceResolverConfig(roots=(root,))
-    legacy_path = build_sql_logical_path(name='foo')
-    resolved = resolve_resource_path(legacy_path, config=config)
+    rel_path = build_sql_relpath(name='foo', include_scripts_root=False)
+    resolved = resolve_resource_path(rel_path, config=config)
     assert resolved == target
 
 
-def test_resolve_legacy_ddb_single_segment_uses_pack_domain(tmp_path: Path):
-    packs_root = tmp_path / 'packs'
-    pack_root = packs_root / 'examples'
+def test_resolve_relative_ddb_uses_scripts_prefix(tmp_path: Path):
+    root = tmp_path / 'root'
     relpath = build_ddb_relpath(
         name='derive_orders',
         scope='examples',
         domain=('orders',),
     )
-    script_path = pack_root / Path(relpath)
+    script_path = root / Path(relpath)
     script_path.parent.mkdir(parents=True)
-    script_path.write_text('// legacy ddb', encoding='utf-8')
-    config = ResourceResolverConfig(packs_root=packs_root, allow_legacy=True)
-    legacy_path = build_ddb_logical_path(name='derive_orders')
-    resolved = resolve_resource_path(legacy_path, config=config)
-    assert resolved == script_path
-
-
-def test_legacy_resolution_disabled_by_default(tmp_path: Path):
-    packs_root = tmp_path / 'packs'
-    pack_root = packs_root / 'examples'
-    relpath = build_ddb_relpath(
+    script_path.write_text('// ddb script', encoding='utf-8')
+    config = ResourceResolverConfig(roots=(root,))
+    rel_path = build_ddb_relpath(
         name='derive_orders',
         scope='examples',
         domain=('orders',),
+        include_scripts_root=False,
     )
-    script_path = pack_root / Path(relpath)
-    script_path.parent.mkdir(parents=True)
-    script_path.write_text('// legacy ddb', encoding='utf-8')
-    config = ResourceResolverConfig(packs_root=packs_root)
-    legacy_path = build_ddb_logical_path(name='derive_orders')
-    try:
-        resolve_resource_path(legacy_path, config=config)
-    except FileNotFoundError:
-        assert True
-    else:
-        raise AssertionError('expected legacy resolution to fail without allow_legacy')
-
-
-def test_resolve_legacy_sql_single_segment_uses_pack_domain(tmp_path: Path):
-    packs_root = tmp_path / 'packs'
-    pack_root = packs_root / 'examples'
-    relpath = build_sql_relpath(
-        name='orders_extract',
-        dialect='postgres',
-        scope='examples',
-        domain=('orders',),
-    )
-    script_path = pack_root / Path(relpath)
-    script_path.parent.mkdir(parents=True)
-    script_path.write_text('select 1', encoding='utf-8')
-    config = ResourceResolverConfig(packs_root=packs_root, allow_legacy=True)
-    legacy_path = build_sql_logical_path(name='orders_extract')
-    resolved = resolve_resource_path(legacy_path, config=config)
+    resolved = resolve_resource_path(rel_path, config=config)
     assert resolved == script_path
 
 
@@ -192,7 +155,8 @@ def test_resource_resolution_audit_writes_jsonl(tmp_path: Path, monkeypatch):
     audit_path = tmp_path / 'audit.jsonl'
     monkeypatch.setenv('DI_EFFECT_RESOURCE_AUDIT_PATH', str(audit_path))
     config = ResourceResolverConfig(roots=(root,))
-    resolved = resolve_resource_path(build_sql_logical_path(name='foo'), config=config)
+    rel_path = build_sql_relpath(name='foo', include_scripts_root=False)
+    resolved = resolve_resource_path(rel_path, config=config)
     assert resolved == target
     payload = json.loads(audit_path.read_text(encoding='utf-8'))
     assert payload['path'] == str(target)

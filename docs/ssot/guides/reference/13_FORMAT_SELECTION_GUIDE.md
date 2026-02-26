@@ -1,7 +1,7 @@
 # Format Selection Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-26
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -92,6 +92,8 @@ flowchart TB
 - Do not migrate JSON schemas/locks/snapshots to TOML/YAML.
 - Do not introduce YAML as a core config format.
 - Do not store generated JSON under non-`var/` paths unless explicitly part of the repo contract.
+- Do not add new JSON outside the allowlist below without updating this guide and
+  `scripts/checks/check_format_selection.py`.
 
 ---
 
@@ -162,6 +164,32 @@ These JSON files remain by policy (tool-bound, schema/lock, or generated artifac
 | `tests/snapshots/**/*.json`                                       | Snapshots      | Test artifacts.               |
 | `tools/likec4/package.json`                                       | Tool-bound     | Node package metadata.        |
 | `tools/likec4/package-lock.json`                                  | Tool-bound     | Node lockfile.                |
+
+---
+
+## Compliance Report
+
+- Run `python -m scripts.run.run_compliance_report` to write
+  `var/reports/compliance/format-compliance.json`.
+- `python -m scripts.run.run_policy` generates the report during policy runs.
+- JSON allowlist enforcement lives in `scripts/checks/check_format_selection.py`.
+
+---
+
+## Template Scaffolding
+
+- Run `python -m scripts.maintenance.scaffold_format_templates` to generate TOML/YAML templates.
+- Default output: `var/templates/format/` (add `--include-json` for JSON).
+- YAML templates are tool-bound; keep outputs under `.config/`, `.github/`, `rules/`, `tools/`, or
+  `var/`.
+
+---
+
+## Audit Cadence
+
+- Use RUN-59 to regenerate the compliance report during weekly or release audits.
+- `scripts.maintenance.autonomous_evolve` runs the compliance report during sync steps by default.
+- Use the report to decide whether any JSON migrations are required.
 
 ---
 

@@ -49,6 +49,8 @@ Out of scope:
 - Assumption: a default decision made when multiple choices exist.
 - Evidence: artifacts and logs stored under `var/evidence/<tag>`.
 - Revisit flag: `revisit=true` marks items that require explicit follow-up.
+- Creative-Destructive Mode: explicit opt-in path for high-impact refactors with enforced
+  convergence to DRY/SOLID/MECE/SSOT.
 
 ---
 
@@ -72,7 +74,46 @@ Stop and request confirmation when any condition is true:
 
 ---
 
-## 5. Assumptions and Defaults
+## 5. Creative-Destructive Mode (Opt-in)
+
+> **Section Goal**: Allow destructive, creative refactors while enforcing SSOT convergence and
+> evidence discipline.
+
+Required conditions to enter:
+
+- Explicit approval from the requester plus a declared evidence tag.
+- A locked scope (paths or packages) declared in the Creative Charter.
+- Agreement to run required gates after convergence (policy + tests).
+
+Required artifacts (under `var/evidence/<tag>/`):
+
+- `creative_charter.md`: objective, scope, non-goals, SSOT/ADR references, invariants.
+- `responsibility_lattice.md`: module responsibilities and any planned migrations.
+- `options/option_<id>.md`: 2-3 divergent Option Cards with trade-offs and rollback notes.
+
+Execution phases:
+
+- Divergent: explore 2-3 alternatives within scope; no SSOT edits yet.
+- Convergent: select one option, update SSOT/ADR first when contracts change, then implement.
+
+Default convergence gates (apply unless the charter overrides with explicit rationale):
+
+- SSOT/ADR updates land before code when contracts change.
+- Export surface does not grow (`__all__` count stable) unless the charter names a specific gain.
+- Module size stays within soft thresholds for its category; otherwise split per guidelines.
+- Dependency depth \<= 4 and first-party dependency count \<= 3 per module (see
+  `rules/guidelines.md`).
+- Policy + test gates run and pass after convergence.
+
+Stop conditions (must request confirmation):
+
+- Scope expansion beyond the declared charter.
+- Public API/architecture changes without ADR alignment.
+- Evidence tag missing or artifacts incomplete.
+
+---
+
+## 6. Assumptions and Defaults
 
 > **Section Goal**: Standardize how defaults are recorded.
 
@@ -95,7 +136,7 @@ Schema:
 
 ---
 
-## 6. Evidence and Artifacts
+## 7. Evidence and Artifacts
 
 > **Section Goal**: Keep evidence placement consistent and DRY.
 
@@ -105,7 +146,7 @@ Schema:
 
 ---
 
-## 7. Runbook Mapping
+## 8. Runbook Mapping
 
 > **Section Goal**: Link the protocol to canonical commands.
 
@@ -119,7 +160,7 @@ Default flags:
 
 ---
 
-## 8. Session Closure
+## 9. Session Closure
 
 > **Section Goal**: Ensure autonomous runs conclude with a consistent, actionable summary.
 
@@ -134,7 +175,7 @@ Default flags:
 
 ---
 
-## 9. Review Checklist
+## 10. Review Checklist
 
 > **Section Goal**: Provide a closing checklist for autonomous runs.
 

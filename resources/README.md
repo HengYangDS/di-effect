@@ -36,6 +36,8 @@ Resolution order:
 4. Absolute paths
 5. Relative paths under `DI_EFFECT_RESOURCE_ROOTS` / `DI_EFFECT_SCRIPTS_ROOTS`
 
+Legacy pack-relative resolution (pre-`res://`) is not supported.
+
 Environment overrides:
 
 - `DI_EFFECT_PACKS_ROOT`: root containing `packs/`
@@ -49,7 +51,6 @@ Environment overrides:
 - `DI_EFFECT_RESOURCE_STRICT`: require registry for URIs (default true; set to `0` to allow
   fallback)
 - `DI_EFFECT_RESOURCE_NO_VERIFY`: skip hash verification
-- `DI_EFFECT_RESOURCE_LEGACY`: allow legacy pack-relative resolution (default false)
 - `DI_EFFECT_RESOURCE_AUDIT_PATH`: append JSONL audit records for each resolution
 
 Default pack sources live at `resources/pack-sources.toml`.

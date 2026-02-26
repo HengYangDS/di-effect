@@ -37,10 +37,24 @@ def build_audit_event(
     actor: object,
     asset: object,
     run_id: Optional[str] = None,
+    ir: Optional[Mapping[str, object]] = None,
     metadata: Optional[Mapping[str, object]] = None,
     timestamp: Optional[str] = None,
 ) -> Mapping[str, object]:
-    """Build a minimal audit event payload."""
+    """Build a minimal audit event payload.
+
+    Args:
+        action (str): Action label for the audit event.
+        actor (object): Actor identifier.
+        asset (object): Asset identifier.
+        run_id (Optional[str]): Optional run identifier.
+        ir (Optional[Mapping[str, object]]): Optional IR envelope payload.
+        metadata (Optional[Mapping[str, object]]): Optional metadata mapping.
+        timestamp (Optional[str]): Optional timestamp override.
+
+    Returns:
+        Mapping[str, object]: Audit event payload.
+    """
     payload: Dict[str, object] = {
         'action': normalize_non_empty_str(action, field='action'),
         'actor': _normalize_actor(actor),
@@ -49,6 +63,8 @@ def build_audit_event(
     }
     if run_id:
         payload['run_id'] = normalize_non_empty_str(run_id, field='run_id')
+    if ir:
+        payload['ir'] = dict(ir)
     if metadata:
         payload['metadata'] = dict(metadata)
     return payload

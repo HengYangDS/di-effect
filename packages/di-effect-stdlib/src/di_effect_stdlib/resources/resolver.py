@@ -26,7 +26,6 @@ from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
-from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
 from di_effect_stdlib.resources.paths import SCRIPTS_DIR
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import build_resource_relpath_from_uri
@@ -76,7 +75,6 @@ class ResourceResolverConfig:
         roots (Tuple[Path, ...]): Additional search roots for relative lookups.
         strict (bool): Whether to enforce registry presence for URIs.
         verify (bool): Whether to verify content hashes when resolving registry entries.
-        allow_legacy (bool): Whether to allow legacy pack-relative resolution.
     """
 
     packs_root: Optional[Path] = None
@@ -86,7 +84,6 @@ class ResourceResolverConfig:
     roots: Tuple[Path, ...] = ()
     strict: bool = False
     verify: bool = True
-    allow_legacy: bool = False
 
     @classmethod
     def from_env(cls) -> 'ResourceResolverConfig':
@@ -112,7 +109,6 @@ class ResourceResolverConfig:
         strict_raw = os.getenv('DI_EFFECT_RESOURCE_STRICT')
         strict = True if strict_raw is None else _env_flag('DI_EFFECT_RESOURCE_STRICT')
         verify = not _env_flag('DI_EFFECT_RESOURCE_NO_VERIFY')
-        allow_legacy = _env_flag('DI_EFFECT_RESOURCE_LEGACY')
         return cls(
             packs_root=packs_root,
             registry_path=registry_path,
@@ -121,7 +117,6 @@ class ResourceResolverConfig:
             roots=roots,
             strict=strict,
             verify=verify,
-            allow_legacy=allow_legacy,
         )
 
 
@@ -352,36 +347,10 @@ class ResourceResolver:
                 candidate = root / prefix / normalized
                 if candidate.exists():
                     return candidate
-            if self.config.allow_legacy:
-                legacy_candidate = self._resolve_pack_legacy(root, normalized)
-                if legacy_candidate is not None:
-                    return legacy_candidate
         candidate = Path(value)
         if candidate.exists():
             return candidate
         return None
-
-    def _resolve_pack_legacy(self, root: Path, value: str) -> Optional[Path]:
-        pack_name = self._pack_name_for_root(root)
-        if pack_name is None:
-            return None
-        parts = [part for part in value.split('/') if part]
-        if len(parts) < _MIN_GENERIC_SEGMENTS:
-            return None
-        resource_type, *rest = parts
-        if resource_type == DDB_RESOURCE_TYPE:
-            return _resolve_legacy_ddb(root, pack_name, rest)
-        if resource_type == SQL_RESOURCE_TYPE:
-            return _resolve_legacy_sql(root, pack_name, rest)
-        return None
-
-    def _pack_name_for_root(self, root: Path) -> Optional[str]:
-        packs_root = self.config.packs_root
-        if packs_root is None:
-            return None
-        if root.parent != packs_root:
-            return None
-        return root.name
 
     def _resolve_file_uri(self, value: str) -> ResolvedResource:
         parsed = urlparse(value)
@@ -614,70 +583,3 @@ def _normalize_cid(value: str) -> str:
 def _compute_cid_path(path: Path) -> str:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     return f'sha256:{digest}'
-
-
-def _resolve_legacy_ddb(root: Path, pack_name: str, rest: Sequence[str]) -> Optional[Path]:
-    pack_root = root / SCRIPTS_DIR / DDB_RESOURCE_TYPE / pack_name
-    candidate = pack_root / Path(*rest)
-    if candidate.exists():
-        return candidate
-    if len(rest) == 1:
-        return _find_legacy_leaf(pack_root, rest[0])
-    return None
-
-
-def _resolve_legacy_sql(root: Path, pack_name: str, rest: Sequence[str]) -> Optional[Path]:
-    sql_root = root / SCRIPTS_DIR / SQL_RESOURCE_TYPE
-    pack_root = sql_root / DEFAULT_SQL_DIALECT / pack_name
-    candidate = pack_root / Path(*rest)
-    if candidate.exists():
-        return candidate
-    dialect_candidate = _resolve_legacy_sql_dialect(sql_root, pack_name, rest)
-    if dialect_candidate is not None:
-        return dialect_candidate
-    if len(rest) == 1:
-        legacy_candidate = _find_legacy_leaf(pack_root, rest[0])
-        if legacy_candidate is not None:
-            return legacy_candidate
-        return _find_legacy_sql_leaf(sql_root, pack_name, rest[0])
-    return None
-
-
-def _resolve_legacy_sql_dialect(
-    sql_root: Path, pack_name: str, rest: Sequence[str]
-) -> Optional[Path]:
-    if not rest:
-        return None
-    dialect_dir = sql_root / rest[0]
-    if not dialect_dir.is_dir():
-        return None
-    candidate = dialect_dir / pack_name / Path(*rest[1:])
-    if candidate.exists():
-        return candidate
-    return None
-
-
-def _find_legacy_leaf(root: Path, filename: str) -> Optional[Path]:
-    if not root.exists() or not root.is_dir():
-        return None
-    candidate = root / filename
-    if candidate.exists():
-        return candidate
-    for entry in sorted(root.iterdir()):
-        if entry.is_dir():
-            candidate = entry / filename
-            if candidate.exists():
-                return candidate
-    return None
-
-
-def _find_legacy_sql_leaf(sql_root: Path, pack_name: str, filename: str) -> Optional[Path]:
-    if not sql_root.exists() or not sql_root.is_dir():
-        return None
-    for dialect_dir in sorted(sql_root.iterdir()):
-        if not dialect_dir.is_dir():
-            continue
-        candidate = _find_legacy_leaf(dialect_dir / pack_name, filename)
-        if candidate is not None:
-            return candidate
-    return None

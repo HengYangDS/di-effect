@@ -63,7 +63,7 @@ def openlineage_dataset(
     return payload
 
 
-def openlineage_run_event(
+def openlineage_run_event(  # noqa: PLR0913
     event_type: str,
     *,
     run_id: str,
@@ -74,8 +74,29 @@ def openlineage_run_event(
     dataset_namespace: str = 'default',
     producer: str = 'di-effect',
     event_time: Optional[str] = None,
+    run_facets: Optional[Mapping[str, Any]] = None,
+    job_facets: Optional[Mapping[str, Any]] = None,
+    ir_envelope: Optional[Mapping[str, Any]] = None,
 ) -> Mapping[str, Any]:
-    """Build a minimal OpenLineage run event payload."""
+    """Build a minimal OpenLineage run event payload.
+
+    Args:
+        event_type (str): OpenLineage event type.
+        run_id (str): Run identifier.
+        job_name (str): Job name.
+        inputs (Sequence[Any]): Input assets.
+        outputs (Sequence[Any]): Output assets.
+        job_namespace (str): Job namespace string.
+        dataset_namespace (str): Dataset namespace string.
+        producer (str): Producer identifier.
+        event_time (Optional[str]): Optional event time override.
+        run_facets (Optional[Mapping[str, Any]]): Optional run facets mapping.
+        job_facets (Optional[Mapping[str, Any]]): Optional job facets mapping.
+        ir_envelope (Optional[Mapping[str, Any]]): Optional IR envelope payload.
+
+    Returns:
+        Mapping[str, Any]: OpenLineage event payload.
+    """
     normalized_type = normalize_non_empty_str(event_type, field='event_type')
     run_identifier = normalize_non_empty_str(run_id, field='run_id')
     job_label = normalize_non_empty_str(job_name, field='job_name')
@@ -83,7 +104,11 @@ def openlineage_run_event(
     dataset_ns = normalize_non_empty_str(dataset_namespace, field='dataset_namespace')
     event_timestamp = event_time or _utc_iso()
 
-    return {
+    merged_run_facets = dict(run_facets or {})
+    if ir_envelope is not None and 'ir' not in merged_run_facets:
+        merged_run_facets['ir'] = dict(ir_envelope)
+
+    payload: Dict[str, Any] = {
         'eventType': normalized_type,
         'eventTime': event_timestamp,
         'producer': producer,
@@ -92,6 +117,11 @@ def openlineage_run_event(
         'inputs': [openlineage_dataset(asset, namespace=dataset_ns) for asset in inputs],
         'outputs': [openlineage_dataset(asset, namespace=dataset_ns) for asset in outputs],
     }
+    if merged_run_facets:
+        payload['run']['facets'] = merged_run_facets
+    if job_facets:
+        payload['job']['facets'] = dict(job_facets)
+    return payload
 
 
 def emit_openlineage_event(

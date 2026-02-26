@@ -1,7 +1,7 @@
 """Resource path builders.
 
 Responsibility: Build canonical resource-relative paths for script packs.
-Usage: Use when mapping resource URIs or logical paths to pack files.
+Usage: Use when mapping resource URIs to pack files.
 Boundary: Pure string shaping with no IO.
 """
 
@@ -26,11 +26,9 @@ __all__ = [
     'SCRIPTS_DIR',
     'SQL_RESOURCE_TYPE',
     'SQL_EXTENSION',
-    'build_ddb_logical_path',
     'build_ddb_relpath',
     'build_generic_relpath',
     'build_resource_relpath_from_uri',
-    'build_sql_logical_path',
     'build_sql_relpath',
 ]
 
@@ -139,57 +137,6 @@ def build_generic_relpath(
     if include_scripts_root:
         return _join_path(SCRIPTS_DIR, type_value, tail)
     return _join_path(type_value, tail)
-
-
-def build_sql_logical_path(
-    *,
-    name: str,
-    dialect: Optional[str] = None,
-    scope: Optional[str] = None,
-    domain: Iterable[str] = (),
-) -> str:
-    """Build a SQL logical path for deprecated metadata keys.
-
-    Args:
-        name (str): Script basename without extension.
-        dialect (Optional[str]): Optional SQL dialect segment.
-        scope (Optional[str]): Optional scope segment.
-        domain (Iterable[str]): Optional domain segments.
-
-    Returns:
-        str: SQL logical path without the scripts root prefix.
-    """
-    return build_sql_relpath(
-        name=name,
-        dialect=dialect,
-        scope=scope,
-        domain=domain,
-        include_scripts_root=False,
-    )
-
-
-def build_ddb_logical_path(
-    *,
-    name: str,
-    scope: Optional[str] = None,
-    domain: Iterable[str] = (),
-) -> str:
-    """Build a DolphinDB logical path for deprecated metadata keys.
-
-    Args:
-        name (str): Script basename without extension.
-        scope (Optional[str]): Optional scope segment.
-        domain (Iterable[str]): Optional domain segments.
-
-    Returns:
-        str: DolphinDB logical path without the scripts root prefix.
-    """
-    return build_ddb_relpath(
-        name=name,
-        scope=scope,
-        domain=domain,
-        include_scripts_root=False,
-    )
 
 
 def build_resource_relpath_from_uri(uri: ResourceUri) -> str:

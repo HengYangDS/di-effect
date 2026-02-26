@@ -708,6 +708,21 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
 
     issues = validate_metadata(
         {
+            RESOURCE_URI: '/tmp/orders.sql',
+            SQL_DIALECT: 'postgres',
+            SQL_MODE: 'extract',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any(
+        '{0} must be a res:// or resource:// URI'.format(RESOURCE_URI) in issue.message
+        for issue in issues
+    )
+
+    issues = validate_metadata(
+        {
             RESOURCE_URI: DDB_RESOURCE_URI,
             RESOURCE_TYPE: 'ddb',
             DDB_TARGET_TABLE: 'orders',

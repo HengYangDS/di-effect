@@ -26,8 +26,8 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
   - Assumptions/Evidence: assumptions logged and `var/evidence/<tag>/` references.
   - Risks/Blockers: anything that needs confirmation or follow-up.
   - Next Steps: 1-3 prioritized recommendations.
-- When blocked, replace Completed with Progress and include a minimal question set (1-3 items)
-  plus a recommended default for each.
+- When blocked, replace Completed with Progress and include a minimal question set (1-3 items) plus
+  a recommended default for each.
 
 ---
 
@@ -47,12 +47,25 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 
 ---
 
+## Creative-Destructive Mode (Opt-in)
+
+- Proceed only with explicit approval and a locked scope (paths/packages).
+- Create `var/evidence/<tag>/creative_charter.md` before implementation.
+- Capture 2-3 Option Cards in `var/evidence/<tag>/options/` before convergence.
+- Update SSOT/ADR before code when contracts change.
+- Run policy + test gates after convergence; summarize outcomes.
+- Apply default convergence gates from `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+  unless the charter overrides them.
+
+---
+
 ## Escalate Only When
 
 - Destructive actions delete or overwrite data outside `var/` or `tools/`.
 - Security-sensitive changes touch secrets, credentials, or auth flows.
 - Target scope is ambiguous across multiple packages or domains.
 - The change alters a public API or architecture contract without ADR alignment.
+- Destructive actions are outside the declared Creative-Destructive scope or lack explicit approval.
 
 ---
 

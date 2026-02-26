@@ -11,6 +11,9 @@ from di_effect_data.data_api import data_api_contract_from_spec
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.data_map import filter_data_map_snapshot
 from di_effect_data.data_map import index_data_map_snapshot
+from di_effect_data.ir.runtime import emit_pipeline_ir
+from di_effect_data.ir.runtime import get_ir_mode
+from di_effect_data.ir.runtime import should_emit_ir
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.access import AccessRule
 from di_effect_governance.assets import DataAssetRef
@@ -42,6 +45,12 @@ from examples.advanced_production._governance.pipeline import build_stage2_gover
 
 def _build_stage2_governance_payload() -> Dict[str, object]:
     spec = build_stage2_governance_spec()
+    ir_envelope = None
+    if should_emit_ir():
+        try:
+            ir_envelope = emit_pipeline_ir(spec, ir_mode=get_ir_mode())['envelope']
+        except Exception:
+            ir_envelope = None
     bi_contract = build_bi_contract(spec.metadata).to_dict()
     data_api_contract = data_api_contract_from_spec(spec).to_dict()
     snapshot = build_data_map_snapshot(spec, snapshot_time=SNAPSHOT_TIME)
@@ -100,6 +109,7 @@ def _build_stage2_governance_payload() -> Dict[str, object]:
         job_name=spec.name,
         inputs=LINEAGE_INPUTS,
         outputs=LINEAGE_OUTPUTS,
+        ir_envelope=ir_envelope,
     )
 
     return {

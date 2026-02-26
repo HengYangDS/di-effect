@@ -3326,10 +3326,6 @@ packages/di-effect-data/src/di_effect_data/metadata_policy/pipeline.py
     DOC203: Function `validate_pipeline_semantics` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['list']; docstring return section types: ['']
 --------------------
 packages/di-effect-data/src/di_effect_data/metadata_policy/steps.py
-    DOC109: Function `validate_step_semantics`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `validate_step_semantics`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `validate_step_semantics`: Argument names match, but type hints in these args do not match: metadata, _strict
-    DOC203: Function `validate_step_semantics` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['list']; docstring return section types: ['']
     DOC101: Function `_validate_sql_semantics`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_validate_sql_semantics`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [metadata: Mapping[str, object]].
     DOC201: Function `_validate_sql_semantics` does not have a return section in docstring
@@ -3532,8 +3528,6 @@ packages/di-effect-data/src/di_effect_data/pipeline/dataset.py
     DOC203: Function `_collect_dataset_ids` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
 --------------------
 packages/di-effect-data/src/di_effect_data/pipeline/plan.py
-    DOC601: Class `PipelinePlan`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
-    DOC603: Class `PipelinePlan`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [computations: PMap[str, Computation], edges: Tuple[Edge, ...], order: Tuple[str, ...], spec: PipelineSpec]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC201: Method `PipelinePlan.ordered_steps` does not have a return section in docstring
     DOC203: Method `PipelinePlan.ordered_steps` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC109: Method `PipelineCompiler.compile_spec`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -5100,10 +5094,6 @@ packages/di-effect-governance/src/di_effect_governance/assets.py
     DOC203: Function `_normalize_tags` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
 --------------------
 packages/di-effect-governance/src/di_effect_governance/audit.py
-    DOC101: Function `build_audit_event`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `build_audit_event`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [action: str, actor: object, asset: object, metadata: Optional[Mapping[str, object]], run_id: Optional[str], timestamp: Optional[str]].
-    DOC201: Function `build_audit_event` does not have a return section in docstring
-    DOC203: Function `build_audit_event` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC201: Function `_utc_iso` does not have a return section in docstring
     DOC203: Function `_utc_iso` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC101: Function `_normalize_actor`: Docstring contains fewer arguments than in function signature.
@@ -5250,10 +5240,6 @@ packages/di-effect-governance/src/di_effect_governance/openlineage.py
     DOC103: Function `openlineage_dataset`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [asset: Any, facets: Optional[Mapping[str, Any]], name: Optional[str], namespace: Optional[str]].
     DOC201: Function `openlineage_dataset` does not have a return section in docstring
     DOC203: Function `openlineage_dataset` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `openlineage_run_event`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `openlineage_run_event`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [dataset_namespace: str, event_time: Optional[str], event_type: str, inputs: Sequence[Any], job_name: str, job_namespace: str, outputs: Sequence[Any], producer: str, run_id: str].
-    DOC201: Function `openlineage_run_event` does not have a return section in docstring
-    DOC203: Function `openlineage_run_event` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC101: Function `emit_openlineage_event`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `emit_openlineage_event`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [client: Optional[Any], event: Mapping[str, Any], openlineage_module: Optional[Any]].
     DOC201: Function `emit_openlineage_event` does not have a return section in docstring
@@ -5578,10 +5564,6 @@ packages/di-effect-orchestration/src/di_effect_orchestration/export.py
     DOC203: Function `base_task_payload` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC101: Function `build_export_payload`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `build_export_payload`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [context: Optional[AdapterContext], defaults: Optional[Mapping[str, object]], pipeline_policy: Optional[Mapping[str, object]], policy_engine: Optional[PolicyEngine], profile: Optional[str], registry: MetadataRegistry, spec: PipelineSpec, step_exporter: StepExporter, strict: bool].
-    DOC201: Function `build_export_payload` does not have a return section in docstring
-    DOC203: Function `build_export_payload` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `build_export_payload` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `build_export_payload` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 packages/di-effect-orchestration/src/di_effect_orchestration/optional.py
     DOC101: Function `airflow_available`: Docstring contains fewer arguments than in function signature.

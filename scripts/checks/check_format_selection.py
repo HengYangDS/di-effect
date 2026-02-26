@@ -47,6 +47,27 @@ DISALLOWED_JSON = {
     ),
 }
 
+JSON_ALLOWED_FILES = {
+    '.config/lint/markdown/mermaid.json',
+    'packages/di-effect-data/src/di_effect_data/policy/registry.json',
+    'resources/locks/release.lock.json',
+    'resources/packs/examples/manifest.json',
+    'resources/registry/resources.json',
+    'rules/lint/baselines/pydoclint-baseline.json',
+    'rules/lint/baselines/vale-baseline.json',
+    'rules/lint/module_layout.schema.json',
+    'tests/allure_categories.json',
+    'tools/likec4/package.json',
+    'tools/likec4/package-lock.json',
+}
+
+JSON_ALLOWED_PREFIXES = {
+    'resources/schema/',
+    'rules/lint/',
+    'tests/snapshots/',
+    'tools/likec4/',
+}
+
 EXT_ALLOWLIST: Dict[str, Set[str]] = {
     '.yaml': YAML_PREFIXES,
     '.yml': YAML_PREFIXES,
@@ -103,6 +124,35 @@ def _collect_extension_violations(root: Path) -> List[Tuple[str, str]]:
     return violations
 
 
+def _is_json_allowed(rel: str) -> bool:
+    if rel in JSON_ALLOWED_FILES:
+        return True
+    return any(rel.startswith(prefix) for prefix in JSON_ALLOWED_PREFIXES)
+
+
+def _collect_json_allowlist_violations(root: Path) -> List[str]:
+    json_paths = (
+        git_ls_files(
+            root,
+            ['*.json'],
+            include_untracked=True,
+            suffixes=('.json',),
+        )
+        or []
+    )
+    violations: List[str] = []
+    for path in json_paths:
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            continue
+        if rel in DISALLOWED_JSON:
+            continue
+        if not _is_json_allowed(rel):
+            violations.append(rel)
+    return violations
+
+
 def _collect_json_violations(root: Path) -> List[Tuple[str, str]]:
     return [(rel, reason) for rel, reason in DISALLOWED_JSON.items() if (root / rel).exists()]
 
@@ -119,9 +169,11 @@ def _emit_allowed_root_files() -> None:
 
 
 def _emit_violations(
-    violations: List[Tuple[str, str]], json_violations: List[Tuple[str, str]]
+    violations: List[Tuple[str, str]],
+    json_violations: List[Tuple[str, str]],
+    json_allowlist_violations: List[str],
 ) -> int:
-    if not violations and not json_violations:
+    if not violations and not json_violations and not json_allowlist_violations:
         emit_line('Format selection check passed.')
         return 0
 
@@ -133,6 +185,11 @@ def _emit_violations(
         emit_line('JSON format violations (migrate to TOML):')
         for rel, reason in sorted(json_violations):
             emit_line(f'- {rel}: {reason}')
+    if json_allowlist_violations:
+        emit_line('')
+        emit_line('JSON allowlist violations (move to TOML/YAML or approved location):')
+        for rel in sorted(json_allowlist_violations):
+            emit_line(f'- {rel}')
     emit_line('')
     emit_line('Allowed prefixes by extension:')
     _emit_allowed_prefixes()
@@ -153,7 +210,8 @@ def main() -> int:
     root = repo_root()
     violations = _collect_extension_violations(root)
     json_violations = _collect_json_violations(root)
-    return _emit_violations(violations, json_violations)
+    json_allowlist_violations = _collect_json_allowlist_violations(root)
+    return _emit_violations(violations, json_violations, json_allowlist_violations)
 
 
 if __name__ == '__main__':

@@ -9,11 +9,9 @@ Boundary: No CLI wiring or side effects.
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.resources.paths import build_ddb_logical_path
 from di_effect_stdlib.resources.paths import build_ddb_relpath
 from di_effect_stdlib.resources.paths import build_generic_relpath
 from di_effect_stdlib.resources.paths import build_resource_relpath_from_uri
-from di_effect_stdlib.resources.paths import build_sql_logical_path
 from di_effect_stdlib.resources.paths import build_sql_relpath
 from di_effect_stdlib.resources.registry import ResourceRegistry
 from di_effect_stdlib.resources.resolver import ResolvedResource
@@ -31,11 +29,9 @@ from di_effect_stdlib.resources.types import ResourceUri
 # ============================================================================
 
 __all__ = [
-    'build_ddb_logical_path',
     'build_ddb_relpath',
     'build_generic_relpath',
     'build_resource_relpath_from_uri',
-    'build_sql_logical_path',
     'build_sql_relpath',
     'load_resource_registry',
     'ResourceRegistry',

@@ -33,3 +33,13 @@ def test_build_audit_event_with_metadata_and_timestamp():
     assert payload['asset'] == 'orders:2'
     assert payload['metadata']['env'] == 'test'
     assert payload['timestamp'] == '2026-01-01T00:00:00'
+
+
+def test_build_audit_event_includes_ir_envelope():
+    payload = build_audit_event(
+        'publish',
+        actor='user-3',
+        asset='orders:3',
+        ir={'ir.mode': 'shadow'},
+    )
+    assert payload['ir']['ir.mode'] == 'shadow'

@@ -39,6 +39,8 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 - Preserve established patterns unless the user explicitly requests change.
 - Always close with a summary + next-step plan; include assumptions/evidence references and any
   blockers requiring confirmation.
+- Destructive/creative refactors require explicit opt-in and scope lock per
+  `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`.
 
 ---
 

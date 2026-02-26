@@ -34,17 +34,30 @@ __all__ = [
 # ============================================================================
 
 
-def validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> list:
+def validate_step_semantics(metadata: Mapping[str, object], strict: bool) -> list:
     """Validate step metadata semantics.
 
     Args:
-        metadata: Step metadata to validate.
-        _strict: Reserved for compatibility with strict evaluation flows.
+        metadata (Mapping[str, object]): Step metadata to validate.
+        strict (bool): Whether to enforce strict validation rules.
 
     Returns:
-        A list of validation issues for policy evaluation.
+        list: A list of validation issues for policy evaluation.
     """
     issues = []
+    resource_uri = metadata.get(RESOURCE_URI)
+    if (
+        strict
+        and resource_uri is not None
+        and (not isinstance(resource_uri, str) or not is_resource_uri(resource_uri))
+    ):
+        issues.append(
+            issue(
+                level=LEVEL_ERROR,
+                message='{0} must be a res:// or resource:// URI'.format(RESOURCE_URI),
+                key=RESOURCE_URI,
+            )
+        )
     issues.extend(_validate_sql_semantics(metadata))
     issues.extend(_validate_ddb_semantics(metadata))
     issues.extend(_validate_source_semantics(metadata))
