@@ -739,6 +739,24 @@ def test_format_command_test_path_recommends_json(tmp_path, monkeypatch):
     assert payload['recommended_format'] == 'json'
 
 
+def test_format_command_no_repo_root_defaults(monkeypatch, tmp_path):
+    target = tmp_path / 'README'
+    target.write_text('hello', encoding='utf-8')
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: None)
+    monkeypatch.chdir(tmp_path)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'format', '--path', str(target.name), '--json'],
+    )
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['extension'] == ''
+    assert payload['policy_status'] == 'ok'
+    assert payload['recommended_format'] == 'toml'
+
+
 def test_graph_command_json_output(monkeypatch):
     captured = {}
 

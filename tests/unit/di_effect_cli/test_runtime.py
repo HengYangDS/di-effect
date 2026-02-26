@@ -54,6 +54,7 @@ def test_report_cli_error_json(monkeypatch, capsys):
 
 def test_report_cli_error_json_uses_env_evidence(monkeypatch, capsys):
     monkeypatch.setenv(output_module.LOG_JSON_ENV, '1')
+    monkeypatch.delenv(runtime_module.EVIDENCE_LOG_ENV, raising=False)
     monkeypatch.setenv(runtime_module.EVIDENCE_DIR_ENV, 'dir-path')
     runtime_module.report_cli_error('boom')
     payload = json.loads(capsys.readouterr().err.strip())

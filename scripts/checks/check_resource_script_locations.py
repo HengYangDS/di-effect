@@ -24,9 +24,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 SCRIPT_SUFFIXES = ('.sql', '.dos')
 PACKS_ROOT = Path('resources/packs')
 REGISTRY_PATH = Path('resources/registry/resources.json')
-ALLOWED_NON_PACK_PREFIXES = (
-    'tools/dbt/',
-)
+ALLOWED_NON_PACK_PREFIXES = ('tools/dbt/',)
+MIN_PACK_PARTS = 2
 
 # ============================================================================
 # Helpers
@@ -59,7 +58,7 @@ def _split_pack_rel(rel: str) -> Tuple[str, str]:
     rel_path = Path(rel)
     pack_rel = rel_path.relative_to(PACKS_ROOT)
     parts = pack_rel.parts
-    if len(parts) < 2:
+    if len(parts) < MIN_PACK_PARTS:
         return parts[0] if parts else '', ''
     pack = parts[0]
     pack_path = Path(*parts[1:]).as_posix()
