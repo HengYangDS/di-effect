@@ -54,8 +54,8 @@ def test_parse_resource_uri_sql():
 
 
 def test_is_resource_uri_and_cid():
-    assert is_resource_uri('res://org/pack/sql/common/demo/sample') is True
-    assert is_resource_uri('resource://org/pack/sql/common/demo/sample') is True
+    assert is_resource_uri('res://test/pack/sql/common/demo/sample@v1') is True
+    assert is_resource_uri('resource://test/pack/sql/common/demo/sample@v1') is True
     assert is_resource_uri('http://org/pack/sql/common/demo/sample') is False
     assert is_resource_uri(None) is False
     assert is_cid('sha256:abc') is True
@@ -68,15 +68,15 @@ def test_parse_resource_uri_validation_errors():
     with pytest.raises(ValueError):
         parse_resource_uri('http://org/pack/sql/common/demo/sample')
     with pytest.raises(ValueError):
-        parse_resource_uri('res://org/pack/sql')
+        parse_resource_uri('res://test/pack/sql?')
     with pytest.raises(ValueError):
-        parse_resource_uri('res://org/pack/sql/common/sample')
+        parse_resource_uri('res://test/pack/sql/common/sample?')
     with pytest.raises(ValueError):
-        parse_resource_uri('res://org/pack/config/sample')
+        parse_resource_uri('res://test/pack/config/sample?')
 
 
 def test_parse_resource_uri_normalizes_dos_type():
-    uri = parse_resource_uri('res://org/pack/dos/examples/sample')
+    uri = parse_resource_uri('res://test/pack/dos/examples/sample@v1')
     assert uri.type == DDB_RESOURCE_TYPE
     assert uri.scope == 'examples'
     assert uri.name == 'sample'
@@ -84,7 +84,7 @@ def test_parse_resource_uri_normalizes_dos_type():
 
 def test_resource_record_from_dict_hash_and_tags():
     payload = {
-        'uri': 'res://org/pack/sql/common/examples/sample',
+        'uri': 'res://test/pack/sql/common/examples/sample@v1',
         'hash': 'sha256:abc',
         'type': 'sql',
         'pack': 'examples',
@@ -97,7 +97,7 @@ def test_resource_record_from_dict_hash_and_tags():
 
 def test_resource_record_from_dict_string_tag():
     payload = {
-        'uri': 'res://org/pack/sql/common/examples/sample',
+        'uri': 'res://test/pack/sql/common/examples/sample@v1',
         'cid': 'sha256:abc',
         'type': 'sql',
         'pack': 'examples',
@@ -109,7 +109,7 @@ def test_resource_record_from_dict_string_tag():
 
 def test_resource_record_from_dict_empty_path():
     payload = {
-        'uri': 'res://org/pack/sql/common/examples/sample',
+        'uri': 'res://test/pack/sql/common/examples/sample@v1',
         'cid': 'sha256:abc',
         'type': 'sql',
         'pack': 'examples',
@@ -121,13 +121,13 @@ def test_resource_record_from_dict_empty_path():
 
 def test_resource_registry_entries_sorted():
     record_b = ResourceRecord(
-        uri='res://org/pack/sql/common/examples/beta',
+        uri='res://test/pack/sql/common/examples/beta@v1',
         cid='sha256:bbb',
         type='sql',
         pack='examples',
     )
     record_a = ResourceRecord(
-        uri='res://org/pack/sql/common/examples/alpha',
+        uri='res://test/pack/sql/common/examples/alpha@v1',
         cid='sha256:aaa',
         type='sql',
         pack='examples',
@@ -149,7 +149,7 @@ def test_resource_registry_from_json_and_load(tmp_path: Path):
     payload = {
         'resources': [
             {
-                'uri': 'res://org/pack/sql/common/examples/sample',
+                'uri': 'res://test/pack/sql/common/examples/sample@v1',
                 'cid': 'sha256:abc',
                 'type': 'sql',
                 'pack': 'examples',
@@ -159,16 +159,16 @@ def test_resource_registry_from_json_and_load(tmp_path: Path):
     path = tmp_path / 'registry.json'
     path.write_text(json.dumps(payload), encoding='utf-8')
     registry = ResourceRegistry.from_json(path.read_text(encoding='utf-8'))
-    assert registry.get('res://org/pack/sql/common/examples/sample') is not None
+    assert registry.get('res://test/pack/sql/common/examples/sample@v1') is not None
     registry = ResourceRegistry.load_json(str(path))
-    assert registry.get('res://org/pack/sql/common/examples/sample') is not None
+    assert registry.get('res://test/pack/sql/common/examples/sample@v1') is not None
 
 
 def test_resource_registry_from_dict_entries_key():
     payload = {
         'entries': [
             {
-                'uri': 'res://org/pack/sql/common/examples/sample',
+                'uri': 'res://test/pack/sql/common/examples/sample@v1',
                 'cid': 'sha256:abc',
                 'type': 'sql',
                 'pack': 'examples',
@@ -176,7 +176,7 @@ def test_resource_registry_from_dict_entries_key():
         ]
     }
     registry = ResourceRegistry.from_dict(payload)
-    assert registry.get('res://org/pack/sql/common/examples/sample') is not None
+    assert registry.get('res://test/pack/sql/common/examples/sample@v1') is not None
 
 
 def test_resource_registry_load_json_empty_path():
@@ -194,7 +194,7 @@ def test_build_paths_generic_and_uri():
     )
     assert relpath == 'scripts/config/app/core/settings'
     uri = ResourceUri(
-        raw='res://org/pack/config/app/core/settings',
+        raw='res://test/pack/config/app/core/settings@v1',
         org='org',
         pack='pack',
         type='config',
@@ -341,7 +341,7 @@ def test_resolve_resource_uri_requires_registry_when_strict(tmp_path: Path):
     script_path = pack_root / Path(relpath)
     script_path.parent.mkdir(parents=True)
     script_path.write_text('select 1', encoding='utf-8')
-    uri = 'res://org/examples/sql/common/examples/sample'
+    uri = 'res://test/examples/sql/common/examples/sample@v1'
     resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root, strict=True))
     with pytest.raises(FileNotFoundError):
         resolver.resolve(uri)
@@ -350,7 +350,7 @@ def test_resolve_resource_uri_requires_registry_when_strict(tmp_path: Path):
 def test_resolve_resource_uri_fallback_missing_path(tmp_path: Path):
     packs_root = tmp_path / 'packs'
     (packs_root / 'examples').mkdir(parents=True)
-    uri = 'res://org/examples/sql/common/examples/sample'
+    uri = 'res://test/examples/sql/common/examples/sample@v1'
     resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root, strict=False))
     with pytest.raises(FileNotFoundError):
         resolver.resolve(uri)
@@ -359,7 +359,7 @@ def test_resolve_resource_uri_fallback_missing_path(tmp_path: Path):
 def test_resolve_record_path_mismatch(tmp_path: Path):
     packs_root = tmp_path / 'packs'
     (packs_root / 'examples').mkdir(parents=True)
-    uri = 'res://org/examples/sql/common/examples/demo/sample'
+    uri = 'res://test/examples/sql/common/examples/demo/sample@v1'
     record_path = build_sql_relpath(
         name='sample',
         dialect='common',
@@ -394,7 +394,7 @@ def test_resolve_record_hash_mismatch(tmp_path: Path):
     script_path = pack_root / Path(relpath)
     script_path.parent.mkdir(parents=True)
     script_path.write_text('select 1', encoding='utf-8')
-    uri = 'res://org/examples/sql/common/examples/demo/sample'
+    uri = 'res://test/examples/sql/common/examples/demo/sample@v1'
     record = ResourceRecord(
         uri=uri,
         cid='sha256:deadbeef',
@@ -423,7 +423,7 @@ def test_resolve_cid_uses_registry(tmp_path: Path):
     script_path.write_text('select 1', encoding='utf-8')
     digest = hashlib.sha256(script_path.read_bytes()).hexdigest()
     cid_value = f'sha256:{digest}'
-    uri = 'res://org/examples/sql/common/examples/demo/sample'
+    uri = 'res://test/examples/sql/common/examples/demo/sample@v1'
     record = ResourceRecord(uri=uri, cid=cid_value, type='sql', pack='examples')
     registry = ResourceRegistry(entries=[record])
     resolver = ResourceResolver(

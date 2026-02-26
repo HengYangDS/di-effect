@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import builtins
 import types
 
 import pytest
@@ -163,6 +164,42 @@ def test_load_env_file_error_paths(monkeypatch, tmp_path):
     monkeypatch.setattr(loaders_files, '_DOTENV', DotenvParseError())
     with pytest.raises(ConfigError):
         load_env_file(str(path))
+
+
+def test_load_env_file_requires_dependency(monkeypatch, tmp_path):
+    class MissingDotenv:
+        available = False
+
+    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
+    path = tmp_path / '.env'
+    path.write_text('OK=1', encoding='utf-8')
+    with pytest.raises(ConfigError) as exc:
+        load_env_file(str(path))
+    assert exc.value.context.get('dependency') == 'python-dotenv'
+
+
+def test_load_env_file_fallback_reraises_non_dependency(monkeypatch, tmp_path):
+    def _raise(_path):
+        raise ConfigError('boom', path=_path, dependency='other')
+
+    monkeypatch.setattr(loaders_files, 'load_env_file', _raise)
+    path = tmp_path / '.env'
+    with pytest.raises(ConfigError):
+        load_env_file_fallback(str(path))
+
+
+def test_load_env_file_fallback_read_error(monkeypatch, tmp_path):
+    class MissingDotenv:
+        available = False
+
+    def _raise(*_args, **_kwargs):
+        raise OSError('boom')
+
+    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
+    monkeypatch.setattr(builtins, 'open', _raise)
+    path = tmp_path / '.env'
+    with pytest.raises(ConfigError):
+        load_env_file_fallback(str(path))
 
 
 def test_resolve_env_target_type_defaults():

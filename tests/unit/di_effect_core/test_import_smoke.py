@@ -36,14 +36,23 @@ MODULES = [
 
 
 def _run_module(module_name: str):
-    sys.modules.pop(module_name, None)
-    spec = importlib.util.find_spec(module_name)
-    if spec is None:
-        message = f'Module not found: {module_name}'
-        raise ImportError(message)
-    if spec.submodule_search_locations is not None:
-        return importlib.import_module(module_name)
-    return runpy.run_module(module_name, run_name='__main__')
+    had_existing = module_name in sys.modules
+    existing = sys.modules.get(module_name)
+    if had_existing:
+        sys.modules.pop(module_name, None)
+    try:
+        spec = importlib.util.find_spec(module_name)
+        if spec is None:
+            message = f'Module not found: {module_name}'
+            raise ImportError(message)
+        if spec.submodule_search_locations is not None:
+            return importlib.import_module(module_name)
+        return runpy.run_module(module_name, run_name='__main__')
+    finally:
+        if had_existing:
+            sys.modules[module_name] = existing
+        else:
+            sys.modules.pop(module_name, None)
 
 
 @pytest.mark.parametrize('module_name', MODULES)

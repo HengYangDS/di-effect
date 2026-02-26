@@ -18,6 +18,7 @@ All Docs
    ../portal/README
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE
+   ../release/README
    ../release/RELEASE_NOTES_v0.3.0
    ../research/README
    ../research/platform/governance/00_EXECUTIVE_SUMMARY

@@ -11,7 +11,10 @@
 - Added a resource script location check to enforce SQL/DDB scripts under resource packs.
 - Extended resource health and policy gates to include the location check.
 - Added a release hub entrypoint and linked it from the docs index.
+- Added the resource script location check to the SSOT runbook list.
 - Expanded stdlib resource resolver unit coverage (empty path handling and entries payloads).
+- Stabilized import smoke isolation and config fallback test patching.
+- Refreshed the docs toctree after adding release docs.
 
 ---
 
@@ -23,7 +26,11 @@
 - resources/README.md
 - docs/release/README.md
 - docs/README.md
+- docs/\_generated/all_docs.rst
+- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
 - tests/unit/di_effect_stdlib/test_resources.py
+- tests/unit/di_effect_stdlib/test_config_extra.py
+- tests/unit/di_effect_core/test_import_smoke.py
 
 ---
 
