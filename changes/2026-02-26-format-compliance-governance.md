@@ -15,6 +15,7 @@
 - Added compliance diff reporting and auto-synced JSON allowlist docs.
 - Added tracked TOML template example and quick reference commands.
 - Integrated allowlist sync into policy and autonomous evolve workflows.
+- Documented complexity lint allowance for resource registry generation helpers.
 
 ---
 
@@ -26,6 +27,7 @@
 - `scripts/maintenance/scaffold_format_templates.py`
 - `scripts/maintenance/autonomous_evolve.py`
 - `scripts/run/run_policy.py`
+- `scripts/generate/generate_resource_registry.py`
 - `scripts/sync/sync_format_selection_guide.py`
 - `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`

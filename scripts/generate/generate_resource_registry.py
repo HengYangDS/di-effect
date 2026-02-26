@@ -177,7 +177,7 @@ def _normalize_override(payload: object, *, uri: str) -> Tuple[dict, Optional[st
     return dict(payload), None
 
 
-def _apply_override(entry: dict, override: dict) -> Optional[str]:
+def _apply_override(entry: dict, override: dict) -> Optional[str]:  # noqa: C901
     if not override:
         return None
     updates: dict = {}
@@ -478,7 +478,7 @@ def _build_resource_entry(pack: SimpleNamespace, path: Path) -> dict:
     )
 
 
-def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]:
+def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]:  # noqa: C901
     entries: List[dict] = []
     errors: List[str] = []
     metadata = _load_metadata(pack.root_path)
