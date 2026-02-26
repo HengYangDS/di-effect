@@ -73,7 +73,7 @@ Deliverables (Phase 0):
 
 Deliverables (Phase 1):
 
-- SQL to Substrait logical IR conversion.
+- SQL to logical IR placeholder (`substrait.logical.placeholder`); full Substrait encoding deferred.
 - Query IR hash + CAS artifacts.
 - IR_MODE switch available (`legacy|shadow|ir_first`).
 

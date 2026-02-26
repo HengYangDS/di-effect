@@ -90,6 +90,7 @@ Required artifacts (under `var/evidence/<tag>/`):
 - `creative_charter.md`: objective, scope, non-goals, SSOT/ADR references, invariants.
 - `responsibility_lattice.md`: module responsibilities and any planned migrations.
 - `options/option_<id>.md`: 2-3 divergent Option Cards with trade-offs and rollback notes.
+- Scaffold helper: `python -m scripts.maintenance.scaffold_creative_mode --evidence-tag <tag>`.
 
 Execution phases:
 
@@ -101,8 +102,6 @@ Default convergence gates (apply unless the charter overrides with explicit rati
 - SSOT/ADR updates land before code when contracts change.
 - Export surface does not grow (`__all__` count stable) unless the charter names a specific gain.
 - Module size stays within soft thresholds for its category; otherwise split per guidelines.
-- Dependency depth \<= 4 and first-party dependency count \<= 3 per module (see
-  `rules/guidelines.md`).
 - Policy + test gates run and pass after convergence.
 
 Stop conditions (must request confirmation):

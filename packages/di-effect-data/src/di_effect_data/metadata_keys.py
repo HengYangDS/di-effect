@@ -1,6 +1,6 @@
 """Metadata key constants.
 
-Responsibility: Define canonical metadata keys for SQL/DolphinDB integration.
+Responsibility: Define canonical metadata keys aligned with the policy registry.
 Usage: Import to avoid hard-coded metadata key strings.
 Boundary: No runtime logic.
 """

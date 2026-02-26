@@ -11,6 +11,7 @@ from typing import List
 import pytest
 
 from di_effect_core.diagnostics.validation import ValidationIssue
+from di_effect_data import metadata_keys
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
@@ -197,6 +198,16 @@ def test_load_policy_registry_from_path():
     registry = load_policy_registry(str(registry_path))
     assert registry.version
     assert registry.get_key('audit.sink') is not None
+
+
+def test_metadata_keys_align_with_registry():
+    registry = DEFAULT_METADATA_REGISTRY
+    missing = []
+    for name in metadata_keys.__all__:
+        key = getattr(metadata_keys, name)
+        if registry.get_key(key) is None:
+            missing.append('{0}={1}'.format(name, key))
+    assert missing == []
 
 
 def test_registry_validate_method():

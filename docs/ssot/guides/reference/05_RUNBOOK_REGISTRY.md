@@ -16,6 +16,7 @@ Back: [README.md](README.md)
 - Single source for command invocations referenced by docs and scripts.
 - Commands assume repo root unless stated otherwise.
 - Use this registry for the exact CLI forms; other docs focus on intent.
+- Install `pre-commit` locally to enforce SSOT gates from `.pre-commit-config.yaml`.
 - Evidence directories may include `assumptions.json` when defaults are applied.
 
 ---
@@ -360,7 +361,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-56 | `python -m scripts.maintenance.normalize_markdown_eof`                      | Normalize trailing blank lines in Markdown | updated files                                   | Add `--check` to report files without editing.                                                                                                                                                                                                                                             |
 | RUN-57 | `python -m scripts.maintenance.normalize_markdown_thematic_breaks`          | Normalize Markdown thematic breaks         | updated files                                   | Normalizes thematic breaks to `---`; add `--check` to report only.                                                                                                                                                                                                                         |
 | RUN-58 | `python -m scripts.run.run_likec4 -- gen mermaid --cwd tools/likec4/models` | Generate LikeC4 Mermaid diagrams           | `var/artifacts/likec4`                          | Wrapper defaults `--outdir` to `var/artifacts/likec4`; set `DI_EFFECT_LIKEC4_CLEAN=0` to keep outputs.                                                                                                                                                                                     |
-| RUN-59 | `python -m scripts.run.run_compliance_report`                               | Generate format compliance report          | `var/reports/compliance/format-compliance.json` | Add `--check` for verification only.                                                                                                                                                                                                                                                       |
+| RUN-59 | `python -m scripts.run.run_compliance_report`                               | Generate format compliance report          | `var/reports/compliance/format-compliance.json` | Add `--check` for verification only; add `--evidence-tag <tag>` for `var/evidence/<tag>/compliance-report.log`.                                                                                                                                                                            |
 
 Default flags:
 

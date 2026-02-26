@@ -21,6 +21,8 @@ from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
+from scripts._shared._evidence import EvidenceSession
+from scripts._shared._evidence import validate_evidence_options
 from scripts._shared._git_utils import git_ls_files
 from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
@@ -34,6 +36,13 @@ from scripts.checks import check_script_literals
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'compliance' / 'format-compliance.json'
+
+_DEFAULTS = SimpleNamespace(
+    output=DEFAULT_OUTPUT,
+    check=False,
+    evidence_dir=None,
+    evidence_tag=None,
+)
 
 # ============================================================================
 # CLI
@@ -60,11 +69,26 @@ def run(
     ctx: typer.Context,
     output: Path = _OUTPUT_OPTION,
     check: bool = _CHECK_OPTION,
+    evidence_dir: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_dir,
+        '--evidence-dir',
+        help='Evidence directory override.',
+    ),
+    evidence_tag: Optional[str] = typer.Option(
+        _DEFAULTS.evidence_tag,
+        '--evidence-tag',
+        help='Evidence tag override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    args = SimpleNamespace(output=output, check=check)
+    args = SimpleNamespace(
+        output=output,
+        check=check,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+    )
     apply_cli_options(
         ctx,
         args,
@@ -73,7 +97,34 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    return _run(args)
+    validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    root = repo_root()
+    evidence = EvidenceSession.from_args(
+        root=root,
+        args=args,
+        log_name='compliance-report.log',
+        metadata={
+            'tool': 'run_compliance_report',
+            'output': str(args.output),
+            'check': args.check,
+        },
+    )
+    exit_code = 0
+    try:
+        result = _run(args, root=root, evidence=evidence)
+        exit_code = result
+        return result
+    finally:
+        status = 'success' if exit_code == 0 else 'failed'
+        evidence.record_latest(
+            'compliance_report',
+            extra={
+                'status': status,
+                'exit_code': exit_code,
+                'output': format_path(args.output, root),
+            },
+        )
+        evidence.close(status=status, exit_code=exit_code)
 
 
 # ============================================================================
@@ -190,28 +241,39 @@ def _build_report(root: Path) -> Dict[str, object]:
     }
 
 
-def _write_report(report: Dict[str, object], output_path: Path, *, check: bool) -> int:
+def _write_report(
+    report: Dict[str, object],
+    output_path: Path,
+    *,
+    check: bool,
+    evidence: Optional[EvidenceSession],
+) -> int:
+    def _emit(message: str) -> None:
+        if evidence:
+            evidence.emit(message)
+        else:
+            emit_line(message)
+
     output_path = ensure_output_file(output_path)
     content = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if check:
         if not output_path.exists():
-            emit_line(f'Missing compliance report at {format_path(output_path, SCRIPT_ROOT)}.')
+            _emit(f'Missing compliance report at {format_path(output_path, SCRIPT_ROOT)}.')
             return 1
         current = read_text(output_path, encoding='utf-8')
         if current != content:
-            emit_line('Compliance report is out of date. Run run_compliance_report.')
+            _emit('Compliance report is out of date. Run run_compliance_report.')
             return 1
-        emit_line('Compliance report is up to date.')
+        _emit('Compliance report is up to date.')
         return 0
     output_path.write_text(content, encoding='utf-8')
-    emit_line(f'Compliance report: {format_path(output_path, SCRIPT_ROOT)}')
+    _emit(f'Compliance report: {format_path(output_path, SCRIPT_ROOT)}')
     return 0
 
 
-def _run(args: SimpleNamespace) -> int:
-    root = repo_root()
+def _run(args: SimpleNamespace, *, root: Path, evidence: EvidenceSession) -> int:
     report = _build_report(root)
-    return _write_report(report, args.output, check=args.check)
+    return _write_report(report, args.output, check=args.check, evidence=evidence)
 
 
 # ============================================================================

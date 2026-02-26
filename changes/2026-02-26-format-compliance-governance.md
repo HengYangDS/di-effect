@@ -11,6 +11,7 @@
 - Added format compliance reporting and pre-commit enforcement.
 - Added CI artifacts for compliance reports.
 - Introduced scaffold for TOML/YAML/JSON templates under policy guardrails.
+- Set monthly + pre-release compliance audit cadence and local pre-commit expectation.
 
 ---
 
@@ -28,6 +29,7 @@
 
 - Format compliance reports are now a required output in policy and pre-commit.
 - Format template scaffolding is standardized for repo configs.
+- Compliance audits run monthly and pre-release; local pre-commit install is required.
 
 ---
 

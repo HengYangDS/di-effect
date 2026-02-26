@@ -171,6 +171,7 @@ These JSON files remain by policy (tool-bound, schema/lock, or generated artifac
 
 - Run `python -m scripts.run.run_compliance_report` to write
   `var/reports/compliance/format-compliance.json`.
+- Add `--evidence-tag <tag>` to write `var/evidence/<tag>/compliance-report.log`.
 - `python -m scripts.run.run_policy` generates the report during policy runs.
 - JSON allowlist enforcement lives in `scripts/checks/check_format_selection.py`.
 
@@ -187,8 +188,9 @@ These JSON files remain by policy (tool-bound, schema/lock, or generated artifac
 
 ## Audit Cadence
 
-- Use RUN-59 to regenerate the compliance report during weekly or release audits.
+- Run RUN-59 monthly and before each release to refresh the compliance report.
 - `scripts.maintenance.autonomous_evolve` runs the compliance report during sync steps by default.
+- Use evidence tags like `format-audit-YYYYMM` to keep audit history grouped.
 - Use the report to decide whether any JSON migrations are required.
 
 ---
