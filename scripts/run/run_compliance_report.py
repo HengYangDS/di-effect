@@ -255,17 +255,25 @@ def _write_report(
             emit_line(message)
 
     output_path = ensure_output_file(output_path)
-    content = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if check:
         if not output_path.exists():
             _emit(f'Missing compliance report at {format_path(output_path, SCRIPT_ROOT)}.')
             return 1
         current = read_text(output_path, encoding='utf-8')
+        report_payload = dict(report)
+        try:
+            current_payload = json.loads(current)
+        except (OSError, json.JSONDecodeError):
+            current_payload = None
+        if isinstance(current_payload, dict) and 'generated_at' in current_payload:
+            report_payload['generated_at'] = current_payload.get('generated_at')
+        content = json.dumps(report_payload, indent=2, sort_keys=True) + '\n'
         if current != content:
             _emit('Compliance report is out of date. Run run_compliance_report.')
             return 1
         _emit('Compliance report is up to date.')
         return 0
+    content = json.dumps(report, indent=2, sort_keys=True) + '\n'
     output_path.write_text(content, encoding='utf-8')
     _emit(f'Compliance report: {format_path(output_path, SCRIPT_ROOT)}')
     return 0

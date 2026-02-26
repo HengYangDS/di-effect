@@ -12,15 +12,24 @@
 - Added CI artifacts for compliance reports.
 - Introduced scaffold for TOML/YAML/JSON templates under policy guardrails.
 - Set monthly + pre-release compliance audit cadence and local pre-commit expectation.
+- Added compliance diff reporting and auto-synced JSON allowlist docs.
+- Added tracked TOML template example and quick reference commands.
+- Integrated allowlist sync into policy and autonomous evolve workflows.
 
 ---
 
 ## Impacted Modules
 
 - `scripts/run/run_compliance_report.py`
+- `scripts/_shared/_evidence.py`
+- `scripts/maintenance/diff_compliance_report.py`
 - `scripts/maintenance/scaffold_format_templates.py`
 - `scripts/maintenance/autonomous_evolve.py`
+- `scripts/run/run_policy.py`
+- `scripts/sync/sync_format_selection_guide.py`
 - `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
+- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`
+- `docs/research/format_templates/config.example.toml`
 - `.pre-commit-config.yaml`
 
 ---
@@ -30,12 +39,15 @@
 - Format compliance reports are now a required output in policy and pre-commit.
 - Format template scaffolding is standardized for repo configs.
 - Compliance audits run monthly and pre-release; local pre-commit install is required.
+- Compliance diff reports highlight newly introduced violations.
+- JSON allowlist documentation is auto-synced from policy sources.
 
 ---
 
 ## Risks
 
-- Pre-commit hooks add time to commits; mitigate via changed-only policy gates.
+- Pre-commit hooks add time to commits; mitigate via changed-only policy gates and check-only
+  compliance runs.
 
 ---
 
@@ -43,6 +55,7 @@
 
 - `python -m scripts.run.run_policy --changed-only --log-json`
 - `python -m scripts.run.run_changed_tests --evidence-tag format-audit-20260226-tests`
+- `python -m scripts.sync.sync_format_selection_guide`
 
 ---
 

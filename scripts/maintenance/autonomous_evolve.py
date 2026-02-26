@@ -580,6 +580,10 @@ def _sync_steps() -> List[Dict[str, object]]:
             'command': [sys.executable, 'scripts/sync/sync_package_metadata_policy.py'],
         },
         {
+            'name': 'sync_format_selection_guide',
+            'command': [sys.executable, 'scripts/sync/sync_format_selection_guide.py'],
+        },
+        {
             'name': 'sync_package_build_targets',
             'command': [sys.executable, 'scripts/sync/sync_package_build_targets.py'],
         },

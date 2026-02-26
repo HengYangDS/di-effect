@@ -12,6 +12,9 @@ Boundary: Does not execute pipeline logic or perform runtime IO.
 from typing import Mapping
 
 from di_effect_core.diagnostics.validation import issue
+from di_effect_data.metadata_policy._shared import _require_any_when
+from di_effect_data.metadata_policy._shared import _require_positive_int
+from di_effect_data.metadata_policy._shared import _require_when
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.constants import LEVEL_WARNING
 
@@ -28,7 +31,7 @@ __all__ = [
 # ============================================================================
 
 
-def validate_pipeline_semantics(  # noqa: C901
+def validate_pipeline_semantics(
     metadata: Mapping[str, object],
     strict: bool,
 ) -> list:
@@ -42,28 +45,44 @@ def validate_pipeline_semantics(  # noqa: C901
         A list of validation issues for policy evaluation.
     """
     issues = []
-    trigger_type = metadata.get('trigger.type')
-    trigger_source = metadata.get('trigger.source')
-    trigger_event = metadata.get('trigger.event')
+    issues.extend(_validate_trigger_semantics(metadata))
+    issues.extend(_validate_backfill_semantics(metadata, strict))
+    issues.extend(_validate_lifecycle_semantics(metadata))
+    return issues
 
-    if trigger_type == 'event':
-        if not trigger_source:
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='trigger.source is required when trigger.type=event',
-                    key='trigger.source',
-                )
-            )
-        if not trigger_event:
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='trigger.event is required when trigger.type=event',
-                    key='trigger.event',
-                )
-            )
-    elif trigger_event:
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _validate_trigger_semantics(metadata: Mapping[str, object]) -> list:
+    """Validate trigger semantics.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline metadata to inspect.
+
+    Returns:
+        list: Validation issues for trigger semantics.
+    """
+    issues = []
+    trigger_type = metadata.get('trigger.type')
+    trigger_event = metadata.get('trigger.event')
+    _require_when(
+        metadata,
+        issues,
+        key='trigger.source',
+        condition=trigger_type == 'event',
+        message='trigger.source is required when trigger.type=event',
+    )
+    _require_when(
+        metadata,
+        issues,
+        key='trigger.event',
+        condition=trigger_type == 'event',
+        message='trigger.event is required when trigger.type=event',
+    )
+    if trigger_event and trigger_type != 'event':
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -71,7 +90,21 @@ def validate_pipeline_semantics(  # noqa: C901
                 key='trigger.event',
             )
         )
+    return issues
 
+
+def _validate_backfill_semantics(metadata: Mapping[str, object], strict: bool) -> list:
+    """Validate backfill semantics.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline metadata to inspect.
+        strict (bool): Whether to treat ambiguous semantics as errors.
+
+    Returns:
+        list: Validation issues for backfill semantics.
+    """
+    issues = []
+    trigger_type = metadata.get('trigger.type')
     backfill_keys = (
         'backfill.max_runs',
         'backfill.dedup_key',
@@ -85,21 +118,20 @@ def validate_pipeline_semantics(  # noqa: C901
         issues.append(
             issue(
                 level=level,
-                message=('backfill.event_window overrides backfill.window when trigger.type=event'),
+                message='backfill.event_window overrides backfill.window when trigger.type=event',
                 key='backfill.event_window',
             )
         )
-    if has_backfill and not (backfill_window or backfill_event_window):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message=(
-                    'backfill.window or backfill.event_window is required '
-                    'when backfill policies are set'
-                ),
-                key='backfill.window',
-            )
-        )
+    _require_any_when(
+        metadata,
+        issues,
+        keys=('backfill.window', 'backfill.event_window'),
+        condition=has_backfill,
+        message=(
+            'backfill.window or backfill.event_window is required when backfill policies are set'
+        ),
+        issue_key='backfill.window',
+    )
     if backfill_event_window and trigger_type != 'event':
         issues.append(
             issue(
@@ -116,26 +148,29 @@ def validate_pipeline_semantics(  # noqa: C901
                 key='backfill.dedup_key',
             )
         )
-    if 'backfill.max_runs' in metadata:
-        max_runs = metadata.get('backfill.max_runs')
-        if isinstance(max_runs, int) and not isinstance(max_runs, bool) and max_runs <= 0:
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='backfill.max_runs must be positive',
-                    key='backfill.max_runs',
-                )
-            )
+    _require_positive_int(
+        metadata,
+        issues,
+        key='backfill.max_runs',
+        message='backfill.max_runs must be positive',
+    )
+    return issues
 
-    if 'lifecycle.retention_days' in metadata:
-        retention = metadata.get('lifecycle.retention_days')
-        if isinstance(retention, int) and not isinstance(retention, bool) and retention <= 0:
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='lifecycle.retention_days must be positive',
-                    key='lifecycle.retention_days',
-                )
-            )
 
+def _validate_lifecycle_semantics(metadata: Mapping[str, object]) -> list:
+    """Validate lifecycle semantics.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline metadata to inspect.
+
+    Returns:
+        list: Validation issues for lifecycle semantics.
+    """
+    issues = []
+    _require_positive_int(
+        metadata,
+        issues,
+        key='lifecycle.retention_days',
+        message='lifecycle.retention_days must be positive',
+    )
     return issues

@@ -886,6 +886,11 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             requires=['packages', 'docs_ssot'],
         ),
         _make_step(
+            'Check format selection guide allowlist',
+            [sys.executable, 'scripts/sync/sync_format_selection_guide.py', '--check'],
+            requires=['docs_ssot'],
+        ),
+        _make_step(
             'Check dev requirements',
             [sys.executable, 'scripts/generate/generate_dev_requirements.py', '--check'],
             requires=['packages', 'requirements'],

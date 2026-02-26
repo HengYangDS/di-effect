@@ -17,6 +17,10 @@ from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_policy._shared import _as_int_value
+from di_effect_data.metadata_policy._shared import _require_any_when
+from di_effect_data.metadata_policy._shared import _require_positive_int
+from di_effect_data.metadata_policy._shared import _require_when
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_stdlib.resources import is_resource_uri
 from di_effect_stdlib.resources import parse_resource_uri
@@ -73,6 +77,23 @@ def validate_step_semantics(metadata: Mapping[str, object], strict: bool) -> lis
 # ============================================================================
 
 
+def _infer_resource_type(value: object) -> object:
+    """Infer resource type from a resource URI.
+
+    Args:
+        value (object): Value that may be a resource URI.
+
+    Returns:
+        object: Parsed resource type or None when unavailable.
+    """
+    if isinstance(value, str) and is_resource_uri(value):
+        try:
+            return parse_resource_uri(value).type
+        except ValueError:
+            return None
+    return None
+
+
 def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
     """Validate sql semantics."""
     issues = []
@@ -80,26 +101,20 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
     sql_mode = metadata.get(SQL_MODE)
     resource_uri = metadata.get(RESOURCE_URI)
     resource_type = metadata.get(RESOURCE_TYPE)
-    inferred_type = None
-    if isinstance(resource_uri, str) and is_resource_uri(resource_uri):
-        try:
-            inferred_type = parse_resource_uri(resource_uri).type
-        except ValueError:
-            inferred_type = None
+    inferred_type = _infer_resource_type(resource_uri)
     uses_sql = (
         sql_dialect is not None
         or sql_mode is not None
         or resource_type == 'sql'
         or inferred_type == 'sql'
     )
-    if uses_sql and not resource_uri:
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='{0} is required for SQL steps'.format(RESOURCE_URI),
-                key=RESOURCE_URI,
-            )
-        )
+    _require_when(
+        metadata,
+        issues,
+        key=RESOURCE_URI,
+        condition=uses_sql,
+        message='{0} is required for SQL steps'.format(RESOURCE_URI),
+    )
     if uses_sql and resource_type is not None and str(resource_type) != 'sql':
         issues.append(
             issue(
@@ -108,14 +123,13 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
                 key=RESOURCE_TYPE,
             )
         )
-    if sql_mode and not resource_uri:
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='{0} requires {1}'.format(SQL_MODE, RESOURCE_URI),
-                key=SQL_MODE,
-            )
-        )
+    _require_when(
+        metadata,
+        issues,
+        key=RESOURCE_URI,
+        condition=bool(sql_mode),
+        message='{0} requires {1}'.format(SQL_MODE, RESOURCE_URI),
+    )
     return issues
 
 
@@ -125,46 +139,32 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
     resource_uri = metadata.get(RESOURCE_URI)
     ddb_target = metadata.get(DDB_TARGET_TABLE)
     resource_type = metadata.get(RESOURCE_TYPE)
-    inferred_type = None
-    if isinstance(resource_uri, str) and is_resource_uri(resource_uri):
-        try:
-            inferred_type = parse_resource_uri(resource_uri).type
-        except ValueError:
-            inferred_type = None
+    inferred_type = _infer_resource_type(resource_uri)
     uses_ddb = ddb_target is not None or resource_type == 'ddb' or inferred_type == 'ddb'
     requires_target = resource_uri and (
         resource_type == 'ddb' or inferred_type == 'ddb' or ddb_target is not None
     )
-    if requires_target and not ddb_target:
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='{0} is required when {1} is set'.format(
-                    DDB_TARGET_TABLE,
-                    RESOURCE_URI,
-                ),
-                key=DDB_TARGET_TABLE,
-            )
-        )
-    if ddb_target and not resource_uri:
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='{0} is required when {1} is set'.format(
-                    RESOURCE_URI,
-                    DDB_TARGET_TABLE,
-                ),
-                key=RESOURCE_URI,
-            )
-        )
-    if uses_ddb and not resource_uri and ddb_target is None:
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='{0} is required for dolphindb steps'.format(RESOURCE_URI),
-                key=RESOURCE_URI,
-            )
-        )
+    _require_when(
+        metadata,
+        issues,
+        key=DDB_TARGET_TABLE,
+        condition=bool(requires_target),
+        message='{0} is required when {1} is set'.format(DDB_TARGET_TABLE, RESOURCE_URI),
+    )
+    _require_when(
+        metadata,
+        issues,
+        key=RESOURCE_URI,
+        condition=ddb_target is not None,
+        message='{0} is required when {1} is set'.format(RESOURCE_URI, DDB_TARGET_TABLE),
+    )
+    _require_when(
+        metadata,
+        issues,
+        key=RESOURCE_URI,
+        condition=uses_ddb and ddb_target is None,
+        message='{0} is required for dolphindb steps'.format(RESOURCE_URI),
+    )
     if uses_ddb and resource_type is not None and str(resource_type) != 'ddb':
         issues.append(
             issue(
@@ -176,7 +176,7 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
     return issues
 
 
-def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C901
+def _validate_source_semantics(metadata: Mapping[str, object]) -> list:
     """Validate source semantics."""
     issues = []
     source_keys = [key for key in metadata if isinstance(key, str) and key.startswith('source.')]
@@ -189,112 +189,75 @@ def _validate_source_semantics(metadata: Mapping[str, object]) -> list:  # noqa:
                 key='source.type',
             )
         )
-    if source_type == 'rdbms' and not (metadata.get(RESOURCE_URI) or metadata.get('source.table')):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.table or {0} is required when source.type=rdbms'.format(
-                    RESOURCE_URI
-                ),
-                key='source.table',
+    _require_any_when(
+        metadata,
+        issues,
+        keys=('source.table', RESOURCE_URI),
+        condition=source_type == 'rdbms',
+        message='source.table or {0} is required when source.type=rdbms'.format(RESOURCE_URI),
+        issue_key='source.table',
+    )
+    _require_any_when(
+        metadata,
+        issues,
+        keys=('source.table', RESOURCE_URI),
+        condition=source_type == 'duckdb',
+        message='source.table or {0} is required when source.type=duckdb'.format(RESOURCE_URI),
+        issue_key='source.table',
+    )
+    source_required = (
+        ('file', ('source.path', 'source.format')),
+        ('binlog', ('source.path', 'source.pk', 'source.format')),
+        ('memmap', ('source.path',)),
+        ('ftp', ('source.uri', 'source.format')),
+        ('s3', ('source.uri', 'source.format')),
+        ('oss', ('source.uri', 'source.format')),
+    )
+    for expected_type, keys in source_required:
+        for key in keys:
+            _require_when(
+                metadata,
+                issues,
+                key=key,
+                condition=source_type == expected_type,
+                message='{0} is required when source.type={1}'.format(key, expected_type),
             )
-        )
-    if source_type == 'duckdb' and not (metadata.get(RESOURCE_URI) or metadata.get('source.table')):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.table or {0} is required when source.type=duckdb'.format(
-                    RESOURCE_URI
-                ),
-                key='source.table',
-            )
-        )
-    if source_type == 'file' and not metadata.get('source.path'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.path is required when source.type=file',
-                key='source.path',
-            )
-        )
-    if source_type == 'binlog' and not metadata.get('source.path'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.path is required when source.type=binlog',
-                key='source.path',
-            )
-        )
-    if source_type == 'binlog' and not metadata.get('source.pk'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.pk is required when source.type=binlog',
-                key='source.pk',
-            )
-        )
-    if source_type == 'memmap' and not metadata.get('source.path'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.path is required when source.type=memmap',
-                key='source.path',
-            )
-        )
-    if source_type in ('ftp', 's3', 'oss') and not metadata.get('source.uri'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.uri is required when source.type={0}'.format(source_type),
-                key='source.uri',
-            )
-        )
-    if source_type in ('file', 'ftp', 's3', 'oss', 'binlog') and not metadata.get('source.format'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.format is required when source.type={0}'.format(source_type),
-                key='source.format',
-            )
-        )
-    if source_type == 'redis' and not (metadata.get('source.uri') or metadata.get('source.url')):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.uri is required when source.type=redis',
-                key='source.uri',
-            )
-        )
-    if source_type == 'kafka' and not (metadata.get('source.uri') or metadata.get('source.params')):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.params or source.uri is required when source.type=kafka',
-                key='source.params',
-            )
-        )
-    if source_type == 'api' and not metadata.get('source.url'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='source.url is required when source.type=api',
-                key='source.url',
-            )
-        )
-    if source_type == 'dolphindb' and not metadata.get(RESOURCE_URI):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='{0} is required when source.type=dolphindb'.format(RESOURCE_URI),
-                key=RESOURCE_URI,
-            )
-        )
+    _require_any_when(
+        metadata,
+        issues,
+        keys=('source.uri', 'source.url'),
+        condition=source_type == 'redis',
+        message='source.uri is required when source.type=redis',
+        issue_key='source.uri',
+    )
+    _require_any_when(
+        metadata,
+        issues,
+        keys=('source.uri', 'source.params'),
+        condition=source_type == 'kafka',
+        message='source.params or source.uri is required when source.type=kafka',
+        issue_key='source.params',
+    )
+    _require_when(
+        metadata,
+        issues,
+        key='source.url',
+        condition=source_type == 'api',
+        message='source.url is required when source.type=api',
+    )
+    _require_when(
+        metadata,
+        issues,
+        key=RESOURCE_URI,
+        condition=source_type == 'dolphindb',
+        message='{0} is required when source.type=dolphindb'.format(RESOURCE_URI),
+    )
     if source_type == 'memmap':
         issues.extend(_validate_memmap_semantics(metadata))
     return issues
 
 
-def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C901
+def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:
     """Validate sink semantics."""
     issues = []
     sink_keys = [key for key in metadata if isinstance(key, str) and key.startswith('sink.')]
@@ -307,57 +270,26 @@ def _validate_sink_semantics(metadata: Mapping[str, object]) -> list:  # noqa: C
                 key='sink.type',
             )
         )
-    if sink_type == 'file':
-        if not metadata.get('sink.path'):
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='sink.path is required when sink.type=file',
-                    key='sink.path',
-                )
+    sink_required = (
+        ('file', ('sink.path', 'sink.format')),
+        ('s3', ('sink.uri', 'sink.format')),
+        ('oss', ('sink.uri', 'sink.format')),
+        ('ftp', ('sink.uri', 'sink.format')),
+        ('duckdb', ('sink.table',)),
+        ('dolphindb', ('sink.table',)),
+        ('rdbms', ('sink.table',)),
+        ('memmap', ('sink.path',)),
+    )
+    for expected_type, keys in sink_required:
+        for key in keys:
+            _require_when(
+                metadata,
+                issues,
+                key=key,
+                condition=sink_type == expected_type,
+                message='{0} is required when sink.type={1}'.format(key, expected_type),
             )
-        if not metadata.get('sink.format'):
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='sink.format is required when sink.type=file',
-                    key='sink.format',
-                )
-            )
-    if sink_type in ('s3', 'oss', 'ftp'):
-        if not metadata.get('sink.uri'):
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='sink.uri is required when sink.type={0}'.format(sink_type),
-                    key='sink.uri',
-                )
-            )
-        if not metadata.get('sink.format'):
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='sink.format is required when sink.type={0}'.format(sink_type),
-                    key='sink.format',
-                )
-            )
-    if sink_type in ('duckdb', 'dolphindb', 'rdbms') and not metadata.get('sink.table'):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='sink.table is required when sink.type={0}'.format(sink_type),
-                key='sink.table',
-            )
-        )
     if sink_type == 'memmap':
-        if not metadata.get('sink.path'):
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='sink.path is required when sink.type=memmap',
-                    key='sink.path',
-                )
-            )
         issues.extend(_validate_memmap_semantics(metadata))
     return issues
 
@@ -402,16 +334,16 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
             )
         )
     offset = metadata.get('memmap.offset')
-    if offset is not None and (
-        not isinstance(offset, int) or isinstance(offset, bool) or offset < 0
-    ):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='memmap.offset must be a non-negative integer',
-                key='memmap.offset',
+    if offset is not None:
+        int_offset = _as_int_value(offset)
+        if int_offset is None or int_offset < 0:
+            issues.append(
+                issue(
+                    level=LEVEL_ERROR,
+                    message='memmap.offset must be a non-negative integer',
+                    key='memmap.offset',
+                )
             )
-        )
     layout = metadata.get('memmap.layout')
     if layout is not None and (not isinstance(layout, str) or layout not in ('file', 'dir')):
         issues.append(
@@ -421,17 +353,12 @@ def _validate_memmap_semantics(metadata: Mapping[str, object]) -> list:
                 key='memmap.layout',
             )
         )
-    shard_rows = metadata.get('memmap.shard.rows')
-    if shard_rows is not None and (
-        not isinstance(shard_rows, int) or isinstance(shard_rows, bool) or shard_rows <= 0
-    ):
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='memmap.shard.rows must be a positive integer',
-                key='memmap.shard.rows',
-            )
-        )
+    _require_positive_int(
+        metadata,
+        issues,
+        key='memmap.shard.rows',
+        message='memmap.shard.rows must be a positive integer',
+    )
     return issues
 
 
@@ -462,16 +389,12 @@ def _validate_checkpoint_semantics(metadata: Mapping[str, object]) -> list:
 def _validate_cache_semantics(metadata: Mapping[str, object]) -> list:
     """Validate cache semantics."""
     issues = []
-    if 'cache.ttl_s' in metadata:
-        ttl = metadata.get('cache.ttl_s')
-        if isinstance(ttl, int) and not isinstance(ttl, bool) and ttl <= 0:
-            issues.append(
-                issue(
-                    level=LEVEL_ERROR,
-                    message='cache.ttl_s must be positive',
-                    key='cache.ttl_s',
-                )
-            )
+    _require_positive_int(
+        metadata,
+        issues,
+        key='cache.ttl_s',
+        message='cache.ttl_s must be positive',
+    )
     return issues
 
 
@@ -481,13 +404,9 @@ def _validate_observability_semantics(metadata: Mapping[str, object]) -> list:
     if 'obs.volume.min' in metadata and 'obs.volume.max' in metadata:
         min_val = metadata.get('obs.volume.min')
         max_val = metadata.get('obs.volume.max')
-        if (
-            isinstance(min_val, int)
-            and isinstance(max_val, int)
-            and not isinstance(min_val, bool)
-            and not isinstance(max_val, bool)
-            and min_val > max_val
-        ):
+        min_int = _as_int_value(min_val)
+        max_int = _as_int_value(max_val)
+        if min_int is not None and max_int is not None and min_int > max_int:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,

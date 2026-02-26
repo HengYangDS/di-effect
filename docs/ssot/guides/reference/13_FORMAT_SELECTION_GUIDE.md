@@ -151,19 +151,29 @@ These are not default choices. Use only when ecosystem or contract constraints r
 
 These JSON files remain by policy (tool-bound, schema/lock, or generated artifacts).
 
-| Path                                                              | Classification | Rationale                     |
-| ----------------------------------------------------------------- | -------------- | ----------------------------- |
-| `.config/lint/markdown/mermaid.json`                              | Tool-bound     | Mermaid CLI config.           |
-| `packages/di-effect-data/src/di_effect_data/policy/registry.json` | Generated      | Export from TOML registry.    |
-| `resources/locks/release.lock.json`                               | Lock           | Deterministic machine output. |
-| `resources/packs/examples/manifest.json`                          | Dual-format    | JSON export of TOML manifest. |
-| `resources/registry/resources.json`                               | Registry       | Generated resource registry.  |
-| `resources/schema/*.json`                                         | Schema         | JSON schemas.                 |
-| `rules/lint/**/*.json`                                            | Tool artifacts | Lint schemas/baselines.       |
-| `tests/allure_categories.json`                                    | Tool-bound     | Allure configuration.         |
-| `tests/snapshots/**/*.json`                                       | Snapshots      | Test artifacts.               |
-| `tools/likec4/package.json`                                       | Tool-bound     | Node package metadata.        |
-| `tools/likec4/package-lock.json`                                  | Tool-bound     | Node lockfile.                |
+Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` to refresh.
+
+<!-- format-json-allowlist:start -->
+
+| Path                                                              | Scope  | Classification | Rationale                     |
+| ----------------------------------------------------------------- | ------ | -------------- | ----------------------------- |
+| `.config/lint/markdown/mermaid.json`                              | file   | Tool-bound     | Mermaid CLI config.           |
+| `packages/di-effect-data/src/di_effect_data/policy/registry.json` | file   | Generated      | Export from TOML registry.    |
+| `resources/locks/release.lock.json`                               | file   | Lock           | Deterministic machine output. |
+| `resources/packs/examples/manifest.json`                          | file   | Dual-format    | JSON export of TOML manifest. |
+| `resources/registry/resources.json`                               | file   | Registry       | Generated resource registry.  |
+| `rules/lint/baselines/pydoclint-baseline.json`                    | file   | Tool artifacts | Lint baselines.               |
+| `rules/lint/baselines/vale-baseline.json`                         | file   | Tool artifacts | Lint baselines.               |
+| `rules/lint/module_layout.schema.json`                            | file   | Tool artifacts | Lint schema.                  |
+| `tests/allure_categories.json`                                    | file   | Tool-bound     | Allure configuration.         |
+| `tools/likec4/package-lock.json`                                  | file   | Tool-bound     | Node lockfile.                |
+| `tools/likec4/package.json`                                       | file   | Tool-bound     | Node package metadata.        |
+| `resources/schema/*.json`                                         | prefix | Schema         | JSON schemas.                 |
+| `rules/lint/**/*.json`                                            | prefix | Tool artifacts | Lint schemas/baselines.       |
+| `tests/snapshots/**/*.json`                                       | prefix | Snapshots      | Test artifacts.               |
+| `tools/likec4/**/*.json`                                          | prefix | Tool-bound     | Node tooling artifacts.       |
+
+<!-- format-json-allowlist:end -->
 
 ---
 
@@ -172,6 +182,9 @@ These JSON files remain by policy (tool-bound, schema/lock, or generated artifac
 - Run `python -m scripts.run.run_compliance_report` to write
   `var/reports/compliance/format-compliance.json`.
 - Add `--evidence-tag <tag>` to write `var/evidence/<tag>/compliance-report.log`.
+- Diff against a baseline with
+  `python -m scripts.maintenance.diff_compliance_report --baseline <path>` to write
+  `var/reports/compliance/format-compliance-diff.json`.
 - `python -m scripts.run.run_policy` generates the report during policy runs.
 - JSON allowlist enforcement lives in `scripts/checks/check_format_selection.py`.
 
@@ -183,6 +196,8 @@ These JSON files remain by policy (tool-bound, schema/lock, or generated artifac
 - Default output: `var/templates/format/` (add `--include-json` for JSON).
 - YAML templates are tool-bound; keep outputs under `.config/`, `.github/`, `rules/`, `tools/`, or
   `var/`.
+- Tracked TOML example: `docs/research/format_templates/config.example.toml` (note: `var/` is not
+  versioned).
 
 ---
 

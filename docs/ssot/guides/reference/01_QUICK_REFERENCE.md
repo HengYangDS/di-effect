@@ -1,7 +1,7 @@
 # DI+Effect Framework - Quick Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-16
+- **Last Updated**: 2026-02-26
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -512,6 +512,14 @@ async def run_async() -> Any:
 - Metadata sync: RUN-66 (package metadata) and RUN-67 (build targets).
 - Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in
   [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
+
+---
+
+## Format Selection
+
+- Compliance report: `python -m scripts.run.run_compliance_report`.
+- Compliance diff: `python -m scripts.maintenance.diff_compliance_report --baseline <path>`.
+- Template scaffold: `python -m scripts.maintenance.scaffold_format_templates`.
 
 ---
 

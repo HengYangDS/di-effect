@@ -83,10 +83,10 @@ repos:
         files: \.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp)$
       - id: run-compliance-report
         name: Compliance report (format selection)
-        entry: python -m scripts.run.run_compliance_report
+        entry: python -m scripts.run.run_compliance_report --check
         language: system
         pass_filenames: false
-        files: \.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp|py|md)$
+        files: ^(scripts/checks/check_format_selection\.py|scripts/checks/check_script_literals\.py|scripts/run/run_compliance_report\.py|.*\.(toml|json|ya?ml|xml|ini|cfg|json5|jsonc|hcl|cue|dhall|jsonnet|nickel|star|proto|avsc|avdl|fbs|capnp))$
 
       # ------------------------------------------------------------------------
       # Repository Policy and Metadata

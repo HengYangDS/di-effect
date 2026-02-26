@@ -91,6 +91,7 @@ Required artifacts (under `var/evidence/<tag>/`):
 - `responsibility_lattice.md`: module responsibilities and any planned migrations.
 - `options/option_<id>.md`: 2-3 divergent Option Cards with trade-offs and rollback notes.
 - Scaffold helper: `python -m scripts.maintenance.scaffold_creative_mode --evidence-tag <tag>`.
+- Optional template (non-SSOT): `docs/research/creative_mode_template.md`.
 
 Execution phases:
 

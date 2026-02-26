@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -94,14 +95,18 @@ def run(
     if args.paths:
         args_list.extend([str(path) for path in args.paths])
 
+    env = dict(os.environ)
+    env.setdefault('PYTHONIOENCODING', 'utf-8')
+    env.setdefault('PYTHONUTF8', '1')
+
     output_path = ensure_output_file(args.output) if args.output else None
     if output_path:
         with output_path.open('w', encoding='utf-8') as handle:
-            result = run_command(args_list, stdout=handle)
+            result = run_command(args_list, stdout=handle, env=env)
         emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
         return result.returncode
 
-    result = run_command(args_list)
+    result = run_command(args_list, env=env)
     return result.returncode
 
 

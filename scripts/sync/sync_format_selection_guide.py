@@ -1,0 +1,203 @@
+#!/usr/bin/env python
+"""Sync JSON allowlist table in the format selection guide."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Tuple
+
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._mdformat_utils import format_markdown
+from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
+from scripts._shared._script_utils import repo_root
+from scripts.checks import check_format_selection
+
+# ============================================================================
+# Config
+# ============================================================================
+
+DOC_PATH = Path('docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md')
+ALLOWLIST_START = '<!-- format-json-allowlist:start -->'
+ALLOWLIST_END = '<!-- format-json-allowlist:end -->'
+
+FILE_METADATA: Dict[str, Tuple[str, str]] = {
+    '.config/lint/markdown/mermaid.json': ('Tool-bound', 'Mermaid CLI config.'),
+    'packages/di-effect-data/src/di_effect_data/policy/registry.json': (
+        'Generated',
+        'Export from TOML registry.',
+    ),
+    'resources/locks/release.lock.json': ('Lock', 'Deterministic machine output.'),
+    'resources/packs/examples/manifest.json': ('Dual-format', 'JSON export of TOML manifest.'),
+    'resources/registry/resources.json': ('Registry', 'Generated resource registry.'),
+    'rules/lint/baselines/pydoclint-baseline.json': ('Tool artifacts', 'Lint baselines.'),
+    'rules/lint/baselines/vale-baseline.json': ('Tool artifacts', 'Lint baselines.'),
+    'rules/lint/module_layout.schema.json': ('Tool artifacts', 'Lint schema.'),
+    'tests/allure_categories.json': ('Tool-bound', 'Allure configuration.'),
+    'tools/likec4/package.json': ('Tool-bound', 'Node package metadata.'),
+    'tools/likec4/package-lock.json': ('Tool-bound', 'Node lockfile.'),
+}
+
+PREFIX_METADATA: Dict[str, Tuple[str, str, str]] = {
+    'resources/schema/': ('resources/schema/*.json', 'Schema', 'JSON schemas.'),
+    'rules/lint/': ('rules/lint/**/*.json', 'Tool artifacts', 'Lint schemas/baselines.'),
+    'tests/snapshots/': ('tests/snapshots/**/*.json', 'Snapshots', 'Test artifacts.'),
+    'tools/likec4/': ('tools/likec4/**/*.json', 'Tool-bound', 'Node tooling artifacts.'),
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Sync format selection guide allowlist table.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = typer.Option(False, '--check', help='Check without writing changes.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    args = SimpleNamespace(check=check)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _ensure_metadata() -> None:
+    allowed_files = set(check_format_selection.JSON_ALLOWED_FILES)
+    allowed_prefixes = set(check_format_selection.JSON_ALLOWED_PREFIXES)
+
+    missing_files = sorted(allowed_files - set(FILE_METADATA))
+    extra_files = sorted(set(FILE_METADATA) - allowed_files)
+    missing_prefixes = sorted(allowed_prefixes - set(PREFIX_METADATA))
+    extra_prefixes = sorted(set(PREFIX_METADATA) - allowed_prefixes)
+
+    if missing_files:
+        raise SystemExit(f'Missing FILE_METADATA entries: {", ".join(missing_files)}')
+    if extra_files:
+        raise SystemExit(f'Extra FILE_METADATA entries: {", ".join(extra_files)}')
+    if missing_prefixes:
+        raise SystemExit(f'Missing PREFIX_METADATA entries: {", ".join(missing_prefixes)}')
+    if extra_prefixes:
+        raise SystemExit(f'Extra PREFIX_METADATA entries: {", ".join(extra_prefixes)}')
+
+
+def _format_table() -> List[str]:
+    lines = [
+        '| Path | Scope | Classification | Rationale |',
+        '| --- | --- | --- | --- |',
+    ]
+
+    for path in sorted(check_format_selection.JSON_ALLOWED_FILES):
+        classification, rationale = FILE_METADATA[path]
+        lines.append(f'| `{path}` | file | {classification} | {rationale} |')
+
+    for prefix in sorted(check_format_selection.JSON_ALLOWED_PREFIXES):
+        display, classification, rationale = PREFIX_METADATA[prefix]
+        lines.append(f'| `{display}` | prefix | {classification} | {rationale} |')
+
+    return lines
+
+
+def _replace_block(
+    lines: List[str], start_marker: str, end_marker: str, block_lines: List[str]
+) -> List[str]:
+    output: List[str] = []
+    in_block = False
+    replaced = False
+    for line in lines:
+        if line.strip() == start_marker:
+            output.append(line)
+            output.extend(block_lines)
+            in_block = True
+            replaced = True
+            continue
+        if line.strip() == end_marker:
+            in_block = False
+            output.append(line)
+            continue
+        if in_block:
+            continue
+        output.append(line)
+    if not replaced:
+        raise SystemExit(f'Marker not found: {start_marker}')
+    if in_block:
+        raise SystemExit(f'End marker not found: {end_marker}')
+    return output
+
+
+def _sync_doc(root: Path, check: bool) -> int:
+    doc_path = (root / DOC_PATH).resolve()
+    config_dir = resolve_mdformat_config_dir(root)
+    content = read_text(doc_path, encoding='utf-8-sig')
+    lines = content.splitlines()
+
+    _ensure_metadata()
+    table = _format_table()
+
+    updated_lines = _replace_block(lines, ALLOWLIST_START, ALLOWLIST_END, table)
+    updated = '\n'.join(updated_lines)
+    if content.endswith('\n'):
+        updated += '\n'
+
+    formatted = format_markdown(doc_path, updated, config_dir=config_dir)
+
+    if check:
+        if formatted != content:
+            emit_line(f'{doc_path} is out of date.', file=sys.stderr)
+            return 1
+        emit_line(f'{doc_path} is up to date.')
+        return 0
+
+    if formatted != content:
+        write_text(doc_path, formatted, encoding='utf-8', newline='\n')
+        emit_line(f'Updated {doc_path}')
+    else:
+        emit_line(f'No changes needed for {doc_path}')
+    return 0
+
+
+def _run(args) -> int:
+    root = repo_root()
+    return _sync_doc(root, args.check)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
