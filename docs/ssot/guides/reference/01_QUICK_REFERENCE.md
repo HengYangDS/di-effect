@@ -523,6 +523,8 @@ async def run_async() -> Any:
 - Template scaffold: `python -m scripts.maintenance.scaffold_format_templates`.
 - Template schema check: `python -m scripts.checks.check_format_template_schema`.
 - Format advisor: `di-effect doctor format --path <file>`.
+- Format advisor JSON: `di-effect doctor format --path <file> --json` (add `--strict` to fail on
+  violations).
 
 ---
 

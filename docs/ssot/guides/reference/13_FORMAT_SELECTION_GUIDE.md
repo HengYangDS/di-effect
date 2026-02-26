@@ -196,6 +196,8 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.maintenance.format_migration_audit` to write
   `var/reports/compliance/format-migration-audit.json` and a Markdown backlog report.
+- Use `--path <rel>` to scope to a subtree and `--owner <owner>` to filter by CODEOWNERS.
+- The report includes owners per entry and `counts_by_owner` for triage.
 - Use the backlog to prioritize JSON migrations and allowlist updates.
 - `scripts.maintenance.autonomous_evolve` runs this during sync steps.
 
