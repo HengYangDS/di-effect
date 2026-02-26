@@ -22,6 +22,8 @@ def test_debug_enabled(monkeypatch):
     assert runtime_module.debug_enabled() is True
     monkeypatch.setenv(runtime_module.DEBUG_ENV, '0')
     assert runtime_module.debug_enabled() is False
+    monkeypatch.setenv(runtime_module.DEBUG_ENV, 'maybe')
+    assert runtime_module.debug_enabled() is False
 
 
 def test_evidence_pointer(monkeypatch):
@@ -31,6 +33,8 @@ def test_evidence_pointer(monkeypatch):
     monkeypatch.delenv(runtime_module.EVIDENCE_LOG_ENV, raising=False)
     monkeypatch.setenv(runtime_module.EVIDENCE_DIR_ENV, 'dir-path')
     assert runtime_module.evidence_pointer() == 'dir-path'
+    monkeypatch.delenv(runtime_module.EVIDENCE_DIR_ENV, raising=False)
+    assert runtime_module.evidence_pointer() is None
 
 
 def test_report_cli_error_json(monkeypatch, capsys):
@@ -46,6 +50,14 @@ def test_report_cli_error_json(monkeypatch, capsys):
     assert payload['exit_code'] == 7
     assert payload['hint'] == 'hint'
     assert payload['evidence'] == 'evidence'
+
+
+def test_report_cli_error_json_uses_env_evidence(monkeypatch, capsys):
+    monkeypatch.setenv(output_module.LOG_JSON_ENV, '1')
+    monkeypatch.setenv(runtime_module.EVIDENCE_DIR_ENV, 'dir-path')
+    runtime_module.report_cli_error('boom')
+    payload = json.loads(capsys.readouterr().err.strip())
+    assert payload['evidence'] == 'dir-path'
 
 
 def test_report_cli_error_plain(monkeypatch, capsys):

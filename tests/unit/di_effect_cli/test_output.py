@@ -49,6 +49,14 @@ def test_emit_line_plain(monkeypatch):
     assert buffer.getvalue() == 'hello\n'
 
 
+def test_emit_line_writes_to_file(monkeypatch):
+    module = _reload_output()
+    monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
+    buffer = StringIO()
+    module.emit_line('hello', file=buffer)
+    assert buffer.getvalue() == 'hello\n'
+
+
 def test_emit_line_json(monkeypatch):
     module = _reload_output()
     monkeypatch.setenv(module.LOG_JSON_ENV, '1')
@@ -108,6 +116,17 @@ def test_emit_uses_output_when_no_stream(monkeypatch):
     monkeypatch.setattr(module, '_get_output', get_output)
     module.emit('hello', user='alice')
     assert calls == [('info', 'hello', {'user': 'alice'})]
+
+
+def test_emit_writes_json_to_stream(monkeypatch):
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, '1')
+    buffer = StringIO()
+    module.emit('hello', stream=buffer, level='warning', user='alice')
+    payload = json.loads(buffer.getvalue())
+    assert payload['message'] == 'hello'
+    assert payload['level'] == 'warning'
+    assert payload['user'] == 'alice'
 
 
 def test_emit_line_no_flush(monkeypatch):

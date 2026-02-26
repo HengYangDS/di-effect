@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from di_effect_cli.doctor import app as doctor_app
 from di_effect_cli.doctor import scaffold
 from di_effect_cli.doctor import scripts
+from di_effect_cli.doctor.commands import graph as graph_command
 
 # ============================================================================
 # Tests
@@ -736,6 +737,116 @@ def test_format_command_test_path_recommends_json(tmp_path, monkeypatch):
     payload = json.loads(result.output)
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'json'
+
+
+def test_graph_command_json_output(monkeypatch):
+    captured = {}
+
+    class DummyGraph:
+        def to_json(self, include_lazy=True):
+            return {'lazy': include_lazy}
+
+        def to_mermaid(self, include_lazy=True):
+            return 'mermaid'
+
+    class DummyInjector:
+        dependency_graph = DummyGraph()
+
+        def diagnostics(self):
+            return {'graph_edges': {'strong': 1, 'lazy': 2, 'total': 3}}
+
+    monkeypatch.setattr(
+        graph_command.scripts, 'load_injector', lambda _factory=None: DummyInjector()
+    )
+    monkeypatch.setattr(
+        graph_command, 'emit_json', lambda payload: captured.setdefault('payload', payload)
+    )
+    monkeypatch.setattr(
+        graph_command, 'rich_print', lambda _message: captured.setdefault('printed', True)
+    )
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'graph', '--json'])
+    assert result.exit_code == 0
+    assert captured['payload']['graph_edges']['total'] == 3
+    assert 'printed' not in captured
+
+
+def test_graph_command_edges_summary_and_exports(monkeypatch):
+    calls = {'print': [], 'output': []}
+
+    class DummyGraph:
+        def to_json(self, include_lazy=True):
+            return 'json:{0}'.format(include_lazy)
+
+        def to_mermaid(self, include_lazy=True):
+            return 'mermaid:{0}'.format(include_lazy)
+
+    class DummyInjector:
+        dependency_graph = DummyGraph()
+
+        def diagnostics(self):
+            return {'graph_edges': {'strong': 2, 'lazy': 1, 'total': 3}}
+
+    monkeypatch.setattr(
+        graph_command.scripts, 'load_injector', lambda _factory=None: DummyInjector()
+    )
+
+    def _record_print(message):
+        calls['print'].append(message)
+
+    monkeypatch.setattr(graph_command.formatters, 'format_diagnostics', lambda _diag: 'DIAG')
+    monkeypatch.setattr(graph_command, 'rich_print', _record_print)
+    monkeypatch.setattr(
+        graph_command.io_utils,
+        'write_output',
+        lambda path, payload: calls['output'].append((path, payload)),
+    )
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'graph',
+            '--edges-summary',
+            '--graph-json',
+            '-',
+            '--graph-mermaid',
+            '-',
+            '--strong-only',
+        ],
+    )
+    assert result.exit_code == 0
+    assert calls['print'][0] == 'DIAG'
+    assert 'strong=2' in calls['print'][1]
+    assert calls['output'] == [('-', 'json:False'), ('-', 'mermaid:False')]
+
+
+def test_graph_command_edges_summary_defaults(monkeypatch):
+    calls = []
+
+    class DummyInjector:
+        dependency_graph = None
+
+        def diagnostics(self):
+            return {}
+
+    monkeypatch.setattr(
+        graph_command.scripts, 'load_injector', lambda _factory=None: DummyInjector()
+    )
+
+    def _record_print(message):
+        calls.append(message)
+
+    monkeypatch.setattr(graph_command.formatters, 'format_diagnostics', lambda _diag: 'DIAG')
+    monkeypatch.setattr(graph_command, 'rich_print', _record_print)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'graph', '--edges-summary'])
+    assert result.exit_code == 0
+    assert calls[0] == 'DIAG'
+    assert 'strong=0' in calls[1]
 
 
 def test_init_completions_success(tmp_path, monkeypatch):

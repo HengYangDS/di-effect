@@ -59,6 +59,23 @@ def test_rich_print_available(monkeypatch):
     assert calls
 
 
+def test_rich_print_fallback_when_print_missing(monkeypatch):
+    captured = {}
+
+    class DummyRich:
+        pass
+
+    def fake_echo(message, nl=False, err=False, **kwargs):
+        captured['message'] = message
+        captured['err'] = err
+
+    monkeypatch.setattr(cli_module, '_RICH', FakeOptional(True, DummyRich()))
+    monkeypatch.setattr(cli_module._typer, 'echo', fake_echo)
+    cli_module.rich_print('hello')
+    assert 'hello' in captured['message']
+    assert captured['err'] is False
+
+
 def test_progress_available(monkeypatch):
     class DummyTqdm:
         def tqdm(self, iterable, **kwargs):

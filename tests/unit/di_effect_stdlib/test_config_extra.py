@@ -67,6 +67,13 @@ def test_load_config_file_requires_extension(tmp_path):
         load_config_file(str(path), loaders=_default_loaders())
 
 
+def test_load_config_file_requires_loader_mapping(tmp_path):
+    path = tmp_path / 'settings.json'
+    path.write_text('{"value": 1}', encoding='utf-8')
+    with pytest.raises(ConfigError):
+        load_config_file(str(path), loaders=['not-a-mapping'])
+
+
 def test_load_config_file_unsupported_extension_reports_supported(tmp_path):
     path = tmp_path / 'settings.yaml'
     path.write_text('value: 1', encoding='utf-8')
@@ -261,6 +268,16 @@ def test_load_env_file_fallback_missing_file(monkeypatch, tmp_path):
     assert load_env_file_fallback(str(path)) == {}
 
 
+def test_load_env_file_fallback_skips_blank_keys(monkeypatch, tmp_path):
+    class MissingDotenv:
+        available = False
+
+    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
+    path = tmp_path / '.env'
+    path.write_text('=skip\nOK=1\nOK=2\n', encoding='utf-8')
+    assert load_env_file_fallback(str(path)) == {'OK': '2'}
+
+
 def test_dynaconf_returns_non_mapping(monkeypatch):
     class DummyDynaconf:
         def __init__(self, settings_files, **_kwargs):
@@ -336,3 +353,88 @@ def test_merge_mappings_deep_merges_mapping_values():
     overlay = {'nested': {'b': 2}}
     merged = merge_mappings(base, overlay)
     assert merged['nested'] == {'a': 1, 'b': 2}
+
+
+def test_load_dynaconf_missing_dependency(monkeypatch):
+    monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: False)
+    with pytest.raises(ConfigError) as exc:
+        loaders_core.load_dynaconf_settings(['settings.toml'])
+    assert exc.value.context.get('dependency') == 'dynaconf'
+
+
+@pytest.mark.parametrize(
+    'loader_func',
+    [
+        loaders_core.load_pydantic_model,
+        loaders_core.load_pydantic2_model,
+        loaders_core.load_pydantic_any_model,
+    ],
+)
+def test_load_pydantic_missing_dependency(monkeypatch, loader_func):
+    monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: False)
+    with pytest.raises(ConfigError) as exc:
+        loader_func(object, {})
+    assert exc.value.context.get('dependency') == 'pydantic'
+
+
+def test_load_pydantic_any_model_unsupported(monkeypatch):
+    class DummyOptional:
+        available = True
+
+        def require(self, _feature):
+            return object()
+
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_ANY', DummyOptional())
+    monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: True)
+
+    def _raise(_model):
+        raise AttributeError('missing')
+
+    monkeypatch.setattr(loaders_core, 'resolve_model_validator', _raise)
+    with pytest.raises(ConfigError) as exc:
+        loaders_core.load_pydantic_any_model(object, {})
+    assert exc.value.context.get('dependency') == 'pydantic'
+
+
+def test_load_pydantic_model_validation_error(monkeypatch):
+    class DummyOptional:
+        available = True
+
+        def require(self, _feature):
+            return object()
+
+    class DummyModel:
+        __name__ = 'DummyModel'
+
+        @staticmethod
+        def parse_obj(_payload):
+            raise ValueError('boom')
+
+    monkeypatch.setattr(loaders_core, '_PYDANTIC', DummyOptional())
+    monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: True)
+    monkeypatch.setattr(loaders_core, 'resolve_pydantic_error', lambda _p: ValueError)
+    with pytest.raises(ConfigError) as exc:
+        loaders_core.load_pydantic_model(DummyModel, {'x': 1})
+    assert exc.value.context.get('model') == 'DummyModel'
+
+
+def test_load_pydantic2_model_validation_error(monkeypatch):
+    class DummyOptional:
+        available = True
+
+        def require(self, _feature):
+            return object()
+
+    class DummyModel:
+        __name__ = 'DummyModel'
+
+        @staticmethod
+        def model_validate(_payload):
+            raise TypeError('boom')
+
+    monkeypatch.setattr(loaders_core, '_PYDANTIC_V2', DummyOptional())
+    monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: True)
+    monkeypatch.setattr(loaders_core, 'resolve_pydantic_error', lambda _p: ValueError)
+    with pytest.raises(ConfigError) as exc:
+        loaders_core.load_pydantic2_model(DummyModel, {'x': 1})
+    assert exc.value.context.get('model') == 'DummyModel'

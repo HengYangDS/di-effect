@@ -51,6 +51,12 @@ Quick Start Paths
    rules/guidelines
 
 .. toctree::
+   :maxdepth: 1
+   :caption: Release
+
+   release/README
+
+.. toctree::
    :maxdepth: 2
    :caption: Research (Exploratory)
 

@@ -9,6 +9,7 @@ import json
 from typer.testing import CliRunner
 
 from di_effect_cli.doctor import app as doctor_app
+from di_effect_cli.doctor.commands import plan as plan_command
 
 # ============================================================================
 # Tests
@@ -20,6 +21,30 @@ def test_plan_command_import_with_factory_rejected():
     result = CliRunner().invoke(
         app,
         ['doctor', 'plan', '--import', '-', '--factory', 'demo:build'],
+    )
+    assert result.exit_code != 0
+    assert '--import cannot be combined with --factory' in result.output
+
+
+def test_plan_command_import_with_prune_rejected(tmp_path):
+    snapshot = tmp_path / 'snapshot.json'
+    snapshot.write_text(json.dumps({'plans': []}), encoding='utf-8')
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'plan', '--import', str(snapshot), '--prune'],
+    )
+    assert result.exit_code != 0
+    assert '--import cannot be combined with --factory' in result.output
+
+
+def test_plan_command_import_with_prune_strict_rejected(tmp_path):
+    snapshot = tmp_path / 'snapshot.json'
+    snapshot.write_text(json.dumps({'plans': []}), encoding='utf-8')
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'plan', '--import', str(snapshot), '--prune-strict'],
     )
     assert result.exit_code != 0
     assert '--import cannot be combined with --factory' in result.output
@@ -109,4 +134,42 @@ def test_plan_command_export_stdout_no_json(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--export', '-'],
     )
     assert result.exit_code == 0
+    assert '"plans"' in result.output
+
+
+def test_plan_command_prune_strict_json(monkeypatch):
+    captured = {}
+
+    class DummyInjector:
+        def plan_cache_prune(self, strict=False):
+            captured['prune_strict'] = strict
+            return 2
+
+        def plan_cache_snapshot(self):
+            return {'plans': [{'plan_id': 'p1', 'compatible': True}]}
+
+    monkeypatch.setattr(
+        plan_command.scripts, 'load_injector', lambda _factory=None: DummyInjector()
+    )
+    monkeypatch.setattr(plan_command.plans, 'filter_plans', lambda plans, _filter: plans)
+    monkeypatch.setattr(
+        plan_command, 'emit_json', lambda payload: captured.setdefault('payload', payload)
+    )
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(app, ['doctor', 'plan', '--prune-strict', '--json'])
+    assert result.exit_code == 0
+    assert captured['prune_strict'] is True
+    assert captured['payload']['pruned'] == 2
+
+
+def test_plan_command_strict_json_exit(tmp_path):
+    snapshot = tmp_path / 'snapshot.json'
+    snapshot.write_text(json.dumps({'plans': [{'compatible': False}]}), encoding='utf-8')
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'plan', '--import', str(snapshot), '--json', '--check'],
+    )
+    assert result.exit_code == 1
     assert '"plans"' in result.output
