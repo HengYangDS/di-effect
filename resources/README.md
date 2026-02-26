@@ -95,6 +95,7 @@ Pack manifests are authored as `manifest.toml` for readability; schemas describe
 - Generate: `python -m scripts.generate.generate_resource_registry`
 - Check: `python -m scripts.generate.generate_resource_registry --check`
 - URI lint: `python -m scripts.checks.check_resource_uris`
+- Script location check: `python -m scripts.checks.check_resource_script_locations`
 - Health: `python -m scripts.generate.resource_tool health`
 - Pack init: `python -m scripts.generate.resource_tool init-pack --name <pack>`
 - Metadata overrides: `python -m scripts.generate.resource_tool metadata --uri <res://...>`

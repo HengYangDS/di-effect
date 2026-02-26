@@ -8,8 +8,9 @@
 
 ## Summary
 
-- Documented format migration audit filters and format advisor JSON usage.
+- Documented format migration audit filters, cadence, and format advisor usage examples.
 - Added a placeholder scan entry to the SSOT runbook.
+- Added an FAQ to the format selection guide.
 - Added unit coverage for format template schema reporting.
 
 ---

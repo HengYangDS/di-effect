@@ -960,6 +960,10 @@ def _run_health() -> int:
         ),
         ('schema', [sys.executable, 'scripts/checks/check_resource_schema.py']),
         ('uris', [sys.executable, 'scripts/checks/check_resource_uris.py']),
+        (
+            'locations',
+            [sys.executable, 'scripts/checks/check_resource_script_locations.py'],
+        ),
     )
     for label, command in commands:
         emit_line(f'Running {label} check...')

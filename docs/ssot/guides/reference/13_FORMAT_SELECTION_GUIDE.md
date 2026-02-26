@@ -97,6 +97,23 @@ flowchart TB
 
 ---
 
+## FAQ
+
+**When is JSON allowed?**
+
+JSON is allowed for schemas, locks, test snapshots, and explicit allowlist entries. For new
+human-authored config, default to TOML.
+
+**When can YAML be used?**
+
+Only when tooling mandates it and the file lives under a tool-bound prefix.
+
+**What if a tool requires JSON but we want human edits?**
+
+Use the dual-format pattern: keep TOML as the source of truth and export JSON for the tool.
+
+---
+
 ## Other Formats (Conditional)
 
 These are not default choices. Use only when ecosystem or contract constraints require them.
@@ -222,7 +239,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - `scripts.maintenance.autonomous_evolve` runs the compliance report during sync steps by default.
 - Use evidence tags like `format-audit-YYYYMM` to keep audit history grouped.
 - Use the report to decide whether any JSON migrations are required.
-- Run the migration audit to keep the backlog current.
+- Run RUN-59B monthly (or alongside RUN-59) to keep the migration backlog current.
 
 ---
 

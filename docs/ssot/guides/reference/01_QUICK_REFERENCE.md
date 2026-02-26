@@ -526,6 +526,12 @@ async def run_async() -> Any:
 - Format advisor JSON: `di-effect doctor format --path <file> --json` (add `--strict` to fail on
   violations).
 
+Example (JSON output + strict):
+
+```bash
+di-effect doctor format --path .config/lint/markdown/mermaid.json --json --strict
+```
+
 ---
 
 ## Implementation Timeline

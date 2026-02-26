@@ -11,16 +11,28 @@ Boundary: Uses temporary filesystem fixtures only.
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
+import pytest
+
 from di_effect_stdlib.resources import ResourceResolverConfig
+from di_effect_stdlib.resources import ResourceRecord
+from di_effect_stdlib.resources import ResourceRegistry
+from di_effect_stdlib.resources import ResourceResolver
 from di_effect_stdlib.resources import build_ddb_relpath
+from di_effect_stdlib.resources import build_generic_relpath
+from di_effect_stdlib.resources import build_resource_relpath_from_uri
 from di_effect_stdlib.resources import build_sql_relpath
+from di_effect_stdlib.resources import is_cid
+from di_effect_stdlib.resources import is_resource_uri
 from di_effect_stdlib.resources import parse_resource_uri
 from di_effect_stdlib.resources import resolve_resource_path
+from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import SCRIPTS_DIR
 from di_effect_stdlib.resources.paths import SQL_EXTENSION
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
+from di_effect_stdlib.resources.types import ResourceUri
 
 # ============================================================================
 # Tests
@@ -39,6 +51,141 @@ def test_parse_resource_uri_sql():
     assert uri.domain == ('quant_scenarios',)
     assert uri.name == 'a_share_daily'
     assert uri.version == 'v1'
+
+
+def test_is_resource_uri_and_cid():
+    assert is_resource_uri('res://org/pack/sql/common/demo/sample') is True
+    assert is_resource_uri('resource://org/pack/sql/common/demo/sample') is True
+    assert is_resource_uri('http://org/pack/sql/common/demo/sample') is False
+    assert is_resource_uri(None) is False
+    assert is_cid('sha256:abc') is True
+    assert is_cid('cid:abc') is True
+    assert is_cid('abc') is False
+    assert is_cid(None) is False
+
+
+def test_parse_resource_uri_validation_errors():
+    with pytest.raises(ValueError):
+        parse_resource_uri('http://org/pack/sql/common/demo/sample')
+    with pytest.raises(ValueError):
+        parse_resource_uri('res://org/pack/sql')
+    with pytest.raises(ValueError):
+        parse_resource_uri('res://org/pack/sql/common/sample')
+    with pytest.raises(ValueError):
+        parse_resource_uri('res://org/pack/config/sample')
+
+
+def test_parse_resource_uri_normalizes_dos_type():
+    uri = parse_resource_uri('res://org/pack/dos/examples/sample')
+    assert uri.type == DDB_RESOURCE_TYPE
+    assert uri.scope == 'examples'
+    assert uri.name == 'sample'
+
+
+def test_resource_record_from_dict_hash_and_tags():
+    payload = {
+        'uri': 'res://org/pack/sql/common/examples/sample',
+        'hash': 'sha256:abc',
+        'type': 'sql',
+        'pack': 'examples',
+        'tags': ['alpha', 'beta'],
+    }
+    record = ResourceRecord.from_dict(payload)
+    assert record.cid == 'sha256:abc'
+    assert record.tags == ('alpha', 'beta')
+
+
+def test_resource_record_from_dict_string_tag():
+    payload = {
+        'uri': 'res://org/pack/sql/common/examples/sample',
+        'cid': 'sha256:abc',
+        'type': 'sql',
+        'pack': 'examples',
+        'tags': 'alpha',
+    }
+    record = ResourceRecord.from_dict(payload)
+    assert record.tags == ('alpha',)
+
+
+def test_resource_registry_entries_sorted():
+    record_b = ResourceRecord(
+        uri='res://org/pack/sql/common/examples/beta',
+        cid='sha256:bbb',
+        type='sql',
+        pack='examples',
+    )
+    record_a = ResourceRecord(
+        uri='res://org/pack/sql/common/examples/alpha',
+        cid='sha256:aaa',
+        type='sql',
+        pack='examples',
+    )
+    registry = ResourceRegistry(entries=[record_b, record_a])
+    assert registry.entries() == (record_a, record_b)
+    assert registry.get(record_a.uri) is record_a
+    assert registry.find_by_cid(record_b.cid) is record_b
+
+
+def test_resource_registry_from_dict_errors():
+    with pytest.raises(TypeError):
+        ResourceRegistry.from_dict(['not-a-dict'])
+    with pytest.raises(TypeError):
+        ResourceRegistry.from_dict({'resources': 123})
+
+
+def test_resource_registry_from_json_and_load(tmp_path: Path):
+    payload = {
+        'resources': [
+            {
+                'uri': 'res://org/pack/sql/common/examples/sample',
+                'cid': 'sha256:abc',
+                'type': 'sql',
+                'pack': 'examples',
+            }
+        ]
+    }
+    path = tmp_path / 'registry.json'
+    path.write_text(json.dumps(payload), encoding='utf-8')
+    registry = ResourceRegistry.from_json(path.read_text(encoding='utf-8'))
+    assert registry.get('res://org/pack/sql/common/examples/sample') is not None
+    registry = ResourceRegistry.load_json(str(path))
+    assert registry.get('res://org/pack/sql/common/examples/sample') is not None
+
+
+def test_build_paths_generic_and_uri():
+    relpath = build_generic_relpath(
+        resource_type='config',
+        name='settings',
+        scope='app',
+        domain=('core',),
+        include_scripts_root=True,
+    )
+    assert relpath == 'scripts/config/app/core/settings'
+    uri = ResourceUri(
+        raw='res://org/pack/config/app/core/settings',
+        org='org',
+        pack='pack',
+        type='config',
+        scope='app',
+        name='settings',
+        domain=('core',),
+    )
+    assert build_resource_relpath_from_uri(uri) == relpath
+
+
+def test_build_paths_sql_and_ddb_defaults():
+    sql_path = build_sql_relpath(name='sample', scope='app', domain=(), include_scripts_root=True)
+    assert sql_path.startswith('scripts/sql/')
+    assert sql_path.endswith('/app/sample' + SQL_EXTENSION)
+    sql_no_scripts = build_sql_relpath(
+        name='sample',
+        scope='app',
+        domain=(),
+        include_scripts_root=False,
+    )
+    assert sql_no_scripts == 'sql/app/sample' + SQL_EXTENSION
+    ddb_path = build_ddb_relpath(name='sample', scope='app', include_scripts_root=False)
+    assert ddb_path == 'ddb/app/sample.dos'
 
 
 def test_resolve_resource_uri_with_registry(tmp_path: Path):
@@ -145,6 +292,180 @@ def test_resolve_resource_uri_uses_extra_pack_roots(tmp_path: Path):
     )
     resolved = resolve_resource_path(uri, config=config)
     assert resolved == script_path
+
+
+def test_resolve_resource_uri_requires_registry_when_strict(tmp_path: Path):
+    packs_root = tmp_path / 'packs'
+    pack_root = packs_root / 'examples'
+    relpath = build_sql_relpath(
+        name='sample',
+        dialect='common',
+        scope='examples',
+        domain=(),
+    )
+    script_path = pack_root / Path(relpath)
+    script_path.parent.mkdir(parents=True)
+    script_path.write_text('select 1', encoding='utf-8')
+    uri = 'res://org/examples/sql/common/examples/sample'
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root, strict=True))
+    with pytest.raises(FileNotFoundError):
+        resolver.resolve(uri)
+
+
+def test_resolve_resource_uri_fallback_missing_path(tmp_path: Path):
+    packs_root = tmp_path / 'packs'
+    (packs_root / 'examples').mkdir(parents=True)
+    uri = 'res://org/examples/sql/common/examples/sample'
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root, strict=False))
+    with pytest.raises(FileNotFoundError):
+        resolver.resolve(uri)
+
+
+def test_resolve_record_path_mismatch(tmp_path: Path):
+    packs_root = tmp_path / 'packs'
+    (packs_root / 'examples').mkdir(parents=True)
+    uri = 'res://org/examples/sql/common/examples/demo/sample'
+    record = ResourceRecord(
+        uri=uri,
+        cid='sha256:abc',
+        type='sql',
+        pack='examples',
+        path='scripts/sql/common/examples/sample.sql',
+    )
+    registry = ResourceRegistry(entries=[record])
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root), registry=registry)
+    with pytest.raises(ValueError):
+        resolver.resolve(uri)
+
+
+def test_resolve_record_hash_mismatch(tmp_path: Path):
+    packs_root = tmp_path / 'packs'
+    pack_root = packs_root / 'examples'
+    relpath = build_sql_relpath(
+        name='sample',
+        dialect='common',
+        scope='examples',
+        domain=('demo',),
+    )
+    script_path = pack_root / Path(relpath)
+    script_path.parent.mkdir(parents=True)
+    script_path.write_text('select 1', encoding='utf-8')
+    uri = 'res://org/examples/sql/common/examples/demo/sample'
+    record = ResourceRecord(
+        uri=uri,
+        cid='sha256:deadbeef',
+        type='sql',
+        pack='examples',
+    )
+    registry = ResourceRegistry(entries=[record])
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root), registry=registry)
+    with pytest.raises(ValueError):
+        resolver.resolve(uri)
+
+
+def test_resolve_cid_uses_registry(tmp_path: Path):
+    packs_root = tmp_path / 'packs'
+    pack_root = packs_root / 'examples'
+    relpath = build_sql_relpath(
+        name='sample',
+        dialect='common',
+        scope='examples',
+        domain=('demo',),
+    )
+    script_path = pack_root / Path(relpath)
+    script_path.parent.mkdir(parents=True)
+    script_path.write_text('select 1', encoding='utf-8')
+    digest = hashlib.sha256(script_path.read_bytes()).hexdigest()
+    cid_value = f'sha256:{digest}'
+    uri = 'res://org/examples/sql/common/examples/demo/sample'
+    record = ResourceRecord(uri=uri, cid=cid_value, type='sql', pack='examples')
+    registry = ResourceRegistry(entries=[record])
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root), registry=registry)
+    resolved = resolver.resolve(cid_value)
+    assert resolved.path == script_path
+    assert resolved.source == 'registry'
+
+
+def test_resolve_cid_missing_registry_entry():
+    registry = ResourceRegistry(entries=[])
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=None), registry=registry)
+    with pytest.raises(FileNotFoundError):
+        resolver.resolve('sha256:missing')
+
+
+def test_resolve_file_uri(tmp_path: Path):
+    target = tmp_path / 'data.txt'
+    target.write_text('ok', encoding='utf-8')
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=None))
+    resolved = resolver.resolve(target.as_uri())
+    assert resolved.path.resolve() == target.resolve()
+    assert resolved.source == 'file'
+
+
+def test_resolve_absolute_path(tmp_path: Path):
+    target = tmp_path / 'data.txt'
+    target.write_text('ok', encoding='utf-8')
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=None))
+    resolved = resolver.resolve(str(target))
+    assert resolved.path == target
+    assert resolved.source == 'absolute'
+
+
+def test_resource_resolver_config_from_env_defaults(tmp_path: Path, monkeypatch):
+    root = tmp_path
+    packs_root = root / 'resources' / 'packs'
+    packs_root.mkdir(parents=True)
+    monkeypatch.chdir(root)
+    for key in (
+        'DI_EFFECT_PACKS_ROOT',
+        'DI_EFFECT_RESOURCE_REGISTRY',
+        'DI_EFFECT_RESOURCE_LOCK',
+        'DI_EFFECT_PACK_SOURCES_FILE',
+        'DI_EFFECT_PACKS_ROOTS',
+        'DI_EFFECT_RESOURCE_ROOTS',
+        'DI_EFFECT_SCRIPTS_ROOTS',
+        'DI_EFFECT_RESOURCE_STRICT',
+        'DI_EFFECT_RESOURCE_NO_VERIFY',
+    ):
+        monkeypatch.delenv(key, raising=False)
+    config = ResourceResolverConfig.from_env()
+    assert config.packs_root == packs_root.resolve()
+    assert config.registry_path is None
+    assert config.lock_path is None
+    assert config.roots == ()
+    assert config.strict is True
+    assert config.verify is True
+
+
+def test_resource_resolver_config_from_env_flags(tmp_path: Path, monkeypatch):
+    root = tmp_path
+    packs_root = root / 'packs'
+    registry_path = root / 'registry' / 'resources.json'
+    lock_path = root / 'locks' / 'resources.lock'
+    roots = [root / 'one', root / 'two']
+    monkeypatch.setenv('DI_EFFECT_PACKS_ROOT', str(packs_root))
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_REGISTRY', str(registry_path))
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_LOCK', str(lock_path))
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_ROOTS', os.pathsep.join(str(path) for path in roots))
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_STRICT', '0')
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_NO_VERIFY', '1')
+    config = ResourceResolverConfig.from_env()
+    assert config.packs_root == packs_root.resolve()
+    assert config.registry_path == registry_path.resolve()
+    assert config.lock_path == lock_path.resolve()
+    assert config.roots == tuple(path.resolve() for path in roots)
+    assert config.strict is False
+    assert config.verify is False
+
+
+def test_resource_resolver_config_from_env_scripts_roots(tmp_path: Path, monkeypatch):
+    root_one = tmp_path / 'one'
+    root_two = tmp_path / 'two'
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv('DI_EFFECT_RESOURCE_ROOTS', raising=False)
+    monkeypatch.setenv('DI_EFFECT_SCRIPTS_ROOTS', os.pathsep.join([str(root_one), str(root_two)]))
+    config = ResourceResolverConfig.from_env()
+    assert config.roots == (root_one.resolve(), root_two.resolve())
 
 
 def test_resource_resolution_audit_writes_jsonl(tmp_path: Path, monkeypatch):

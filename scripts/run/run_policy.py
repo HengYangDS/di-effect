@@ -1106,6 +1106,11 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             requires=['resources', 'text'],
         ),
         _make_step(
+            'Check resource script locations',
+            [sys.executable, 'scripts/checks/check_resource_script_locations.py'],
+            requires=['resources', 'text'],
+        ),
+        _make_step(
             'Generate compliance report',
             [sys.executable, 'scripts/run/run_compliance_report.py'],
             requires=['text'],
