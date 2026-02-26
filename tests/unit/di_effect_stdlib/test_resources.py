@@ -122,3 +122,101 @@ def test_resolve_legacy_sql_single_segment_uses_pack_domain(tmp_path: Path):
     legacy_path = build_sql_logical_path(name='orders_extract')
     resolved = resolve_resource_path(legacy_path, config=config)
     assert resolved == script_path
+
+
+def test_resolve_resource_uri_uses_extra_pack_roots(tmp_path: Path):
+    extra_root = tmp_path / 'extra-packs'
+    pack_root = extra_root / 'examples'
+    relpath = build_sql_relpath(
+        name='sample',
+        dialect='common',
+        scope='examples',
+        domain=('demo',),
+    )
+    script_path = pack_root / Path(relpath)
+    script_path.parent.mkdir(parents=True)
+    script_path.write_text('select 1', encoding='utf-8')
+    digest = hashlib.sha256(script_path.read_bytes()).hexdigest()
+    uri = 'res://test/examples/sql/common/examples/demo/sample@v1'
+    registry = {
+        'schema_version': 1,
+        'resources': [
+            {
+                'uri': uri,
+                'cid': f'sha256:{digest}',
+                'type': 'sql',
+                'dialect': 'common',
+                'pack': 'examples',
+                'version': 'v1',
+            }
+        ],
+    }
+    registry_path = tmp_path / 'registry' / 'resources.json'
+    registry_path.parent.mkdir(parents=True)
+    registry_path.write_text(json.dumps(registry), encoding='utf-8')
+    config = ResourceResolverConfig(
+        packs_root=None,
+        extra_packs_roots=(extra_root,),
+        registry_path=registry_path,
+    )
+    resolved = resolve_resource_path(uri, config=config)
+    assert resolved == script_path
+
+
+def test_resource_resolution_audit_writes_jsonl(tmp_path: Path, monkeypatch):
+    root = tmp_path / 'root'
+    target = root / SCRIPTS_DIR / SQL_RESOURCE_TYPE / ('foo' + SQL_EXTENSION)
+    target.parent.mkdir(parents=True)
+    target.write_text('select 1', encoding='utf-8')
+    audit_path = tmp_path / 'audit.jsonl'
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_AUDIT_PATH', str(audit_path))
+    config = ResourceResolverConfig(roots=(root,))
+    resolved = resolve_resource_path(build_sql_logical_path(name='foo'), config=config)
+    assert resolved == target
+    payload = json.loads(audit_path.read_text(encoding='utf-8'))
+    assert payload['path'] == str(target)
+    assert payload['source'] == 'relative'
+
+
+def test_resolve_resource_uses_pack_sources_file(tmp_path: Path, monkeypatch):
+    packs_root = tmp_path / 'extra-packs'
+    pack_root = packs_root / 'examples'
+    relpath = build_sql_relpath(
+        name='sample',
+        dialect='common',
+        scope='examples',
+        domain=('demo',),
+    )
+    script_path = pack_root / Path(relpath)
+    script_path.parent.mkdir(parents=True)
+    script_path.write_text('select 1', encoding='utf-8')
+    digest = hashlib.sha256(script_path.read_bytes()).hexdigest()
+    uri = 'res://test/examples/sql/common/examples/demo/sample@v1'
+    registry = {
+        'schema_version': 1,
+        'resources': [
+            {
+                'uri': uri,
+                'cid': f'sha256:{digest}',
+                'type': 'sql',
+                'dialect': 'common',
+                'pack': 'examples',
+                'version': 'v1',
+            }
+        ],
+    }
+    registry_path = tmp_path / 'registry' / 'resources.json'
+    registry_path.parent.mkdir(parents=True)
+    registry_path.write_text(json.dumps(registry), encoding='utf-8')
+    sources_path = tmp_path / 'pack-sources.toml'
+    sources_path.write_text(
+        'schema_version = 1\n'
+        f'roots = [\"{packs_root.as_posix()}\"]\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_PACK_SOURCES_FILE', str(sources_path))
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_REGISTRY', str(registry_path))
+    monkeypatch.setenv('DI_EFFECT_PACKS_ROOT', str(tmp_path / 'missing'))
+    config = ResourceResolverConfig.from_env()
+    resolved = resolve_resource_path(uri, config=config)
+    assert resolved == script_path

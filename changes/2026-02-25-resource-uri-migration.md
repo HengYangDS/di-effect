@@ -13,6 +13,9 @@
 - Resolve resource URIs for SQL execution and DolphinDB specs via registry-backed packs.
 - Extend legacy fallback resolution for single-segment SQL and DDB paths with test coverage.
 - Add registry/lock generator and URI lint to keep `res://` references aligned with packs.
+- Add resource schema validation for pack manifests, registry, and lock files.
+- Add external pack source support, audit logging, and per-resource metadata overrides.
+- Expand resource tooling (pack init, metadata, pack sources, audit, health).
 - Enforce strict resource resolution in policy/tests and CI templates.
 
 ---
@@ -30,12 +33,18 @@
 - `packages/di-effect-db/src/di_effect_db/script_paths.py` (removed)
 - `scripts/generate/generate_resource_registry.py`
 - `scripts/checks/check_resource_uris.py`
+- `scripts/checks/check_resource_schema.py`
 - `scripts/generate/resource_tool.py`
 - `scripts/run/run_policy.py`
 - `scripts/run/run_tests.py`
+- `packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py`
 - `.config/ci/github-actions.yml.template`
 - `.config/ci/gitlab-ci.yml.template`
+- `resources/README.md`
 - `resources/locks/release.lock.json`
+- `resources/schema/resource-lock.schema.json`
+- `resources/schema/resource-metadata.schema.json`
+- `resources/schema/resource-pack-sources.schema.json`
 
 ---
 
@@ -64,4 +73,5 @@
 - `python -m scripts.checks.check_script_literals`
 - `python -m scripts.run.run_policy`
 - `python -m scripts.generate.generate_resource_registry --check`
+- `python -m scripts.checks.check_resource_schema`
 - `python -m scripts.checks.check_resource_uris`

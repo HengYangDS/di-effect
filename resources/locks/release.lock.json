@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-02-25T13:03:51Z",
+  "generated_at": "2026-02-26T06:39:19Z",
   "packs": {
     "examples": "0.1.0"
   },
@@ -21,5 +21,23 @@
     "res://di-effect/examples/sql/postgres/examples/orders/orders_primary@v1": "sha256:b052e83a0ab6cb01d09342435fbed40bc1ddfcb97b10caa80f43b39e89c2ee1b",
     "res://di-effect/examples/sql/postgres/examples/orders/transform_orders@v1": "sha256:aeb8730f803d83736789c50be22fa2fae16bfde855c5424fbd110bbd7bc505b0"
   },
-  "schema_version": 1
+  "schema_version": 1,
+  "sources": {
+    "packs": [
+      {
+        "manifest": "resources/packs/examples/manifest.toml",
+        "org": "di-effect",
+        "owners": [
+          "examples"
+        ],
+        "pack": "examples",
+        "root": "resources/packs/examples",
+        "tags": [
+          "examples"
+        ],
+        "version": "0.1.0"
+      }
+    ],
+    "packs_root": "resources/packs"
+  }
 }

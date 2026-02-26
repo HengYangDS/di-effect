@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://di-effect.dev/schema/resource-metadata.json",
+  "title": "di-effect resource metadata",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "resources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "owner": {"type": "string", "minLength": 1},
+          "tags": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "add_tags": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "deprecated": {"type": "boolean"}
+        }
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "owner": {"type": "string", "minLength": 1},
+          "tags": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "add_tags": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "deprecated": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

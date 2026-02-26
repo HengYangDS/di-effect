@@ -1068,6 +1068,11 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             requires=['resources'],
         ),
         _make_step(
+            'Check resource schema',
+            [sys.executable, 'scripts/checks/check_resource_schema.py'],
+            requires=['resources'],
+        ),
+        _make_step(
             'Check resource URIs',
             [sys.executable, 'scripts/checks/check_resource_uris.py'],
             requires=['resources', 'text'],

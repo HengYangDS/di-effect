@@ -10,6 +10,7 @@ Boundary: Read-only IO for resolution and verification.
 # ============================================================================
 
 import hashlib
+import json
 import os
 from contextlib import suppress
 from pathlib import Path
@@ -21,6 +22,9 @@ from urllib.request import url2pathname
 
 from di_effect_compat import attrs
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
 from di_effect_stdlib.resources.paths import SCRIPTS_DIR
@@ -68,6 +72,7 @@ class ResourceResolverConfig:
         packs_root (Optional[Path]): Root directory containing resource packs.
         registry_path (Optional[Path]): Path to the resource registry JSON.
         lock_path (Optional[Path]): Path to an optional resource lock file.
+        extra_packs_roots (Tuple[Path, ...]): Additional resource pack roots.
         roots (Tuple[Path, ...]): Additional search roots for relative lookups.
         strict (bool): Whether to enforce registry presence for URIs.
         verify (bool): Whether to verify content hashes when resolving registry entries.
@@ -76,6 +81,7 @@ class ResourceResolverConfig:
     packs_root: Optional[Path] = None
     registry_path: Optional[Path] = None
     lock_path: Optional[Path] = None
+    extra_packs_roots: Tuple[Path, ...] = ()
     roots: Tuple[Path, ...] = ()
     strict: bool = False
     verify: bool = True
@@ -90,15 +96,24 @@ class ResourceResolverConfig:
         packs_root = _env_path('DI_EFFECT_PACKS_ROOT') or _find_packs_root(Path.cwd())
         registry_path = _env_path('DI_EFFECT_RESOURCE_REGISTRY')
         lock_path = _env_path('DI_EFFECT_RESOURCE_LOCK')
+        extra_packs_roots = _env_paths('DI_EFFECT_PACKS_ROOTS')
+        sources_file = _env_path('DI_EFFECT_PACK_SOURCES_FILE')
+        if sources_file:
+            extra_packs_roots = extra_packs_roots + _load_pack_sources_file(sources_file)
         roots = _env_paths('DI_EFFECT_RESOURCE_ROOTS')
         if not roots:
             roots = _env_paths('DI_EFFECT_SCRIPTS_ROOTS')
-        strict = _env_flag('DI_EFFECT_RESOURCE_STRICT')
+        strict_raw = os.getenv('DI_EFFECT_RESOURCE_STRICT')
+        if strict_raw is None:
+            strict = True
+        else:
+            strict = _env_flag('DI_EFFECT_RESOURCE_STRICT')
         verify = not _env_flag('DI_EFFECT_RESOURCE_NO_VERIFY')
         return cls(
             packs_root=packs_root,
             registry_path=registry_path,
             lock_path=lock_path,
+            extra_packs_roots=extra_packs_roots,
             roots=roots,
             strict=strict,
             verify=verify,
@@ -252,36 +267,40 @@ class ResourceResolver:
             uri = parse_resource_uri(value)
             record = self.registry.get(uri.raw) if self.registry else None
             if record is not None:
-                return self._resolve_record(record)
+                return self._audit(self._resolve_record(record))
             if self.config.strict:
                 raise FileNotFoundError(f'resource not registered: {value}')
             path = self._resolve_uri_fallback(uri)
-            return ResolvedResource(
-                value=value,
-                path=path,
-                source='derived',
-                uri=uri.raw,
-                pack=uri.pack,
-                type=uri.type,
-                version=uri.version,
-                dialect=uri.dialect,
+            return self._audit(
+                ResolvedResource(
+                    value=value,
+                    path=path,
+                    source='derived',
+                    uri=uri.raw,
+                    pack=uri.pack,
+                    type=uri.type,
+                    version=uri.version,
+                    dialect=uri.dialect,
+                )
             )
         if is_cid(value):
             record = self.registry.find_by_cid(value) if self.registry else None
             if record is None:
                 raise FileNotFoundError(f'resource cid not found: {value}')
-            return self._resolve_record(record)
+            return self._audit(self._resolve_record(record))
         if value.startswith('file://'):
-            return self._resolve_file_uri(value)
+            return self._audit(self._resolve_file_uri(value))
         if _is_absolute_path(value):
-            return ResolvedResource(
-                value=value,
-                path=Path(value),
-                source='absolute',
+            return self._audit(
+                ResolvedResource(
+                    value=value,
+                    path=Path(value),
+                    source='absolute',
+                )
             )
         candidate = self._resolve_relative(value)
         if candidate is not None:
-            return ResolvedResource(value=value, path=candidate, source='relative')
+            return self._audit(ResolvedResource(value=value, path=candidate, source='relative'))
         hint = f' ({resource_type})' if resource_type else ''
         raise FileNotFoundError(f'resource not found{hint}: {value}')
 
@@ -376,20 +395,48 @@ class ResourceResolver:
 
     def _pack_root(self, pack: str) -> Optional[Path]:
         packs_root = self.config.packs_root
-        if packs_root is None:
-            return None
-        candidate = packs_root / pack
-        if candidate.exists():
-            return candidate
+        candidates = []
+        if packs_root is not None:
+            candidates.append(packs_root)
+        candidates.extend(self.config.extra_packs_roots)
+        for root in candidates:
+            candidate = root / pack
+            if candidate.exists():
+                return candidate
         return None
 
     def _candidate_roots(self) -> Sequence[Path]:
         roots = list(self.config.roots)
         if self.config.packs_root is not None:
             roots.extend(_iter_pack_roots(self.config.packs_root))
+        for root in self.config.extra_packs_roots:
+            roots.extend(_iter_pack_roots(root))
         if not roots:
             roots.append(Path.cwd())
         return roots
+
+    def _audit(self, resolved: ResolvedResource) -> ResolvedResource:
+        path = os.environ.get('DI_EFFECT_RESOURCE_AUDIT_PATH')
+        if not path:
+            return resolved
+        payload = {
+            'timestamp': utc_now(),
+            'value': resolved.value,
+            'path': str(resolved.path),
+            'source': resolved.source,
+            'uri': resolved.uri,
+            'cid': resolved.cid,
+            'pack': resolved.pack,
+            'type': resolved.type,
+            'version': resolved.version,
+            'dialect': resolved.dialect,
+        }
+        try:
+            with open(path, 'a', encoding='utf-8', newline='\n') as handle:
+                handle.write(json.dumps(payload, sort_keys=True) + '\n')
+        except OSError:
+            return resolved
+        return resolved
 
 
 def resolve_resource_path(
@@ -460,6 +507,40 @@ def _env_paths(name: str) -> Tuple[Path, ...]:
         with suppress(OSError):
             path = path.resolve()
         resolved.append(path)
+    return tuple(resolved)
+
+
+def _load_pack_sources_file(path: Path) -> Tuple[Path, ...]:
+    try:
+        if path.suffix == '.json':
+            data = load_json_file(str(path))
+        else:
+            data = load_toml_file(str(path))
+    except (OSError, TypeError, ValueError):
+        return ()
+    if not isinstance(data, dict):
+        return ()
+    roots: list = []
+    raw_roots = data.get('roots')
+    if isinstance(raw_roots, list):
+        roots.extend(item for item in raw_roots if isinstance(item, str) and item.strip())
+    raw_sources = data.get('sources')
+    if isinstance(raw_sources, list):
+        for entry in raw_sources:
+            if not isinstance(entry, dict):
+                continue
+            root = entry.get('root')
+            if isinstance(root, str) and root.strip():
+                roots.append(root.strip())
+    resolved = []
+    base = path.parent
+    for item in roots:
+        value = Path(item).expanduser()
+        if not value.is_absolute():
+            value = base / value
+        with suppress(OSError):
+            value = value.resolve()
+        resolved.append(value)
     return tuple(resolved)
 
 

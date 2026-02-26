@@ -12,6 +12,34 @@
       "type": "object",
       "additionalProperties": {"type": "string"}
     },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "packs_root": {"type": "string", "minLength": 1},
+        "packs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pack", "root", "manifest", "version"],
+            "properties": {
+              "pack": {"type": "string", "minLength": 1},
+              "root": {"type": "string", "minLength": 1},
+              "manifest": {"type": "string", "minLength": 1},
+              "version": {"type": "string", "minLength": 1},
+              "org": {"type": "string", "minLength": 1},
+              "owners": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1}
+              },
+              "tags": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        }
+      }
+    },
     "resources": {
       "type": "object",
       "additionalProperties": {"type": "string"}

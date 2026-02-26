@@ -54,6 +54,8 @@ DDB_MIN_SEGMENTS = 3
 GENERIC_MIN_SEGMENTS = 3
 MANIFEST_TOML = 'manifest.toml'
 MANIFEST_JSON = 'manifest.json'
+METADATA_TOML = 'metadata.toml'
+METADATA_JSON = 'metadata.json'
 
 # ============================================================================
 # CLI
@@ -123,6 +125,13 @@ def _resolve_path(root: Path, value: str) -> Path:
     return (root / candidate).resolve()
 
 
+def _relpath(root: Path, value: Path) -> str:
+    try:
+        return value.relative_to(root).as_posix()
+    except ValueError:
+        return value.as_posix()
+
+
 def _require_str(value: object, field: str) -> str:
     if not isinstance(value, str):
         raise TypeError(f'{field} must be a string')
@@ -148,6 +157,83 @@ def _load_manifest(pack_dir: Path) -> Tuple[dict, Path]:
     if json_path.exists():
         return load_json_file(str(json_path)), json_path
     raise FileNotFoundError(f'manifest not found in {pack_dir}')
+
+
+def _load_metadata(pack_dir: Path) -> dict:
+    toml_path = pack_dir / METADATA_TOML
+    if toml_path.exists():
+        return load_toml_file(str(toml_path))
+    json_path = pack_dir / METADATA_JSON
+    if json_path.exists():
+        return load_json_file(str(json_path))
+    return {}
+
+
+def _normalize_override(payload: object, *, uri: str) -> Tuple[dict, Optional[str]]:
+    if payload is None:
+        return {}, None
+    if not isinstance(payload, dict):
+        return {}, f'override for {uri} must be a mapping'
+    return dict(payload), None
+
+
+def _apply_override(entry: dict, override: dict) -> Optional[str]:
+    if not override:
+        return None
+    updates: dict = {}
+    owner = override.get('owner')
+    if owner is not None:
+        if not isinstance(owner, str) or not owner.strip():
+            return f'override owner must be a non-empty string for {entry["uri"]}'
+        updates['owner'] = owner.strip()
+    tags_base = None
+    tags = override.get('tags')
+    if tags is not None:
+        if not isinstance(tags, list) or not all(isinstance(item, str) for item in tags):
+            return f'override tags must be a list of strings for {entry["uri"]}'
+        tags_base = [item.strip() for item in tags if item and item.strip()]
+    add_tags = override.get('add_tags')
+    if add_tags is not None:
+        if not isinstance(add_tags, list) or not all(isinstance(item, str) for item in add_tags):
+            return f'override add_tags must be a list of strings for {entry["uri"]}'
+        if tags_base is None:
+            tags_base = list(entry.get('tags') or [])
+        tags_base.extend(item.strip() for item in add_tags if item and item.strip())
+    if override.get('deprecated') is True:
+        if tags_base is None:
+            tags_base = list(entry.get('tags') or [])
+        tags_base.append('deprecated')
+    if tags_base is not None:
+        updates['tags'] = _dedupe_tags(tags_base)
+    entry.update(updates)
+    return None
+
+
+def _extract_overrides(metadata: dict) -> Tuple[Dict[str, dict], List[str]]:
+    if not metadata:
+        return {}, []
+    errors: List[str] = []
+    overrides_payload = None
+    for key in ('resources', 'overrides'):
+        if key in metadata:
+            overrides_payload = metadata.get(key)
+            break
+    if overrides_payload is None:
+        return {}, errors
+    if not isinstance(overrides_payload, dict):
+        return {}, ['metadata overrides must be a mapping']
+    overrides: Dict[str, dict] = {}
+    for uri, payload in overrides_payload.items():
+        if not isinstance(uri, str) or not uri.strip():
+            errors.append('metadata override keys must be non-empty strings')
+            continue
+        normalized_uri = uri.strip()
+        override, error = _normalize_override(payload, uri=normalized_uri)
+        if error:
+            errors.append(error)
+            continue
+        overrides[normalized_uri] = override
+    return overrides, errors
 
 
 def _load_pack_specs(packs_root: Path) -> Tuple[List[SimpleNamespace], List[str]]:
@@ -395,8 +481,14 @@ def _build_resource_entry(pack: SimpleNamespace, path: Path) -> dict:
 def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]:
     entries: List[dict] = []
     errors: List[str] = []
+    metadata = _load_metadata(pack.root_path)
+    overrides, override_errors = _extract_overrides(metadata)
+    errors.extend('{0}: {1}'.format(pack.name, message) for message in override_errors)
+    applied_overrides = set()
     scripts_root = pack.root_path / pack.scripts_root
     if not scripts_root.exists():
+        for uri in sorted(overrides):
+            errors.append(f'override references unknown uri: {uri}')
         return entries, errors
     for path in sorted(scripts_root.rglob('*')):
         if not path.is_file():
@@ -405,9 +497,19 @@ def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]
             continue
         try:
             entry = _build_resource_entry(pack, path)
+            override = overrides.get(entry['uri'])
+            if override:
+                error = _apply_override(entry, override)
+                if error:
+                    errors.append(error)
+                else:
+                    applied_overrides.add(entry['uri'])
             entries.append(entry)
         except (OSError, ValueError) as exc:
             errors.append(str(exc))
+    for uri in sorted(overrides):
+        if uri not in applied_overrides:
+            errors.append(f'override references unknown uri: {uri}')
     return entries, errors
 
 
@@ -451,6 +553,32 @@ def _build_lock_payload(
         'packs': dict(sorted(pack_versions.items())),
         'resources': resources,
     }
+
+
+def _build_sources_payload(
+    packs_root: Path,
+    packs: List[SimpleNamespace],
+    root: Path,
+) -> dict:
+    payload = {
+        'packs_root': _relpath(root, packs_root),
+    }
+    entries: List[dict] = []
+    for pack in packs:
+        entry = {
+            'pack': pack.name,
+            'root': _relpath(root, pack.root_path),
+            'manifest': _relpath(root, pack.manifest_path),
+            'version': pack.version,
+            'org': pack.org,
+        }
+        if pack.owners:
+            entry['owners'] = list(pack.owners)
+        if pack.tags:
+            entry['tags'] = list(pack.tags)
+        entries.append(entry)
+    payload['packs'] = sorted(entries, key=lambda item: item['pack'])
+    return payload
 
 
 def _validate_manifest_registry(pack: SimpleNamespace, registry_path: Path) -> Optional[str]:
@@ -542,6 +670,7 @@ def _run(args: SimpleNamespace) -> int:
         release=_require_str(args.release, 'release'),
         generated_at=lock_generated_at,
     )
+    lock_payload['sources'] = _build_sources_payload(packs_root, packs, root)
 
     registry_text = _render_payload(registry_payload)
     lock_text = _render_payload(lock_payload)
