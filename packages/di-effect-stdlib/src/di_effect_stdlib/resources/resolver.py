@@ -76,6 +76,7 @@ class ResourceResolverConfig:
         roots (Tuple[Path, ...]): Additional search roots for relative lookups.
         strict (bool): Whether to enforce registry presence for URIs.
         verify (bool): Whether to verify content hashes when resolving registry entries.
+        allow_legacy (bool): Whether to allow legacy pack-relative resolution.
     """
 
     packs_root: Optional[Path] = None
@@ -85,6 +86,7 @@ class ResourceResolverConfig:
     roots: Tuple[Path, ...] = ()
     strict: bool = False
     verify: bool = True
+    allow_legacy: bool = False
 
     @classmethod
     def from_env(cls) -> 'ResourceResolverConfig':
@@ -98,17 +100,19 @@ class ResourceResolverConfig:
         lock_path = _env_path('DI_EFFECT_RESOURCE_LOCK')
         extra_packs_roots = _env_paths('DI_EFFECT_PACKS_ROOTS')
         sources_file = _env_path('DI_EFFECT_PACK_SOURCES_FILE')
+        if sources_file is None and packs_root is not None:
+            candidate = packs_root.parent / 'pack-sources.toml'
+            if candidate.exists():
+                sources_file = candidate
         if sources_file:
             extra_packs_roots = extra_packs_roots + _load_pack_sources_file(sources_file)
         roots = _env_paths('DI_EFFECT_RESOURCE_ROOTS')
         if not roots:
             roots = _env_paths('DI_EFFECT_SCRIPTS_ROOTS')
         strict_raw = os.getenv('DI_EFFECT_RESOURCE_STRICT')
-        if strict_raw is None:
-            strict = True
-        else:
-            strict = _env_flag('DI_EFFECT_RESOURCE_STRICT')
+        strict = True if strict_raw is None else _env_flag('DI_EFFECT_RESOURCE_STRICT')
         verify = not _env_flag('DI_EFFECT_RESOURCE_NO_VERIFY')
+        allow_legacy = _env_flag('DI_EFFECT_RESOURCE_LEGACY')
         return cls(
             packs_root=packs_root,
             registry_path=registry_path,
@@ -117,6 +121,7 @@ class ResourceResolverConfig:
             roots=roots,
             strict=strict,
             verify=verify,
+            allow_legacy=allow_legacy,
         )
 
 
@@ -347,9 +352,10 @@ class ResourceResolver:
                 candidate = root / prefix / normalized
                 if candidate.exists():
                     return candidate
-            legacy_candidate = self._resolve_pack_legacy(root, normalized)
-            if legacy_candidate is not None:
-                return legacy_candidate
+            if self.config.allow_legacy:
+                legacy_candidate = self._resolve_pack_legacy(root, normalized)
+                if legacy_candidate is not None:
+                    return legacy_candidate
         candidate = Path(value)
         if candidate.exists():
             return candidate
@@ -510,21 +516,20 @@ def _env_paths(name: str) -> Tuple[Path, ...]:
     return tuple(resolved)
 
 
-def _load_pack_sources_file(path: Path) -> Tuple[Path, ...]:
+def _load_pack_sources_payload(path: Path) -> Optional[dict]:
     try:
-        if path.suffix == '.json':
-            data = load_json_file(str(path))
-        else:
-            data = load_toml_file(str(path))
+        payload = load_json_file(str(path)) if path.suffix == '.json' else load_toml_file(str(path))
     except (OSError, TypeError, ValueError):
-        return ()
-    if not isinstance(data, dict):
-        return ()
-    roots: list = []
-    raw_roots = data.get('roots')
+        return None
+    return payload
+
+
+def _extract_pack_source_roots(payload: dict) -> Tuple[str, ...]:
+    roots = []
+    raw_roots = payload.get('roots')
     if isinstance(raw_roots, list):
         roots.extend(item for item in raw_roots if isinstance(item, str) and item.strip())
-    raw_sources = data.get('sources')
+    raw_sources = payload.get('sources')
     if isinstance(raw_sources, list):
         for entry in raw_sources:
             if not isinstance(entry, dict):
@@ -532,8 +537,11 @@ def _load_pack_sources_file(path: Path) -> Tuple[Path, ...]:
             root = entry.get('root')
             if isinstance(root, str) and root.strip():
                 roots.append(root.strip())
+    return tuple(roots)
+
+
+def _resolve_pack_source_paths(roots: Sequence[str], base: Path) -> Tuple[Path, ...]:
     resolved = []
-    base = path.parent
     for item in roots:
         value = Path(item).expanduser()
         if not value.is_absolute():
@@ -542,6 +550,16 @@ def _load_pack_sources_file(path: Path) -> Tuple[Path, ...]:
             value = value.resolve()
         resolved.append(value)
     return tuple(resolved)
+
+
+def _load_pack_sources_file(path: Path) -> Tuple[Path, ...]:
+    payload = _load_pack_sources_payload(path)
+    if payload is None:
+        return ()
+    roots = _extract_pack_source_roots(payload)
+    if not roots:
+        return ()
+    return _resolve_pack_source_paths(roots, path.parent)
 
 
 def _find_packs_root(start: Path) -> Optional[Path]:

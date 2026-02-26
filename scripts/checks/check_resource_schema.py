@@ -21,7 +21,7 @@ from scripts._shared._script_utils import repo_root
 # Config
 # ============================================================================
 
-bootstrap_script(Path(__file__))
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 MANIFEST_TOML = 'manifest.toml'
 MANIFEST_JSON = 'manifest.json'
 METADATA_TOML = 'metadata.toml'
@@ -59,159 +59,181 @@ def _load_schema(path: Path, errors: List[str]) -> Optional[dict]:
     return payload
 
 
+def _validate_required_keys(payload: dict, required: object, path: str, errors: List[str]) -> None:
+    if not isinstance(required, list):
+        return
+    for key in required:
+        if key not in payload:
+            errors.append('{0}: missing required key "{1}"'.format(path, key))
+
+
+def _validate_object(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    if not isinstance(payload, dict):
+        errors.append('{0}: expected object'.format(path))
+        return
+    _validate_required_keys(payload, schema.get('required'), path, errors)
+    properties = schema.get('properties')
+    if not isinstance(properties, dict):
+        properties = None
+    if properties:
+        for key, subschema in properties.items():
+            if key in payload:
+                _validate_schema(payload[key], subschema, '{0}.{1}'.format(path, key), errors)
+    additional = schema.get('additionalProperties')
+    if not isinstance(additional, dict):
+        additional = None
+    if additional:
+        for key, value in payload.items():
+            if properties and key in properties:
+                continue
+            _validate_schema(value, additional, '{0}.{1}'.format(path, key), errors)
+
+
+def _validate_array(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    if not isinstance(payload, list):
+        errors.append('{0}: expected array'.format(path))
+        return
+    items_schema = schema.get('items')
+    if isinstance(items_schema, dict):
+        for idx, item in enumerate(payload):
+            _validate_schema(item, items_schema, '{0}[{1}]'.format(path, idx), errors)
+
+
+def _validate_string(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    if not isinstance(payload, str):
+        errors.append('{0}: expected string'.format(path))
+        return
+    min_len = schema.get('minLength')
+    if isinstance(min_len, int) and len(payload) < min_len:
+        errors.append('{0}: string too short'.format(path))
+
+
+def _validate_integer(payload: object, schema: dict, path: str, errors: List[str]) -> None:
+    if not _is_int(payload):
+        errors.append('{0}: expected integer'.format(path))
+        return
+    minimum = schema.get('minimum')
+    if isinstance(minimum, int) and payload < minimum:
+        errors.append('{0}: integer below minimum'.format(path))
+
+
+def _validate_boolean(payload: object, _schema: dict, path: str, errors: List[str]) -> None:
+    if not isinstance(payload, bool):
+        errors.append('{0}: expected boolean'.format(path))
+
+
+_SCHEMA_VALIDATORS = {
+    'object': _validate_object,
+    'array': _validate_array,
+    'string': _validate_string,
+    'integer': _validate_integer,
+    'boolean': _validate_boolean,
+}
+
+
 def _validate_schema(payload: object, schema: dict, path: str, errors: List[str]) -> None:
     if not isinstance(schema, dict):
         errors.append('{0}: schema must be a mapping'.format(path))
         return
     schema_type = schema.get('type')
-    if schema_type == 'object':
-        if not isinstance(payload, dict):
-            errors.append('{0}: expected object'.format(path))
-            return
-        required = schema.get('required', [])
-        if isinstance(required, list):
-            for key in required:
-                if key not in payload:
-                    errors.append('{0}: missing required key "{1}"'.format(path, key))
-        properties = schema.get('properties', {})
-        if isinstance(properties, dict):
-            for key, subschema in properties.items():
-                if key in payload:
-                    _validate_schema(payload[key], subschema, '{0}.{1}'.format(path, key), errors)
-        additional = schema.get('additionalProperties')
-        if isinstance(additional, dict):
-            for key, value in payload.items():
-                if isinstance(properties, dict) and key in properties:
-                    continue
-                _validate_schema(value, additional, '{0}.{1}'.format(path, key), errors)
+    if not schema_type:
         return
-    if schema_type == 'array':
-        if not isinstance(payload, list):
-            errors.append('{0}: expected array'.format(path))
-            return
-        items_schema = schema.get('items')
-        if isinstance(items_schema, dict):
-            for idx, item in enumerate(payload):
-                _validate_schema(item, items_schema, '{0}[{1}]'.format(path, idx), errors)
+    validator = _SCHEMA_VALIDATORS.get(schema_type)
+    if validator is None:
         return
-    if schema_type == 'string':
-        if not isinstance(payload, str):
-            errors.append('{0}: expected string'.format(path))
-            return
-        min_len = schema.get('minLength')
-        if isinstance(min_len, int) and len(payload) < min_len:
-            errors.append('{0}: string too short'.format(path))
-        return
-    if schema_type == 'integer':
-        if not _is_int(payload):
-            errors.append('{0}: expected integer'.format(path))
-            return
-        minimum = schema.get('minimum')
-        if isinstance(minimum, int) and payload < minimum:
-            errors.append('{0}: integer below minimum'.format(path))
-        return
-    if schema_type == 'boolean':
-        if not isinstance(payload, bool):
-            errors.append('{0}: expected boolean'.format(path))
-        return
+    validator(payload, schema, path, errors)
+
+
+def _load_payload(path: Path, errors: List[str], label: str) -> Optional[dict]:
+    loader = load_toml_file if path.suffix == '.toml' else load_json_file
+    try:
+        payload = loader(str(path))
+    except (OSError, TypeError, ValueError) as exc:
+        errors.append('Failed to load {0} {1}: {2}'.format(label, path.as_posix(), exc))
+        return None
+    if not isinstance(payload, dict):
+        errors.append('{0} must be a mapping: {1}'.format(label.capitalize(), path.as_posix()))
+        return None
+    return payload
 
 
 def _load_manifest_payload(path: Path, errors: List[str]) -> Optional[dict]:
-    try:
-        if path.suffix == '.toml':
-            payload = load_toml_file(str(path))
-        else:
-            payload = load_json_file(str(path))
-    except (OSError, TypeError, ValueError) as exc:
-        errors.append('Failed to load manifest {0}: {1}'.format(path.as_posix(), exc))
-        return None
-    if not isinstance(payload, dict):
-        errors.append('Manifest must be a mapping: {0}'.format(path.as_posix()))
-        return None
-    return payload
+    return _load_payload(path, errors, 'manifest')
 
 
 def _load_metadata_payload(path: Path, errors: List[str]) -> Optional[dict]:
-    try:
-        if path.suffix == '.toml':
-            payload = load_toml_file(str(path))
-        else:
-            payload = load_json_file(str(path))
-    except (OSError, TypeError, ValueError) as exc:
-        errors.append('Failed to load metadata {0}: {1}'.format(path.as_posix(), exc))
-        return None
-    if not isinstance(payload, dict):
-        errors.append('Metadata must be a mapping: {0}'.format(path.as_posix()))
-        return None
-    return payload
+    return _load_payload(path, errors, 'metadata')
 
 
 def _load_pack_sources_payload(path: Path, errors: List[str]) -> Optional[dict]:
-    try:
-        if path.suffix == '.toml':
-            payload = load_toml_file(str(path))
-        else:
-            payload = load_json_file(str(path))
-    except (OSError, TypeError, ValueError) as exc:
-        errors.append('Failed to load pack sources {0}: {1}'.format(path.as_posix(), exc))
-        return None
-    if not isinstance(payload, dict):
-        errors.append('Pack sources must be a mapping: {0}'.format(path.as_posix()))
-        return None
-    return payload
+    return _load_payload(path, errors, 'pack sources')
+
+
+def _validate_loaded_payload(
+    payload: Optional[dict], schema: dict, path: Path, errors: List[str]
+) -> None:
+    if payload is None:
+        return
+    _validate_schema(payload, schema, path.as_posix(), errors)
+
+
+def _validate_pack_payloads(
+    packs_root: Path,
+    schema: Optional[dict],
+    errors: List[str],
+    *,
+    label: str,
+    toml_name: str,
+    json_name: str,
+    required: bool,
+    loader,
+) -> None:
+    if schema is None:
+        return
+    if not packs_root.exists() or not packs_root.is_dir():
+        errors.append('Packs root not found: {0}'.format(packs_root.as_posix()))
+        return
+    for pack_dir in sorted(entry for entry in packs_root.iterdir() if entry.is_dir()):
+        toml_path = pack_dir / toml_name
+        json_path = pack_dir / json_name
+        if not toml_path.exists() and not json_path.exists():
+            if required:
+                errors.append('{0} missing for pack: {1}'.format(label, pack_dir.as_posix()))
+            continue
+        toml_payload = loader(toml_path, errors) if toml_path.exists() else None
+        _validate_loaded_payload(toml_payload, schema, toml_path, errors)
+        json_payload = loader(json_path, errors) if json_path.exists() else None
+        _validate_loaded_payload(json_payload, schema, json_path, errors)
+        if toml_payload is not None and json_payload is not None and toml_payload != json_payload:
+            errors.append(
+                '{0} mismatch between TOML and JSON: {1}'.format(label, pack_dir.as_posix())
+            )
 
 
 def _validate_pack_manifests(packs_root: Path, schema: Optional[dict], errors: List[str]) -> None:
-    if schema is None:
-        return
-    if not packs_root.exists() or not packs_root.is_dir():
-        errors.append('Packs root not found: {0}'.format(packs_root.as_posix()))
-        return
-    for pack_dir in sorted(entry for entry in packs_root.iterdir() if entry.is_dir()):
-        toml_path = pack_dir / MANIFEST_TOML
-        json_path = pack_dir / MANIFEST_JSON
-        if not toml_path.exists() and not json_path.exists():
-            errors.append('Manifest missing for pack: {0}'.format(pack_dir.as_posix()))
-            continue
-        toml_payload = None
-        json_payload = None
-        if toml_path.exists():
-            toml_payload = _load_manifest_payload(toml_path, errors)
-            if toml_payload is not None:
-                _validate_schema(toml_payload, schema, toml_path.as_posix(), errors)
-        if json_path.exists():
-            json_payload = _load_manifest_payload(json_path, errors)
-            if json_payload is not None:
-                _validate_schema(json_payload, schema, json_path.as_posix(), errors)
-        if toml_payload is not None and json_payload is not None:
-            if toml_payload != json_payload:
-                errors.append('Manifest mismatch between TOML and JSON: {0}'.format(pack_dir.as_posix()))
+    _validate_pack_payloads(
+        packs_root,
+        schema,
+        errors,
+        label='Manifest',
+        toml_name=MANIFEST_TOML,
+        json_name=MANIFEST_JSON,
+        required=True,
+        loader=_load_manifest_payload,
+    )
 
 
 def _validate_metadata_files(packs_root: Path, schema: Optional[dict], errors: List[str]) -> None:
-    if schema is None:
-        return
-    if not packs_root.exists() or not packs_root.is_dir():
-        errors.append('Packs root not found: {0}'.format(packs_root.as_posix()))
-        return
-    for pack_dir in sorted(entry for entry in packs_root.iterdir() if entry.is_dir()):
-        toml_path = pack_dir / METADATA_TOML
-        json_path = pack_dir / METADATA_JSON
-        if not toml_path.exists() and not json_path.exists():
-            continue
-        toml_payload = None
-        json_payload = None
-        if toml_path.exists():
-            toml_payload = _load_metadata_payload(toml_path, errors)
-            if toml_payload is not None:
-                _validate_schema(toml_payload, schema, toml_path.as_posix(), errors)
-        if json_path.exists():
-            json_payload = _load_metadata_payload(json_path, errors)
-            if json_payload is not None:
-                _validate_schema(json_payload, schema, json_path.as_posix(), errors)
-        if toml_payload is not None and json_payload is not None:
-            if toml_payload != json_payload:
-                errors.append('Metadata mismatch between TOML and JSON: {0}'.format(pack_dir.as_posix()))
+    _validate_pack_payloads(
+        packs_root,
+        schema,
+        errors,
+        label='Metadata',
+        toml_name=METADATA_TOML,
+        json_name=METADATA_JSON,
+        required=False,
+        loader=_load_metadata_payload,
+    )
 
 
 def _resolve_pack_sources_paths(root: Path) -> List[Path]:

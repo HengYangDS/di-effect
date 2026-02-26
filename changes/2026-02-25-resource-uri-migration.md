@@ -16,6 +16,7 @@
 - Add resource schema validation for pack manifests, registry, and lock files.
 - Add external pack source support, audit logging, and per-resource metadata overrides.
 - Expand resource tooling (pack init, metadata, pack sources, audit, health).
+- Gate legacy pack-relative resolution behind an explicit env flag.
 - Enforce strict resource resolution in policy/tests and CI templates.
 
 ---
@@ -42,6 +43,7 @@
 - `.config/ci/gitlab-ci.yml.template`
 - `resources/README.md`
 - `resources/locks/release.lock.json`
+- `resources/pack-sources.toml`
 - `resources/schema/resource-lock.schema.json`
 - `resources/schema/resource-metadata.schema.json`
 - `resources/schema/resource-pack-sources.schema.json`

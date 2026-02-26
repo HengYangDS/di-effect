@@ -40,7 +40,7 @@ from scripts.generate import generate_resource_registry as registry_tool
 # Config
 # ============================================================================
 
-bootstrap_script(Path(__file__))
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 MANIFEST_TOML = 'manifest.toml'
 MANIFEST_JSON = 'manifest.json'
@@ -56,30 +56,112 @@ PACK_SOURCES_SCHEMA_VERSION = 1
 
 app = typer.Typer(help='Resource pack helper tooling.', add_completion=False)
 
+PACKS_ROOT_OPTION = typer.Option(
+    str(registry_tool.DEFAULT_PACKS_ROOT),
+    '--packs-root',
+    help='Root directory containing resource packs.',
+)
+
+REGISTRY_OPTION = typer.Option(
+    str(registry_tool.DEFAULT_REGISTRY_PATH),
+    '--registry',
+    help='Output registry JSON path.',
+)
+
+LOCK_OPTION = typer.Option(
+    str(registry_tool.DEFAULT_LOCK_PATH),
+    '--lock',
+    help='Output lock JSON path.',
+)
+
+RELEASE_OPTION = typer.Option(
+    registry_tool.DEFAULT_RELEASE,
+    '--release',
+    help='Release name for the lock payload.',
+)
+
+ADD_NAME_OPTION = typer.Option(..., '--name', help='Resource base name without extension.')
+ADD_TYPE_OPTION = typer.Option(SQL_RESOURCE_TYPE, '--type', help='Resource type (sql/ddb/other).')
+ADD_PACK_OPTION = typer.Option('examples', '--pack', help='Target resource pack name.')
+ADD_SCOPE_OPTION = typer.Option('examples', '--scope', help='Scope segment.')
+ADD_DOMAIN_OPTION = typer.Option(None, '--domain', help='Domain segment (repeat for multiple).')
+ADD_DIALECT_OPTION = typer.Option(None, '--dialect', help='SQL dialect segment.')
+ADD_VERSION_OPTION = typer.Option('v1', '--version', help='Resource version (v1, v2, ...).')
+ADD_FILENAME_OPTION = typer.Option(
+    None,
+    '--filename',
+    help='Explicit filename for non-sql/ddb resource types.',
+)
+ADD_CONTENT_OPTION = typer.Option(
+    None,
+    '--content',
+    help='File content to write (defaults to a minimal stub).',
+)
+ADD_OVERWRITE_OPTION = typer.Option(False, '--overwrite', help='Overwrite existing file.')
+ADD_NO_LOCK_OPTION = typer.Option(False, '--no-lock', help='Skip registry/lock refresh.')
+
+INIT_NAME_OPTION = typer.Option(..., '--name', help='Pack name (directory name).')
+INIT_ORG_OPTION = typer.Option('di-effect', '--org', help='Organization segment.')
+INIT_VERSION_OPTION = typer.Option('0.1.0', '--version', help='Pack version.')
+INIT_DESCRIPTION_OPTION = typer.Option('Resource pack.', '--description', help='Pack description.')
+INIT_SCRIPTS_ROOT_OPTION = typer.Option('scripts', '--scripts-root', help='Scripts root directory.')
+INIT_TYPES_OPTION = typer.Option(None, '--type', help='Resource type (repeat for multiple).')
+INIT_OWNERS_OPTION = typer.Option(None, '--owner', help='Owner value (repeat for multiple).')
+INIT_TAGS_OPTION = typer.Option(None, '--tag', help='Tag value (repeat for multiple).')
+INIT_REGISTRY_OPTION = typer.Option(
+    str(registry_tool.DEFAULT_REGISTRY_PATH),
+    '--registry',
+    help='Registry path to embed in manifest.',
+)
+INIT_WITH_METADATA_OPTION = typer.Option(
+    True,
+    '--with-metadata/--no-metadata',
+    help='Create metadata stub.',
+)
+INIT_OVERWRITE_OPTION = typer.Option(False, '--overwrite', help='Overwrite existing pack files.')
+
+METADATA_URI_OPTION = typer.Option(..., '--uri', help='Resource URI to override.')
+METADATA_PACK_OPTION = typer.Option('examples', '--pack', help='Target pack name.')
+METADATA_PATH_OPTION = typer.Option(None, '--path', help='Metadata file override path.')
+METADATA_OWNER_OPTION = typer.Option(None, '--owner', help='Owner override.')
+METADATA_TAGS_OPTION = typer.Option(None, '--tag', help='Replace tags (repeat for multiple).')
+METADATA_ADD_TAGS_OPTION = typer.Option(
+    None, '--add-tag', help='Append tags (repeat for multiple).'
+)
+METADATA_DEPRECATED_OPTION = typer.Option(
+    None,
+    '--deprecated/--no-deprecated',
+    help='Set deprecated flag.',
+)
+
+SOURCES_PATH_OPTION = typer.Option(None, '--path', help='Pack sources file path.')
+SOURCES_ROOT_OPTION = typer.Option(..., '--root', help='Pack root path to add.')
+SOURCES_NAME_OPTION = typer.Option(None, '--name', help='Optional source name.')
+SOURCES_MODE_OPTION = typer.Option(None, '--mode', help='Optional source mode.')
+SOURCES_TRUST_OPTION = typer.Option(None, '--trust', help='Optional trust label.')
+SOURCES_READONLY_OPTION = typer.Option(
+    None,
+    '--readonly/--writable',
+    help='Mark source as read-only.',
+)
+SOURCES_NOTES_OPTION = typer.Option(None, '--notes', help='Optional notes.')
+
+AUDIT_PATH_OPTION = typer.Option(None, '--path', help='Audit JSONL path override.')
+AUDIT_GROUP_BY_OPTION = typer.Option(
+    'uri',
+    '--group-by',
+    help='Group by field (uri/source/pack/type).',
+)
+AUDIT_TOP_OPTION = typer.Option(20, '--top', help='Max rows to display.')
+
 
 @app.command()
 def lock(
     ctx: typer.Context,
-    packs_root: str = typer.Option(
-        str(registry_tool.DEFAULT_PACKS_ROOT),
-        '--packs-root',
-        help='Root directory containing resource packs.',
-    ),
-    registry: str = typer.Option(
-        str(registry_tool.DEFAULT_REGISTRY_PATH),
-        '--registry',
-        help='Output registry JSON path.',
-    ),
-    lock_path: str = typer.Option(
-        str(registry_tool.DEFAULT_LOCK_PATH),
-        '--lock',
-        help='Output lock JSON path.',
-    ),
-    release: str = typer.Option(
-        registry_tool.DEFAULT_RELEASE,
-        '--release',
-        help='Release name for the lock payload.',
-    ),
+    packs_root: str = PACKS_ROOT_OPTION,
+    registry: str = REGISTRY_OPTION,
+    lock_path: str = LOCK_OPTION,
+    release: str = RELEASE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -105,26 +187,10 @@ def lock(
 @app.command()
 def check(
     ctx: typer.Context,
-    packs_root: str = typer.Option(
-        str(registry_tool.DEFAULT_PACKS_ROOT),
-        '--packs-root',
-        help='Root directory containing resource packs.',
-    ),
-    registry: str = typer.Option(
-        str(registry_tool.DEFAULT_REGISTRY_PATH),
-        '--registry',
-        help='Output registry JSON path.',
-    ),
-    lock_path: str = typer.Option(
-        str(registry_tool.DEFAULT_LOCK_PATH),
-        '--lock',
-        help='Output lock JSON path.',
-    ),
-    release: str = typer.Option(
-        registry_tool.DEFAULT_RELEASE,
-        '--release',
-        help='Release name for the lock payload.',
-    ),
+    packs_root: str = PACKS_ROOT_OPTION,
+    registry: str = REGISTRY_OPTION,
+    lock_path: str = LOCK_OPTION,
+    release: str = RELEASE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -150,53 +216,21 @@ def check(
 @app.command()
 def add(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
-    name: str = typer.Option(..., '--name', help='Resource base name without extension.'),
-    resource_type: str = typer.Option(
-        SQL_RESOURCE_TYPE,
-        '--type',
-        help='Resource type (sql/ddb/other).',
-    ),
-    pack: str = typer.Option('examples', '--pack', help='Target resource pack name.'),
-    scope: str = typer.Option('examples', '--scope', help='Scope segment.'),
-    domain: List[str] = typer.Option(  # noqa: B008
-        None,
-        '--domain',
-        help='Domain segment (repeat for multiple).',
-    ),
-    dialect: Optional[str] = typer.Option(None, '--dialect', help='SQL dialect segment.'),
-    version: str = typer.Option('v1', '--version', help='Resource version (v1, v2, ...).'),
-    filename: Optional[str] = typer.Option(
-        None,
-        '--filename',
-        help='Explicit filename for non-sql/ddb resource types.',
-    ),
-    content: Optional[str] = typer.Option(
-        None,
-        '--content',
-        help='File content to write (defaults to a minimal stub).',
-    ),
-    overwrite: bool = typer.Option(False, '--overwrite', help='Overwrite existing file.'),
-    no_lock: bool = typer.Option(False, '--no-lock', help='Skip registry/lock refresh.'),
-    packs_root: str = typer.Option(
-        str(registry_tool.DEFAULT_PACKS_ROOT),
-        '--packs-root',
-        help='Root directory containing resource packs.',
-    ),
-    registry: str = typer.Option(
-        str(registry_tool.DEFAULT_REGISTRY_PATH),
-        '--registry',
-        help='Output registry JSON path.',
-    ),
-    lock_path: str = typer.Option(
-        str(registry_tool.DEFAULT_LOCK_PATH),
-        '--lock',
-        help='Output lock JSON path.',
-    ),
-    release: str = typer.Option(
-        registry_tool.DEFAULT_RELEASE,
-        '--release',
-        help='Release name for the lock payload.',
-    ),
+    name: str = ADD_NAME_OPTION,
+    resource_type: str = ADD_TYPE_OPTION,
+    pack: str = ADD_PACK_OPTION,
+    scope: str = ADD_SCOPE_OPTION,
+    domain: List[str] = ADD_DOMAIN_OPTION,
+    dialect: Optional[str] = ADD_DIALECT_OPTION,
+    version: str = ADD_VERSION_OPTION,
+    filename: Optional[str] = ADD_FILENAME_OPTION,
+    content: Optional[str] = ADD_CONTENT_OPTION,
+    overwrite: bool = ADD_OVERWRITE_OPTION,
+    no_lock: bool = ADD_NO_LOCK_OPTION,
+    packs_root: str = PACKS_ROOT_OPTION,
+    registry: str = REGISTRY_OPTION,
+    lock_path: str = LOCK_OPTION,
+    release: str = RELEASE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -230,44 +264,20 @@ def add(  # noqa: PLR0913 - CLI options surface
 
 
 @app.command('init-pack')
-def init_pack(
+def init_pack(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
-    name: str = typer.Option(..., '--name', help='Pack name (directory name).'),
-    org: str = typer.Option('di-effect', '--org', help='Organization segment.'),
-    version: str = typer.Option('0.1.0', '--version', help='Pack version.'),
-    description: str = typer.Option('Resource pack.', '--description', help='Pack description.'),
-    scripts_root: str = typer.Option('scripts', '--scripts-root', help='Scripts root directory.'),
-    types: Optional[List[str]] = typer.Option(
-        None,
-        '--type',
-        help='Resource type (repeat for multiple).',
-    ),
-    owners: Optional[List[str]] = typer.Option(
-        None,
-        '--owner',
-        help='Owner value (repeat for multiple).',
-    ),
-    tags: Optional[List[str]] = typer.Option(
-        None,
-        '--tag',
-        help='Tag value (repeat for multiple).',
-    ),
-    registry: str = typer.Option(
-        str(registry_tool.DEFAULT_REGISTRY_PATH),
-        '--registry',
-        help='Registry path to embed in manifest.',
-    ),
-    packs_root: str = typer.Option(
-        str(registry_tool.DEFAULT_PACKS_ROOT),
-        '--packs-root',
-        help='Root directory containing resource packs.',
-    ),
-    with_metadata: bool = typer.Option(
-        True,
-        '--with-metadata/--no-metadata',
-        help='Create metadata stub.',
-    ),
-    overwrite: bool = typer.Option(False, '--overwrite', help='Overwrite existing pack files.'),
+    name: str = INIT_NAME_OPTION,
+    org: str = INIT_ORG_OPTION,
+    version: str = INIT_VERSION_OPTION,
+    description: str = INIT_DESCRIPTION_OPTION,
+    scripts_root: str = INIT_SCRIPTS_ROOT_OPTION,
+    types: Optional[List[str]] = INIT_TYPES_OPTION,
+    owners: Optional[List[str]] = INIT_OWNERS_OPTION,
+    tags: Optional[List[str]] = INIT_TAGS_OPTION,
+    registry: str = INIT_REGISTRY_OPTION,
+    packs_root: str = PACKS_ROOT_OPTION,
+    with_metadata: bool = INIT_WITH_METADATA_OPTION,
+    overwrite: bool = INIT_OVERWRITE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -298,32 +308,16 @@ def init_pack(
 
 
 @app.command('metadata')
-def metadata(
+def metadata(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
-    uri: str = typer.Option(..., '--uri', help='Resource URI to override.'),
-    pack: str = typer.Option('examples', '--pack', help='Target pack name.'),
-    path: Optional[str] = typer.Option(None, '--path', help='Metadata file override path.'),
-    owner: Optional[str] = typer.Option(None, '--owner', help='Owner override.'),
-    tags: Optional[List[str]] = typer.Option(
-        None,
-        '--tag',
-        help='Replace tags (repeat for multiple).',
-    ),
-    add_tags: Optional[List[str]] = typer.Option(
-        None,
-        '--add-tag',
-        help='Append tags (repeat for multiple).',
-    ),
-    deprecated: Optional[bool] = typer.Option(
-        None,
-        '--deprecated/--no-deprecated',
-        help='Set deprecated flag.',
-    ),
-    packs_root: str = typer.Option(
-        str(registry_tool.DEFAULT_PACKS_ROOT),
-        '--packs-root',
-        help='Root directory containing resource packs.',
-    ),
+    uri: str = METADATA_URI_OPTION,
+    pack: str = METADATA_PACK_OPTION,
+    path: Optional[str] = METADATA_PATH_OPTION,
+    owner: Optional[str] = METADATA_OWNER_OPTION,
+    tags: Optional[List[str]] = METADATA_TAGS_OPTION,
+    add_tags: Optional[List[str]] = METADATA_ADD_TAGS_OPTION,
+    deprecated: Optional[bool] = METADATA_DEPRECATED_OPTION,
+    packs_root: str = PACKS_ROOT_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -352,7 +346,7 @@ def metadata(
 @app.command('sources-list')
 def sources_list(
     ctx: typer.Context,
-    path: Optional[str] = typer.Option(None, '--path', help='Pack sources file path.'),
+    path: Optional[str] = SOURCES_PATH_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -370,19 +364,15 @@ def sources_list(
 
 
 @app.command('sources-add')
-def sources_add(
+def sources_add(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
-    root: str = typer.Option(..., '--root', help='Pack root path to add.'),
-    name: Optional[str] = typer.Option(None, '--name', help='Optional source name.'),
-    mode: Optional[str] = typer.Option(None, '--mode', help='Optional source mode.'),
-    trust: Optional[str] = typer.Option(None, '--trust', help='Optional trust label.'),
-    readonly: Optional[bool] = typer.Option(
-        None,
-        '--readonly/--writable',
-        help='Mark source as read-only.',
-    ),
-    notes: Optional[str] = typer.Option(None, '--notes', help='Optional notes.'),
-    path: Optional[str] = typer.Option(None, '--path', help='Pack sources file path.'),
+    root: str = SOURCES_ROOT_OPTION,
+    name: Optional[str] = SOURCES_NAME_OPTION,
+    mode: Optional[str] = SOURCES_MODE_OPTION,
+    trust: Optional[str] = SOURCES_TRUST_OPTION,
+    readonly: Optional[bool] = SOURCES_READONLY_OPTION,
+    notes: Optional[str] = SOURCES_NOTES_OPTION,
+    path: Optional[str] = SOURCES_PATH_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -410,13 +400,9 @@ def sources_add(
 @app.command('audit')
 def audit(
     ctx: typer.Context,
-    path: Optional[str] = typer.Option(None, '--path', help='Audit JSONL path override.'),
-    group_by: str = typer.Option(
-        'uri',
-        '--group-by',
-        help='Group by field (uri/source/pack/type).',
-    ),
-    top: int = typer.Option(20, '--top', help='Max rows to display.'),
+    path: Optional[str] = AUDIT_PATH_OPTION,
+    group_by: str = AUDIT_GROUP_BY_OPTION,
+    top: int = AUDIT_TOP_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -539,9 +525,7 @@ def _render_metadata_toml(payload: dict) -> str:
 
 def _render_pack_sources_toml(payload: dict) -> str:
     lines = [
-        'schema_version = {0}'.format(
-            payload.get('schema_version', PACK_SOURCES_SCHEMA_VERSION)
-        ),
+        'schema_version = {0}'.format(payload.get('schema_version', PACK_SOURCES_SCHEMA_VERSION)),
     ]
     roots = payload.get('roots') or []
     if roots:
@@ -562,11 +546,9 @@ def _render_pack_sources_toml(payload: dict) -> str:
 
 
 def _load_payload(path: Path) -> Optional[dict]:
+    loader = load_toml_file if path.suffix == '.toml' else load_json_file
     try:
-        if path.suffix == '.toml':
-            payload = load_toml_file(str(path))
-        else:
-            payload = load_json_file(str(path))
+        payload = loader(str(path))
     except (OSError, TypeError, ValueError) as exc:
         emit_line(f'ERROR: Failed to load {path}: {exc}')
         return None
@@ -737,44 +719,48 @@ def _run_init_pack(args: SimpleNamespace) -> int:
     return 0
 
 
-def _run_metadata(args: SimpleNamespace) -> int:
-    root = repo_root()
-    packs_root = _resolve_path(root, args.packs_root)
+def _resolve_metadata_path(root: Path, packs_root: Path, args: SimpleNamespace) -> Optional[Path]:
     if args.path:
-        metadata_path = _resolve_path(root, args.path)
-    else:
-        pack_dir = packs_root / args.pack
-        if not pack_dir.exists():
-            emit_line(f'Pack not found: {pack_dir}')
-            return 1
-        metadata_path = pack_dir / METADATA_TOML
-        fallback_json = pack_dir / METADATA_JSON
-        if not metadata_path.exists() and fallback_json.exists():
-            metadata_path = fallback_json
-    payload = None
+        return _resolve_path(root, args.path)
+    pack_dir = packs_root / args.pack
+    if not pack_dir.exists():
+        emit_line(f'Pack not found: {pack_dir}')
+        return None
+    metadata_path = pack_dir / METADATA_TOML
+    fallback_json = pack_dir / METADATA_JSON
+    if not metadata_path.exists() and fallback_json.exists():
+        return fallback_json
+    return metadata_path
+
+
+def _load_or_init_metadata(metadata_path: Path) -> Optional[dict]:
     if metadata_path.exists():
         payload = _load_payload(metadata_path)
         if payload is None:
-            return 1
-    if payload is None:
-        payload = {'schema_version': METADATA_SCHEMA_VERSION, 'resources': {}}
-    target_key = 'resources' if 'resources' in payload or 'overrides' not in payload else 'overrides'
+            return None
+        return payload
+    return {'schema_version': METADATA_SCHEMA_VERSION, 'resources': {}}
+
+
+def _resolve_metadata_overrides(payload: dict) -> Optional[Tuple[str, dict]]:
+    target_key = (
+        'resources' if 'resources' in payload or 'overrides' not in payload else 'overrides'
+    )
     overrides = payload.get(target_key)
     if overrides is None:
         overrides = {}
     if not isinstance(overrides, dict):
         emit_line(f'ERROR: metadata.{target_key} must be a mapping')
-        return 1
-    override = overrides.get(args.uri)
-    if override is None or not isinstance(override, dict):
-        override = {}
+        return None
+    return target_key, overrides
 
+
+def _apply_metadata_updates(override: dict, args: SimpleNamespace) -> Optional[str]:
     changed = False
     if args.owner is not None:
         owner = args.owner.strip()
         if not owner:
-            emit_line('ERROR: owner must be a non-empty string.')
-            return 1
+            return 'ERROR: owner must be a non-empty string.'
         override['owner'] = owner
         changed = True
     if args.tags is not None:
@@ -786,11 +772,31 @@ def _run_metadata(args: SimpleNamespace) -> int:
     if args.deprecated is not None:
         override['deprecated'] = args.deprecated
         changed = True
-
     if not changed:
-        emit_line('ERROR: No metadata fields supplied.')
-        return 1
+        return 'ERROR: No metadata fields supplied.'
+    return None
 
+
+def _run_metadata(args: SimpleNamespace) -> int:
+    root = repo_root()
+    packs_root = _resolve_path(root, args.packs_root)
+    metadata_path = _resolve_metadata_path(root, packs_root, args)
+    if metadata_path is None:
+        return 1
+    payload = _load_or_init_metadata(metadata_path)
+    if payload is None:
+        return 1
+    overrides_result = _resolve_metadata_overrides(payload)
+    if overrides_result is None:
+        return 1
+    target_key, overrides = overrides_result
+    override = overrides.get(args.uri)
+    if override is None or not isinstance(override, dict):
+        override = {}
+    error = _apply_metadata_updates(override, args)
+    if error:
+        emit_line(error)
+        return 1
     overrides[args.uri] = override
     payload[target_key] = overrides
     payload['schema_version'] = payload.get('schema_version') or METADATA_SCHEMA_VERSION
@@ -835,36 +841,30 @@ def _run_sources_list(args: SimpleNamespace) -> int:
     return 0
 
 
-def _run_sources_add(args: SimpleNamespace) -> int:
-    root = repo_root()
-    path = _resolve_pack_sources_path(root, args.path)
-    if path.suffix not in ('.toml', '.json'):
-        emit_line('ERROR: Pack sources file must be .toml or .json')
-        return 1
-    root_value = args.root.strip()
-    if not root_value:
-        emit_line('ERROR: root must be a non-empty string.')
-        return 1
-    payload = None
+def _load_or_init_pack_sources(path: Path) -> Optional[dict]:
     if path.exists():
         payload = _load_payload(path)
         if payload is None:
-            return 1
-    if payload is None:
-        payload = {
-            'schema_version': PACK_SOURCES_SCHEMA_VERSION,
-            'roots': [],
-            'sources': [],
-        }
-    roots = payload.get('roots') or []
-    sources = payload.get('sources') or []
-    if any(item == root_value for item in roots):
-        emit_line('Pack root already listed in roots.')
-        return 0
-    if any(isinstance(item, dict) and item.get('root') == root_value for item in sources):
-        emit_line('Pack root already listed in sources.')
-        return 0
+            return None
+        return payload
+    return {
+        'schema_version': PACK_SOURCES_SCHEMA_VERSION,
+        'roots': [],
+        'sources': [],
+    }
 
+
+def _pack_sources_contains_root(
+    roots: Iterable[object], sources: Iterable[object], value: str
+) -> str:
+    if any(item == value for item in roots):
+        return 'roots'
+    if any(isinstance(item, dict) and item.get('root') == value for item in sources):
+        return 'sources'
+    return ''
+
+
+def _build_pack_source_entry(args: SimpleNamespace, root_value: str) -> dict:
     entry = {'root': root_value}
     if args.name:
         entry['name'] = args.name
@@ -876,6 +876,30 @@ def _run_sources_add(args: SimpleNamespace) -> int:
         entry['readonly'] = args.readonly
     if args.notes:
         entry['notes'] = args.notes
+    return entry
+
+
+def _run_sources_add(args: SimpleNamespace) -> int:
+    root = repo_root()
+    path = _resolve_pack_sources_path(root, args.path)
+    if path.suffix not in ('.toml', '.json'):
+        emit_line('ERROR: Pack sources file must be .toml or .json')
+        return 1
+    root_value = args.root.strip()
+    if not root_value:
+        emit_line('ERROR: root must be a non-empty string.')
+        return 1
+    payload = _load_or_init_pack_sources(path)
+    if payload is None:
+        return 1
+    roots = payload.get('roots') or []
+    sources = payload.get('sources') or []
+    existing = _pack_sources_contains_root(roots, sources, root_value)
+    if existing:
+        emit_line(f'Pack root already listed in {existing}.')
+        return 0
+
+    entry = _build_pack_source_entry(args, root_value)
 
     sources.append(entry)
     payload['schema_version'] = payload.get('schema_version') or PACK_SOURCES_SCHEMA_VERSION
@@ -904,8 +928,8 @@ def _run_audit(args: SimpleNamespace) -> int:
     total = 0
     invalid = 0
     with open(path, 'r', encoding='utf-8') as handle:
-        for line in handle:
-            line = line.strip()
+        for raw_line in handle:
+            line = raw_line.strip()
             if not line:
                 continue
             total += 1

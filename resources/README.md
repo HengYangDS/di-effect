@@ -49,7 +49,10 @@ Environment overrides:
 - `DI_EFFECT_RESOURCE_STRICT`: require registry for URIs (default true; set to `0` to allow
   fallback)
 - `DI_EFFECT_RESOURCE_NO_VERIFY`: skip hash verification
+- `DI_EFFECT_RESOURCE_LEGACY`: allow legacy pack-relative resolution (default false)
 - `DI_EFFECT_RESOURCE_AUDIT_PATH`: append JSONL audit records for each resolution
+
+Default pack sources live at `resources/pack-sources.toml`.
 
 Pack sources file format (TOML, paths may be absolute or relative to the file):
 

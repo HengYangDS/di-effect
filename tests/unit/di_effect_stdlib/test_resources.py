@@ -100,7 +100,7 @@ def test_resolve_legacy_ddb_single_segment_uses_pack_domain(tmp_path: Path):
     script_path = pack_root / Path(relpath)
     script_path.parent.mkdir(parents=True)
     script_path.write_text('// legacy ddb', encoding='utf-8')
-    config = ResourceResolverConfig(packs_root=packs_root)
+    config = ResourceResolverConfig(packs_root=packs_root, allow_legacy=True)
     legacy_path = build_ddb_logical_path(name='derive_orders')
     resolved = resolve_resource_path(legacy_path, config=config)
     assert resolved == script_path
@@ -118,7 +118,7 @@ def test_resolve_legacy_sql_single_segment_uses_pack_domain(tmp_path: Path):
     script_path = pack_root / Path(relpath)
     script_path.parent.mkdir(parents=True)
     script_path.write_text('select 1', encoding='utf-8')
-    config = ResourceResolverConfig(packs_root=packs_root)
+    config = ResourceResolverConfig(packs_root=packs_root, allow_legacy=True)
     legacy_path = build_sql_logical_path(name='orders_extract')
     resolved = resolve_resource_path(legacy_path, config=config)
     assert resolved == script_path
@@ -210,8 +210,7 @@ def test_resolve_resource_uses_pack_sources_file(tmp_path: Path, monkeypatch):
     registry_path.write_text(json.dumps(registry), encoding='utf-8')
     sources_path = tmp_path / 'pack-sources.toml'
     sources_path.write_text(
-        'schema_version = 1\n'
-        f'roots = [\"{packs_root.as_posix()}\"]\n',
+        f'schema_version = 1\nroots = ["{packs_root.as_posix()}"]\n',
         encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_PACK_SOURCES_FILE', str(sources_path))
