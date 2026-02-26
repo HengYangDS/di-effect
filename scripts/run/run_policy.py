@@ -276,6 +276,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         )
         return 0
     env = apply_pythonpath()
+    env.setdefault('DI_EFFECT_RESOURCE_STRICT', '1')
     evidence = EvidenceSession.from_args(
         root=root,
         args=args,
@@ -391,6 +392,7 @@ def _build_change_flags(paths: List[str]) -> dict:
         'python': _has_suffix(normalized, ['.py']),
         'text': any(_is_text_path(path) for path in normalized),
         'markdown': _has_suffix(normalized, ['.md']),
+        'resources': _has_prefix(normalized, ['resources/']),
         'docs_ssot_md': any(
             path.startswith(f'{DOCS_DIRNAME}/ssot/') and path.endswith('.md') for path in normalized
         ),
@@ -1059,6 +1061,16 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
         _make_step(
             'Check script literals',
             [sys.executable, 'scripts/checks/check_script_literals.py'],
+        ),
+        _make_step(
+            'Check resource registry',
+            [sys.executable, 'scripts/generate/generate_resource_registry.py', '--check'],
+            requires=['resources'],
+        ),
+        _make_step(
+            'Check resource URIs',
+            [sys.executable, 'scripts/checks/check_resource_uris.py'],
+            requires=['resources', 'text'],
         ),
         _make_step(
             'Check Mermaid label length',

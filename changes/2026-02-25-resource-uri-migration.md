@@ -12,6 +12,8 @@
 - Add a policy gate that blocks literal script-path keys and hard-coded SQL/DDB paths.
 - Resolve resource URIs for SQL execution and DolphinDB specs via registry-backed packs.
 - Extend legacy fallback resolution for single-segment SQL and DDB paths with test coverage.
+- Add registry/lock generator and URI lint to keep `res://` references aligned with packs.
+- Enforce strict resource resolution in policy/tests and CI templates.
 
 ---
 
@@ -26,6 +28,14 @@
 - `resources/packs/examples/scripts/**`
 - `docs/ssot/guides/data-platform/02_METADATA_POLICY.md`
 - `packages/di-effect-db/src/di_effect_db/script_paths.py` (removed)
+- `scripts/generate/generate_resource_registry.py`
+- `scripts/checks/check_resource_uris.py`
+- `scripts/generate/resource_tool.py`
+- `scripts/run/run_policy.py`
+- `scripts/run/run_tests.py`
+- `.config/ci/github-actions.yml.template`
+- `.config/ci/gitlab-ci.yml.template`
+- `resources/locks/release.lock.json`
 
 ---
 
@@ -53,3 +63,5 @@
 
 - `python -m scripts.checks.check_script_literals`
 - `python -m scripts.run.run_policy`
+- `python -m scripts.generate.generate_resource_registry --check`
+- `python -m scripts.checks.check_resource_uris`

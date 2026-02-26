@@ -2253,6 +2253,10 @@ packages/di-effect-core/src/di_effect_core/result/outcomes.py
     DOC603: Class `Success`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [value: T]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC601: Class `Failure`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `Failure`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [error: E]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC601: Class `Success`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC603: Class `Success`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [value: T]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC601: Class `Failure`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC603: Class `Failure`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [error: E]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
 --------------------
 packages/di-effect-core/src/di_effect_core/result/safe.py
     DOC109: Function `attempt`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -3126,16 +3130,6 @@ packages/di-effect-data/src/di_effect_data/io_spec/api.py
     DOC201: Function `http_source` does not have a return section in docstring
     DOC203: Function `http_source` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
 --------------------
-packages/di-effect-data/src/di_effect_data/io_spec/dolphindb.py
-    DOC109: Function `dolphindb_sink`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `dolphindb_sink`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `dolphindb_sink`: Argument names match, but type hints in these args do not match: database, table, path, mode, table_type, table_partition, table_options, plugin_name, params
-    DOC203: Function `dolphindb_sink` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Dict[str, object]']; docstring return section types: ['']
-    DOC109: Function `dolphindb_source`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `dolphindb_source`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `dolphindb_source`: Argument names match, but type hints in these args do not match: script_path, target_table, database, params, ddb_params
-    DOC203: Function `dolphindb_source` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Dict[str, object]']; docstring return section types: ['']
---------------------
 packages/di-effect-data/src/di_effect_data/io_spec/duckdb.py
     DOC109: Function `duckdb_source`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Function `duckdb_source`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
@@ -3677,18 +3671,6 @@ packages/di-effect-data/src/di_effect_data/pipeline/steps.py
     DOC203: Function `load_step` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC501: Function `load_step` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Function `load_step` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
-    DOC101: Function `sql_step`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `sql_step`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [dialect: str, inputs: Optional[Sequence[str]], metadata: Optional[Mapping[str, object]], mode: Optional[str], name: str, outputs: Optional[Sequence[str]], params: Optional[Mapping[str, object]], path: str, retries: int, run_context: Optional[RunContext], tags: Optional[Sequence[str]], timeout_s: Optional[int]].
-    DOC201: Function `sql_step` does not have a return section in docstring
-    DOC203: Function `sql_step` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `sql_step` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `sql_step` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
-    DOC101: Function `dolphindb_step`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `dolphindb_step`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [database: Optional[str], inputs: Optional[Sequence[str]], metadata: Optional[Mapping[str, object]], name: str, outputs: Optional[Sequence[str]], params: Optional[Mapping[str, object]], retries: int, run_context: Optional[RunContext], script_path: str, tags: Optional[Sequence[str]], target_table: Optional[str], timeout_s: Optional[int]].
-    DOC201: Function `dolphindb_step` does not have a return section in docstring
-    DOC203: Function `dolphindb_step` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC501: Function `dolphindb_step` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `dolphindb_step` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
     DOC101: Function `pipeline`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `pipeline`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [metadata: Optional[Mapping[str, object]], name: str, require_run_context: bool, run_context: Optional[RunContext]].
     DOC201: Function `pipeline` does not have a return section in docstring

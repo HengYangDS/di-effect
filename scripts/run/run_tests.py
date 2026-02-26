@@ -961,6 +961,7 @@ def _run(args, remainder: List[str]) -> int:
     _apply_env_cov_epsilon(args, evidence)
     _normalize_paths(args, root)
     env = apply_pythonpath()
+    env.setdefault('DI_EFFECT_RESOURCE_STRICT', '1')
     _load_env_file(args, root, env, evidence)
     report_root = _prepare_report_env(args, env, root)
 

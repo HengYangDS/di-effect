@@ -13,7 +13,7 @@
     "template"
   ],
   "scripts_root": "scripts",
-  "owners": ["di-effect"],
+  "owners": ["examples"],
   "tags": ["examples"],
   "registry": "../../registry/resources.json"
 }

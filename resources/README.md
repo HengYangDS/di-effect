@@ -46,3 +46,16 @@ Environment overrides:
 - `DI_EFFECT_RESOURCE_NO_VERIFY`: skip hash verification
 
 Pack manifests are authored as `manifest.toml` for readability; schemas describe the same keys.
+
+---
+
+## Registry + Lock Generation
+
+- Source of truth: pack manifests plus pack file layout under `resources/packs/`.
+- Generate: `python -m scripts.generate.generate_resource_registry`
+- Check: `python -m scripts.generate.generate_resource_registry --check`
+- URI lint: `python -m scripts.checks.check_resource_uris`
+- Convenience CLI: `python -m scripts.generate.resource_tool lock|check|add`
+
+Test-only URIs should use `res://test/<pack>/...` or `res://local/<pack>/...` to avoid registry lint
+failures.

@@ -39,6 +39,8 @@ ALLOWED_PATHS = frozenset(
         'packages/di-effect-data/src/di_effect_data/metadata_keys.py',
         'packages/di-effect-data/src/di_effect_data/policy/registry.json',
         'packages/di-effect-data/src/di_effect_data/policy/registry.toml',
+        'docs/ssot/guides/data-platform/90_APPENDIX.md',
+        'resources/registry/resources.json',
         'scripts/checks/check_script_literals.py',
     }
 )

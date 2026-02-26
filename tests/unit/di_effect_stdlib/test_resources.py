@@ -56,7 +56,7 @@ def test_resolve_resource_uri_with_registry(tmp_path: Path):
     script_path.parent.mkdir(parents=True)
     script_path.write_text('select 1', encoding='utf-8')
     digest = hashlib.sha256(script_path.read_bytes()).hexdigest()
-    uri = 'res://di-effect/examples/sql/common/examples/demo/sample@v1'
+    uri = 'res://test/examples/sql/common/examples/demo/sample@v1'
     registry = {
         'schema_version': 1,
         'resources': [

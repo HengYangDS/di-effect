@@ -6,7 +6,7 @@ root = "."
 description = "Example resources for di-effect."
 
 scripts_root = "scripts"
-owners = ["di-effect"]
+owners = ["examples"]
 tags = ["examples"]
 registry = "../../registry/resources.json"
 
