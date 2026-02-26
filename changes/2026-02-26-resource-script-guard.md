@@ -11,7 +11,7 @@
 - Added a resource script location check to enforce SQL/DDB scripts under resource packs.
 - Extended resource health and policy gates to include the location check.
 - Added a release hub entrypoint and linked it from the docs index.
-- Expanded stdlib resource resolver unit coverage.
+- Expanded stdlib resource resolver unit coverage (empty path handling and entries payloads).
 
 ---
 

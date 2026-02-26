@@ -16,10 +16,10 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_stdlib.resources import ResourceResolverConfig
 from di_effect_stdlib.resources import ResourceRecord
 from di_effect_stdlib.resources import ResourceRegistry
 from di_effect_stdlib.resources import ResourceResolver
+from di_effect_stdlib.resources import ResourceResolverConfig
 from di_effect_stdlib.resources import build_ddb_relpath
 from di_effect_stdlib.resources import build_generic_relpath
 from di_effect_stdlib.resources import build_resource_relpath_from_uri
@@ -107,6 +107,18 @@ def test_resource_record_from_dict_string_tag():
     assert record.tags == ('alpha',)
 
 
+def test_resource_record_from_dict_empty_path():
+    payload = {
+        'uri': 'res://org/pack/sql/common/examples/sample',
+        'cid': 'sha256:abc',
+        'type': 'sql',
+        'pack': 'examples',
+        'path': '',
+    }
+    record = ResourceRecord.from_dict(payload)
+    assert record.path is None
+
+
 def test_resource_registry_entries_sorted():
     record_b = ResourceRecord(
         uri='res://org/pack/sql/common/examples/beta',
@@ -152,6 +164,26 @@ def test_resource_registry_from_json_and_load(tmp_path: Path):
     assert registry.get('res://org/pack/sql/common/examples/sample') is not None
 
 
+def test_resource_registry_from_dict_entries_key():
+    payload = {
+        'entries': [
+            {
+                'uri': 'res://org/pack/sql/common/examples/sample',
+                'cid': 'sha256:abc',
+                'type': 'sql',
+                'pack': 'examples',
+            }
+        ]
+    }
+    registry = ResourceRegistry.from_dict(payload)
+    assert registry.get('res://org/pack/sql/common/examples/sample') is not None
+
+
+def test_resource_registry_load_json_empty_path():
+    with pytest.raises(ValueError):
+        ResourceRegistry.load_json('')
+
+
 def test_build_paths_generic_and_uri():
     relpath = build_generic_relpath(
         resource_type='config',
@@ -175,17 +207,20 @@ def test_build_paths_generic_and_uri():
 
 def test_build_paths_sql_and_ddb_defaults():
     sql_path = build_sql_relpath(name='sample', scope='app', domain=(), include_scripts_root=True)
-    assert sql_path.startswith('scripts/sql/')
-    assert sql_path.endswith('/app/sample' + SQL_EXTENSION)
+    sql_prefix = f'{SCRIPTS_DIR}/{SQL_RESOURCE_TYPE}/'
+    assert sql_path.startswith(sql_prefix)
+    assert sql_path.endswith(f'/app/sample{SQL_EXTENSION}')
     sql_no_scripts = build_sql_relpath(
         name='sample',
         scope='app',
         domain=(),
         include_scripts_root=False,
     )
-    assert sql_no_scripts == 'sql/app/sample' + SQL_EXTENSION
+    sql_expected = '/'.join((SQL_RESOURCE_TYPE, 'app', f'sample{SQL_EXTENSION}'))
+    assert sql_no_scripts == sql_expected
     ddb_path = build_ddb_relpath(name='sample', scope='app', include_scripts_root=False)
-    assert ddb_path == 'ddb/app/sample.dos'
+    ddb_expected = '/'.join((DDB_RESOURCE_TYPE, 'app', 'sample.dos'))
+    assert ddb_path == ddb_expected
 
 
 def test_resolve_resource_uri_with_registry(tmp_path: Path):
@@ -325,15 +360,24 @@ def test_resolve_record_path_mismatch(tmp_path: Path):
     packs_root = tmp_path / 'packs'
     (packs_root / 'examples').mkdir(parents=True)
     uri = 'res://org/examples/sql/common/examples/demo/sample'
+    record_path = build_sql_relpath(
+        name='sample',
+        dialect='common',
+        scope='examples',
+        domain=(),
+        include_scripts_root=True,
+    )
     record = ResourceRecord(
         uri=uri,
         cid='sha256:abc',
         type='sql',
         pack='examples',
-        path='scripts/sql/common/examples/sample.sql',
+        path=record_path,
     )
     registry = ResourceRegistry(entries=[record])
-    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root), registry=registry)
+    resolver = ResourceResolver(
+        config=ResourceResolverConfig(packs_root=packs_root), registry=registry
+    )
     with pytest.raises(ValueError):
         resolver.resolve(uri)
 
@@ -358,7 +402,9 @@ def test_resolve_record_hash_mismatch(tmp_path: Path):
         pack='examples',
     )
     registry = ResourceRegistry(entries=[record])
-    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root), registry=registry)
+    resolver = ResourceResolver(
+        config=ResourceResolverConfig(packs_root=packs_root), registry=registry
+    )
     with pytest.raises(ValueError):
         resolver.resolve(uri)
 
@@ -380,7 +426,9 @@ def test_resolve_cid_uses_registry(tmp_path: Path):
     uri = 'res://org/examples/sql/common/examples/demo/sample'
     record = ResourceRecord(uri=uri, cid=cid_value, type='sql', pack='examples')
     registry = ResourceRegistry(entries=[record])
-    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root), registry=registry)
+    resolver = ResourceResolver(
+        config=ResourceResolverConfig(packs_root=packs_root), registry=registry
+    )
     resolved = resolver.resolve(cid_value)
     assert resolved.path == script_path
     assert resolved.source == 'registry'
