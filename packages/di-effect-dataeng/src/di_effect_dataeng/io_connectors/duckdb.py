@@ -18,7 +18,6 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_dataeng.io_connectors.base import _resolve_params
 from di_effect_dataeng.io_connectors.base import _sqlite_type
@@ -63,9 +62,6 @@ def read_duckdb_source(
     resource_uri = metadata.get(RESOURCE_URI)
     sql_path = str(resource_uri) if resource_uri else None
     table = metadata.get('source.table')
-    if RESOURCE_URI not in metadata and SQL_PATH in metadata:
-        message = '{0} is deprecated; use {1}'.format(SQL_PATH, RESOURCE_URI)
-        raise ValueError(message)
     if not sql_path and not table:
         message = 'source.table or {0} is required for duckdb source'.format(RESOURCE_URI)
         raise ValueError(message)

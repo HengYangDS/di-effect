@@ -16,7 +16,6 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from di_effect_db.sql_builder import build_select_sql
 from examples.data_fusion._multi_source_pit.constants import CHECKPOINT_FILENAME
 from examples.data_fusion._multi_source_pit.constants import CSV_FILENAME
 from examples.data_fusion._multi_source_pit.constants import DB_FILENAME
@@ -26,7 +25,7 @@ from examples.data_fusion._multi_source_pit.constants import PIPELINE_NAME
 from examples.data_fusion._multi_source_pit.constants import RUN_ID
 from examples.data_fusion._multi_source_pit.constants import SINK_DATABASE
 from examples.data_fusion._multi_source_pit.constants import SINK_TABLE
-from examples.data_fusion._multi_source_pit.constants import SQL_FILENAME
+from examples.data_fusion._multi_source_pit.constants import SQL_RESOURCE_URI
 from examples.data_fusion._multi_source_pit.constants import ZIPPER_FILENAME
 from examples.data_fusion._multi_source_pit.steps import merge_zipper
 from examples.data_fusion._multi_source_pit.steps import normalize_events
@@ -51,11 +50,6 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
         calendar_id='SSE',
         symbology_id='INTERNAL_V1',
     )
-    sql_path = base_dir / SQL_FILENAME
-    sql_path.write_text(
-        build_select_sql('daily_bars', ['*']),
-        encoding='utf-8',
-    )
     source_rdbms = rdbms_source(
         table='daily_bars',
         database=str(base_dir / DB_FILENAME),
@@ -77,7 +71,7 @@ def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
         name='extract_rdbms',
         source=source_rdbms,
         outputs=('bars_rdbms',),
-        metadata={RESOURCE_URI: str(sql_path), SQL_DIALECT: 'mysql'},
+        metadata={RESOURCE_URI: SQL_RESOURCE_URI, SQL_DIALECT: 'mysql'},
     )
     extract_csv = extract_step(
         name='extract_csv',

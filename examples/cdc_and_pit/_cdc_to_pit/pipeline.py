@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from datetime import timedelta
 from pathlib import Path
 
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
@@ -11,11 +12,11 @@ from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_PARAMS
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from di_effect_db.sql_builder import build_select_sql
 from examples.cdc_and_pit._cdc_to_pit.constants import CDC_TABLE
 from examples.cdc_and_pit._cdc_to_pit.constants import CHECKPOINT_FILENAME
 from examples.cdc_and_pit._cdc_to_pit.constants import CHECKPOINT_KEY
@@ -25,7 +26,7 @@ from examples.cdc_and_pit._cdc_to_pit.constants import PIPELINE_NAME
 from examples.cdc_and_pit._cdc_to_pit.constants import RUN_ID
 from examples.cdc_and_pit._cdc_to_pit.constants import SINK_DATABASE
 from examples.cdc_and_pit._cdc_to_pit.constants import SINK_TABLE
-from examples.cdc_and_pit._cdc_to_pit.constants import SQL_FILENAME
+from examples.cdc_and_pit._cdc_to_pit.constants import SQL_RESOURCE_URI
 from examples.cdc_and_pit._cdc_to_pit.constants import ZIPPER_FILENAME
 from examples.cdc_and_pit._cdc_to_pit.steps import merge_zipper
 from examples.cdc_and_pit._cdc_to_pit.steps import select_checkpoint
@@ -47,11 +48,8 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
         calendar_id='SSE',
         symbology_id='INTERNAL_V1',
     )
-    sql_path = base_dir / SQL_FILENAME
-    sql_path.write_text(
-        build_select_sql(CDC_TABLE, ['*']),
-        encoding='utf-8',
-    )
+    start_ts = run_context.as_of.strftime('%Y-%m-%dT%H:%M:%S')
+    end_ts = (run_context.as_of + timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%S')
     source = rdbms_source(
         table=CDC_TABLE,
         database=str(base_dir / DB_FILENAME),
@@ -68,8 +66,9 @@ def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
         source=source,
         outputs=('bars_cdc',),
         metadata={
-            RESOURCE_URI: str(sql_path),
+            RESOURCE_URI: SQL_RESOURCE_URI,
             SQL_DIALECT: 'mysql',
+            SQL_PARAMS: {'start_ts': start_ts, 'end_ts': end_ts},
             'checkpoint.key': CHECKPOINT_KEY,
             'checkpoint.store.type': 'file',
             'checkpoint.store.uri': str(base_dir / CHECKPOINT_FILENAME),

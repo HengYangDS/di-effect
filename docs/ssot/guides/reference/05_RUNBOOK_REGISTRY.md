@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-26
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -237,7 +237,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | ------- | --------------------------------------------------------------- | --------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RUN-10  | `python -m scripts.run.run_tests`                               | Default unit + integration run          | `var/reports/tests/`               | Emits `summary.json` + `summary.md`; pass extra pytest args after `--pytest-args`; add `--evidence-tag <tag>` for `var/evidence/<tag>/run-tests.log`.                                                                                                                            |
 | RUN-11  | `python -m scripts.run.run_tests --fast`                        | Fast iteration (no coverage, maxfail=1) | `var/reports/tests/`               | Caps failures; disables coverage.                                                                                                                                                                                                                                                |
-| RUN-12  | `python -m scripts.run.run_changed_tests`                       | Diff-based selection                    | `var/reports/tests/`               | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`; honors `.config/ci/test-impact-map.json` when present; add `--evidence-tag <tag>` for `changed-tests.log` + nested test evidence.                                                                                                 |
+| RUN-12  | `python -m scripts.run.run_changed_tests`                       | Diff-based selection                    | `var/reports/tests/`               | Uses `DI_EFFECT_DIFF_BASE` or `origin/master`; honors `.config/ci/test-impact-map.toml` when present; add `--evidence-tag <tag>` for `changed-tests.log` + nested test evidence.                                                                                                 |
 | RUN-13  | `python -m scripts.run.run_matrix_tests`                        | Multi-Python matrix                     | `var/reports/tests/matrix/`        | Auto-discovers user-level conda envs (under `~/.conda/envs`); honors `di-effect-core` `requires-python`; set `DI_EFFECT_MATRIX_SYSTEM_CONDA=1` to include system conda roots; use `--envlist py312,py313` to limit; add `--evidence-tag <tag>` for `matrix-tests.log` + summary. |
 | RUN-13A | `python -m scripts.run.run_legacy_matrix`                       | Legacy (py36/py37) smoke matrix         | `var/reports/tests/matrix/`        | Defaults to `py36,py37` with fast/no-coverage settings; add `--envlist` to override and `--evidence-tag <tag>` for `legacy-matrix.log`.                                                                                                                                          |
 | RUN-14  | `python -m scripts.run.run_mutation_tests`                      | Mutation tests (opt-in)                 | stdout                             | Requires `mutmut`; add `--evidence-tag <tag>` for `var/evidence/<tag>/mutation-tests.log`.                                                                                                                                                                                       |
@@ -464,3 +464,5 @@ CI workflows are disabled; use these local commands instead.
 - `DI_EFFECT_IT_REAL`: enable real connector integration (also gates E2E runs).
 - `DI_EFFECT_IT_DUCKDB_PATH`: DuckDB path for integration tests.
 - `DI_EFFECT_IT_DOLPHINDB_URL`: DolphinDB URL for E2E runs.
+- `DI_EFFECT_IR_MODE`: IR emission mode (`legacy`, `shadow`, `ir_first`).
+- `DI_EFFECT_IR_CAS_ROOT`: override CAS root for IR artifacts (default `var/cas`).

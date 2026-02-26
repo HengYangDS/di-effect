@@ -37,6 +37,8 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
   design/architecture boundary or conflicts with ADR/SSOT.
 - If evidence conflicts or is missing, stop and ask; do not improvise.
 - Preserve established patterns unless the user explicitly requests change.
+- Always close with a summary + next-step plan; include assumptions/evidence references and any
+  blockers requiring confirmation.
 
 ---
 

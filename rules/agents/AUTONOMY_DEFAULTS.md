@@ -18,6 +18,35 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 
 ---
 
+## Session Output (Required)
+
+- End every response with:
+  - Completed: concrete actions and files touched.
+  - Decisions: key choices made (with evidence references when applicable).
+  - Assumptions/Evidence: assumptions logged and `var/evidence/<tag>/` references.
+  - Risks/Blockers: anything that needs confirmation or follow-up.
+  - Next Steps: 1-3 prioritized recommendations.
+- When blocked, replace Completed with Progress and include a minimal question set (1-3 items)
+  plus a recommended default for each.
+
+---
+
+## Interaction Minimization
+
+- Ask only when execution is blocked or a stop condition is triggered.
+- Batch questions into a single prompt (max 1-3) and include the recommended default.
+- If safe defaults apply, proceed and log the assumption; avoid repeated check-ins.
+
+---
+
+## Unattended Run Profile
+
+- Use RUN-53 and RUN-54 defaults for long unattended runs.
+- Always provide `--evidence-tag <tag>` and store outputs under `var/evidence/<tag>/`.
+- Fail fast on `revisit=true` and surface the follow-up explicitly in the summary.
+
+---
+
 ## Escalate Only When
 
 - Destructive actions delete or overwrite data outside `var/` or `tools/`.

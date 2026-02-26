@@ -12,13 +12,11 @@ Boundary: Does not execute step logic or perform runtime IO.
 from typing import Mapping
 
 from di_effect_core.diagnostics.validation import issue
-from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_MODE
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_stdlib.resources import is_resource_uri
 from di_effect_stdlib.resources import parse_resource_uri
@@ -65,7 +63,6 @@ def validate_step_semantics(metadata: Mapping[str, object], _strict: bool) -> li
 def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
     """Validate sql semantics."""
     issues = []
-    sql_path = metadata.get(SQL_PATH)
     sql_dialect = metadata.get(SQL_DIALECT)
     sql_mode = metadata.get(SQL_MODE)
     resource_uri = metadata.get(RESOURCE_URI)
@@ -77,20 +74,11 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
         except ValueError:
             inferred_type = None
     uses_sql = (
-        sql_path is not None
-        or sql_dialect is not None
+        sql_dialect is not None
         or sql_mode is not None
         or resource_type == 'sql'
         or inferred_type == 'sql'
     )
-    if sql_path is not None:
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='{0} is deprecated; use {1}'.format(SQL_PATH, RESOURCE_URI),
-                key=SQL_PATH,
-            )
-        )
     if uses_sql and not resource_uri:
         issues.append(
             issue(
@@ -121,7 +109,6 @@ def _validate_sql_semantics(metadata: Mapping[str, object]) -> list:
 def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
     """Validate ddb semantics."""
     issues = []
-    legacy_ddb_script = metadata.get(DDB_SCRIPT_PATH)
     resource_uri = metadata.get(RESOURCE_URI)
     ddb_target = metadata.get(DDB_TARGET_TABLE)
     resource_type = metadata.get(RESOURCE_TYPE)
@@ -131,28 +118,11 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
             inferred_type = parse_resource_uri(resource_uri).type
         except ValueError:
             inferred_type = None
-    ddb_script = legacy_ddb_script
-    if (
-        ddb_script is None
-        and resource_uri
-        and (resource_type == 'ddb' or inferred_type == 'ddb' or ddb_target is not None)
-    ):
-        ddb_script = resource_uri
-    uses_ddb = (
-        ddb_target is not None
-        or ddb_script is not None
-        or resource_type == 'ddb'
-        or inferred_type == 'ddb'
+    uses_ddb = ddb_target is not None or resource_type == 'ddb' or inferred_type == 'ddb'
+    requires_target = resource_uri and (
+        resource_type == 'ddb' or inferred_type == 'ddb' or ddb_target is not None
     )
-    if legacy_ddb_script is not None:
-        issues.append(
-            issue(
-                level=LEVEL_ERROR,
-                message='{0} is deprecated; use {1}'.format(DDB_SCRIPT_PATH, RESOURCE_URI),
-                key=DDB_SCRIPT_PATH,
-            )
-        )
-    if ddb_script and not ddb_target:
+    if requires_target and not ddb_target:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -163,7 +133,7 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
                 key=DDB_TARGET_TABLE,
             )
         )
-    if ddb_target and not ddb_script:
+    if ddb_target and not resource_uri:
         issues.append(
             issue(
                 level=LEVEL_ERROR,
@@ -174,7 +144,7 @@ def _validate_ddb_semantics(metadata: Mapping[str, object]) -> list:
                 key=RESOURCE_URI,
             )
         )
-    if uses_ddb and not ddb_script and ddb_target is None:
+    if uses_ddb and not resource_uri and ddb_target is None:
         issues.append(
             issue(
                 level=LEVEL_ERROR,

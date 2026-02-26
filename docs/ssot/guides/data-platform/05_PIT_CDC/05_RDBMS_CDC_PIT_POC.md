@@ -5,7 +5,7 @@
 - **Back**: [../../README.md](../../README.md)
 - **Spec/Plan/Runner**: [../13_SPEC_PLAN_RUNNER.md](../13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-26
 - **Reference map**: [../00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu ->
   Yong)
 
@@ -51,6 +51,7 @@ File: `examples/cdc_and_pit/cdc_to_pit.py`
 ```python
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.metadata_keys import SQL_DIALECT
+from di_effect_data.metadata_keys import SQL_PARAMS
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
 extract = extract_step(
@@ -60,6 +61,10 @@ extract = extract_step(
     metadata={
         "resource.uri": "res://di-effect/examples/sql/common/examples/market/cdc_events@v1",
         SQL_DIALECT: "mysql",
+        SQL_PARAMS: {
+            "start_ts": "2026-01-02T00:00:00",
+            "end_ts": "2026-01-03T00:00:00",
+        },
         "checkpoint.key": "a_share_daily_bars:cdc",
         "checkpoint.store.type": "file",
         "checkpoint.store.uri": "/tmp/cdc_checkpoint.json",

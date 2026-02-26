@@ -558,13 +558,6 @@ purpose = "Source primary key mapping (table -> pk field)."
 example = { orders = "order_id", customers = "customer_id" }
 
 [[keys]]
-key = "sql.path"
-scope = "step"
-type = "str"
-purpose = "Deprecated. Use resource.uri."
-example = "sql/orders_extract.sql"
-
-[[keys]]
 key = "sql.dialect"
 scope = "step"
 type = "enum"
@@ -680,13 +673,6 @@ scope = "step"
 type = "str"
 purpose = "Sink schema hint for adapter-specific routing."
 example = "zipper"
-
-[[keys]]
-key = "ddb.script.path"
-scope = "step"
-type = "str"
-purpose = "Deprecated. Use resource.uri."
-example = "ddb/derive_orders.dos"
 
 [[keys]]
 key = "ddb.database"

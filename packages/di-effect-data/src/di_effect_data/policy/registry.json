@@ -272,14 +272,6 @@
     },
     {
       "enum": [],
-      "example": "ddb/derive_orders.dos",
-      "key": "ddb.script.path",
-      "purpose": "Deprecated. Use resource.uri.",
-      "scope": "step",
-      "type": "str"
-    },
-    {
-      "enum": [],
       "example": {
         "compression": "lz4",
         "sort_cols": [
@@ -1408,14 +1400,6 @@
       "purpose": "SQL params.",
       "scope": "step",
       "type": "dict"
-    },
-    {
-      "enum": [],
-      "example": "sql/orders_extract.sql",
-      "key": "sql.path",
-      "purpose": "Deprecated. Use resource.uri.",
-      "scope": "step",
-      "type": "str"
     },
     {
       "enum": [],

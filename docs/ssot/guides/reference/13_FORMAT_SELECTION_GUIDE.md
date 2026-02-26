@@ -145,6 +145,26 @@ These are not default choices. Use only when ecosystem or contract constraints r
 
 ---
 
+## Repo Inventory (JSON)
+
+These JSON files remain by policy (tool-bound, schema/lock, or generated artifacts).
+
+| Path                                                              | Classification | Rationale                     |
+| ----------------------------------------------------------------- | -------------- | ----------------------------- |
+| `.config/lint/markdown/mermaid.json`                              | Tool-bound     | Mermaid CLI config.           |
+| `packages/di-effect-data/src/di_effect_data/policy/registry.json` | Generated      | Export from TOML registry.    |
+| `resources/locks/release.lock.json`                               | Lock           | Deterministic machine output. |
+| `resources/packs/examples/manifest.json`                          | Dual-format    | JSON export of TOML manifest. |
+| `resources/registry/resources.json`                               | Registry       | Generated resource registry.  |
+| `resources/schema/*.json`                                         | Schema         | JSON schemas.                 |
+| `rules/lint/**/*.json`                                            | Tool artifacts | Lint schemas/baselines.       |
+| `tests/allure_categories.json`                                    | Tool-bound     | Allure configuration.         |
+| `tests/snapshots/**/*.json`                                       | Snapshots      | Test artifacts.               |
+| `tools/likec4/package.json`                                       | Tool-bound     | Node package metadata.        |
+| `tools/likec4/package-lock.json`                                  | Tool-bound     | Node lockfile.                |
+
+---
+
 ## References
 
 - [ADR-021: Configuration Adapter and Syntax Sugar Specification](../../adr/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md)

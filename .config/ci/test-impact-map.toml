@@ -1,0 +1,9 @@
+version = 1
+
+[[mappings]]
+match = "scripts/**"
+tests = ["tests/unit/scripts"]
+
+[[mappings]]
+match = "tools/**"
+tests = ["tests/unit/scripts"]

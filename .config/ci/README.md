@@ -36,7 +36,7 @@ file that matches your hosting platform.
   (coverage fail-under tolerance).
 - Pip-audit defaults are set via `DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT` and
   `DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR` to stabilize networked audits.
-- `run_changed_tests` can use `.config/ci/test-impact-map.json` to map script/tool changes to test
+- `run_changed_tests` can use `.config/ci/test-impact-map.toml` to map script/tool changes to test
   targets; update mappings to match local coverage expectations.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and

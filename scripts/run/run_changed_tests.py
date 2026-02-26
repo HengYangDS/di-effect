@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from fnmatch import fnmatch
 from pathlib import Path
@@ -17,7 +16,8 @@ from typing import Tuple
 
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_toml_file
 from scripts._shared._bootstrap import bootstrap_script
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
@@ -70,7 +70,8 @@ _DEFAULTS = SimpleNamespace(
     evidence_tag=None,
 )
 
-_IMPACT_MAP_PATH = SCRIPT_ROOT / '.config' / 'ci' / 'test-impact-map.json'
+_IMPACT_MAP_TOML = SCRIPT_ROOT / '.config' / 'ci' / 'test-impact-map.toml'
+_IMPACT_MAP_JSON = SCRIPT_ROOT / '.config' / 'ci' / 'test-impact-map.json'
 
 # ============================================================================
 # CLI
@@ -269,10 +270,13 @@ def _normalize_path(path: str) -> str:
 
 def _load_impact_map() -> List[dict]:
     """Load optional test impact mappings."""
-    path = _IMPACT_MAP_PATH
-    if not path.exists():
+    if _IMPACT_MAP_TOML.exists():
+        path = _IMPACT_MAP_TOML
+    elif _IMPACT_MAP_JSON.exists():
+        path = _IMPACT_MAP_JSON
+    else:
         return []
-    data = json.loads(read_text(path, encoding='utf-8'))
+    data = load_toml_file(str(path)) if path.suffix == '.toml' else load_json_file(str(path))
     mappings = data.get('mappings', [])
     normalized: List[dict] = []
     for entry in mappings:

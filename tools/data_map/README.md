@@ -58,7 +58,7 @@ Optional dependencies:
 
 ## Notes
 
-- Sample overrides: `examples/governance_and_quality/data_map_health_overrides.sample.json`.
+- Sample overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`.
 - Health fields are data map extensions, not policy keys; schema lives in
   `docs/ssot/guides/data-platform/90_APPENDIX.md` (Appendix N.2).
 
@@ -66,14 +66,14 @@ Optional dependencies:
 
 ## Environment Variables
 
-| Name                                 | Purpose                                  | Default                                    |
-| ------------------------------------ | ---------------------------------------- | ------------------------------------------ |
-| `DI_EFFECT_DATA_MAP_PATH`            | Snapshot path read by the service        | `var/tools/data_map/data_map.json`         |
-| `DI_EFFECT_DATA_MAP_OUT_DIR`         | Snapshot output directory                | `var/tools/data_map/`                      |
-| `DI_EFFECT_DATA_MAP_HEALTH_PATH`     | Health overrides for snapshot generation | unset                                      |
-| `DI_EFFECT_DATA_MAP_HEALTH_DATASETS` | Dataset ids for override generation      | `ds://market/minute_rt`                    |
-| `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE` | Override template or mapping path        | unset                                      |
-| `DI_EFFECT_DATA_MAP_HEALTH_OUT`      | Overrides output path                    | `var/tools/data_map/health_overrides.json` |
+| Name                                 | Purpose                                              | Default                                    |
+| ------------------------------------ | ---------------------------------------------------- | ------------------------------------------ |
+| `DI_EFFECT_DATA_MAP_PATH`            | Snapshot path read by the service                    | `var/tools/data_map/data_map.json`         |
+| `DI_EFFECT_DATA_MAP_OUT_DIR`         | Snapshot output directory                            | `var/tools/data_map/`                      |
+| `DI_EFFECT_DATA_MAP_HEALTH_PATH`     | Health overrides for snapshot generation (JSON/TOML) | unset                                      |
+| `DI_EFFECT_DATA_MAP_HEALTH_DATASETS` | Dataset ids for override generation                  | `ds://market/minute_rt`                    |
+| `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE` | Override template or mapping path                    | unset                                      |
+| `DI_EFFECT_DATA_MAP_HEALTH_OUT`      | Overrides output path                                | `var/tools/data_map/health_overrides.json` |
 
 ---
 

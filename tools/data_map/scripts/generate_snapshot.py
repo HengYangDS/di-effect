@@ -18,6 +18,8 @@ from typing import Mapping
 # Local Imports
 # ============================================================================
 
+from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.config.env import get_env
 from scripts._shared._bootstrap import bootstrap_repo_paths
 
@@ -42,7 +44,10 @@ def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
         path = REPO_ROOT / path
     if not path.exists():
         return {}
-    payload = json.loads(path.read_text(encoding='utf-8'))
+    if path.suffix in ('.toml', '.tml'):
+        payload = load_toml_file(str(path))
+    else:
+        payload = load_json_file(str(path))
     if not isinstance(payload, Mapping):
         return {}
     return {

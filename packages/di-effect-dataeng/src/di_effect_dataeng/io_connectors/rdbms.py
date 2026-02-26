@@ -21,7 +21,6 @@ from typing import cast
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_dataeng.io_connectors.base import _normalize_rows
 from di_effect_dataeng.io_connectors.base import _resolve_params
@@ -71,9 +70,6 @@ def read_rdbms_source(  # noqa: C901 - explicit connector branching
     resource_uri = metadata.get(RESOURCE_URI)
     sql_path = str(resource_uri) if resource_uri else None
     table = metadata.get('source.table')
-    if RESOURCE_URI not in metadata and SQL_PATH in metadata:
-        message = '{0} is deprecated; use {1}'.format(SQL_PATH, RESOURCE_URI)
-        raise ValueError(message)
     if not sql_path and not table:
         message = 'source.table or {0} is required for rdbms source'.format(RESOURCE_URI)
         raise ValueError(message)

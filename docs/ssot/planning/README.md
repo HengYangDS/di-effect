@@ -1,8 +1,8 @@
 # Planning Directory
 
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-26
 - **Status**: Active
-- **Scope**: SSOT planning docs (ecosystem + alignment + closure + progress)
+- **Scope**: SSOT planning docs (ecosystem + alignment + closure + progress + IR execution)
 - **Reference map**:
   [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -19,6 +19,8 @@
   and boundaries.
 - [00/04_FULL_PICTURE_PROGRESS.md](00/04_FULL_PICTURE_PROGRESS.md): Full-picture architecture map
   and progress ledger.
+- [01/01_IR_EXECUTION_PLAN.md](01/01_IR_EXECUTION_PLAN.md): IR foundation execution plan and
+  migration phases.
 
 ---
 

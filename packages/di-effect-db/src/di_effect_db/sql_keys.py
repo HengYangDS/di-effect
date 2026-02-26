@@ -19,14 +19,12 @@ __all__ = [
     'SQL_DIALECT',
     'SQL_MODE',
     'SQL_PARAMS',
-    'SQL_PATH',
 ]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-SQL_PATH: Final[str] = 'sql.path'
 SQL_DIALECT: Final[str] = 'sql.dialect'
 SQL_MODE: Final[str] = 'sql.mode'
 SQL_PARAMS: Final[str] = 'sql.params'

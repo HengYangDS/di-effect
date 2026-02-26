@@ -40,6 +40,13 @@ XML_PREFIXES = {'.config/'}
 INI_PREFIXES = {'.config/'}
 TOOL_PREFIXES = {'.config/', '.github/', 'tools/'}
 
+DISALLOWED_JSON = {
+    '.config/ci/test-impact-map.json': 'Use .config/ci/test-impact-map.toml instead.',
+    'examples/governance_and_quality/data_map_health_overrides.sample.json': (
+        'Use examples/governance_and_quality/data_map_health_overrides.sample.toml instead.'
+    ),
+}
+
 EXT_ALLOWLIST: Dict[str, Set[str]] = {
     '.yaml': YAML_PREFIXES,
     '.yml': YAML_PREFIXES,
@@ -81,13 +88,7 @@ def _is_allowed(rel: str, ext: str) -> bool:
     return any(rel.startswith(prefix) for prefix in prefixes)
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> int:
-    root = repo_root()
+def _collect_extension_violations(root: Path) -> List[Tuple[str, str]]:
     violations: List[Tuple[str, str]] = []
     for path in _iter_candidates(root):
         try:
@@ -99,26 +100,60 @@ def main() -> int:
             continue
         if not _is_allowed(rel, ext):
             violations.append((rel, ext))
+    return violations
 
-    if not violations:
+
+def _collect_json_violations(root: Path) -> List[Tuple[str, str]]:
+    return [(rel, reason) for rel, reason in DISALLOWED_JSON.items() if (root / rel).exists()]
+
+
+def _emit_allowed_prefixes() -> None:
+    for ext, prefixes in sorted(EXT_ALLOWLIST.items()):
+        prefix_list = ', '.join(sorted(prefixes)) if prefixes else '(none)'
+        emit_line(f'- {ext}: {prefix_list}')
+
+
+def _emit_allowed_root_files() -> None:
+    for name in sorted(ROOT_ALLOWED_FILES):
+        emit_line(f'- {name}')
+
+
+def _emit_violations(
+    violations: List[Tuple[str, str]], json_violations: List[Tuple[str, str]]
+) -> int:
+    if not violations and not json_violations:
         emit_line('Format selection check passed.')
         return 0
 
     emit_line('Format selection violations (use TOML/JSON or tool-bound locations):')
     for rel, ext in sorted(violations):
         emit_line(f'- {rel} ({ext})')
+    if json_violations:
+        emit_line('')
+        emit_line('JSON format violations (migrate to TOML):')
+        for rel, reason in sorted(json_violations):
+            emit_line(f'- {rel}: {reason}')
     emit_line('')
     emit_line('Allowed prefixes by extension:')
-    for ext, prefixes in sorted(EXT_ALLOWLIST.items()):
-        prefix_list = ', '.join(sorted(prefixes)) if prefixes else '(none)'
-        emit_line(f'- {ext}: {prefix_list}')
+    _emit_allowed_prefixes()
     emit_line('')
     emit_line('Allowed root files:')
-    for name in sorted(ROOT_ALLOWED_FILES):
-        emit_line(f'- {name}')
+    _emit_allowed_root_files()
     emit_line('')
     emit_line('See docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md for policy.')
     return 1
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    root = repo_root()
+    violations = _collect_extension_violations(root)
+    json_violations = _collect_json_violations(root)
+    return _emit_violations(violations, json_violations)
 
 
 if __name__ == '__main__':

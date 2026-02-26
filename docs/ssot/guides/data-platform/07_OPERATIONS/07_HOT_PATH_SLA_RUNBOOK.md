@@ -377,9 +377,10 @@ Workflow (minimal):
 - Serve the local API (optional): `python -m tools.data_map.scripts.run_local --serve --port 8000`
 - Manual override flow:
   - Generate overrides: `python -m tools.data_map.scripts.generate_health_overrides`
-  - Apply overrides: set `DI_EFFECT_DATA_MAP_HEALTH_PATH=var/tools/data_map/health_overrides.json`
-    and run `python -m tools.data_map.scripts.generate_snapshot`
-- Seed overrides: `examples/governance_and_quality/data_map_health_overrides.sample.json`
+  - Apply overrides: set `DI_EFFECT_DATA_MAP_HEALTH_PATH` to a JSON/TOML file (for example
+    `var/tools/data_map/health_overrides.json`) and run
+    `python -m tools.data_map.scripts.generate_snapshot`
+- Seed overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`
 
 Schema reference:
 [../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional). Governance

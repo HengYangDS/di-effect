@@ -11,14 +11,12 @@ from typing import List
 import pytest
 
 from di_effect_core.diagnostics.validation import ValidationIssue
-from di_effect_data.metadata_keys import DDB_SCRIPT_PATH
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_keys import SQL_PATH
 from di_effect_data.metadata_policy.core import validate_policy_semantics
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.defaults import ALLOW_ALL_METADATA_REGISTRY
@@ -31,8 +29,6 @@ from di_effect_data.metadata_registry.parsing import is_valid_metadata_key
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.metadata_validation import _validate_value_type
 from di_effect_data.metadata_validation import validate_metadata
-from di_effect_stdlib.resources import build_ddb_logical_path
-from di_effect_stdlib.resources import build_sql_logical_path
 
 SQL_RESOURCE_URI = 'res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1'
 DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
@@ -647,9 +643,9 @@ def test_validate_step_semantics_kafka_requires_params():
 def test_validate_step_semantics_sql_ddb_cache_obs():
     issues = validate_metadata(
         {
-            SQL_PATH: build_sql_logical_path(name='extract'),
+            SQL_DIALECT: 'postgres',
             SQL_MODE: 'extract',
-            DDB_SCRIPT_PATH: build_ddb_logical_path(name='job'),
+            DDB_TARGET_TABLE: 'orders',
             'cache.ttl_s': 0,
             'obs.volume.min': 10,
             'obs.volume.max': 5,
@@ -659,12 +655,10 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
         scope='step',
     )
     messages = [issue.message for issue in issues]
-    assert any('{0} is deprecated'.format(SQL_PATH) in msg for msg in messages)
     assert any('resource.uri is required for SQL steps' in msg for msg in messages)
     assert any('{0} requires {1}'.format(SQL_MODE, RESOURCE_URI) in msg for msg in messages)
-    assert any('{0} is deprecated'.format(DDB_SCRIPT_PATH) in msg for msg in messages)
     assert any(
-        '{0} is required when {1} is set'.format(DDB_TARGET_TABLE, RESOURCE_URI) in msg
+        '{0} is required when {1} is set'.format(RESOURCE_URI, DDB_TARGET_TABLE) in msg
         for msg in messages
     )
     assert any('cache.ttl_s must be positive' in msg for msg in messages)
@@ -684,6 +678,20 @@ def test_validate_step_semantics_sql_ddb_cache_obs():
     assert any(
         '{0} is required when {1} is set'.format(RESOURCE_URI, DDB_TARGET_TABLE) in msg
         for msg in messages
+    )
+
+    issues = validate_metadata(
+        {
+            RESOURCE_URI: DDB_RESOURCE_URI,
+            RESOURCE_TYPE: 'ddb',
+        },
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        scope='step',
+    )
+    assert any(
+        '{0} is required when {1} is set'.format(DDB_TARGET_TABLE, RESOURCE_URI) in issue.message
+        for issue in issues
     )
 
     issues = validate_metadata(

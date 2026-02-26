@@ -735,8 +735,8 @@ Notes:
 - If `health_weights` is omitted, use the runbook defaults.
 - Changes are owned by platform/governance and audited like SLO overrides.
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` in
-  `python -m tools.data_map.scripts.generate_snapshot`.
-- Sample overrides: `examples/governance_and_quality/data_map_health_overrides.sample.json`.
+  `python -m tools.data_map.scripts.generate_snapshot` (JSON/TOML supported).
+- Sample overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`.
 - Generator: `python -m tools.data_map.scripts.generate_health_overrides`.
 
 Operational anchor:

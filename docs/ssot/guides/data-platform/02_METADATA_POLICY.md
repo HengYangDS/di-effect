@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-26
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -13,7 +13,7 @@
 
 - [Signals vs Metadata Keys (Canonical)](#signals-vs-metadata-keys-canonical)
 - [Script Parameter Contract and Binding](#script-parameter-contract-and-binding)
-- [SQL/DolphinDB Script Migration Checklist](#sqldolphindb-script-migration-checklist)
+- [Resource URI Enforcement Checklist](#resource-uri-enforcement-checklist)
 - [Config Overrides and Validation Order](#config-overrides-and-validation-order)
 - [Runtime Policy Evaluation Order](#runtime-policy-evaluation-order)
 - [Caching, Resources, SLA, Schema, Retention, Governance](#caching-resources-sla-schema-retention-governance)
@@ -74,20 +74,22 @@ Rules:
 
 ---
 
-## SQL/DolphinDB Script Migration Checklist
+## Resource URI Enforcement Checklist
 
-> **Goal**: Replace legacy SQL path and DDB script path metadata keys with resource URIs without
-> breaking runs.
+> **Goal**: Enforce `resource.uri`-only scripts and remove legacy path keys without breaking runs.
 
-1. Inventory pipelines using legacy SQL path or DDB script path metadata keys (CI gate
-   `check_script_literals` fails).
+1. Inventory pipelines using legacy script path metadata keys (CI gate `check_script_literals`
+   fails).
 2. Register scripts in resource packs and add `resource.uri` (use `res://<pack>/<path>@<version>`).
 3. Set `resource.type=sql` or `resource.type=ddb` and remove legacy keys.
 4. Update YAML overrides and runtime metadata to pass `resource.uri`; keep
    `sql.params`/`ddb.params`.
 5. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
-6. Canary a run and verify `di-effect resources resolve` points at the expected file.
-7. Remove legacy file paths from docs/examples and update script registry references.
+6. Verify strict resource resolution is enabled by default; only set `DI_EFFECT_RESOURCE_LEGACY=1`
+   for short-lived legacy fallbacks.
+7. Canary a run and verify `di-effect resources resolve` points at the expected file.
+8. Remove legacy file paths from docs/examples and update script registry references.
+9. Confirm no legacy script path keys remain in pipelines, overrides, or docs.
 
 ---
 
@@ -184,12 +186,19 @@ Notes:
 
 - Use `workload.class` with `resource.queue` and `resource.concurrency`.
 - Keep legal hold decisions in audit logs.
+- Resource resolution is strict by default; allow legacy lookups only when explicitly enabled.
 
 ---
 
 ## Config, YAML Overrides, Secrets
 
 > **Goal**: Keep config external and typed; allow env overrides without moving logic out of code.
+
+Format policy:
+
+- TOML is the authoring format for SSOT config, manifests, and pack metadata.
+- JSON is reserved for generated or machine-consumed artifacts (registries, locks, schemas).
+- YAML is limited to environment overlays and runtime overrides, not SSOT.
 
 Typed config (example):
 

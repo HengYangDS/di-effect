@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADR)
 
-- **Last Updated**: 2026-01-27
+- **Last Updated**: 2026-02-26
 - **Scope**: ADR index and reading guide
 - **Status**: Active
 - **Reference map**:
@@ -31,21 +31,22 @@ This directory contains ADRs for the di-effect-core framework.
 
 ### P1 - Recommended
 
-| ADR                                                 | Title                                        | Topic                 | Status   |
-| --------------------------------------------------- | -------------------------------------------- | --------------------- | -------- |
-| [ADR-003](./ADR-003-EFFECT_STANDARDIZATION.md)      | Core Effect Type Standardization             | Type system           | Accepted |
-| [ADR-006](./ADR-006-CONSTRUCTOR_INJECTION.md)       | Constructor Injection Strategy               | Dependency injection  | Accepted |
-| [ADR-031](./ADR-031-FIELD_CAPABILITY_ABSORPTION.md) | No-Facade Field Capability Absorption        | Capability absorption | Accepted |
-| [ADR-007](./ADR-007-EXCEPTIONS_IMPLEMENTATION.md)   | Framework Exceptions Taxonomy                | Error system          | Accepted |
-| [ADR-008](./ADR-008-BACKPORTS_INTEGRATION.md)       | Backports Integration                        | Compatibility         | Accepted |
-| [ADR-010](./ADR-010-ASYNC_PROCESSING.md)            | Async Injector Architecture                  | Concurrency           | Accepted |
-| [ADR-011](./ADR-011-OBSERVABILITY_STRATEGY.md)      | Observability Strategy                       | Observability         | Accepted |
-| [ADR-012](./ADR-012-THREAD_SAFETY.md)               | Thread Safety Strategy                       | Concurrency           | Accepted |
-| [ADR-013](./ADR-013-PROGRESSIVE_COMPILATION.md)     | Progressive Execution Plan Compilation       | Performance           | Accepted |
-| [ADR-020](./ADR-020-ENTERPRISE_ARCHITECTURE.md)     | Enterprise Architecture and Ecosystem Layout | Ecosystem planning    | Accepted |
-| [ADR-025](./ADR-025-OPTIONAL-DEPENDENCIES.md)       | Optional Dependency Resolution Policy        | Dependency management | Accepted |
-| [ADR-027](./ADR-027-HOOK_CONTRACTS.md)              | Hook Contracts and Event Taxonomy            | Observability         | Accepted |
-| [ADR-034](./ADR-034-PIPELINE_DSL_SPECIFICATION.md)  | Pipeline DSL Extension Contract              | Pipeline DSL          | Accepted |
+| ADR                                                      | Title                                        | Topic                 | Status   |
+| -------------------------------------------------------- | -------------------------------------------- | --------------------- | -------- |
+| [ADR-003](./ADR-003-EFFECT_STANDARDIZATION.md)           | Core Effect Type Standardization             | Type system           | Accepted |
+| [ADR-006](./ADR-006-CONSTRUCTOR_INJECTION.md)            | Constructor Injection Strategy               | Dependency injection  | Accepted |
+| [ADR-031](./ADR-031-FIELD_CAPABILITY_ABSORPTION.md)      | No-Facade Field Capability Absorption        | Capability absorption | Accepted |
+| [ADR-007](./ADR-007-EXCEPTIONS_IMPLEMENTATION.md)        | Framework Exceptions Taxonomy                | Error system          | Accepted |
+| [ADR-008](./ADR-008-BACKPORTS_INTEGRATION.md)            | Backports Integration                        | Compatibility         | Accepted |
+| [ADR-010](./ADR-010-ASYNC_PROCESSING.md)                 | Async Injector Architecture                  | Concurrency           | Accepted |
+| [ADR-011](./ADR-011-OBSERVABILITY_STRATEGY.md)           | Observability Strategy                       | Observability         | Accepted |
+| [ADR-012](./ADR-012-THREAD_SAFETY.md)                    | Thread Safety Strategy                       | Concurrency           | Accepted |
+| [ADR-013](./ADR-013-PROGRESSIVE_COMPILATION.md)          | Progressive Execution Plan Compilation       | Performance           | Accepted |
+| [ADR-020](./ADR-020-ENTERPRISE_ARCHITECTURE.md)          | Enterprise Architecture and Ecosystem Layout | Ecosystem planning    | Accepted |
+| [ADR-025](./ADR-025-OPTIONAL-DEPENDENCIES.md)            | Optional Dependency Resolution Policy        | Dependency management | Accepted |
+| [ADR-027](./ADR-027-HOOK_CONTRACTS.md)                   | Hook Contracts and Event Taxonomy            | Observability         | Accepted |
+| [ADR-034](./ADR-034-PIPELINE_DSL_SPECIFICATION.md)       | Pipeline DSL Extension Contract              | Pipeline DSL          | Accepted |
+| [ADR-042](./ADR-042-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md) | Unified IR Foundation and Audit Envelope     | IR + governance       | Draft    |
 
 ### P2 - Extensions and optional
 

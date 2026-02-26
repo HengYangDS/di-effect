@@ -15,7 +15,6 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from di_effect_db.sql_builder import build_select_sql
 from examples.data_ingestion._rdbms_connector.constants import DB_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._rdbms_connector.constants import PIPELINE_NAME
@@ -23,7 +22,7 @@ from examples.data_ingestion._rdbms_connector.constants import SINK_CSV_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import SINK_DATABASE
 from examples.data_ingestion._rdbms_connector.constants import SINK_DDB_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import SINK_TABLE
-from examples.data_ingestion._rdbms_connector.constants import SQL_FILENAME
+from examples.data_ingestion._rdbms_connector.constants import SQL_RESOURCE_URI
 from examples.data_ingestion._rdbms_connector.steps import transform_bars
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
@@ -35,11 +34,6 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
     """Build the RDBMS connector pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
-    sql_path = base_dir / SQL_FILENAME
-    sql_path.write_text(
-        build_select_sql('daily_prices', ['*']),
-        encoding='utf-8',
-    )
     source = rdbms_source(
         table='daily_prices',
         database=str(base_dir / DB_FILENAME),
@@ -55,7 +49,7 @@ def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
         name='extract_rdbms',
         source=source,
         outputs=('bars_raw',),
-        metadata={RESOURCE_URI: str(sql_path), SQL_DIALECT: 'mysql'},
+        metadata={RESOURCE_URI: SQL_RESOURCE_URI, SQL_DIALECT: 'mysql'},
     )
     load_ddb = load_step(
         name='load_ddb',

@@ -16,14 +16,13 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline
-from di_effect_db.sql_builder import build_select_sql
 from examples.data_fusion._multi_source_fusion.constants import DEFAULT_TRADE_DATE
 from examples.data_fusion._multi_source_fusion.constants import FUSED_CSV_FILENAME
 from examples.data_fusion._multi_source_fusion.constants import FUSED_DDB_FILENAME
 from examples.data_fusion._multi_source_fusion.constants import PIPELINE_NAME
 from examples.data_fusion._multi_source_fusion.constants import SINK_DATABASE
 from examples.data_fusion._multi_source_fusion.constants import SINK_TABLE
-from examples.data_fusion._multi_source_fusion.constants import SQL_FILENAME
+from examples.data_fusion._multi_source_fusion.constants import SQL_RESOURCE_URI
 from examples.data_fusion._multi_source_fusion.steps import merge_bars
 from examples.solutions.data_platform._shared._run_context_utils import build_run_context
 
@@ -35,17 +34,11 @@ from examples.solutions.data_platform._shared._run_context_utils import build_ru
 def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
     """Build the multi-source fusion pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
-    sql_path = base_dir / SQL_FILENAME
-    sql_path.write_text(
-        build_select_sql('daily_bars', ['*']),
-        encoding='utf-8',
-    )
-
     extract_rdbms = extract_step(
         name='extract_rdbms',
         source=rdbms_source(table='daily_bars', database=str(db_path)),
         outputs=('bars_rdbms',),
-        metadata={RESOURCE_URI: str(sql_path), SQL_DIALECT: 'mysql'},
+        metadata={RESOURCE_URI: SQL_RESOURCE_URI, SQL_DIALECT: 'mysql'},
     )
     extract_csv = extract_step(
         name='extract_csv',

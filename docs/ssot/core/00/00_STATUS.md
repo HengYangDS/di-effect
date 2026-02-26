@@ -46,8 +46,8 @@ aligned with SSOT.
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md)                                                                              | 999   | Plugin system, testing standards                   |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)                                          | 1126  | Advanced feature implementation                    |
 | [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 179   | 4-phase implementation roadmap + type system guide |
-| [adr/README.md](../../adr/README.md)                                                                                                                                             | 150   | 35 ADR decisions                                   |
-| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 29    | Planning overview (landing summary)                |
+| [adr/README.md](../../adr/README.md)                                                                                                                                             | 151   | 35 ADR decisions                                   |
+| [../../planning/README.md](../../planning/README.md)                                                                                                                             | 31    | Planning overview (landing summary)                |
 
 **Counts**: see [../README.md](../README.md) Document Statistics
 

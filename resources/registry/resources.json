@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-02-26T06:39:19Z",
+  "generated_at": "2026-02-26T08:24:27Z",
   "resources": [
     {
       "cid": "sha256:19195b1005b9e36d1b28a148c0cee9bad38176fbf682daf131625c11f3714809",
@@ -111,6 +111,36 @@
       ],
       "type": "sql",
       "uri": "res://di-effect/examples/sql/common/examples/market/cdc_events@v1",
+      "version": "v1"
+    },
+    {
+      "cid": "sha256:9c83400e5de26548668a2986f4c336d9e899feff9a4cbe968940ffb5eae5716a",
+      "dialect": "common",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "scripts/sql/common/examples/market/daily_bars.sql",
+      "tags": [
+        "examples",
+        "sql",
+        "market"
+      ],
+      "type": "sql",
+      "uri": "res://di-effect/examples/sql/common/examples/market/daily_bars@v1",
+      "version": "v1"
+    },
+    {
+      "cid": "sha256:32e0d7cb3545970b35c292e2763bd0d88d530d65c1d84fa9d318cb589ab3b1f4",
+      "dialect": "common",
+      "owner": "examples",
+      "pack": "examples",
+      "path": "scripts/sql/common/examples/market/daily_prices.sql",
+      "tags": [
+        "examples",
+        "sql",
+        "market"
+      ],
+      "type": "sql",
+      "uri": "res://di-effect/examples/sql/common/examples/market/daily_prices@v1",
       "version": "v1"
     },
     {

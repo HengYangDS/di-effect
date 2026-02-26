@@ -22,6 +22,9 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.result.base import Result
+from di_effect_data.ir.runtime import emit_pipeline_ir
+from di_effect_data.ir.runtime import get_ir_mode
+from di_effect_data.ir.runtime import should_emit_ir
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
@@ -50,12 +53,21 @@ __all__ = [
 
 @attrs.frozen
 class PipelinePlan:
-    """Compiled pipeline with deterministic ordering."""
+    """Compiled pipeline with deterministic ordering.
+
+    Attributes:
+        spec (PipelineSpec): Pipeline specification.
+        computations (PMap[str, Computation]): Computation map keyed by step name.
+        order (Tuple[str, ...]): Deterministic step order.
+        edges (Tuple[Edge, ...]): Deterministic edge list.
+        ir (Optional[Mapping[str, object]]): Optional IR artifacts payload.
+    """
 
     spec: PipelineSpec
     computations: PMap[str, Computation]
     order: Tuple[str, ...]
     edges: Tuple[Edge, ...]
+    ir: Optional[Mapping[str, object]] = None
 
     def ordered_steps(self) -> Tuple[StepSpec, ...]:
         """Return ordered step specs."""
@@ -89,6 +101,9 @@ class PipelineCompiler:
 
         Returns:
             Compiled pipeline plan.
+
+        Raises:
+            RuntimeError: Raised when IR emission fails in ir_first mode.
         """
         spec.assert_valid(
             registry=registry,
@@ -96,6 +111,19 @@ class PipelineCompiler:
             profile=profile,
             policy_engine=policy_engine,
         )
+        ir_mode = get_ir_mode()
+        ir_artifacts = None
+        if should_emit_ir(ir_mode):
+            try:
+                ir_artifacts = emit_pipeline_ir(
+                    spec,
+                    registry=registry,
+                    profile=profile,
+                    ir_mode=ir_mode,
+                )
+            except Exception as exc:
+                if ir_mode == 'ir_first':
+                    raise RuntimeError('IR emission failed in ir_first mode') from exc
         computations = pmap({step.name: step.to_computation() for step in spec.steps})
         order = spec.ordered_step_names()
         edges = spec.deterministic_edges()
@@ -104,6 +132,7 @@ class PipelineCompiler:
             computations=computations,
             order=order,
             edges=edges,
+            ir=ir_artifacts,
         )
 
 

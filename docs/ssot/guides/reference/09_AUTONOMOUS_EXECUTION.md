@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-26
 - **Owner**: Architecture Committee
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
@@ -119,7 +119,22 @@ Default flags:
 
 ---
 
-## 8. Review Checklist
+## 8. Session Closure
+
+> **Section Goal**: Ensure autonomous runs conclude with a consistent, actionable summary.
+
+- Every autonomous run ends with a concise summary that includes:
+  - Completed work (files touched, runbooks invoked).
+  - Key decisions (with evidence references).
+  - Assumptions/evidence tag and location (`var/evidence/<tag>/`).
+  - Risks/blocks that require confirmation.
+  - Next steps (1-3 prioritized items).
+- If blocked, summarize progress and ask a minimal question set (1-3 items) with a recommended
+  default per question.
+
+---
+
+## 9. Review Checklist
 
 > **Section Goal**: Provide a closing checklist for autonomous runs.
 

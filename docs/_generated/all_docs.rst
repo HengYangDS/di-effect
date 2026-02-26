@@ -312,6 +312,7 @@ All Docs
    ../ssot/adr/ADR-034-PIPELINE_DSL_SPECIFICATION
    ../ssot/adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT
    ../ssot/adr/ADR-036-RESOURCE_LIMITS_PLACEMENT
+   ../ssot/adr/ADR-042-IR_FOUNDATION_AND_AUDIT_ENVELOPE
    ../ssot/adr/ADR_AUDIT_REPORT
    ../ssot/adr/ADR_DEPENDENCY_MAP
    ../ssot/adr/ADR_INDEX
@@ -434,4 +435,5 @@ All Docs
    ../ssot/planning/00/03_CLOSED_LOOP_CHECKLIST
    ../ssot/planning/00/04_FULL_PICTURE_PROGRESS
    ../ssot/planning/00/05_ECOSYSTEM_PLAN_APPENDIX
+   ../ssot/planning/01/01_IR_EXECUTION_PLAN
    ../ssot/planning/README
