@@ -1,0 +1,204 @@
+"""Doctor format command registration.
+
+Responsibility: Register the format diagnostic command with the doctor CLI.
+Usage: Imported by the doctor app builder.
+Boundary: Does not mutate repository state.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import Any
+from typing import Dict
+from typing import List
+from typing import Optional
+
+from typer import Exit
+
+from di_effect_cli.cli import rich_print
+from di_effect_cli.doctor import scaffold
+from di_effect_cli.doctor.serializers import emit_json
+from di_effect_cli.format_selection import DISALLOWED_JSON
+from di_effect_cli.format_selection import EXT_ALLOWLIST
+from di_effect_cli.format_selection import JSON_ALLOWED_FILES
+from di_effect_cli.format_selection import JSON_ALLOWED_PREFIXES
+from di_effect_cli.format_selection import TOOL_PREFIXES
+from di_effect_cli.format_selection import _is_lock_path
+from di_effect_cli.format_selection import _is_schema_path
+from di_effect_cli.format_selection import _is_test_path
+from di_effect_cli.format_selection import allowed_prefixes_for_extension
+from di_effect_cli.format_selection import is_extension_allowed
+from di_effect_cli.format_selection import is_json_allowed
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'register_format_command',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def register_format_command(doctor: Any, typer: Any) -> None:
+    """Register the format command with the doctor CLI.
+
+    Args:
+        doctor (Any): Typer app for doctor commands.
+        typer (Any): Typer module for CLI options.
+    """
+    path_option = typer.Option(..., '--path', help='Path to inspect.')
+    json_option = typer.Option(False, '--json', help='Emit diagnostics as JSON.')
+    strict_option = typer.Option(
+        False,
+        '--strict',
+        '--check',
+        help='Exit non-zero when policy violations are detected.',
+    )
+
+    @doctor.command('format')
+    def format_command(
+        path: str = path_option,
+        json_output: bool = json_option,
+        strict: bool = strict_option,
+    ) -> None:
+        """Inspect a path and report format policy guidance.
+
+        Args:
+            path (str): Path to inspect.
+            json_output (bool): Emit diagnostics as JSON.
+            strict (bool): Exit non-zero when violations are detected.
+
+        Raises:
+            Exit: Raised when strict is enabled and violations are detected.
+        """
+        root = scaffold.find_repo_root()
+        target = Path(path).expanduser()
+        if not target.is_absolute():
+            target = (Path.cwd() / target).resolve()
+        rel = _format_rel(target, root)
+        ext = target.suffix.lower()
+        exists = target.exists()
+        recommendation = _recommend_format(rel, ext)
+        violations = _policy_violations(rel, ext)
+        steps = _next_steps(rel, ext, violations)
+        payload = {
+            'path': rel,
+            'absolute_path': target.as_posix(),
+            'repo_root': root.as_posix() if root else None,
+            'exists': exists,
+            'extension': ext or '',
+            'recommended_format': recommendation.get('format'),
+            'rationale': recommendation.get('rationale'),
+            'policy_status': 'ok' if not violations else 'violation',
+            'violations': violations,
+            'next_steps': steps,
+            'allowlist': {
+                'json_allowed': rel in JSON_ALLOWED_FILES
+                or any(rel.startswith(prefix) for prefix in JSON_ALLOWED_PREFIXES),
+                'extension_allowed': is_extension_allowed(rel, ext) if ext else True,
+            },
+        }
+        if json_output:
+            emit_json(payload)
+            if strict and violations:
+                raise Exit(code=1)
+            return
+        rich_print(f'Path: {payload["path"]}')
+        rich_print(f'Exists: {payload["exists"]}')
+        rich_print(f'Extension: {payload["extension"] or "-"}')
+        rich_print(
+            'Recommended: {0} ({1})'.format(
+                payload['recommended_format'],
+                payload['rationale'],
+            )
+        )
+        rich_print(f'Policy status: {payload["policy_status"]}')
+        if violations:
+            rich_print('Violations:')
+            for item in violations:
+                rich_print(f'- {item}')
+        rich_print('Next steps:')
+        for item in steps:
+            rich_print(f'- {item}')
+        if strict and violations:
+            raise Exit(code=1)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _format_rel(path: Path, root: Optional[Path]) -> str:
+    if root is None:
+        return path.as_posix()
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _is_tool_bound(rel: str, ext: str) -> bool:
+    if ext in EXT_ALLOWLIST:
+        return True
+    return any(rel.startswith(prefix) for prefix in TOOL_PREFIXES)
+
+
+def _recommend_format(rel: str, ext: str) -> Dict[str, str]:
+    if ext == '.toml':
+        return {'format': 'toml', 'rationale': 'Repo default for human-authored config.'}
+    if ext in ('.yaml', '.yml'):
+        return {'format': 'yaml', 'rationale': 'Tool-bound YAML format.'}
+    if ext == '.json':
+        if _is_schema_path(rel) or _is_lock_path(rel) or _is_test_path(rel):
+            return {'format': 'json', 'rationale': 'Machine output, schema, or test artifact.'}
+        if is_json_allowed(rel):
+            return {'format': 'json', 'rationale': 'Allowlisted JSON artifact.'}
+        return {'format': 'toml', 'rationale': 'Prefer TOML for repo-authored config.'}
+    if ext in EXT_ALLOWLIST:
+        return {'format': ext.lstrip('.'), 'rationale': 'Tool-bound or schema-driven format.'}
+    if _is_tool_bound(rel, ext):
+        return {'format': 'tool-format', 'rationale': 'Tool-bound location or extension.'}
+    return {'format': 'toml', 'rationale': 'Default repo format for human-authored config.'}
+
+
+def _policy_violations(rel: str, ext: str) -> List[str]:
+    violations: List[str] = []
+    if ext in EXT_ALLOWLIST and not is_extension_allowed(rel, ext):
+        allowed = ', '.join(sorted(allowed_prefixes_for_extension(ext)))
+        if allowed:
+            violations.append(f'{ext} only allowed under: {allowed}')
+        else:
+            violations.append(f'{ext} is not allowed at this location.')
+    if ext == '.json':
+        if rel in DISALLOWED_JSON:
+            violations.append(DISALLOWED_JSON[rel])
+        elif not is_json_allowed(rel):
+            violations.append('JSON allowlist violation (move or migrate to TOML).')
+    return violations
+
+
+def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
+    if not violations:
+        return ['No action required.']
+    steps: List[str] = []
+    if ext == '.json':
+        if rel in DISALLOWED_JSON:
+            steps.append('Migrate to TOML and remove the JSON file.')
+        else:
+            steps.append('Migrate to TOML or move under an allowlisted prefix.')
+            steps.append('If JSON must remain, update the allowlist and SSOT format guide.')
+    elif ext in ('.yaml', '.yml'):
+        steps.append('Move under a tool-bound prefix or migrate to TOML.')
+    elif ext in EXT_ALLOWLIST:
+        steps.append('Move under allowed prefixes or convert to TOML.')
+    else:
+        steps.append('Follow the format selection guide for new artifacts.')
+    steps.append('Reference: docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md')
+    return steps

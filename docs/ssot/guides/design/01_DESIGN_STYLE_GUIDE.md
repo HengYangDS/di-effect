@@ -1,7 +1,7 @@
 # Design Document Style Guide
 
 - **Version**: 1.24
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-26
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
@@ -355,7 +355,7 @@ Examples:
 
 ### 6.3 Full Template
 
-Use the complete ADR template: [ADR_TEMPLATE.md](../../adr/ADR_TEMPLATE.md)
+Use the complete ADR template: [ADR_TEMPLATE.md](../../adr/templates/ADR_TEMPLATE.md)
 
 The template includes:
 

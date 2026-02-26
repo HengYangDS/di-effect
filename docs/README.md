@@ -95,7 +95,7 @@ Research (Exploration) -> POC Validation -> Evidence Pack -> SSOT Proposal -> AD
 
 ### Write a New ADR
 
-1. Use template: [ADR Template](ssot/adr/ADR_TEMPLATE.md)
+1. Use template: [ADR Template](ssot/adr/templates/ADR_TEMPLATE.md)
 2. Check dependencies: [ADR Dependency Map](ssot/adr/ADR_DEPENDENCY_MAP.md)
 3. Follow style guide: [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
 4. Register document: [REGISTRY.md](ssot/REGISTRY.md)
@@ -184,7 +184,7 @@ Documentation guidelines:
 
 - SSOT: follow [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
 - Research: see existing [research documents](research/README.md) for structure reference
-- ADRs: use [ADR Template](ssot/adr/ADR_TEMPLATE.md)
+- ADRs: use [ADR Template](ssot/adr/templates/ADR_TEMPLATE.md)
 - All docs: register in [REGISTRY.md](ssot/REGISTRY.md)
 
 Contribution workflow:

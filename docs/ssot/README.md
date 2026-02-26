@@ -1,7 +1,7 @@
 # DI+Effect Framework - SSOT Design Documentation
 
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-26
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
@@ -78,7 +78,7 @@ Key ADRs:
 - [Dependency Map](adr/ADR_DEPENDENCY_MAP.md) - ADR dependencies
 - [Audit Report](adr/ADR_AUDIT_REPORT.md) - Consistency audit
 
-**Template**: [ADR_TEMPLATE.md](adr/ADR_TEMPLATE.md)
+**Template**: [ADR_TEMPLATE.md](adr/templates/ADR_TEMPLATE.md)
 
 ### Guides (87 documents)
 

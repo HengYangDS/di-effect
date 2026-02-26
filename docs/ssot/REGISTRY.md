@@ -162,7 +162,7 @@ Rules:
 | DOC-ADR-038 | adr/ADR_AUDIT_REPORT.md                         | ADR      | Active     |       |
 | DOC-ADR-039 | adr/ADR_DEPENDENCY_MAP.md                       | ADR      | Active     |       |
 | DOC-ADR-040 | adr/ADR_INDEX.md                                | ADR      | Active     |       |
-| DOC-ADR-041 | adr/ADR_TEMPLATE.md                             | Template | Draft      |       |
+| DOC-ADR-041 | adr/templates/ADR_TEMPLATE.md                   | Template | Draft      |       |
 | DOC-ADR-042 | adr/README.md                                   | Index    | Active     |       |
 
 ### 4.4 Guides

@@ -11,6 +11,8 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_cli.format_selection import DISALLOWED_JSON
+from di_effect_cli.format_selection import is_json_allowed
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
@@ -23,11 +25,11 @@ from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
 from scripts._shared._evidence import EvidenceSession
 from scripts._shared._evidence import validate_evidence_options
+from scripts._shared._format_selection import collect_extension_violations
 from scripts._shared._git_utils import git_ls_files
 from scripts._shared._script_utils import ensure_output_file
 from scripts._shared._script_utils import format_path
 from scripts._shared._script_utils import repo_root
-from scripts.checks import check_format_selection
 from scripts.checks import check_script_literals
 
 # ============================================================================
@@ -132,13 +134,6 @@ def run(
 # ============================================================================
 
 
-def _format_rel(path: Path, root: Path) -> str:
-    try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
-        return path.as_posix()
-
-
 def _collect_format_selection(root: Path) -> Dict[str, object]:
     json_paths = (
         git_ls_files(
@@ -153,18 +148,17 @@ def _collect_format_selection(root: Path) -> Dict[str, object]:
     allowlist_violations: List[str] = []
     disallowed: List[Dict[str, str]] = []
     for path in json_paths:
-        rel = _format_rel(path, root)
-        if rel in check_format_selection.DISALLOWED_JSON:
-            disallowed.append({'path': rel, 'reason': check_format_selection.DISALLOWED_JSON[rel]})
+        rel = format_path(path, root)
+        if rel in DISALLOWED_JSON:
+            disallowed.append({'path': rel, 'reason': DISALLOWED_JSON[rel]})
             continue
-        if check_format_selection._is_json_allowed(rel):
+        if is_json_allowed(rel):
             allowed += 1
         else:
             allowlist_violations.append(rel)
 
     extension_violations = [
-        {'path': rel, 'extension': ext}
-        for rel, ext in check_format_selection._collect_extension_violations(root)
+        {'path': rel, 'extension': ext} for rel, ext in collect_extension_violations(root)
     ]
     return {
         'json_total': len(json_paths),
@@ -191,18 +185,18 @@ def _collect_script_literals(root: Path) -> Dict[str, object]:
 def _collect_resource_registry(root: Path) -> Dict[str, object]:
     registry_path = root / 'resources' / 'registry' / 'resources.json'
     if not registry_path.exists():
-        return {'path': _format_rel(registry_path, root), 'missing': True}
+        return {'path': format_path(registry_path, root), 'missing': True}
     try:
         payload = json.loads(read_text(registry_path, encoding='utf-8'))
     except (OSError, json.JSONDecodeError) as exc:
         return {
-            'path': _format_rel(registry_path, root),
+            'path': format_path(registry_path, root),
             'error': f'failed to read: {exc}',
         }
     resources = payload.get('resources')
     count = len(resources) if isinstance(resources, list) else 0
     return {
-        'path': _format_rel(registry_path, root),
+        'path': format_path(registry_path, root),
         'generated_at': payload.get('generated_at'),
         'resource_count': count,
     }
@@ -223,8 +217,8 @@ def _collect_ir_status(root: Path) -> Dict[str, object]:
             content = ''
         query_emission = 'build_query_logical_ir' in content and 'query_logical' in content
     return {
-        'runtime_path': _format_rel(runtime_path, root),
-        'query_path': _format_rel(query_path, root),
+        'runtime_path': format_path(runtime_path, root),
+        'query_path': format_path(query_path, root),
         'runtime_exists': runtime_exists,
         'query_module_exists': query_exists,
         'query_logical_emission': query_emission,

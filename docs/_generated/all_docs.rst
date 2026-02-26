@@ -316,8 +316,8 @@ All Docs
    ../ssot/adr/ADR_AUDIT_REPORT
    ../ssot/adr/ADR_DEPENDENCY_MAP
    ../ssot/adr/ADR_INDEX
-   ../ssot/adr/ADR_TEMPLATE
    ../ssot/adr/README
+   ../ssot/adr/templates/ADR_TEMPLATE
    ../ssot/core/00/00_STATUS
    ../ssot/core/00/01_QUICK_START
    ../ssot/core/00/02_EXAMPLES_FAQ

@@ -13,6 +13,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.format_selection import JSON_ALLOWED_FILES
+from di_effect_cli.format_selection import JSON_ALLOWED_PREFIXES
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
@@ -25,7 +27,6 @@ from scripts._shared._config import apply_cli_options
 from scripts._shared._mdformat_utils import format_markdown
 from scripts._shared._mdformat_utils import resolve_mdformat_config_dir
 from scripts._shared._script_utils import repo_root
-from scripts.checks import check_format_selection
 
 # ============================================================================
 # Config
@@ -40,6 +41,10 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'packages/di-effect-data/src/di_effect_data/policy/registry.json': (
         'Generated',
         'Export from TOML registry.',
+    ),
+    'resources/locks/format-compliance.baseline.json': (
+        'Baseline',
+        'Tracked format compliance baseline.',
     ),
     'resources/locks/release.lock.json': ('Lock', 'Deterministic machine output.'),
     'resources/packs/examples/manifest.json': ('Dual-format', 'JSON export of TOML manifest.'),
@@ -92,8 +97,8 @@ def run(
 
 
 def _ensure_metadata() -> None:
-    allowed_files = set(check_format_selection.JSON_ALLOWED_FILES)
-    allowed_prefixes = set(check_format_selection.JSON_ALLOWED_PREFIXES)
+    allowed_files = set(JSON_ALLOWED_FILES)
+    allowed_prefixes = set(JSON_ALLOWED_PREFIXES)
 
     missing_files = sorted(allowed_files - set(FILE_METADATA))
     extra_files = sorted(set(FILE_METADATA) - allowed_files)
@@ -116,11 +121,11 @@ def _format_table() -> List[str]:
         '| --- | --- | --- | --- |',
     ]
 
-    for path in sorted(check_format_selection.JSON_ALLOWED_FILES):
+    for path in sorted(JSON_ALLOWED_FILES):
         classification, rationale = FILE_METADATA[path]
         lines.append(f'| `{path}` | file | {classification} | {rationale} |')
 
-    for prefix in sorted(check_format_selection.JSON_ALLOWED_PREFIXES):
+    for prefix in sorted(JSON_ALLOWED_PREFIXES):
         display, classification, rationale = PREFIX_METADATA[prefix]
         lines.append(f'| `{display}` | prefix | {classification} | {rationale} |')
 

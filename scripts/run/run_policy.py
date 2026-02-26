@@ -1051,6 +1051,11 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_format_selection.py'],
             requires=['text'],
         ),
+        _make_step(
+            'Check format template schema',
+            [sys.executable, 'scripts/checks/check_format_template_schema.py'],
+            requires=['text'],
+        ),
         _make_step('Check var layout', [sys.executable, 'scripts/checks/check_var_layout.py']),
         _make_step('Check tools state', [sys.executable, 'scripts/checks/check_tools_state.py']),
         _make_step('Check test layout', [sys.executable, 'scripts/checks/check_test_layout.py']),
@@ -1085,6 +1090,11 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
         _make_step(
             'Generate compliance report',
             [sys.executable, 'scripts/run/run_compliance_report.py'],
+            requires=['text'],
+        ),
+        _make_step(
+            'Generate format migration audit',
+            [sys.executable, 'scripts/maintenance/format_migration_audit.py'],
             requires=['text'],
         ),
         _make_step(

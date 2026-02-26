@@ -1,7 +1,7 @@
 # SSOT Documentation Structure
 
 - **Status**: Active
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-26
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
@@ -22,6 +22,7 @@ docs/ssot/
 ├── index.rst           # Sphinx index
 ├── core/               # Core design (18 docs)
 ├── adr/                # Architecture Decision Records (36 docs)
+│   └── templates/      # ADR templates
 ├── guides/             # Developer guides (74 docs)
 └── planning/           # Roadmap and execution (4 docs)
 ```

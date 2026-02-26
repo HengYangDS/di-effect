@@ -1,7 +1,7 @@
 # Documentation Style Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-22
+- **Last Updated**: 2026-02-26
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 - **Back**: [README.md](README.md)
@@ -60,6 +60,13 @@
 
 - Use canonical thematic breaks (`---`).
 - Do not mix markers; rely on normalization tooling.
+
+### Templates and Placeholders
+
+- Templates live under `docs/ssot/adr/templates/` (other template dirs require SSOT approval).
+- Placeholder tokens (`TODO`, `TBD`, `XXX`, `FIXME`) are allowed only in template directories or
+  fenced code blocks.
+- Placeholder scans use `python -m scripts.maintenance.scan_placeholders`.
 
 ---
 

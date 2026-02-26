@@ -93,7 +93,7 @@ P0 -> P1 -> P2 to build the overall understanding.
 
 ## ADR Format
 
-ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./ADR_TEMPLATE.md)):
+ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./templates/ADR_TEMPLATE.md)):
 
 ```markdown
 # ADR-XXX: Title

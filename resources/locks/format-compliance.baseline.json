@@ -1,0 +1,26 @@
+{
+  "format_selection": {
+    "extension_violations": [],
+    "json_allowed": 19,
+    "json_allowlist_violations": [],
+    "json_disallowed": [],
+    "json_total": 19
+  },
+  "generated_at": "2026-02-26T14:44:52Z",
+  "ir_runtime": {
+    "query_logical_emission": true,
+    "query_module_exists": true,
+    "query_path": "packages/di-effect-data/src/di_effect_data/ir/query.py",
+    "runtime_exists": true,
+    "runtime_path": "packages/di-effect-data/src/di_effect_data/ir/runtime.py"
+  },
+  "resource_registry": {
+    "generated_at": "2026-02-26T08:24:27Z",
+    "path": "resources/registry/resources.json",
+    "resource_count": 17
+  },
+  "script_literals": {
+    "scan_total": 1812,
+    "violations": []
+  }
+}

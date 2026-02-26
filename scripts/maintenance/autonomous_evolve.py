@@ -608,6 +608,10 @@ def _sync_steps() -> List[Dict[str, object]]:
             'command': [sys.executable, 'scripts/run/run_compliance_report.py'],
         },
         {
+            'name': 'format_migration_audit',
+            'command': [sys.executable, 'scripts/maintenance/format_migration_audit.py'],
+        },
+        {
             'name': 'update_design_doc_counts',
             'command': [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
         },

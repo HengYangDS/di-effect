@@ -519,7 +519,10 @@ async def run_async() -> Any:
 
 - Compliance report: `python -m scripts.run.run_compliance_report`.
 - Compliance diff: `python -m scripts.maintenance.diff_compliance_report --baseline <path>`.
+- Migration audit: `python -m scripts.maintenance.format_migration_audit`.
 - Template scaffold: `python -m scripts.maintenance.scaffold_format_templates`.
+- Template schema check: `python -m scripts.checks.check_format_template_schema`.
+- Format advisor: `di-effect doctor format --path <file>`.
 
 ---
 

@@ -1,7 +1,7 @@
 # ADR: Audit Report - di-effect-core End State
 
 - **Status**: Active
-- **Last Updated**: 2026-02-09
+- **Last Updated**: 2026-02-26
 - **Reference map**:
   [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -857,7 +857,7 @@ Primary owner is listed first; secondary references follow when needed.
 | ADR-034: Pipeline DSL Specification              | Extension | PipelineSpec/StepSpec, metadata schema, validation mode, graph separation, compile to core                                    | Accepted |
 | ADR-035: Orchestration Adapter Contract          | Extension | Adapter mapping, policy precedence/conflict rules, runtime context normalization, parity tests, deterministic export ordering | Accepted |
 
-All ADRs are authored in English and follow `ADR_TEMPLATE.md`.
+All ADRs are authored in English and follow `adr/templates/ADR_TEMPLATE.md`.
 
 ---
 
@@ -897,8 +897,8 @@ ADR IDs never change. Reading order remains the SSOT in `ADR_INDEX.md` and is al
    schema, validation mode, and parity tests.
 5. Update the policy registry (SSOT) and regenerate Appendix A as the mirror; update optional JSON
    exports if present; document conflict rules and runtime context normalization.
-6. Use `ADR_TEMPLATE.md` and capture constraints, boundaries, acceptance gates, and migration notes
-   if breaking.
+6. Use `adr/templates/ADR_TEMPLATE.md` and capture constraints, boundaries, acceptance gates, and
+   migration notes if breaking.
 7. Ensure minimal app-facing surface and testability are explicitly preserved; document any added
    steps for application code.
 8. Validate app-layer minimization patterns (Enterprise Positioning Section 9 + Code Examples)

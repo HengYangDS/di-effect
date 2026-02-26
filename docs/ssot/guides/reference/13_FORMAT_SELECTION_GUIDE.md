@@ -155,23 +155,24 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 <!-- format-json-allowlist:start -->
 
-| Path                                                              | Scope  | Classification | Rationale                     |
-| ----------------------------------------------------------------- | ------ | -------------- | ----------------------------- |
-| `.config/lint/markdown/mermaid.json`                              | file   | Tool-bound     | Mermaid CLI config.           |
-| `packages/di-effect-data/src/di_effect_data/policy/registry.json` | file   | Generated      | Export from TOML registry.    |
-| `resources/locks/release.lock.json`                               | file   | Lock           | Deterministic machine output. |
-| `resources/packs/examples/manifest.json`                          | file   | Dual-format    | JSON export of TOML manifest. |
-| `resources/registry/resources.json`                               | file   | Registry       | Generated resource registry.  |
-| `rules/lint/baselines/pydoclint-baseline.json`                    | file   | Tool artifacts | Lint baselines.               |
-| `rules/lint/baselines/vale-baseline.json`                         | file   | Tool artifacts | Lint baselines.               |
-| `rules/lint/module_layout.schema.json`                            | file   | Tool artifacts | Lint schema.                  |
-| `tests/allure_categories.json`                                    | file   | Tool-bound     | Allure configuration.         |
-| `tools/likec4/package-lock.json`                                  | file   | Tool-bound     | Node lockfile.                |
-| `tools/likec4/package.json`                                       | file   | Tool-bound     | Node package metadata.        |
-| `resources/schema/*.json`                                         | prefix | Schema         | JSON schemas.                 |
-| `rules/lint/**/*.json`                                            | prefix | Tool artifacts | Lint schemas/baselines.       |
-| `tests/snapshots/**/*.json`                                       | prefix | Snapshots      | Test artifacts.               |
-| `tools/likec4/**/*.json`                                          | prefix | Tool-bound     | Node tooling artifacts.       |
+| Path                                                              | Scope  | Classification | Rationale                           |
+| ----------------------------------------------------------------- | ------ | -------------- | ----------------------------------- |
+| `.config/lint/markdown/mermaid.json`                              | file   | Tool-bound     | Mermaid CLI config.                 |
+| `packages/di-effect-data/src/di_effect_data/policy/registry.json` | file   | Generated      | Export from TOML registry.          |
+| `resources/locks/format-compliance.baseline.json`                 | file   | Baseline       | Tracked format compliance baseline. |
+| `resources/locks/release.lock.json`                               | file   | Lock           | Deterministic machine output.       |
+| `resources/packs/examples/manifest.json`                          | file   | Dual-format    | JSON export of TOML manifest.       |
+| `resources/registry/resources.json`                               | file   | Registry       | Generated resource registry.        |
+| `rules/lint/baselines/pydoclint-baseline.json`                    | file   | Tool artifacts | Lint baselines.                     |
+| `rules/lint/baselines/vale-baseline.json`                         | file   | Tool artifacts | Lint baselines.                     |
+| `rules/lint/module_layout.schema.json`                            | file   | Tool artifacts | Lint schema.                        |
+| `tests/allure_categories.json`                                    | file   | Tool-bound     | Allure configuration.               |
+| `tools/likec4/package-lock.json`                                  | file   | Tool-bound     | Node lockfile.                      |
+| `tools/likec4/package.json`                                       | file   | Tool-bound     | Node package metadata.              |
+| `resources/schema/*.json`                                         | prefix | Schema         | JSON schemas.                       |
+| `rules/lint/**/*.json`                                            | prefix | Tool artifacts | Lint schemas/baselines.             |
+| `tests/snapshots/**/*.json`                                       | prefix | Snapshots      | Test artifacts.                     |
+| `tools/likec4/**/*.json`                                          | prefix | Tool-bound     | Node tooling artifacts.             |
 
 <!-- format-json-allowlist:end -->
 
@@ -181,12 +182,22 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.run.run_compliance_report` to write
   `var/reports/compliance/format-compliance.json`.
+- Tracked baseline: `resources/locks/format-compliance.baseline.json`.
 - Add `--evidence-tag <tag>` to write `var/evidence/<tag>/compliance-report.log`.
 - Diff against a baseline with
-  `python -m scripts.maintenance.diff_compliance_report --baseline <path>` to write
-  `var/reports/compliance/format-compliance-diff.json`.
+  `python -m scripts.maintenance.diff_compliance_report --baseline resources/locks/format-compliance.baseline.json`
+  to write `var/reports/compliance/format-compliance-diff.json`.
 - `python -m scripts.run.run_policy` generates the report during policy runs.
 - JSON allowlist enforcement lives in `scripts/checks/check_format_selection.py`.
+
+---
+
+## Migration Audit
+
+- Run `python -m scripts.maintenance.format_migration_audit` to write
+  `var/reports/compliance/format-migration-audit.json` and a Markdown backlog report.
+- Use the backlog to prioritize JSON migrations and allowlist updates.
+- `scripts.maintenance.autonomous_evolve` runs this during sync steps.
 
 ---
 
@@ -198,6 +209,8 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
   `var/`.
 - Tracked TOML example: `docs/research/format_templates/config.example.toml` (note: `var/` is not
   versioned).
+- Validate templates with `python -m scripts.checks.check_format_template_schema` (report:
+  `var/reports/compliance/format-template-schema.json`).
 
 ---
 
@@ -207,6 +220,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - `scripts.maintenance.autonomous_evolve` runs the compliance report during sync steps by default.
 - Use evidence tags like `format-audit-YYYYMM` to keep audit history grouped.
 - Use the report to decide whether any JSON migrations are required.
+- Run the migration audit to keep the backlog current.
 
 ---
 

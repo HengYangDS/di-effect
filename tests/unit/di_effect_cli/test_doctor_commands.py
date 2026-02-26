@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 import os
 
 from typer.testing import CliRunner
@@ -593,6 +594,148 @@ def test_init_plugin_creates_files(tmp_path):
     assert result.exit_code == 0
     assert (plugin_dir / 'pyproject.toml').exists()
     assert 'Created:' in result.output
+
+
+def test_format_command_allowlisted_json(tmp_path, monkeypatch):
+    root = tmp_path
+    target = root / 'resources' / 'locks' / 'format-compliance.baseline.json'
+    target.parent.mkdir(parents=True)
+    target.write_text('{}', encoding='utf-8')
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: root)
+    monkeypatch.chdir(root)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'format', '--path', str(target), '--json'],
+    )
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['path'] == 'resources/locks/format-compliance.baseline.json'
+    assert payload['recommended_format'] == 'json'
+    assert payload['policy_status'] == 'ok'
+    assert payload['allowlist']['json_allowed'] is True
+
+
+def test_format_command_strict_json_violation(tmp_path, monkeypatch):
+    root = tmp_path
+    target = root / 'configs' / 'extra.json'
+    target.parent.mkdir(parents=True)
+    target.write_text('{}', encoding='utf-8')
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: root)
+    monkeypatch.chdir(root)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'format', '--path', str(target), '--json', '--strict'],
+    )
+    assert result.exit_code == 1
+    payload = json.loads(result.output)
+    assert payload['policy_status'] == 'violation'
+    assert payload['recommended_format'] == 'toml'
+    assert 'JSON allowlist violation' in payload['violations'][0]
+
+
+def test_format_command_yaml_violation(tmp_path, monkeypatch):
+    root = tmp_path
+    target = root / 'docs' / 'bad.yaml'
+    target.parent.mkdir(parents=True)
+    target.write_text('foo: bar\n', encoding='utf-8')
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: root)
+    monkeypatch.chdir(root)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'format', '--path', str(target), '--json'],
+    )
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['policy_status'] == 'violation'
+    assert payload['recommended_format'] == 'yaml'
+    assert any('only allowed under' in item for item in payload['violations'])
+    assert payload['next_steps'][0].startswith('Move under a tool-bound prefix')
+
+
+def test_format_command_disallowed_json(tmp_path, monkeypatch):
+    root = tmp_path
+    target = root / '.config' / 'ci' / 'test-impact-map.json'
+    target.parent.mkdir(parents=True)
+    target.write_text('{}', encoding='utf-8')
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: root)
+    monkeypatch.chdir(root)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'format', '--path', str(target), '--json'],
+    )
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['policy_status'] == 'violation'
+    assert payload['recommended_format'] == 'toml'
+    assert payload['violations'] == ['Use .config/ci/test-impact-map.toml instead.']
+    assert payload['next_steps'][0] == 'Migrate to TOML and remove the JSON file.'
+
+
+def test_format_command_schema_json_allowed(tmp_path, monkeypatch):
+    root = tmp_path
+    target = root / 'resources' / 'schema' / 'sample.schema.json'
+    target.parent.mkdir(parents=True)
+    target.write_text('{}', encoding='utf-8')
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: root)
+    monkeypatch.chdir(root)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'format', '--path', str(target), '--json'],
+    )
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['policy_status'] == 'ok'
+    assert payload['recommended_format'] == 'json'
+    assert 'schema' in payload['rationale']
+
+
+def test_format_command_lock_path_recommends_json(tmp_path, monkeypatch):
+    root = tmp_path
+    target = root / 'configs' / 'package.lock.json'
+    target.parent.mkdir(parents=True)
+    target.write_text('{}', encoding='utf-8')
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: root)
+    monkeypatch.chdir(root)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'format', '--path', str(target), '--json'],
+    )
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['policy_status'] == 'violation'
+    assert payload['recommended_format'] == 'json'
+    assert payload['next_steps'][0].startswith('Migrate to TOML or move under an allowlisted')
+
+
+def test_format_command_test_path_recommends_json(tmp_path, monkeypatch):
+    root = tmp_path
+    target = root / 'tests' / 'data' / 'sample.json'
+    target.parent.mkdir(parents=True)
+    target.write_text('{}', encoding='utf-8')
+    monkeypatch.setattr(scaffold, 'find_repo_root', lambda _start=None: root)
+    monkeypatch.chdir(root)
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        ['doctor', 'format', '--path', str(target), '--json'],
+    )
+    assert result.exit_code == 0
+    payload = json.loads(result.output)
+    assert payload['policy_status'] == 'violation'
+    assert payload['recommended_format'] == 'json'
 
 
 def test_init_completions_success(tmp_path, monkeypatch):

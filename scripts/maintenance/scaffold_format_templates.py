@@ -34,53 +34,42 @@ JSON_ALLOWED_PREFIXES = ('var/',)
 
 TOML_TEMPLATE = """# TOML config template
 # Human-authored config with stable diffs.
+schema_version = 1
+name = "example"
 
-[metadata]
-owner = "team"
-version = "0.1.0"
+[owner]
+team = "platform"
+contact = "team@example.com"
 
 [settings]
 enabled = true
-threshold = 0.9
-tags = ["alpha", "beta"]
-
-[paths]
-input_dir = "data/input"
-output_dir = "data/output"
+retry_count = 3
 """
 
 YAML_TEMPLATE = """# YAML tool config template (tool-bound)
 # Keep YAML under tool-driven prefixes.
+schema_version: 1
+name: "example"
 
-metadata:
-  owner: "team"
-  version: "0.1.0"
+owner:
+  team: "platform"
+  contact: "team@example.com"
 
 settings:
   enabled: true
-  threshold: 0.9
-  tags:
-    - "alpha"
-    - "beta"
-
-paths:
-  input_dir: "data/input"
-  output_dir: "data/output"
+  retry_count: 3
 """
 JSON_TEMPLATE = """{
   "$schema": "https://example.invalid/schema.json",
-  "metadata": {
-    "owner": "team",
-    "version": "0.1.0"
+  "schema_version": 1,
+  "name": "example",
+  "owner": {
+    "team": "platform",
+    "contact": "team@example.com"
   },
   "settings": {
     "enabled": true,
-    "threshold": 0.9,
-    "tags": ["alpha", "beta"]
-  },
-  "paths": {
-    "input_dir": "data/input",
-    "output_dir": "data/output"
+    "retry_count": 3
   }
 }
 """

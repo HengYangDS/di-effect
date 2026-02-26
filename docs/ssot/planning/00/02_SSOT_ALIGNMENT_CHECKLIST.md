@@ -4,7 +4,7 @@
 - **Previous**: [01_ECOSYSTEM_PLAN.md](01_ECOSYSTEM_PLAN.md)
 - **Next**: [03_CLOSED_LOOP_CHECKLIST.md](03_CLOSED_LOOP_CHECKLIST.md)
 - **Reading Time**: 10 minutes
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-26
 - **Status**: Active
 - **Status Notes**: Aligned + metadata audit
 - **Version**: 0.6
@@ -90,7 +90,7 @@
 | var layout guard          | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-27](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | TypeVar import gate       | core/02/02_ADVANCED_TYPES.md                   | ✅      | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Superseded ADR refs       | adr/ADR_AUDIT_REPORT.md                        | ✅      | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| ADR metadata check        | adr/ADR_TEMPLATE.md                            | ✅      | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| ADR metadata check        | adr/templates/ADR_TEMPLATE.md                  | ✅      | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Mermaid label lint        | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅      | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Doc naming check          | docs/ssot/REGISTRY.md                          | ✅      | [SSOT-02](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Doc anchor check          | docs/ssot/NOTICE.md                            | ✅      | [SSOT-01](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |

@@ -12,6 +12,7 @@ Boundary: Does not execute commands or diagnostics.
 from di_effect_cli.cli import require_typer
 from di_effect_cli.doctor import plugins
 from di_effect_cli.doctor.commands.config_command import register_config_command
+from di_effect_cli.doctor.commands.format import register_format_command
 from di_effect_cli.doctor.commands.graph import register_graph_command
 from di_effect_cli.doctor.commands.init_command import register_init_command
 from di_effect_cli.doctor.commands.plan import register_plan_command
@@ -45,6 +46,7 @@ def build_app():
     register_plan_command(doctor, typer)
     register_plugins_command(doctor, typer)
     register_config_command(doctor, typer)
+    register_format_command(doctor, typer)
     register_init_command(app, typer)
     register_resources_command(app, typer)
 
