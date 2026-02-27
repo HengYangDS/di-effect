@@ -22,10 +22,10 @@
 - Added CLI changed-only gating for smoke/completions and expanded serde/diagnostics coverage.
 - Reloaded core coverage modules to capture module-level lines for serde/result/outcomes/exceptions.
 - Added helper-based SQL metadata snippet to the SQL/DolphinDB connector guide.
-- Added script literal guardrails to prevent legacy SQL/DDB script path key regressions.
+- Added script literal guardrails to prevent deprecated SQL/DDB script path key regressions.
 - Added script literal policy gate to block hard-coded SQL/DDB metadata keys and script paths.
 - Centralized resource relpath construction and derived registry resolution from resource URIs.
-- Removed hard-coded SQL/DDB legacy path samples in the appendix and tests.
+- Removed hard-coded SQL/DDB deprecated path samples in the appendix and tests.
 - Removed resource registry path fields to avoid redundant script path storage.
 - Documented policy env coverage changes and CI-disabled status in planning/runbook/perf docs.
 - Enabled Sphinx autodoc/numerical docstring support and added portal/API navigation stubs.

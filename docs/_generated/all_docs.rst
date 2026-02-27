@@ -315,6 +315,7 @@ All Docs
    ../ssot/adr/ADR-036-RESOURCE_LIMITS_PLACEMENT
    ../ssot/adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE
    ../ssot/adr/ADR_AUDIT_REPORT
+   ../ssot/adr/ADR_CODE_LINKS
    ../ssot/adr/ADR_DEPENDENCY_MAP
    ../ssot/adr/ADR_INDEX
    ../ssot/adr/README
@@ -406,6 +407,7 @@ All Docs
    ../ssot/guides/perf/04_CI_INTEGRATION
    ../ssot/guides/perf/05_MONITORING_INTEGRATION
    ../ssot/guides/perf/06_TROUBLESHOOTING
+   ../ssot/guides/perf/07_DASHBOARD_TEMPLATES
    ../ssot/guides/perf/README
    ../ssot/guides/reference/01_QUICK_REFERENCE
    ../ssot/guides/reference/02_DEVELOPER_CHEATSHEET

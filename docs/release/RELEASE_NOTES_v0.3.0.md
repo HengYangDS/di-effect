@@ -185,7 +185,7 @@ class Service: ...
 - ❌ `CircularDependencyError` → use `DependencyCycleError`
 - ❌ Global `MapBackend` selection → pass explicitly
 - ❌ Package-root re-exports in ai/api/dataeng/governance → import modules directly
-- ❌ OpenAI legacy interfaces → use `client.chat.completions.create` only
+- ❌ OpenAI previous interfaces → use `client.chat.completions.create` only
 
 ---
 

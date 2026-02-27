@@ -98,7 +98,7 @@ composable, and stable across modules under Python 3.6-3.13?
 ### Non-Goals
 
 - **Third-party enforcement**: This ADR does not constrain external libraries or user code.
-- **Automatic refactors**: This ADR does not mandate automated rewrites of legacy code.
+- **Automatic refactors**: This ADR does not mandate automated rewrites of prior code.
 - **Runtime typing**: This ADR does not require runtime TypeVar validation.
 
 ### Performance and Stability Targets
@@ -114,8 +114,9 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
   handled in ADR-008.
-- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md); no PEP 695 syntax; use
-  classic TypeVar.
+- **Project Standard**: Follow
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#type-system); no PEP 695
+  syntax; use classic TypeVar.
 - **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing
   libraries in core.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.

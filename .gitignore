@@ -1,6 +1,6 @@
 # Repo Hygiene and Artifact Policy
 # ==============================================================================
-# Keep the repo root clean. All generated output lives under var/ (guidelines.md).
+# Keep the repo root clean. All generated output lives under var/ (guidelines_full.md bundle).
 # ==============================================================================
 /var/
 
@@ -28,7 +28,7 @@ dist/
 docs/_build/
 
 # ==============================================================================
-# Root Artifact Drift (legacy; cleanup with scripts/maintenance/clean_artifacts.py)
+# Root Artifact Drift (non-canonical; cleanup with scripts/maintenance/clean_artifacts.py)
 # ==============================================================================
 /.benchmarks/
 /benchmarks/
@@ -67,7 +67,7 @@ Desktop.ini
 .history/
 
 # ==============================================================================
-# Tool State (legacy locations; prefer var/tools/*)
+# Tool State (non-canonical locations; prefer var/tools/*)
 # ==============================================================================
 tools/allure/
 tools/bi/metabase-data/

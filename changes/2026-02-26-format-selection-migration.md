@@ -10,7 +10,7 @@
 
 - Migrated the test impact map and data map health overrides sample to TOML.
 - Added TOML support for test impact and health overrides loaders.
-- Hardened format selection checks against legacy JSON inputs.
+- Hardened format selection checks against deprecated JSON inputs.
 - Updated documentation references and inventory.
 
 ---

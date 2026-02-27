@@ -76,20 +76,20 @@ Rules:
 
 ## Resource URI Enforcement Checklist
 
-> **Goal**: Enforce `resource.uri`-only scripts and remove legacy path keys without breaking runs.
+> **Goal**: Enforce `resource.uri`-only scripts and remove deprecated path keys without breaking
+> runs.
 
-1. Inventory pipelines using legacy script path metadata keys (CI gate `check_script_literals`
+1. Inventory pipelines using deprecated script path metadata keys (CI gate `check_script_literals`
    fails).
 2. Register scripts in resource packs and add `resource.uri` (use `res://<pack>/<path>@<version>`).
-3. Set `resource.type=sql` or `resource.type=ddb` and remove legacy keys.
+3. Set `resource.type=sql` or `resource.type=ddb` and remove deprecated keys.
 4. Update YAML overrides and runtime metadata to pass `resource.uri`; keep
    `sql.params`/`ddb.params`.
 5. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
-6. Verify strict resource resolution is enabled by default; legacy pack-relative fallbacks are
-   removed.
+6. Verify strict resource resolution is enabled by default; pack-relative fallbacks are removed.
 7. Canary a run and verify `di-effect resources resolve` points at the expected file.
-8. Remove legacy file paths from docs/examples and update script registry references.
-9. Confirm no legacy script path keys remain in pipelines, overrides, or docs.
+8. Remove deprecated file paths from docs/examples and update script registry references.
+9. Confirm no deprecated script path keys remain in pipelines, overrides, or docs.
 
 ---
 
@@ -186,7 +186,7 @@ Notes:
 
 - Use `workload.class` with `resource.queue` and `resource.concurrency`.
 - Keep legal hold decisions in audit logs.
-- Resource resolution is strict by default; legacy pack-relative lookups are not supported.
+- Resource resolution is strict by default; pack-relative lookups are not supported.
 
 ---
 

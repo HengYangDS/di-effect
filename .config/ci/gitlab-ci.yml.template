@@ -10,7 +10,7 @@ stages:
   - policy
   - docs
   - architecture
-  - legacy
+  - compat
   - test
 
 # ==============================================================================
@@ -164,8 +164,8 @@ architecture:
       - var/artifacts/diagrams/
       - var/reports/architecture/
 
-legacy:
-  stage: legacy
+python-compat:
+  stage: compat
   image: python:${PYTHON_VERSION}
   parallel:
     matrix:

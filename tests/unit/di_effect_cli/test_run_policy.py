@@ -20,3 +20,5 @@ def test_run_policy_list_json():
     assert result.exit_code == 0
     payload = json.loads(result.output)
     assert payload['steps']
+    labels = {step['label'] for step in payload['steps']}
+    assert 'Check ADR code links' in labels

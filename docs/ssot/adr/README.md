@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADR)
 
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-02-28
 - **Scope**: ADR index and reading guide
 - **Status**: Active
 - **Reference map**:
@@ -121,10 +121,18 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./templates/ADR_TE
 
 ---
 
+## ADR Author Checklist
+
+- [ ] Update `ADR_CODE_LINKS.md` with ADR-to-code and code-to-ADR entries.
+- [ ] Run `python -m scripts.checks.check_adr_code_links`.
+
+---
+
 ## Supporting ADR Artifacts
 
 - [ADR_INDEX.md](./ADR_INDEX.md) - ADR reading order SSOT
 - [ADR_DEPENDENCY_MAP.md](./ADR_DEPENDENCY_MAP.md) - ADR dependency map
+- [ADR_CODE_LINKS.md](./ADR_CODE_LINKS.md) - ADR/code bidirectional link registry
 - [ADR_AUDIT_REPORT.md](./ADR_AUDIT_REPORT.md) - ADR audit report and SSOT alignment review
 
 ---
@@ -145,6 +153,8 @@ ADRs must follow the unified structure (see [ADR_TEMPLATE.md](./templates/ADR_TE
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.4     | 2026-02-28 | Require ADR/code link registry updates for new ADRs               |
+| 3.3     | 2026-02-28 | Add ADR/code bidirectional link registry                          |
 | 3.2     | 2026-01-27 | Promote ADR-034/035 to Accepted (implementation gates defined)    |
 | 3.1     | 2026-01-26 | Add ADR-034/035 for pipeline and orchestration contracts          |
 | 3.0     | 2026-01-26 | Add ADR-027/028/029, promote ADR-020/024, mark ADR-019 Superseded |

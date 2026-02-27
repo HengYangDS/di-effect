@@ -66,7 +66,8 @@ architecture/analysis runners in the runbook.
 ## Migration Notes
 
 - Import Linter cache now defaults to `var/cache/import-linter` (root cache removed).
-- Root-level `.import_linter_cache` is now treated as a legacy artifact and cleaned on demand.
+- Root-level `.import_linter_cache` is now treated as a non-canonical artifact and cleaned on
+  demand.
 - Import Linter includes external packages to enable extension isolation checks.
 - Pyan applies a safety patch to skip unsupported inner scopes.
 - Docstring coverage now uses docstr-coverage; config lives at

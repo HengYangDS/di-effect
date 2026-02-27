@@ -62,7 +62,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - **Compatibility packages** (`di-effect-compat`): group by compat capability (foundation,
   immutables, async/context, decorators/dispatch, importlib metadata/resources, graph/timezone,
   toml), not by Python version ordering.
-- **Within a group**: sort by package name; for version-split entries, list the legacy (smaller
+- **Within a group**: sort by package name; for version-split entries, list the baseline (smaller
   Python) constraint first and the modern constraint second; keep variants adjacent.
 - **Version ranges**: always write bounds in ascending order (`>=min,<max`); never reverse. Apply
   the same rule to `requires-python` and dependency specifiers.

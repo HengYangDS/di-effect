@@ -473,7 +473,6 @@ def test_resource_resolver_config_from_env_defaults(tmp_path: Path, monkeypatch)
         'DI_EFFECT_PACK_SOURCES_FILE',
         'DI_EFFECT_PACKS_ROOTS',
         'DI_EFFECT_RESOURCE_ROOTS',
-        'DI_EFFECT_SCRIPTS_ROOTS',
         'DI_EFFECT_RESOURCE_STRICT',
         'DI_EFFECT_RESOURCE_NO_VERIFY',
     ):
@@ -506,16 +505,6 @@ def test_resource_resolver_config_from_env_flags(tmp_path: Path, monkeypatch):
     assert config.roots == tuple(path.resolve() for path in roots)
     assert config.strict is False
     assert config.verify is False
-
-
-def test_resource_resolver_config_from_env_scripts_roots(tmp_path: Path, monkeypatch):
-    root_one = tmp_path / 'one'
-    root_two = tmp_path / 'two'
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv('DI_EFFECT_RESOURCE_ROOTS', raising=False)
-    monkeypatch.setenv('DI_EFFECT_SCRIPTS_ROOTS', os.pathsep.join([str(root_one), str(root_two)]))
-    config = ResourceResolverConfig.from_env()
-    assert config.roots == (root_one.resolve(), root_two.resolve())
 
 
 def test_resource_resolution_audit_writes_jsonl(tmp_path: Path, monkeypatch):

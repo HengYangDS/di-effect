@@ -8,15 +8,15 @@
 
 ## Summary
 
-- Remove legacy SQL/DDB path metadata keys in favor of `resource.uri` + `resource.type`.
+- Remove deprecated SQL/DDB path metadata keys in favor of `resource.uri` + `resource.type`.
 - Add a policy gate that blocks literal script-path keys and hard-coded SQL/DDB paths.
 - Resolve resource URIs for SQL execution and DolphinDB specs via registry-backed packs.
-- Extend legacy fallback resolution for single-segment SQL and DDB paths with test coverage.
+- Extend fallback resolution for single-segment SQL and DDB paths with test coverage.
 - Add registry/lock generator and URI lint to keep `res://` references aligned with packs.
 - Add resource schema validation for pack manifests, registry, and lock files.
 - Add external pack source support, audit logging, and per-resource metadata overrides.
 - Expand resource tooling (pack init, metadata, pack sources, audit, health).
-- Gate legacy pack-relative resolution behind an explicit env flag.
+- Gate pack-relative resolution behind an explicit env flag.
 - Enforce strict resource resolution in policy/tests and CI templates.
 
 ---
@@ -58,7 +58,7 @@
 
 ## Risks
 
-- Pipelines still using legacy SQL/DDB path keys will fail CI due to the script-literal gate.
+- Pipelines still using deprecated SQL/DDB path keys will fail CI due to the script-literal gate.
 
 ---
 

@@ -282,6 +282,14 @@ def _check_link_target(
         return (path, target, 'missing file')
     if not anchor:
         return None
+    if not _is_anchor_target_allowed(
+        target_path,
+        root,
+        exclude_dirs=exclude_dirs,
+        include_archives=include_archives,
+        include_translation_backup=include_translation_backup,
+    ):
+        return None
     slugs = _ensure_heading_slugs(
         target_path,
         heading_slugs,

@@ -6,8 +6,8 @@
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
-> This guide aligns with [guidelines.md](../../../rules/guidelines.md). SSOT/MECE/DRY are the core
-> principles.
+> This guide aligns with [quick_reference.md](../../../../rules/guidelines/quick_reference.md).
+> SSOT/MECE/DRY are the core principles.
 
 ---
 
@@ -287,7 +287,8 @@ flowchart LR
 - Add comments for key lines.
 - Keep within 100 lines.
 - Use 4 spaces for indentation.
-- Python examples follow [guidelines.md](../../../rules/guidelines.md).
+- Python examples follow
+  [context_rationale.md](../../../../rules/guidelines/context_rationale.md#31-code-standards).
 
 ### 5.2 Code Example
 

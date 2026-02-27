@@ -49,6 +49,7 @@ ALLOW_ADR = {
     'ADR_INDEX.md',
     'ADR_DEPENDENCY_MAP.md',
     'ADR_AUDIT_REPORT.md',
+    'ADR_CODE_LINKS.md',
 }
 
 # ============================================================================

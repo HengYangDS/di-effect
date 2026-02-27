@@ -31,7 +31,7 @@
 - `scripts/checks/check_ssot_metadata.py`
 - `scripts/checks/check_version_history.py`
 - `scripts/checks/check_doc_modules.py`
-- `scripts/checks/check_legacy_artifact_paths.py`
+- `scripts/checks/check_noncanonical_artifact_paths.py`
 - `scripts/run/run_doc_checks.py`
 - `scripts/run/run_doc_checks_fast.py`
 - `scripts/run/run_markdown_format.py`

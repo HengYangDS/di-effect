@@ -46,7 +46,7 @@ def cas_root(path: Optional[str] = None) -> Path:
     env_value = os.getenv(IR_CAS_ENV)
     if env_value:
         return Path(env_value)
-    return Path('var') / 'cas'
+    return Path('var') / 'artifacts' / 'ir-cas'
 
 
 def write_cas_json(
@@ -71,4 +71,4 @@ def write_cas_json(
     cas_path = cas_root(root) / kind / f'{digest}.json'
     cas_path.parent.mkdir(parents=True, exist_ok=True)
     cas_path.write_text(text + '\n', encoding='utf-8')
-    return {'hash': hash_value, 'path': str(cas_path)}
+    return {'hash': hash_value, 'path': cas_path.as_posix()}

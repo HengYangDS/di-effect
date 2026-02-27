@@ -68,7 +68,8 @@ preserving toolchain compatibility?
 - Allow cross-type reuse where feasible.
 - Keep TypeVar governance consistent (ADR-009).
 - Preserve lawfulness for Result/Effect (ADR-023, ADR-002).
-- Use Protocol-based reuse rather than new abstract base classes (guidelines.md).
+- Use Protocol-based reuse rather than new abstract base classes (see
+  [implementation_reference.md](../../../rules/guidelines/implementation_reference.md#21-structural-patterns-protocol-abc-composition)).
 
 ### Assumptions
 
@@ -97,7 +98,8 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Type system**: Use typing and typing_extensions only; no type-checker plugins.
-- **Project Standard**: Follow [guidelines.md](../../rules/guidelines.md).
+- **Project Standard**: Follow
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#type-system).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **FP Boundary**: Result and Effect are the only FP abstractions in core (ADR-003).
 - **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external

@@ -92,9 +92,9 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 
 ### Risks and Mitigations
 
-| Risk              | Impact    | Level | Mitigation                              |
-| ----------------- | --------- | ----- | --------------------------------------- |
-| Legacy references | Confusion | Low   | Retain this ADR as a pointer to ADR-018 |
+| Risk             | Impact    | Level | Mitigation                              |
+| ---------------- | --------- | ----- | --------------------------------------- |
+| Prior references | Confusion | Low   | Retain this ADR as a pointer to ADR-018 |
 
 ---
 

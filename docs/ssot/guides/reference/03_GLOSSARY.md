@@ -146,7 +146,7 @@ class UserService:
 
 # Incorrect
 @di.component  # Do not use Spring terminology
-class UserServiceLegacy:
+class UserServicePrior:
     pass
 ```
 
@@ -234,7 +234,7 @@ class Consumer:
 
 
 # Incorrect
-class ConsumerLegacy:
+class ConsumerPrior:
     def __init__(
         self, service: Provider["ServiceB"]
     ) -> None:  # Do not use JSR-330 terms
@@ -600,7 +600,7 @@ async def run_flow() -> Any:
     return await async_injector.run(fetch_data)
 
 
-# Incorrect (legacy name not allowed)
+# Incorrect (deprecated name not allowed)
 # await async_injector.run_async(fetch_data)
 ```
 
@@ -1007,13 +1007,13 @@ navigation.
 
 ## 14. Version History
 
-| Version | Date       | Key changes                                                                |
-| ------- | ---------- | -------------------------------------------------------------------------- |
-| 2.9     | 2026-02-11 | Add dataset identifier and artifact terminology                            |
-| 2.8     | 2026-01-31 | Rename dependency cycle error to DependencyCycleError; forbid legacy alias |
-| 2.7     | 2026-01-27 | Add data platform parity/validation terms                                  |
-| 2.6     | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%)              |
-| 2.0     | 2026-01-23 | Enterprise upgrade: Success/Failure replace Ok/Err                         |
+| Version | Date       | Key changes                                                                    |
+| ------- | ---------- | ------------------------------------------------------------------------------ |
+| 2.9     | 2026-02-11 | Add dataset identifier and artifact terminology                                |
+| 2.8     | 2026-01-31 | Rename dependency cycle error to DependencyCycleError; forbid deprecated alias |
+| 2.7     | 2026-01-27 | Add data platform parity/validation terms                                      |
+| 2.6     | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%)                  |
+| 2.0     | 2026-01-23 | Enterprise upgrade: Success/Failure replace Ok/Err                             |
 
 ---
 

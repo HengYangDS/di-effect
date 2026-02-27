@@ -1,7 +1,12 @@
 # Guidelines
 
-> SSOT: `rules/guidelines.md` is the canonical source. This page only includes it for docs output.
+> SSOT: [rules/guidelines.md](../../rules/guidelines.md) is the canonical entry point. Full content
+> lives under [rules/guidelines/](../../rules/guidelines/).
 
-**Source**: `rules/guidelines.md`
+**Source**: [rules/guidelines.md](../../rules/guidelines.md)
 
-**Navigation**: `rules/README.md`
+**Content Root**: [rules/guidelines/](../../rules/guidelines/)
+
+**Folder Index**: [rules/guidelines/README.md](../../rules/guidelines/README.md)
+
+**Navigation**: [rules/README.md](../../rules/README.md)

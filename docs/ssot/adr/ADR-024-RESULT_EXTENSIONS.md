@@ -104,7 +104,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 - **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow
-  [guidelines.md](../../rules/guidelines.md).
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
 - **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
   lock files; older versions may be pinned while newer versions use compatible ranges.

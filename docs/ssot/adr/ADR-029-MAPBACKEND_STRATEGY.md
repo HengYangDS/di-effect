@@ -101,7 +101,8 @@ This ADR defines which budgets apply.
 - **Compat boundary**: MapBackend selection lives in `di_effect_compat.map_backend`; core depends on
   compat directly (ADR-032).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras SSOT in
   [pyproject.toml](../../../pyproject.toml).

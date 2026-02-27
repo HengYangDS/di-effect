@@ -50,7 +50,7 @@ Key outcomes:
 - Preserve the five-layer architecture as the only runtime engine.
 - Absorb Field capabilities into core contracts with no facade or new runtime layers.
 - Enable wide functionality via extensions without bloating core.
-- Provide a migration path from legacy systems.
+- Provide a migration path from prior systems.
 - Define package boundaries that keep dependencies predictable.
 
 ---
@@ -163,9 +163,9 @@ Required additions to core:
 Core remains the only runtime engine; no Field facade exists and no separate runtime or dependency
 system is introduced.
 
-### 6.2 Legacy Field-to-Core Mapping (migration only)
+### 6.2 Prior Field-to-Core Mapping (migration only)
 
-| Legacy Name | Core Equivalent                       | Notes                                   |
+| Prior Name  | Core Equivalent                       | Notes                                   |
 | ----------- | ------------------------------------- | --------------------------------------- |
 | Field       | Registry + DependencyGraph + Injector | Facade removed; use core APIs directly. |
 | Particle    | Registry.register                     | Registration with DepKey and metadata.  |
@@ -442,7 +442,7 @@ Mapping guideline:
 - Runtime + semantics -> di-effect-core
 - Utilities -> di-effect-stdlib
 - Field functionality -> di-effect-core contracts (no facade)
-- Legacy effect variants -> deprecated or moved to experimental/legacy package
+- Prior effect variants -> deprecated or moved to experimental/compat package
 
 Compatibility policy:
 
@@ -486,7 +486,7 @@ Findings:
 Optimizations applied:
 
 - Added DepKey policy section.
-- Added legacy Field-to-core mapping table (migration only).
+- Added prior Field-to-core mapping table (migration only).
 - Clarified stdlib boundary and compat option.
 - Expanded extension panorama with responsibilities.
 - Added risk register and testing detail.

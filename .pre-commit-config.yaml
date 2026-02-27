@@ -110,6 +110,12 @@ repos:
         pass_filenames: false
         args: [packages/di-effect-core/src/di_effect_core]
         files: ^packages/di-effect-core/
+      - id: check-adr-code-links
+        name: Check ADR code links (SSOT)
+        entry: python -m scripts.checks.check_adr_code_links
+        language: system
+        pass_filenames: false
+        files: ^(docs/ssot/adr/|packages/|scripts/checks/check_adr_code_links\\.py)
 
       # ------------------------------------------------------------------------
       # Documentation Fixups (apply before lint/checks)

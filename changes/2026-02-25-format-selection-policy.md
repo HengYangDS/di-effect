@@ -35,7 +35,7 @@
 
 ## Risks
 
-- New format-selection gate may flag legacy files until migrated or scoped to tool paths.
+- New format-selection gate may flag non-canonical files until migrated or scoped to tool paths.
 - Linkcheck ignore for internal GitLab could hide real link issues on that host.
 
 ---

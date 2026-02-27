@@ -2,7 +2,7 @@ server:
   applicationConnectors:
   - type: http
     port: ${MARQUEZ_PORT:-5000}
-    httpCompliance: RFC7230_LEGACY
+    httpCompliance: RFC7230
   adminConnectors:
   - type: http
     port: ${MARQUEZ_ADMIN_PORT:-5001}

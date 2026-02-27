@@ -29,7 +29,7 @@ from scripts._shared._script_utils import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 ROOT_PRE_COMMIT = Path('.pre-commit-config.yaml')
-LEGACY_PRE_COMMIT = Path('.config/lint/pre-commit-config.yaml')
+DEPRECATED_PRE_COMMIT = Path('.config/lint/pre-commit-config.yaml')
 CONFIG_ROOT = Path('.config')
 TOOLING_CONDA_ENV = Path('.config/tooling/conda/environment.yml')
 RUNTIME_ENV_DIR = Path('.config/env')
@@ -37,7 +37,7 @@ RUNTIME_CONDA_DIR = RUNTIME_ENV_DIR / 'conda'
 RUNTIME_ENV_FILENAME = 'environment.yml'
 LINT_BASELINE_PATTERN = '*-baseline.json'
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
-LEGACY_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
+DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 LINT_ALLOWED_FILES = {'README.md'}
 LINT_ALLOWED_DIRS = {LINT_MARKDOWN_DIR.name, LINT_PROSE_DIR.name, LINT_PYTHON_DIR.name}
 LINT_REQUIRED_FILES = [
@@ -76,8 +76,10 @@ def _check_root_files(root: Path) -> list:
     issues = []
     if not (root / ROOT_PRE_COMMIT).is_file():
         issues.append('Missing root pre-commit config: .pre-commit-config.yaml')
-    if (root / LEGACY_PRE_COMMIT).exists():
-        issues.append('Legacy pre-commit config still exists: .config/lint/pre-commit-config.yaml')
+    if (root / DEPRECATED_PRE_COMMIT).exists():
+        issues.append(
+            'Deprecated pre-commit config still exists: .config/lint/pre-commit-config.yaml'
+        )
     if not (root / TOOLING_CONDA_ENV).is_file():
         issues.append('Missing tooling conda env file: .config/tooling/conda/environment.yml')
     return issues
@@ -115,9 +117,11 @@ def _check_runtime_env(root: Path) -> list:
     return issues
 
 
-def _check_legacy_ide_module(root: Path) -> list:
-    if (root / LEGACY_IDE_MODULE).exists():
-        return ['Legacy PyCharm module template still exists: .config/ide/pycharm/di-effect.iml']
+def _check_deprecated_ide_module(root: Path) -> list:
+    if (root / DEPRECATED_IDE_MODULE).exists():
+        return [
+            'Deprecated PyCharm module template still exists: .config/ide/pycharm/di-effect.iml'
+        ]
     return []
 
 
@@ -171,7 +175,7 @@ def _check_lint_forbidden_paths(root: Path) -> list:
     issues = []
     for rel_path in LINT_FORBIDDEN_PATHS:
         if (root / rel_path).exists():
-            issues.append(f'Legacy lint path still exists: {rel_path.as_posix()}')
+            issues.append(f'Deprecated lint path still exists: {rel_path.as_posix()}')
     return issues
 
 
@@ -200,7 +204,7 @@ def main() -> int:
     issues.extend(_check_root_files(root))
     issues.extend(_check_config_root_entries(root))
     issues.extend(_check_runtime_env(root))
-    issues.extend(_check_legacy_ide_module(root))
+    issues.extend(_check_deprecated_ide_module(root))
     issues.extend(_check_lint_baselines(root))
     issues.extend(_check_lint_layout(root))
 

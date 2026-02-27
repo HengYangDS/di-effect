@@ -1,7 +1,7 @@
 # Guides - Performance
 
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-28
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 - **Back**: [../README.md](../README.md)
@@ -93,6 +93,18 @@ Perf observability for developer workflows (policy/tests) is tracked under `var/
 
 **Use Case**: Problem solving, optimization
 
+### 07. Dashboard Templates
+
+**[07_DASHBOARD_TEMPLATES.md](07_DASHBOARD_TEMPLATES.md)**: Standard observability dashboard starter
+pack
+
+- **Golden panels**: latency, throughput, errors, saturation
+- **Trace alignment**: span names and attributes for ADR-015
+- **Alert hooks**: baseline thresholds and escalation hints
+- **Rollout checklist**: from local validation to production handoff
+
+**Scope**: Prometheus/OpenTelemetry/Grafana-compatible layouts
+
 ---
 
 ## Quick Start
@@ -157,6 +169,7 @@ logger.info("P99 latency: %.2fms", summary.p99_resolution_time_ms)
 tests/benchmarks/              # Benchmark tests
 |-- conftest.py                # Shared fixtures
 |-- test_compilation.py        # Compilation benchmarks
+|-- test_concurrency_graph.py  # Concurrency and graph-scale benchmarks
 |-- test_cache.py              # Cache performance
 `-- test_resolution.py         # Resolution performance
 ```

@@ -137,6 +137,12 @@ def _normalize_optional_str(value: object) -> Optional[str]:
 
 
 def _canonicalize_value(value: Any) -> Any:
+    to_dict = getattr(value, 'to_dict', None)
+    if callable(to_dict):
+        try:
+            return _canonicalize_value(to_dict())
+        except Exception:
+            pass
     encoded = safe_encode(value)
     if isinstance(encoded, Mapping):
         return _canonicalize_mapping(encoded)

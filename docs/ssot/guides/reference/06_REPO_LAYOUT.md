@@ -53,7 +53,7 @@
 | `var/evidence/`   | Evidence logs and run outputs.                    |
 | `var/reports/`    | Test and coverage reports.                        |
 | `var/tools/`      | Runtime state for external tools.                 |
-| `var/tmp/`        | Scratch space and legacy moves.                   |
+| `var/tmp/`        | Scratch space and non-canonical moves.            |
 | `var/venvs/`      | Local virtualenvs (uv/pip/dev/poetry).            |
 
 **Test outputs** live under `var/reports/tests/`:
@@ -76,7 +76,7 @@ Use MECE buckets; keep each output in exactly one place:
 - **Caches**: `var/cache/` (disposable caches only).
 - **Data**: `var/data/` (local DBs and snapshots).
 - **Tool state**: `var/tools/` (external service state).
-- **Tmp**: `var/tmp/` (scratch space and legacy migrations).
+- **Tmp**: `var/tmp/` (scratch space and non-canonical migrations).
 - **Venvs**: `var/venvs/` (local environments).
 
 The `var/` top level must contain only canonical directories. SSOT-27 enforces this; use RUN-50 to
@@ -124,3 +124,14 @@ regenerate with RUN-16 or `make docs`.
 
 - Normalize layout: RUN-50.
 - Clean root artifacts: RUN-51.
+
+---
+
+## Retention and Quarantine Exceptions
+
+- `scripts.maintenance.normalize_var_layout` moves known non-canonical roots (for example airflow,
+  e2e artifacts, test reports) into canonical subtrees (such as `var/tools/integration/`,
+  `var/artifacts/e2e/`, and `var/reports/tests/`) instead of deleting them.
+- Unknown `var/` entries are quarantined under `var/tmp/noncanonical/` for manual review.
+- `scripts.maintenance.clean_artifacts` leaves `var/` untouched unless `--include-var` is set; use
+  that flag only when intentional cleanup is required.

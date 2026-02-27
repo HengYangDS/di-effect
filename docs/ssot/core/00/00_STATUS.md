@@ -1,6 +1,6 @@
 # DI + Effect Framework - Project Status Report
 
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-28
 - **Status**: Complete
 - **Reference map**: [Overview](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
 
@@ -38,15 +38,15 @@ aligned with SSOT.
 
 | Document                                                                                                                                                                         | Lines | Content                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------- |
-| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 860   | Quick start, core concepts, API reference          |
+| [../00/01_QUICK_START.md](../00/01_QUICK_START.md)                                                                                                                               | 898   | Quick start, core concepts, API reference          |
 | [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)                                                                                                                             | 176   | Examples, performance, FAQ                         |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)                                                                | 1249  | Architecture, concurrency model, data flow         |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)                                                            | 1265  | Type system, five-layer architecture, generics     |
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | 1955  | **Full implementation code (core modules)**        |
 | [../03/04_HOOKS_PLUGINS.md](../03/04_HOOKS_PLUGINS.md) + [../03/05_TESTING.md](../03/05_TESTING.md)                                                                              | 999   | Plugin system, testing standards                   |
 | [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md) + [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)                                          | 1126  | Advanced feature implementation                    |
-| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 179   | 4-phase implementation roadmap + type system guide |
-| [adr/README.md](../../adr/README.md)                                                                                                                                             | 151   | 35 ADR decisions                                   |
+| [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)                                                                                                             | 180   | 4-phase implementation roadmap + type system guide |
+| [adr/README.md](../../adr/README.md)                                                                                                                                             | 161   | 35 ADR decisions                                   |
 | [../../planning/README.md](../../planning/README.md)                                                                                                                             | 31    | Planning overview (landing summary)                |
 
 **Counts**: see [../README.md](../README.md) Document Statistics
@@ -385,7 +385,7 @@ RUN-94
 
 ## Change Log (Minor)
 
-Note: Some entries mention skipped tests from the legacy env-gated regime; zero-skip policy is now
+Note: Some entries mention skipped tests from the prior env-gated regime; zero-skip policy is now
 enforced (stubs default).
 
 | Version | Date       | Summary                                                                                                                                                                                                                                                                  |
@@ -456,7 +456,7 @@ enforced (stubs default).
 | 7.1     | 2026-02-01 | Add governance (DataHub/OpenLineage) + event (Kafka/Postgres) adapters; refresh tests (870 passed), maintain 100% coverage                                                                                                                                               |
 | 7.0     | 2026-02-01 | Add data quality check catalog (row_count/schema/drift); refresh tests (836 passed), maintain 100% coverage                                                                                                                                                              |
 | 6.9     | 2026-01-31 | Consolidate compat shims into patches; add ContextBuilder for scope bindings; reuse core normalize in stdlib casting/typeguards; add compat import lint                                                                                                                  |
-| 6.8     | 2026-01-31 | Remove legacy alias + re-exports; OpenAI adapter new interface only; version bump to 0.3.0; Allure + performance checks refreshed                                                                                                                                        |
+| 6.8     | 2026-01-31 | Remove deprecated alias + re-exports; OpenAI adapter new interface only; version bump to 0.3.0; Allure + performance checks refreshed                                                                                                                                    |
 | 6.7     | 2026-01-31 | Fast-path hook suppression when no listeners; plan resolver pre-splitting; tests 822 passed; compilation speedup back above target                                                                                                                                       |
 | 6.6     | 2026-01-31 | Add lazy override plan coverage; reduce redundant override dict copies; matrix green (763 passed)                                                                                                                                                                        |
 | 6.5     | 2026-01-31 | Refresh matrix logs (py36-py313) after compatibility updates                                                                                                                                                                                                             |

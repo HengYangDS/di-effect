@@ -11,10 +11,13 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 - `scripts/env/bootstrap_env.py` (ENV-00): print environment bootstrap commands
   (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`.
-- `scripts/maintenance/clean_artifacts.py` (RUN-51): clean legacy artifacts (root + optional
+- `scripts/maintenance/clean_artifacts.py` (RUN-51): clean non-canonical artifacts (root + optional
   `--include-tools` / `--include-var`).
-- `scripts/maintenance/normalize_var_layout.py` (RUN-50): move legacy var outputs into the canonical
-  layout.
+- `scripts/maintenance/migrate_agent_configs.py`: migrate legacy ACP-2 JSON configs to TOML.
+- `scripts/maintenance/generate_guidelines_bundle.py`: bundle `rules/guidelines/` into a single
+  markdown artifact under `var/artifacts/docs/`.
+- `scripts/maintenance/normalize_var_layout.py` (RUN-50): move non-canonical var outputs into the
+  canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
   `var/tools/`.
 
@@ -70,6 +73,7 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_doc_naming.py` (SSOT-02): enforce SSOT doc naming rules.
 - `scripts/checks/check_doc_registry.py` (SSOT-03): validate REGISTRY coverage and consistency.
 - `scripts/checks/check_adr_metadata.py` (SSOT-22): validate ADR metadata against Version History.
+- `scripts/checks/check_adr_code_links.py` (SSOT-22A): validate ADR/code bidirectional links.
 - `scripts/checks/check_superseded_adr_refs.py` (SSOT-05): flag superseded ADR references without
   annotation.
 - `scripts/checks/check_mermaid_label_len.py` (SSOT-04): lint Mermaid labels for length.
@@ -86,7 +90,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_root_artifacts.py` (SSOT-23): guard against root artifact directories.
 - `scripts/checks/check_tools_state.py` (SSOT-24): guard against tool state under `tools/`.
 - `scripts/checks/check_var_layout.py` (SSOT-27): guard against non-canonical entries under `var/`.
-- `scripts/checks/check_legacy_artifact_paths.py` (SSOT-20): flag legacy artifact paths in docs.
+- `scripts/checks/check_noncanonical_artifact_paths.py` (SSOT-20): flag non-canonical artifact paths
+  in docs.
 - `scripts/checks/check_pipeline_specs.py` (SSOT-21): validate example pipeline specs under strict
   policy rules.
 - `scripts/checks/check_compat_imports.py` (SSOT-14): validate compat usage.

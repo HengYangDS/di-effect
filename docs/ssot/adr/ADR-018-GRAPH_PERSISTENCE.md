@@ -107,7 +107,8 @@ This ADR defines which budgets apply.
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -140,7 +141,7 @@ This ADR defines which budgets apply.
 
 - **node_count**: number of nodes in the graph.
 - **edge_count**: number of edges in the graph.
-- **scope_distribution**: mapping of scope name -> count (normalize legacy `scoped` to `request`;
+- **scope_distribution**: mapping of scope name -> count (normalize prior `scoped` to `request`;
   include `session`).
 - **is_dag**: True if the graph is acyclic.
 - **avg_dependencies**: average number of dependencies per node.
@@ -238,7 +239,7 @@ flowchart LR
 
 - **Mermaid**: Use baseline flowchart syntax supported by GitHub.
 - **JSON**: Include schema_version for backward compatibility.
-- **Scope naming**: Normalize legacy scope values during export.
+- **Scope naming**: Normalize prior scope values during export.
 - **Encoding**: Prefer `orjson` if available (Python 3.7+); fall back to stdlib `json` with sorted
   keys.
 

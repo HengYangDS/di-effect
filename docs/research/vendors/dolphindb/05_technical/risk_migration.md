@@ -28,7 +28,7 @@
 
 ### DDB-05.06.01 Dual-write phase
 
-- Dual-write to legacy and DolphinDB.
+- Dual-write to prior platform and DolphinDB.
 - Consistency reconciliation.
 
 ### DDB-05.06.02 Gradual cutover

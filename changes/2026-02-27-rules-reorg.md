@@ -12,6 +12,8 @@
 - Integrated ACP-2 coordination under rules/agents and removed root AGENTS.md.
 - Streamlined agent guidance to avoid duplicating engineering rules.
 - Added coordination doc and updated guidelines navigation.
+- Split guidelines content into `rules/guidelines/` with an index entrypoint and bundle generator.
+- Added a docs redirect for guidelines under `docs/rules/guidelines.md`.
 - Aligned ACP-2 CLI implementation with Typer-based CLI policy.
 - Renamed autonomy defaults to `rules/agents/AUTONOMY.md` for a tighter rules layout.
 - Moved ACP-2 config paths under `.config/tooling/agents/` (score.toml + git.toml).
@@ -25,7 +27,11 @@
 - `rules/agents/AUTONOMY.md` (renamed)
 - `rules/agents/COORDINATION.md`
 - `rules/guidelines.md`
+- `rules/guidelines/` (content split)
+- `docs/rules/guidelines.md`
 - `scripts/agents/agent.py`
+- `scripts/agents/cli.py`
+- `scripts/maintenance/generate_guidelines_bundle.py`
 - `AGENTS.md` (removed)
 
 ---
@@ -45,7 +51,7 @@
 
 ## Validation
 
-- python -m ruff check scripts/agents/agent.py
+- python -m ruff check scripts/agents
 - python -m scripts.sync.update_design_doc_counts --check
 - python -m scripts.run.run_policy --mode scheduled
 

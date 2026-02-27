@@ -78,6 +78,7 @@ JSON_ALLOWED_PREFIXES = {
     'rules/lint/',
     'tests/snapshots/',
     'tools/likec4/',
+    'tools/monitoring/grafana/dashboards/',
 }
 
 EXT_ALLOWLIST: Dict[str, Set[str]] = {

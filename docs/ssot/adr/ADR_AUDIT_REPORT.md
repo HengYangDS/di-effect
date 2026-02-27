@@ -10,14 +10,15 @@
 
 This report rebuilds the ADR audit from first principles to deliver a logically tight, consistent,
 and optimal design for di-effect-core. It enforces SSOT, MECE, DRY, Single Responsibility, Rule of
-Three, and Zero-Overhead per `rules/guidelines.md`. It optimizes for testability, minimal app code,
-readability, maintainability, flexibility, extensibility, observability, and enterprise integration
-readiness under Python 3.6-3.13 constraints and modern Python/data stack integration needs.
-ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019 superseded), so this audit focuses on
-post-acceptance consistency across core docs, guides, and the ecosystem plan. The analysis focuses
-on di-effect-core as the target runtime; legacy implementation details are used only for capability
-mapping and migration context. Pipeline/orchestration contracts remain extension-only. All content
-is English-only.
+Three, and Zero-Overhead per
+[`rules/guidelines/quick_reference.md`](../../../rules/guidelines/quick_reference.md). It optimizes
+for testability, minimal app code, readability, maintainability, flexibility, extensibility,
+observability, and enterprise integration readiness under Python 3.6-3.13 constraints and modern
+Python/data stack integration needs. ADR_INDEX now marks ADR-001 to ADR-035 as Accepted (ADR-019
+superseded), so this audit focuses on post-acceptance consistency across core docs, guides, and the
+ecosystem plan. The analysis focuses on di-effect-core as the target runtime; prior implementation
+details are used only for capability mapping and migration context. Pipeline/orchestration contracts
+remain extension-only. All content is English-only.
 
 ---
 
@@ -73,7 +74,7 @@ Optimization objectives (ranked):
 
 Resolve conflicts in this order:
 
-1. `rules/guidelines.md`
+1. [`rules/guidelines.md`](../../../rules/guidelines.md)
 2. ADR SSOTs in `docs/ssot/adr/`
 3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in
    `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional machine-readable
@@ -166,8 +167,8 @@ drift.
 
 - Historical references (external, non-SSOT):
 
-  - Legacy Field implementation (capability mapping context)
-  - Field design analysis notes (legacy)
+  - Prior Field implementation (capability mapping context)
+  - Field design analysis notes (prior)
   - Historical dependency capability analysis
   - Historical dependency integration ADRs
   - ADR round-1 decision notes
@@ -189,8 +190,8 @@ drift.
 
 ## Analysis Trace - Evidence Walkthrough
 
-1. Apply `guidelines.md` as the top-level constraint system (SSOT/MECE/DRY, minimal core, Rule of
-   Three).
+1. Apply [`rules/guidelines/quick_reference.md`](../../../rules/guidelines/quick_reference.md) as
+   the top-level constraint system (SSOT/MECE/DRY, minimal core, Rule of Three).
 2. Cross-check all ADRs for SSOT ownership and overlap, then validate against core docs and the
    ecosystem plan.
 3. Inspect Field implementation modules (`core.py`, `observe.py`, `scope.py`, `path.py`, `cache.py`,
@@ -217,8 +218,8 @@ current boundaries or fill gaps are adopted.
 | Property-based laws (hypothesis)                                                                                            | Guidelines + CI gates                                            | Keep as test requirement in di-effect-test; no runtime dependency in core.                                                                                                      |
 | Early rejection of five-layer architecture                                                                                  | ADR-002                                                          | Superseded by accepted five-layer core; no change.                                                                                                                              |
 | Toolz/funcy FP utilities as core requirements                                                                               | ADR-020, ADR-025                                                 | Keep optional or stdlib-level; core stays minimal.                                                                                                                              |
-| Legacy assumption: no compatibility or breaking-change cost                                                                 | ADR-020, ADR-032                                                 | Superseded; compatibility boundaries and migration policy are now required.                                                                                                     |
-| Legacy simplification (Result + Computation only)                                                                           | ADR-003, ADR-023                                                 | Superseded; Effect remains core; FP adapters stay in extensions.                                                                                                                |
+| Prior assumption: no compatibility or breaking-change cost                                                                  | ADR-020, ADR-032                                                 | Superseded; compatibility boundaries and migration policy are now required.                                                                                                     |
+| Prior simplification (Result + Computation only)                                                                            | ADR-003, ADR-023                                                 | Superseded; Effect remains core; FP adapters stay in extensions.                                                                                                                |
 
 ### Archive Delta Rationale Appendix
 
@@ -358,7 +359,7 @@ Result/Effect in core, FP adapters in extensions only.
 | New ADR: dependency capability integration | Historical recommendations                 | No new ADR               | Fold into ADR-020/ADR-029/ADR-006/ADR-027 and core docs; keep observability/retry in extensions; dependency ranges remain SSOT in `pyproject.toml`.                                                                                                 |
 | New ADR: metadata governance               | Possible gap                               | No new ADR               | ADR-034/ADR-035 already own schema, precedence, and validation mode; the policy registry is the key-level SSOT and Appendix A in `guides/data-platform/90_APPENDIX.md` is the mirror; optional machine-readable exports may be derived for tooling. |
 | New ADR: app-layer minimization patterns   | Possible gap                               | No new ADR               | Patterns live in `guides/usage/03_ENTERPRISE_POSITIONING.md` (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; anchored to ADR-002/ADR-020.                                                                                                       |
-| New ADR: Field compatibility layer         | Legacy concern                             | Extension-only if needed | Avoid core bloat; only add if real migration demand appears.                                                                                                                                                                                        |
+| New ADR: Field compatibility layer         | Prior concern                              | Extension-only if needed | Avoid core bloat; only add if real migration demand appears.                                                                                                                                                                                        |
 
 ---
 
@@ -500,7 +501,7 @@ zero-dependency expectation; keep optional dependencies lazy and extension-scope
 Conclusion: metaphor-heavy wrappers are not necessary in core. They duplicate
 Registry/Graph/Injector semantics, violate SSOT and MECE, and raise cognitive and testability costs.
 Even under destructive changes, the optimal design is to remove the facade and absorb capabilities
-into core contracts directly. Any legacy naming can only exist outside core as an optional
+into core contracts directly. Any prior naming can only exist outside core as an optional
 compatibility layer and is not required under the accepted breaking change.
 
 ### Field Capability Coverage Map
@@ -520,7 +521,7 @@ compatibility layer and is not required under the accepted breaking change.
 Notes:
 
 - Field metaphors are removed from core to reduce cognitive load and preserve SSOT.
-- Any legacy naming or convenience helpers must live outside core and remain thin.
+- Any prior naming or convenience helpers must live outside core and remain thin.
 
 ---
 
@@ -554,7 +555,7 @@ Notes:
 - Injector provides resolve and run; any convenience helpers remain thin functions.
 - Any DSL is syntax-only and compiles to core constructs; no new runtime monad types in core.
 - Metaphor-first wrappers are removed from core; no facade remains.
-- Breaking change: legacy Field names are removed from core; no compatibility layer in core.
+- Breaking change: prior Field names are removed from core; no compatibility layer in core.
 
 **Continued**:
 

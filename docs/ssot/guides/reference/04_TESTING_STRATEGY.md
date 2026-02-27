@@ -111,9 +111,10 @@ Test summaries:
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Integration/Airflow/Dagster/DataHub/dbt/BI).
-- Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move legacy outputs into the
-  canonical tree.
-- Use RUN-51 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to remove legacy root artifacts.
+- Use RUN-50 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to move non-canonical outputs into
+  the canonical tree.
+- Use RUN-51 in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) to remove non-canonical root
+  artifacts.
 
 ---
 

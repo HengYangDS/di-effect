@@ -297,9 +297,9 @@ jobs:
         run: python -m scripts.run.run_tests
 
   # ---------------------------------------------------------------------------
-  # Legacy Compatibility Matrix
+  # Python Compatibility Matrix
   # ---------------------------------------------------------------------------
-  legacy-matrix:
+  python-compat-matrix:
     runs-on: ubuntu-latest
     needs: policy
     strategy:
@@ -320,5 +320,5 @@ jobs:
             python -m pip install --upgrade pip
           fi
       - *install-dev-deps
-      - name: Legacy tests
+      - name: Compatibility tests
         run: python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail

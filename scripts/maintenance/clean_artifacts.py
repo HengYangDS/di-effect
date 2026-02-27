@@ -1,4 +1,4 @@
-"""Clean legacy artifacts from the repository root."""
+"""Clean non-canonical artifacts from the repository root."""
 
 # ============================================================================
 # Imports
@@ -34,7 +34,7 @@ from scripts._shared._script_utils import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-LEGACY_PATTERNS = [
+ROOT_ARTIFACT_PATTERNS = [
     '.benchmarks',
     '.coverage',
     '.coverage.*',
@@ -72,7 +72,7 @@ VAR_PATTERNS = [
     'var/venvs',
 ]
 
-VAR_LEGACY_PATTERNS = [
+VAR_NONCANONICAL_PATTERNS = [
     'var/.tox',
     'var/airflow',
     'var/airflow-artifacts',
@@ -91,7 +91,7 @@ TOOLS_PATTERNS = ['var/tools', *TOOLS_STATE_PATTERNS]
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Clean legacy artifacts.', add_completion=False)
+app = typer.Typer(help='Clean non-canonical artifacts.', add_completion=False)
 
 # Helpers
 
@@ -116,13 +116,13 @@ def run(
         script_path=Path(__file__),
     )
     root = repo_root()
-    patterns = list(LEGACY_PATTERNS)
+    patterns = list(ROOT_ARTIFACT_PATTERNS)
     patterns.extend(TOOLS_CACHE_PATTERNS)
     if args.include_tools:
         patterns.extend(TOOLS_PATTERNS)
     if args.include_var:
         patterns.extend(VAR_PATTERNS)
-        patterns.extend(VAR_LEGACY_PATTERNS)
+        patterns.extend(VAR_NONCANONICAL_PATTERNS)
     targets = iter_paths_by_root_glob(root, patterns)
 
     if not targets:

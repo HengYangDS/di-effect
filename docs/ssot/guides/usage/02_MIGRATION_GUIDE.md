@@ -847,7 +847,7 @@ def test_user_service() -> Any:
 Recommended staged migration:
 
 1. New features use di-effect-core
-2. Migrate legacy modules gradually
+2. Migrate prior modules gradually
 3. Run both frameworks in parallel for a while
 
 ---
@@ -911,7 +911,7 @@ Use this template for production migrations. Maintain one copy per service or pr
 | Phase 0: Inventory | Map dependencies and blast radius     | Dependency map signed off        | ADR references, registry snapshot | Unknown dependencies discovered |
 | Phase 1: Dual-run  | Run old and new in parallel           | Metrics parity for agreed window | RUN-70 policy + RUN-71 tests      | SLA or error budget breach      |
 | Phase 2: Cutover   | Switch primary traffic to new runtime | 24-72h stable window             | Production dashboards, logs       | Latency or error regression     |
-| Phase 3: Cleanup   | Retire legacy DI usage                | No legacy imports for 2 releases | Lint checks, dependency audit     | Legacy imports still present    |
+| Phase 3: Cleanup   | Retire prior DI usage                 | No prior imports for 2 releases  | Lint checks, dependency audit     | Prior imports still present     |
 
 Notes:
 

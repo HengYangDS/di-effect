@@ -322,7 +322,7 @@ def _variant_bias(dep: str) -> str:
     if 'python_version' not in marker and 'python_full_version' not in marker:
         return 'other'
     if re.search(r'python_(full_)?version\s*<', marker):
-        return 'legacy'
+        return 'baseline'
     if re.search(r'python_(full_)?version\s*[>]=?', marker):
         return 'modern'
     return 'other'
@@ -335,17 +335,17 @@ def _order_variants(deps: Sequence[str]) -> List[str]:
     biases = [_variant_bias(dep) for dep in deps]
     if (
         'modern' in biases
-        and 'legacy' in biases
-        and all(bias in ('modern', 'legacy') for bias in biases)
+        and 'baseline' in biases
+        and all(bias in ('modern', 'baseline') for bias in biases)
     ):
-        legacy = [dep for dep, bias in zip(deps, biases) if bias == 'legacy']
+        baseline = [dep for dep, bias in zip(deps, biases) if bias == 'baseline']
         modern = [dep for dep, bias in zip(deps, biases) if bias == 'modern']
-        return legacy + modern
+        return baseline + modern
     return list(deps)
 
 
 def _order_optional_items(items: Sequence[str]) -> List[str]:
-    """Order optional items by first-seen name and legacy-first variants."""
+    """Order optional items by first-seen name and baseline-first variants."""
     buckets: Dict[str, List[str]] = {}
     order: List[str] = []
     for item in items:

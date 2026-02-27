@@ -120,7 +120,7 @@ These are not default choices. Use only when ecosystem or contract constraints r
 
 ### XML
 
-- Use only for external schema/tool contracts (XSD, SOAP, legacy integrations).
+- Use only for external schema/tool contracts (XSD, SOAP, prior integrations).
 - Avoid for repo-authored configs due to verbosity and diff noise.
 
 ### INI/CFG
@@ -190,6 +190,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | `rules/lint/**/*.json`                                            | prefix | Tool artifacts | Lint schemas/baselines.             |
 | `tests/snapshots/**/*.json`                                       | prefix | Snapshots      | Test artifacts.                     |
 | `tools/likec4/**/*.json`                                          | prefix | Tool-bound     | Node tooling artifacts.             |
+| `tools/monitoring/grafana/dashboards/*.json`                      | prefix | Tool-bound     | Grafana dashboard provisioning.     |
 
 <!-- format-json-allowlist:end -->
 

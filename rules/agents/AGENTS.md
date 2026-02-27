@@ -2,7 +2,7 @@
 
 Purpose: execution entrypoint for agents working in this repo. This file defines how to operate, not
 the architecture itself. For engineering principles and system contracts, use SSOT and
-`rules/guidelines.md`.
+[rules/guidelines.md](../guidelines.md) (content under [rules/guidelines/](../guidelines/)).
 
 ## Scope
 
@@ -11,15 +11,16 @@ the architecture itself. For engineering principles and system contracts, use SS
   well-scoped packages.
 - Package boundaries: core stays minimal; extension-only features belong in extension packages
   unless an ADR explicitly moves them into core.
-- Repo hygiene and layout: follow `docs/ssot/guides/reference/06_REPO_LAYOUT.md`.
+- Repo hygiene and layout: follow
+  [docs/ssot/guides/reference/06_REPO_LAYOUT.md](../../docs/ssot/guides/reference/06_REPO_LAYOUT.md).
 
 ---
 
 ## Authority Order
 
-1. SSOT: `docs/ssot/`
-2. ADRs: `docs/ssot/adr/`
-3. Rules: `rules/` (this file is the agent entrypoint)
+1. SSOT: [docs/ssot/](../../docs/ssot/)
+2. ADRs: [docs/ssot/adr/](../../docs/ssot/adr/)
+3. Rules: [rules/](../) (this file is the agent entrypoint)
 4. Local conventions
 
 If conflicts exist, obey the highest authority.
@@ -28,16 +29,16 @@ If conflicts exist, obey the highest authority.
 
 ## Required Reading (SSOT-first)
 
-01. `rules/README.md`
-02. `rules/agents/AGENTS.md` (this file)
-03. `rules/agents/AUTONOMY.md`
-04. `rules/agents/COORDINATION.md`
-05. `rules/guidelines.md`
-06. `docs/ssot/README.md`
-07. `docs/ssot/adr/ADR_INDEX.md`
-08. `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
-09. `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
-10. `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+01. [rules/README.md](../README.md)
+02. [rules/agents/AGENTS.md](./AGENTS.md) (this file)
+03. [rules/agents/AUTONOMY.md](./AUTONOMY.md)
+04. [rules/agents/COORDINATION.md](./COORDINATION.md)
+05. [rules/guidelines.md](../guidelines.md)
+06. [docs/ssot/README.md](../../docs/ssot/README.md)
+07. [docs/ssot/adr/ADR_INDEX.md](../../docs/ssot/adr/ADR_INDEX.md)
+08. [docs/ssot/guides/reference/06_REPO_LAYOUT.md](../../docs/ssot/guides/reference/06_REPO_LAYOUT.md)
+09. [docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md)
+10. [docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md](../../docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
 
 ---
 
@@ -52,16 +53,19 @@ If conflicts exist, obey the highest authority.
 
 ## Autonomy and Reporting
 
-- Follow defaults and output requirements in `rules/agents/AUTONOMY.md`.
-- Use `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for SSOT protocol.
+- Follow defaults and output requirements in [rules/agents/AUTONOMY.md](./AUTONOMY.md).
+- Use
+  [docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md)
+  for SSOT protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
 
 ---
 
 ## Coordination (ACP-2)
 
-- ACP-2 is the standard multi-agent workflow; see `rules/agents/COORDINATION.md`.
-- Coordination state lives under `var/tools/agents/` and is the shared source of truth.
+- ACP-2 is the standard multi-agent workflow; see [rules/agents/COORDINATION.md](./COORDINATION.md).
+- Coordination state lives under [var/tools/agents/](../../var/tools/agents/) and is the shared
+  source of truth.
 
 ---
 
@@ -75,5 +79,5 @@ If conflicts exist, obey the highest authority.
 
 ## Engineering Guidance
 
-- Engineering principles and decision frameworks live in `rules/guidelines.md`.
+- Engineering principles and decision frameworks live in [rules/guidelines.md](../guidelines.md).
 - Core architecture contracts live in SSOT; do not restate them here.

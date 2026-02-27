@@ -1,0 +1,366 @@
+"""ACP-2 runtime commands.
+
+Responsibility: Run ACP-2 watch, pulse, and autopilot loops.
+Usage: Call runtime handlers from CLI wiring.
+Boundary: Operates on ACP-2 state; does not register CLI commands.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import time
+from contextlib import suppress
+from datetime import datetime
+from datetime import timezone
+from types import SimpleNamespace
+from typing import Any
+from typing import Dict
+from typing import List
+
+from di_effect_cli.agents.commands.claims import claim_task
+from di_effect_cli.agents.commands.claims import release_task
+from di_effect_cli.agents.commands.commit import run_commit
+from di_effect_cli.agents.commands.diagnostics import run_doctor
+from di_effect_cli.agents.commands.diagnostics import run_focus
+from di_effect_cli.agents.commands.tasks import run_files
+from di_effect_cli.agents.core.board import sync_board
+from di_effect_cli.agents.core.claims import claims_for_agent
+from di_effect_cli.agents.core.claims import load_claims
+from di_effect_cli.agents.core.claims import touch_claim_file
+from di_effect_cli.agents.core.config import load_git_config
+from di_effect_cli.agents.core.config import load_score_config
+from di_effect_cli.agents.core.events import append_event
+from di_effect_cli.agents.core.events import load_events
+from di_effect_cli.agents.core.git import git_is_clean
+from di_effect_cli.agents.core.git import git_status_entries
+from di_effect_cli.agents.core.paths import get_paths
+from di_effect_cli.agents.core.presence import write_agent_heartbeat
+from di_effect_cli.agents.core.score import analyze_state
+from di_effect_cli.agents.core.score import select_candidate
+from di_effect_cli.agents.core.state import build_state
+from di_effect_cli.agents.core.time import parse_ts
+from di_effect_cli.agents.core.utils import fail
+from di_effect_cli.agents.core.utils import get_agent_id
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'run_autopilot',
+    'run_pulse',
+    'run_watch',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run_pulse(args: SimpleNamespace) -> int:
+    """Pulse agent heartbeats and refresh claim timestamps.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments.
+
+    Returns:
+        int: Status code (0 on success).
+    """
+    agent_id = get_agent_id(args)
+    if not agent_id:
+        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+    return _pulse_agent(agent_id, silent=args.silent, quiet=False)
+
+
+def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
+    """Run the ACP-2 watch loop.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments.
+
+    Returns:
+        int: Status code (0 on success).
+    """
+    interval = max(1, int(args.interval))
+    agent_id = get_agent_id(args)
+    quiet = args.quiet or args.daemon
+    pulse_enabled = args.pulse
+    doctor_enabled = args.doctor
+    focus_enabled = args.focus
+    board_enabled = args.board
+    if args.daemon and not (pulse_enabled or doctor_enabled or focus_enabled or board_enabled):
+        pulse_enabled = True
+        doctor_enabled = True
+    if (args.pulse or args.focus_claim) and not agent_id:
+        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+    cycles = 0
+    try:
+        while True:
+            if pulse_enabled and agent_id:
+                _pulse_agent(agent_id, silent=True, quiet=quiet)
+            if doctor_enabled:
+                if quiet:
+                    tasks, _ = build_state(load_events())
+                    claims = load_claims()
+                    analysis = analyze_state(tasks, claims)
+                    for line in analysis['warnings'][:10]:
+                        print('WARN: {0}'.format(line))
+                else:
+                    run_doctor(SimpleNamespace(json=False))
+            if focus_enabled:
+                if quiet:
+                    tasks, _ = build_state(load_events())
+                    claims = load_claims()
+                    score_config = load_score_config(args.score_config)
+                    candidate = select_candidate(
+                        tasks,
+                        claims,
+                        include_stale=args.include_stale,
+                        avoid_overlap=args.avoid_overlap,
+                        score_config=score_config,
+                    )
+                    if candidate and args.focus_claim:
+                        if candidate['stale'] and not args.force:
+                            return fail(
+                                'Recommended task has a stale claim. Use --force to take over.'
+                            )
+                        if not agent_id:
+                            return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+                        claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)
+                else:
+                    focus_args = SimpleNamespace(
+                        include_stale=args.include_stale,
+                        avoid_overlap=args.avoid_overlap,
+                        json=False,
+                        explain=False,
+                        score_config=args.score_config,
+                        claim=args.focus_claim,
+                        force=args.force,
+                        ttl_min=args.ttl_min,
+                        agent=agent_id,
+                    )
+                    run_focus(focus_args)
+            if board_enabled:
+                sync_board()
+                board_file = get_paths().board_file
+                if board_file.exists() and not quiet:
+                    print(board_file.read_text(encoding='utf-8'))
+            cycles += 1
+            if args.max_cycles and cycles >= args.max_cycles:
+                break
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        return 0
+    return 0
+
+
+def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
+    """Run the ACP-2 autopilot loop.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments.
+
+    Returns:
+        int: Status code (0 on success).
+    """
+    interval = max(1, int(args.interval))
+    agent_id = get_agent_id(args)
+    if not agent_id:
+        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+    max_claims = max(1, int(args.max_claims))
+    quiet = args.quiet or args.json_lines
+    cycles = 0
+    try:
+        while True:
+            tasks, _ = build_state(load_events())
+            claims = load_claims()
+            agent_claims = claims_for_agent(agent_id, claims)
+
+            if len(agent_claims) < max_claims:
+                score_config = load_score_config(args.score_config)
+                candidate = select_candidate(
+                    tasks,
+                    claims,
+                    include_stale=args.include_stale,
+                    avoid_overlap=args.avoid_overlap,
+                    score_config=score_config,
+                )
+                if candidate:
+                    if candidate['stale'] and not args.force:
+                        if not quiet:
+                            print(
+                                'Skipped stale claim without --force: {0}'.format(
+                                    candidate['task_id']
+                                )
+                            )
+                    else:
+                        claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)
+                elif not quiet:
+                    print('No eligible tasks found.')
+
+            _pulse_agent(agent_id, silent=True, quiet=quiet)
+
+            git_config = load_git_config(args.git_config)
+            auto_commit = args.auto_commit
+            if auto_commit is None:
+                auto_commit = bool(git_config.get('auto_commit'))
+            auto_push = args.auto_push
+            if auto_push is None:
+                auto_push = bool(git_config.get('auto_push'))
+            auto_commit_plan = args.auto_commit_plan
+            if auto_commit_plan is None:
+                auto_commit_plan = bool(git_config.get('auto_commit_plan'))
+            if not git_config.get('enabled'):
+                auto_commit = False
+                auto_commit_plan = False
+            if auto_commit_plan:
+                auto_commit = False
+                quiet = True
+
+            git_entries: List[Dict[str, Any]] = []
+            git_files: List[str] = []
+            if args.sync_files or args.auto_release_idle or auto_commit or auto_commit_plan:
+                git_entries = git_status_entries()
+                for entry in git_entries:
+                    path = entry.get('path')
+                    if path and path not in git_files:
+                        git_files.append(path)
+            git_clean = git_is_clean(git_entries, allow_untracked=False)
+
+            if args.sync_files and git_files:
+                agent_claims = claims_for_agent(agent_id, load_claims())
+                if len(agent_claims) == 1:
+                    run_files(
+                        SimpleNamespace(
+                            agent=agent_id,
+                            task_id=agent_claims[0]['task_id'],
+                            all=False,
+                            files='',
+                            from_git=True,
+                            force=args.force,
+                            quiet=True,
+                        )
+                    )
+                elif len(agent_claims) > 1 and not quiet:
+                    print('Skipping sync-files with multiple claims.')
+
+            if args.auto_release_idle and git_clean:
+                current_tasks, _ = build_state(load_events())
+                current_claims = load_claims()
+                now = datetime.now(timezone.utc)
+                for claim in claims_for_agent(agent_id, current_claims):
+                    task = current_tasks.get(claim['task_id'])
+                    if not task:
+                        continue
+                    updated = parse_ts(task.get('updated'))
+                    if not updated:
+                        continue
+                    age_min = (now - updated).total_seconds() / 60.0
+                    if age_min < args.release_after_min:
+                        continue
+                    status = task.get('status') or 'next'
+                    if args.release_status != 'keep':
+                        status = args.release_status
+                    release_task(task['id'], agent_id, status)
+                    append_event(
+                        {
+                            'type': 'note',
+                            'agent': agent_id,
+                            'task_id': task['id'],
+                            'message': 'auto-release idle ({0:.0f}m)'.format(age_min),
+                        }
+                    )
+                    if not quiet:
+                        print('Auto-released idle task {0}.'.format(task['id']))
+
+            if (auto_commit or auto_commit_plan) and git_files:
+                agent_claims = claims_for_agent(agent_id, load_claims())
+                if len(agent_claims) == 1:
+                    run_commit(
+                        SimpleNamespace(
+                            agent=agent_id,
+                            task_id='',
+                            message='',
+                            message_template='',
+                            git_config=args.git_config,
+                            branch_strategy='',
+                            branch_prefix='',
+                            push=auto_push,
+                            remote='',
+                            dry_run=False,
+                            plan=auto_commit_plan,
+                            json=auto_commit_plan or args.json_lines,
+                            json_lines=args.json_lines,
+                            error_only=False,
+                            json_tag=args.json_tag,
+                            quiet=quiet,
+                            require_enabled=True,
+                        )
+                    )
+                elif len(agent_claims) > 1 and not quiet:
+                    print('Skipping auto-commit with multiple claims.')
+
+            emit_warnings = not (auto_commit_plan or args.json_lines)
+            if quiet:
+                current_tasks, _ = build_state(load_events())
+                current_claims = load_claims()
+                if emit_warnings:
+                    analysis = analyze_state(current_tasks, current_claims)
+                    for line in analysis['warnings'][:10]:
+                        print('WARN: {0}'.format(line))
+            elif emit_warnings:
+                run_doctor(SimpleNamespace(json=False))
+
+            cycles += 1
+            if args.max_cycles and cycles >= args.max_cycles:
+                break
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        return 0
+    return 0
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _pulse_agent(agent_id: str, silent: bool, quiet: bool = False) -> int:
+    """Refresh agent heartbeat and claim timestamps.
+
+    Args:
+        agent_id (str): Agent id to refresh.
+        silent (bool): Skip writing events when True.
+        quiet (bool): Suppress status output when True.
+
+    Returns:
+        int: Exit code.
+    """
+    with suppress(OSError):
+        write_agent_heartbeat(agent_id)
+    claims = load_claims()
+    touched: List[str] = []
+    for claim in claims.values():
+        if claim.get('agent') != agent_id:
+            continue
+        path = claim['path']
+        try:
+            touch_claim_file(path)
+        except OSError:
+            continue
+        touched.append(claim['task_id'])
+    if not touched:
+        if not quiet:
+            print('No claims found for agent {0}.'.format(agent_id))
+        return 0
+    if not silent:
+        append_event(
+            {
+                'type': 'note',
+                'agent': agent_id,
+                'message': 'pulse: {0}'.format(', '.join(sorted(touched))),
+            }
+        )
+    sync_board()
+    return 0

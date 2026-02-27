@@ -44,7 +44,7 @@
 ## Background
 
 A coherent exception taxonomy drives consistent error codes, logging, and observability.
-di-effect-core must own this behavior to avoid coupling to legacy packages and to preserve
+di-effect-core must own this behavior to avoid coupling to prior packages and to preserve
 independent evolution across core modules.
 
 Implementing a dedicated exception base inside di-effect-core ensures stable semantics for the
@@ -105,7 +105,8 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Implementation locality**: Exceptions are implemented in `di_effect_core.exceptions`, not reused
   from other packages.
 - **Dependency Policy**: Use `di_effect_compat.attrs` (attrs wrapper) and pyrsistent for immutable
@@ -156,7 +157,7 @@ flat hierarchy of framework-specific error subclasses.
 ### External Base Reuse
 
 - **Strengths**: Lower initial implementation effort.
-- **Constraints**: Coupling to legacy packages and constrained evolution.
+- **Constraints**: Coupling to prior packages and constrained evolution.
 
 ### Core Exception Implementation - Selected
 

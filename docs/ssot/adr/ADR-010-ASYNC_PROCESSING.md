@@ -99,7 +99,8 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -140,7 +141,7 @@ via a local to_thread shim (executor-backed) when needed.
 ## Selection Guidance
 
 - Use AsyncInjector for I/O-bound workloads.
-- Use sync Injector for CPU-bound or legacy code.
+- Use sync Injector for CPU-bound or prior code.
 
 ### Derivation Steps - From Invariants to Design
 

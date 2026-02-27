@@ -102,7 +102,8 @@ This ADR defines which budgets apply.
   ADR-026).
 - **Backports**: Allowed; parsing uses stdlib/backports (ADR-008) when needed.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 

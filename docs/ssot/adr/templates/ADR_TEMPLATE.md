@@ -15,7 +15,7 @@
   (Dao -> Fa -> Shu -> Yong)
 
 > **Boundary Statement**: \[One sentence describing the boundary (avoid duplication with "Scope";
-> explicitly exclude legacy systems if relevant)\]
+> explicitly exclude prior systems if relevant)\]
 >
 > **Ops Note**: \[If dual-path/soft dependency is used, point to Compatibility Strategy or state
 > critical requirements\]
@@ -124,7 +124,7 @@ budgets apply; do not duplicate target values here.
 - **Compatibility**: \[Python version range; CI matrix is the SSOT in `tox.ini` `envlist`\]
 - **Backports**: \[Allowed/not allowed, e.g., `typing_extensions`\]
 - **Project Standard**: \[e.g., di_effect_compat.attrs.frozen, no dataclasses; see
-  `rules/guidelines.md`\]
+  [`rules/guidelines/context_rationale.md#attrs-reduce-boilerplate`](../../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)\]
 - **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in `pyproject.toml`
   and lock files\]
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]

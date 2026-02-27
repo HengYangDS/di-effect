@@ -8,36 +8,41 @@
 
 ## Summary
 
-- Split ACP-2 agent CLI into focused modules under `scripts/agents/`.
+- Split ACP-2 agent CLI into focused modules under
+  `packages/di-effect-cli/src/di_effect_cli/agents/` with thin `scripts/agents` wrappers.
 - Kept command behavior intact while isolating config, state, and runtime helpers.
-- Added a local README for the new module layout.
+- Added a local README for the updated module layout.
 
 ---
 
 ## Impacted Modules
 
 - `scripts/agents/agent.py`
+- `scripts/agents/__init__.py`
 - `scripts/agents/cli.py`
-- `scripts/agents/commands/claims.py`
-- `scripts/agents/commands/commit.py`
-- `scripts/agents/commands/diagnostics.py`
-- `scripts/agents/commands/runtime.py`
-- `scripts/agents/commands/tasks.py`
-- `scripts/agents/core/board.py`
-- `scripts/agents/core/claims.py`
-- `scripts/agents/core/config.py`
-- `scripts/agents/core/constants.py`
-- `scripts/agents/core/events.py`
-- `scripts/agents/core/files.py`
-- `scripts/agents/core/git.py`
-- `scripts/agents/core/lock.py`
-- `scripts/agents/core/paths.py`
-- `scripts/agents/core/presence.py`
-- `scripts/agents/core/score.py`
-- `scripts/agents/core/state.py`
-- `scripts/agents/core/time.py`
-- `scripts/agents/core/utils.py`
 - `scripts/agents/README.md`
+- `packages/di-effect-cli/src/di_effect_cli/agents/__init__.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/__init__.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/claims.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/runtime.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/__init__.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/board.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/claims.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/config.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/constants.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/events.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/files.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/git.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/lock.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/paths.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/presence.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/score.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/state.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/time.py`
+- `packages/di-effect-cli/src/di_effect_cli/agents/core/utils.py`
 
 ---
 
@@ -55,6 +60,6 @@
 
 ## Validation
 
-- python -m ruff check scripts/agents
+- python -m ruff check packages/di-effect-cli/src/di_effect_cli/agents scripts/agents
 - python -m scripts.checks.check_cli_config
 - python -m scripts.checks.check_cli_smoke

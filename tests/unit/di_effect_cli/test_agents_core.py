@@ -1,0 +1,324 @@
+"""Tests for di_effect_cli.agents core helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
+import di_effect_cli.agents.core.board as board_mod
+import di_effect_cli.agents.core.claims as claims_mod
+import di_effect_cli.agents.core.config as config_mod
+import di_effect_cli.agents.core.events as events_mod
+import di_effect_cli.agents.core.files as files_mod
+import di_effect_cli.agents.core.git as git_mod
+import di_effect_cli.agents.core.lock as lock_mod
+import di_effect_cli.agents.core.paths as paths_mod
+import di_effect_cli.agents.core.presence as presence_mod
+import di_effect_cli.agents.core.score as score_mod
+import di_effect_cli.agents.core.state as state_mod
+import di_effect_cli.agents.core.time as time_mod
+import di_effect_cli.agents.core.utils as utils_mod
+from di_effect_core.exceptions.config import ConfigError
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _make_paths(root: Path) -> SimpleNamespace:
+    base_dir = root / 'agents'
+    return SimpleNamespace(
+        root=root,
+        base_dir=base_dir,
+        events_file=base_dir / 'events.log',
+        board_file=base_dir / 'board.md',
+        claims_dir=base_dir / 'claims',
+        lock_file=base_dir / '.lock',
+        git_lock_file=base_dir / 'git.lock',
+    )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_utils_and_time(monkeypatch, tmp_path):
+    args = SimpleNamespace(agent='agent-1')
+    assert utils_mod.get_agent_id(args) == 'agent-1'
+    monkeypatch.setenv('AGENT_ID', 'agent-env')
+    args = SimpleNamespace(agent=None)
+    assert utils_mod.get_agent_id(args) == 'agent-env'
+
+    assert utils_mod.validate_task_id('task-1') is None
+    assert utils_mod.validate_task_id('BAD') is not None
+
+    payload = {'ok': True}
+    path = tmp_path / 'data.json'
+    path.write_text(json.dumps(payload), encoding='utf-8')
+    assert utils_mod.read_json(path) == payload
+    assert utils_mod.read_json(tmp_path / 'missing.json') is None
+
+    stamp = time_mod.now_ts()
+    assert stamp.endswith('Z')
+    assert time_mod.parse_ts(stamp) is not None
+    assert time_mod.parse_ts('not-a-time') is None
+
+
+def test_paths_and_files(monkeypatch, tmp_path):
+    monkeypatch.setenv('AGENTS_DIR', str(tmp_path / 'agents'))
+    paths_mod.get_paths.cache_clear()
+    paths = paths_mod.get_paths()
+    assert paths.base_dir == tmp_path / 'agents'
+    paths_mod.ensure_layout()
+    assert paths.base_dir.exists()
+    assert paths.claims_dir.exists()
+    assert paths.events_file.exists()
+
+    assert files_mod.normalize_files('a.py, b.py') == ['a.py', 'b.py']
+    assert files_mod.normalize_files(['a.py', 'b.py']) == ['a.py', 'b.py']
+    assert files_mod.normalize_file_entry('\\tmp\\file.txt') == '/tmp/file.txt'
+    merged = files_mod.merge_files(['a'], ['a', 'b'], [''])
+    assert merged == ['a', 'b']
+
+
+def test_lock_and_claims(monkeypatch, tmp_path):
+    lock_path = tmp_path / 'lock.file'
+    with lock_mod.FileLock(lock_path, timeout=1):
+        assert lock_path.exists()
+    assert not lock_path.exists()
+
+    lock_path.write_text('x', encoding='utf-8')
+    os.utime(lock_path, (0, 0))
+
+    def fake_time():
+        return 1000.0
+
+    monkeypatch.setattr(lock_mod.time, 'time', fake_time)
+    assert lock_mod._lock_is_stale(lock_path) is True
+
+    paths = _make_paths(tmp_path)
+    paths.claims_dir.mkdir(parents=True, exist_ok=True)
+    claim_path = paths.claims_dir / 'task-1.lock'
+    claim_path.write_text(
+        json.dumps({'task_id': 'task-1', 'agent': 'agent-1', 'ttl_minutes': 1}),
+        encoding='utf-8',
+    )
+    os.utime(claim_path, (0, 0))
+    monkeypatch.setattr(claims_mod, 'get_paths', lambda: paths)
+    claims = claims_mod.load_claims()
+    assert claims['task-1']['stale'] is True
+    assert claims_mod.claims_for_agent('agent-1', claims)
+
+    claims_mod.touch_claim_file(claim_path)
+    data = json.loads(claim_path.read_text(encoding='utf-8'))
+    assert 'touched' in data
+
+
+def test_presence_and_events(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    paths.base_dir.mkdir(parents=True, exist_ok=True)
+    paths.events_file.write_text('', encoding='utf-8')
+    paths.claims_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(presence_mod, 'get_paths', lambda: paths)
+    monkeypatch.setattr(events_mod, 'get_paths', lambda: paths)
+    monkeypatch.setattr(events_mod, 'ensure_layout', lambda: None)
+
+    monkeypatch.setenv('AGENT_PROVIDER', 'provider-x')
+    monkeypatch.setenv('AGENT_MODEL', 'model-y')
+    monkeypatch.setenv('AGENT_CAPABILITIES', 'caps')
+
+    presence_mod.write_agent_heartbeat('agent-1')
+    heartbeats = presence_mod.load_agent_heartbeats()
+    assert heartbeats
+    assert heartbeats[0]['agent_id'] == 'agent-1'
+    assert heartbeats[0]['provider'] == 'provider-x'
+    assert heartbeats[0]['model'] == 'model-y'
+    assert heartbeats[0]['capabilities'] == 'caps'
+
+    events_mod.append_event({'type': 'note', 'agent': 'agent-1', 'message': 'hi'})
+    events = events_mod.load_events()
+    assert events
+    assert events[0]['type'] == 'note'
+
+
+def test_state_build_and_counts(monkeypatch):
+    events = [
+        {'type': 'task.add', 'task_id': 'task-1', 'title': 'T1', 'status': 'next'},
+        {'type': 'task.update', 'task_id': 'task-1', 'scope': 'core'},
+        {'type': 'task.move', 'task_id': 'task-1', 'status': 'now'},
+        {'type': 'claim', 'task_id': 'task-1', 'agent': 'agent-1'},
+        {'type': 'release', 'task_id': 'task-1', 'status': 'done'},
+        {'type': 'note', 'task_id': 'task-1', 'message': 'note'},
+    ]
+    tasks, notes = state_mod.build_state(events)
+    assert 'task-1' in tasks
+    assert notes
+    counts = state_mod.status_counts(tasks)
+    assert counts['done'] == 1
+
+    monkeypatch.setattr(state_mod, 'load_events', lambda: events)
+    assert state_mod.task_exists('task-1') is True
+
+
+def test_score_analyze_and_select():
+    tasks = {
+        't1': {
+            'id': 't1',
+            'title': 'UNDEFINED',
+            'status': 'now',
+            'files': ['a.py'],
+            'priority': 1,
+            'updated': time_mod.now_ts(),
+            'reason': '',
+        },
+        't2': {
+            'id': 't2',
+            'title': 'Task 2',
+            'status': 'blocked',
+            'files': ['a.py', 'b.py'],
+            'priority': 0,
+            'updated': time_mod.now_ts(),
+            'reason': '',
+        },
+    }
+    claims = {
+        't2': {'task_id': 't2', 'agent': 'agent-2', 'stale': True},
+        'ghost': {'task_id': 'ghost', 'agent': 'agent-3', 'stale': False},
+    }
+    analysis = score_mod.analyze_state(tasks, claims)
+    assert analysis['warnings']
+    assert analysis['suggestions']
+
+    score_config = {
+        'status_weight': {'now': 10, 'next': 5, 'blocked': 1},
+        'priority_weight': 2,
+        'unclaimed_bonus': 1,
+        'now_without_claim_bonus': 2,
+        'stale_claim_bonus': 3,
+        'overlap_penalty': 1,
+        'missing_title_penalty': 1,
+        'missing_files_penalty': 1,
+        'blocked_missing_reason_penalty': 1,
+        'age_minutes_weight': 0.1,
+        'max_age_bonus': 5,
+    }
+    candidate = score_mod.select_candidate(tasks, claims, True, True, score_config)
+    assert candidate
+    assert candidate['task_id'] in {'t1', 't2'}
+
+
+def test_git_helpers(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(git_mod, 'get_paths', lambda: paths)
+
+    class DummyResult:
+        def __init__(self, returncode=0, stdout='', stderr=''):
+            self.returncode = returncode
+            self.stdout = stdout
+            self.stderr = stderr
+
+    def fake_git_run(args):
+        if args[:2] == ['status', '--porcelain']:
+            stdout = ' M file.txt\x00?? new.txt\x00R  old.txt\x00new.txt\x00'
+            return DummyResult(stdout=stdout)
+        if args[:2] == ['diff', '--cached']:
+            return DummyResult(stdout='file.txt\x00')
+        if args[:2] == ['rev-parse', '--abbrev-ref']:
+            return DummyResult(stdout='main\n')
+        if args[:2] == ['show-ref', '--verify']:
+            return DummyResult(returncode=0)
+        if args[:2] == ['diff', '--numstat']:
+            return DummyResult(stdout='10\t2\tfile.txt\n-\t-\tbin.dat\n')
+        return DummyResult(returncode=0)
+
+    monkeypatch.setattr(git_mod, 'git_run', fake_git_run)
+
+    entries = git_mod.git_status_entries()
+    assert entries
+    assert any(entry['rename_from'] for entry in entries)
+
+    files = git_mod.git_status_files()
+    assert 'file.txt' in files
+
+    assert git_mod.git_is_clean(entries) is False
+    assert git_mod.git_has_staged_changes() is True
+    assert git_mod.git_current_branch() == 'main'
+    assert git_mod.git_branch_exists('main') is True
+
+    stats = git_mod.git_diff_numstat(['file.txt', 'bin.dat'])
+    assert stats['file.txt'] == (10, 2)
+    assert stats['bin.dat'] == (None, None)
+
+    file_path = tmp_path / 'lines.txt'
+    file_path.write_text('a\nB\n', encoding='utf-8')
+    assert git_mod.git_count_file_lines(file_path) == 3
+
+    assert git_mod.normalize_branch_name('hello world') == 'hello-world'
+
+
+def test_board_sync(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    paths.base_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(board_mod, 'get_paths', lambda: paths)
+    monkeypatch.setattr(board_mod, 'load_events', list)
+    monkeypatch.setattr(board_mod, 'now_ts', lambda: '2026-02-28T00:00:00Z')
+    monkeypatch.setattr(
+        board_mod,
+        'build_state',
+        lambda events: (
+            {
+                't1': {'id': 't1', 'title': 'Task 1', 'status': 'now', 'files': []},
+                't2': {
+                    'id': 't2',
+                    'title': 'Task 2',
+                    'status': 'blocked',
+                    'reason': 'waiting',
+                    'files': ['a.py'],
+                },
+            },
+            [{'ts': '2026-02-28', 'agent': 'agent-1', 'message': 'note'}],
+        ),
+    )
+    monkeypatch.setattr(
+        board_mod,
+        'load_claims',
+        lambda: {'t1': {'task_id': 't1', 'agent': 'agent-1', 'stale': False}},
+    )
+    monkeypatch.setattr(
+        board_mod,
+        'load_agent_heartbeats',
+        lambda: [{'agent_id': 'agent-1', 'age_seconds': 120, 'host': 'host'}],
+    )
+
+    board_mod.sync_board()
+    content = paths.board_file.read_text(encoding='utf-8')
+    assert 'Agent Board' in content
+    assert 'Task 1' in content
+    assert 'Task 2' in content
+
+
+def test_config_load(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(config_mod, 'get_paths', lambda: paths)
+
+    score_path = tmp_path / 'score.toml'
+    score_path.write_text('[status_weight]\nnow = 1\n', encoding='utf-8')
+    score_config = config_mod.load_score_config(str(score_path))
+    assert score_config['status_weight']['now'] == 1
+
+    git_path = tmp_path / 'git.toml'
+    git_path.write_text('enabled = true\nmax_files = 3\n', encoding='utf-8')
+    git_config = config_mod.load_git_config(str(git_path))
+    assert git_config['enabled'] is True
+    assert git_config['max_files'] == 3
+
+    try:
+        config_mod.load_score_config(str(tmp_path / 'bad.txt'))
+        assert False, 'Expected ConfigError'
+    except ConfigError:
+        pass

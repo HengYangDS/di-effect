@@ -1,4 +1,4 @@
-"""Fail if legacy artifact directories exist at repo root."""
+"""Fail if non-canonical artifact directories exist at repo root."""
 
 # ============================================================================
 # Imports
@@ -60,7 +60,7 @@ def main() -> int:
     root = repo_root()
     offenders = _collect_root_artifacts(root)
     if offenders:
-        emit_line('Legacy root artifacts detected:')
+        emit_line('Non-canonical root artifacts detected:')
         for path in offenders:
             emit_line(f'- {path.relative_to(root)}')
         emit_line('Use var/ and RUN-51 to clean root artifacts.')

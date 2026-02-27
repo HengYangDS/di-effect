@@ -16,6 +16,27 @@ when CI is re-enabled.
 
 ---
 
+## Concurrency + Large-Graph Regression Gate (Recommended)
+
+Use a dedicated threshold for the `concurrency_graph` benchmark group:
+
+```bash
+python -m pytest tests/benchmarks/test_concurrency_graph.py -o addopts="" --benchmark-only \
+  --benchmark-json=var/benchmarks/latest-concurrency.json -v
+
+python -m scripts.benchmarks.compare \
+  --current var/benchmarks/latest-concurrency.json \
+  --threshold 0.15 \
+  --fail
+```
+
+Rationale:
+
+- `0.20` remains the default broad-suite threshold.
+- `0.15` catches thread contention and graph-shape regressions earlier.
+
+---
+
 ## GitHub Actions Example
 
 ### Basic Workflow
@@ -298,7 +319,7 @@ Choose baseline update strategy:
 ```yaml
 on:
   schedule:
- - cron: '0 0 * * 0'  # Sunday midnight
+- cron: '0 0 * * 0'  # Sunday midnight
 ````
 
 ---

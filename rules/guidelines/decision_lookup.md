@@ -1,0 +1,54 @@
+# Layer 1: Decision Lookup (AI Agent Quick Reference)
+
+---
+
+## Checklist
+
+### 1.1 Decision Matrix (Summary)
+
+Use the full matrix for detailed, project-specific guardrails (Appendix F).
+
+- Default to the simplest design; compose behaviors; abstract on the third duplication.
+- Keep contracts explicit: types, Result/Effect, and DI markers at boundaries.
+- Use stable import paths and the compat boundary; do not add call-site version checks.
+- Optimize only with evidence; preserve testability and observability.
+
+### 1.2 Before Commit Checklist
+
+Run the canonical gates from the runbook registry (Appendix D):
+
+- Policy gate
+- Test gate
+- Lint/format/coverage gates
+- Matrix gate (when multi-version impact)
+- Fast-iteration/diff-selection gates (when iterating)
+
+If the runbook is unavailable, use the fallback commands in Appendix C.
+
+#### Verify:
+
+- OK: Policy gate green
+- OK: All tests green
+- OK: Coverage >= 95% (line), >= 90% (branch)
+- OK: Lint/format clean
+- OK: Code reduced OR complexity justified
+
+Conditional gates (run when relevant; IDs in Appendix D):
+
+- SSOT docs edits
+- Dependencies/pyproject changes
+- CLI scripts/options changes
+- Diff coverage gating
+- Mutation tests (opt-in)
+- Repo hygiene scripts (when artifacts drift)
+
+#### Commit Cadence (ACP-2)
+
+Use the ACP-2 git automation to keep commits small, isolated, and traceable:
+
+- One task per commit; do not mix multiple task scopes.
+- Keep commits small; respect `.config/tooling/agents/git.toml` limits and split if exceeded.
+- Do not commit when the task is blocked or unclaimed.
+- Avoid staged leftovers; keep the index clean before commit.
+- Prefer `branch_strategy=agent` or `branch_strategy=task` for multi-agent safety.
+- Run policy/test gates before merge or release; commit automation is not a substitute.

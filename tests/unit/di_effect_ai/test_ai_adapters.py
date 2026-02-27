@@ -53,11 +53,11 @@ def test_openai_chat_completion_new_style():
     assert calls == [{'model': 'gpt', 'messages': [{'role': 'user', 'content': 'hi'}]}]
 
 
-def test_openai_chat_completion_legacy_style_removed():
+def test_openai_chat_completion_deprecated_style_removed():
     class FakeChatCompletion:
         @staticmethod
         def create(**_kwargs):
-            return 'legacy'
+            return 'deprecated'
 
     class FakeOpenAI:
         ChatCompletion = FakeChatCompletion

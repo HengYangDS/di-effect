@@ -3,7 +3,7 @@
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-27
+- **Last Updated**: 2026-02-28
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -121,8 +121,9 @@ Evidence:
 
 ## 5. CAS Layout and Environment
 
-CAS stores IR artifacts under `var/cas` by default. Override with `DI_EFFECT_IR_CAS_ROOT` when
-redirecting artifacts.
+CAS stores IR artifacts under `var/artifacts/ir-cas` by default. Override with
+`DI_EFFECT_IR_CAS_ROOT` when redirecting artifacts. CAS is content-addressable storage: artifacts
+are stored by hash to guarantee immutability, dedup, and audit replay.
 
 Layout:
 
@@ -180,6 +181,7 @@ Evidence: ADR-037 and `packages/di-effect-data/src/di_effect_data/ir/query.py`.
 | 3     | Governance hardening + consistency tests    | Planned     | Parity and audit tests defined below; enforcement pending.        |
 | 4     | Rust canonicalizer + DataFusion adapter     | Planned     | Spec defined below; optional acceleration path.                   |
 | 5     | Compute Unit Manifest migration             | Planned     | Migration plan defined below; execution pending.                  |
+| 6     | Conformance + physical optimization         | Planned     | Physical plans + conformance suite; long-term target.             |
 
 ### 9.1 Phase 2 - IR-First Engine Adapter (DuckDB or Polars)
 
@@ -263,14 +265,14 @@ Deliverables:
 
 - Compute Unit Manifest schema and generator from Pipeline IR.
 - Adapter exports updated to include manifest references.
-- Migration tooling to backfill manifests for pre-IR pipelines.
-- Retirement policy for pre-IR orchestration payloads.
+- Migration tooling to backfill manifests for existing pipeline exports.
+- Retirement policy for non-manifest orchestration payloads.
 
 Exit criteria:
 
-- Manifests are produced for all IR-first pipelines.
+- Manifests are produced for all pipeline exports.
 - Orchestrator exports reference manifest IDs without loss of metadata.
-- Pre-IR payloads require explicit upgrade before execution with an end-of-life timeline.
+- No prior export path remains; manifests are mandatory.
 
 Dependencies:
 
@@ -281,18 +283,60 @@ Evidence targets:
 - `var/evidence/<run_id>/ir_phase5_manifest_migration.log`
 - `var/evidence/<run_id>/ir_phase5_manifest_inventory.json`
 
+### 9.5 Phase 6 - Conformance and Physical Optimization (Ultimate)
+
+Deliverables:
+
+- Substrait physical plan encoding for the supported logical subset.
+- Engine capability registry and conformance suite for multi-engine parity.
+- Deterministic optimizer passes with explicit policy controls.
+- Conformance reports and physical plan artifacts stored in CAS.
+
+Exit criteria:
+
+- Physical plan artifacts emitted with stable hashes and audit envelope fields.
+- Conformance suite green for at least two engines (baseline + IR-first).
+- Optimizer passes gated by policy with no regressions in parity tests.
+
+Dependencies:
+
+- Phase 2 IR-first adapter and Phase 3 governance gates.
+- Substrait logical subset scope and capability registry keys.
+
+Evidence targets:
+
+- `var/evidence/<run_id>/ir_phase6_conformance.json`
+- `var/evidence/<run_id>/ir_phase6_optimizer.log`
+- `var/evidence/<run_id>/ir_phase6_physical_artifacts.log`
+
 ---
 
 ## 10. Developer Workflow (Minimal)
 
 - IR emission is always on; set `DI_EFFECT_IR_CAS_ROOT` to redirect CAS storage.
-- Inspect artifacts under `var/cas/pipeline-ir` and `var/cas/query-ir-logical`.
+- Inspect artifacts under `var/artifacts/ir-cas/pipeline-ir` and
+  `var/artifacts/ir-cas/query-ir-logical`.
 
 ### 10.1 Runbooks
 
 - RUN-84: Emit IR artifacts for data platform examples.
 - RUN-85: Emit IR artifacts for the golden path run.
 - RUN-86: IR unit tests.
+
+### 10.2 Runtime Validation (2026-02-28)
+
+- Command:
+
+  ```bash
+  python -m scripts.run.run_tests \
+    --pytest-args "tests/unit/di_effect_orchestration/test_export_contract.py" \
+    --evidence-tag ir-cas-validation-20260228 \
+    --no-cov-fail
+  ```
+
+- Result: export contract test passed; CAS artifacts present under `var/artifacts/ir-cas/`.
+
+- Evidence: `var/evidence/ir-cas-validation-20260228/run-tests.log`
 
 ---
 

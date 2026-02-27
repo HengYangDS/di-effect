@@ -13,9 +13,9 @@ Purpose: define the repo rules surface, authority, placement, and entrypoints.
 
 ## Authority Order
 
-1. SSOT: `docs/ssot/`
-2. ADRs: `docs/ssot/adr/`
-3. Rules: `rules/`
+1. SSOT: [docs/ssot/](../docs/ssot/)
+2. ADRs: [docs/ssot/adr/](../docs/ssot/adr/)
+3. Rules: [rules/](./)
 4. Local conventions: package or team docs
 
 If conflicts exist, obey the highest authority.
@@ -24,27 +24,30 @@ If conflicts exist, obey the highest authority.
 
 ## Placement Taxonomy
 
-- Agent execution protocol: `rules/agents/`
-- Engineering guidance: `rules/guidelines.md`
-- Lint baselines and schemas: `rules/lint/`
-- Operational commands and registries: `docs/ssot/` (runbooks)
+- Agent execution protocol: [rules/agents/](./agents/)
+- Engineering guidance: [rules/guidelines.md](./guidelines.md) (content under
+  [rules/guidelines/](./guidelines/))
+- Lint baselines and schemas: [rules/lint/](./lint/)
+- Operational commands and registries: [docs/ssot/](../docs/ssot/) (runbooks)
 
-Root-level `AGENTS.md` is prohibited; the agent entrypoint lives in `rules/agents/AGENTS.md`.
+Root-level `AGENTS.md` is prohibited; the agent entrypoint lives in
+[rules/agents/AGENTS.md](./agents/AGENTS.md).
 
 ---
 
 ## Entry Points
 
-- Agents: start at `rules/agents/AGENTS.md`.
-- Humans: start at `rules/guidelines.md`.
-- Lint/CI: start at `rules/lint/README.md`.
+- Agents: start at [rules/agents/AGENTS.md](./agents/AGENTS.md).
+- Humans: start at [rules/guidelines.md](./guidelines.md).
+- Lint/CI: start at [rules/lint/README.md](./lint/README.md).
 
 ---
 
 ## Coordination
 
-- ACP-2 is the standard coordination protocol; see `rules/agents/COORDINATION.md`.
-- Coordination state is stored under `var/tools/agents/`.
+- ACP-2 is the standard coordination protocol; see
+  [rules/agents/COORDINATION.md](./agents/COORDINATION.md).
+- Coordination state is stored under [var/tools/agents/](../var/tools/agents/).
 
 ---
 

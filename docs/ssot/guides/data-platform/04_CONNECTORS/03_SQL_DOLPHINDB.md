@@ -95,7 +95,7 @@ Notes:
 
 - Preferred: `res://` URIs resolved via the registry or pack layout.
 - Accepted: `file://` and absolute paths for local development only (requires strict=false).
-- Legacy pack-relative paths are no longer supported; use `res://` URIs for reproducible runs.
+- Pack-relative paths are no longer supported; use `res://` URIs for reproducible runs.
 
 ### Separation of Concerns - SQL-First
 

@@ -29,7 +29,7 @@ from scripts._shared._script_utils import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-LEGACY_DIR_MAP = {
+NONCANONICAL_DIR_MAP = {
     'airflow': 'tools/airflow',
     'airflow-artifacts': 'artifacts/e2e/airflow',
     'artifacts/evidence': 'evidence',
@@ -72,7 +72,7 @@ def run(
     actions: List[str] = []
 
     _prepare_var_dirs(var_root, args.apply)
-    _move_legacy_dirs(var_root, actions, args.apply)
+    _move_noncanonical_dirs(var_root, actions, args.apply)
     _move_root_files(var_root, actions, args.apply)
     _move_remaining(var_root, actions, args.apply)
     return _emit_actions(actions, args.apply)
@@ -164,10 +164,10 @@ def _prepare_var_dirs(var_root: Path, apply: bool) -> None:
         (artifacts_root / name).mkdir(parents=True, exist_ok=True)
 
 
-def _move_legacy_dirs(var_root: Path, actions: List[str], apply: bool) -> None:
-    """Return move legacy dirs."""
-    for legacy, dest in LEGACY_DIR_MAP.items():
-        src = var_root / legacy
+def _move_noncanonical_dirs(var_root: Path, actions: List[str], apply: bool) -> None:
+    """Return move non-canonical dirs."""
+    for entry_name, dest in NONCANONICAL_DIR_MAP.items():
+        src = var_root / entry_name
         dst = var_root / dest
         _move_path(src, dst, actions, apply)
 
@@ -178,7 +178,7 @@ def _move_root_files(var_root: Path, actions: List[str], apply: bool) -> None:
     duckdb_dir = var_root / 'data' / 'duckdb'
     for entry in _collect_root_entries(var_root):
         name = entry.name
-        if name in VAR_CANONICAL_DIRS or name in LEGACY_DIR_MAP:
+        if name in VAR_CANONICAL_DIRS or name in NONCANONICAL_DIR_MAP:
             continue
         if entry.is_file() and entry.suffix in ('.html', '.js'):
             _move_path(entry, docs_dir / entry.name, actions, apply)
@@ -193,10 +193,10 @@ def _move_remaining(var_root: Path, actions: List[str], apply: bool) -> None:
         name = entry.name
         if name in VAR_CANONICAL_DIRS:
             continue
-        if name in LEGACY_DIR_MAP:
+        if name in NONCANONICAL_DIR_MAP:
             continue
-        legacy_target = var_root / 'tmp' / 'legacy' / name
-        _move_path(entry, legacy_target, actions, apply)
+        quarantine_target = var_root / 'tmp' / 'noncanonical' / name
+        _move_path(entry, quarantine_target, actions, apply)
 
 
 def _emit_actions(actions: List[str], apply: bool) -> int:

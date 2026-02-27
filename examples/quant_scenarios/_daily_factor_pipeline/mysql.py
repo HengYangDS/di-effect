@@ -62,7 +62,7 @@ def _connect_mysql_from_env():
         target = f'{target_user}@{host}:{port}/{target_db}'
         raise RuntimeError(
             'MySQL connection failed. Ensure RUN-33 (tools/integration/docker-compose.integration.yml) '
-            'is up and RUN-42 has created admin/legacy users, or update DI_EFFECT_IT_MYSQL_USER and '
+            'is up and RUN-42 has created admin/bootstrap users, or update DI_EFFECT_IT_MYSQL_USER and '
             'DI_EFFECT_IT_MYSQL_PASSWORD (default stack uses admin).'
             f' target={target}'
         ) from exc

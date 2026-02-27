@@ -503,7 +503,12 @@ def _execute_steps(
         code = _commit_changes(ctx.root, args.commit_message, ctx.evidence)
         if code != 0:
             exit_code = code
-    summary_code = _summarize_assumptions(ctx.root, ctx.evidence, args.fail_on_revisit)
+    summary_code = _summarize_assumptions(
+        ctx.root,
+        ctx.evidence,
+        args.fail_on_revisit,
+        env=ctx.env,
+    )
     if summary_code != 0:
         exit_code = summary_code
     return exit_code
@@ -655,7 +660,13 @@ def _commit_changes(root: Path, message: str, evidence: EvidenceSession) -> int:
     return evidence.run_command(['git', 'commit', '-m', message], env=os.environ, cwd=root)
 
 
-def _summarize_assumptions(root: Path, evidence: EvidenceSession, fail_on_revisit: bool) -> int:
+def _summarize_assumptions(
+    root: Path,
+    evidence: EvidenceSession,
+    fail_on_revisit: bool,
+    *,
+    env: dict,
+) -> int:
     """Return summarize assumptions."""
     if not evidence.evidence_dir:
         return 0
@@ -670,7 +681,7 @@ def _summarize_assumptions(root: Path, evidence: EvidenceSession, fail_on_revisi
     ]
     if fail_on_revisit:
         command.append('--fail-on-revisit')
-    return evidence.run_command(command, env=os.environ, cwd=root)
+    return evidence.run_command(command, env=env, cwd=root)
 
 
 def _run_cycle(

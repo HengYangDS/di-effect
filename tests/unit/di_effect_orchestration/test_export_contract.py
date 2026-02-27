@@ -29,8 +29,9 @@ def _load(value: int) -> int:
 
 
 def test_export_payload_contract(
-    snapshot, run_context_factory, adapter_context_factory, step_spec_factory
+    snapshot, run_context_factory, adapter_context_factory, step_spec_factory, monkeypatch
 ):
+    monkeypatch.setenv('DI_EFFECT_IR_CAS_ROOT', 'var/artifacts/ir-cas')
     pipeline_context = run_context_factory()
     step_context = run_context_factory(run_id='run_step_001', session_id='SESSION_A')
     step_a = step_spec_factory(

@@ -1,7 +1,7 @@
 # SSOT Notice
 
 - **Status**: Active
-- **Last Updated**: 2026-02-14
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
@@ -32,8 +32,13 @@ set. Direct checks and SSOT tooling are registered as:
 - SSOT-17: BOM check
 - SSOT-18: Markdown line-break lint
 - SSOT-19: Markdown format lint
-- SSOT-20: legacy artifact path lint
+- SSOT-20: non-canonical artifact path lint
 - SSOT-21: pipeline spec validation
 - SSOT-22: ADR metadata consistency
+- SSOT-22A: ADR/code bidirectional link lint
 - SSOT-23: root artifact guard
 - SSOT-24: tools state guard
+- SSOT-25: markdown structure lint
+- SSOT-26: SSOT metadata lint
+- SSOT-27: var layout lint
+- SSOT-29: IDE settings sync check

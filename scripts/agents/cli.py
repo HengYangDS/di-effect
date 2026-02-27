@@ -7,34 +7,36 @@
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
+from typing import Tuple
 
+from di_effect_cli.agents.commands.claims import run_claim
+from di_effect_cli.agents.commands.claims import run_note
+from di_effect_cli.agents.commands.claims import run_release
+from di_effect_cli.agents.commands.claims import run_touch
+from di_effect_cli.agents.commands.commit import run_commit
+from di_effect_cli.agents.commands.diagnostics import run_doctor
+from di_effect_cli.agents.commands.diagnostics import run_focus
+from di_effect_cli.agents.commands.runtime import run_autopilot
+from di_effect_cli.agents.commands.runtime import run_pulse
+from di_effect_cli.agents.commands.runtime import run_watch
+from di_effect_cli.agents.commands.tasks import run_files
+from di_effect_cli.agents.commands.tasks import run_init
+from di_effect_cli.agents.commands.tasks import run_move
+from di_effect_cli.agents.commands.tasks import run_status
+from di_effect_cli.agents.commands.tasks import run_sync
+from di_effect_cli.agents.commands.tasks import run_task_add
+from di_effect_cli.agents.commands.tasks import run_task_update
+from di_effect_cli.agents.commands.validators import branch_strategy_option
+from di_effect_cli.agents.commands.validators import priority_option
+from di_effect_cli.agents.commands.validators import release_status_option
+from di_effect_cli.agents.commands.validators import status_option
+from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._config import CONFIG_OPTION
 from scripts._shared._config import CONFIG_SECTION_OPTION
 from scripts._shared._config import LOG_JSON_OPTION
 from scripts._shared._config import apply_cli_options
-from scripts.agents.commands.claims import _cmd_claim
-from scripts.agents.commands.claims import _cmd_note
-from scripts.agents.commands.claims import _cmd_release
-from scripts.agents.commands.claims import _cmd_touch
-from scripts.agents.commands.commit import _cmd_commit
-from scripts.agents.commands.diagnostics import _cmd_doctor
-from scripts.agents.commands.diagnostics import _cmd_focus
-from scripts.agents.commands.runtime import _cmd_autopilot
-from scripts.agents.commands.runtime import _cmd_pulse
-from scripts.agents.commands.runtime import _cmd_watch
-from scripts.agents.commands.tasks import _cmd_files
-from scripts.agents.commands.tasks import _cmd_init
-from scripts.agents.commands.tasks import _cmd_move
-from scripts.agents.commands.tasks import _cmd_status
-from scripts.agents.commands.tasks import _cmd_sync
-from scripts.agents.commands.tasks import _cmd_task_add
-from scripts.agents.commands.tasks import _cmd_task_update
-from scripts.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
-from scripts.agents.core.constants import PRIORITY_MAX
-from scripts.agents.core.constants import PRIORITY_MIN
-from scripts.agents.core.constants import STATUS_ORDER
 
 # ============================================================================
 # Exports
@@ -49,62 +51,31 @@ __all__ = [
 # CLI
 # ============================================================================
 
-app = typer.Typer(
-    help='Agent coordination CLI (ACP-2).',
-    add_completion=False,
-    no_args_is_help=True,
-)
-task_app = typer.Typer(
-    help='Create or update tasks.',
-    add_completion=False,
-    no_args_is_help=True,
-)
-_ = app.add_typer(task_app, name='task')
 
-AGENT_OPT = typer.Option(None, '--agent', '-a', help='Agent id (or set AGENT_ID).')
-
-
-def _status_option(value: str) -> str:
-    if value not in STATUS_ORDER:
-        message = 'Status must be one of: {0}.'.format(', '.join(STATUS_ORDER))
-        raise typer.BadParameter(message)
-    return value
+def _build_app() -> Tuple[typer.Typer, typer.Typer]:
+    app = typer.Typer(
+        help='Agent coordination CLI (ACP-2).',
+        add_completion=False,
+        no_args_is_help=True,
+    )
+    task_app = typer.Typer(
+        help='Create or update tasks.',
+        add_completion=False,
+        no_args_is_help=True,
+    )
+    app.add_typer(task_app, name='task')
+    return app, task_app
 
 
-def _priority_option(value: int) -> int:
-    if value < PRIORITY_MIN or value > PRIORITY_MAX:
-        message = 'Priority must be between {0} and {1}.'.format(PRIORITY_MIN, PRIORITY_MAX)
-        raise typer.BadParameter(message)
-    return value
+app, _task_app = _build_app()
 
-
-def _release_status_option(value: str) -> str:
-    if value == 'keep':
-        return value
-    return _status_option(value)
-
-
-def _branch_strategy_option(value: str) -> str:
-    if not value:
-        return value
-    allowed = ('agent', 'task', 'none')
-    if value not in allowed:
-        message = 'Branch strategy must be one of: {0}.'.format(', '.join(allowed))
-        raise typer.BadParameter(message)
-    return value
-
-
-def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
-    agent = None
-    if ctx.obj and hasattr(ctx.obj, 'agent'):
-        agent = ctx.obj.agent
-    return SimpleNamespace(agent=agent, **kwargs)
+_AGENT_OPT = typer.Option(None, '--agent', '-a', help='Agent id (or set AGENT_ID).')
 
 
 @app.callback()
-def _callback(
+def callback(
     ctx: typer.Context,
-    agent: Optional[str] = AGENT_OPT,
+    agent: Optional[str] = _AGENT_OPT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -122,21 +93,21 @@ def _callback(
 
 @app.command()
 def init(ctx: typer.Context) -> int:
-    return _cmd_init(_ctx_args(ctx))
+    return run_init(_ctx_args(ctx))
 
 
-@task_app.command('add')
+@_task_app.command('add')
 def _task_add(
     ctx: typer.Context,
     task_id: str,
     title: str,
-    status: str = typer.Option('next', '--status', callback=_status_option),
+    status: str = typer.Option('next', '--status', callback=status_option),
     scope: str = typer.Option('', '--scope'),
     files: str = typer.Option('', '--files'),
     files_from_git: bool = typer.Option(False, '--files-from-git'),
-    priority: int = typer.Option(0, '--priority', callback=_priority_option),
+    priority: int = typer.Option(0, '--priority', callback=priority_option),
 ) -> int:
-    return _cmd_task_add(
+    return run_task_add(
         _ctx_args(
             ctx,
             task_id=task_id,
@@ -150,7 +121,7 @@ def _task_add(
     )
 
 
-@task_app.command('update')
+@_task_app.command('update')
 def _task_update(
     ctx: typer.Context,
     task_id: str,
@@ -158,9 +129,9 @@ def _task_update(
     scope: Optional[str] = typer.Option(None, '--scope'),
     files: str = typer.Option('', '--files'),
     files_from_git: bool = typer.Option(False, '--files-from-git'),
-    priority: Optional[int] = typer.Option(None, '--priority', callback=_priority_option),
+    priority: Optional[int] = typer.Option(None, '--priority', callback=priority_option),
 ) -> int:
-    return _cmd_task_update(
+    return run_task_update(
         _ctx_args(
             ctx,
             task_id=task_id,
@@ -177,10 +148,10 @@ def _task_update(
 def move(
     ctx: typer.Context,
     task_id: str,
-    status: str = typer.Argument(..., callback=_status_option),
+    status: str = typer.Argument(..., callback=status_option),
     reason: str = typer.Option('', '--reason'),
 ) -> int:
-    return _cmd_move(_ctx_args(ctx, task_id=task_id, status=status, reason=reason))
+    return run_move(_ctx_args(ctx, task_id=task_id, status=status, reason=reason))
 
 
 @app.command()
@@ -191,7 +162,7 @@ def claim(
     force: bool = typer.Option(False, '--force'),
     sync_files: bool = typer.Option(False, '--sync-files'),
 ) -> int:
-    return _cmd_claim(
+    return run_claim(
         _ctx_args(
             ctx,
             task_id=task_id,
@@ -206,9 +177,9 @@ def claim(
 def release(
     ctx: typer.Context,
     task_id: str,
-    status: str = typer.Option('next', '--status', callback=_status_option),
+    status: str = typer.Option('next', '--status', callback=status_option),
 ) -> int:
-    return _cmd_release(_ctx_args(ctx, task_id=task_id, status=status))
+    return run_release(_ctx_args(ctx, task_id=task_id, status=status))
 
 
 @app.command()
@@ -217,12 +188,12 @@ def note(
     message: str,
     task_id: str = typer.Option('', '--task'),
 ) -> int:
-    return _cmd_note(_ctx_args(ctx, message=message, task_id=task_id))
+    return run_note(_ctx_args(ctx, message=message, task_id=task_id))
 
 
 @app.command()
 def touch(ctx: typer.Context, task_id: str) -> int:
-    return _cmd_touch(_ctx_args(ctx, task_id=task_id))
+    return run_touch(_ctx_args(ctx, task_id=task_id))
 
 
 @app.command()
@@ -235,7 +206,7 @@ def files(
     force: bool = typer.Option(False, '--force'),
     quiet: bool = typer.Option(False, '--quiet'),
 ) -> int:
-    return _cmd_files(
+    return run_files(
         _ctx_args(
             ctx,
             task_id=task_id,
@@ -254,7 +225,7 @@ def doctor(
     json_output: bool = typer.Option(False, '--json'),
     json_lines: bool = typer.Option(False, '--json-lines'),
 ) -> int:
-    return _cmd_doctor(_ctx_args(ctx, json=json_output, json_lines=json_lines))
+    return run_doctor(_ctx_args(ctx, json=json_output, json_lines=json_lines))
 
 
 @app.command()
@@ -270,7 +241,7 @@ def focus(
     force: bool = typer.Option(False, '--force'),
     ttl_min: int = typer.Option(DEFAULT_CLAIM_TTL_MIN, '--ttl-min'),
 ) -> int:
-    return _cmd_focus(
+    return run_focus(
         _ctx_args(
             ctx,
             include_stale=include_stale,
@@ -291,17 +262,17 @@ def pulse(
     ctx: typer.Context,
     silent: bool = typer.Option(False, '--silent'),
 ) -> int:
-    return _cmd_pulse(_ctx_args(ctx, silent=silent))
+    return run_pulse(_ctx_args(ctx, silent=silent))
 
 
 @app.command()
 def sync(ctx: typer.Context) -> int:
-    return _cmd_sync(_ctx_args(ctx))
+    return run_sync(_ctx_args(ctx))
 
 
 @app.command()
 def status(ctx: typer.Context) -> int:
-    return _cmd_status(_ctx_args(ctx))
+    return run_status(_ctx_args(ctx))
 
 
 @app.command()
@@ -311,7 +282,7 @@ def commit(  # noqa: PLR0913
     message: str = typer.Option('', '--message'),
     message_template: str = typer.Option('', '--message-template'),
     git_config: str = typer.Option('', '--git-config'),
-    branch_strategy: str = typer.Option('', '--branch-strategy', callback=_branch_strategy_option),
+    branch_strategy: str = typer.Option('', '--branch-strategy', callback=branch_strategy_option),
     branch_prefix: str = typer.Option('', '--branch-prefix'),
     push: Optional[bool] = typer.Option(None, '--push/--no-push'),
     remote: str = typer.Option('', '--remote'),
@@ -324,7 +295,7 @@ def commit(  # noqa: PLR0913
     quiet: bool = typer.Option(False, '--quiet'),
     require_enabled: bool = typer.Option(False, '--require-enabled'),
 ) -> int:
-    return _cmd_commit(
+    return run_commit(
         _ctx_args(
             ctx,
             task_id=task_id,
@@ -365,7 +336,7 @@ def watch(  # noqa: PLR0913
     quiet: bool = typer.Option(False, '--quiet'),
     daemon: bool = typer.Option(False, '--daemon'),
 ) -> int:
-    return _cmd_watch(
+    return run_watch(
         _ctx_args(
             ctx,
             interval=interval,
@@ -401,7 +372,7 @@ def autopilot(  # noqa: PLR0913
     quiet: bool = typer.Option(True, '--quiet/--verbose'),
     auto_release_idle: bool = typer.Option(False, '--auto-release-idle'),
     release_after_min: int = typer.Option(240, '--release-after-min'),
-    release_status: str = typer.Option('keep', '--release-status', callback=_release_status_option),
+    release_status: str = typer.Option('keep', '--release-status', callback=release_status_option),
     auto_commit: Optional[bool] = typer.Option(None, '--auto-commit/--no-auto-commit'),
     auto_push: Optional[bool] = typer.Option(None, '--auto-push/--no-auto-push'),
     auto_commit_plan: Optional[bool] = typer.Option(
@@ -411,7 +382,7 @@ def autopilot(  # noqa: PLR0913
     json_tag: str = typer.Option('', '--json-tag'),
     git_config: str = typer.Option('', '--git-config'),
 ) -> int:
-    return _cmd_autopilot(
+    return run_autopilot(
         _ctx_args(
             ctx,
             interval=interval,
@@ -438,9 +409,25 @@ def autopilot(  # noqa: PLR0913
 
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
+    agent = None
+    if ctx.obj and hasattr(ctx.obj, 'agent'):
+        agent = ctx.obj.agent
+    return SimpleNamespace(agent=agent, **kwargs)
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
 def main() -> int:
     return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

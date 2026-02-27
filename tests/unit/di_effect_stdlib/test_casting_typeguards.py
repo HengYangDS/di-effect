@@ -367,12 +367,12 @@ def test_stdlib_isoparse_fallback_and_normalize(monkeypatch):
 
     original_datetime = converters_module.datetime.datetime
 
-    class LegacyDateTime:
+    class FallbackDateTime:
         @staticmethod
         def strptime(value, fmt):
             return original_datetime.strptime(value, fmt)
 
-    monkeypatch.setattr(converters_module.datetime, 'datetime', LegacyDateTime)
+    monkeypatch.setattr(converters_module.datetime, 'datetime', FallbackDateTime)
     parsed = converters_module._stdlib_isoparse('2024-01-01T00:00:00Z')
     assert isinstance(parsed, original_datetime)
     assert parsed.tzinfo is not None

@@ -1083,8 +1083,8 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             requires=['python'],
         ),
         _make_step(
-            'Check legacy artifact paths',
-            [sys.executable, 'scripts/checks/check_legacy_artifact_paths.py'],
+            'Check non-canonical artifact paths',
+            [sys.executable, 'scripts/checks/check_noncanonical_artifact_paths.py'],
         ),
         _make_step(
             'Check script literals',
@@ -1175,6 +1175,11 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             if adr_targets
             else [sys.executable, 'scripts/checks/check_adr_metadata.py'],
             requires=['docs_ssot_adr'],
+        ),
+        _make_step(
+            'Check ADR code links',
+            [sys.executable, 'scripts/checks/check_adr_code_links.py'],
+            requires=['docs_ssot_adr', 'packages'],
         ),
         _make_step(
             'Check superseded ADR references',
@@ -1299,6 +1304,7 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             'Check doc registry',
             'Check docs toctree',
             'Check ADR metadata',
+            'Check ADR code links',
             'Check superseded ADR references',
             'Check markdown line breaks',
             'Check markdown format (mdformat)',
@@ -1629,8 +1635,8 @@ def _step_env(label: str, env: dict, *, policy_mode: str) -> dict:
         'Check BOM markers and line endings': {
             'DI_EFFECT_BOM_CACHE': '1',
         },
-        'Check legacy artifact paths': {
-            'DI_EFFECT_LEGACY_ARTIFACTS_CACHE': '1',
+        'Check non-canonical artifact paths': {
+            'DI_EFFECT_ARTIFACT_PATHS_CACHE': '1',
         },
         'Check plugin manifest schema': {
             'DI_EFFECT_PLUGIN_MANIFEST_CACHE': '1',

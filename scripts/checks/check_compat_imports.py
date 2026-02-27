@@ -1,4 +1,4 @@
-"""Reject legacy di_effect_compat import paths."""
+"""Reject disallowed di_effect_compat import paths."""
 
 # ============================================================================
 # Imports
@@ -28,7 +28,9 @@ DISALLOWED_MODULES = {
     'patches',
 }
 
-LEGACY_DOT_PATTERN = re.compile(r'di_effect_compat\.(%s)\b' % '|'.join(sorted(DISALLOWED_MODULES)))
+DISALLOWED_DOT_PATTERN = re.compile(
+    r'di_effect_compat\.(%s)\b' % '|'.join(sorted(DISALLOWED_MODULES))
+)
 IMPORT_LINE_PATTERN = re.compile(r'^\s*from\s+di_effect_compat\s+import\s+(.+)$')
 
 DISALLOWED_BACKPORTS = {
@@ -92,7 +94,7 @@ def _scan_file(path: Path, *, is_script: bool) -> List[Tuple[int, str]]:
     except UnicodeDecodeError:
         content = read_text(path, encoding='utf-8', errors='ignore')
     for idx, line in enumerate(content.splitlines(), start=1):
-        if LEGACY_DOT_PATTERN.search(line):
+        if DISALLOWED_DOT_PATTERN.search(line):
             hits.append((idx, line.rstrip()))
             continue
         offenders = _check_line_imports(line)

@@ -35,7 +35,7 @@
 - Added CLI inventory docstring caching and optional format skip.
 - Added CLI config/framework caches and CLI plugins cache.
 - CLI inventory fingerprinting now prefers docstring hashes when cached.
-- Added plugin manifest and legacy artifact path caches.
+- Added plugin manifest and non-canonical artifact path caches.
 - Added local policy mode to skip IDE/config layout when unchanged.
 - Local policy mode now reuses fast-policy cache overrides.
 - Refreshed the runbook CLI inventory entry for the py36 gate.
@@ -101,8 +101,8 @@
   `DI_EFFECT_CLI_PLUGINS_CACHE_PATH`).
 - Plugin manifest schema caching uses `DI_EFFECT_PLUGIN_MANIFEST_CACHE` (and optional
   `DI_EFFECT_PLUGIN_MANIFEST_CACHE_PATH`).
-- Legacy artifact path caching uses `DI_EFFECT_LEGACY_ARTIFACTS_CACHE` (and optional
-  `DI_EFFECT_LEGACY_ARTIFACTS_CACHE_PATH`).
+- Non-canonical artifact path caching uses `DI_EFFECT_ARTIFACT_PATHS_CACHE` (and optional
+  `DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH`).
 - Local policy mode supports `DI_EFFECT_POLICY_MODE=local` (or `--mode local`).
 - Local policy mode reuses fast-policy cache env overrides.
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
@@ -146,7 +146,7 @@
 - CLI config/framework checks can reuse cached results in fast policy runs.
 - CLI plugins checks can reuse cached results in fast policy runs.
 - Plugin manifest schema checks can reuse cached results in fast policy runs.
-- Legacy artifact path checks can reuse cached results in fast policy runs.
+- Non-canonical artifact path checks can reuse cached results in fast policy runs.
 - Local policy mode skips IDE/config layout checks when those areas are unchanged.
 - Local policy mode reuses fast-policy cache overrides for cacheable checks.
 

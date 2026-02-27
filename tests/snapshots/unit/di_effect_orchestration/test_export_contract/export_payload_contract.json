@@ -14,6 +14,90 @@
       "load"
     ]
   ],
+  "ir": {
+    "cas": {
+      "hash": "sha256:64082fc5acfcb5ae4262e3f45330c22a2af3782cbbd25ed412df396b183bb662",
+      "path": "var/artifacts/ir-cas/pipeline-ir/64082fc5acfcb5ae4262e3f45330c22a2af3782cbbd25ed412df396b183bb662.json"
+    },
+    "envelope": {
+      "pipeline.ir.hash": "sha256:64082fc5acfcb5ae4262e3f45330c22a2af3782cbbd25ed412df396b183bb662",
+      "policy.profile": "base",
+      "policy.registry.version": "1.0.0",
+      "run_id": "run_20260205_001"
+    },
+    "payload": {
+      "edges": [
+        [
+          "extract",
+          "load"
+        ]
+      ],
+      "metadata": {
+        "catalog.name": "orders"
+      },
+      "mode": "batch",
+      "name": "orders_daily",
+      "order": [
+        "extract",
+        "load"
+      ],
+      "owner": null,
+      "run_context": {
+        "as_of": "2024-12-31T00:00:00+00:00",
+        "asset_class": "equity",
+        "calendar_id": "SSE",
+        "dataset_version": null,
+        "frequency": "1d",
+        "market": "CN-A",
+        "mode": "backfill",
+        "run_id": "run_20260205_001",
+        "session_id": null,
+        "symbology_id": "INTERNAL_V1",
+        "universe_id": "CSI300"
+      },
+      "schedule": null,
+      "schema_version": 1,
+      "steps": [
+        {
+          "inputs": [],
+          "metadata": {},
+          "name": "extract",
+          "outputs": [
+            "raw"
+          ],
+          "retries": 0,
+          "run_context": {
+            "as_of": "2024-12-31T00:00:00+00:00",
+            "asset_class": "equity",
+            "calendar_id": "SSE",
+            "dataset_version": null,
+            "frequency": "1d",
+            "market": "CN-A",
+            "mode": "backfill",
+            "run_id": "run_step_001",
+            "session_id": "SESSION_A",
+            "symbology_id": "INTERNAL_V1",
+            "universe_id": "CSI300"
+          },
+          "tags": [],
+          "timeout_s": null
+        },
+        {
+          "inputs": [
+            "raw"
+          ],
+          "metadata": {},
+          "name": "load",
+          "outputs": [],
+          "retries": 0,
+          "tags": [],
+          "timeout_s": null
+        }
+      ],
+      "tags": []
+    },
+    "query_logical": null
+  },
   "issues": [],
   "name": "orders_daily",
   "order": [

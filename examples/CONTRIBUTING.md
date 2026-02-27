@@ -29,7 +29,7 @@ Before submitting a new example:
 - [ ] **Cross-referenced**: Added to INDEX.md
 - [ ] **README updated**: Listed in appropriate README
 - [ ] **Type hints**: Complete type annotations
-- [ ] **Guidelines compliant**: Follows guidelines.md
+- [ ] **Guidelines compliant**: Follows [rules/guidelines.md](../rules/guidelines.md)
 
 ---
 
@@ -267,7 +267,8 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 - `quality_lineage.py`
 - `streaming.py`
 
-⚠️ **Note**: Files >750 lines should be split (see guidelines.md)
+⚠️ **Note**: Files >750 lines should be split (see
+[`rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard`](../rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard))
 
 ---
 
@@ -629,7 +630,7 @@ Follow all checklists and templates above.
 - [ ] Added to INDEX.md
 - [ ] Category README updated
 - [ ] Related Examples footer added
-- [ ] Guidelines.md compliant
+- [ ] Guidelines compliant ([rules/guidelines.md](../rules/guidelines.md))
 - [ ] English only (no Chinese)
 
 ### 5. Submit Pull Request
@@ -690,7 +691,7 @@ Brief description of the example
 Before contributing, review:
 
 1. **Existing Examples**: Study `foundations/` directory
-2. **Guidelines**: Read `guidelines.md`
+2. **Guidelines**: Read [rules/guidelines.md](../rules/guidelines.md)
 3. **INDEX**: Review `examples/INDEX.md` for organization
 4. **Quick Reference**: Check `REFERENCE.md` for patterns
 
@@ -793,7 +794,7 @@ Before submitting:
 - [ ] Updated category README
 - [ ] Added Related Examples footer
 - [ ] Verified all cross-references work
-- [ ] Checked guidelines.md compliance
+- [ ] Checked [rules/guidelines.md](../rules/guidelines.md) compliance
 - [ ] English only (no Chinese)
 - [ ] Self-reviewed code
 - [ ] Ready for PR submission

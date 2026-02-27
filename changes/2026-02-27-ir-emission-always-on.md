@@ -11,6 +11,7 @@
 - IR emission is always on during pipeline compile and orchestration export.
 - Removed DI_EFFECT_IR_MODE and the ir.mode envelope field.
 - Updated IR execution architecture, execution plan, and runbook env notes.
+- Canonicalization now uses `to_dict()` when available to stabilize IR payloads.
 
 ---
 
@@ -18,11 +19,16 @@
 
 - `packages/di-effect-data/src/di_effect_data/ir/runtime.py`
 - `packages/di-effect-data/src/di_effect_data/ir/constants.py`
+- `packages/di-effect-data/src/di_effect_data/ir/cas.py`
 - `packages/di-effect-data/src/di_effect_data/ir/envelope.py`
+- `packages/di-effect-data/src/di_effect_data/ir/pipeline.py`
+- `packages/di-effect-data/src/di_effect_data/ir/query.py`
 - `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`
 - `packages/di-effect-orchestration/src/di_effect_orchestration/export.py`
 - `tests/unit/di_effect_data/test_ir.py`
 - `tests/unit/di_effect_orchestration/test_export_helpers.py`
+- `tests/unit/di_effect_orchestration/test_export_contract.py`
+- `tests/snapshots/unit/di_effect_orchestration/test_export_contract/export_payload_contract.json`
 - `docs/ssot/planning/01/01_IR_EXECUTION_PLAN.md`
 - `docs/ssot/guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
@@ -32,6 +38,7 @@
 ## Spec Delta
 
 - IR emission is no longer gated by environment mode; failures raise RuntimeError.
+- Default CAS root moved to `var/artifacts/ir-cas` (override with `DI_EFFECT_IR_CAS_ROOT`).
 
 ---
 
@@ -51,9 +58,12 @@
   tests/unit/di_effect_db/test_dolphindb.py
   tests/unit/di_effect_orchestration/test_export_helpers.py tests/unit/di_effect_perf/test_fusion.py
   -q --no-cov
+- DI_EFFECT_SNAPSHOT_UPDATE=1 python -m pytest
+  tests/unit/di_effect_orchestration/test_export_contract.py -q --no-cov
 
 ---
 
 ## Migration Notes
 
 - Remove DI_EFFECT_IR_MODE from deployments; use DI_EFFECT_IR_CAS_ROOT only.
+- Default CAS root is `var/artifacts/ir-cas`; override via `DI_EFFECT_IR_CAS_ROOT` if needed.

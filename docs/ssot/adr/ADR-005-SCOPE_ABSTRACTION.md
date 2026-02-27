@@ -105,7 +105,8 @@ This ADR defines which budgets apply.
   backport with the same import path (no compat wrapper), per ADR-008.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Immutability**: Core DI components follow ADR-001; MapBackend selection/semantics follow
   ADR-029.
 - **Thread Safety**: Scope write paths follow ADR-012.

@@ -34,9 +34,9 @@ Resolution order:
 2. `cid:` / `sha256:` content ids -> registry lookup
 3. `file://` URIs
 4. Absolute paths
-5. Relative paths under `DI_EFFECT_RESOURCE_ROOTS` / `DI_EFFECT_SCRIPTS_ROOTS`
+5. Relative paths under `DI_EFFECT_RESOURCE_ROOTS`
 
-Legacy pack-relative resolution (pre-`res://`) is not supported.
+Pack-relative resolution (pre-`res://`) is not supported.
 
 Environment overrides:
 
@@ -47,7 +47,6 @@ Environment overrides:
 - `DI_EFFECT_RESOURCE_REGISTRY`: explicit registry path
 - `DI_EFFECT_RESOURCE_LOCK`: optional lock file
 - `DI_EFFECT_RESOURCE_ROOTS`: additional lookup roots
-- `DI_EFFECT_SCRIPTS_ROOTS`: legacy alias for resource roots
 - `DI_EFFECT_RESOURCE_STRICT`: require registry for URIs (default true; set to `0` to allow
   fallback)
 - `DI_EFFECT_RESOURCE_NO_VERIFY`: skip hash verification

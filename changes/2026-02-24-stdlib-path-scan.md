@@ -42,7 +42,7 @@
 - `scripts/checks/check_config_layout.py`
 - `scripts/checks/check_dependency_floor.py`
 - `scripts/checks/check_internal_imports.py`
-- `scripts/checks/check_legacy_artifact_paths.py`
+- `scripts/checks/check_noncanonical_artifact_paths.py`
 - `scripts/checks/check_markdown_format.py`
 - `scripts/checks/check_markdown_line_breaks.py`
 - `scripts/checks/check_markdown_lint.py`
@@ -95,7 +95,7 @@
 
 - Low: path expansion order for multi-suffix scans is now normalized by the shared helper.
 - Low: Markdown scans now skip shared cache/tooling parts by default.
-- Medium: text path helper removed; legacy imports now fail and must migrate.
+- Medium: text path helper removed; deprecated imports now fail and must migrate.
 
 ---
 

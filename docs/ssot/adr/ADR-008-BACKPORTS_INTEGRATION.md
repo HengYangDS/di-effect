@@ -125,7 +125,8 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
   `typing_extensions`.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
   defined gaps.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
@@ -266,7 +267,7 @@ flowchart LR
 ### Advantages
 
 - Single import path reduces version-specific branching.
-- Zero overhead on modern Python; stable fallback on legacy Python.
+- Zero overhead on modern Python; stable fallback on earlier supported Python.
 - Centralized API list improves reviewability and auditing.
 
 ### Risks and Mitigations

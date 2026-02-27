@@ -105,8 +105,6 @@ class ResourceResolverConfig:
         if sources_file:
             extra_packs_roots = extra_packs_roots + _load_pack_sources_file(sources_file)
         roots = _env_paths('DI_EFFECT_RESOURCE_ROOTS')
-        if not roots:
-            roots = _env_paths('DI_EFFECT_SCRIPTS_ROOTS')
         strict_raw = os.getenv('DI_EFFECT_RESOURCE_STRICT')
         strict = True if strict_raw is None else _env_flag('DI_EFFECT_RESOURCE_STRICT')
         verify = not _env_flag('DI_EFFECT_RESOURCE_NO_VERIFY')

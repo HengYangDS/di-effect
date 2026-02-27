@@ -29,7 +29,7 @@
 - `scripts/checks/check_doc_modules.py`
 - `scripts/checks/check_doc_naming.py`
 - `scripts/checks/check_doc_registry.py`
-- `scripts/checks/check_legacy_artifact_paths.py`
+- `scripts/checks/check_noncanonical_artifact_paths.py`
 - `scripts/checks/check_markdown_format.py`
 - `scripts/checks/check_markdown_line_breaks.py`
 - `scripts/checks/check_markdown_lint.py`

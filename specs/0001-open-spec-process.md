@@ -68,4 +68,4 @@ Not applicable. OpenSPEC is documentation only.
 
 ## Rollout
 
-- Immediate for new work; legacy changes are not backfilled unless needed.
+- Immediate for new work; prior changes are not backfilled unless needed.

@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-27
+- **Last Updated**: 2026-02-28
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -120,50 +120,51 @@ Rules:
 
 ### 4.3 ADR
 
-| Doc ID      | Path                                            | Role     | Status     | Notes |
-| ----------- | ----------------------------------------------- | -------- | ---------- | ----- |
-| DOC-ADR-001 | adr/ADR-001-IMMUTABILITY.md                     | ADR      | Accepted   |       |
-| DOC-ADR-002 | adr/ADR-002-EFFECT_FIVE_LAYER.md                | ADR      | Accepted   |       |
-| DOC-ADR-003 | adr/ADR-003-EFFECT_STANDARDIZATION.md           | ADR      | Accepted   |       |
-| DOC-ADR-004 | adr/ADR-004-DI_RUN_RETURN.md                    | ADR      | Accepted   |       |
-| DOC-ADR-005 | adr/ADR-005-SCOPE_ABSTRACTION.md                | ADR      | Accepted   |       |
-| DOC-ADR-006 | adr/ADR-006-CONSTRUCTOR_INJECTION.md            | ADR      | Accepted   |       |
-| DOC-ADR-007 | adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md        | ADR      | Accepted   |       |
-| DOC-ADR-008 | adr/ADR-008-BACKPORTS_INTEGRATION.md            | ADR      | Accepted   |       |
-| DOC-ADR-009 | adr/ADR-009-TYPE_VARIABLE_MANAGEMENT.md         | ADR      | Accepted   |       |
-| DOC-ADR-010 | adr/ADR-010-ASYNC_PROCESSING.md                 | ADR      | Accepted   |       |
-| DOC-ADR-011 | adr/ADR-011-OBSERVABILITY_STRATEGY.md           | ADR      | Accepted   |       |
-| DOC-ADR-012 | adr/ADR-012-THREAD_SAFETY.md                    | ADR      | Accepted   |       |
-| DOC-ADR-013 | adr/ADR-013-PROGRESSIVE_COMPILATION.md          | ADR      | Accepted   |       |
-| DOC-ADR-014 | adr/ADR-014-PARALLEL_RESOLUTION.md              | ADR      | Accepted   |       |
-| DOC-ADR-015 | adr/ADR-015-OPENTELEMETRY.md                    | ADR      | Accepted   |       |
-| DOC-ADR-016 | adr/ADR-016-GLOBAL_CACHE.md                     | ADR      | Accepted   |       |
-| DOC-ADR-017 | adr/ADR-017-HKT_SIMULATION.md                   | ADR      | Accepted   |       |
-| DOC-ADR-018 | adr/ADR-018-GRAPH_PERSISTENCE.md                | ADR      | Accepted   |       |
-| DOC-ADR-019 | adr/ADR-019-VISUALIZATION.md                    | ADR      | Superseded |       |
-| DOC-ADR-020 | adr/ADR-020-ENTERPRISE_ARCHITECTURE.md          | ADR      | Accepted   |       |
-| DOC-ADR-021 | adr/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md          | ADR      | Accepted   |       |
-| DOC-ADR-022 | adr/ADR-022-OPERATOR_OVERLOADING.md             | ADR      | Accepted   |       |
-| DOC-ADR-023 | adr/ADR-023-RESULT_TYPE_DEFINITION.md           | ADR      | Accepted   |       |
-| DOC-ADR-024 | adr/ADR-024-RESULT_EXTENSIONS.md                | ADR      | Accepted   |       |
-| DOC-ADR-025 | adr/ADR-025-OPTIONAL-DEPENDENCIES.md            | ADR      | Accepted   |       |
-| DOC-ADR-026 | adr/ADR-026-SERIALIZATION_STRATEGY.md           | ADR      | Accepted   |       |
-| DOC-ADR-027 | adr/ADR-027-HOOK_CONTRACTS.md                   | ADR      | Accepted   |       |
-| DOC-ADR-028 | adr/ADR-028-ERROR_CHANNEL_POLICY.md             | ADR      | Accepted   |       |
-| DOC-ADR-029 | adr/ADR-029-MAPBACKEND_STRATEGY.md              | ADR      | Accepted   |       |
-| DOC-ADR-030 | adr/ADR-030-DEPENDENCY_KEY_POLICY.md            | ADR      | Accepted   |       |
-| DOC-ADR-031 | adr/ADR-031-FIELD_CAPABILITY_ABSORPTION.md      | ADR      | Accepted   |       |
-| DOC-ADR-032 | adr/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md      | ADR      | Accepted   |       |
-| DOC-ADR-033 | adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md          | ADR      | Accepted   |       |
-| DOC-ADR-034 | adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md       | ADR      | Accepted   |       |
-| DOC-ADR-035 | adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md   | ADR      | Accepted   |       |
-| DOC-ADR-036 | adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md        | ADR      | Accepted   |       |
-| DOC-ADR-037 | adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md | ADR      | Accepted   |       |
-| DOC-ADR-038 | adr/ADR_AUDIT_REPORT.md                         | ADR      | Active     |       |
-| DOC-ADR-039 | adr/ADR_DEPENDENCY_MAP.md                       | ADR      | Active     |       |
-| DOC-ADR-040 | adr/ADR_INDEX.md                                | ADR      | Active     |       |
-| DOC-ADR-041 | adr/templates/ADR_TEMPLATE.md                   | Template | Draft      |       |
-| DOC-ADR-042 | adr/README.md                                   | Index    | Active     |       |
+| Doc ID      | Path                                            | Role     | Status     | Notes                                |
+| ----------- | ----------------------------------------------- | -------- | ---------- | ------------------------------------ |
+| DOC-ADR-001 | adr/ADR-001-IMMUTABILITY.md                     | ADR      | Accepted   |                                      |
+| DOC-ADR-002 | adr/ADR-002-EFFECT_FIVE_LAYER.md                | ADR      | Accepted   |                                      |
+| DOC-ADR-003 | adr/ADR-003-EFFECT_STANDARDIZATION.md           | ADR      | Accepted   |                                      |
+| DOC-ADR-004 | adr/ADR-004-DI_RUN_RETURN.md                    | ADR      | Accepted   |                                      |
+| DOC-ADR-005 | adr/ADR-005-SCOPE_ABSTRACTION.md                | ADR      | Accepted   |                                      |
+| DOC-ADR-006 | adr/ADR-006-CONSTRUCTOR_INJECTION.md            | ADR      | Accepted   |                                      |
+| DOC-ADR-007 | adr/ADR-007-EXCEPTIONS_IMPLEMENTATION.md        | ADR      | Accepted   |                                      |
+| DOC-ADR-008 | adr/ADR-008-BACKPORTS_INTEGRATION.md            | ADR      | Accepted   |                                      |
+| DOC-ADR-009 | adr/ADR-009-TYPE_VARIABLE_MANAGEMENT.md         | ADR      | Accepted   |                                      |
+| DOC-ADR-010 | adr/ADR-010-ASYNC_PROCESSING.md                 | ADR      | Accepted   |                                      |
+| DOC-ADR-011 | adr/ADR-011-OBSERVABILITY_STRATEGY.md           | ADR      | Accepted   |                                      |
+| DOC-ADR-012 | adr/ADR-012-THREAD_SAFETY.md                    | ADR      | Accepted   |                                      |
+| DOC-ADR-013 | adr/ADR-013-PROGRESSIVE_COMPILATION.md          | ADR      | Accepted   |                                      |
+| DOC-ADR-014 | adr/ADR-014-PARALLEL_RESOLUTION.md              | ADR      | Accepted   |                                      |
+| DOC-ADR-015 | adr/ADR-015-OPENTELEMETRY.md                    | ADR      | Accepted   |                                      |
+| DOC-ADR-016 | adr/ADR-016-GLOBAL_CACHE.md                     | ADR      | Accepted   |                                      |
+| DOC-ADR-017 | adr/ADR-017-HKT_SIMULATION.md                   | ADR      | Accepted   |                                      |
+| DOC-ADR-018 | adr/ADR-018-GRAPH_PERSISTENCE.md                | ADR      | Accepted   |                                      |
+| DOC-ADR-019 | adr/ADR-019-VISUALIZATION.md                    | ADR      | Superseded |                                      |
+| DOC-ADR-020 | adr/ADR-020-ENTERPRISE_ARCHITECTURE.md          | ADR      | Accepted   |                                      |
+| DOC-ADR-021 | adr/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md          | ADR      | Accepted   |                                      |
+| DOC-ADR-022 | adr/ADR-022-OPERATOR_OVERLOADING.md             | ADR      | Accepted   |                                      |
+| DOC-ADR-023 | adr/ADR-023-RESULT_TYPE_DEFINITION.md           | ADR      | Accepted   |                                      |
+| DOC-ADR-024 | adr/ADR-024-RESULT_EXTENSIONS.md                | ADR      | Accepted   |                                      |
+| DOC-ADR-025 | adr/ADR-025-OPTIONAL-DEPENDENCIES.md            | ADR      | Accepted   |                                      |
+| DOC-ADR-026 | adr/ADR-026-SERIALIZATION_STRATEGY.md           | ADR      | Accepted   |                                      |
+| DOC-ADR-027 | adr/ADR-027-HOOK_CONTRACTS.md                   | ADR      | Accepted   |                                      |
+| DOC-ADR-028 | adr/ADR-028-ERROR_CHANNEL_POLICY.md             | ADR      | Accepted   |                                      |
+| DOC-ADR-029 | adr/ADR-029-MAPBACKEND_STRATEGY.md              | ADR      | Accepted   |                                      |
+| DOC-ADR-030 | adr/ADR-030-DEPENDENCY_KEY_POLICY.md            | ADR      | Accepted   |                                      |
+| DOC-ADR-031 | adr/ADR-031-FIELD_CAPABILITY_ABSORPTION.md      | ADR      | Accepted   |                                      |
+| DOC-ADR-032 | adr/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md      | ADR      | Accepted   |                                      |
+| DOC-ADR-033 | adr/ADR-033-DEPENDENCY_CYCLE_POLICY.md          | ADR      | Accepted   |                                      |
+| DOC-ADR-034 | adr/ADR-034-PIPELINE_DSL_SPECIFICATION.md       | ADR      | Accepted   |                                      |
+| DOC-ADR-035 | adr/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md   | ADR      | Accepted   |                                      |
+| DOC-ADR-036 | adr/ADR-036-RESOURCE_LIMITS_PLACEMENT.md        | ADR      | Accepted   |                                      |
+| DOC-ADR-037 | adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md | ADR      | Accepted   |                                      |
+| DOC-ADR-038 | adr/ADR_AUDIT_REPORT.md                         | ADR      | Active     |                                      |
+| DOC-ADR-039 | adr/ADR_DEPENDENCY_MAP.md                       | ADR      | Active     |                                      |
+| DOC-ADR-040 | adr/ADR_INDEX.md                                | ADR      | Active     |                                      |
+| DOC-ADR-041 | adr/templates/ADR_TEMPLATE.md                   | Template | Draft      |                                      |
+| DOC-ADR-042 | adr/README.md                                   | Index    | Active     |                                      |
+| DOC-ADR-043 | adr/ADR_CODE_LINKS.md                           | Registry | Active     | ADR/code bidirectional link registry |
 
 ### 4.4 Guides
 
@@ -201,6 +202,7 @@ Rules:
 | DOC-GUIDE-026 | guides/perf/04_CI_INTEGRATION.md                 | Guide  | Active |                                               |
 | DOC-GUIDE-027 | guides/perf/05_MONITORING_INTEGRATION.md         | Guide  | Active |                                               |
 | DOC-GUIDE-028 | guides/perf/06_TROUBLESHOOTING.md                | Guide  | Active |                                               |
+| DOC-GUIDE-039 | guides/perf/07_DASHBOARD_TEMPLATES.md            | Guide  | Active |                                               |
 | DOC-GUIDE-029 | guides/usage/04_BASIC_USAGE.md                   | Guide  | Active |                                               |
 | DOC-GUIDE-030 | guides/usage/05_ADVANCED_FEATURES.md             | Guide  | Active |                                               |
 | DOC-GUIDE-031 | guides/usage/06_OPTIMIZATION_ERROR.md            | Guide  | Active |                                               |
@@ -281,6 +283,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 3.9     | 2026-02-28 | Register ADR code link registry and dashboard templates guide.                                                        |
 | 3.8     | 2026-02-27 | Register IR execution architecture guide.                                                                             |
 | 3.7     | 2026-02-26 | Align ADR-037 status with ADR metadata and ADR index.                                                                 |
 | 3.6     | 2026-02-26 | Reassign ADR Doc IDs to align ADR-036/ADR-037 numbering.                                                              |

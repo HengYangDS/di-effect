@@ -10,6 +10,7 @@ Boundary: Focuses on concurrency correctness, not performance checks.
 # ============================================================================
 
 import gc
+import sys
 import threading
 import time
 from typing import List
@@ -392,7 +393,9 @@ def test_performance_does_not_degrade_under_contention():
     # Verify reasonable throughput (1000 resolutions should complete in < 5s)
     assert total_time < 5.0, f'Throughput too low: {len(latencies)} ops in {total_time:.2f}s'
 
-    # Verify P99 latency is acceptable (< 1ms for singleton cache hit)
+    # Verify P99 latency is acceptable (< 1ms for singleton cache hit; allow extra
+    # slack on Windows due to scheduler variance).
     latencies.sort()
     p99 = latencies[int(len(latencies) * 0.99)]
-    assert p99 < 0.001, f'P99 latency too high: {p99 * 1000:.2f}ms'
+    max_p99 = 0.002 if sys.platform == 'win32' else 0.001
+    assert p99 < max_p99, f'P99 latency too high: {p99 * 1000:.2f}ms'

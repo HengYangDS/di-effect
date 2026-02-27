@@ -17,9 +17,15 @@ All notable changes to the di-effect monorepo will be documented in this file. R
 - Removed IO spec alias `http_source`; use `api_source`.
 - Removed perf alias `fuse_maps_async`; use `fuse_maps_sync`.
 - Removed DolphinDB `dolphindb_module` parameter; use `module`.
-- Removed legacy matrix runner `scripts/run/run_legacy_matrix.py`; use
-  `run_matrix_tests --envlist py36,py37`.
-- Removed `DI_EFFECT_LEGACY_TESTS` gating in the test harness.
+- Removed deprecated matrix runner; use `run_matrix_tests --envlist py36,py37`.
+- Removed test matrix gating in the test harness.
+- Renamed non-canonical artifact path lint to `check_noncanonical_artifact_paths.py`; cache envs are
+  now `DI_EFFECT_ARTIFACT_PATHS_CACHE` / `DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH`.
+- ACP-2 agent configs are TOML-only; JSON config loading removed (convert JSON configs to TOML
+  manually).
+- Removed `DI_EFFECT_SCRIPTS_ROOTS` alias for resource roots; use `DI_EFFECT_RESOURCE_ROOTS`.
+- Integration bootstrap envs renamed to `MYSQL_BOOTSTRAP_USERS` and `DOLPHINDB_BOOTSTRAP_PASSWORDS`.
+- Default IR CAS root moved to `var/artifacts/ir-cas` (override with `DI_EFFECT_IR_CAS_ROOT`).
 
 ---
 
@@ -73,7 +79,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Core helper `context_builder` for scope bindings.
 - Core parsing helpers for shared string/JSON parsing.
 - Core helper `pmap_utils.to_pmap` for shared PMap conversion.
-- Root artifact guard for legacy cache/report outputs (SSOT-23).
+- Root artifact guard for non-canonical cache/report outputs (SSOT-23).
 - Tools state guard to keep `tools/` config-only (SSOT-24).
 - Tools state normalization helper for moving runtime data into `var/tools/` (RUN-52).
 - Orchestration adapters for Dagster, Prefect, and DolphinScheduler.
@@ -190,7 +196,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Hook emission and computation wrapper now short-circuit when no listeners are registered,
   improving hot-path performance.
 - Execution plans now pre-split precompiled/lazy/dynamic dependencies for faster plan execution.
-- Removed `CircularDependencyError` legacy alias; use `DependencyCycleError` exclusively.
+- Removed `CircularDependencyError` alias; use `DependencyCycleError` exclusively.
 - Removed package-root re-exports in di-effect-ai/api/dataeng/governance; import modules directly.
 - OpenAI adapter now supports only the new `client.chat.completions.create` interface.
 - Version bump to 0.3.0 across packages.

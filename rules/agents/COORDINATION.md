@@ -189,6 +189,6 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
 
 ---
 
-## Legacy note
+## Deprecated note
 
 - ACP-1 (`var/agents/*` with board/log) is deprecated. Use ACP-2 only.

@@ -55,7 +55,7 @@ discoverable, version-checked, and observable when activated.
 The core package includes independent implementations for exceptions, backports, backends, and
 serde; the optional loader is a core module that coexists with these foundations.
 
-The existing optional loader in legacy code provides a strong baseline: lazy imports, version
+The existing optional loader in prior code provides a strong baseline: lazy imports, version
 validation, thread safety, and hook integration. di-effect-core will implement an independent module
 with equivalent semantics, aligned with core exceptions and backports.
 
@@ -126,7 +126,8 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Compat boundary**: Backport packages are accessed via `di_effect_compat`; stdlib path is used
   when identical (ADR-032).
 - **Isolation**: The module does not import optional packages at import time.
@@ -201,7 +202,7 @@ validation; provide `optional_with_hooks` as an opt-in observability adapter tha
 
 ### Lazy proxy with version validation - Selected
 
-- **Strengths**: Full feature parity with legacy behavior; clear user ergonomics; observable
+- **Strengths**: Full feature parity with prior behavior; clear user ergonomics; observable
   outcomes.
 - **Constraints**: Introduces additional dependencies in core (allowed by policy).
 
@@ -287,7 +288,7 @@ flowchart LR
   available).
 - Use PEP 440 validation via `packaging.SpecifierSet`.
 - Keep error semantics aligned with `DependencyError`.
-- Maintain API parity with legacy optional loader to ease migration.
+- Maintain API parity with prior optional loader to ease migration.
 
 ---
 

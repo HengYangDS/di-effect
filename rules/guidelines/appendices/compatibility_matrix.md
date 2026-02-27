@@ -1,0 +1,20 @@
+# Appendix A: Compatibility Matrix
+
+Project-specific reference for Python 3.6-3.13 support; keep import paths stable.
+
+| Feature                 | Native      | Backport                              | When                                 |
+| ----------------------- | ----------- | ------------------------------------- | ------------------------------------ |
+| Protocol                | 3.8+        | `typing_extensions`                   | Always import from typing_extensions |
+| ParamSpec               | 3.10+       | `typing_extensions>=4.0`              | Decorator signatures                 |
+| Literal                 | 3.8+        | `typing_extensions`                   | Always import from typing_extensions |
+| TYPE_CHECKING           | 3.5.2+      | Built-in `typing`                     | Circular imports                     |
+| cache / cached_property | 3.8+ / 3.9+ | Compat cache module (Appendix D)      | Always import from compat            |
+| singledispatchmethod    | 3.8+        | Compat dispatch module (Appendix D)   | Always import from compat            |
+| asynccontextmanager     | 3.7+        | Compat contextlib module (Appendix D) | Always import from compat            |
+| nullcontext             | 3.7+        | Compat contextlib module (Appendix D) | Always import from compat            |
+| importlib metadata      | 3.8+        | Compat metadata module (Appendix D)   | Always import from compat            |
+| importlib resources     | 3.7+        | Compat resources module (Appendix D)  | Always import from compat            |
+| ZoneInfo                | 3.9+        | Compat zoneinfo module (Appendix D)   | Always import from compat            |
+| tomllib                 | 3.11+       | Compat toml module (Appendix D)       | Always import from compat            |
+
+Key compat entrypoints: see Appendix D.

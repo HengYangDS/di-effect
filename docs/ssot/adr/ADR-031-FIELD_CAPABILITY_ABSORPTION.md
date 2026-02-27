@@ -46,7 +46,7 @@
 
 ## Background
 
-Legacy designs used a Field metaphor to group registrations and observations. The current core
+Prior designs used a Field metaphor to group registrations and observations. The current core
 already provides Registry, DependencyGraph, and Injector as the authoritative runtime. Keeping a
 facade duplicates semantics and violates SSOT/MECE.
 
@@ -77,7 +77,7 @@ facade and keeping a single, explicit runtime surface?
 ### Assumptions
 
 - Breaking changes are accepted to remove redundancy.
-- Any legacy naming or DSL wrappers can live outside core as optional extensions.
+- Any prior naming or DSL wrappers can live outside core as optional extensions.
 
 ### Non-Goals
 
@@ -103,7 +103,8 @@ This ADR defines which budgets apply.
 - **Graph semantics**: DependencyGraph is authoritative (ADR-018).
 - **Immutability**: Core data structures remain immutable (ADR-001).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [guidelines.md](../../rules/guidelines.md)).
+  (see
+  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -128,7 +129,7 @@ core contracts (Registry, DependencyGraph, Injector, DepKey).
 
 ### Capability Mapping - SSOT
 
-| Legacy capability     | Core contract             | Notes                            |
+| Prior capability      | Core contract             | Notes                            |
 | --------------------- | ------------------------- | -------------------------------- |
 | Named keys            | NameKey + Path            | Canonical dot-separated identity |
 | Particles             | Registry registrations    | No wrapper type in core          |
@@ -138,7 +139,7 @@ core contracts (Registry, DependencyGraph, Injector, DepKey).
 **Notes**:
 
 - No new runtime types are introduced to emulate Field.
-- Any legacy naming convenience belongs in extensions, not core.
+- Any prior naming convenience belongs in extensions, not core.
 - Named registrations and graph operations emit the same core hooks.
 
 ---
@@ -147,7 +148,7 @@ core contracts (Registry, DependencyGraph, Injector, DepKey).
 
 ### Keep Facade
 
-- **Strengths**: Familiar ergonomics for legacy usage.
+- **Strengths**: Familiar ergonomics for prior usage.
 - **Constraints**: Duplicates runtime surface and violates SSOT/MECE.
 
 ### Absorb Capabilities - Selected
@@ -162,7 +163,7 @@ core contracts (Registry, DependencyGraph, Injector, DepKey).
 - Use Registry, DependencyGraph, and Injector directly.
 - Use NameKey and Path for named dependencies; TypeKey for type-based DI.
 - Use explicit alias mappings when bridging key kinds.
-- Provide any legacy naming as optional extensions, never in core.
+- Provide any prior naming as optional extensions, never in core.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -191,15 +192,15 @@ flowchart LR
  end
  subgraph Extensions["Extensions"]
  direction TB
- Legacy["Legacy adapters"]:::boundary
+ Prior["Prior adapters"]:::boundary
  end
- Legacy --> Registry
- Legacy --> Injector
+ Prior --> Registry
+ Prior --> Injector
  classDef core fill:#ffffff,stroke:#334155,stroke-width:2px,color:#0f172a
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
 ```
 
-**Isolation Mechanism**: Core exposes a single runtime surface; any legacy naming is extension-only.
+**Isolation Mechanism**: Core exposes a single runtime surface; any prior naming is extension-only.
 
 ---
 
@@ -213,10 +214,10 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk            | Impact                    | Level  | Mitigation                                      |
-| --------------- | ------------------------- | ------ | ----------------------------------------------- |
-| Breaking change | Legacy Field usage breaks | High   | Migration guide and optional extension adapters |
-| User confusion  | Transition period         | Medium | Clear docs and updated examples                 |
+| Risk            | Impact                   | Level  | Mitigation                                      |
+| --------------- | ------------------------ | ------ | ----------------------------------------------- |
+| Breaking change | Prior Field usage breaks | High   | Migration guide and optional extension adapters |
+| User confusion  | Transition period        | Medium | Clear docs and updated examples                 |
 
 ---
 
@@ -245,7 +246,7 @@ flowchart LR
 
 ### A. Migration Mapping - Illustrative Only
 
-| Legacy name | Core replacement                      |
+| Prior name  | Core replacement                      |
 | ----------- | ------------------------------------- |
 | Field       | Registry + DependencyGraph + Injector |
 | Particle    | Registry.register(...) with DepKey    |
@@ -256,7 +257,7 @@ flowchart LR
 Notes:
 
 - Mapping is conceptual; no facade types exist in core.
-- Any legacy naming convenience belongs in extensions.
+- Any prior naming convenience belongs in extensions.
 
 ---
 

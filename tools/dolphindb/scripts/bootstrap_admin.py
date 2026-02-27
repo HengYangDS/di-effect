@@ -117,10 +117,10 @@ def _attempts(retries: int) -> Iterable[int]:
         yield index
 
 
-def _iter_passwords(primary: str, legacy_raw: str) -> Iterable[str]:
+def _iter_passwords(primary: str, bootstrap_raw: str) -> Iterable[str]:
     """Return iter passwords."""
     yield primary
-    for item in (value.strip() for value in legacy_raw.split(',')):
+    for item in (value.strip() for value in bootstrap_raw.split(',')):
         if not item:
             continue
         if item in (primary,):
@@ -138,10 +138,10 @@ def main() -> int:  # noqa: C901 - explicit bootstrap flow
     user = get_env('DOLPHINDB_USER', default='admin')
     new_password = get_env('DOLPHINDB_NEW_PASSWORD', default='ChangeMe_123!')
     primary_password = get_env('DOLPHINDB_PASSWORD', default=new_password)
-    legacy_raw = get_env('DOLPHINDB_LEGACY_PASSWORDS', default='123456')
+    bootstrap_raw = get_env('DOLPHINDB_BOOTSTRAP_PASSWORDS', default='123456')
     retries = int(get_env('DOLPHINDB_BOOTSTRAP_RETRIES', default='30'))
     sleep_s = float(get_env('DOLPHINDB_BOOTSTRAP_SLEEP', default='2'))
-    password_candidates = tuple(_iter_passwords(primary_password, legacy_raw))
+    password_candidates = tuple(_iter_passwords(primary_password, bootstrap_raw))
 
     for attempt in _attempts(retries):
         if _try_login(url, user, new_password):

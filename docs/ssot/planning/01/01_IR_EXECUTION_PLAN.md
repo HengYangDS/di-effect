@@ -6,9 +6,8 @@
 - **Reading Time**: 20 minutes
 - **Last Updated**: 2026-02-27
 - **Status**: Active
-- **Status Notes**: Active (ADR-037 accepted; Phase 0 delivered; Phase 1 scaffolded; Phases 2-5
-  detailed)
-- **Version**: 0.3
+- **Status Notes**: ADR-037 accepted; P0-1 implemented; P2-6 detailed; effort ranges documented.
+- **Version**: 0.4
 - **Decision Date**: 2026-02-26
 - **Scope**: IR foundation, Substrait logical IR, audit envelope, IR execution enforcement
 - **Owner**: Architecture Committee
@@ -37,6 +36,7 @@ Key outcomes in the first month:
 
 - Establish Pipeline IR as the canonical semantic artifact.
 - Introduce Substrait logical IR for relational steps.
+- Use CAS (content-addressable storage) for immutable IR artifacts and audit replay.
 - Enforce audit envelope fields across execution paths.
 - Enforce IR emission across compile and export paths.
 
@@ -77,6 +77,62 @@ Deliverables (Phase 1):
 - SQL to logical IR placeholder (`substrait.logical.placeholder`); full Substrait encoding deferred.
 - Query IR hash + CAS artifacts.
 
+### 5.1 Phase 0 - Pipeline IR + Hash + CAS + Envelope
+
+Deliverables:
+
+- Canonical Pipeline IR payloads emitted from PipelineSpec.
+- Deterministic hashing with stable ordering and `sha256:<digest>` format.
+- CAS write + read helpers for pipeline IR artifacts.
+- Audit envelope required fields enforced on compile and export paths.
+
+Exit criteria:
+
+- Identical PipelineSpec produces identical hashes across repeated runs.
+- Compile and export payloads include required audit fields.
+- CAS artifacts are written and referenced from pipeline plan/export payloads.
+
+Evidence targets:
+
+- `var/evidence/2026-02-26_ir_phase0/` (pipeline IR + hash stability evidence).
+
+Test gates:
+
+- IR unit tests (pipeline canonicalization + hashing).
+- Golden path compile/export smoke with IR artifacts attached.
+
+Rollback plan:
+
+- Revert to the prior release if IR emission blocks compilation or export.
+- Preserve CAS artifacts for audit and replay even on rollback.
+
+### 5.2 Phase 1 - Substrait Logical IR Placeholder (SQL Steps)
+
+Deliverables:
+
+- Query IR logical payload for SQL steps with `substrait.logical.placeholder` format.
+- Deterministic hashing and CAS storage for logical query IR.
+- Audit envelope links to query IR logical hash.
+
+Exit criteria:
+
+- SQL steps emit query IR logical artifacts with stable hashes.
+- Audit envelope includes `query.ir.logical.hash` when SQL steps exist.
+
+Evidence targets:
+
+- `var/evidence/2026-02-26_ir_phase1/` (query IR logical artifacts).
+
+Test gates:
+
+- Query IR unit tests for SQL steps and hash stability.
+- Pipeline compile/export smoke with SQL steps and query IR artifacts attached.
+
+Rollback plan:
+
+- Revert to the prior release if query IR emission blocks compilation or export.
+- Preserve CAS artifacts for audit and replay even on rollback.
+
 ---
 
 ## 6. Current Implementation Footprint
@@ -99,6 +155,9 @@ Known gaps (post Month 1):
 
 - IR-first engine adapters (Phase 2).
 - Governance parity checks and consistency tests (Phase 3).
+- Rust canonicalizer + DataFusion adapter (Phase 4).
+- Compute Unit Manifest migration (Phase 5).
+- Conformance suite + physical optimization (Phase 6).
 
 See `docs/ssot/guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md` for the detailed artifact model
 and gap ledger.
@@ -124,7 +183,7 @@ Rollback rules:
 
 ---
 
-## 8. Phase 2-5 Detailed Plan (Post Month 1)
+## 8. Phase 2-6 Detailed Plan (Post Month 1)
 
 ### 8.1 Phase 2 - IR-First Engine Adapter (DuckDB or Polars)
 
@@ -236,14 +295,14 @@ Deliverables:
 
 - Compute Unit Manifest schema and generator from Pipeline IR.
 - Adapter exports updated to include manifest references.
-- Migration tooling to backfill manifests for pre-IR pipelines.
-- Retirement policy for pre-IR orchestration payloads.
+- Migration tooling to backfill manifests for existing pipeline exports.
+- Retirement policy for non-manifest orchestration payloads.
 
 Exit criteria:
 
-- Manifests produced for all IR-first pipelines.
+- Manifests produced for all pipeline exports.
 - Orchestrator exports reference manifest IDs without metadata loss.
-- Legacy path retains an explicit end-of-life timeline.
+- No prior export path remains; manifests are mandatory.
 
 Evidence targets:
 
@@ -264,16 +323,104 @@ Rollback plan:
 
 - Keep prior adapter exports operational with a documented sunset window.
 
-### 8.5 Cross-Phase Guardrails
+### 8.5 Phase 6 - Conformance and Physical Optimization (Ultimate)
+
+Deliverables:
+
+- Substrait physical plan encoding for the supported logical subset.
+- Engine capability registry and conformance suite for multi-engine parity.
+- Deterministic optimization passes with explicit policy controls.
+- Conformance reports and physical plan artifacts stored in CAS.
+
+Exit criteria:
+
+- Physical plan artifacts emitted with stable hashes and audit envelope fields.
+- Conformance suite green for at least two engines (baseline + IR-first).
+- Optimizer passes gated by policy with no regressions in parity tests.
+
+Evidence targets:
+
+- `var/evidence/<run_id>/ir_phase6_conformance.json`
+- `var/evidence/<run_id>/ir_phase6_optimizer.log`
+- `var/evidence/<run_id>/ir_phase6_physical_artifacts.log`
+
+Contracts and artifacts:
+
+- Capability registry keys in `di_effect_data/policy/registry.toml`.
+- Substrait physical subset spec and engine capability matrix.
+- Optimizer policy documentation and rollback guardrails.
+
+Test gates:
+
+- Conformance suite and parity regression matrix.
+- Optimizer on/off comparison with baseline outputs.
+
+Rollback plan:
+
+- Disable optimizer passes and fall back to logical plans only.
+- Preserve CAS artifacts for audit and replay.
+
+### 8.6 Cross-Phase Guardrails
 
 - Core runtime semantics remain unchanged.
 - Optional dependencies stay in extension packages or extras.
 - Deterministic hashing must match across all emitters.
 - Audit envelope is required when IR is emitted.
+- Dual-path compatibility means prior runners and IR-first adapters execute in parallel with parity
+  checks, and the prior path remains a supported rollback until governance gates pass.
 
 ---
 
-## 9. References
+## 9. Effort, Timeline, and Resourcing (Post Month 1)
+
+Assumptions:
+
+- Phase 0-1 already implemented in the current codebase.
+- Phase 2 starts with one engine target (DuckDB or Polars), not both.
+- Phase 4 Rust/DataFusion work is optional and can be staged after Phase 3.
+
+Estimated effort ranges (one iteration, excluding reruns from parity regressions):
+
+| Phase | Target Duration | Team Size | Notes                                              |
+| ----- | --------------- | --------- | -------------------------------------------------- |
+| 2     | 2-4 weeks       | 1-2 eng   | Adapter contract, IR-first runner, parity harness. |
+| 3     | 2-3 weeks       | 1-2 eng   | Governance gates, parity matrix, lineage mapping.  |
+| 4     | 4-8 weeks       | 2-3 eng   | Rust canonicalizer, FFI, DataFusion adapter.       |
+| 5     | 2-4 weeks       | 1-2 eng   | Manifest schema + migration tooling.               |
+| 6     | 6-12 weeks      | 2-4 eng   | Conformance suite + physical optimization passes.  |
+
+Critical path (Phase 2 -> 6) typically spans 4-7 months with 2-3 engineers, assuming no engine swap
+midstream and parity regressions are contained.
+
+Primary cost drivers:
+
+- Parity and governance test coverage expansion.
+- Cross-language canonicalization and FFI hardening (Phase 4).
+- Conformance suite and optimizer regression checks (Phase 6).
+
+---
+
+## 10. Risk Register (Plan-Specific)
+
+| Risk                                          | Impact                               | Mitigation                                                  |
+| --------------------------------------------- | ------------------------------------ | ----------------------------------------------------------- |
+| Parity drift between prior and IR-first paths | Incorrect outputs and loss of trust  | Enforce parity harness before enabling IR-first by default. |
+| Engine-specific semantics leak into IR        | Hard-to-port IR and governance drift | Keep IR logical; translate at adapter boundary only.        |
+| Substrait subset expansion without tests      | Regression and audit gaps            | Gate subset changes behind parity and audit tests.          |
+| FFI boundary instability (Phase 4)            | Integration churn                    | Keep Rust optional until hash parity is stable.             |
+| Governance enforcement too early              | Blocked pipelines                    | Stage enforcement after Phase 3 parity coverage.            |
+
+---
+
+## 11. Open Decisions
+
+- Final engine target for Phase 2 (DuckDB or Polars) based on workload fit.
+- Substrait logical subset definition for full encoding (Phase 4/6).
+- Governance lineage system of record for audit linkage.
+
+---
+
+## 12. References
 
 - [../../adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md](../../adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
 - [../../guides/data-platform/13_SPEC_PLAN_RUNNER.md](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md)

@@ -166,7 +166,6 @@ markers = [
   "benchmark: marks tests as performance benchmarks",
   "asyncio: marks tests as asyncio tests",
   "property: property-based tests (Hypothesis)",
-  "legacy: legacy or non-mainline examples (deselected unless DI_EFFECT_LEGACY_TESTS=1)",
   "requires_env: env-gated tests (deselected when required vars are missing)",
   "requires_optional: optional dependency tests (deselected when deps are missing)",
 ]

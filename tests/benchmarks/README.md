@@ -83,6 +83,11 @@ Compilation (`test_compilation.py`):
 - `test_compilation_without_cache`: Fresh compilation
 - `test_shared_plan_cache`: Shared plan reuse
 
+Concurrency + graph scale (`test_concurrency_graph.py`):
+
+- `test_large_graph_resolution`: Resolution on a larger dependency graph
+- `test_singleton_concurrent_resolution`: Singleton contention under thread pool load
+
 ---
 
 ## Baseline Management
@@ -129,6 +134,11 @@ Current baseline (Windows, update for your environment):
 - Singleton cache hits: ~6 us (150K ops/sec)
 - Deep resolution (5 levels): ~89 us (11K ops/sec)
 - Wide resolution (5 deps): ~59 us (17K ops/sec)
+
+Suggested gate thresholds:
+
+- Core suite default threshold: 20% (`python -m scripts.benchmarks.compare --threshold 0.20 --fail`)
+- Concurrency/graph suite stricter threshold: 15% (`--threshold 0.15 --fail`)
 
 ---
 

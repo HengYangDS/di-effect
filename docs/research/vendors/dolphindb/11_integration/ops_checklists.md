@@ -27,5 +27,5 @@
 ## DDB-13.03 Rollback and Incident Playbook (Template)
 
 - Stop new subscriptions and writes.
-- Switch to legacy platform or prior tables.
+- Switch to prior platform or previous tables.
 - Replay to fill gaps after recovery.

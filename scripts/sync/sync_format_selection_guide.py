@@ -62,6 +62,11 @@ PREFIX_METADATA: Dict[str, Tuple[str, str, str]] = {
     'rules/lint/': ('rules/lint/**/*.json', 'Tool artifacts', 'Lint schemas/baselines.'),
     'tests/snapshots/': ('tests/snapshots/**/*.json', 'Snapshots', 'Test artifacts.'),
     'tools/likec4/': ('tools/likec4/**/*.json', 'Tool-bound', 'Node tooling artifacts.'),
+    'tools/monitoring/grafana/dashboards/': (
+        'tools/monitoring/grafana/dashboards/*.json',
+        'Tool-bound',
+        'Grafana dashboard provisioning.',
+    ),
 }
 
 # ============================================================================
