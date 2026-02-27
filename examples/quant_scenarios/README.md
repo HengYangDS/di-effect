@@ -803,7 +803,7 @@ backtest = BacktestEngine(
 
 - `cdc_and_pit/README.md` - Detailed PIT semantics explanation
 - `examples/REFERENCE.md` - Quick reference for factor patterns
-- `docs/ARCHITECTURE_DECISIONS.md` - System design decisions
+- `docs/ssot/adr/ADR_INDEX.md` - System design decisions
 
 ### Related Examples: (continued)
 

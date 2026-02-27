@@ -393,7 +393,7 @@ via DI
 ### Documentation:
 
 - `examples/REFERENCE.md` - Quick reference for common patterns
-- `docs/ARCHITECTURE_DECISIONS.md` - Design rationale for Spec/Plan/Runner
+- `docs/ssot/adr/ADR_INDEX.md` - Design rationale for Spec/Plan/Runner
 
 ### Related Concepts:
 

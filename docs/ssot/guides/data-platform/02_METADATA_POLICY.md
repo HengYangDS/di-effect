@@ -88,7 +88,8 @@ Rules:
 5. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
 6. Verify strict resource resolution is enabled by default; pack-relative fallbacks are removed.
 7. Canary a run and verify `di-effect resources resolve` points at the expected file.
-8. Remove deprecated file paths from docs/examples and update script registry references.
+8. Remove deprecated file paths from examples/ and docs/EXAMPLES.md, then update script registry
+   references.
 9. Confirm no deprecated script path keys remain in pipelines, overrides, or docs.
 
 ---

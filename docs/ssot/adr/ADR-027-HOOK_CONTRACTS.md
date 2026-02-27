@@ -185,7 +185,7 @@ Additional optional keys must be namespaced (example: `otel.span_id`).
 
 ### Free-form Event Dictionaries
 
-- **Strengths**: Flexible and easy to extend.
+- **Strengths**: Flexible and straightforward to extend.
 - **Constraints**: No stability guarantees; high drift risk.
 
 ### Canonical Taxonomy + Schema - Selected
@@ -263,10 +263,10 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                   | Impact                  | Level  | Mitigation                       |
-| ---------------------- | ----------------------- | ------ | -------------------------------- |
-| Overloaded payloads    | Performance regressions | Medium | Keep payloads small; use context |
-| Drift across docs/code | Plugin breakage         | Medium | ADR is SSOT; enforce in reviews  |
+| Risk                                                             | Impact                  | Level  | Mitigation                       |
+| ---------------------------------------------------------------- | ----------------------- | ------ | -------------------------------- |
+| Overloaded payloads                                              | Performance regressions | Medium | Keep payloads small; use context |
+| Drift across docs and code ([ADR_CODE_LINKS](ADR_CODE_LINKS.md)) | Plugin breakage         | Medium | ADR is SSOT; enforce in reviews  |
 
 **Acceptance**: Implementation stage only.
 

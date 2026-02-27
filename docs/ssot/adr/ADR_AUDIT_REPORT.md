@@ -152,8 +152,7 @@ drift.
 
 - Inputs (local):
 
-  - `docs/ssot/adr/ADR-001` through `ADR-035`
-  - [ADR_INDEX.md](ADR_INDEX.md)
+  - [ADR_INDEX.md](ADR_INDEX.md) (ADR-001 through ADR-035)
   - [ADR_DEPENDENCY_MAP.md](ADR_DEPENDENCY_MAP.md)
   - `docs/ssot/core/*`
   - `docs/ssot/guides/*` (including `docs/ssot/guides/data-platform/*`)

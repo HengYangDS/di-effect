@@ -92,6 +92,11 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
 
 - SSOT lives in docs/ssot. Update the registry and counts as required.
 - Follow the design style guide: ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
+- Format Markdown with `python -m scripts.run.run_markdown_format`.
+- Normalize EOF/thematic breaks with `python -m scripts.maintenance.normalize_markdown_eof` and
+  `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.
+- Use native Markdown in .md (avoid Sphinx/MyST directives); run
+  `python -m scripts.run.run_doc_checks_fast` for quick validation.
 
 ---
 

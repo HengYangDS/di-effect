@@ -858,7 +858,7 @@ Export formats (minimal):
 | JSON snapshot     | catalog adapter | UI/search/index      | data map snapshot | portable, diff-friendly       |
 | OpenLineage event | lineage adapter | OpenLineage/DataHub  | run lineage       | dataset + job + run model     |
 | Catalog ingest    | catalog adapter | OpenMetadata/DataHub | metadata registry | map `catalog.*` + `schema.*`  |
-| Mermaid export    | graph exporter  | docs/reviews         | human review      | derived from `inputs/outputs` |
+| Mermaid export    | graph exporter  | doc reviews          | human review      | derived from `inputs/outputs` |
 
 Minimum fields (dataset-centric):
 

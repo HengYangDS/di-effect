@@ -613,7 +613,7 @@ def upload_with_retry(bucket, key, data):
 ### Documentation:
 
 - `examples/REFERENCE.md` - Quick reference for connector patterns
-- `docs/ARCHITECTURE_DECISIONS.md` - Storage tier decision guide
+- `docs/ssot/adr/ADR_INDEX.md` - Storage tier decision guide
 
 ### Related Examples:
 
