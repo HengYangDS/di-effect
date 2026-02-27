@@ -1,13 +1,13 @@
 # Development Guidelines
 
-- **Primary Audience:** AI Agents (execution guidance)
-- **Secondary Audience:** Human developers (reference)
+- **Primary Audience:** Engineers (agents and humans)
+- **Secondary Audience:** Project stakeholders (reference)
 
 > **Design Philosophy:** "Transform complexity into simplicity through clear contracts, composable
 > modules, and evolutionary design."
 >
-> **Usage Note:** Principle-first; detailed compatibility mappings and operational scripts live in
-> SSOT references.
+> **Usage Note:** Principle-first guidance; execution protocol lives in `rules/agents/AGENTS.md` and
+> `rules/agents/AUTONOMY.md`, while operational scripts and registries live in SSOT references.
 
 ## Table of Contents
 
@@ -65,7 +65,8 @@
 - **Belongs in SSOT/runbooks:** volatile commands, full registries, version pins, and
   environment-specific steps.
 - **Change rule:** If a rule changes with tooling or ops, move it to SSOT and reference it here.
-- **Autonomy rule:** See `rules/agents/AUTONOMY.md`; do not restate here.
+- **Execution contract:** See `rules/agents/AGENTS.md` and `rules/agents/AUTONOMY.md`; do not
+  restate here.
 
 ### Rule hierarchy (conflicts):
 
@@ -79,7 +80,8 @@
 ## Rules System
 
 - Entry point: `rules/README.md`.
-- Agent execution: `rules/agents/AGENTS.md` and `rules/agents/COORDINATION.md`.
+- Agent execution: `rules/agents/AGENTS.md` (entrypoint), `rules/agents/AUTONOMY.md`, and
+  `rules/agents/COORDINATION.md`.
 - Lint policy: `rules/lint/README.md`.
 - Canonical operations: `docs/ssot/` (runbooks and enforcement).
 
@@ -1077,7 +1079,6 @@ Test report outputs (examples):
 Env flags (opt-in suites and overrides):
 
 - `DI_EFFECT_PROPERTY_TESTS=1` (property tests)
-- `DI_EFFECT_LEGACY_TESTS=1` (legacy tests)
 - `DI_EFFECT_IT_REAL=1` (real connector runs; requires service env)
 - `DI_EFFECT_DIFF_BASE=<ref>` (diff coverage base ref override)
 - `DI_EFFECT_SNAPSHOT_UPDATE=1` (snapshot updates)

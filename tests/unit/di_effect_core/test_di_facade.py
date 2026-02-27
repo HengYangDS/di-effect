@@ -73,10 +73,10 @@ def test_di_facade_use_returns_context():
     assert di_ctx.injector is injector
 
 
-def test_di_facade_value_helper():
+def test_di_facade_pure_helper():
     injector = Injector()
     di_ctx = di.use(injector)
 
-    comp = di.value(lambda: 3)
+    comp = di.pure(lambda: 3)
     result = di_ctx.run(comp)
     assert result.unwrap() == 3

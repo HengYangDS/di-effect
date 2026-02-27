@@ -4,11 +4,11 @@
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-02-26
-- **Updated**: 2026-02-26
-- **Latest Version**: 1.0
+- **Updated**: 2026-02-27
+- **Latest Version**: 1.1
 - **Scope**: di-effect-data / Extension / IR + Governance
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-02-27
 - **Reference map**:
   [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -16,8 +16,7 @@
 > **Boundary Statement**: This ADR introduces an extension-level IR substrate and audit envelope;
 > the core runtime semantics (Result/Effect/Computation/Injector) remain unchanged.
 >
-> **Ops Note**: A dual-path strategy is required to keep legacy execution stable while IR artifacts
-> are generated and validated.
+> **Ops Note**: Dual-path execution has been retired; IR emission is mandatory.
 >
 > **Usage**: Start from invariants, then constraints, then design. Keep governance and audit fields
 > explicit; do not embed vendor runtimes in core.
@@ -69,7 +68,6 @@ execution (Python + Rust) and audit-grade governance without changing core seman
 - **Query IR**: Substrait logical plans for relational steps.
 - **Audit envelope**: Required fields for traceability and policy enforcement.
 - **CAS storage**: Hash-addressed artifacts for IR and audit payloads.
-- **Dual-path**: Legacy execution remains available during migration.
 
 ### Assumptions
 
@@ -103,8 +101,8 @@ duplicate target values here.
 ## Decision
 
 **Selected Approach**: Introduce a unified IR foundation (Pipeline IR + Substrait logical Query IR)
-with a mandatory audit envelope, stored in content-addressable storage, and executed via a
-compatibility dual-path during migration.
+with a mandatory audit envelope, stored in content-addressable storage, and enforced as the single
+execution path.
 
 ### Key Properties Coverage
 
@@ -116,13 +114,13 @@ compatibility dual-path during migration.
 
 ### Key Object Mapping - SSOT
 
-| Component      | Data Structure                     | Rationale                                 |
-| -------------- | ---------------------------------- | ----------------------------------------- |
-| Pipeline IR    | Canonical JSON / schema            | Deterministic pipeline semantics          |
-| Query IR       | Substrait logical plan             | Cross-engine relational semantics         |
-| Audit envelope | Structured payload + required keys | Governance and traceability               |
-| CAS artifact   | Hash-addressed JSON/bytes          | Immutable evidence                        |
-| IR mode        | `legacy`, `shadow`, `ir_first`     | Safe migration without breaking execution |
+| Component      | Data Structure                     | Rationale                         |
+| -------------- | ---------------------------------- | --------------------------------- |
+| Pipeline IR    | Canonical JSON / schema            | Deterministic pipeline semantics  |
+| Query IR       | Substrait logical plan             | Cross-engine relational semantics |
+| Audit envelope | Structured payload + required keys | Governance and traceability       |
+| CAS artifact   | Hash-addressed JSON/bytes          | Immutable evidence                |
+| IR enforcement | Always-on IR emission              | Remove migration switches         |
 
 **Notes**:
 
@@ -156,7 +154,7 @@ compatibility dual-path during migration.
 
 - **Unified semantics**: IR becomes the only source of truth across adapters and engines.
 - **Auditability**: Hash-addressed artifacts enable deterministic trace and replay.
-- **Migration safety**: Dual-path execution allows phased adoption.
+- **Enforcement**: IR emission is mandatory, reducing drift during execution.
 
 ### Risks and Mitigations
 
@@ -176,12 +174,8 @@ compatibility dual-path during migration.
 
 ## Compatibility Strategy
 
-**Dual-path strategy**:
-
-- **Legacy path**: Current execution without IR enforcement.
-- **Shadow path**: Generate IR + envelope, but execute legacy.
-- **IR-first path**: Execute from IR for selected pipelines.
-- **Selection rule**: Controlled by `IR_MODE` configuration.
+IR emission is mandatory and attached to every pipeline execution/export. There is no IR mode
+switch; failures in IR emission are treated as errors.
 
 ---
 
@@ -206,6 +200,7 @@ compatibility dual-path during migration.
 
 ## Version History
 
-| Version | Date       | Change                                   |
-| ------- | ---------- | ---------------------------------------- |
-| 1.0     | 2026-02-26 | Initial IR foundation and audit envelope |
+| Version | Date       | Change                                           |
+| ------- | ---------- | ------------------------------------------------ |
+| 1.1     | 2026-02-27 | Remove dual-path IR modes; IR emission mandatory |
+| 1.0     | 2026-02-26 | Initial IR foundation and audit envelope         |

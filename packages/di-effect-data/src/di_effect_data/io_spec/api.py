@@ -22,7 +22,6 @@ from di_effect_data.io_spec._shared import _merge_params
 
 __all__ = [
     'api_source',
-    'http_source',
 ]
 
 # ============================================================================
@@ -56,13 +55,3 @@ def api_source(
     if merged:
         payload['params'] = merged
     return payload
-
-
-def http_source(
-    url: str,
-    *,
-    fmt: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
-    """Alias for api_source with HTTP semantics."""
-    return api_source(url, fmt=fmt, params=params)

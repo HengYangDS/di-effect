@@ -212,17 +212,6 @@ class DiContext:
         """
         return Computation.from_pure(fn)
 
-    def value(self, fn: Callable[..., Any]) -> Computation:
-        """Alias of pure() for readability.
-
-        Args:
-            fn: Callable to wrap.
-
-        Returns:
-            Computation wrapper.
-        """
-        return self.pure(fn)
-
 
 # ============================================================================
 # Private Helpers
@@ -236,10 +225,6 @@ class _DI:
 
     def use(self, injector: InjectorLike) -> DiContext:
         """Bind to an Injector and return a context facade."""
-        return DiContext(injector)
-
-    def bind(self, injector: InjectorLike) -> DiContext:
-        """Alias for use() to emphasize explicit binding."""
         return DiContext(injector)
 
     def injectable(self, fn: Callable[..., Any]) -> Computation:
@@ -263,17 +248,6 @@ class _DI:
             Computation wrapper.
         """
         return Computation.from_pure(fn)
-
-    def value(self, fn: Callable[..., Any]) -> Computation:
-        """Alias of pure() for readability.
-
-        Args:
-            fn: Callable to wrap.
-
-        Returns:
-            Computation wrapper.
-        """
-        return self.pure(fn)
 
 
 # ============================================================================

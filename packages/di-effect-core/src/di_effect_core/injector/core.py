@@ -388,17 +388,6 @@ class Injector:
         """
         return self._scopes.session_scope(**bindings)
 
-    def tenant_scope(self, **bindings: Any):
-        """Enter a tenant scope context (alias of session scope).
-
-        Args:
-            **bindings: Dependency bindings for the scope.
-
-        Returns:
-            Context manager yielding an Injector bound to the tenant scope.
-        """
-        return self._scopes.tenant_scope(**bindings)
-
     def clear_session(self) -> None:
         """Clear the current session scope instances."""
         self._scopes.clear_session()

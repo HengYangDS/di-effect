@@ -25,7 +25,6 @@
 - `rules/agents/AUTONOMY.md` (renamed)
 - `rules/agents/COORDINATION.md`
 - `rules/guidelines.md`
-- `docs/rules/guidelines.md`
 - `scripts/agents/agent.py`
 - `AGENTS.md` (removed)
 
@@ -54,7 +53,7 @@
 
 ## Migration Notes
 
-- Use `rules/agents/COORDINATION.md` and `python scripts/agents/agent.py init`.
+- Use `rules/agents/COORDINATION.md` and `python -m scripts.agents.cli init`.
 - Remove any reliance on `var/agents/*` workflows.
 - CLI flags remain compatible; implementation now follows Typer conventions.
 - Move `.config/agents/score.json` to `.config/tooling/agents/score.toml`.

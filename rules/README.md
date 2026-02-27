@@ -1,44 +1,55 @@
-# Rules Index
+# Rules System
 
-Purpose: Define the repo rule system, its authority model, and where each rule type lives.
+Purpose: define the repo rules surface, authority, placement, and entrypoints.
 
 ## First Principles
 
-- Authority: SSOT > rules > local conventions.
-- Audience: agent execution rules live under `rules/agents/`, engineering guidance in
-  `rules/guidelines.md`.
-- Volatility: stable guidance here; volatile ops and commands belong in SSOT/runbooks.
-- Enforcement: lint schemas and baselines live under `rules/lint/`.
+- Rules guide behavior; SSOT governs policy and operations.
+- Separate normative policy (SSOT) from guidance (rules).
+- Keep rules MECE and link-driven; avoid duplicating SSOT or ADR content.
+- Repo root stays clean; new top-level directories require SSOT approval.
 
 ---
 
-## Layout Map
+## Authority Order
 
-| Path                  | Purpose                                                        |
-| --------------------- | -------------------------------------------------------------- |
-| `rules/agents/`       | Agent execution protocols and coordination.                    |
-| `rules/guidelines.md` | Engineering principles and decision frameworks.                |
-| `rules/lint/`         | Lint baselines, schema rules, and Vale styles.                 |
-| `docs/ssot/`          | Canonical, enforceable policy and runbooks (higher authority). |
+1. SSOT: `docs/ssot/`
+2. ADRs: `docs/ssot/adr/`
+3. Rules: `rules/`
+4. Local conventions: package or team docs
 
----
-
-## Usage Order
-
-1. Agents: start at `rules/agents/AGENTS.md` and follow its reference order.
-2. Humans: start at `rules/guidelines.md` and follow SSOT links for operational detail.
+If conflicts exist, obey the highest authority.
 
 ---
 
-## Change Discipline
+## Placement Taxonomy
 
-- Do not add new top-level directories without SSOT approval.
-- When a rule becomes tool- or environment-specific, move it into SSOT and link from rules.
-- Keep rules MECE; avoid duplicating SSOT content or ADRs.
+- Agent execution protocol: `rules/agents/`
+- Engineering guidance: `rules/guidelines.md`
+- Lint baselines and schemas: `rules/lint/`
+- Operational commands and registries: `docs/ssot/` (runbooks)
+
+Root-level `AGENTS.md` is prohibited; the agent entrypoint lives in `rules/agents/AGENTS.md`.
+
+---
+
+## Entry Points
+
+- Agents: start at `rules/agents/AGENTS.md`.
+- Humans: start at `rules/guidelines.md`.
+- Lint/CI: start at `rules/lint/README.md`.
 
 ---
 
 ## Coordination
 
-- Multi-agent coordination uses ACP-2 in `rules/agents/COORDINATION.md`.
-- Coordination state lives under `var/tools/agents/` (event log + generated board).
+- ACP-2 is the standard coordination protocol; see `rules/agents/COORDINATION.md`.
+- Coordination state is stored under `var/tools/agents/`.
+
+---
+
+## Change Discipline
+
+- When a rule becomes tool- or environment-specific, move it into SSOT and link from rules.
+- Update rules before changing automation or execution defaults.
+- Keep links current; remove redundant statements when SSOT/ADR already covers the topic.

@@ -23,8 +23,6 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.result.base import Result
 from di_effect_data.ir.runtime import emit_pipeline_ir
-from di_effect_data.ir.runtime import get_ir_mode
-from di_effect_data.ir.runtime import should_emit_ir
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
@@ -103,7 +101,7 @@ class PipelineCompiler:
             Compiled pipeline plan.
 
         Raises:
-            RuntimeError: Raised when IR emission fails in ir_first mode.
+            RuntimeError: Raised when IR emission fails.
         """
         spec.assert_valid(
             registry=registry,
@@ -111,19 +109,14 @@ class PipelineCompiler:
             profile=profile,
             policy_engine=policy_engine,
         )
-        ir_mode = get_ir_mode()
-        ir_artifacts = None
-        if should_emit_ir(ir_mode):
-            try:
-                ir_artifacts = emit_pipeline_ir(
-                    spec,
-                    registry=registry,
-                    profile=profile,
-                    ir_mode=ir_mode,
-                )
-            except Exception as exc:
-                if ir_mode == 'ir_first':
-                    raise RuntimeError('IR emission failed in ir_first mode') from exc
+        try:
+            ir_artifacts = emit_pipeline_ir(
+                spec,
+                registry=registry,
+                profile=profile,
+            )
+        except Exception as exc:
+            raise RuntimeError('IR emission failed') from exc
         computations = pmap({step.name: step.to_computation() for step in spec.steps})
         order = spec.ordered_step_names()
         edges = spec.deterministic_edges()

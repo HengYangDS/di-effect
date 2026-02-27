@@ -6,7 +6,20 @@ All notable changes to the di-effect monorepo will be documented in this file. R
 
 ## [Unreleased]
 
-<!-- Add new changes here -->
+### Breaking
+
+- IR emission is mandatory; removed `DI_EFFECT_IR_MODE`, IR mode switching, and `ir.mode` envelope
+  field. IR artifacts always attach to pipeline compile/export.
+- Removed session alias APIs: `tenant_scope`, `enter_session_scope`, and `enter_tenant_scope`
+  (session scope only).
+- Removed DI DSL alias helpers `di.value` and `di.bind`; use `di.pure` and `di.use`.
+- Removed `Effect.bind` alias; use `flat_map` (operators remain).
+- Removed IO spec alias `http_source`; use `api_source`.
+- Removed perf alias `fuse_maps_async`; use `fuse_maps_sync`.
+- Removed DolphinDB `dolphindb_module` parameter; use `module`.
+- Removed legacy matrix runner `scripts/run/run_legacy_matrix.py`; use
+  `run_matrix_tests --envlist py36,py37`.
+- Removed `DI_EFFECT_LEGACY_TESTS` gating in the test harness.
 
 ---
 

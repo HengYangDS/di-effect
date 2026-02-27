@@ -120,7 +120,7 @@ def test_create_dolphindb_session_connects_with_credentials():
         'ddb://localhost',
         user='user',
         password='pass',
-        dolphindb_module=module,
+        module=module,
     )
     assert result is session
     assert session.connected == ('ddb://localhost', 'user', 'pass')
@@ -129,14 +129,14 @@ def test_create_dolphindb_session_connects_with_credentials():
 def test_create_dolphindb_session_handles_missing_connect():
     session = _NoConnectSession()
     module = _DummyModule(session)
-    result = create_dolphindb_session('ddb://localhost', dolphindb_module=module)
+    result = create_dolphindb_session('ddb://localhost', module=module)
     assert result is session
 
 
 def test_create_dolphindb_session_handles_host_port_without_credentials():
     session = _HostPortSession()
     module = _DummyModule(session)
-    result = create_dolphindb_session('ddb://localhost:8848', dolphindb_module=module)
+    result = create_dolphindb_session('ddb://localhost:8848', module=module)
     assert result is session
     assert session.connected == ('localhost', 8848)
 
@@ -144,7 +144,7 @@ def test_create_dolphindb_session_handles_host_port_without_credentials():
 def test_create_dolphindb_session_handles_url_without_credentials():
     session = _UrlSession()
     module = _DummyModule(session)
-    result = create_dolphindb_session('ddb://localhost', dolphindb_module=module)
+    result = create_dolphindb_session('ddb://localhost', module=module)
     assert result is session
     assert session.connected == 'ddb://localhost'
 
@@ -154,7 +154,7 @@ def test_create_dolphindb_session_rejects_missing_factory():
         session = None
 
     with pytest.raises(AttributeError):
-        create_dolphindb_session('ddb://localhost', dolphindb_module=_MissingFactoryModule())
+        create_dolphindb_session('ddb://localhost', module=_MissingFactoryModule())
 
 
 def test_create_dolphindb_session_keeps_non_numeric_port():
@@ -164,7 +164,7 @@ def test_create_dolphindb_session_keeps_non_numeric_port():
         'ddb://localhost:abc',
         user='user',
         password='pass',
-        dolphindb_module=module,
+        module=module,
     )
     assert result is session
     assert session.connected == ('ddb://localhost:abc', 'user', 'pass')
@@ -177,7 +177,7 @@ def test_create_dolphindb_session_parses_host_and_port():
         'ddb://localhost:8848',
         user='user',
         password='pass',
-        dolphindb_module=module,
+        module=module,
     )
     assert result is session
     assert session.connected == ('localhost', 8848, 'user', 'pass')
@@ -190,7 +190,7 @@ def test_create_dolphindb_session_falls_back_to_url_only():
         'ddb://localhost',
         user='user',
         password='pass',
-        dolphindb_module=module,
+        module=module,
     )
     assert result is session
     assert session.connected == 'ddb://localhost'

@@ -66,23 +66,21 @@ def create_dolphindb_session(
     connect: Optional[Callable[..., Any]] = None,
     user: Optional[str] = None,
     password: Optional[str] = None,
-    dolphindb_module: Optional[object] = None,
 ) -> Any:
     """Create and connect a DolphinDB session.
 
     Args:
-        config: DolphinDB config or URL string.
-        module: Optional DolphinDB module override.
-        session_factory: Optional session factory override.
-        connect: Optional connect callable override.
-        user: Optional username override.
-        password: Optional password override.
-        dolphindb_module: Optional DolphinDB module override (legacy name).
+        config (Union[DdbConfig, str]): DolphinDB config or URL string.
+        module (Optional[object]): Optional DolphinDB module override.
+        session_factory (Optional[Callable[[object], object]]): Optional session factory override.
+        connect (Optional[Callable[..., Any]]): Optional connect callable override.
+        user (Optional[str]): Optional username override.
+        password (Optional[str]): Optional password override.
 
     Returns:
         Connected DolphinDB session.
     """
-    resolved_module = module or dolphindb_module or _DOLPHINDB.require('create_dolphindb_session')
+    resolved_module = module or _DOLPHINDB.require('create_dolphindb_session')
     if isinstance(config, str):
         resolved_config = DdbConfig(config, user=user, password=password)
     elif user is not None or password is not None:
@@ -140,16 +138,16 @@ class DolphinDbSession:
         password: Optional[str] = None,
         *,
         session: Optional[Any] = None,
-        dolphindb_module: Optional[object] = None,
+        module: Optional[object] = None,
     ) -> None:
         """Initialize a DolphinDB session wrapper.
 
         Args:
-            url: DolphinDB URL.
-            user: Optional username.
-            password: Optional password.
-            session: Optional pre-created session.
-            dolphindb_module: Optional DolphinDB module override.
+            url (str): DolphinDB URL.
+            user (Optional[str]): Optional username.
+            password (Optional[str]): Optional password.
+            session (Optional[Any]): Optional pre-created session.
+            module (Optional[object]): Optional DolphinDB module override.
         """
         self._url = normalize_non_empty_str(url, field='url')
         self._user = normalize_optional_str(user, field='user')
@@ -159,7 +157,7 @@ class DolphinDbSession:
                 self._url,
                 user=self._user,
                 password=self._password,
-                dolphindb_module=dolphindb_module,
+                module=module,
             )
         self.session = session
 

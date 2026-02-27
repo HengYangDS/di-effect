@@ -69,17 +69,6 @@ class Effect(Generic[R, E, T]):
         """
         return Effect(lambda ctx: self._fn(ctx).map(f))
 
-    def bind(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
-        """Alias for flat_map to chain Effects.
-
-        Args:
-            f: Function returning the next Effect.
-
-        Returns:
-            Chained Effect.
-        """
-        return self.flat_map(f)
-
     def flat_map(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
         """Chain Effects while threading the context.
 
@@ -119,7 +108,7 @@ class Effect(Generic[R, E, T]):
         Returns:
             Effect producing a tuple of both results.
         """
-        return self.bind(lambda left: other.map(lambda right: (left, right)))
+        return self.flat_map(lambda left: other.map(lambda right: (left, right)))
 
     def run(self, ctx: R) -> Result[E, T]:
         """Run the Effect with the provided context.
@@ -137,8 +126,8 @@ class Effect(Generic[R, E, T]):
         return self.map(f)
 
     def __rshift__(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
-        """Alias for bind."""
-        return self.bind(f)
+        """Alias for flat_map."""
+        return self.flat_map(f)
 
     def __or__(self, other: 'Effect[R, E, T]') -> 'Effect[R, E, T]':
         """Alias for alt."""

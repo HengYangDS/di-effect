@@ -41,7 +41,6 @@ def build_ir_envelope(
     engine_version: Optional[str] = None,
     profile: Optional[str] = 'base',
     registry: Optional[MetadataRegistry] = None,
-    ir_mode: Optional[str] = None,
     extra: Optional[Mapping[str, object]] = None,
 ) -> Mapping[str, object]:
     """Build an IR audit envelope payload.
@@ -55,7 +54,6 @@ def build_ir_envelope(
         engine_version (Optional[str]): Optional engine version.
         profile (Optional[str]): Policy validation profile name.
         registry (Optional[MetadataRegistry]): Optional metadata registry override.
-        ir_mode (Optional[str]): Optional IR mode (legacy/shadow/ir_first).
         extra (Optional[Mapping[str, object]]): Optional extra fields to merge.
 
     Returns:
@@ -86,8 +84,6 @@ def build_ir_envelope(
         payload['engine.target'] = normalize_non_empty_str(engine_target, field='engine.target')
     if engine_version is not None:
         payload['engine.version'] = normalize_non_empty_str(engine_version, field='engine.version')
-    if ir_mode is not None:
-        payload['ir.mode'] = normalize_non_empty_str(ir_mode, field='ir.mode')
     if extra:
         payload.update(dict(extra))
     return payload

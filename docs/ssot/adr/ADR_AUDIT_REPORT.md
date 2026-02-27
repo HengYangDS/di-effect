@@ -266,11 +266,11 @@ Rationale highlights for each historical signal:
 **Continued**: 8. **Reuse-first**: prefer mature packages listed in `pyproject.toml`; avoid bespoke
 core frameworks. 9. **Keying consistency**: identity for dependencies must be deterministic and
 collision-safe. 10. **Scope correctness**: lifecycle semantics must be explicit and audit-friendly.
-11\. **Testability**: core behavior must be deterministic, observable, and easy to test in isolation.
-12\. **Application simplicity**: the default usage path must be minimal and intuitive for app
-developers. 13. **Readability and maintainability**: designs must be easy to understand, change, and
-audit. 14. **Flexibility and extensibility**: core stays small while enabling unlimited growth via
-extensions.
+11\. **Testability**: core behavior must be deterministic, observable, and straightforward to test in
+isolation. 12. **Application simplicity**: the default usage path must be minimal and intuitive for
+app developers. 13. **Readability and maintainability**: designs must be straightforward to
+understand, change, and audit. 14. **Flexibility and extensibility**: core stays small while
+enabling unlimited growth via extensions.
 
 **Continued**: 15. **Integration readiness**: core contracts enable adapters to mature Python and
 data frameworks. 16. **Performance and rigor**: algebraic laws are explicit and testable; no hidden
@@ -471,8 +471,7 @@ Quantified gates:
 
 1. Introduce a dependency identity SSOT to unify type-based DI and name-based string keys (ADR-030).
 2. Absorb Field capabilities and remove facade/metaphor wrappers from core (ADR-031).
-3. Clarify scope + lifecycle: SESSION/tenant_scope, clear_session, explicit init/cleanup hooks
-   (ADR-005).
+3. Clarify scope + lifecycle: SESSION scope, clear_session, explicit init/cleanup hooks (ADR-005).
 4. Enforce reflection safety and signature caching for constructors and compilation (ADR-006/013).
 5. Define DI error payload shape and run/resolve boundaries (ADR-007/028/004).
 6. Formalize dependency cycle rules and Lazy semantics for deterministic cycle handling (ADR-033).
@@ -538,7 +537,7 @@ Notes:
 ### Scope and Cache
 
 - Scopes: `SINGLETON`, `TRANSIENT`, `REQUEST`, `SESSION`.
-- `tenant_scope` is an alias for session semantics.
+- Session scope is the canonical tenant-level scope.
 - ScopeManager uses contextvars and exposes clear_session.
 - Lifecycle protocol is explicit: optional `__post_init__` and `__pre_destroy__` or context manager
   hooks are invoked deterministically.
@@ -607,7 +606,7 @@ Notes:
 
 - Default app workflow: register -> resolve or run -> Result or exception boundary.
 - Deterministic behavior: no hidden global state; explicit boundaries only.
-- Test doubles: registries, scopes, injectors allow easy substitution.
+- Test doubles: registries, scopes, injectors allow straightforward substitution.
 - Diagnostics are data-only; payload details follow ADR-007/028.
 - App surface is minimal: Registry, Graph, Injector, and Result are sufficient; no facade is
   required.
@@ -823,7 +822,7 @@ Primary owner is listed first; secondary references follow when needed.
 | ------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ADR-002 | Five-layer architecture         | Add minimal app workflow and API surface constraints                                                                                                                                                                                         |
 | ADR-003 | Effect standardization          | Clarify FP boundary: Result/Effect are FP abstractions; Computation is a policy wrapper                                                                                                                                                      |
-| ADR-005 | Scope abstraction               | Add SESSION, tenant_scope alias, clear_session, lifecycle protocol, scoped cache policy                                                                                                                                                      |
+| ADR-005 | Scope abstraction               | Add SESSION scope, clear_session, lifecycle protocol, scoped cache policy                                                                                                                                                                    |
 | ADR-006 | Constructor injection           | Add reflection safety rules and signature caching                                                                                                                                                                                            |
 | ADR-031 | Field capability absorption     | Remove facade; absorb capabilities into core contracts (breaking change)                                                                                                                                                                     |
 | ADR-007 | Exceptions base                 | Add DI error payload rules (path, suggestions, cycle detail)                                                                                                                                                                                 |

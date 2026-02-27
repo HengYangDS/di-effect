@@ -12,7 +12,6 @@ from di_effect_async.concurrency import gather_with_limit
 from di_effect_async.concurrency import map_async
 from di_effect_async.scopes import request_scope
 from di_effect_async.scopes import session_scope
-from di_effect_async.scopes import tenant_scope
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.manager import ScopeManager
 
@@ -106,15 +105,6 @@ async def test_request_scope_sets_context():
 async def test_session_scope_sets_context():
     assert ScopeManager.current_session() is None
     async with session_scope(tenant='acme') as scope_context:
-        assert ScopeManager.current_session() is scope_context
-        assert scope_context.get(NameKey('tenant')) == 'acme'
-    assert ScopeManager.current_session() is None
-
-
-@pytest.mark.asyncio
-async def test_tenant_scope_sets_session_context():
-    assert ScopeManager.current_session() is None
-    async with tenant_scope(tenant='acme') as scope_context:
         assert ScopeManager.current_session() is scope_context
         assert scope_context.get(NameKey('tenant')) == 'acme'
     assert ScopeManager.current_session() is None

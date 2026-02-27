@@ -19,7 +19,6 @@ __all__ = [
     'PIPELINE_IR_SCHEMA_VERSION',
     'QUERY_IR_SCHEMA_VERSION',
     'IR_CAS_ENV',
-    'IR_MODE_ENV',
 ]
 
 # ============================================================================
@@ -29,4 +28,3 @@ __all__ = [
 PIPELINE_IR_SCHEMA_VERSION: Final[int] = 1
 QUERY_IR_SCHEMA_VERSION: Final[int] = 1
 IR_CAS_ENV: Final[str] = 'DI_EFFECT_IR_CAS_ROOT'
-IR_MODE_ENV: Final[str] = 'DI_EFFECT_IR_MODE'

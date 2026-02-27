@@ -1,25 +1,32 @@
-# di-effect Agent Guide
+# Agent Guide
 
-This file is the execution guide for agents working on the di-effect monorepo.
+Purpose: execution entrypoint for agents working in this repo. This file defines how to operate, not
+the architecture itself. For engineering principles and system contracts, use SSOT and
+`rules/guidelines.md`.
 
 ## Scope
 
-- Repo root: `C:\Users\Administrator\projects\di-effect`
-- Core goal: keep the DI + Effect contracts stable while extending the data-platform ecosystem
-  through well-scoped packages.
-- Package boundaries: keep core minimal; extension-only features belong in extension packages unless
-  an ADR explicitly moves them into core.
-- Cross-cutting rules: SSOT + MECE + DRY, SOLID, and the repo hygiene policy.
+- Repo root: `C:\Users\Administrator\projects\di-effect`.
+- Mission: keep the DI + Effect contracts stable while extending the data-platform ecosystem through
+  well-scoped packages.
+- Package boundaries: core stays minimal; extension-only features belong in extension packages
+  unless an ADR explicitly moves them into core.
+- Repo hygiene and layout: follow `docs/ssot/guides/reference/06_REPO_LAYOUT.md`.
 
 ---
 
-## Coordination protocol (ACP-2)
+## Authority Order
 
-See `rules/agents/COORDINATION.md` for the ACP-2 workflow, commands, and data layout.
+1. SSOT: `docs/ssot/`
+2. ADRs: `docs/ssot/adr/`
+3. Rules: `rules/` (this file is the agent entrypoint)
+4. Local conventions
+
+If conflicts exist, obey the highest authority.
 
 ---
 
-## Primary references (SSOT order)
+## Required Reading (SSOT-first)
 
 01. `rules/README.md`
 02. `rules/agents/AGENTS.md` (this file)
@@ -28,124 +35,45 @@ See `rules/agents/COORDINATION.md` for the ACP-2 workflow, commands, and data la
 05. `rules/guidelines.md`
 06. `docs/ssot/README.md`
 07. `docs/ssot/adr/ADR_INDEX.md`
-08. `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
-09. `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-10. `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
-11. `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
-
-If references conflict, SSOT is authoritative, then ADRs, then guidelines.
+08. `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
+09. `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+10. `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
 
 ---
 
-## Agent guardrails (systemic)
+## Execution Baselines
 
-- Baseline first: read existing code + relevant ADR/SSOT before any judgment or edit.
-- Evidence required: cite concrete files/sections for any design decision or refactor.
-- No extra unlock required for routine fixes; pause for confirmation only when a change crosses a
-  design/architecture boundary or conflicts with ADR/SSOT.
-- If evidence conflicts or is missing, stop and ask; do not improvise.
+- Baseline first: read relevant SSOT/ADR and existing code before changing design.
+- Evidence required: cite concrete files or sections for decisions and refactors.
+- Stop when evidence conflicts or is missing; do not improvise.
 - Preserve established patterns unless the user explicitly requests change.
-- Always close with a summary + next-step plan; include assumptions/evidence references and any
-  blockers requiring confirmation.
-- Destructive/creative refactors require explicit opt-in and scope lock per
-  `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`.
 
 ---
 
-## Skills
+## Autonomy and Reporting
 
-- Repo-local skills: none registered yet.
-- If `rules/agents/skills/SKILLS_INDEX.md` exists, follow it and use skills by name.
-
----
-
-## Change boundaries
-
-- Follow the package contract for the package you touch; do not widen scope without updating SSOT or
-  ADRs.
-- Update ADRs only when introducing or changing architecture decisions.
-- Do not add new top-level folders without SSOT approval.
-- Keep changes MECE and avoid duplicating facts across docs.
+- Follow defaults and output requirements in `rules/agents/AUTONOMY.md`.
+- Use `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for SSOT protocol.
+- Store evidence under `var/evidence/<tag>/` when required.
 
 ---
 
-## Core architecture summary (non-SSOT)
+## Coordination (ACP-2)
 
-- Five-layer model:
-  - Layer 0: `Result[E, T]`
-  - Layer 1: `Effect[R, E, T]`
-  - Layer 2: `Computation[R, E, T]`
-  - Layer 3: dependency management (Registry, Scope, DependencyGraph)
-  - Layer 4: Injector orchestration
-- Injector variants:
-  - `Injector`: single-thread, no locks
-  - `ThreadSafeInjector`: multi-thread safe
-  - `AsyncInjector`: async execution path
-- Core error boundary: `Injector.run` returns `Result`; no printing inside core.
-- Result contract: `Result.success` and `Result.failure`.
-- Effect contract: `Effect.run` and `Injector.run` return `Result`.
-- Error policy: domain failures are `Result.failure`; framework failures raise `Error` subclasses.
-- DI markers: use `Inject`, `Param`, `Value`, `ConfigKey` at boundaries.
-- Compatibility: Python 3.6-3.13; use `di_effect_compat` shims only.
-- Data holders: use the project attrs wrapper; do not add dataclasses.
-- Observability: core returns data only; logging and metrics live in hooks or extension packages.
+- ACP-2 is the standard multi-agent workflow; see `rules/agents/COORDINATION.md`.
+- Coordination state lives under `var/tools/agents/` and is the shared source of truth.
 
 ---
 
-## Engineering guidance
+## Change Boundaries
 
-- Engineering principles, naming, and code style live in `rules/guidelines.md`.
-- Do not duplicate or restate those rules here; link instead when needed.
-
----
-
-## Repo layout and hygiene
-
-- Source code lives under `packages/*/src`.
-- Docs live under `docs/`; SSOT lives under `docs/ssot/`.
-- Generated output must stay under `var/` (no root artifacts).
-- Tool state lives under `var/tools/`; `tools/` is config-only.
-- Do not add new top-level folders without SSOT approval.
-- Keep examples and scripts under `examples/` and `scripts/`.
+- Do not add new top-level directories without SSOT approval.
+- Update SSOT/ADR before code when changing public APIs or architecture contracts.
+- Keep changes MECE; avoid duplicating facts across docs.
 
 ---
 
-## SSOT and documentation rules
+## Engineering Guidance
 
-- SSOT docs must include Status, Last Updated, and Reference map fields.
-- New SSOT docs require updates to `docs/ssot/REGISTRY.md`.
-- Use SSOT-09 for document counts and metadata checks.
-- Research notes are non-normative and live under `docs/research/`.
-- Prefer SSOT references over copying content into new docs.
-- Runbook IDs are the canonical command map; use IDs in docs when possible.
-- Do not embed raw command logs in SSOT; keep evidence under `var/evidence/`.
-- Follow SSOT markdown and lint rules from `rules/guidelines.md`.
-
----
-
-## Testing and quality gates
-
-- Canonical commands are in `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`.
-- Default gates: RUN-70 (policy) and RUN-71 (tests).
-- Coverage targets: line >= 95%, branch >= 90%, critical paths >= 100%.
-- Optional suites are opt-in and require env flags; do not auto-enable.
-- For doc-only changes, note that tests were not run.
-
----
-
-## Git and safety
-
-- Do not use destructive commands like `git reset --hard` unless asked.
-- Do not revert unrelated changes in a dirty worktree.
-- Prefer small, focused edits; keep diffs MECE.
-
----
-
-## Dependencies and locks
-
-- Update dependencies in `pyproject.toml` first, then refresh lockfiles.
-- Use RUN-72 and RUN-73 for lock updates; do not edit lockfiles by hand.
-- Optional deps must be listed in the optional requirements and extras map.
-- Never hand-reorder dependency groups in package `pyproject.toml`; always run
-  `python -m scripts.generate.generate_pyproject_layout -p <package>` and verify with
-  `python -m scripts.checks.check_pyproject_layout -p <package>`.
+- Engineering principles and decision frameworks live in `rules/guidelines.md`.
+- Core architecture contracts live in SSOT; do not restate them here.

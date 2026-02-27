@@ -139,19 +139,6 @@ def test_session_scope_bindings_available():
         assert current.get(NameKey('user')) is value
 
 
-def test_session_scope_aliases_available():
-    value = object()
-    with ScopeManager.enter_session_scope(user=value):
-        current = ScopeManager.current_session()
-        assert current is not None
-        assert current.get(NameKey('user')) is value
-
-    with ScopeManager.enter_tenant_scope(user=value):
-        current = ScopeManager.current_session()
-        assert current is not None
-        assert current.get(NameKey('user')) is value
-
-
 def test_scope_context_parent_lookup():
     value = object()
     with ScopeManager.enter_scope(config=value), ScopeManager.enter_scope():

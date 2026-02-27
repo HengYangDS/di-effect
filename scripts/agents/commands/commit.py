@@ -1,5 +1,9 @@
 """ACP-2 git commit command."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
 import subprocess
 from typing import Any
@@ -8,29 +12,40 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from scripts.agents.agent_helpers import OVERLAP_PREVIEW_LIMIT
-from scripts.agents.agent_helpers import _append_event
-from scripts.agents.agent_helpers import _build_state
-from scripts.agents.agent_helpers import _claims_for_agent
-from scripts.agents.agent_helpers import _fail
-from scripts.agents.agent_helpers import _FileLock
-from scripts.agents.agent_helpers import _get_agent_id
-from scripts.agents.agent_helpers import _git_checkout_branch
-from scripts.agents.agent_helpers import _git_count_file_lines
-from scripts.agents.agent_helpers import _git_current_branch
-from scripts.agents.agent_helpers import _git_diff_numstat
-from scripts.agents.agent_helpers import _git_has_staged_changes
-from scripts.agents.agent_helpers import _git_run
-from scripts.agents.agent_helpers import _git_status_entries
-from scripts.agents.agent_helpers import _load_claims
-from scripts.agents.agent_helpers import _load_events
-from scripts.agents.agent_helpers import _load_git_config
-from scripts.agents.agent_helpers import _merge_files
-from scripts.agents.agent_helpers import _normalize_branch_name
-from scripts.agents.agent_helpers import _paths
-from scripts.agents.agent_helpers import _safe_format_value
-from scripts.agents.agent_helpers import _sync_board
-from scripts.agents.agent_helpers import _validate_task_id
+from scripts.agents.core.board import _sync_board
+from scripts.agents.core.claims import _claims_for_agent
+from scripts.agents.core.claims import _load_claims
+from scripts.agents.core.config import _load_git_config
+from scripts.agents.core.constants import OVERLAP_PREVIEW_LIMIT
+from scripts.agents.core.events import _append_event
+from scripts.agents.core.events import _load_events
+from scripts.agents.core.files import _merge_files
+from scripts.agents.core.git import _git_checkout_branch
+from scripts.agents.core.git import _git_count_file_lines
+from scripts.agents.core.git import _git_current_branch
+from scripts.agents.core.git import _git_diff_numstat
+from scripts.agents.core.git import _git_has_staged_changes
+from scripts.agents.core.git import _git_run
+from scripts.agents.core.git import _git_status_entries
+from scripts.agents.core.git import _normalize_branch_name
+from scripts.agents.core.lock import _FileLock
+from scripts.agents.core.paths import _paths
+from scripts.agents.core.state import _build_state
+from scripts.agents.core.utils import _fail
+from scripts.agents.core.utils import _get_agent_id
+from scripts.agents.core.utils import _validate_task_id
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    '_cmd_commit',
+]
+
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
@@ -351,7 +366,7 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                     print('- branch: {0}'.format(branch_name))
                 print('- message: {0}'.format(subject))
                 if body:
-                    print('- body: {0}'.format(body.replace('\n', '; ')))
+                    print('- body: {0}'.format(body.replace('\\n', '; ')))
                 print('- push: {0}'.format('yes' if config.get('push') else 'no'))
             return 0
 
@@ -418,3 +433,8 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
             )
             emit_json(payload)
         return 0
+
+
+def _safe_format_value(value: object) -> str:
+    text = str(value)
+    return text.replace('{', '{{').replace('}', '}}')

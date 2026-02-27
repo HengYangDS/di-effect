@@ -1,0 +1,303 @@
+# Data Platform - IR Execution Architecture
+
+- **Index**: [README.md](README.md)
+- **Back**: [../README.md](../README.md)
+- **Status**: Active
+- **Last Updated**: 2026-02-27
+- **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
+
+---
+
+## 1. Executive Summary
+
+This guide closes the IR planning and execution gap by documenting the canonical artifacts, emission
+points, and migration phases for Pipeline IR + Query IR + audit envelope.
+
+Key outcomes:
+
+- Single semantic IR substrate with deterministic hashes.
+- Audit envelope required for every emission.
+- IR emission is always on in compile/export paths.
+- Clear evolution path from IR emission to IR-first adapters without changing core runtime
+  semantics.
+
+---
+
+## 2. Scope and Non-Goals
+
+Scope:
+
+- Pipeline IR + Query IR artifacts and their canonicalization rules.
+- Audit envelope fields and CAS layout.
+- Emission points in compilation and orchestration export.
+- Execution phases and status.
+
+Non-goals:
+
+- Full Substrait physical plan or optimizer in the first iteration.
+- Forcing DolphinDB to execute Substrait directly.
+- Changing core runtime semantics (Result/Effect/Computation/Injector).
+
+---
+
+## 3. IR Artifact Model
+
+### 3.1 Pipeline IR (Schema v1)
+
+Pipeline IR is produced from `PipelineSpec` and is the canonical pipeline semantic artifact.
+Canonical fields:
+
+- `schema_version`
+- `name`
+- `mode`
+- `schedule`
+- `owner`
+- `tags`
+- `metadata`
+- `edges`
+- `order`
+- `steps`
+- `run_context` (optional)
+
+Evidence: `packages/di-effect-data/src/di_effect_data/ir/pipeline.py`.
+
+### 3.2 Query IR (Schema v1)
+
+Query IR is produced for SQL steps only and is logical-only in the initial phase. Canonical fields:
+
+- `schema_version`
+- `format` = `substrait.logical.placeholder`
+- `steps`
+
+SQL step payload fields:
+
+- `step`
+- `resource.uri` (optional)
+- `resource.pack` (optional)
+- `resource.cid` (optional)
+- `sql.dialect` (optional)
+- `sql.mode` (optional)
+- `sql.params` (optional)
+- `sql.text.hash` (optional)
+- `sql.text` (optional)
+
+Evidence: `packages/di-effect-data/src/di_effect_data/ir/query.py`.
+
+### 3.3 Audit Envelope
+
+Required fields:
+
+- `pipeline.ir.hash`
+- `policy.profile`
+- `policy.registry.version`
+
+Optional fields:
+
+- `release.version`
+- `run_id`
+- `query.ir.logical.hash`
+- `query.ir.physical.hash`
+- `engine.target`
+- `engine.version`
+
+Evidence: `packages/di-effect-data/src/di_effect_data/ir/envelope.py`.
+
+---
+
+## 4. Canonicalization and Hashing
+
+Canonicalization uses `safe_encode` and stable ordering for mappings, sequences, and sets. Payloads
+are serialized with sorted keys and compact separators before hashing. Hashes use sha256 and follow
+the `sha256:<digest>` format.
+
+Evidence:
+
+- `packages/di-effect-data/src/di_effect_data/ir/pipeline.py`
+- `packages/di-effect-data/src/di_effect_data/ir/query.py`
+- `packages/di-effect-data/src/di_effect_data/ir/cas.py`
+- `packages/di-effect-data/src/di_effect_data/script_registry.py`
+
+---
+
+## 5. CAS Layout and Environment
+
+CAS stores IR artifacts under `var/cas` by default. Override with `DI_EFFECT_IR_CAS_ROOT` when
+redirecting artifacts.
+
+Layout:
+
+- `pipeline-ir/<digest>.json`
+- `query-ir-logical/<digest>.json`
+
+Each file is newline-terminated JSON with deterministic key ordering.
+
+Evidence: `packages/di-effect-data/src/di_effect_data/ir/cas.py`.
+
+---
+
+## 6. Emission and Attachment Points
+
+Emission occurs in two primary paths.
+
+- Pipeline compile path: `PipelineCompiler.compile_spec` emits IR and attaches artifacts to
+  `PipelinePlan.ir`. Evidence: `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`.
+- Orchestration export path: `build_export_payload` emits IR and attaches artifacts to
+  `payload['ir']` for adapter exports. Evidence:
+  `packages/di-effect-orchestration/src/di_effect_orchestration/export.py`.
+
+---
+
+## 7. IR Emission and Failure Semantics
+
+- IR emission is always on for compile and export paths.
+- Failures raise `RuntimeError` and stop the run for compile/export callers.
+
+Evidence: `packages/di-effect-data/src/di_effect_data/ir/runtime.py`.
+
+---
+
+## 8. Substrait Strategy and DolphinDB Integration
+
+Substrait adoption is logical-only in Phase 1. The format string remains
+`substrait.logical.placeholder` and is used for audit, replay, and semantic parity, not direct
+execution.
+
+DolphinDB integration remains SQL-native; Substrait is not required to execute inside DolphinDB. The
+IR layer provides a stable semantic contract that can be translated into engine-specific SQL or
+physical plans in adapter space.
+
+Evidence: ADR-037 and `packages/di-effect-data/src/di_effect_data/ir/query.py`.
+
+---
+
+## 9. Gap Ledger (Phases)
+
+| Phase | Scope                                       | Status      | Evidence / Notes                                                  |
+| ----- | ------------------------------------------- | ----------- | ----------------------------------------------------------------- |
+| 0     | Pipeline IR + CAS + envelope                | Implemented | `di_effect_data.ir` + compile/export emission (see Sections 3-6). |
+| 1     | Substrait logical placeholder for SQL steps | Implemented | `format=substrait.logical.placeholder` in Query IR.               |
+| 2     | IR-first engine adapter (DuckDB or Polars)  | Planned     | Contract defined below; adapter implementation pending.           |
+| 3     | Governance hardening + consistency tests    | Planned     | Parity and audit tests defined below; enforcement pending.        |
+| 4     | Rust canonicalizer + DataFusion adapter     | Planned     | Spec defined below; optional acceleration path.                   |
+| 5     | Compute Unit Manifest migration             | Planned     | Migration plan defined below; execution pending.                  |
+
+### 9.1 Phase 2 - IR-First Engine Adapter (DuckDB or Polars)
+
+Deliverables:
+
+- Engine adapter contract that consumes Pipeline IR + Query IR.
+- IR-first runner that consumes IR artifacts to drive engine execution.
+- Logical-to-engine translation rules for SQL steps (Substrait placeholder to SQL).
+- Parity harness that compares IR-driven results to baseline runner outputs.
+- Performance budget and fallback policy for IR-driven runs.
+
+Exit criteria:
+
+- IR-first executes a representative SQL pipeline end-to-end with deterministic outputs.
+- Parity checks pass for selected golden pipelines (hash + result equality).
+- Clear rollback path to prior adapter versions without data loss.
+
+Dependencies:
+
+- Pipeline IR and Query IR artifacts (Phases 0-1).
+- Adapter contract alignment in `03_ADAPTERS.md`.
+
+Evidence targets:
+
+- `var/evidence/<run_id>/ir_phase2_adapter.log`
+- `var/evidence/<run_id>/ir_phase2_parity.json`
+
+### 9.2 Phase 3 - Governance Hardening and Consistency Tests
+
+Deliverables:
+
+- Audit envelope validation gate (required fields enforced in policy checks).
+- IR parity test suite (spec -> IR -> engine -> result) with regression thresholds.
+- IR artifact lineage mapping to governance signals and run context.
+- Policy registry alignment for IR-related keys and validation rules.
+
+Exit criteria:
+
+- Policy gates fail when audit envelope fields are missing or malformed.
+- Parity suite reports green for baseline pipelines with evidence artifacts.
+- Governance lineage references match IR hashes in audit reports.
+
+Dependencies:
+
+- IR-first adapter (Phase 2) for full parity coverage.
+- Governance/observability contracts (ADR-027, data-platform governance guide).
+
+Evidence targets:
+
+- `var/evidence/<run_id>/ir_phase3_governance_checks.log`
+- `var/evidence/<run_id>/ir_phase3_parity_matrix.json`
+
+### 9.3 Phase 4 - Rust Canonicalizer + DataFusion Adapter
+
+Deliverables:
+
+- Rust canonicalization library that produces identical hashes to Python.
+- Stable Substrait encoding for the supported logical subset.
+- DataFusion adapter that executes Substrait logical plans.
+- Cross-language hash parity tests and FFI boundary spec.
+
+Exit criteria:
+
+- Python and Rust hashes match for the same Pipeline IR payloads.
+- DataFusion runs a logical subset with deterministic outputs.
+- FFI boundary is documented and stable for a release window.
+
+Dependencies:
+
+- Phase 2 IR-first semantics and Phase 3 parity tests.
+- Substrait logical subset scope definition.
+
+Evidence targets:
+
+- `var/evidence/<run_id>/ir_phase4_hash_parity.json`
+- `var/evidence/<run_id>/ir_phase4_datafusion.log`
+
+### 9.4 Phase 5 - Compute Unit Manifest Migration
+
+Deliverables:
+
+- Compute Unit Manifest schema and generator from Pipeline IR.
+- Adapter exports updated to include manifest references.
+- Migration tooling to backfill manifests for pre-IR pipelines.
+- Retirement policy for pre-IR orchestration payloads.
+
+Exit criteria:
+
+- Manifests are produced for all IR-first pipelines.
+- Orchestrator exports reference manifest IDs without loss of metadata.
+- Pre-IR payloads require explicit upgrade before execution with an end-of-life timeline.
+
+Dependencies:
+
+- Stable IR-first execution (Phase 2) and governance gates (Phase 3).
+
+Evidence targets:
+
+- `var/evidence/<run_id>/ir_phase5_manifest_migration.log`
+- `var/evidence/<run_id>/ir_phase5_manifest_inventory.json`
+
+---
+
+## 10. Developer Workflow (Minimal)
+
+- IR emission is always on; set `DI_EFFECT_IR_CAS_ROOT` to redirect CAS storage.
+- Inspect artifacts under `var/cas/pipeline-ir` and `var/cas/query-ir-logical`.
+
+### 10.1 Runbooks
+
+- RUN-84: Emit IR artifacts for data platform examples.
+- RUN-85: Emit IR artifacts for the golden path run.
+- RUN-86: IR unit tests.
+
+---
+
+## 11. References
+
+- [ADR-037](../../adr/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md)
+- [01_IR_EXECUTION_PLAN.md](../../planning/01/01_IR_EXECUTION_PLAN.md)
+- [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)

@@ -5,7 +5,6 @@
 # ============================================================================
 
 from di_effect_data.io_spec.api import api_source
-from di_effect_data.io_spec.api import http_source
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
 from di_effect_data.io_spec.dolphindb import dolphindb_source
 from di_effect_data.io_spec.duckdb import duckdb_sink
@@ -176,7 +175,7 @@ def test_api_source_sets_url() -> None:
 
 
 def test_io_spec_helpers_cover_optional_paths() -> None:
-    meta = http_source('https://api.example.com/orders', fmt='TEXT', params={'limit': 5})
+    meta = api_source('https://api.example.com/orders', fmt='TEXT', params={'limit': 5})
     assert meta == {
         'type': 'api',
         'url': 'https://api.example.com/orders',

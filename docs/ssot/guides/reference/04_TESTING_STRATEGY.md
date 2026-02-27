@@ -14,7 +14,7 @@ Back: [README.md](README.md)
 ## Goals
 
 - Keep core tests deterministic and fast across Python 3.6-3.13.
-- Add modern property-based checks without breaking the legacy matrix.
+- Add modern property-based checks without breaking the Python-version matrix.
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
 - Make failures observable (Allure + artifacts), not just red/green.
 
@@ -176,8 +176,7 @@ Current hotspot clusters to prioritize when adding regression tests:
 - **Sub-suite**: module name (with `test_` prefix stripped).
 - **Labels**: `layer`, `component`, `module`, plus `requires_env` / `requires_optional` (CSV list)
   when gated.
-- **Tags**: `unit`, `integration`, `e2e`, `property`, `legacy`, `slow`, `requires_env`,
-  `requires_optional`.
+- **Tags**: `unit`, `integration`, `e2e`, `property`, `slow`, `requires_env`, `requires_optional`.
 
 Recommended attachments:
 

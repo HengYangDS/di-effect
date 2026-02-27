@@ -392,6 +392,7 @@ All Docs
    ../ssot/guides/data-platform/14_DOMAIN_MODELING
    ../ssot/guides/data-platform/15_REFERENCE_SERVICES
    ../ssot/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT
+   ../ssot/guides/data-platform/17_IR_EXECUTION_ARCHITECTURE
    ../ssot/guides/data-platform/90_APPENDIX
    ../ssot/guides/data-platform/README
    ../ssot/guides/design/01_DESIGN_STYLE_GUIDE

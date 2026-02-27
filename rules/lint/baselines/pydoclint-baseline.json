@@ -127,11 +127,6 @@ packages/di-effect-async/src/di_effect_async/scopes.py
     DOC103: Function `session_scope`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**bindings: ].
     DOC402: Function `session_scope` has "yield" statements, but the docstring does not have a "Yields" section
     DOC404: Function `session_scope` yield type(s) in docstring not consistent with the return annotation. Return annotation exists, but docstring "yields" section does not exist or has 0 type(s).
-    DOC101: Function `tenant_scope`: Docstring contains fewer arguments than in function signature.
-    DOC106: Function `tenant_scope`: The option `--arg-type-hints-in-signature` is `True` but there are no argument type hints in the signature
-    DOC103: Function `tenant_scope`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**bindings: ].
-    DOC402: Function `tenant_scope` has "yield" statements, but the docstring does not have a "Yields" section
-    DOC404: Function `tenant_scope` yield type(s) in docstring not consistent with the return annotation. Return annotation exists, but docstring "yields" section does not exist or has 0 type(s).
 --------------------
 packages/di-effect-cli/src/di_effect_cli/cli.py
     DOC101: Function `rich_print`: Docstring contains fewer arguments than in function signature.
@@ -1180,9 +1175,6 @@ packages/di-effect-core/src/di_effect_core/injector/asyncio.py
     DOC109: Method `AsyncInjector.session_scope`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC105: Method `AsyncInjector.session_scope`: Argument names match, but type hints in these args do not match: **bindings
     DOC203: Method `AsyncInjector.session_scope` return type(s) in docstring not consistent with the return annotation. Return annotation has 0 type(s); docstring return section has 1 type(s).
-    DOC109: Method `AsyncInjector.tenant_scope`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC105: Method `AsyncInjector.tenant_scope`: Argument names match, but type hints in these args do not match: **bindings
-    DOC203: Method `AsyncInjector.tenant_scope` return type(s) in docstring not consistent with the return annotation. Return annotation has 0 type(s); docstring return section has 1 type(s).
     DOC109: Method `AsyncInjector.plan_cache_prune`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `AsyncInjector.plan_cache_prune`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `AsyncInjector.plan_cache_prune`: Argument names match, but type hints in these args do not match: strict
@@ -1252,9 +1244,6 @@ packages/di-effect-core/src/di_effect_core/injector/core.py
     DOC109: Method `Injector.session_scope`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC105: Method `Injector.session_scope`: Argument names match, but type hints in these args do not match: **bindings
     DOC203: Method `Injector.session_scope` return type(s) in docstring not consistent with the return annotation. Return annotation has 0 type(s); docstring return section has 1 type(s).
-    DOC109: Method `Injector.tenant_scope`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC105: Method `Injector.tenant_scope`: Argument names match, but type hints in these args do not match: **bindings
-    DOC203: Method `Injector.tenant_scope` return type(s) in docstring not consistent with the return annotation. Return annotation has 0 type(s); docstring return section has 1 type(s).
     DOC109: Method `Injector.compile_spec`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `Injector.compile_spec`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `Injector.compile_spec`: Argument names match, but type hints in these args do not match: computation
@@ -1662,10 +1651,6 @@ packages/di-effect-core/src/di_effect_core/injector/services/async_scopes.py
     DOC103: Method `AsyncScopes.session_scope`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**bindings: Any].
     DOC402: Method `AsyncScopes.session_scope` has "yield" statements, but the docstring does not have a "Yields" section
     DOC404: Method `AsyncScopes.session_scope` yield type(s) in docstring not consistent with the return annotation. Return annotation exists, but docstring "yields" section does not exist or has 0 type(s).
-    DOC101: Method `AsyncScopes.tenant_scope`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `AsyncScopes.tenant_scope`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**bindings: Any].
-    DOC402: Method `AsyncScopes.tenant_scope` has "yield" statements, but the docstring does not have a "Yields" section
-    DOC404: Method `AsyncScopes.tenant_scope` yield type(s) in docstring not consistent with the return annotation. Return annotation exists, but docstring "yields" section does not exist or has 0 type(s).
     DOC101: Function `_scope_context_async`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_scope_context_async`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [bindings: Mapping[str, Any], enter_scope: Any, injector: AsyncInjectorContext, scope_name: str].
     DOC402: Function `_scope_context_async` has "yield" statements, but the docstring does not have a "Yields" section
@@ -1792,9 +1777,6 @@ packages/di-effect-core/src/di_effect_core/injector/services/scopes.py
     DOC101: Method `Scopes.session_scope`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `Scopes.session_scope`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**bindings: Any].
     DOC201: Method `Scopes.session_scope` does not have a return section in docstring
-    DOC101: Method `Scopes.tenant_scope`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `Scopes.tenant_scope`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**bindings: Any].
-    DOC201: Method `Scopes.tenant_scope` does not have a return section in docstring
 --------------------
 packages/di-effect-core/src/di_effect_core/injector/threading.py
     DOC109: Method `ThreadSafeInjector.__init__`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -1809,10 +1791,6 @@ packages/di-effect-core/src/di_effect_core/injector/threading.py
     DOC107: Method `ThreadSafeInjector.bind_session`: The option `--arg-type-hints-in-signature` is `True` but not all args in the signature have type hints
     DOC103: Method `ThreadSafeInjector.bind_session`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [token: ].
     DOC201: Method `ThreadSafeInjector.bind_session` does not have a return section in docstring
-    DOC101: Method `ThreadSafeInjector.tenant_scope`: Docstring contains fewer arguments than in function signature.
-    DOC106: Method `ThreadSafeInjector.tenant_scope`: The option `--arg-type-hints-in-signature` is `True` but there are no argument type hints in the signature
-    DOC103: Method `ThreadSafeInjector.tenant_scope`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**bindings: ].
-    DOC201: Method `ThreadSafeInjector.tenant_scope` does not have a return section in docstring
 --------------------
 packages/di-effect-core/src/di_effect_core/keys/core.py
     DOC601: Class `TypeKey`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -2307,18 +2285,10 @@ packages/di-effect-core/src/di_effect_core/runtime/di.py
     DOC110: Method `DiContext.pure`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `DiContext.pure`: Argument names match, but type hints in these args do not match: fn
     DOC203: Method `DiContext.pure` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Computation']; docstring return section types: ['']
-    DOC109: Method `DiContext.value`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Method `DiContext.value`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Method `DiContext.value`: Argument names match, but type hints in these args do not match: fn
-    DOC203: Method `DiContext.value` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Computation']; docstring return section types: ['']
     DOC101: Method `_DI.use`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `_DI.use`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [injector: InjectorLike].
     DOC201: Method `_DI.use` does not have a return section in docstring
     DOC203: Method `_DI.use` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Method `_DI.bind`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `_DI.bind`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [injector: InjectorLike].
-    DOC201: Method `_DI.bind` does not have a return section in docstring
-    DOC203: Method `_DI.bind` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC109: Method `_DI.injectable`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `_DI.injectable`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `_DI.injectable`: Argument names match, but type hints in these args do not match: fn
@@ -2327,10 +2297,6 @@ packages/di-effect-core/src/di_effect_core/runtime/di.py
     DOC110: Method `_DI.pure`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `_DI.pure`: Argument names match, but type hints in these args do not match: fn
     DOC203: Method `_DI.pure` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Computation']; docstring return section types: ['']
-    DOC109: Method `_DI.value`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Method `_DI.value`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Method `_DI.value`: Argument names match, but type hints in these args do not match: fn
-    DOC203: Method `_DI.value` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Computation']; docstring return section types: ['']
 --------------------
 packages/di-effect-core/src/di_effect_core/runtime/effect.py
     DOC109: Method `Effect.pure`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -2341,10 +2307,6 @@ packages/di-effect-core/src/di_effect_core/runtime/effect.py
     DOC110: Method `Effect.map`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `Effect.map`: Argument names match, but type hints in these args do not match: f
     DOC203: Method `Effect.map` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Effect[R, E, U]']; docstring return section types: ['']
-    DOC109: Method `Effect.bind`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Method `Effect.bind`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Method `Effect.bind`: Argument names match, but type hints in these args do not match: f
-    DOC203: Method `Effect.bind` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Effect[R, E, U]']; docstring return section types: ['']
     DOC109: Method `Effect.flat_map`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `Effect.flat_map`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `Effect.flat_map`: Argument names match, but type hints in these args do not match: f
@@ -2491,14 +2453,6 @@ packages/di-effect-core/src/di_effect_core/scope/manager.py
     DOC105: Method `ScopeManager.enter_session`: Argument names match, but type hints in these args do not match: **bindings
     DOC403: Method `ScopeManager.enter_session` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
     DOC404: Method `ScopeManager.enter_session` yield type(s) in docstring not consistent with the return annotation. Return annotation does not exist or is not Generator[...]/Iterator[...]/Iterable[...], but docstring "yields" section has 1 type(s).
-    DOC109: Method `ScopeManager.enter_session_scope`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC105: Method `ScopeManager.enter_session_scope`: Argument names match, but type hints in these args do not match: **bindings
-    DOC403: Method `ScopeManager.enter_session_scope` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
-    DOC404: Method `ScopeManager.enter_session_scope` yield type(s) in docstring not consistent with the return annotation. Return annotation does not exist or is not Generator[...]/Iterator[...]/Iterable[...], but docstring "yields" section has 1 type(s).
-    DOC109: Method `ScopeManager.enter_tenant_scope`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC105: Method `ScopeManager.enter_tenant_scope`: Argument names match, but type hints in these args do not match: **bindings
-    DOC403: Method `ScopeManager.enter_tenant_scope` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
-    DOC404: Method `ScopeManager.enter_tenant_scope` yield type(s) in docstring not consistent with the return annotation. Return annotation does not exist or is not Generator[...]/Iterator[...]/Iterable[...], but docstring "yields" section has 1 type(s).
     DOC109: Method `ScopeManager.clear_session`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `ScopeManager.clear_session`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `ScopeManager.clear_session`: Argument names match, but type hints in these args do not match: token
@@ -3125,10 +3079,6 @@ packages/di-effect-data/src/di_effect_data/io_spec/api.py
     DOC110: Function `api_source`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Function `api_source`: Argument names match, but type hints in these args do not match: url, fmt, params
     DOC203: Function `api_source` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Dict[str, object]']; docstring return section types: ['']
-    DOC101: Function `http_source`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `http_source`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [fmt: Optional[str], params: Optional[Mapping[str, object]], url: str].
-    DOC201: Function `http_source` does not have a return section in docstring
-    DOC203: Function `http_source` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
 --------------------
 packages/di-effect-data/src/di_effect_data/io_spec/duckdb.py
     DOC109: Function `duckdb_source`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -4525,9 +4475,6 @@ packages/di-effect-db/src/di_effect_db/dolphindb/client.py
     DOC103: Method `DolphinDbClient.run_script`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [params: Mapping[str, object], script_path: str].
     DOC201: Method `DolphinDbClient.run_script` does not have a return section in docstring
     DOC203: Method `DolphinDbClient.run_script` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC109: Function `create_dolphindb_session`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Function `create_dolphindb_session`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Function `create_dolphindb_session`: Argument names match, but type hints in these args do not match: config, module, session_factory, connect, user, password, dolphindb_module
     DOC203: Function `create_dolphindb_session` return type(s) in docstring not consistent with the return annotation. Return annotation types: ['Any']; docstring return section types: ['']
     DOC101: Function `run_dolphindb_script`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `run_dolphindb_script`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [params: Optional[Mapping[str, object]], script_path: str, session: Any].
@@ -4535,9 +4482,6 @@ packages/di-effect-db/src/di_effect_db/dolphindb/client.py
     DOC203: Function `run_dolphindb_script` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC501: Function `run_dolphindb_script` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Function `run_dolphindb_script` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
-    DOC109: Method `DolphinDbSession.__init__`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Method `DolphinDbSession.__init__`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Method `DolphinDbSession.__init__`: Argument names match, but type hints in these args do not match: url, user, password, session, dolphindb_module
     DOC109: Method `DolphinDbSession.run_script`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
     DOC110: Method `DolphinDbSession.run_script`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
     DOC105: Method `DolphinDbSession.run_script`: Argument names match, but type hints in these args do not match: script_path, params
@@ -4580,9 +4524,6 @@ packages/di-effect-db/src/di_effect_db/dolphindb/config.py
     DOC603: Class `DdbPoolConfig`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [keepalive_s: Optional[float], password: Optional[str], pool_size: int, url: str, user: Optional[str]]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
 --------------------
 packages/di-effect-db/src/di_effect_db/dolphindb/pool.py
-    DOC109: Method `DolphinDbSessionPool.__init__`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
-    DOC110: Method `DolphinDbSessionPool.__init__`: The option `--arg-type-hints-in-docstring` is `True` but not all args in the docstring arg list have type hints
-    DOC105: Method `DolphinDbSessionPool.__init__`: Argument names match, but type hints in these args do not match: url, user, password, max_size, keepalive_s, session_factory, dolphindb_module
     DOC201: Method `DolphinDbSessionPool._create_session` does not have a return section in docstring
     DOC203: Method `DolphinDbSessionPool._create_session` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC109: Method `DolphinDbSessionPool.acquire`: The option `--arg-type-hints-in-docstring` is `True` but there are no type hints in the docstring arg list
@@ -5819,10 +5760,6 @@ packages/di-effect-perf/src/di_effect_perf/optimization/fusion.py
     DOC103: Function `fuse_maps_sync`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [*funcs: Callable[[Any], Any], effect: Effect].
     DOC201: Function `fuse_maps_sync` does not have a return section in docstring
     DOC203: Function `fuse_maps_sync` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
-    DOC101: Function `fuse_maps_async`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `fuse_maps_async`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [*funcs: Callable[[Any], Any], effect: Effect].
-    DOC201: Function `fuse_maps_async` does not have a return section in docstring
-    DOC203: Function `fuse_maps_async` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC201: Method `FusionOptimizer.is_enabled` does not have a return section in docstring
     DOC203: Method `FusionOptimizer.is_enabled` return type(s) in docstring not consistent with the return annotation. Return annotation has 1 type(s); docstring return section has 0 type(s).
     DOC201: Method `FusionOptimizer.get_fusion_count` does not have a return section in docstring

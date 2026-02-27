@@ -51,18 +51,18 @@ class DolphinDbSessionPool:
         max_size: int = 5,
         keepalive_s: float = 0.0,
         session_factory: Optional[Callable[[], Any]] = None,
-        dolphindb_module: Optional[object] = None,
+        module: Optional[object] = None,
     ) -> None:
         """Initialize a DolphinDB session pool.
 
         Args:
-            url: DolphinDB server URL.
-            user: Optional username.
-            password: Optional password.
-            max_size: Maximum pool size.
-            keepalive_s: Optional keepalive interval in seconds.
-            session_factory: Optional custom session factory.
-            dolphindb_module: Optional DolphinDB module override.
+            url (str): DolphinDB server URL.
+            user (Optional[str]): Optional username.
+            password (Optional[str]): Optional password.
+            max_size (int): Maximum pool size.
+            keepalive_s (float): Optional keepalive interval in seconds.
+            session_factory (Optional[Callable[[], Any]]): Optional custom session factory.
+            module (Optional[object]): Optional DolphinDB module override.
         """
         self._url = normalize_non_empty_str(url, field='url')
         self._user = normalize_optional_str(user, field='user')
@@ -70,7 +70,7 @@ class DolphinDbSessionPool:
         self._max_size = _normalize_pool_size(max_size, field='max_size')
         self._keepalive_s = _normalize_keepalive(keepalive_s, field='keepalive_s')
         self._session_factory = session_factory
-        self._dolphindb_module = dolphindb_module
+        self._module = module
         self._pool = ResourcePool(
             self._create_session,
             max_size=self._max_size,
@@ -95,7 +95,7 @@ class DolphinDbSessionPool:
             self._url,
             user=self._user,
             password=self._password,
-            dolphindb_module=self._dolphindb_module,
+            module=self._module,
         )
 
     def acquire(self, *, timeout: Optional[float] = None) -> Any:

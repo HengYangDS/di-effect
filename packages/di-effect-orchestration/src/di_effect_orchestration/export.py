@@ -15,8 +15,6 @@ from typing import Optional
 
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.ir.runtime import emit_pipeline_ir
-from di_effect_data.ir.runtime import get_ir_mode
-from di_effect_data.ir.runtime import should_emit_ir
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.merge import merge_metadata
 from di_effect_data.metadata_registry.registry import MetadataRegistry
@@ -103,7 +101,7 @@ def build_export_payload(
 
     Raises:
         ValueError: When strict validation fails for pipeline/step metadata.
-        RuntimeError: Raised when IR emission fails in ir_first mode.
+        RuntimeError: Raised when IR emission fails.
     """
     issues = spec.validate(
         registry=registry,
@@ -137,19 +135,14 @@ def build_export_payload(
             message = '; '.join(issue.message for issue in errors)
             raise ValueError(message)
 
-    ir_artifacts = None
-    ir_mode = get_ir_mode()
-    if should_emit_ir(ir_mode):
-        try:
-            ir_artifacts = emit_pipeline_ir(
-                spec,
-                registry=registry,
-                profile=profile,
-                ir_mode=ir_mode,
-            )
-        except Exception as exc:
-            if ir_mode == 'ir_first':
-                raise RuntimeError('IR emission failed in ir_first mode') from exc
+    try:
+        ir_artifacts = emit_pipeline_ir(
+            spec,
+            registry=registry,
+            profile=profile,
+        )
+    except Exception as exc:
+        raise RuntimeError('IR emission failed') from exc
 
     payload = {
         'name': spec.name,
@@ -168,8 +161,7 @@ def build_export_payload(
         'issues': tuple(issues),
     }
 
-    if ir_artifacts:
-        payload['ir'] = ir_artifacts
+    payload['ir'] = ir_artifacts
 
     if pipeline_policy:
         to_dict = getattr(pipeline_policy, 'to_dict', None)

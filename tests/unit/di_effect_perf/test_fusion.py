@@ -5,7 +5,6 @@
 # ============================================================================
 
 from di_effect_core.runtime.effect import Effect
-from di_effect_perf.optimization.fusion import fuse_maps_async
 from di_effect_perf.optimization.fusion import fuse_maps_sync
 from di_effect_perf.optimization.fusion import get_fusion_optimizer
 
@@ -14,13 +13,10 @@ from di_effect_perf.optimization.fusion import get_fusion_optimizer
 # ============================================================================
 
 
-def test_fuse_maps_sync_and_async():
+def test_fuse_maps_sync():
     effect = Effect.pure(1)
     fused = fuse_maps_sync(effect, lambda x: x + 1, lambda x: x * 2)
     assert fused.run({}).unwrap() == 4
-
-    single = fuse_maps_async(effect, lambda x: x + 3)
-    assert single.run({}).unwrap() == 4
 
 
 def test_fusion_optimizer_tracks_enabled_state():

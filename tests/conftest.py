@@ -764,7 +764,7 @@ def _is_e2e_item(item) -> bool:
     return _resolve_layer_key(parts) == 'e2e'
 
 
-def _should_deselect_item(item, *, enable_property: bool, enable_legacy: bool) -> bool:
+def _should_deselect_item(item, *, enable_property: bool) -> bool:
     """Return whether deselect item."""
     path = Path(str(item.fspath)).resolve()
     parts = [part.lower() for part in path.parts]
@@ -772,8 +772,6 @@ def _should_deselect_item(item, *, enable_property: bool, enable_legacy: bool) -
     if _is_e2e_item(item) and not _truthy_env('DI_EFFECT_IT_REAL'):
         return True
     if not enable_property and (item.get_closest_marker('property') or layer_key == 'property'):
-        return True
-    if not enable_legacy and item.get_closest_marker('legacy'):
         return True
     requires_env = item.get_closest_marker('requires_env')
     if requires_env:
@@ -824,13 +822,10 @@ def _apply_layer_markers(items) -> None:
 def pytest_collection_modifyitems(config, items):
     state = _resolve_report_state(config)
     enable_property = _truthy_env('DI_EFFECT_PROPERTY_TESTS')
-    enable_legacy = _truthy_env('DI_EFFECT_LEGACY_TESTS')
     deselected = []
     selected = []
     for item in items:
-        if _should_deselect_item(
-            item, enable_property=enable_property, enable_legacy=enable_legacy
-        ):
+        if _should_deselect_item(item, enable_property=enable_property):
             deselected.append(item)
         else:
             selected.append(item)
@@ -870,7 +865,7 @@ def pytest_runtest_setup(item):
         dynamic_suite(module_name)
     dynamic_label('module', module_name)
 
-    for marker_name in ('property', 'legacy', 'slow'):
+    for marker_name in ('property', 'slow'):
         if item.get_closest_marker(marker_name):
             dynamic_tag(marker_name)
 

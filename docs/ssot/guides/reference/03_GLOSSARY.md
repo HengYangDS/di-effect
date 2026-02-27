@@ -157,7 +157,7 @@ class UserServiceLegacy:
 | Scope              | scope           | lifecycle                            | Lifecycle concept          |
 | `Scope.SINGLETON`  | singleton scope | global, shared                       | Global single instance     |
 | `Scope.REQUEST`    | request scope   | Scope.SCOPED, scoped, request-scoped | Unique per request         |
-| `Scope.SESSION`    | session scope   | tenant_scope, session-scoped         | Unique per session/tenant  |
+| `Scope.SESSION`    | session scope   | session-scoped                       | Unique per session/tenant  |
 | `Scope.TRANSIENT`  | transient scope | prototype, per-dependency            | New instance per injection |
 
 **Example**:

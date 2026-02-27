@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-02-27
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -261,6 +261,7 @@ Rules:
 | DOC-DATA-048 | guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md                   | Guide    | Active |                               |
 | DOC-DATA-049 | guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md         | Guide    | Active |                               |
 | DOC-DATA-050 | guides/data-platform/05_PIT_CDC/09_CDC_MERGE_CHECKPOINT_APPENDIX.md   | Appendix | Active | CDC merge/checkpoint appendix |
+| DOC-DATA-051 | guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md                  | Guide    | Active | IR execution architecture     |
 
 ### 4.6 Planning
 
@@ -280,6 +281,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 3.8     | 2026-02-27 | Register IR execution architecture guide.                                                                             |
 | 3.7     | 2026-02-26 | Align ADR-037 status with ADR metadata and ADR index.                                                                 |
 | 3.6     | 2026-02-26 | Reassign ADR Doc IDs to align ADR-036/ADR-037 numbering.                                                              |
 | 3.5     | 2026-02-26 | Register ADR-037 and IR execution plan.                                                                               |

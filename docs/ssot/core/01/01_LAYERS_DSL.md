@@ -823,7 +823,7 @@ class ScopeManager:
         state.scope = ScopeContext()
 ```
 
-1. **SESSION** (session/tenant scope):
+1. **SESSION** (session scope; per tenant/user):
 
 ```python
 # Session-level singleton (reused across requests, supports explicit clear_session)

@@ -78,11 +78,11 @@ Use `priority 0..5` consistently to signal urgency and importance:
 ## Quickstart
 
 1. Set `AGENT_ID` (env) or pass `--agent`.
-2. `python scripts/agents/agent.py init`
-3. `python scripts/agents/agent.py task add task-1 "Describe the task"`
-4. `python scripts/agents/agent.py claim task-1`
-5. `python scripts/agents/agent.py note "Started work" --task task-1`
-6. `python scripts/agents/agent.py release task-1 --status done`
+2. `python -m scripts.agents.cli init`
+3. `python -m scripts.agents.cli task add task-1 "Describe the task"`
+4. `python -m scripts.agents.cli claim task-1`
+5. `python -m scripts.agents.cli note "Started work" --task task-1`
+6. `python -m scripts.agents.cli release task-1 --status done`
 
 ---
 

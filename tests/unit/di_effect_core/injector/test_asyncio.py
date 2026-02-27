@@ -222,10 +222,6 @@ async def test_async_injector_session_scope_context():
         resolved = await injector.resolve(Foo)
         assert isinstance(resolved, Foo)
 
-    async with injector.tenant_scope():
-        resolved = await injector.resolve(Foo)
-        assert isinstance(resolved, Foo)
-
 
 @pytest.mark.asyncio
 async def test_async_injector_sync_factory_receives_request_scope():

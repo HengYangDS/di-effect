@@ -232,17 +232,6 @@ class AsyncInjector:
         """
         return self._async_scopes.session_scope(**bindings)
 
-    def tenant_scope(self, **bindings: Any):
-        """Enter a tenant scope asynchronously (alias of session scope).
-
-        Args:
-            **bindings: Dependency bindings for the scope.
-
-        Returns:
-            Async scope context manager bound to the scope.
-        """
-        return self._async_scopes.tenant_scope(**bindings)
-
     def clear_session(self) -> None:
         """Clear the current session scope instances."""
         self._sync.clear_session()

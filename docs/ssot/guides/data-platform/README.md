@@ -1,7 +1,7 @@
 # Data Platform Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-10
+- **Last Updated**: 2026-02-27
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 This directory contains the split Data Platform guide.
@@ -34,6 +34,8 @@ This directory contains the split Data Platform guide.
   universe, chains)
 - [16_QUANT_PLATFORM_BLUEPRINT.md](16_QUANT_PLATFORM_BLUEPRINT.md) - quant platform blueprint
   (centralized, non-colo)
+- [17_IR_EXECUTION_ARCHITECTURE.md](17_IR_EXECUTION_ARCHITECTURE.md) - IR execution architecture and
+  migration
 
 **Continued**:
 
@@ -73,6 +75,9 @@ surfaces.
 - **Adapter implementer**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) ->
   [03_ADAPTERS.md](03_ADAPTERS.md) ->
   [04_CONNECTORS/01_DISTRIBUTED_COMPUTE.md](04_CONNECTORS/01_DISTRIBUTED_COMPUTE.md)
+- **IR architect**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) ->
+  [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md) ->
+  [17_IR_EXECUTION_ARCHITECTURE.md](17_IR_EXECUTION_ARCHITECTURE.md)
 - **Platform owner**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) ->
   [06_GOVERNANCE_OBSERVABILITY.md](06_GOVERNANCE_OBSERVABILITY.md) ->
   [07_OPERATIONS/01_PLATFORM_BASELINE.md](07_OPERATIONS/01_PLATFORM_BASELINE.md) ->

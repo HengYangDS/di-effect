@@ -94,7 +94,3 @@ class ThreadSafeInjector(Injector):
     def bind_session(self, token):
         """Bind a session token to the current thread context."""
         return ScopeManager.bind_session(token)
-
-    def tenant_scope(self, **bindings):
-        """Enter a tenant scope context (alias of session scope)."""
-        return self.session_scope(**bindings)

@@ -68,12 +68,6 @@ class AsyncScopes:
         ) as injector:
             yield injector
 
-    @asynccontextmanager
-    async def tenant_scope(self, **bindings: Any):
-        """Enter a tenant scope asynchronously (alias of session scope)."""
-        async with self.session_scope(**bindings) as injector:
-            yield injector
-
 
 # ============================================================================
 # Private Helpers

@@ -36,10 +36,11 @@ def test_build_audit_event_with_metadata_and_timestamp():
 
 
 def test_build_audit_event_includes_ir_envelope():
+    ir_payload = {'pipeline.ir.hash': 'sha256:abc'}
     payload = build_audit_event(
         'publish',
         actor='user-3',
         asset='orders:3',
-        ir={'ir.mode': 'shadow'},
+        ir=ir_payload,
     )
-    assert payload['ir']['ir.mode'] == 'shadow'
+    assert payload['ir'] == ir_payload

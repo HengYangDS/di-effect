@@ -19,7 +19,6 @@ from di_effect_core.scope.manager import ScopeManager
 __all__ = [
     'request_scope',
     'session_scope',
-    'tenant_scope',
 ]
 
 # ============================================================================
@@ -38,11 +37,4 @@ async def request_scope(**bindings):
 async def session_scope(**bindings):
     """Async session scope wrapper around ScopeManager.enter_session."""
     with ScopeManager.enter_session(**bindings) as scope_context:
-        yield scope_context
-
-
-@asynccontextmanager
-async def tenant_scope(**bindings):
-    """Alias for session scope."""
-    async with session_scope(**bindings) as scope_context:
         yield scope_context

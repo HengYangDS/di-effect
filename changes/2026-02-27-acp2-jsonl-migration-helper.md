@@ -20,9 +20,12 @@
 ## Impacted Modules
 
 - `scripts/agents/agent.py`
-- `scripts/agents/agent_commands.py`
-- `scripts/agents/agent_commands_commit.py`
-- `scripts/agents/agent_helpers.py`
+- `scripts/agents/cli.py`
+- `scripts/agents/commands/commit.py`
+- `scripts/agents/commands/diagnostics.py`
+- `scripts/agents/commands/runtime.py`
+- `scripts/agents/commands/tasks.py`
+- `scripts/agents/core/config.py`
 - `rules/agents/COORDINATION.md`
 - `scripts/maintenance/migrate_agent_configs.py`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
@@ -43,8 +46,8 @@
 
 ## Validation
 
-- python -m ruff check scripts/agents/agent.py scripts/agents/agent_commands.py
-  scripts/agents/agent_commands_commit.py scripts/agents/agent_helpers.py
+- python -m ruff check scripts/agents/agent.py scripts/agents/cli.py scripts/agents/commands
+  scripts/agents/core
 - python -m scripts.checks.check_cli_config
 
 ---

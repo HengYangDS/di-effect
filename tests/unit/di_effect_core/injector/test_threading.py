@@ -28,7 +28,7 @@ def test_thread_safe_injector_registers():
     assert injector._scope._lock is not None
 
 
-def test_thread_safe_injector_tenant_scope_alias():
+def test_thread_safe_injector_session_scope():
     injector = ThreadSafeInjector()
-    with injector.tenant_scope() as token:
+    with injector.session_scope() as token:
         assert token is not None

@@ -1118,7 +1118,6 @@ def _apply_env_defaults(
     if name == 'py37':
         env['PYTEST_XDIST_AUTO_NUM_WORKERS'] = '2'
     env.setdefault('DI_EFFECT_PROPERTY_TESTS', '1')
-    env.setdefault('DI_EFFECT_LEGACY_TESTS', '1')
     return apply_pythonpath(env, root)
 
 

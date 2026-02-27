@@ -71,7 +71,6 @@ def test_build_export_payload_includes_run_context(run_context_factory):
 
 
 def test_build_export_payload_includes_ir_artifacts(monkeypatch, tmp_path):
-    monkeypatch.setenv('DI_EFFECT_IR_MODE', 'shadow')
     monkeypatch.setenv('DI_EFFECT_IR_CAS_ROOT', str(tmp_path))
     spec = pipeline('demo').steps(extract).build()
     payload = build_export_payload(
@@ -84,5 +83,5 @@ def test_build_export_payload_includes_ir_artifacts(monkeypatch, tmp_path):
         policy_engine=None,
         step_exporter=base_task_payload,
     )
-    assert payload['ir']['envelope']['ir.mode'] == 'shadow'
+    assert 'ir.mode' not in payload['ir']['envelope']
     assert payload['ir']['envelope']['pipeline.ir.hash'] == payload['ir']['cas']['hash']

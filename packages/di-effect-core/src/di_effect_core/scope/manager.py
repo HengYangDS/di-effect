@@ -222,34 +222,6 @@ class ScopeManager:
                 ScopeManager.close_session(token)
 
     @staticmethod
-    @contextmanager
-    def enter_session_scope(**bindings: Any):
-        """Enter a session scope context (alias).
-
-        Args:
-            **bindings: Dependency bindings to seed the scope.
-
-        Yields:
-            ScopeContext for the active scope.
-        """
-        with ScopeManager.enter_session(**bindings) as scope_context:
-            yield scope_context
-
-    @staticmethod
-    @contextmanager
-    def enter_tenant_scope(**bindings: Any):
-        """Enter a tenant scope context (alias of session scope).
-
-        Args:
-            **bindings: Dependency bindings to seed the scope.
-
-        Yields:
-            ScopeContext for the active scope.
-        """
-        with ScopeManager.enter_session(**bindings) as scope_context:
-            yield scope_context
-
-    @staticmethod
     def clear_session(token: Optional[SessionToken] = None) -> None:
         """Clear the session scope and dispose instances.
 

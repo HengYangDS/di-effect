@@ -175,7 +175,7 @@ class ScopeManager:
             _current_session_scope.reset(token_var)
 
     @contextmanager
-    def enter_session_scope(self, **bindings: Any) -> Any:
+    def enter_session(self, **bindings: Any) -> Any:
         token = self.new_session(**bindings)
         with self.bind_session(token) as scope_context:
             try:

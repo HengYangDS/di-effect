@@ -546,7 +546,7 @@ flowchart LR
 | `SINGLETON` | Process-wide singleton | Database pool        |
 | `TRANSIENT` | New instance per call  | Temporary objects    |
 | `REQUEST`   | Request/task scope     | HTTP request context |
-| `SESSION`   | Session/tenant scope   | User or tenant state |
+| `SESSION`   | Session scope          | User or tenant state |
 
 ```python
 """Scope - dependency lifecycle strategy (ADR-005)."""

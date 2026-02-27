@@ -120,15 +120,9 @@ def test_session_scope():
         assert third is not first
 
 
-def test_tenant_scope_alias_and_clear_session():
+def test_clear_session_closes_instances():
     injector = Injector()
     injector.register(Foo, Foo, scope=Scope.SESSION)
-    with injector.tenant_scope():
-        first = injector.resolve(Foo)
-
-    with injector.session_scope():
-        second = injector.resolve(Foo)
-    assert second is not first
 
     class Closable:
         def __init__(self):

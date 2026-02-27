@@ -78,10 +78,10 @@ def test_openlineage_run_event_facets():
         'START',
         run_id='run-1',
         job_name='etl',
-        run_facets={'ir': {'ir.mode': 'shadow'}},
+        run_facets={'ir': {'pipeline.ir.hash': 'sha256:abc'}},
         job_facets={'meta': {'team': 'data'}},
     )
-    assert event['run']['facets']['ir']['ir.mode'] == 'shadow'
+    assert event['run']['facets']['ir']['pipeline.ir.hash'] == 'sha256:abc'
     assert event['job']['facets']['meta']['team'] == 'data'
 
 

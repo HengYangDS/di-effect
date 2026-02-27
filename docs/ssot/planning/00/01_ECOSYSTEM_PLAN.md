@@ -32,7 +32,7 @@ Key outcomes:
 ### Decision Summary
 
 - DepKey is explicit TypeKey or NameKey to prevent collisions and ambiguity.
-- SESSION scope is part of core; tenant_scope is an alias.
+- SESSION scope is part of core.
 - ScopedCache is default; HybridCache is optional via di-effect-perf.
 - backports/map_backend move to di-effect-compat; core and stdlib depend on it.
 - Core exposes hooks; OpenTelemetry plugin lives in di-effect-observability; extensions provide
@@ -139,7 +139,7 @@ Required additions to core:
 
 - Extended scope model
 
-  - Add SESSION scope; tenant_scope is an alias.
+  - Add SESSION scope.
   - ScopeManager tracks request and session contexts via contextvars.
   - ScopeManager exposes clear_session(...) to avoid leaks.
 

@@ -152,7 +152,7 @@ def test_dolphindb_session_integration():
     module = _require_real(option, 'dolphindb') if _use_real() else _StubDolphinDbModule()
     user = _env_or_default('DI_EFFECT_IT_DOLPHINDB_USER', 'admin')
     password = _env_or_default('DI_EFFECT_IT_DOLPHINDB_PASSWORD', 'ChangeMe_123!')
-    session = create_dolphindb_session(url, user=user, password=password, dolphindb_module=module)
+    session = create_dolphindb_session(url, user=user, password=password, module=module)
     closer = getattr(session, 'close', None)
     if callable(closer):
         closer()

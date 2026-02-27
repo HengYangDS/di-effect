@@ -138,8 +138,6 @@ This ADR defines which budgets apply.
 - Request scope is managed via context manager APIs that reset ContextVar tokens on exit.
 - Session scope mirrors Request semantics with explicit enter/exit and a `clear_session()` reset for
   tenant lifecycle changes.
-- `tenant_scope` is an alias for Session semantics to keep terminology consistent across enterprise
-  deployments.
 - Scope exit calls cleanup hooks and disposes resources that implement `close()` or context manager
   protocols.
 

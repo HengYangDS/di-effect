@@ -20,7 +20,6 @@ from di_effect_core.runtime.effect import Effect
 
 __all__ = [
     'fuse_maps_sync',
-    'fuse_maps_async',
     'FusionOptimizer',
     'get_fusion_optimizer',
 ]
@@ -44,11 +43,6 @@ def fuse_maps_sync(effect: Effect, *funcs: Callable[[Any], Any]) -> Effect:
     if len(funcs) > 1:
         get_fusion_optimizer().record_fusion(len(funcs))
     return effect.map(composed)
-
-
-def fuse_maps_async(effect: Effect, *funcs: Callable[[Any], Any]) -> Effect:
-    """Alias for fuse_maps_sync (Effect is sync-only)."""
-    return fuse_maps_sync(effect, *funcs)
 
 
 class FusionOptimizer:
