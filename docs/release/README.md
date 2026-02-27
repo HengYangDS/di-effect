@@ -9,6 +9,7 @@ This directory hosts release artifacts and publishing guides for di-effect.
 - [GITLAB_RELEASE_GUIDE.md](GITLAB_RELEASE_GUIDE.md): step-by-step release creation.
 
 ---
+
 ## Release Flow (Quick)
 
 1. Update [CHANGELOG.md](CHANGELOG.md) and create a new release notes file.
@@ -16,6 +17,7 @@ This directory hosts release artifacts and publishing guides for di-effect.
 3. Tag the release and follow [GITLAB_RELEASE_GUIDE.md](GITLAB_RELEASE_GUIDE.md).
 
 ---
+
 ## References
 
 - [docs/CONTRIBUTING.md](../CONTRIBUTING.md)

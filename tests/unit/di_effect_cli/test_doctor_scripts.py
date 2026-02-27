@@ -167,6 +167,13 @@ def test_select_command_group_single(monkeypatch):
     assert selected.name == 'only'
 
 
+def test_select_command_returns_command(monkeypatch):
+    command = click.Command('solo')
+    monkeypatch.setattr('typer.main.get_command', lambda _app: command)
+    selected = scripts.select_command(object(), None)
+    assert selected is command
+
+
 def test_template_values_from_command_variants():
     options = [
         click.Option(['--tags'], multiple=True, default=('a', 'b')),
@@ -193,6 +200,27 @@ def test_template_values_from_command_multiple_none_default():
     command = types.SimpleNamespace(params=[option])
     values = scripts.template_values_from_command(command, ignore_keys=[])
     assert values['items'] == []
+
+
+def test_template_values_from_command_unset_sentinel_defaults():
+    class Sentinel:
+        name = 'UNSET'
+
+        def __repr__(self) -> str:
+            return 'Sentinel.UNSET'
+
+    class ReprOnly:
+        def __repr__(self) -> str:
+            return 'Sentinel.UNSET'
+
+    options = [
+        click.Option(['--flag'], type=click.BOOL, default=Sentinel()),
+        click.Option(['--count'], type=click.INT, default=ReprOnly()),
+    ]
+    command = types.SimpleNamespace(params=options)
+    values = scripts.template_values_from_command(command, ignore_keys=[])
+    assert values['flag'] is False
+    assert values['count'] == 0
 
 
 def test_template_values_and_option_names():
