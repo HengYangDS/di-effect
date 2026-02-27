@@ -20,7 +20,7 @@
 - `rules/agents/AGENTS.md`
 - `rules/agents/AUTONOMY_DEFAULTS.md`
 - `rules/lint/module_layout.schema.json`
-- `rules/guidelines.md`
+- [rules/guidelines.md](../rules/guidelines.md)
 - `rules/lint/README.md`
 - `docs/ssot/00_DEPLOYMENT_CHECKLIST.md`
 - `scripts/checks/check_module_layout.py`

@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-02-22
+- **Last Updated**: 2026-02-28
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -255,6 +255,9 @@ class B:
 ## CLI Troubleshooting
 
 - Config precedence: CLI options > env vars > config file > defaults.
+
+- Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
+  [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
 
 - Reference: [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md).
 

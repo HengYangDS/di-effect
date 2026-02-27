@@ -1093,6 +1093,11 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_script_literals.py'],
         ),
         _make_step(
+            'Check guidelines links',
+            [sys.executable, 'scripts/checks/check_guidelines_links.py'],
+            requires=['markdown'],
+        ),
+        _make_step(
             'Check resource registry',
             [sys.executable, 'scripts/generate/generate_resource_registry.py', '--check'],
             requires=['resources'],

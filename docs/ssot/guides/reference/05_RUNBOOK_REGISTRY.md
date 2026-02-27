@@ -86,7 +86,6 @@ and assumption schema.
 | `python -m scripts.maintenance.format_migration_audit`             | Generate a migration backlog for format selection violations.            | `scripts/maintenance/format_migration_audit.py`             |
 | `python -m scripts.maintenance.generate_docs_toctree`              | Generate a complete docs toctree for linkcheck inputs.                   | `scripts/maintenance/generate_docs_toctree.py`              |
 | `python -m scripts.maintenance.generate_guidelines_bundle`         | Generate a bundled guidelines markdown file from rules/guidelines.       | `scripts/maintenance/generate_guidelines_bundle.py`         |
-| `python -m scripts.maintenance.migrate_agent_configs`              | Migrate legacy ACP-2 agent config JSON files to TOML.                    | `scripts/maintenance/migrate_agent_configs.py`              |
 | `python -m scripts.maintenance.normalize_markdown_eof`             | Normalize trailing blank lines in Markdown files.                        | `scripts/maintenance/normalize_markdown_eof.py`             |
 | `python -m scripts.maintenance.normalize_markdown_thematic_breaks` | Normalize thematic breaks in Markdown files.                             | `scripts/maintenance/normalize_markdown_thematic_breaks.py` |
 | `python -m scripts.maintenance.normalize_module_layout`            | Normalize module layout section ordering and divider spacing.            | `scripts/maintenance/normalize_module_layout.py`            |

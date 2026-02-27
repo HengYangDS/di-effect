@@ -13,9 +13,9 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
   (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`.
 - `scripts/maintenance/clean_artifacts.py` (RUN-51): clean non-canonical artifacts (root + optional
   `--include-tools` / `--include-var`).
-- `scripts/maintenance/migrate_agent_configs.py`: migrate legacy ACP-2 JSON configs to TOML.
-- `scripts/maintenance/generate_guidelines_bundle.py`: bundle `rules/guidelines/` into a single
-  markdown artifact under `var/artifacts/docs/`.
+- `scripts/maintenance/generate_guidelines_bundle.py`: bundle
+  [rules/guidelines/](../rules/guidelines/) into a single markdown artifact under
+  `var/artifacts/docs/`.
 - `scripts/maintenance/normalize_var_layout.py` (RUN-50): move non-canonical var outputs into the
   canonical layout.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
@@ -72,6 +72,8 @@ IDs are internal helpers or invoked by the policy gate (RUN-01).
 - `scripts/checks/check_doc_anchors.py` (SSOT-01): validate doc anchors.
 - `scripts/checks/check_doc_naming.py` (SSOT-02): enforce SSOT doc naming rules.
 - `scripts/checks/check_doc_registry.py` (SSOT-03): validate REGISTRY coverage and consistency.
+- `scripts/checks/check_guidelines_links.py`: flag unlinked `rules/guidelines*.md` references
+  outside docs (use `--include-var` to scan var/).
 - `scripts/checks/check_adr_metadata.py` (SSOT-22): validate ADR metadata against Version History.
 - `scripts/checks/check_adr_code_links.py` (SSOT-22A): validate ADR/code bidirectional links.
 - `scripts/checks/check_superseded_adr_refs.py` (SSOT-05): flag superseded ADR references without

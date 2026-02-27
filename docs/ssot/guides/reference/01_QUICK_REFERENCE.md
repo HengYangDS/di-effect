@@ -13,7 +13,8 @@
 
 - Precedence: CLI options > env vars > config file > defaults.
 
-- Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging.
+- Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
+  [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md).
 
 - Details: [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md).
 
