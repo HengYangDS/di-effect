@@ -13,17 +13,25 @@ This file is the execution guide for agents working on the di-effect monorepo.
 
 ---
 
+## Coordination protocol (ACP-2)
+
+See `rules/agents/COORDINATION.md` for the ACP-2 workflow, commands, and data layout.
+
+---
+
 ## Primary references (SSOT order)
 
-1. `rules/agents/AGENTS.md` (this file)
-2. `rules/agents/AUTONOMY_DEFAULTS.md`
-3. `rules/guidelines.md`
-4. `docs/ssot/README.md`
-5. `docs/ssot/adr/ADR_INDEX.md`
-6. `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
-7. `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-8. `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
-9. `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
+01. `rules/README.md`
+02. `rules/agents/AGENTS.md` (this file)
+03. `rules/agents/AUTONOMY.md`
+04. `rules/agents/COORDINATION.md`
+05. `rules/guidelines.md`
+06. `docs/ssot/README.md`
+07. `docs/ssot/adr/ADR_INDEX.md`
+08. `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
+09. `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+10. `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+11. `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
 
 If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 
@@ -84,32 +92,10 @@ If references conflict, SSOT is authoritative, then ADRs, then guidelines.
 
 ---
 
-## Design rules
+## Engineering guidance
 
-- SSOT + MECE + DRY. Apply the rule of three before abstracting.
-- Composition over inheritance; avoid deep inheritance; prefer Protocols over ABCs.
-- Public APIs are fully type hinted; use `typing_extensions` backports.
-- Keep interfaces minimal and stable; push optional features to extensions.
-
----
-
-## Naming and terminology
-
-- Use standard terms: Effect, Result, Computation, Injector, Scope, Registry.
-- Use Success/Failure, not Ok/Err.
-- Use type variables `R`, `E`, `T`.
-- Use `dep` for DI metadata and `ctx` for runtime context.
-- Avoid IoC/Container/bean terminology.
-
----
-
-## Code style
-
-- Names: snake_case for functions/vars, PascalCase for classes, UPPER_CASE constants.
-- Strings: single quotes; double quotes for docstrings and f-strings.
-- Module layout: docstring, stdlib imports, third-party imports, first-party imports, **all**,
-  types/constants, implementations.
-- Comments should be rare and only explain non-obvious logic.
+- Engineering principles, naming, and code style live in `rules/guidelines.md`.
+- Do not duplicate or restate those rules here; link instead when needed.
 
 ---
 

@@ -1,0 +1,57 @@
+# Rules Reorganization and ACP-2 Integration
+
+## Date
+
+2026-02-27
+
+---
+
+## Summary
+
+- Added a rules system index and clarified rule placement.
+- Integrated ACP-2 coordination under rules/agents and removed root AGENTS.md.
+- Streamlined agent guidance to avoid duplicating engineering rules.
+- Added coordination doc and updated guidelines navigation.
+- Aligned ACP-2 CLI implementation with Typer-based CLI policy.
+- Renamed autonomy defaults to `rules/agents/AUTONOMY.md` for a tighter rules layout.
+
+---
+
+## Impacted Modules
+
+- `rules/README.md`
+- `rules/agents/AGENTS.md`
+- `rules/agents/AUTONOMY.md` (renamed)
+- `rules/agents/COORDINATION.md`
+- `rules/guidelines.md`
+- `docs/rules/guidelines.md`
+- `scripts/agents/agent.py`
+- `AGENTS.md` (removed)
+
+---
+
+## Spec Delta
+
+- None.
+
+---
+
+## Risks
+
+- ACP-1 users must migrate to ACP-2 tooling and paths.
+- Agent CLI now uses Typer; scripted workflows relying on argparse exit codes may need adjustment.
+
+---
+
+## Validation
+
+- python -m ruff check scripts/agents/agent.py
+- python -m scripts.sync.update_design_doc_counts --check
+
+---
+
+## Migration Notes
+
+- Use `rules/agents/COORDINATION.md` and `python scripts/agents/agent.py init`.
+- Remove any reliance on `var/agents/*` workflows.
+- CLI flags remain compatible; implementation now follows Typer conventions.

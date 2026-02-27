@@ -65,8 +65,7 @@
 - **Belongs in SSOT/runbooks:** volatile commands, full registries, version pins, and
   environment-specific steps.
 - **Change rule:** If a rule changes with tooling or ops, move it to SSOT and reference it here.
-- **Autonomy rule:** Agents must progress without repeated confirmation, batching safe changes and
-  documenting assumptions.
+- **Autonomy rule:** See `rules/agents/AUTONOMY.md`; do not restate here.
 
 ### Rule hierarchy (conflicts):
 
@@ -74,6 +73,15 @@
 - SSOT > guidelines > local conventions > personal preference.
 - Public API stability > internal refactor speed.
 - Explicit contracts > implicit behavior; document exceptions in the change summary.
+
+---
+
+## Rules System
+
+- Entry point: `rules/README.md`.
+- Agent execution: `rules/agents/AGENTS.md` and `rules/agents/COORDINATION.md`.
+- Lint policy: `rules/lint/README.md`.
+- Canonical operations: `docs/ssot/` (runbooks and enforcement).
 
 ---
 
@@ -113,9 +121,8 @@ DI markers required: Inject/Param/Value/ConfigKey
 
 ### Autonomous Execution (Agents)
 
-- Proceed on safe, low-risk changes and document assumptions.
-- Ask only for destructive, security-sensitive, or scope-ambiguous actions.
-- Batch related work; no micro-iterations.
+- See `rules/agents/AUTONOMY.md` for defaults and
+  `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md` for the SSOT protocol.
 
 ### Key Thresholds (Quick Scan)
 
@@ -468,11 +475,11 @@ handling.
   - \<= 2 parameters and no implicit global state.
   - No documented exceptions beyond obvious built-ins.
   - Return value is obvious from name/signature. Private helpers should use a one-line summary
-    unless the behavior is trivial and fully self-explanatory from the name/signature.
+    unless the behavior is fully self-explanatory from the name/signature.
 - **Standard template** (sections in order; omit only when truly not applicable):
   - Summary line (single sentence stating **purpose** and **what**).
   - Blank line.
-  - `Args:` list each parameter with intent (not just type).
+  - `Args:` list each parameter with intent (not merely type).
   - `Returns:` describe the returned value and shape (omit if None).
   - `Raises:` document explicit exceptions raised.
   - `Examples:` 1–3 lines; keep examples minimal and realistic.
@@ -593,7 +600,7 @@ Ratios are directional targets, not absolute requirements.
 
 #### Coverage Thresholds
 
-- Line: >= 95% (business logic, exclude trivial getters)
+- Line: >= 95% (business logic, exclude accessors with no logic)
 - Branch: >= 90% (all if/else paths)
 - Critical paths: 100%
 - Mutation: >= 80% (tests catch real bugs)
@@ -698,13 +705,13 @@ Examples are narrative; tests verify behavior. Never leave a behavior only in ex
 
 #### Documentation Hierarchy
 
-| Level          | Format                                                        | Required     |
-| -------------- | ------------------------------------------------------------- | ------------ |
-| Module         | `"""What + How to use"""`                                     | Always       |
-| Class          | `"""Responsibility + Architecture"""`                         | Always       |
-| Public method  | `"""Behavior + Args/Returns/Raises + Example"""`              | Always       |
-| Private method | One-line docstring unless fully self-explanatory              | Optional     |
-| Skip           | `__eq__`, `__hash__`, trivial getters, `@overload` signatures | Not required |
+| Level          | Format                                                                | Required     |
+| -------------- | --------------------------------------------------------------------- | ------------ |
+| Module         | `"""What + How to use"""`                                             | Always       |
+| Class          | `"""Responsibility + Architecture"""`                                 | Always       |
+| Public method  | `"""Behavior + Args/Returns/Raises + Example"""`                      | Always       |
+| Private method | One-line docstring unless fully self-explanatory                      | Optional     |
+| Skip           | `__eq__`, `__hash__`, accessors with no logic, `@overload` signatures | Not required |
 
 #### Security Note
 
@@ -1090,7 +1097,7 @@ Stable, high-value pointers for policies and registries referenced in this guide
 - CLI Config Precedence: `docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md`
 - Runbook Registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
 - Module layout check: RUN-95 (`scripts/checks/check_module_layout.py`)
-- Autonomy defaults registry: `rules/agents/AUTONOMY_DEFAULTS.md`
+- Autonomy defaults registry: `rules/agents/AUTONOMY.md`
 - Ecosystem Plan (tier boundaries): `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
 - REGISTRY: `docs/ssot/REGISTRY.md`
 - Design Style Guide: `docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE.md`
