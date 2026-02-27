@@ -11,6 +11,7 @@ Boundary: No filesystem or network I/O beyond logger configuration.
 
 import importlib
 import logging
+import os
 import sys
 from typing import Any
 from typing import Mapping
@@ -201,6 +202,23 @@ def _format_json_message(message: str, level: str, fields: Mapping[str, Any]) ->
     return format_json_message(message, level, fields)
 
 
+def _is_rich_disabled() -> bool:
+    value = os.environ.get('RICH_DISABLE')
+    if value is None:
+        return False
+    return str(value).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _stream_is_tty(stream: Any) -> bool:
+    isatty = getattr(stream, 'isatty', None)
+    if not callable(isatty):
+        return False
+    try:
+        return bool(isatty())
+    except Exception:
+        return False
+
+
 def _configure_output(
     level: str,
     json_output: bool,
@@ -227,7 +245,10 @@ def _configure_output(
 
 def _configure_stdlib_logging(level: str, stream: Any = sys.stdout) -> None:
     handler = None
-    if optional_available(_RICH):
+    use_rich = optional_available(_RICH) and not _is_rich_disabled()
+    if use_rich and not _stream_is_tty(stream):
+        use_rich = False
+    if use_rich:
         try:
             rich_logging = importlib.import_module('rich.logging')
             handler_cls = getattr(rich_logging, 'RichHandler', None)
