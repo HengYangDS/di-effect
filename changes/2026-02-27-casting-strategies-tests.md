@@ -1,4 +1,4 @@
-# Casting Strategies Tests
+# Casting Strategy Tests
 
 ## Date
 
@@ -8,31 +8,31 @@
 
 ## Summary
 
-- Added unit coverage for stdlib casting strategies (union, tuple, fallback, builtin registry).
+- Added stdlib unit coverage for casting strategies.
 
 ---
 
 ## Impacted Modules
 
-- tests/unit/di_effect_stdlib
+- tests/unit/di_effect_stdlib/test_casting_strategies.py
 
 ---
 
 ## Spec Delta
 
-- Change note only; no new spec documents.
+- None.
 
 ---
 
 ## Risks
 
-- Low; test-only changes.
+- None.
 
 ---
 
 ## Validation
 
-- python -m ruff check tests/unit/di_effect_stdlib/test_casting_strategies.py
+- Not run (pending).
 
 ---
 
