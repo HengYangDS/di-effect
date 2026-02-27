@@ -666,3 +666,58 @@ def test_audit_ignores_write_error(tmp_path: Path, monkeypatch):
     resolver = ResourceResolver(config=ResourceResolverConfig(roots=(tmp_path,)))
     resolved = resolver.resolve(str(Path('scripts') / 'sql' / 'foo.sql'))
     assert resolved.path == target
+
+
+def test_env_paths_multiple(monkeypatch, tmp_path):
+    first = tmp_path / 'first'
+    second = tmp_path / 'second'
+    env_value = '{0}{1}{2}'.format(first, os.pathsep, second)
+    monkeypatch.setenv('DI_EFFECT_PACKS_ROOTS', env_value)
+    paths = resolver_module._env_paths('DI_EFFECT_PACKS_ROOTS')
+    assert paths[0] == first.resolve()
+    assert paths[1] == second.resolve()
+
+
+def test_load_pack_sources_payload_invalid(tmp_path: Path):
+    path = tmp_path / 'pack-sources.toml'
+    path.write_text('=', encoding='utf-8')
+    assert resolver_module._load_pack_sources_payload(path) is None
+
+
+def test_extract_pack_source_roots_filters():
+    payload = {
+        'roots': ['/a', '', 1],
+        'sources': [{'root': '/b'}, {'root': ' '}, 'bad'],
+    }
+    assert resolver_module._extract_pack_source_roots(payload) == ('/a', '/b')
+
+
+def test_resolve_pack_source_paths(tmp_path: Path):
+    rel = 'packs'
+    abs_path = (tmp_path / 'abs').resolve()
+    roots = resolver_module._resolve_pack_source_paths([rel, str(abs_path)], tmp_path)
+    assert roots[0] == (tmp_path / 'packs')
+    assert roots[1] == abs_path
+
+
+def test_load_pack_sources_file_empty(tmp_path: Path):
+    path = tmp_path / 'pack-sources.toml'
+    path.write_text('schema_version = 1\n', encoding='utf-8')
+    assert resolver_module._load_pack_sources_file(path) == ()
+
+
+def test_iter_pack_roots_non_dir(tmp_path: Path):
+    file_path = tmp_path / 'packs'
+    file_path.write_text('no', encoding='utf-8')
+    assert resolver_module._iter_pack_roots(file_path) == ()
+
+
+def test_normalize_cid_prefixes():
+    assert resolver_module._normalize_cid('cid:abc') == 'sha256:abc'
+    assert resolver_module._normalize_cid('sha256:def') == 'sha256:def'
+    assert resolver_module._normalize_cid('xyz') == 'sha256:xyz'
+
+
+def test_normalize_rel_path_slashes():
+    assert resolver_module._normalize_rel_path('\\foo\\bar.sql') == 'foo/bar.sql'
+    assert resolver_module._normalize_rel_path('/foo/bar.sql') == 'foo/bar.sql'

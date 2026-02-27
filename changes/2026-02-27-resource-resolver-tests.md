@@ -8,12 +8,14 @@
 
 ## Summary
 
-- Added unit coverage for resource resolver path handling and audit fallback.
+- Added unit coverage for resource resolver path handling and pack source normalization.
+- Treat invalid pack source payloads as empty rather than raising.
 
 ---
 
 ## Impacted Modules
 
+- packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py
 - tests/unit/di_effect_stdlib/test_resources.py
 
 ---
@@ -26,15 +28,13 @@
 
 ## Risks
 
-- Low; test-only changes.
+- Low; invalid pack sources now resolve to empty instead of raising.
 
 ---
 
 ## Validation
 
-- python -m ruff check tests/unit/di_effect_stdlib/test_resources.py
-- python -m scripts.run.run_tests --no-coverage --pytest-args
-  tests/unit/di_effect_stdlib/test_resources.py
+- python -m pytest tests/unit/di_effect_stdlib/test_resources.py -q --no-cov
 
 ---
 

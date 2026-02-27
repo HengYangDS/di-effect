@@ -21,6 +21,7 @@ from urllib.parse import urlparse
 from urllib.request import url2pathname
 
 from di_effect_compat import attrs
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
@@ -488,7 +489,7 @@ def _env_paths(name: str) -> Tuple[Path, ...]:
 def _load_pack_sources_payload(path: Path) -> Optional[dict]:
     try:
         payload = load_json_file(str(path)) if path.suffix == '.json' else load_toml_file(str(path))
-    except (OSError, TypeError, ValueError):
+    except (OSError, TypeError, ValueError, ConfigError):
         return None
     return payload
 
