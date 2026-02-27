@@ -768,6 +768,8 @@ def _should_run_step(
     policy_mode: str,
 ) -> bool:
     """Return whether run step."""
+    if step.get('disabled'):
+        return False
     modes = step.get('modes') or []
     if modes and policy_mode not in modes:
         return False
@@ -1318,7 +1320,9 @@ def _policy_steps(  # noqa: PLR0913, C901 - policy step builder
             'Check CJK in SSOT docs',
             'Check design doc counts',
         }
-        steps = [step for step in steps if step['label'] not in doc_labels]
+        for step in steps:
+            if step['label'] in doc_labels:
+                step['disabled'] = True
     ruff_targets = _collect_ruff_targets(root, changed_files, flags)
     if sys.version_info >= (3, 7) and ruff_targets:
         steps.extend(
