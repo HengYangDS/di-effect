@@ -8,6 +8,7 @@ import importlib
 
 import pytest
 
+from di_effect_core.result import base as base_module
 from di_effect_core.result.base import Result
 from di_effect_core.result.base import UnwrapError
 from di_effect_core.result.base import _next_error
@@ -321,3 +322,32 @@ def test_result_logging_wrappers():
     assert payload['type'] == 'ValueError'
     assert payload['message'] == 'boom'
     assert log_safe_encode({'ok': True}) == {'ok': True}
+
+
+def test_resolve_outcomes_cache_refresh():
+    from di_effect_core.result import outcomes
+
+    original = base_module._cached_outcomes
+    try:
+        base_module._cached_outcomes = (object(), object())
+        success, failure = base_module._resolve_outcomes()
+        assert success is outcomes.Success
+        assert failure is outcomes.Failure
+        cached = base_module._resolve_outcomes()
+        assert cached == (outcomes.Success, outcomes.Failure)
+    finally:
+        base_module._cached_outcomes = original
+
+
+def test_next_error_suppressed_context():
+    error = RuntimeError('boom')
+    error.__context__ = ValueError('ctx')
+    error.__suppress_context__ = True
+    assert _next_error(error) is None
+
+
+def test_error_chain_handles_cycle():
+    error = RuntimeError('loop')
+    error.__cause__ = error
+    chain = Result.failure(error).error_chain
+    assert chain == [error]
