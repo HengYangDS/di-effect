@@ -109,8 +109,11 @@ Use `priority 0..5` consistently to signal urgency and importance:
 
 ## Automation
 
-- `doctor`: health checks and suggestions (supports `--json`).
-- `focus`: recommend a next task; add `--claim` to auto-claim; `--json` for machine output.
+- `doctor`: health checks and suggestions (supports `--json`/`--json-lines`).
+- `focus`: recommend a next task; add `--claim` to auto-claim; `--json`/`--json-lines` for machine
+  output.
+- `doctor --json-lines`: emit JSONL (single-line JSON) summary output.
+- `focus --json-lines`: emit JSONL (single-line JSON) recommended task output.
 - `focus --explain` prints scoring reasons.
 - `pulse`: refresh all claims for an agent (use before long runs).
 - `watch`: periodic automation loop (pulse/doctor/focus/board) for hands-free coordination. Add
@@ -125,10 +128,34 @@ Use `priority 0..5` consistently to signal urgency and importance:
   branch strategy.
 - `commit --plan --json`: output a machine-readable commit plan without writing to git.
 - `commit --json`: output a machine-readable success record after committing.
+- `commit --json-lines`: emit JSONL (single-line JSON) for machine parsers.
 - `autopilot --auto-commit`: optionally auto-commit (and auto-push) when configured in
   `.config/tooling/agents/git.toml`.
 - `autopilot --auto-commit-plan`: emit commit plans (JSON) without writing to git; suppresses
   non-JSON output for machine consumption.
+- `autopilot --json-lines`: emit only JSONL output and suppress human-readable logs.
+
+Example output (`commit --plan --json`):
+
+```json
+{
+  "agent_id": "codex-alpha",
+  "task_id": "task-42",
+  "status": "now",
+  "scope": "core",
+  "priority": 2,
+  "ok": true,
+  "plan": true,
+  "files": ["packages/di-effect-core/src/di_effect_core/example.py"],
+  "total_lines": 18,
+  "branch": "agents/codex-alpha",
+  "message": {
+    "subject": "task-42: Align example output",
+    "body": ""
+  },
+  "push": false
+}
+```
 
 ---
 

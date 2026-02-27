@@ -353,8 +353,9 @@ def files(
 def doctor(
     ctx: typer.Context,
     json_output: bool = typer.Option(False, '--json'),
+    json_lines: bool = typer.Option(False, '--json-lines'),
 ) -> int:
-    return _cmd_doctor(_ctx_args(ctx, json=json_output))
+    return _cmd_doctor(_ctx_args(ctx, json=json_output, json_lines=json_lines))
 
 
 @app.command()
@@ -363,6 +364,7 @@ def focus(
     include_stale: bool = typer.Option(False, '--include-stale'),
     allow_overlap: bool = typer.Option(False, '--allow-overlap'),
     json_output: bool = typer.Option(False, '--json'),
+    json_lines: bool = typer.Option(False, '--json-lines'),
     explain: bool = typer.Option(False, '--explain'),
     score_config: str = typer.Option('', '--score-config'),
     claim_task: bool = typer.Option(False, '--claim'),
@@ -375,6 +377,7 @@ def focus(
             include_stale=include_stale,
             avoid_overlap=not allow_overlap,
             json=json_output,
+            json_lines=json_lines,
             explain=explain,
             score_config=score_config,
             claim=claim_task,
@@ -416,6 +419,7 @@ def commit(  # noqa: PLR0913
     dry_run: bool = typer.Option(False, '--dry-run'),
     plan: bool = typer.Option(False, '--plan'),
     json_output: bool = typer.Option(False, '--json'),
+    json_lines: bool = typer.Option(False, '--json-lines'),
     quiet: bool = typer.Option(False, '--quiet'),
 ) -> int:
     return _cmd_commit(
@@ -432,6 +436,7 @@ def commit(  # noqa: PLR0913
             dry_run=dry_run,
             plan=plan,
             json=json_output,
+            json_lines=json_lines,
             quiet=quiet,
             require_enabled=False,
         )
@@ -498,6 +503,7 @@ def autopilot(  # noqa: PLR0913
     auto_commit_plan: Optional[bool] = typer.Option(
         None, '--auto-commit-plan/--no-auto-commit-plan'
     ),
+    json_lines: bool = typer.Option(False, '--json-lines'),
     git_config: str = typer.Option('', '--git-config'),
 ) -> int:
     return _cmd_autopilot(
@@ -519,6 +525,7 @@ def autopilot(  # noqa: PLR0913
             auto_commit=auto_commit,
             auto_push=auto_push,
             auto_commit_plan=auto_commit_plan,
+            json_lines=json_lines,
             git_config=git_config,
         )
     )
@@ -1567,7 +1574,13 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     agent_id = _get_agent_id(args)
     if not agent_id:
         return _fail('Missing agent id. Set AGENT_ID or pass --agent.')
+    if not hasattr(args, 'json'):
+        args.json = False
+    if not hasattr(args, 'json_lines'):
+        args.json_lines = False
     config = _load_git_config(args.git_config)
+    if args.json_lines:
+        args.json = True
     if args.plan:
         args.dry_run = True
     if args.branch_strategy:
@@ -1581,13 +1594,30 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     if args.push is not None:
         config['push'] = args.push
 
-    if args.require_enabled and (not config.get('enabled') or not config.get('auto_commit')):
-        return 0 if args.quiet else _fail('Git auto-commit is disabled in config.')
+    json_context: Dict[str, Any] = {'agent_id': agent_id}
+
+    def emit_json(payload: Dict[str, Any]) -> None:
+        if args.json_lines:
+            print(json.dumps(payload, ensure_ascii=True, separators=(',', ':')))
+        else:
+            print(json.dumps(payload, ensure_ascii=True, indent=2))
 
     def quiet_fail(message: str, benign: bool = False) -> int:
+        if args.json:
+            payload: Dict[str, Any] = dict(json_context)
+            if benign:
+                payload.update({'ok': True, 'skipped': True, 'reason': message})
+                emit_json(payload)
+                return 0
+            payload.update({'ok': False, 'error': message})
+            emit_json(payload)
+            return 1
         if args.quiet:
             return 0 if benign else 1
         return _fail(message)
+
+    if args.require_enabled and (not config.get('enabled') or not config.get('auto_commit')):
+        return quiet_fail('Git auto-commit is disabled in config.', benign=True)
 
     tasks, _ = _build_state(_load_events())
     claims = _load_claims()
@@ -1632,6 +1662,14 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     scope = task.get('scope') or ''
     status = task.get('status') or 'next'
     priority = task.get('priority') or 0
+    json_context.update(
+        {
+            'task_id': task_id,
+            'status': status,
+            'scope': scope,
+            'priority': priority,
+        }
+    )
 
     values = {
         'task_id': task_id,
@@ -1650,10 +1688,10 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         try:
             subject_raw = template.format_map(safe_values)
         except KeyError as exc:
-            return _fail('Commit template missing key: {0}'.format(exc))
+            return quiet_fail('Commit template missing key: {0}'.format(exc))
     subject_raw = subject_raw.strip()
     if not subject_raw:
-        return _fail('Commit message cannot be empty.')
+        return quiet_fail('Commit message cannot be empty.')
     subject_lines = subject_raw.splitlines()
     subject = subject_lines[0].strip()
     body_lines: List[str] = []
@@ -1669,7 +1707,7 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         try:
             formatted = footer.format_map(safe_values).strip()
         except KeyError as exc:
-            return _fail('Commit footer missing key: {0}'.format(exc))
+            return quiet_fail('Commit footer missing key: {0}'.format(exc))
         if formatted:
             footers.append(formatted)
     if footers:
@@ -1790,7 +1828,7 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
             elif branch_strategy == 'task':
                 branch_segment = task_id
             else:
-                return _fail('Unsupported branch strategy: {0}.'.format(branch_strategy))
+                return quiet_fail('Unsupported branch strategy: {0}.'.format(branch_strategy))
             branch_name = '{0}/{1}'.format(
                 config.get('branch_prefix') or 'agents',
                 _normalize_branch_name(branch_segment),
@@ -1815,21 +1853,22 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
 
         if args.dry_run:
             if args.json:
-                payload = {
-                    'task_id': task_id,
-                    'status': status,
-                    'scope': scope,
-                    'priority': priority,
-                    'files': plan['candidates'],
-                    'total_lines': plan['total_lines'],
-                    'branch': branch_name,
-                    'message': {
-                        'subject': subject,
-                        'body': body,
-                    },
-                    'push': bool(config.get('push')),
-                }
-                print(json.dumps(payload, ensure_ascii=True, indent=2))
+                payload = dict(json_context)
+                payload.update(
+                    {
+                        'ok': True,
+                        'plan': True,
+                        'files': plan['candidates'],
+                        'total_lines': plan['total_lines'],
+                        'branch': branch_name,
+                        'message': {
+                            'subject': subject,
+                            'body': body,
+                        },
+                        'push': bool(config.get('push')),
+                    }
+                )
+                emit_json(payload)
                 return 0
             if not args.quiet:
                 print('Commit plan for task {0}'.format(task_id))
@@ -1885,23 +1924,24 @@ def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
             )
             pushed = True
         if args.json:
-            payload = {
-                'task_id': task_id,
-                'status': status,
-                'scope': scope,
-                'priority': priority,
-                'files': plan['candidates'],
-                'total_lines': plan['total_lines'],
-                'branch': branch_name,
-                'message': {
-                    'subject': subject,
-                    'body': body,
-                },
-                'sha': commit_sha,
-                'push': pushed,
-                'remote': config.get('remote') or 'origin',
-            }
-            print(json.dumps(payload, ensure_ascii=True, indent=2))
+            payload = dict(json_context)
+            payload.update(
+                {
+                    'ok': True,
+                    'plan': False,
+                    'files': plan['candidates'],
+                    'total_lines': plan['total_lines'],
+                    'branch': branch_name,
+                    'message': {
+                        'subject': subject,
+                        'body': body,
+                    },
+                    'sha': commit_sha,
+                    'push': pushed,
+                    'remote': config.get('remote') or 'origin',
+                }
+            )
+            emit_json(payload)
         return 0
 
 
@@ -1911,7 +1951,17 @@ def _cmd_doctor(args) -> int:
     claims = _load_claims()
     counts = _status_counts(tasks)
     analysis = _analyze_state(tasks, claims)
+    json_lines = getattr(args, 'json_lines', False)
+    if json_lines:
+        args.json = True
     if args.json:
+
+        def emit_json(payload: Dict[str, Any]) -> None:
+            if json_lines:
+                print(json.dumps(payload, ensure_ascii=True, separators=(',', ':')))
+            else:
+                print(json.dumps(payload, ensure_ascii=True, indent=2))
+
         payload = {
             'summary': {
                 'total': sum(counts.values()),
@@ -1925,7 +1975,7 @@ def _cmd_doctor(args) -> int:
             'warnings': analysis['warnings'],
             'suggestions': analysis['suggestions'],
         }
-        print(json.dumps(payload, ensure_ascii=True, indent=2))
+        emit_json(payload)
         return 0
 
     print('Summary')
@@ -1960,6 +2010,9 @@ def _cmd_focus(args) -> int:  # noqa: C901
     if not tasks:
         print('No tasks available.')
         return 1
+    json_lines = getattr(args, 'json_lines', False)
+    if json_lines:
+        args.json = True
     claims = _load_claims()
     score_config = _load_score_config(args.score_config)
     candidate = _select_candidate(
@@ -1973,6 +2026,13 @@ def _cmd_focus(args) -> int:  # noqa: C901
         print('No eligible tasks found.')
         return 1
     overlap = candidate.get('overlap') or []
+
+    def emit_json(payload: Dict[str, Any]) -> None:
+        if json_lines:
+            print(json.dumps(payload, ensure_ascii=True, separators=(',', ':')))
+        else:
+            print(json.dumps(payload, ensure_ascii=True, indent=2))
+
     if args.json:
         payload = dict(candidate)
         payload['claimed'] = False
@@ -1989,7 +2049,7 @@ def _cmd_focus(args) -> int:  # noqa: C901
                 print('- {0}'.format(reason))
     if not args.claim:
         if args.json:
-            print(json.dumps(payload, ensure_ascii=True, indent=2))
+            emit_json(payload)
         return 0
     agent_id = _get_agent_id(args)
     if not agent_id:
@@ -1999,7 +2059,7 @@ def _cmd_focus(args) -> int:  # noqa: C901
     result = _claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)
     if args.json:
         payload['claimed'] = result == 0
-        print(json.dumps(payload, ensure_ascii=True, indent=2))
+        emit_json(payload)
     return result
 
 
@@ -2118,7 +2178,7 @@ def _cmd_autopilot(args) -> int:  # noqa: C901, PLR0912, PLR0915
     if not agent_id:
         return _fail('Missing agent id. Set AGENT_ID or pass --agent.')
     max_claims = max(1, int(args.max_claims))
-    quiet = args.quiet
+    quiet = args.quiet or args.json_lines
     cycles = 0
     try:
         while True:
@@ -2169,7 +2229,7 @@ def _cmd_autopilot(args) -> int:  # noqa: C901, PLR0912, PLR0915
 
             git_entries: List[Dict[str, Any]] = []
             git_files: List[str] = []
-            if args.sync_files or args.auto_release_idle or auto_commit:
+            if args.sync_files or args.auto_release_idle or auto_commit or auto_commit_plan:
                 git_entries = _git_status_entries()
                 for entry in git_entries:
                     path = entry.get('path')
@@ -2239,7 +2299,8 @@ def _cmd_autopilot(args) -> int:  # noqa: C901, PLR0912, PLR0915
                             remote='',
                             dry_run=False,
                             plan=auto_commit_plan,
-                            json=auto_commit_plan,
+                            json=auto_commit_plan or args.json_lines,
+                            json_lines=args.json_lines,
                             quiet=quiet,
                             require_enabled=True,
                         )
@@ -2247,7 +2308,7 @@ def _cmd_autopilot(args) -> int:  # noqa: C901, PLR0912, PLR0915
                 elif len(agent_claims) > 1 and not quiet:
                     print('Skipping auto-commit with multiple claims.')
 
-            emit_warnings = not auto_commit_plan
+            emit_warnings = not (auto_commit_plan or args.json_lines)
             if quiet:
                 current_tasks, _ = _build_state(_load_events())
                 current_claims = _load_claims()
