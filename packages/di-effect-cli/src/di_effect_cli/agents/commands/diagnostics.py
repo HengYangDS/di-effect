@@ -9,10 +9,7 @@ Boundary: Reads ACP-2 state and emits summaries without mutating tasks.
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
-from typing import Any
-from typing import Dict
 
 from di_effect_cli.agents.commands.claims import claim_task
 from di_effect_cli.agents.core.board import sync_board
@@ -24,6 +21,7 @@ from di_effect_cli.agents.core.score import analyze_state
 from di_effect_cli.agents.core.score import select_candidate
 from di_effect_cli.agents.core.state import build_state
 from di_effect_cli.agents.core.state import status_counts
+from di_effect_cli.agents.core.utils import emit_json
 from di_effect_cli.agents.core.utils import fail
 from di_effect_cli.agents.core.utils import get_agent_id
 
@@ -59,18 +57,6 @@ def run_doctor(args: SimpleNamespace) -> int:
     if json_lines:
         args.json = True
     if args.json:
-
-        def emit_json(payload: Dict[str, Any]) -> None:
-            """Emit JSON payloads honoring json/json_lines modes.
-
-            Args:
-                payload (Dict[str, Any]): Payload to emit.
-            """
-            if json_lines:
-                print(json.dumps(payload, ensure_ascii=True, separators=(',', ':')))
-            else:
-                print(json.dumps(payload, ensure_ascii=True, indent=2))
-
         payload = {
             'summary': {
                 'total': sum(counts.values()),
@@ -84,7 +70,7 @@ def run_doctor(args: SimpleNamespace) -> int:
             'warnings': analysis['warnings'],
             'suggestions': analysis['suggestions'],
         }
-        emit_json(payload)
+        emit_json(payload, json_lines=json_lines)
         return 0
 
     print('Summary')
@@ -144,17 +130,6 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         return 1
     overlap = candidate.get('overlap') or []
 
-    def emit_json(payload: Dict[str, Any]) -> None:
-        """Emit JSON payloads honoring json/json_lines modes.
-
-        Args:
-            payload (Dict[str, Any]): Payload to emit.
-        """
-        if json_lines:
-            print(json.dumps(payload, ensure_ascii=True, separators=(',', ':')))
-        else:
-            print(json.dumps(payload, ensure_ascii=True, indent=2))
-
     if args.json:
         payload = dict(candidate)
         payload['claimed'] = False
@@ -171,7 +146,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
                 print('- {0}'.format(reason))
     if not args.claim:
         if args.json:
-            emit_json(payload)
+            emit_json(payload, json_lines=json_lines)
         return 0
     agent_id = get_agent_id(args)
     if not agent_id:
@@ -181,5 +156,5 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
     result = claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)
     if args.json:
         payload['claimed'] = result == 0
-        emit_json(payload)
+        emit_json(payload, json_lines=json_lines)
     return result

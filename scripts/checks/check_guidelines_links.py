@@ -9,8 +9,6 @@ navigate directly without scanning large files.
 # Imports
 # ============================================================================
 
-from __future__ import annotations
-
 import re
 import sys
 from pathlib import Path

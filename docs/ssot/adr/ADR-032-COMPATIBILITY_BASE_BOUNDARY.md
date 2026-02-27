@@ -205,10 +205,10 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                | Impact                | Level  | Mitigation                                   |
-| ------------------- | --------------------- | ------ | -------------------------------------------- |
-| Split package drift | Inconsistent behavior | Medium | Shared CI matrix and contract tests          |
-| Import confusion    | Incorrect module path | Low    | Documentation and migration shim (if needed) |
+| Risk                | Impact                | Level  | Mitigation                                         |
+| ------------------- | --------------------- | ------ | -------------------------------------------------- |
+| Split package drift | Inconsistent behavior | Medium | Shared CI matrix and contract tests                |
+| Import confusion    | Incorrect module path | Low    | Documentation and import-path migration (no shims) |
 
 ---
 

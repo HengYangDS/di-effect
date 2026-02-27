@@ -24,10 +24,9 @@ Notes:
 
 - Metrics use unified naming across systems.
 - Dashboards are read-only; edits require approval.
-- Alert thresholds align with the baselines per GOV-06.07 in
-  `docs/research/platform/governance/sections/06_sla_baselines.md` and runbook rules.
-- `sla_metrics.csv` per GOV-04.07 in
-  `docs/research/platform/governance/sections/04_release_acceptance.md` should follow this metric
+- Alert thresholds align with the baselines per GOV-06.07 in `../06_sla/sla_baselines.md` and
+  runbook rules.
+- `sla_metrics.csv` per GOV-04.07 in `../04_release/release_acceptance.md` should follow this metric
   list.
 - Vendor evidence packs should map to these names for consistent reporting.
 - Resolve metric window placeholders via governance policy; keep windows consistent across

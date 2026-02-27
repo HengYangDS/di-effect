@@ -49,7 +49,11 @@ def get_paths() -> SimpleNamespace:
 
 
 def ensure_layout() -> None:
-    """Ensure the ACP-2 on-disk layout exists."""
+    """Ensure the ACP-2 on-disk layout exists.
+
+    Notes:
+        Creates the base directory, claims directory, and empty event log when missing.
+    """
     paths = get_paths()
     paths.base_dir.mkdir(parents=True, exist_ok=True)
     paths.claims_dir.mkdir(parents=True, exist_ok=True)

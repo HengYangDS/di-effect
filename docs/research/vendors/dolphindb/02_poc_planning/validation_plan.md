@@ -12,13 +12,13 @@
 - API and plugin integration: Python or Java write and subscription consistency plus plugin install
   and load validation.
 - Acceptance thresholds: DDB-07.05 in
-  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`; evidence pack template:
-  DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.
+  `acceptance_metrics.md`; evidence pack template:
+  DDB-09.01 in `evidence_pack.md`.
 
 ### DDB-02.01.01 L1 SLA gates
 
 - Acceptance thresholds per DDB-07.05 in
-  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for L1 end-to-end latency.
+  `acceptance_metrics.md` for L1 end-to-end latency.
 - Validate backpressure and watermarks for throughput and latency stability.
 - Validate patch/backfill behavior on read-side consistency.
 - Validate isolation under concurrent research queries.

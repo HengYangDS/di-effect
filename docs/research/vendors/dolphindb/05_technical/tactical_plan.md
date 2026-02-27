@@ -23,7 +23,6 @@
 Notes:
 
 - Align gates and evidence with DDB-17.06 in
-  `docs/research/vendors/dolphindb/sections/17_roadmap_milestones.md` and DDB-17.09 in
-  `docs/research/vendors/dolphindb/sections/17_phase_plan_detailed_intro.md`.
-- Evidence pack outputs follow DDB-09.01 in
-  `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`.
+  `../04_phase_execution/roadmap.md` and DDB-17.09 in
+  `../04_phase_execution/README.md`.
+- Evidence pack outputs follow DDB-09.01 in `../02_poc_planning/evidence_pack.md`.

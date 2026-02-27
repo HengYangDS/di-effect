@@ -49,6 +49,7 @@ __all__ = [
 _DEFAULT_LEVEL = 'INFO'
 _LOG_JSON_ENV = 'DI_EFFECT_LOG_JSON'
 _CONFIGURED = {'value': False}
+_ERRNO_INVALID = 22
 
 # ============================================================================
 # Public API
@@ -268,7 +269,12 @@ def _configure_stdlib_logging(level: str, stream: Any = sys.stdout) -> None:
         except Exception:
             handler = None
     if handler is None:
-        logging.basicConfig(level=_level_to_int(level), format='%(message)s', stream=stream)
+        safe_handler = _SafeStreamHandler(stream)
+        logging.basicConfig(
+            level=_level_to_int(level),
+            format='%(message)s',
+            handlers=[safe_handler],
+        )
         return
     logging.basicConfig(level=_level_to_int(level), format='%(message)s', handlers=[handler])
 
@@ -294,3 +300,16 @@ def _normalize_level(level: str) -> str:
     if not level:
         return _DEFAULT_LEVEL
     return str(level).upper()
+
+
+class _SafeStreamHandler(logging.StreamHandler):
+    def handleError(self, record: logging.LogRecord) -> None:  # noqa: N802
+        """Ignore invalid stream errors while delegating other failures.
+
+        Args:
+            record (logging.LogRecord): Log record provided by the logging framework.
+        """
+        _exc_type, exc, _traceback = sys.exc_info()
+        if isinstance(exc, OSError) and getattr(exc, 'errno', None) == _ERRNO_INVALID:
+            return
+        super().handleError(record)

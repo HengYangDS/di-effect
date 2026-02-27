@@ -13,17 +13,16 @@ Signals:
 
 Self-healing actions (example):
 
-| Trigger           | Action                | Guard                                                                                                            |
-| ----------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| backlog spike     | pause publish + patch | audit event                                                                                                      |
-| subscription drop | auto reconnect        | max retries 3                                                                                                    |
-| write failures    | switch node           | alert within P0 window (per GOV-06.01 in `docs/research/platform/governance/sections/06_incident_escalation.md`) |
+| Trigger           | Action                | Guard                                                                               |
+| ----------------- | --------------------- | ----------------------------------------------------------------------------------- |
+| backlog spike     | pause publish + patch | audit event                                                                         |
+| subscription drop | auto reconnect        | max retries 3                                                                       |
+| write failures    | switch node           | alert within P0 window (per GOV-06.01 in `../03_operations/incident_escalation.md`) |
 
 Notes:
 
 - All actions generate `incident_log` events.
 - Failed self-healing escalates to on-call.
-- Signal names align with GOV-09.01 in
-  `docs/research/platform/governance/sections/09_sla_metrics.md`; escalation follows GOV-06.01 in
-  `docs/research/platform/governance/sections/06_incident_escalation.md` and runbooks per GOV-03.02
-  in `docs/research/platform/governance/sections/03_runbook_template.md`.
+- Signal names align with GOV-09.01 in `sla_metrics.md`; escalation follows GOV-06.01 in
+  `../03_operations/incident_escalation.md` and runbooks per GOV-03.02 in
+  `../03_operations/runbook_template.md`.

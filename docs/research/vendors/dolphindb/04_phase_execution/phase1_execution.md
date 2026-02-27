@@ -15,10 +15,10 @@ Steps:
 5. Consistency checks: batch/stream parity, PIT/replay alignment.
 6. Reliability drills: subscription interruptions, patch, HA failover.
 7. Evidence pack: generate auditable outputs (per DDB-09.01 in
-   `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`).
+   `../02_poc_planning/evidence_pack.md`).
 
 Minimum acceptance:
 
 - Use the quantified thresholds per DDB-07.05 in
-  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`; document deviations and
+  `../02_poc_planning/acceptance_metrics.md`; document deviations and
   waivers.

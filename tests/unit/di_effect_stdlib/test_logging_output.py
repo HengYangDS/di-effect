@@ -58,6 +58,7 @@ def test_configure_stdlib_logging_fallback(monkeypatch):
     logging_output._configure_stdlib_logging('INFO')
     assert calls['kwargs']['level'] == logging_output._level_to_int('INFO')
     assert calls['kwargs']['format'] == '%(message)s'
+    assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
 def test_configure_stdlib_logging_rich(monkeypatch):
@@ -101,7 +102,7 @@ def test_configure_stdlib_logging_rich_disabled_falls_back(monkeypatch):
     )
     logging_output._configure_stdlib_logging('WARNING')
     assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
-    assert 'handlers' not in calls['kwargs']
+    assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
 def test_configure_stdlib_logging_non_tty_falls_back(monkeypatch):
@@ -121,7 +122,7 @@ def test_configure_stdlib_logging_non_tty_falls_back(monkeypatch):
     )
     logging_output._configure_stdlib_logging('WARNING')
     assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
-    assert 'handlers' not in calls['kwargs']
+    assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
 def test_configure_output_structlog_path(monkeypatch):
@@ -244,6 +245,7 @@ def test_configure_stdlib_logging_import_error(monkeypatch):
     logging_output._configure_stdlib_logging('ERROR')
     assert calls['kwargs']['level'] == logging_output._level_to_int('ERROR')
     assert calls['kwargs']['format'] == '%(message)s'
+    assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
 def test_get_logger_structlog_failure(monkeypatch):
@@ -351,7 +353,28 @@ def test_configure_stdlib_logging_missing_rich_handler(monkeypatch):
     monkeypatch.setattr(logging_output.importlib, 'import_module', lambda name: SimpleNamespace())
     logging_output._configure_stdlib_logging('WARNING')
     assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
-    assert 'handlers' not in calls['kwargs']
+    assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
+
+
+def test_safe_stream_handler_ignores_oserror(monkeypatch):
+    class BadStream:
+        def write(self, _message):
+            raise OSError(22, 'Invalid argument')
+
+        def flush(self):
+            raise OSError(22, 'Invalid argument')
+
+    handler = logging_output._SafeStreamHandler(BadStream())
+    logger = logging.Logger('bad-stream')
+    logger.handlers = [handler]
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+
+    def _raise(*_args, **_kwargs):
+        raise AssertionError('handleError should not be called')
+
+    monkeypatch.setattr(logging.Handler, 'handleError', _raise)
+    logger.info('hello')
 
 
 def test_format_message_format_exception_branch():

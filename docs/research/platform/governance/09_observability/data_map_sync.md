@@ -12,15 +12,14 @@ Triggers:
 
 Sync cadence:
 
-| Type     | Frequency                                                                                                 | Notes             |
-| -------- | --------------------------------------------------------------------------------------------------------- | ----------------- |
-| metadata | real-time/near-real-time                                                                                  | event-driven      |
-| lineage  | daily                                                                                                     | backfill-friendly |
-| health   | aligned to GOV-09.01 in `docs/research/platform/governance/sections/09_sla_metrics.md` SLA metric windows | monitoring-driven |
+| Type     | Frequency                                                   | Notes             |
+| -------- | ----------------------------------------------------------- | ----------------- |
+| metadata | real-time/near-real-time                                    | event-driven      |
+| lineage  | daily                                                       | backfill-friendly |
+| health   | aligned to GOV-09.01 in `sla_metrics.md` SLA metric windows | monitoring-driven |
 
 Notes:
 
 - Data map updates keep version history.
 - Lineage changes reference `event_id`.
-- Lineage event format is defined per GOV-02.06 in
-  `docs/research/platform/governance/sections/02_lineage_events.md`.
+- Lineage event format is defined per GOV-02.06 in `../02_quality/lineage_events.md`.

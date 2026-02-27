@@ -36,7 +36,11 @@ __all__ = [
 
 
 def sync_board() -> None:
-    """Regenerate the ACP-2 board view on disk."""
+    """Regenerate the ACP-2 board view on disk.
+
+    Notes:
+        Writes the board snapshot to the ACP-2 board file.
+    """
     events = load_events()
     tasks, notes = build_state(events)
     claims = load_claims()

@@ -21,7 +21,7 @@ Notes:
 
 - Missing required fields block publish.
 - `health.*` fields are computed, not manually set.
-- SLA values should align with the baselines per GOV-06.07 in
-  `docs/research/platform/governance/sections/06_sla_baselines.md` unless explicitly overridden.
+- SLA values should align with the baselines per GOV-06.07 in `sla_baselines.md` unless explicitly
+  overridden.
 - Resolve `SCHEMA_VERSION` from the schema registry and `RETENTION_DAYS` from contracts or SSOT
   retention baselines.

@@ -489,7 +489,7 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 
 ## 🆘 Need Help?
 
-1. **Can't find right example**: Use this index or [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
+1. **Can't find right example**: Use this index or [REFERENCE.md](REFERENCE.md)
 2. **Example fails to run**: Check
    [notebooks/README.md troubleshooting](notebooks/README.md#troubleshooting)
 3. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)

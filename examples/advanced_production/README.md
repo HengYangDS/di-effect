@@ -979,10 +979,14 @@ zipper = merge_cdc_events(events_sorted)
 
 ### API Documentation
 
-- **Monitoring API**: [`di_effect_data.monitoring`](../../packages/di-effect-data/)
-- **Streaming API**: [`di_effect_data.streaming`](../../packages/di-effect-data/)
-- **Governance API**: [`di_effect_governance`](../../packages/di-effect-governance/)
-- **Cost API**: [`di_effect_dataeng.cost`](../../packages/di-effect-dataeng/)
+- **Monitoring API**:
+  [`di_effect_data.monitoring`](../../packages/di-effect-data/src/di_effect_data/monitoring.py)
+- **Streaming API**:
+  [`di_effect_data.streaming`](../../packages/di-effect-data/src/di_effect_data/streaming.py)
+- **Governance API**:
+  [`di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance/__init__.py)
+- **Cost API**:
+  [`di_effect_dataeng.cost`](../../packages/di-effect-dataeng/src/di_effect_dataeng/cost.py)
 
 ### Related Examples
 

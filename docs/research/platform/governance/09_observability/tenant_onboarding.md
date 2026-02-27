@@ -22,4 +22,4 @@ Notes:
 
 - Requests and approvals must be traceable.
 - Access unused beyond the policy window is auto-revoked (per GOV-12.02 in
-  `docs/research/platform/governance/sections/12_accountability_access.md`).
+  `../12_audit/accountability_access.md`).

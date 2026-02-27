@@ -1,0 +1,75 @@
+"""IR canonicalization helpers.
+
+Responsibility: Canonicalize IR payloads for deterministic hashing.
+Usage: Use to normalize IR payloads before CAS storage.
+Boundary: Serialization only; no filesystem or network side effects.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Any
+from typing import Dict
+from typing import Mapping
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_core.serde.core import safe_encode
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'canonicalize_value',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def canonicalize_value(value: Any) -> Any:
+    """Canonicalize values for deterministic IR payloads.
+
+    Args:
+        value (Any): Value to normalize for serialization.
+
+    Returns:
+        Any: Canonicalized value.
+    """
+    to_dict = getattr(value, 'to_dict', None)
+    if callable(to_dict):
+        try:
+            return canonicalize_value(to_dict())
+        except Exception:
+            pass
+    encoded = safe_encode(value)
+    if isinstance(encoded, Mapping):
+        return _canonicalize_mapping(encoded)
+    if isinstance(encoded, (list, tuple)):
+        return [canonicalize_value(item) for item in encoded]
+    if isinstance(encoded, set):
+        return _canonicalize_sequence(sorted(encoded, key=_sort_key))
+    return encoded
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _canonicalize_mapping(value: Mapping[object, object]) -> Dict[str, object]:
+    payload: Dict[str, object] = {}
+    for key in sorted(value.keys(), key=_sort_key):
+        payload[str(key)] = canonicalize_value(value[key])
+    return payload
+
+
+def _canonicalize_sequence(value: Sequence[object]) -> Sequence[object]:
+    return [canonicalize_value(item) for item in value]
+
+
+def _sort_key(value: object) -> Tuple[str, str]:
+    return (str(type(value).__name__), str(value))

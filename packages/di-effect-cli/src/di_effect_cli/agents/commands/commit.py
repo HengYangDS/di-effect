@@ -9,7 +9,6 @@ Boundary: Delegates git operations to core helpers; no CLI registration.
 # Imports
 # ============================================================================
 
-import json
 import subprocess
 from typing import Any
 from typing import Dict
@@ -36,6 +35,7 @@ from di_effect_cli.agents.core.git import normalize_branch_name
 from di_effect_cli.agents.core.lock import FileLock
 from di_effect_cli.agents.core.paths import get_paths
 from di_effect_cli.agents.core.state import build_state
+from di_effect_cli.agents.core.utils import emit_json
 from di_effect_cli.agents.core.utils import fail
 from di_effect_cli.agents.core.utils import get_agent_id
 from di_effect_cli.agents.core.utils import validate_task_id
@@ -93,17 +93,6 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     if args.json_tag:
         json_context['tag'] = args.json_tag
 
-    def emit_json(payload: Dict[str, Any]) -> None:
-        """Emit JSON payloads honoring json/json_lines modes.
-
-        Args:
-            payload (Dict[str, Any]): JSON payload to emit.
-        """
-        if args.json_lines:
-            print(json.dumps(payload, ensure_ascii=True, separators=(',', ':')))
-        else:
-            print(json.dumps(payload, ensure_ascii=True, indent=2))
-
     def quiet_fail(message: str, benign: bool = False) -> int:
         """Emit failure output and return an exit code.
 
@@ -120,10 +109,10 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 if args.error_only:
                     return 0
                 payload.update({'ok': True, 'skipped': True, 'reason': message})
-                emit_json(payload)
+                emit_json(payload, json_lines=args.json_lines)
                 return 0
             payload.update({'ok': False, 'error': message})
-            emit_json(payload)
+            emit_json(payload, json_lines=args.json_lines)
             return 1
         if args.quiet:
             return 0 if benign else 1
@@ -393,7 +382,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                         'push': bool(config.get('push')),
                     }
                 )
-                emit_json(payload)
+                emit_json(payload, json_lines=args.json_lines)
                 return 0
             if not args.quiet:
                 print('Commit plan for task {0}'.format(task_id))
@@ -468,7 +457,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                     'remote': config.get('remote') or 'origin',
                 }
             )
-            emit_json(payload)
+            emit_json(payload, json_lines=args.json_lines)
         return 0
 
 

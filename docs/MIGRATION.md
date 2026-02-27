@@ -794,9 +794,9 @@ else:
 ## 📚 Additional Resources
 
 - **Examples Index**: `examples/INDEX.md` - All 39 examples categorized
-- **Quick Reference**: `examples/QUICK_REFERENCE.md` - Common patterns
-- **API Docs**: `docs/api/` - Complete API reference
-- **ADRs**: `docs/ssot/adrs/` - Architecture decisions
+- **Quick Reference**: `examples/REFERENCE.md` - Common patterns
+- **API Docs**: `docs/api/index.rst` - Complete API reference
+- **ADRs**: `docs/ssot/adr/` - Architecture decisions
 
 **Last Updated**: 2026-02-21 **Supports Migration From**: Spring, Guice, dependency_injector,
 injector **Average Migration Time**: 4 hours (small) to 4 weeks (enterprise)

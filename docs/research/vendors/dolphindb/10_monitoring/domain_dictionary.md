@@ -12,5 +12,4 @@
 
 Notes:
 
-- Rule ID definitions live per DDB-11.06.01 in
-  `docs/research/vendors/dolphindb/sections/11_quality_dictionary.md`.
+- Rule ID definitions live per DDB-11.06.01 in `../09_services/quality_dictionary.md`.

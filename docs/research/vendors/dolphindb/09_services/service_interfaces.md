@@ -21,5 +21,4 @@
 
 ### DDB-11.09.04 Contract examples
 
-- REST/JDBC/stream contract examples: DDB-12.04 in
-  `docs/research/vendors/dolphindb/sections/12_interface_contracts.md`.
+- REST/JDBC/stream contract examples: DDB-12.04 in `../10_monitoring/interface_contracts.md`.

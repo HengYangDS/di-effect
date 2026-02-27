@@ -10,14 +10,11 @@ Boundary: No execution or orchestration side effects.
 # ============================================================================
 
 from pathlib import Path
-from typing import Any
 from typing import Dict
 from typing import Mapping
 from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_core.serde.core import safe_encode
+from di_effect_data.ir.canonical import canonicalize_value
 from di_effect_data.ir.constants import QUERY_IR_SCHEMA_VERSION
 from di_effect_data.metadata_keys import RESOURCE_CID
 from di_effect_data.metadata_keys import RESOURCE_PACK
@@ -67,7 +64,7 @@ def build_query_logical_ir(spec: PipelineSpec) -> Optional[Mapping[str, object]]
         'format': 'substrait.logical.placeholder',
         'steps': steps,
     }
-    return _canonicalize_value(payload)
+    return canonicalize_value(payload)
 
 
 # ============================================================================
@@ -106,7 +103,7 @@ def _sql_step_payload(step: StepSpec) -> Optional[Mapping[str, object]]:
 
     params = meta.get(SQL_PARAMS)
     if isinstance(params, Mapping):
-        payload['sql.params'] = _canonicalize_value(params)
+        payload['sql.params'] = canonicalize_value(params)
 
     sql_text = _load_sql_text(resource_uri)
     if sql_text:
@@ -134,35 +131,3 @@ def _normalize_optional_str(value: object) -> Optional[str]:
         return None
     text = str(value).strip()
     return text or None
-
-
-def _canonicalize_value(value: Any) -> Any:
-    to_dict = getattr(value, 'to_dict', None)
-    if callable(to_dict):
-        try:
-            return _canonicalize_value(to_dict())
-        except Exception:
-            pass
-    encoded = safe_encode(value)
-    if isinstance(encoded, Mapping):
-        return _canonicalize_mapping(encoded)
-    if isinstance(encoded, (list, tuple)):
-        return [_canonicalize_value(item) for item in encoded]
-    if isinstance(encoded, set):
-        return _canonicalize_sequence(sorted(encoded, key=_sort_key))
-    return encoded
-
-
-def _canonicalize_mapping(value: Mapping[object, object]) -> Dict[str, object]:
-    payload: Dict[str, object] = {}
-    for key in sorted(value.keys(), key=_sort_key):
-        payload[str(key)] = _canonicalize_value(value[key])
-    return payload
-
-
-def _canonicalize_sequence(value: Sequence[object]) -> Sequence[object]:
-    return [_canonicalize_value(item) for item in value]
-
-
-def _sort_key(value: object) -> Tuple[str, str]:
-    return (str(type(value).__name__), str(value))

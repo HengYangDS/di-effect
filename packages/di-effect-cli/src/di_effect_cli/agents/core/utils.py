@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 from typing import Dict
+from typing import Mapping
 from typing import Optional
 
 from di_effect_cli.agents.core.constants import TASK_ID_RE
@@ -24,6 +25,7 @@ from di_effect_cli.agents.core.constants import TASK_ID_RE
 # ============================================================================
 
 __all__ = [
+    'emit_json',
     'fail',
     'get_agent_id',
     'read_json',
@@ -47,6 +49,19 @@ def fail(message: str, code: int = 1) -> int:
     """
     print(message, file=sys.stderr)
     return code
+
+
+def emit_json(payload: Mapping[str, Any], *, json_lines: bool) -> None:
+    """Emit JSON payloads honoring json/json_lines modes.
+
+    Args:
+        payload (Mapping[str, Any]): Payload to emit.
+        json_lines (bool): Whether to emit JSONL single-line output.
+    """
+    if json_lines:
+        print(json.dumps(payload, ensure_ascii=True, separators=(',', ':')))
+    else:
+        print(json.dumps(payload, ensure_ascii=True, indent=2))
 
 
 def validate_task_id(task_id: str) -> Optional[str]:

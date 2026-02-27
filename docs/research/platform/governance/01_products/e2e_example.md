@@ -17,6 +17,5 @@ Notes:
 
 - `memmap` exports indexed by `schema.name/version` to avoid drift.
 - PIT consistency checks required after patch completion.
-- Quality gates follow GOV-02.03 in
-  `docs/research/platform/governance/sections/02_quality_gates.md`; reconciliation thresholds follow
-  GOV-07.02 in `docs/research/platform/governance/sections/07_reconciliation_pipeline.md`.
+- Quality gates follow GOV-02.03 in `../02_quality/quality_gates.md`; reconciliation thresholds
+  follow GOV-07.02 in `../07_compliance/reconciliation.md`.

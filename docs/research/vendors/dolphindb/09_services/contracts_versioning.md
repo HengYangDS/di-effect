@@ -50,11 +50,11 @@ Notes:
 
 - Align API contracts with `catalog.*` and `schema.*`.
 - Resolve `policy.sla.l1.baseline_s` to the L1 baseline per DDB-07.05 in
-  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` for gold tiers.
+  `../02_poc_planning/acceptance_metrics.md` for gold tiers.
 - Resolve `governance_6_2_default` to the rate limits per GOV-06.02 in
-  `docs/research/platform/governance/sections/06_sla_contracts.md`.
+  `../../../platform/governance/06_sla/sla_contracts.md`.
 - Changes follow gates and rollback (per DDB-10.03 in
-  `docs/research/vendors/dolphindb/sections/10_ops_release_management.md`).
+  `../08_operations/release_management.md`).
 
 ### DDB-11.05.04 Versioning and deprecation
 

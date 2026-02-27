@@ -798,12 +798,13 @@ def extract_bars(): ...
 
 ### API Documentation
 
-- **Governance API**: [`di_effect_governance`](../../packages/di-effect-governance/)
+- **Governance API**:
+  [`di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance/__init__.py)
   - `LineageGraph` - Lineage tracking
   - `CatalogEntry` - Catalog metadata
   - `emit_datahub_catalog()` - DataHub integration
 - **Quality API**:
-  [`di_effect_dataeng.quality`](../../packages/di-effect-dataeng/src/di_effect_dataeng/quality/)
+  [`di_effect_dataeng.quality`](../../packages/di-effect-dataeng/src/di_effect_dataeng/quality/__init__.py)
   - `run_quality_checks()` - Builtin checks
   - `run_great_expectations_checks()` - GE integration
   - `run_soda_checks()` - Soda integration

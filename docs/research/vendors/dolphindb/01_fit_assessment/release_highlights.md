@@ -2,7 +2,7 @@
 
 - **Last Updated**: 2026-02-20
 
-## DDB-01.05 Release Notes Highlights (Baseline: per DDB-01.09 in `docs/research/vendors/dolphindb/sections/01_version_facts.md`)
+## DDB-01.05 Release Notes Highlights (Baseline: per DDB-01.09 in `version_facts.md`)
 
 ### DDB-01.05.01 New features
 
@@ -32,7 +32,6 @@
 
 ### DDB-01.05.04 Recent milestones (Baseline stream)
 
-- Baseline milestone versions: DDB-01.09 in
-  `docs/research/vendors/dolphindb/sections/01_version_facts.md`.
+- Baseline milestone versions: DDB-01.09 in `version_facts.md`.
 - Track milestone deltas in the baseline change log.
-- Release note sources: DDB-90.01.05 in `docs/research/vendors/dolphindb/sections/90_references.md`.
+- Release note sources: DDB-90.01.05 in `../90_references/README.md`.

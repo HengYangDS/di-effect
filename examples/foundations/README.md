@@ -137,9 +137,10 @@ done
 
 After completing foundations:
 
-- Study [../dsl_and_pipelines/](../dsl_and_pipelines/) for Pipeline DSL
-- Check [../data_ingestion/](../data_ingestion/) for data connectors
-- Explore [../quant_scenarios/](../quant_scenarios/) for real-world quantitative finance examples
+- Study [../dsl_and_pipelines/README.md](../dsl_and_pipelines/README.md) for Pipeline DSL
+- Check [../data_ingestion/README.md](../data_ingestion/README.md) for data connectors
+- Explore [../quant_scenarios/README.md](../quant_scenarios/README.md) for real-world quantitative
+  finance examples
 
 ---
 

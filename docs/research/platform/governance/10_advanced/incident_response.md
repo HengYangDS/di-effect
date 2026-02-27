@@ -19,5 +19,5 @@ Required evidence:
 Notes:
 
 - High-sensitivity data requires initial reporting within the L3 baseline window (per GOV-06.07 in
-  `docs/research/platform/governance/sections/06_sla_baselines.md`).
+  `../06_sla/sla_baselines.md`).
 - All actions recorded under `incident_id`.

@@ -5,6 +5,6 @@
 ## DDB-15.01 Visualization and Downstream Consumption
 
 - Grafana data sources for monitoring and business dashboards (prefer the backend plugin per
-  DDB-03.09 in `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`).
+  DDB-03.09 in `../03_integration/ecosystem.md`).
 - BI tools access read-only views via JDBC/ODBC.
 - Downstream systems prefer serving tables.

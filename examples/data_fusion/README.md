@@ -731,7 +731,7 @@ register_dolphindb_io_real(
 ### API Documentation
 
 - **Fusion API**:
-  [`di_effect_data.fusion`](../../packages/di-effect-data/src/di_effect_data/fusion/__init__.py)
+  [`di_effect_data.fusion`](../../packages/di-effect-data/src/di_effect_data/fusion.py)
   - `merge_latest_rows()` - Timestamp-based merge
   - `build_multi_source_cdc_payload()` - CDC event normalization
 - **CDC/PIT API**:

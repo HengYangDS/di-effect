@@ -54,7 +54,7 @@ Start Here
         ├─→ Retry logic → Exponential backoff pattern
         ├─→ Logging → Structured JSON logging
         ├─→ Recovery → Checkpoint + watermark pattern
-        ├─→ Testing → See TESTING_GUIDE.md
+        ├─→ Testing → See TESTING.md
         └─→ Monitoring → Add performance metrics
 ```
 
@@ -689,7 +689,7 @@ Before choosing a pattern, ask:
 ### If you need production patterns → Start here:
 
 1. `../examples/notebooks/quickstart/production_patterns.ipynb`
-2. `docs/TESTING_GUIDE.md`
+2. `docs/TESTING.md`
 3. `examples/advanced_production/monitoring.py`
 
 ---
@@ -698,6 +698,6 @@ Before choosing a pattern, ask:
 
 - **Quick Reference**: `examples/QUICK_REFERENCE.md`
 - **Examples Index**: `examples/INDEX.md`
-- **Migration Guide**: `docs/MIGRATION_GUIDE.md`
-- **Testing Guide**: `docs/TESTING_GUIDE.md`
+- **Migration Guide**: `docs/MIGRATION.md`
+- **Testing Guide**: `docs/TESTING.md`
 - **Contributing**: `examples/CONTRIBUTING.md`

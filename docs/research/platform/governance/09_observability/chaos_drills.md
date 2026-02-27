@@ -8,13 +8,13 @@ Goal: verify HA, replay, degradation, and recovery in controlled conditions.
 
 Scenarios (examples):
 
-| Scenario          | Impact          | Acceptance                                                                                                   |
-| ----------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
-| compute node down | query jitter    | RTO meets tier baseline (per GOV-07.03 in `docs/research/platform/governance/sections/07_backup_restore.md`) |
-| stream disconnect | L1 latency rise | auto reconnect + patch                                                                                       |
-| DFS disk full     | write failures  | alert + fast expansion                                                                                       |
-| network jitter    | watermark delay | stable degraded output                                                                                       |
-| schema mismatch   | publish failure | gate blocks                                                                                                  |
+| Scenario          | Impact          | Acceptance                                                                      |
+| ----------------- | --------------- | ------------------------------------------------------------------------------- |
+| compute node down | query jitter    | RTO meets tier baseline (per GOV-07.03 in `../07_compliance/backup_restore.md`) |
+| stream disconnect | L1 latency rise | auto reconnect + patch                                                          |
+| DFS disk full     | write failures  | alert + fast expansion                                                          |
+| network jitter    | watermark delay | stable degraded output                                                          |
+| schema mismatch   | publish failure | gate blocks                                                                     |
 
 Drill record (JSON):
 
@@ -35,6 +35,5 @@ Notes:
 
 - Cover both peak and off-peak windows.
 - Drill results go into runbooks and audit stores.
-- Drill evidence supports release gates per GOV-04.07 in
-  `docs/research/platform/governance/sections/04_release_acceptance.md` and the checklist per
-  GOV-03.03 in `docs/research/platform/governance/sections/03_drill_checklist.md`.
+- Drill evidence supports release gates per GOV-04.07 in `../04_release/release_acceptance.md` and
+  the checklist per GOV-03.03 in `../03_operations/drill_checklist.md`.

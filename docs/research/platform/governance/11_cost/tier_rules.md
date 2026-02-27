@@ -8,12 +8,10 @@
 
 Notes:
 
-- Use SLA baselines per GOV-06.07 in
-  `docs/research/platform/governance/sections/06_sla_baselines.md` and quality gates per GOV-02.03
-  in `docs/research/platform/governance/sections/02_quality_gates.md` to define thresholds.
+- Use SLA baselines per GOV-06.07 in `../06_sla/sla_baselines.md` and quality gates per GOV-02.03 in
+  `../02_quality/quality_gates.md` to define thresholds.
 
-- Track evidence with GOV-09.01 in `docs/research/platform/governance/sections/09_sla_metrics.md`
-  SLA and quality metrics.
+- Track evidence with GOV-09.01 in `../09_observability/sla_metrics.md` SLA and quality metrics.
 
 - **Last Updated**: 2026-02-20
 
@@ -23,22 +21,22 @@ Notes:
 
 Use stable placeholder names in templates and resolve values via governance policy.
 
-| Placeholder                                                                               | Usage                                                                                                                                                                          |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `policy.tier.{l1,l2,external}.query.{concurrency,scan_gb,timeout_s}`                      | query limits GOV-05.06 in `docs/research/platform/governance/sections/05_query_governance.md`                                                                                  |
-| `policy.tier.{l1,l2,external}.api.{qps,burst_qps,concurrency}`                            | API rate limits GOV-06.02 in `docs/research/platform/governance/sections/06_sla_contracts.md`                                                                                  |
-| `policy.sla.availability_pct`                                                             | SLA contract availability target GOV-06.02 in `docs/research/platform/governance/sections/06_sla_contracts.md`                                                                 |
-| `policy.sla.l{1,2,3}.baseline_s`                                                          | SLA baseline targets GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`                                                                             |
-| `policy.sla.l1.baseline_ms`                                                               | L1 baseline in ms GOV-06.07 in `docs/research/platform/governance/sections/06_sla_baselines.md`                                                                                |
-| `policy.sla.l1.budget.{ingest_pct,normalize_pct,aggregate_pct,publish_pct}`               | L1 SLA budget allocation (vendor budget templates)                                                                                                                             |
-| `policy.job.{retry_default,timeout_s_default}`                                            | job defaults GOV-05.03 in `docs/research/platform/governance/sections/05_job_governance.md`                                                                                    |
-| `policy.kpi.target.{gold_sla_pass_pct,quality_pass_pct,replay_success_pct,incident_mttr}` | governance KPI targets GOV-07.06 in `docs/research/platform/governance/sections/07_governance_kpis.md`                                                                         |
-| `policy.drift.{psi_threshold,ks_threshold,quantile_multiplier}`                           | drift thresholds GOV-07.01 in `docs/research/platform/governance/sections/07_quality_drift.md`                                                                                 |
-| `policy.feature.{window_default,ttl_default,parity_diff_threshold_gold}`                  | feature monitoring defaults GOV-08.01 in `docs/research/platform/governance/sections/08_feature_model_monitoring.md`                                                           |
-| `policy.capacity.headroom_pct`                                                            | capacity forecast buffer GOV-04.06 in `docs/research/platform/governance/sections/04_billing_and_capacity.md`                                                                  |
-| `policy.roll.{days_before_expiry,volume_share_pct}`                                       | roll thresholds GOV-08.03 in `docs/research/platform/governance/sections/08_calendars_and_rolls.md`                                                                            |
-| `policy.metric.window.{fast,hourly,daily,default}`                                        | metric windows GOV-09.01 in `docs/research/platform/governance/sections/09_sla_metrics.md`, GOV-05.05 in `docs/research/platform/governance/sections/05_metric_definitions.md` |
-| `policy.drill.{rto_s_target,delta_s}`                                                     | chaos drill targets GOV-09.04 in `docs/research/platform/governance/sections/09_chaos_drills.md`                                                                               |
+| Placeholder                                                                               | Usage                                                                                                                   |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `policy.tier.{l1,l2,external}.query.{concurrency,scan_gb,timeout_s}`                      | query limits GOV-05.06 in `../05_access/query_governance.md`                                                            |
+| `policy.tier.{l1,l2,external}.api.{qps,burst_qps,concurrency}`                            | API rate limits GOV-06.02 in `../06_sla/sla_contracts.md`                                                               |
+| `policy.sla.availability_pct`                                                             | SLA contract availability target GOV-06.02 in `../06_sla/sla_contracts.md`                                              |
+| `policy.sla.l{1,2,3}.baseline_s`                                                          | SLA baseline targets GOV-06.07 in `../06_sla/sla_baselines.md`                                                          |
+| `policy.sla.l1.baseline_ms`                                                               | L1 baseline in ms GOV-06.07 in `../06_sla/sla_baselines.md`                                                             |
+| `policy.sla.l1.budget.{ingest_pct,normalize_pct,aggregate_pct,publish_pct}`               | L1 SLA budget allocation (vendor budget templates)                                                                      |
+| `policy.job.{retry_default,timeout_s_default}`                                            | job defaults GOV-05.03 in `../05_access/job_governance.md`                                                              |
+| `policy.kpi.target.{gold_sla_pass_pct,quality_pass_pct,replay_success_pct,incident_mttr}` | governance KPI targets GOV-07.06 in `../07_compliance/governance_kpis.md`                                               |
+| `policy.drift.{psi_threshold,ks_threshold,quantile_multiplier}`                           | drift thresholds GOV-07.01 in `../02_quality/quality_drift.md`                                                          |
+| `policy.feature.{window_default,ttl_default,parity_diff_threshold_gold}`                  | feature monitoring defaults GOV-08.01 in `../09_observability/feature_model_monitoring.md`                              |
+| `policy.capacity.headroom_pct`                                                            | capacity forecast buffer GOV-04.06 in `../04_release/billing_capacity.md`                                               |
+| `policy.roll.{days_before_expiry,volume_share_pct}`                                       | roll thresholds GOV-08.03 in `../08_advanced/calendars.md`                                                              |
+| `policy.metric.window.{fast,hourly,daily,default}`                                        | metric windows GOV-09.01 in `../09_observability/sla_metrics.md`, GOV-05.05 in `../03_operations/metric_definitions.md` |
+| `policy.drill.{rto_s_target,delta_s}`                                                     | chaos drill targets GOV-09.04 in `../09_observability/chaos_drills.md`                                                  |
 
 Notes:
 

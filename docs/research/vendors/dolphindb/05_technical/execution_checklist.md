@@ -9,12 +9,12 @@
 - Confirm target version and license scope.
 - Freeze domain modeling and partition strategy.
 - Define SLO/SLA thresholds anchored to DDB-07.05 in
-  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md` (L1) and GOV-06.07 in
-  `docs/research/platform/governance/sections/06_sla_baselines.md` (L2/L3).
+  `../02_poc_planning/acceptance_metrics.md` (L1) and GOV-06.07 in
+  `../../../platform/governance/06_sla/sla_baselines.md` (L2/L3).
 - Confirm integration surfaces and plugin requirements per DDB-03.09 in
-  `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
+  `../03_integration/ecosystem.md`.
 - Confirm plugin inventory priority list per DDB-03.09.07 in
-  `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
+  `../03_integration/ecosystem.md`.
 
 ### DDB-05.01.02 Delivery
 

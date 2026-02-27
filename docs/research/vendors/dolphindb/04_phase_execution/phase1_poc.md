@@ -24,17 +24,17 @@ Scope:
 Deliverables:
 
 - POC pipelines and performance checks
-- evidence pack (DDB-09.01 in `docs/research/vendors/dolphindb/sections/09_evidence_pack.md`) with
-  SLA, quality, lineage, and drill results
+- evidence pack (DDB-09.01 in `../02_poc_planning/evidence_pack.md`) with SLA, quality, lineage, and
+  drill results
 - POC report with risks and remediation plan
 
 Gate:
 
 - acceptance thresholds met (DDB-07.05 in
-  `docs/research/vendors/dolphindb/sections/07_poc_acceptance_metrics.md`) and evidence pack
+  `../02_poc_planning/acceptance_metrics.md`) and evidence pack
   reviewed
 
 Timebox:
 
 - typical 2-4 weeks; per DDB-07.08 in
-  `docs/research/vendors/dolphindb/sections/07_poc_execution_cadence.md` for cadence
+  `../02_poc_planning/execution_cadence.md` for cadence

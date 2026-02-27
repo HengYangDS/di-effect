@@ -47,4 +47,4 @@
 
 - VS Code extension, GUI, and Web clients.
 - Official APIs, connectors, and plugin catalog per DDB-03.09 in
-  `docs/research/vendors/dolphindb/sections/03_ecosystem_integrations.md`.
+  `../03_integration/ecosystem.md`.
