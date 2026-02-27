@@ -24,6 +24,7 @@ Purpose: Provide a single, durable coordination protocol for multi-agent work.
 - `var/tools/agents/events.log` (SSOT, JSONL)
 - `var/tools/agents/board.md` (generated view)
 - `var/tools/agents/claims/<task_id>.lock` (lease files)
+- `var/tools/agents/agents/<agent_id>.json` (heartbeat + optional metadata)
 - `var/tools/agents/.lock` (global lock)
 - `var/tools/agents/git.lock` (git automation lock)
 - Task `files` should be repo-relative with forward slashes (for cross-platform overlap checks).
@@ -39,6 +40,8 @@ Purpose: Provide a single, durable coordination protocol for multi-agent work.
 - Use unique `AGENT_ID` values across tools/providers (example: `codex-alpha`, `claude-2`).
 - Keep the id stable for a session to make claims and logs traceable.
 - Recommended pattern: `<provider>-<session>` (example: `codex-a1`, `claude-b2`, `gptops-3`).
+- Optional metadata: set `AGENT_PROVIDER`, `AGENT_MODEL`, `AGENT_CAPABILITIES` to enrich heartbeat
+  files for cross-provider visibility.
 
 ---
 
@@ -129,11 +132,15 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `commit --plan --json`: output a machine-readable commit plan without writing to git.
 - `commit --json`: output a machine-readable success record after committing.
 - `commit --json-lines`: emit JSONL (single-line JSON) for machine parsers.
+- `commit --error-only`: emit JSON only on errors (use with `--json` or `--json-lines`).
+- `commit --json-tag <tag>`: add a stable tag field to JSON output for routing.
+- Automation integrations should prefer `--json-lines` to avoid pretty-printed JSON.
 - `autopilot --auto-commit`: optionally auto-commit (and auto-push) when configured in
   `.config/tooling/agents/git.toml`.
 - `autopilot --auto-commit-plan`: emit commit plans (JSON) without writing to git; suppresses
   non-JSON output for machine consumption.
 - `autopilot --json-lines`: emit only JSONL output and suppress human-readable logs.
+- `autopilot --json-tag <tag>`: pass `tag` into commit JSON output.
 
 Example output (`commit --plan --json`):
 

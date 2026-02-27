@@ -11,6 +11,8 @@
 - Added JSONL output mode for ACP-2 commit/autopilot automation.
 - Added JSONL output mode for ACP-2 doctor/focus output.
 - Added a legacy ACP-2 config migration helper (JSON -> TOML).
+- Refactored ACP-2 CLI internals into helper/command modules for maintainability.
+- Split ACP-2 commit automation into a dedicated command module.
 - Documented commit plan JSON output and added a runbook entry for migration.
 
 ---
@@ -18,6 +20,9 @@
 ## Impacted Modules
 
 - `scripts/agents/agent.py`
+- `scripts/agents/agent_commands.py`
+- `scripts/agents/agent_commands_commit.py`
+- `scripts/agents/agent_helpers.py`
 - `rules/agents/COORDINATION.md`
 - `scripts/maintenance/migrate_agent_configs.py`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
@@ -38,7 +43,9 @@
 
 ## Validation
 
-- Not run (not requested).
+- python -m ruff check scripts/agents/agent.py scripts/agents/agent_commands.py
+  scripts/agents/agent_commands_commit.py scripts/agents/agent_helpers.py
+- python -m scripts.checks.check_cli_config
 
 ---
 
