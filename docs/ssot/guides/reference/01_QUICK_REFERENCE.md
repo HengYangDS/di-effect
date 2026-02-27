@@ -1,7 +1,7 @@
 # DI+Effect Framework - Quick Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-02-28
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -12,6 +12,8 @@
 ## CLI Config
 
 - Precedence: CLI options > env vars > config file > defaults.
+
+- Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging.
 
 - Details: [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md).
 
