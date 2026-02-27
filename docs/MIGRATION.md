@@ -1,5 +1,7 @@
 # Migration Guide: From Other DI Frameworks to di-effect
 
+---
+
 ## Smooth transition from Spring, Guice, Dependency Injector, or Injector to di-effect
 
 ---

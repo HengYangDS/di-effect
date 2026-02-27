@@ -14,6 +14,7 @@
 - Added coordination doc and updated guidelines navigation.
 - Aligned ACP-2 CLI implementation with Typer-based CLI policy.
 - Renamed autonomy defaults to `rules/agents/AUTONOMY.md` for a tighter rules layout.
+- Moved ACP-2 config paths under `.config/tooling/agents/` (score.toml + git.toml).
 
 ---
 
@@ -47,6 +48,7 @@
 
 - python -m ruff check scripts/agents/agent.py
 - python -m scripts.sync.update_design_doc_counts --check
+- python -m scripts.run.run_policy --mode scheduled
 
 ---
 
@@ -55,3 +57,5 @@
 - Use `rules/agents/COORDINATION.md` and `python scripts/agents/agent.py init`.
 - Remove any reliance on `var/agents/*` workflows.
 - CLI flags remain compatible; implementation now follows Typer conventions.
+- Move `.config/agents/score.json` to `.config/tooling/agents/score.toml`.
+- Move `.config/agents/git.json` to `.config/tooling/agents/git.toml`.

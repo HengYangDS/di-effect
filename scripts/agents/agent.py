@@ -25,6 +25,13 @@ from typing import Tuple
 try:
     from di_effect_cli.runtime import run_app
     from di_effect_cli.runtime import typer
+    from di_effect_core.exceptions.config import ConfigError
+    from di_effect_stdlib.config.loaders.files import load_json_file
+    from di_effect_stdlib.config.loaders.files import load_toml_file
+    from scripts._shared._config import CONFIG_OPTION
+    from scripts._shared._config import CONFIG_SECTION_OPTION
+    from scripts._shared._config import LOG_JSON_OPTION
+    from scripts._shared._config import apply_cli_options
 except ModuleNotFoundError:
     repo_root = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(repo_root))
@@ -36,6 +43,13 @@ except ModuleNotFoundError:
                 sys.path.insert(0, str(src))
     from di_effect_cli.runtime import run_app
     from di_effect_cli.runtime import typer
+    from di_effect_core.exceptions.config import ConfigError
+    from di_effect_stdlib.config.loaders.files import load_json_file
+    from di_effect_stdlib.config.loaders.files import load_toml_file
+    from scripts._shared._config import CONFIG_OPTION
+    from scripts._shared._config import CONFIG_SECTION_OPTION
+    from scripts._shared._config import LOG_JSON_OPTION
+    from scripts._shared._config import apply_cli_options
 
 # ============================================================================
 # Config
@@ -58,6 +72,7 @@ LOCK_POLL_SECONDS = 0.1
 
 MIN_ENTRY_PARTS = 3
 OVERLAP_PREVIEW_LIMIT = 3
+MIN_DIFF_PARTS = 3
 PRIORITY_MIN = 0
 PRIORITY_MAX = 5
 
@@ -91,6 +106,7 @@ DEFAULT_GIT_CONFIG = {
     ],
     'require_claim': True,
     'require_clean': True,
+    'require_index_clean': True,
     'allow_untracked': False,
     'max_files': 15,
     'max_lines': 200,
@@ -98,6 +114,10 @@ DEFAULT_GIT_CONFIG = {
     'pre_commit_commands': [],
     'push': False,
     'remote': 'origin',
+    'auto_commit': False,
+    'auto_push': False,
+    'auto_commit_plan': False,
+    'commit_on_status': ['now', 'next', 'done'],
 }
 
 
@@ -165,6 +185,16 @@ def _release_status_option(value: str) -> str:
     return _status_option(value)
 
 
+def _branch_strategy_option(value: str) -> str:
+    if not value:
+        return value
+    allowed = ('agent', 'task', 'none')
+    if value not in allowed:
+        message = 'Branch strategy must be one of: {0}.'.format(', '.join(allowed))
+        raise typer.BadParameter(message)
+    return value
+
+
 def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
     agent = None
     if ctx.obj and hasattr(ctx.obj, 'agent'):
@@ -173,7 +203,21 @@ def _ctx_args(ctx: typer.Context, **kwargs) -> SimpleNamespace:
 
 
 @app.callback()
-def _callback(ctx: typer.Context, agent: Optional[str] = AGENT_OPT) -> None:
+def _callback(
+    ctx: typer.Context,
+    agent: Optional[str] = AGENT_OPT,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> None:
+    apply_cli_options(
+        ctx,
+        SimpleNamespace(),
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     ctx.obj = SimpleNamespace(agent=agent)
 
 
@@ -359,6 +403,42 @@ def status(ctx: typer.Context) -> int:
 
 
 @app.command()
+def commit(  # noqa: PLR0913
+    ctx: typer.Context,
+    task_id: str = typer.Option('', '--task'),
+    message: str = typer.Option('', '--message'),
+    message_template: str = typer.Option('', '--message-template'),
+    git_config: str = typer.Option('', '--git-config'),
+    branch_strategy: str = typer.Option('', '--branch-strategy', callback=_branch_strategy_option),
+    branch_prefix: str = typer.Option('', '--branch-prefix'),
+    push: Optional[bool] = typer.Option(None, '--push/--no-push'),
+    remote: str = typer.Option('', '--remote'),
+    dry_run: bool = typer.Option(False, '--dry-run'),
+    plan: bool = typer.Option(False, '--plan'),
+    json_output: bool = typer.Option(False, '--json'),
+    quiet: bool = typer.Option(False, '--quiet'),
+) -> int:
+    return _cmd_commit(
+        _ctx_args(
+            ctx,
+            task_id=task_id,
+            message=message,
+            message_template=message_template,
+            git_config=git_config,
+            branch_strategy=branch_strategy,
+            branch_prefix=branch_prefix,
+            push=push,
+            remote=remote,
+            dry_run=dry_run,
+            plan=plan,
+            json=json_output,
+            quiet=quiet,
+            require_enabled=False,
+        )
+    )
+
+
+@app.command()
 def watch(  # noqa: PLR0913
     ctx: typer.Context,
     interval: int = typer.Option(300, '--interval'),
@@ -413,6 +493,12 @@ def autopilot(  # noqa: PLR0913
     auto_release_idle: bool = typer.Option(False, '--auto-release-idle'),
     release_after_min: int = typer.Option(240, '--release-after-min'),
     release_status: str = typer.Option('keep', '--release-status', callback=_release_status_option),
+    auto_commit: Optional[bool] = typer.Option(None, '--auto-commit/--no-auto-commit'),
+    auto_push: Optional[bool] = typer.Option(None, '--auto-push/--no-auto-push'),
+    auto_commit_plan: Optional[bool] = typer.Option(
+        None, '--auto-commit-plan/--no-auto-commit-plan'
+    ),
+    git_config: str = typer.Option('', '--git-config'),
 ) -> int:
     return _cmd_autopilot(
         _ctx_args(
@@ -430,6 +516,10 @@ def autopilot(  # noqa: PLR0913
             auto_release_idle=auto_release_idle,
             release_after_min=release_after_min,
             release_status=release_status,
+            auto_commit=auto_commit,
+            auto_push=auto_push,
+            auto_commit_plan=auto_commit_plan,
+            git_config=git_config,
         )
     )
 
@@ -455,11 +545,20 @@ def _parse_ts(value: Optional[str]) -> Optional[datetime]:
         return None
 
 
+def _load_config_mapping(path: Path) -> Optional[Dict[str, Any]]:
+    try:
+        if path.suffix.lower() == '.toml':
+            return load_toml_file(str(path))
+        return load_json_file(str(path))
+    except (OSError, ValueError, ConfigError):
+        return None
+
+
 def _load_score_config(config_path: Optional[str]) -> Dict[str, Any]:
     candidate_paths: List[Path] = []
     if config_path:
         candidate_paths.append(Path(config_path).expanduser())
-    candidate_paths.append(_paths().root / '.config' / 'agents' / 'score.json')
+    candidate_paths.append(_paths().root / '.config' / 'tooling' / 'agents' / 'score.toml')
     for path in candidate_paths:
         try:
             resolved = path.resolve()
@@ -467,9 +566,8 @@ def _load_score_config(config_path: Optional[str]) -> Dict[str, Any]:
             continue
         if not resolved.is_file():
             continue
-        try:
-            data = json.loads(resolved.read_text(encoding='utf-8'))
-        except (OSError, json.JSONDecodeError):
+        data = _load_config_mapping(resolved)
+        if data is None:
             continue
         return _merge_score_config(DEFAULT_SCORE_CONFIG, data)
     return dict(DEFAULT_SCORE_CONFIG)
@@ -489,7 +587,7 @@ def _load_git_config(config_path: Optional[str]) -> Dict[str, Any]:
     candidate_paths: List[Path] = []
     if config_path:
         candidate_paths.append(Path(config_path).expanduser())
-    candidate_paths.append(_paths().root / '.config' / 'agents' / 'git.json')
+    candidate_paths.append(_paths().root / '.config' / 'tooling' / 'agents' / 'git.toml')
     for path in candidate_paths:
         try:
             resolved = path.resolve()
@@ -497,9 +595,8 @@ def _load_git_config(config_path: Optional[str]) -> Dict[str, Any]:
             continue
         if not resolved.is_file():
             continue
-        try:
-            data = json.loads(resolved.read_text(encoding='utf-8'))
-        except (OSError, json.JSONDecodeError):
+        data = _load_config_mapping(resolved)
+        if data is None:
             continue
         return _merge_score_config(DEFAULT_GIT_CONFIG, data)
     return dict(DEFAULT_GIT_CONFIG)
@@ -628,23 +725,27 @@ def _merge_files(*values: List[str]) -> List[str]:
     return merged
 
 
-def _git_status_files() -> List[str]:
+def _git_run(args: List[str]) -> Optional[subprocess.CompletedProcess]:
     try:
-        result = subprocess.run(
-            ['git', 'status', '--porcelain', '-z'],
+        return subprocess.run(
+            ['git', *args],
             cwd=str(_paths().root),
             capture_output=True,
             text=True,
             check=False,
         )
     except (OSError, ValueError):
-        return []
-    if result.returncode != 0:
+        return None
+
+
+def _git_status_entries() -> List[Dict[str, Any]]:
+    result = _git_run(['status', '--porcelain', '-z'])
+    if not result or result.returncode != 0:
         return []
     data = result.stdout
     if not data:
         return []
-    files: List[str] = []
+    entries: List[Dict[str, Any]] = []
     parts = data.split('\x00')
     idx = 0
     while idx < len(parts):
@@ -656,13 +757,119 @@ def _git_status_files() -> List[str]:
             continue
         status = entry[:2]
         payload = entry[3:]
+        rename_from = None
         if ('R' in status or 'C' in status) and idx < len(parts) and parts[idx]:
+            rename_from = _normalize_file_entry(payload)
             payload = parts[idx]
             idx += 1
         normalized = _normalize_file_entry(payload)
-        if normalized:
-            files.append(normalized)
+        if not normalized:
+            continue
+        staged = status[0] not in (' ', '?')
+        unstaged = status[1] not in (' ', '?')
+        untracked = status == '??'
+        entries.append(
+            {
+                'path': normalized,
+                'status': status,
+                'staged': staged,
+                'unstaged': unstaged,
+                'untracked': untracked,
+                'rename_from': rename_from,
+            }
+        )
+    return entries
+
+
+def _git_status_files() -> List[str]:
+    entries = _git_status_entries()
+    files: List[str] = []
+    seen = set()
+    for entry in entries:
+        path = entry.get('path')
+        if not path or path in seen:
+            continue
+        seen.add(path)
+        files.append(path)
     return files
+
+
+def _git_is_clean(
+    entries: Optional[List[Dict[str, Any]]] = None, allow_untracked: bool = False
+) -> bool:
+    if entries is None:
+        entries = _git_status_entries()
+    for entry in entries:
+        if entry.get('untracked') and allow_untracked:
+            continue
+        return False
+    return True
+
+
+def _git_has_staged_changes() -> bool:
+    result = _git_run(['diff', '--cached', '--name-only', '-z'])
+    if not result or result.returncode != 0:
+        return False
+    return bool(result.stdout.strip('\x00'))
+
+
+def _git_current_branch() -> Optional[str]:
+    result = _git_run(['rev-parse', '--abbrev-ref', 'HEAD'])
+    if not result or result.returncode != 0:
+        return None
+    value = result.stdout.strip()
+    return value or None
+
+
+def _git_branch_exists(branch: str) -> bool:
+    result = _git_run(['show-ref', '--verify', '--quiet', 'refs/heads/{0}'.format(branch)])
+    return bool(result and result.returncode == 0)
+
+
+def _normalize_branch_name(value: str) -> str:
+    safe = re.sub(r'[^A-Za-z0-9._-]+', '-', value.strip())
+    safe = re.sub(r'-{2,}', '-', safe).strip('-')
+    return safe or 'work'
+
+
+def _git_checkout_branch(branch: str) -> bool:
+    if _git_branch_exists(branch):
+        result = _git_run(['checkout', branch])
+    else:
+        result = _git_run(['checkout', '-b', branch])
+    return bool(result and result.returncode == 0)
+
+
+def _git_diff_numstat(paths: List[str]) -> Dict[str, Tuple[Optional[int], Optional[int]]]:
+    if not paths:
+        return {}
+    result = _git_run(['diff', '--numstat', '--', *paths])
+    if not result or result.returncode != 0:
+        return {}
+    stats: Dict[str, Tuple[Optional[int], Optional[int]]] = {}
+    for line in result.stdout.splitlines():
+        parts = line.split('\t')
+        if len(parts) < MIN_DIFF_PARTS:
+            continue
+        added_raw, deleted_raw, path = parts[0], parts[1], _normalize_file_entry(parts[2])
+        added: Optional[int] = None
+        deleted: Optional[int] = None
+        if added_raw.isdigit():
+            added = int(added_raw)
+        if deleted_raw.isdigit():
+            deleted = int(deleted_raw)
+        stats[path] = (added, deleted)
+    return stats
+
+
+def _git_count_file_lines(path: Path) -> int:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return 0
+    if not data:
+        return 0
+    return data.count(b'\n') + 1
 
 
 def _task_entry(task_id: str) -> Dict:
@@ -1356,6 +1563,348 @@ def _cmd_status(_args) -> int:
     return 0
 
 
+def _cmd_commit(args) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
+    agent_id = _get_agent_id(args)
+    if not agent_id:
+        return _fail('Missing agent id. Set AGENT_ID or pass --agent.')
+    config = _load_git_config(args.git_config)
+    if args.plan:
+        args.dry_run = True
+    if args.branch_strategy:
+        config['branch_strategy'] = args.branch_strategy
+    if args.branch_prefix:
+        config['branch_prefix'] = args.branch_prefix
+    if args.message_template:
+        config['commit_message_template'] = args.message_template
+    if args.remote:
+        config['remote'] = args.remote
+    if args.push is not None:
+        config['push'] = args.push
+
+    if args.require_enabled and (not config.get('enabled') or not config.get('auto_commit')):
+        return 0 if args.quiet else _fail('Git auto-commit is disabled in config.')
+
+    def quiet_fail(message: str, benign: bool = False) -> int:
+        if args.quiet:
+            return 0 if benign else 1
+        return _fail(message)
+
+    tasks, _ = _build_state(_load_events())
+    claims = _load_claims()
+
+    task_id = args.task_id
+    if not task_id:
+        agent_claims = _claims_for_agent(agent_id, claims)
+        if not agent_claims:
+            return quiet_fail('No claims found for agent {0}.'.format(agent_id), benign=True)
+        if len(agent_claims) > 1:
+            summary = ', '.join(sorted([claim['task_id'] for claim in agent_claims]))
+            return quiet_fail('Multiple claims found. Use --task. Claims: {0}'.format(summary))
+        task_id = agent_claims[0]['task_id']
+
+    error = _validate_task_id(task_id)
+    if error:
+        return quiet_fail(error)
+    task = tasks.get(task_id)
+    if not task:
+        return quiet_fail('Task {0} not found. Use task add first.'.format(task_id))
+
+    claim = claims.get(task_id)
+    if config.get('require_claim'):
+        if not claim:
+            return quiet_fail('Task {0} is not claimed. Claim it first.'.format(task_id))
+        if claim.get('agent') != agent_id:
+            return quiet_fail('Task {0} is claimed by {1}.'.format(task_id, claim.get('agent')))
+        if claim.get('stale'):
+            return quiet_fail('Claim for {0} is stale. Refresh or take over.'.format(task_id))
+
+    if args.require_enabled:
+        status = task.get('status') or 'next'
+        allowed_status = config.get('commit_on_status') or []
+        if allowed_status and status not in allowed_status:
+            return quiet_fail(
+                'Task status {0} is not eligible for auto-commit.'.format(status), benign=True
+            )
+
+    title = task.get('title') or ''
+    if title == 'UNDEFINED':
+        title = task_id
+    scope = task.get('scope') or ''
+    status = task.get('status') or 'next'
+    priority = task.get('priority') or 0
+
+    values = {
+        'task_id': task_id,
+        'title': title,
+        'scope': scope,
+        'agent_id': agent_id,
+        'status': status,
+        'priority': priority,
+    }
+    safe_values = {key: _safe_format_value(value) for key, value in values.items()}
+
+    template = args.message_template or config.get('commit_message_template') or '{task_id}'
+    if args.message:
+        subject_raw = args.message
+    else:
+        try:
+            subject_raw = template.format_map(safe_values)
+        except KeyError as exc:
+            return _fail('Commit template missing key: {0}'.format(exc))
+    subject_raw = subject_raw.strip()
+    if not subject_raw:
+        return _fail('Commit message cannot be empty.')
+    subject_lines = subject_raw.splitlines()
+    subject = subject_lines[0].strip()
+    body_lines: List[str] = []
+    if len(subject_lines) > 1:
+        extra_body = '\n'.join(line.rstrip() for line in subject_lines[1:]).strip()
+        if extra_body:
+            body_lines.append(extra_body)
+
+    footers: List[str] = []
+    for footer in config.get('footers') or []:
+        if not footer:
+            continue
+        try:
+            formatted = footer.format_map(safe_values).strip()
+        except KeyError as exc:
+            return _fail('Commit footer missing key: {0}'.format(exc))
+        if formatted:
+            footers.append(formatted)
+    if footers:
+        body_lines.extend(footers)
+    body = '\n'.join(body_lines).strip()
+
+    def build_plan() -> Tuple[Optional[Dict[str, Any]], Optional[str]]:  # noqa: C901, PLR0912
+        entries = _git_status_entries()
+        if not entries:
+            return None, 'No git changes to commit.'
+        entry_map: Dict[str, Dict[str, Any]] = {}
+        changed_paths: List[str] = []
+        for entry in entries:
+            path = entry.get('path')
+            if not path:
+                continue
+            entry_map[path] = entry
+            changed_paths.append(path)
+        task_files = task.get('files') or []
+        candidates: List[str] = []
+        if task_files:
+            task_file_set = set(task_files)
+            for entry in entries:
+                path = entry.get('path')
+                if not path:
+                    continue
+                if path in task_file_set or entry.get('rename_from') in task_file_set:
+                    candidates.append(path)
+        else:
+            candidates = list(changed_paths)
+        candidates = [item for item in candidates if item]
+        candidates = list(dict.fromkeys(candidates))
+        if not candidates:
+            return None, 'No matching git changes for task files. Sync task files first.'
+        if not config.get('allow_untracked'):
+            untracked = [entry['path'] for entry in entries if entry.get('untracked')]
+            if untracked:
+                preview = ', '.join(sorted(untracked)[:OVERLAP_PREVIEW_LIMIT])
+                return (
+                    None,
+                    'Untracked files present: {0}. Add them or enable allow_untracked.'.format(
+                        preview
+                    ),
+                )
+        if config.get('require_clean'):
+            allowed = set(candidates)
+            outside: List[str] = []
+            for entry in entries:
+                path = entry.get('path')
+                if not path or path in allowed:
+                    continue
+                if entry.get('untracked') and config.get('allow_untracked'):
+                    continue
+                outside.append(path)
+            if outside:
+                preview = ', '.join(sorted(outside)[:OVERLAP_PREVIEW_LIMIT])
+                return None, 'Unrelated git changes present: {0}.'.format(preview)
+        max_files = int(config.get('max_files') or 0)
+        if max_files and len(candidates) > max_files:
+            return (
+                None,
+                'Too many files to commit ({0} > {1}).'.format(len(candidates), max_files),
+            )
+        max_lines = int(config.get('max_lines') or 0)
+        total_lines = 0
+        if max_lines:
+            stats = _git_diff_numstat(candidates)
+            for path in candidates:
+                entry = entry_map.get(path) or {}
+                if entry.get('untracked'):
+                    total_lines += _git_count_file_lines(_paths().root / path)
+                    continue
+                added, deleted = stats.get(path, (0, 0))
+                if added is None or deleted is None:
+                    total_lines = max_lines + 1
+                    break
+                total_lines += int(added) + int(deleted)
+            if total_lines > max_lines:
+                return (
+                    None,
+                    'Too many lines changed ({0} > {1}).'.format(total_lines, max_lines),
+                )
+        return {
+            'entries': entries,
+            'entry_map': entry_map,
+            'candidates': candidates,
+            'total_lines': total_lines,
+        }, None
+
+    with _FileLock(_paths().git_lock_file):
+        if config.get('require_index_clean') and _git_has_staged_changes():
+            return quiet_fail('Staged changes present; commit or reset the index first.')
+        plan, error_message = build_plan()
+        if error_message:
+            return quiet_fail(error_message, benign=True)
+
+        if config.get('pre_commit_commands') and not args.dry_run:
+            for command in config.get('pre_commit_commands') or []:
+                if not command:
+                    continue
+                result = subprocess.run(
+                    command,
+                    cwd=str(_paths().root),
+                    shell=True,
+                    check=False,
+                )
+                if result.returncode != 0:
+                    return quiet_fail('Pre-commit command failed: {0}'.format(command))
+            plan, error_message = build_plan()
+            if error_message:
+                return quiet_fail(error_message, benign=True)
+
+        branch_strategy = config.get('branch_strategy') or 'agent'
+        branch_name = None
+        if branch_strategy != 'none':
+            if branch_strategy == 'agent':
+                branch_segment = agent_id
+            elif branch_strategy == 'task':
+                branch_segment = task_id
+            else:
+                return _fail('Unsupported branch strategy: {0}.'.format(branch_strategy))
+            branch_name = '{0}/{1}'.format(
+                config.get('branch_prefix') or 'agents',
+                _normalize_branch_name(branch_segment),
+            )
+            current_branch = _git_current_branch()
+            if current_branch != branch_name and not _git_checkout_branch(branch_name):
+                return quiet_fail('Failed to switch to branch {0}.'.format(branch_name))
+
+        if config.get('sync_files_on_commit'):
+            existing_files = task.get('files') or []
+            merged_files = _merge_files(existing_files, plan['candidates'])
+            if merged_files != existing_files:
+                _append_event(
+                    {
+                        'type': 'task.update',
+                        'agent': agent_id,
+                        'task_id': task_id,
+                        'files': merged_files,
+                    }
+                )
+                _sync_board()
+
+        if args.dry_run:
+            if args.json:
+                payload = {
+                    'task_id': task_id,
+                    'status': status,
+                    'scope': scope,
+                    'priority': priority,
+                    'files': plan['candidates'],
+                    'total_lines': plan['total_lines'],
+                    'branch': branch_name,
+                    'message': {
+                        'subject': subject,
+                        'body': body,
+                    },
+                    'push': bool(config.get('push')),
+                }
+                print(json.dumps(payload, ensure_ascii=True, indent=2))
+                return 0
+            if not args.quiet:
+                print('Commit plan for task {0}'.format(task_id))
+                print('- files: {0}'.format(', '.join(plan['candidates'])))
+                print('- lines: {0}'.format(plan['total_lines']))
+                if branch_name:
+                    print('- branch: {0}'.format(branch_name))
+                print('- message: {0}'.format(subject))
+                if body:
+                    print('- body: {0}'.format(body.replace('\n', '; ')))
+                print('- push: {0}'.format('yes' if config.get('push') else 'no'))
+            return 0
+
+        add_result = _git_run(['add', '--'] + plan['candidates'])
+        if not add_result or add_result.returncode != 0:
+            stderr = add_result.stderr.strip() if add_result else 'git add failed'
+            return quiet_fail('Git add failed: {0}'.format(stderr))
+
+        commit_args = ['commit', '-m', subject]
+        if body:
+            commit_args.extend(['-m', body])
+        commit_result = _git_run(commit_args)
+        if not commit_result or commit_result.returncode != 0:
+            stderr = commit_result.stderr.strip() if commit_result else 'git commit failed'
+            return quiet_fail('Git commit failed: {0}'.format(stderr))
+
+        sha_result = _git_run(['rev-parse', 'HEAD'])
+        commit_sha = sha_result.stdout.strip() if sha_result and sha_result.returncode == 0 else ''
+        if commit_sha:
+            _append_event(
+                {
+                    'type': 'note',
+                    'agent': agent_id,
+                    'task_id': task_id,
+                    'message': 'commit {0}'.format(commit_sha[:12]),
+                }
+            )
+
+        pushed = False
+        if config.get('push'):
+            remote = config.get('remote') or 'origin'
+            push_result = _git_run(['push', remote, 'HEAD'])
+            if not push_result or push_result.returncode != 0:
+                stderr = push_result.stderr.strip() if push_result else 'git push failed'
+                return quiet_fail('Git push failed: {0}'.format(stderr))
+            _append_event(
+                {
+                    'type': 'note',
+                    'agent': agent_id,
+                    'task_id': task_id,
+                    'message': 'push {0}'.format(remote),
+                }
+            )
+            pushed = True
+        if args.json:
+            payload = {
+                'task_id': task_id,
+                'status': status,
+                'scope': scope,
+                'priority': priority,
+                'files': plan['candidates'],
+                'total_lines': plan['total_lines'],
+                'branch': branch_name,
+                'message': {
+                    'subject': subject,
+                    'body': body,
+                },
+                'sha': commit_sha,
+                'push': pushed,
+                'remote': config.get('remote') or 'origin',
+            }
+            print(json.dumps(payload, ensure_ascii=True, indent=2))
+        return 0
+
+
 def _cmd_doctor(args) -> int:
     _sync_board()
     tasks, _ = _build_state(_load_events())
@@ -1601,10 +2150,32 @@ def _cmd_autopilot(args) -> int:  # noqa: C901, PLR0912, PLR0915
 
             _pulse_agent(agent_id, silent=True, quiet=quiet)
 
+            git_config = _load_git_config(args.git_config)
+            auto_commit = args.auto_commit
+            if auto_commit is None:
+                auto_commit = bool(git_config.get('auto_commit'))
+            auto_push = args.auto_push
+            if auto_push is None:
+                auto_push = bool(git_config.get('auto_push'))
+            auto_commit_plan = args.auto_commit_plan
+            if auto_commit_plan is None:
+                auto_commit_plan = bool(git_config.get('auto_commit_plan'))
+            if not git_config.get('enabled'):
+                auto_commit = False
+                auto_commit_plan = False
+            if auto_commit_plan:
+                auto_commit = False
+                quiet = True
+
+            git_entries: List[Dict[str, Any]] = []
             git_files: List[str] = []
-            if args.sync_files or args.auto_release_idle:
-                git_files = _git_status_files()
-            git_clean = not git_files
+            if args.sync_files or args.auto_release_idle or auto_commit:
+                git_entries = _git_status_entries()
+                for entry in git_entries:
+                    path = entry.get('path')
+                    if path and path not in git_files:
+                        git_files.append(path)
+            git_clean = _git_is_clean(git_entries, allow_untracked=False)
 
             if args.sync_files and git_files:
                 agent_claims = _claims_for_agent(agent_id, _load_claims())
@@ -1652,13 +2223,39 @@ def _cmd_autopilot(args) -> int:  # noqa: C901, PLR0912, PLR0915
                     if not quiet:
                         print('Auto-released idle task {0}.'.format(task['id']))
 
+            if (auto_commit or auto_commit_plan) and git_files:
+                agent_claims = _claims_for_agent(agent_id, _load_claims())
+                if len(agent_claims) == 1:
+                    _cmd_commit(
+                        SimpleNamespace(
+                            agent=agent_id,
+                            task_id='',
+                            message='',
+                            message_template='',
+                            git_config=args.git_config,
+                            branch_strategy='',
+                            branch_prefix='',
+                            push=auto_push,
+                            remote='',
+                            dry_run=False,
+                            plan=auto_commit_plan,
+                            json=auto_commit_plan,
+                            quiet=quiet,
+                            require_enabled=True,
+                        )
+                    )
+                elif len(agent_claims) > 1 and not quiet:
+                    print('Skipping auto-commit with multiple claims.')
+
+            emit_warnings = not auto_commit_plan
             if quiet:
                 current_tasks, _ = _build_state(_load_events())
                 current_claims = _load_claims()
-                analysis = _analyze_state(current_tasks, current_claims)
-                for line in analysis['warnings'][:10]:
-                    print('WARN: {0}'.format(line))
-            else:
+                if emit_warnings:
+                    analysis = _analyze_state(current_tasks, current_claims)
+                    for line in analysis['warnings'][:10]:
+                        print('WARN: {0}'.format(line))
+            elif emit_warnings:
                 _cmd_doctor(SimpleNamespace(json=False))
 
             cycles += 1

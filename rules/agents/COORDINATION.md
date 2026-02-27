@@ -25,8 +25,10 @@ Purpose: Provide a single, durable coordination protocol for multi-agent work.
 - `var/tools/agents/board.md` (generated view)
 - `var/tools/agents/claims/<task_id>.lock` (lease files)
 - `var/tools/agents/.lock` (global lock)
+- `var/tools/agents/git.lock` (git automation lock)
 - Task `files` should be repo-relative with forward slashes (for cross-platform overlap checks).
-- Scoring config lives at `.config/agents/score.json` (override with `--score-config`).
+- Scoring config lives at `.config/tooling/agents/score.toml` (override with `--score-config`).
+- Git config lives at `.config/tooling/agents/git.toml` (override with `--git-config`).
 - Priority contributes via `priority_weight` in the score config.
 - Override the coordination root with `AGENTS_DIR` (environment variable) for shared storage.
 
@@ -99,6 +101,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `doctor`
 - `focus`
 - `pulse`
+- `commit` (safe git commit with policy guardrails)
 - `watch`
 - `autopilot`
 
@@ -118,6 +121,31 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `autopilot`: hands-free mode that keeps claims alive, auto-claims the best next task, and syncs
   files from `git status` (set `--no-sync-files` to disable). Use `--auto-release-idle` with
   `--release-after-min` and `--release-status` to auto-release idle tasks when git is clean.
+- `commit`: policy-aware git commit (and optional push) with task/claim guardrails, file limits, and
+  branch strategy.
+- `commit --plan --json`: output a machine-readable commit plan without writing to git.
+- `commit --json`: output a machine-readable success record after committing.
+- `autopilot --auto-commit`: optionally auto-commit (and auto-push) when configured in
+  `.config/tooling/agents/git.toml`.
+- `autopilot --auto-commit-plan`: emit commit plans (JSON) without writing to git; suppresses
+  non-JSON output for machine consumption.
+
+---
+
+## Git automation
+
+Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
+
+- Guardrails: requires active claim by default (`require_claim`); refuses staged changes when
+  `require_index_clean` is true; refuses unrelated changes when `require_clean` is true; enforces
+  `max_files` and `max_lines` per commit; blocks untracked files unless `allow_untracked` is true.
+- Branching: `branch_strategy=agent` -> `agents/<agent_id>`; `branch_strategy=task` ->
+  `agents/<task_id>`; `branch_strategy=none` -> current branch.
+- Cadence: auto-commit is gated by `enabled=true` and `auto_commit=true`; `auto_commit_plan=true`
+  emits JSON plans only; `commit_on_status` controls eligible task statuses (default:
+  now/next/done); `autopilot --auto-commit` runs only when a single claim is active for the agent.
+- Multi-agent safety: `git.lock` serializes commit/push to avoid concurrent index/branch races; use
+  unique `AGENT_ID` values across providers (Codex/Claude/etc.) and prefer separate branches.
 
 ---
 

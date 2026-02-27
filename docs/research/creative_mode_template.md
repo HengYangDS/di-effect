@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Creative Mode Template
 
 This template records creative exploration while keeping convergence requirements explicit.

@@ -36,6 +36,7 @@ and assumption schema.
 
 | Command                                                            | Purpose                                                                  | Source                                                      |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `python -m scripts.agents.agent`                                   | Agent coordination CLI (ACP-2).                                          | `scripts/agents/agent.py`                                   |
 | `python -m scripts.benchmarks.baseline`                            | Manage benchmark baseline snapshots.                                     | `scripts/benchmarks/baseline.py`                            |
 | `python -m scripts.benchmarks.compare`                             | Compare benchmark results against baseline.                              | `scripts/benchmarks/compare.py`                             |
 | `python -m scripts.checks.check_adr_metadata`                      | Validate ADR metadata against the Version History table.                 | `scripts/checks/check_adr_metadata.py`                      |

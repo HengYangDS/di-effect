@@ -198,9 +198,26 @@ def test_resolve_plugin_cache_path_env(monkeypatch, tmp_path):
     assert plugins._resolve_plugin_cache_path() == cache_path.resolve()
 
 
+def test_resolve_plugin_cache_path_default(monkeypatch, tmp_path):
+    monkeypatch.delenv(plugins.PLUGIN_CACHE_PATH_ENV, raising=False)
+    monkeypatch.chdir(tmp_path)
+    expected = (tmp_path / plugins.DEFAULT_PLUGIN_CACHE_PATH).resolve()
+    assert plugins._resolve_plugin_cache_path() == expected
+
+
 def test_load_plugin_cache_invalid_json(tmp_path):
     cache_path = tmp_path / 'cache.json'
     cache_path.write_text('{bad', encoding='utf-8')
+    assert plugins._load_plugin_cache(cache_path) == {}
+
+
+def test_load_plugin_cache_read_error(monkeypatch, tmp_path):
+    cache_path = tmp_path / 'cache.json'
+
+    def _raise(*_args, **_kwargs):
+        raise OSError('boom')
+
+    monkeypatch.setattr(plugins.Path, 'read_text', _raise)
     assert plugins._load_plugin_cache(cache_path) == {}
 
 
@@ -257,6 +274,32 @@ def test_entrypoint_origin_token(monkeypatch, tmp_path):
 
 def test_entrypoint_origin_token_missing_module():
     assert plugins._entrypoint_origin_token(None) is None
+
+
+def test_entrypoint_origin_token_find_spec_error(monkeypatch):
+    def _raise(_module):
+        raise ImportError('boom')
+
+    monkeypatch.setattr(importlib.util, 'find_spec', _raise)
+    assert plugins._entrypoint_origin_token('demo') is None
+
+
+def test_entrypoint_origin_token_missing_origin(monkeypatch):
+    monkeypatch.setattr(importlib.util, 'find_spec', lambda _module: SimpleNamespace(origin=None))
+    assert plugins._entrypoint_origin_token('demo') is None
+
+
+def test_entrypoint_origin_token_stat_error(monkeypatch, tmp_path):
+    target = tmp_path / 'demo.py'
+    monkeypatch.setattr(
+        importlib.util, 'find_spec', lambda _module: SimpleNamespace(origin=str(target))
+    )
+
+    def _raise(*_args, **_kwargs):
+        raise OSError('boom')
+
+    monkeypatch.setattr(plugins.Path, 'stat', _raise)
+    assert plugins._entrypoint_origin_token('demo') is None
 
 
 def test_compute_plugins_fingerprint_stable(monkeypatch):
