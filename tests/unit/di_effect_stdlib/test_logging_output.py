@@ -84,6 +84,46 @@ def test_configure_stdlib_logging_rich(monkeypatch):
     assert calls['kwargs']['handlers']
 
 
+def test_configure_stdlib_logging_rich_disabled_falls_back(monkeypatch):
+    calls = {}
+
+    def fake_basic_config(**kwargs):
+        calls['kwargs'] = kwargs
+
+    monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
+    monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
+    monkeypatch.setattr(logging_output, '_is_rich_disabled', lambda: True)
+    monkeypatch.setattr(logging_output, '_stream_is_tty', lambda stream: True)
+    monkeypatch.setattr(
+        logging_output.importlib,
+        'import_module',
+        lambda name: SimpleNamespace(RichHandler=object()),
+    )
+    logging_output._configure_stdlib_logging('WARNING')
+    assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
+    assert 'handlers' not in calls['kwargs']
+
+
+def test_configure_stdlib_logging_non_tty_falls_back(monkeypatch):
+    calls = {}
+
+    def fake_basic_config(**kwargs):
+        calls['kwargs'] = kwargs
+
+    monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
+    monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
+    monkeypatch.setattr(logging_output, '_is_rich_disabled', lambda: False)
+    monkeypatch.setattr(logging_output, '_stream_is_tty', lambda stream: False)
+    monkeypatch.setattr(
+        logging_output.importlib,
+        'import_module',
+        lambda name: SimpleNamespace(RichHandler=object()),
+    )
+    logging_output._configure_stdlib_logging('WARNING')
+    assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
+    assert 'handlers' not in calls['kwargs']
+
+
 def test_configure_output_structlog_path(monkeypatch):
     logging_output._CONFIGURED['value'] = False
     monkeypatch.setattr(logging_output, '_STRUCTLOG', SimpleNamespace(available=True))

@@ -10,6 +10,7 @@
 
 - Disable Rich handler when output is non-interactive or when `RICH_DISABLE` is set.
 - Fall back to stdlib logging to avoid Windows console write errors in captured output.
+- Added unit coverage for Rich disable and non-TTY fallback paths.
 
 ---
 
