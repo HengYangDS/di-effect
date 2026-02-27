@@ -241,3 +241,75 @@ def test_iter_paths_by_root_glob_requires_types(tmp_path):
         include_dirs=False,
     )
     assert results == []
+
+
+def test_normalize_patterns_dedup_and_slashes():
+    patterns = path_scan._normalize_patterns(['FOO', 'foo', r'bar\\baz', ''])
+    assert patterns == ['FOO', 'bar//baz']
+
+
+def test_normalize_suffixes_handles_globs_and_blanks():
+    suffixes = path_scan._normalize_suffixes(['*.TXT', ' .md', '.', '*'])
+    assert suffixes == ['.txt', '.md']
+
+
+def test_normalize_skip_values_strips():
+    values = path_scan._normalize_skip_values({' A ', ' ', 'B'})
+    assert values == {'a', 'b'}
+
+
+def test_matches_any_path_and_name_patterns():
+    specs = path_scan._prepare_patterns(['config/*.yml', '*.txt'])
+    assert path_scan._matches_any(Path('config/env.yml'), specs) is True
+    assert path_scan._matches_any(Path('notes.txt'), specs) is True
+    assert path_scan._matches_any(Path('config/env.json'), specs) is False
+
+
+def test_iter_root_glob_matches_file(tmp_path):
+    target = tmp_path / 'config.toml'
+    target.write_text('ok', encoding='utf-8')
+    matches = list(path_scan._iter_root_glob_matches(tmp_path, 'config.toml'))
+    assert matches == [target]
+
+
+def test_append_root_glob_match_filters_types(tmp_path):
+    file_path = tmp_path / 'file.txt'
+    file_path.write_text('ok', encoding='utf-8')
+    dir_path = tmp_path / 'folder'
+    dir_path.mkdir()
+    expanded = []
+    seen = set()
+    path_scan._append_root_glob_match(
+        tmp_path,
+        file_path,
+        set(),
+        set(),
+        include_files=False,
+        include_dirs=True,
+        seen=seen,
+        expanded=expanded,
+    )
+    path_scan._append_root_glob_match(
+        tmp_path,
+        dir_path,
+        set(),
+        set(),
+        include_files=True,
+        include_dirs=False,
+        seen=seen,
+        expanded=expanded,
+    )
+    assert expanded == []
+
+
+def test_expand_paths_by_glob_skips_excluded_dir(tmp_path):
+    skip_dir = tmp_path / 'skip'
+    skip_dir.mkdir()
+    (skip_dir / 'a.txt').write_text('ok', encoding='utf-8')
+    results = path_scan.iter_paths_by_glob(
+        tmp_path,
+        ['*.txt'],
+        paths=[Path('skip')],
+        skip_parts={'skip'},
+    )
+    assert results == []

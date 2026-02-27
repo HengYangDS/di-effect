@@ -9,6 +9,7 @@ Boundary: Uses temporary filesystem fixtures only.
 # Imports
 # ============================================================================
 
+import builtins
 import hashlib
 import json
 import os
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_stdlib.resources.resolver as resolver_module
 from di_effect_stdlib.resources import ResourceRecord
 from di_effect_stdlib.resources import ResourceRegistry
 from di_effect_stdlib.resources import ResourceResolver
@@ -618,3 +620,49 @@ def test_resolve_resource_uses_default_pack_sources(tmp_path: Path, monkeypatch)
     config = ResourceResolverConfig.from_env()
     resolved = resolve_resource_path(uri, config=config)
     assert resolved == script_path
+
+
+def test_resolve_file_uri_with_netloc():
+    resolver = ResourceResolver(config=ResourceResolverConfig())
+    resolved = resolver.resolve('file://server/share/file.txt')
+    path_value = str(resolved.path).replace('\\', '/')
+    assert path_value.startswith('//server/')
+    assert path_value.endswith('/share/file.txt')
+    assert resolved.source == 'file'
+
+
+def test_registry_path_uses_packs_root(tmp_path: Path):
+    packs_root = tmp_path / 'resources' / 'packs'
+    packs_root.mkdir(parents=True)
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=packs_root))
+    expected = packs_root.parent / 'registry' / 'resources.json'
+    assert resolver._registry_path() == expected
+
+
+def test_candidate_roots_falls_back_to_cwd():
+    resolver = ResourceResolver(config=ResourceResolverConfig(packs_root=None))
+    roots = resolver._candidate_roots()
+    assert any(root == Path.cwd() for root in roots)
+
+
+def test_is_absolute_path_runtime_error(monkeypatch):
+    def _boom(self):
+        raise RuntimeError('boom')
+
+    monkeypatch.setattr(resolver_module.Path, 'is_absolute', _boom)
+    assert resolver_module._is_absolute_path('nope') is False
+
+
+def test_audit_ignores_write_error(tmp_path: Path, monkeypatch):
+    target = tmp_path / 'scripts' / 'sql' / 'foo.sql'
+    target.parent.mkdir(parents=True)
+    target.write_text('select 1', encoding='utf-8')
+    monkeypatch.setenv('DI_EFFECT_RESOURCE_AUDIT_PATH', str(tmp_path / 'audit.jsonl'))
+    monkeypatch.setattr(
+        builtins,
+        'open',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError('boom')),
+    )
+    resolver = ResourceResolver(config=ResourceResolverConfig(roots=(tmp_path,)))
+    resolved = resolver.resolve(str(Path('scripts') / 'sql' / 'foo.sql'))
+    assert resolved.path == target
