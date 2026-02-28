@@ -23,10 +23,8 @@ from di_effect_core.types import E, T
 F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 
-
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
-
 
 class Result(ABC, Generic[E, T]):
     __slots__ = ()
@@ -50,7 +48,6 @@ class Result(ABC, Generic[E, T]):
     def with_audit(self, data: PMap[str, object]) -> "Result[E, T]":
         return evolve(self, audit_metadata=_merge(self.audit_metadata, data))
 
-
 @final
 @frozen(slots=True)
 class Success(Result[E, T]):
@@ -61,7 +58,6 @@ class Success(Result[E, T]):
     def is_success(self) -> bool:
         return True
 
-
 @final
 @frozen(slots=True)
 class Failure(Result[E, T]):
@@ -71,7 +67,6 @@ class Failure(Result[E, T]):
 
     def is_success(self) -> bool:
         return False
-
 
 Result._sealed = True
 ```
@@ -90,10 +85,8 @@ from di_effect_core.result.outcomes import Success, Failure
 F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 
-
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
-
 
 def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
     if isinstance(result, Success):
@@ -104,7 +97,6 @@ def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
         )
     return cast(Result[E, U], result)
 
-
 def map_error_result(result: Result[E, T], f: Callable[[E], F]) -> Result[F, T]:
     if isinstance(result, Failure):
         return Failure(
@@ -113,7 +105,6 @@ def map_error_result(result: Result[E, T], f: Callable[[E], F]) -> Result[F, T]:
             audit_metadata=result.audit_metadata,
         )
     return cast(Result[F, T], result)
-
 
 def flat_map_result(
     result: Result[E, T], f: Callable[[T], Result[E, U]]
@@ -127,7 +118,6 @@ def flat_map_result(
         )
     return cast(Result[E, U], result)
 
-
 def or_else_result(
     result: Result[E, T], f: Callable[[E], Result[F, T]]
 ) -> Result[F, T]:
@@ -140,7 +130,6 @@ def or_else_result(
         )
     return cast(Result[F, T], result)
 
-
 def fold_result(
     result: Result[E, T],
     on_failure: Callable[[E], U],
@@ -149,7 +138,6 @@ def fold_result(
     if isinstance(result, Success):
         return on_success(result.value)
     return on_failure(result.error)
-
 
 def sequence(results: Iterable[Result[E, T]]) -> Result[E, List[T]]:
     values: List[T] = []
@@ -166,7 +154,6 @@ def sequence(results: Iterable[Result[E, T]]) -> Result[E, List[T]]:
         tracing = _merge(tracing, result.tracing_context)
         audit = _merge(audit, result.audit_metadata)
     return Success(values, tracing_context=tracing, audit_metadata=audit)
-
 
 def traverse(items: Iterable[U], f: Callable[[U], Result[E, T]]) -> Result[E, List[T]]:
     return sequence([f(item) for item in items])
@@ -186,17 +173,14 @@ from di_effect_core.result.outcomes import Success, Failure
 F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 
-
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
-
 
 def attempt(fn: Callable[..., T], *args: Any, **kwargs: Any) -> Result[Exception, T]:
     try:
         return Success(fn(*args, **kwargs))
     except Exception as exc:
         return Failure(exc)
-
 
 def safe(
     exceptions: Tuple[Type[F], ...] = (Exception,),
@@ -211,7 +195,6 @@ def safe(
         return wrapper
 
     return decorator
-
 
 def map_safe(
     result: Result[F, T],
@@ -232,7 +215,6 @@ def map_safe(
             tracing_context=result.tracing_context,
             audit_metadata=result.audit_metadata,
         )
-
 
 def flat_map_safe(
     result: Result[F, T],
@@ -264,7 +246,6 @@ from di_effect_core.serde.core import safe_encode
 from di_effect_core.types import E, T
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
-
 
 def to_log_dict(
     result: Result[E, T],
@@ -305,7 +286,6 @@ from typing import Any
 
 from di_effect_core.result.base import Result
 
-
 class UnwrapError(Exception):
     def __init__(self, result: Result[Exception, Any]) -> None:
         super().__init__("UnwrapError")
@@ -343,7 +323,6 @@ Failure explicitly.
 from typing import Any
 
 MAX_KEYS = 32
-
 
 def enforce_limits(meta: Any) -> Any:
     if len(meta) <= MAX_KEYS:

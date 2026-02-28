@@ -253,7 +253,6 @@ from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.scope.context import ScopeContext
 
-
 @attrs.frozen
 class SessionToken:
     _state: "_SessionState" = attrs.field(alias="_state")
@@ -262,11 +261,9 @@ class SessionToken:
     def scope(self) -> ScopeContext:
         return self._state.scope
 
-
 @attrs.mutable
 class _SessionState:
     scope: ScopeContext
-
 
 _current_request_scope: ContextVar[Optional[ScopeContext]] = ContextVar(
     "request_scope",
@@ -276,7 +273,6 @@ _current_session_scope: ContextVar[Optional[_SessionState]] = ContextVar(
     "session_scope",
     default=None,
 )
-
 
 class ScopeManager:
     def __init__(self, version_id: int) -> None:
@@ -323,12 +319,10 @@ Notes:
 from contextlib import contextmanager
 from typing import Any
 
-
 @contextmanager
 def request_scope(scope_manager: Any, **bindings: Any) -> Any:
     with scope_manager.enter_scope(**bindings) as scope_context:
         yield scope_context
-
 
 @contextmanager
 def session_scope(scope_manager: Any, **bindings: Any) -> Any:

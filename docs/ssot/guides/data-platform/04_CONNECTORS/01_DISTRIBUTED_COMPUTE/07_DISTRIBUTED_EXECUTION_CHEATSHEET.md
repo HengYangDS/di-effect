@@ -29,7 +29,6 @@ from di_effect_compat.attrs import frozen, field
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-
 @frozen(slots=True)
 class StepSpec:
     name: str
@@ -40,7 +39,6 @@ class StepSpec:
     timeout_s: Optional[int] = None
     tags: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
-
 
 @frozen(slots=True)
 class PipelineSpec:

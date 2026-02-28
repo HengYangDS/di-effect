@@ -235,7 +235,6 @@ from typing_extensions import Protocol
 A = TypeVar("A")
 B = TypeVar("B")
 
-
 class SupportsMap(Protocol[A]):
     def map(self, f: Callable[[A], B]) -> "SupportsMap[B]":
         raise NotImplementedError("SupportsMap.map must be implemented")

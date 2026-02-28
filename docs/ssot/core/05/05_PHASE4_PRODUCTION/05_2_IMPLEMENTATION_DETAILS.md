@@ -17,7 +17,6 @@ from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import hookimpl
 
-
 class OpenTelemetryPlugin:
     """OpenTelemetry integration plugin for di-effect."""
 
@@ -111,17 +110,14 @@ from di_effect_core.injector.core import Injector
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
-
 # Define services
 class Database:
     def query(self, sql: str) -> str:
         return f"Result: {sql}"
 
-
 class UserService:
     def __init__(self, db: Database):
         self.db = db
-
 
 # Setup DI container
 injector = Injector()
@@ -189,7 +185,6 @@ if self._registry.is_stable and comp_key not in self._plan_cache:
 def resolve(self, dep_type):
     context = {"dep_type": dep_type, "timestamp": time.time()}
     return self._resolve_with_context(context)
-
 
 # After: Reuse context object
 def resolve(self, dep_type):

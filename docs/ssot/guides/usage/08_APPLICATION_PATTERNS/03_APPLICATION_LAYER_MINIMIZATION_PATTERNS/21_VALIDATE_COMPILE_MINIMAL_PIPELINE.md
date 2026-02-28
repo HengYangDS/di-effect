@@ -17,7 +17,6 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 @frozen
 class ProviderSpec:
     key: object
@@ -25,12 +24,10 @@ class ProviderSpec:
     scope: Scope = Scope.SINGLETON
     override: bool = False
 
-
 @frozen
 class SystemSpec:
     providers: List[ProviderSpec]
     version: str = "v1"
-
 
 SPEC_ERR_DUPLICATE = "duplicate_provider"
 SPEC_ERR_OVERRIDE = "override_without_base"
@@ -39,12 +36,10 @@ SPEC_ERR_NON_CALLABLE = "non_callable_provider"
 SPEC_ERR_INVALID_SCOPE = "invalid_scope"
 SPEC_ERR_INVALID_VERSION = "invalid_version"
 
-
 @frozen
 class SpecIssue:
     code: str
     message: str
-
 
 def _key_id(key: object) -> str:
     canonical = getattr(key, "canonical", None)
@@ -55,7 +50,6 @@ def _key_id(key: object) -> str:
     if isinstance(key, type):
         return f"{key.__module__}.{key.__qualname__}"
     return repr(key)
-
 
 def validate_spec(
     spec: SystemSpec, required: List[object]
@@ -86,7 +80,6 @@ def validate_spec(
 
     return (len(errors) == 0, errors)
 
-
 def compile_spec(spec: SystemSpec) -> Injector:
     injector = Injector()
     for item in spec.providers:
@@ -94,7 +87,6 @@ def compile_spec(spec: SystemSpec) -> Injector:
             item.key, item.provider, scope=item.scope, override=item.override
         )
     return injector
-
 
 spec = SystemSpec(providers=[ProviderSpec("db", lambda: object())])
 is_valid, issues = validate_spec(spec, required=["db"])

@@ -230,7 +230,6 @@ hookimpl = HookimplMarker("di_effect_core")
 
 from opentelemetry import trace
 
-
 class OpenTelemetryPlugin:
     @hookimpl
     def on_event(self, name: Any, payload: Any) -> Any:

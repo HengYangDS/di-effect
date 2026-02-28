@@ -25,7 +25,6 @@ output.
 ```python
 from di_effect_core.injector.core import Injector
 
-
 def format_statistics_text(stats) -> str:
     return (
         "Dependency Graph Statistics:\n"
@@ -33,7 +32,6 @@ def format_statistics_text(stats) -> str:
         f"Edges: {stats.edge_count}\n"
         f"DAG: {stats.is_dag}"
     )
-
 
 injector = Injector()
 graph = injector.dependency_graph
@@ -76,7 +74,6 @@ node_gauge.set(stats.node_count)
 from di_effect_compat.attrs import frozen
 from typing import Dict, Mapping, Optional, Tuple
 
-
 @frozen
 class GraphStatistics:
     """Dependency graph statistics."""
@@ -110,7 +107,6 @@ class GraphStatistics:
                 else None
             ),
         }
-
 
 @frozen
 class ResolutionMetrics:
@@ -155,10 +151,8 @@ import sys
 from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.injector.core import Injector
 
-
 class Database:
     pass
-
 
 def test_no_stdout_pollution() -> Any:
     """Ensure core operations produce no stdout output."""

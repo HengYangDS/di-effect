@@ -18,7 +18,6 @@ from di_effect_core.hooks.core import hookimpl, get_global_hooks
 
 events: List[str] = []
 
-
 class ObservabilityPack:
     @hookimpl
     def on_event(self, event: EventEnvelope) -> Any:
@@ -27,7 +26,6 @@ class ObservabilityPack:
             events.append(f"resolve_start:{dep_name}")
         elif event.name == "di.resolve.error":
             events.append(f"resolve_error:{dep_name}")
-
 
 get_global_hooks().register(ObservabilityPack())
 ```

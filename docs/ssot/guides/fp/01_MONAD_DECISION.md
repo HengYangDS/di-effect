@@ -172,7 +172,6 @@ result = effect.run({})
 ```python
 from di_effect_fp.state import State
 
-
 def inc(x: int) -> State[int, int]:
     return State(lambda s: (s + x, s + x))
 ```

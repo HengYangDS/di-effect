@@ -11,26 +11,21 @@ Dagster (L1 hot path, micro-batch):
 ```python
 from dagster import asset, Definitions
 
-
 @asset
 def ingest_tick_events(context):
     context.log.info("Read tick stream, write tick_ods")
-
 
 @asset
 def minute_base_v0(ingest_tick_events):
     return "minute_base written"
 
-
 @asset
 def minute_patch(minute_base_v0):
     return "minute_patch written"
 
-
 @asset
 def hot_sla_monitor(minute_base_v0):
     return {"hot.e2e_latency_ms": 0}
-
 
 defs = Definitions(
     assets=[ingest_tick_events, minute_base_v0, minute_patch, hot_sla_monitor]
@@ -44,14 +39,11 @@ from airflow import DAG
 from airflow.operators.python import PythonOperator
 from datetime import datetime
 
-
 def reconcile_minute_patch():
     pass
 
-
 def pit_finalize():
     pass
-
 
 with DAG(
     "hot_path_reconcile", start_date=datetime(2026, 1, 1), schedule="0 3 * * *"

@@ -16,19 +16,15 @@ from typing import Dict, List
 
 from di_effect_data.pipeline.steps import pipeline, step
 
-
 class Config:
     def __init__(self, source: str = "orders.csv") -> None:
         self.source = source
 
-
 Rows = List[Dict[str, object]]
-
 
 @step(metadata={"resource.concurrency": 2})
 def extract(configuration: Config) -> Rows:
     return [{"order_id": 1, "source": configuration.source}]
-
 
 etl = (
     pipeline("orders_etl", metadata={"resource.concurrency": 8})

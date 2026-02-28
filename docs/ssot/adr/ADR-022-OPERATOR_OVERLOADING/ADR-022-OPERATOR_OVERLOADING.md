@@ -260,7 +260,6 @@ Selection is based on lawfulness, precedence, and operator semantics in Python.
 ```python
 from typing import Any
 
-
 class Effect:
     def __lshift__(self, f: Any) -> Any:
         return self.map(f)

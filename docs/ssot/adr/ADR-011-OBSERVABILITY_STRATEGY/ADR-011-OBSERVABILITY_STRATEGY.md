@@ -228,7 +228,6 @@ from pluggy import HookspecMarker
 
 hookspec = HookspecMarker("di_effect_core")
 
-
 class ObservabilitySpec:
     @hookspec
     def on_event(self, name: str, payload: Dict[str, object]) -> None:
@@ -259,7 +258,6 @@ import structlog
 from di_effect_core.hooks.core import hookimpl
 
 logger = structlog.get_logger("di-effect-core")
-
 
 @hookimpl
 def on_event(name: Any, payload: Any) -> Any:

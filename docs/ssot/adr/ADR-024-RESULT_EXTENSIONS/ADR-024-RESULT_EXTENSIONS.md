@@ -286,10 +286,8 @@ F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 V = TypeVar("V")
 
-
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
-
 
 def _merge_meta(
     left: Result[E, T],
@@ -299,12 +297,10 @@ def _merge_meta(
     audit = _merge(left.audit_metadata, right.audit_metadata)
     return tracing, audit
 
-
 def map_or(result: Result[E, T], default: U, f: Callable[[T], U]) -> U:
     if isinstance(result, Success):
         return f(result.value)
     return default
-
 
 def map_or_else(
     result: Result[E, T],
@@ -314,7 +310,6 @@ def map_or_else(
     if isinstance(result, Success):
         return f(result.value)
     return default()
-
 
 def apply(
     func_result: Result[E, Callable[[T], U]],
@@ -352,10 +347,8 @@ F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 V = TypeVar("V")
 
-
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
     return left.update(right)
-
 
 def _merge_meta(
     left: Result[E, T],
@@ -364,7 +357,6 @@ def _merge_meta(
     tracing = _merge(left.tracing_context, right.tracing_context)
     audit = _merge(left.audit_metadata, right.audit_metadata)
     return tracing, audit
-
 
 def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:
     if isinstance(left, Failure):
@@ -377,7 +369,6 @@ def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:
     return Success(
         (left.value, right.value), tracing_context=tracing, audit_metadata=audit
     )
-
 
 def zip_with(
     left: Result[E, T],
@@ -393,7 +384,6 @@ def zip_with(
         audit_metadata=zipped.audit_metadata,
     )
 
-
 def swap(result: Result[E, F]) -> Result[F, E]:
     if isinstance(result, Success):
         return Failure(
@@ -406,7 +396,6 @@ def swap(result: Result[E, F]) -> Result[F, E]:
         tracing_context=result.tracing_context,
         audit_metadata=result.audit_metadata,
     )
-
 
 def ensure(
     result: Result[E, T],
@@ -423,13 +412,11 @@ def ensure(
         audit_metadata=result.audit_metadata,
     )
 
-
 def inspect_success(result: Result[E, T], f: Callable[[T], None]) -> Result[E, T]:
     if isinstance(result, Success):
         f(result.value)
         return result
     return result
-
 
 def inspect_failure(result: Result[E, T], f: Callable[[E], None]) -> Result[E, T]:
     if isinstance(result, Failure):

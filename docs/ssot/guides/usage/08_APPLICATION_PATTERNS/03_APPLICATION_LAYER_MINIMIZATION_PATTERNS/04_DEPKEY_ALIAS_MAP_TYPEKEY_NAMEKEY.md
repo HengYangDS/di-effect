@@ -18,11 +18,9 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
 
-
 class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
-
 
 DB_KEY = NameKey("infra.db.primary")
 alias_map: Dict[DepKey, DepKey] = {TypeKey(Database): DB_KEY}
@@ -30,12 +28,10 @@ alias_map: Dict[DepKey, DepKey] = {TypeKey(Database): DB_KEY}
 injector = Injector()
 injector.register(DB_KEY, lambda: Database("postgresql://localhost"))
 
-
 def resolve_with_aliases(
     injector: Injector, key: DepKey, aliases: Dict[DepKey, DepKey]
 ) -> Any:
     return injector.resolve(aliases.get(key, key))
-
 
 db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 ```

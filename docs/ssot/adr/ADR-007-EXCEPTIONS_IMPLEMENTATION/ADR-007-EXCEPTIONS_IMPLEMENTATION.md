@@ -269,7 +269,6 @@ flowchart LR
 ```python
 from di_effect_core.exceptions.config import ConfigError
 
-
 def validate_config(config: dict) -> None:
     if "dsn" not in config:
         raise ConfigError("Missing dsn", code="CFG001").with_context(section="database")
@@ -285,7 +284,6 @@ Notes:
 ```python
 from typing import Mapping, Optional
 from pyrsistent import pmap
-
 
 class Error(Exception):
     __slots__ = ("code", "context", "_message")

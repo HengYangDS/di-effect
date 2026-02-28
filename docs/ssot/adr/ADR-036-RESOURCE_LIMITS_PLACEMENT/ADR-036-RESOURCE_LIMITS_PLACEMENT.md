@@ -187,14 +187,11 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 class ResourceLimitError(ContractError):
     """Base for resource limit violations."""
 
-
 class ResolutionDepthExceededError(ResourceLimitError):
     """Raised when dependency resolution exceeds MAX_RESOLUTION_DEPTH."""
 
-
 class GraphSizeExceededError(ResourceLimitError):
     """Raised when graph size exceeds MAX_DEPENDENCY_GRAPH_SIZE."""
-
 
 class CacheSizeExceededError(ResourceLimitError):
     """Raised when singleton cache exceeds MAX_SINGLETON_CACHE_SIZE."""
@@ -410,7 +407,6 @@ from typing import List, Optional
 
 from di_effect_core.exceptions.resource import ResolutionDepthExceededError
 
-
 def _validate_resolution_depth(
     current_depth: int,
     resolution_path: List[str],
@@ -448,7 +444,6 @@ class CircuitBreaker:
 ```python
 # packages/di-effect-observability/src/di_effect_observability/metrics.py
 from di_effect_core.hooks.core import hook_impl
-
 
 class MetricsPlugin:
     """Prometheus metrics integration."""

@@ -15,13 +15,11 @@
 from typing import Any
 import importlib
 
-
 def require_optional(module: str) -> Any:
     try:
         return importlib.import_module(module)
     except ImportError as exc:
         raise RuntimeError(f"Optional dependency required: {module}") from exc
-
 
 def build_dataframe_adapter() -> Any:
     pandas = require_optional("pandas")

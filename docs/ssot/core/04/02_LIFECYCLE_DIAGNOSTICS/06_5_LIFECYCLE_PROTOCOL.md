@@ -60,7 +60,6 @@ flowchart LR
 
 from typing_extensions import Protocol
 
-
 class Lifecycle(Protocol):
     """Lifecycle protocol.
 
@@ -90,7 +89,6 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.registry.scope import Scope
 
 T = TypeVar("T")
-
 
 class Injector:
     def resolve(self, dep_type: Type[T]) -> T:
@@ -127,7 +125,6 @@ from di_effect_core.injector.core import Injector
 
 injector = Injector()
 
-
 class Connection:
     def __init__(self, connection_string: str) -> None:
         self.connection_string = connection_string
@@ -136,10 +133,8 @@ class Connection:
     def close(self) -> None:
         self.closed = True
 
-
 def create_connection(connection_string: str) -> Connection:
     return Connection(connection_string)
-
 
 class Databasee:
     """Databasee connection with lifecycle hooks."""
@@ -156,7 +151,6 @@ class Databasee:
         """Close connection."""
         if self.conn:
             self.conn.close()
-
 
 # Lifecycle hooks are called automatically
 

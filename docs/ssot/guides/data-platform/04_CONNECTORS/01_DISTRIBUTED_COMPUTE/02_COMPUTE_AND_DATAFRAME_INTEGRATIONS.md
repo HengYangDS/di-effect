@@ -72,10 +72,8 @@ steps:
 ```python
 from typing import Callable, Iterable, List
 
-
 def dask_map(client, fns: Iterable[Callable[..., object]]) -> List[object]:
     return client.gather([client.submit(fn) for fn in fns])
-
 
 def ray_map(fns: Iterable[Callable[..., object]]) -> List[object]:
     import ray
@@ -126,7 +124,6 @@ Example (Polars to Arrow):
 ```python
 from typing import Any
 import polars as pl
-
 
 def load_arrow(path: str) -> Any:
     lf = pl.scan_parquet(path)  # lazy scan with pushdown

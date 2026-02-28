@@ -23,7 +23,6 @@
 from pyrsistent.typing import PMap, PSet
 from di_effect_core.keys.core import DepKey
 
-
 class DependencyGraph:
     # Immutable, persistent structures (ADR-001)
     _nodes: PSet[DepKey]
@@ -43,7 +42,6 @@ from graphlib import TopologicalSorter, CycleError
 
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.keys.core import DepKey
-
 
 def topological_sort(self) -> List[DepKey]:
     """O(V + E) topological sort."""
@@ -66,7 +64,6 @@ from typing import List
 from graphlib import TopologicalSorter, CycleError
 from di_effect_core.keys.core import DepKey
 
-
 def detect_cycles(self) -> List[List[DepKey]]:
     """O(V + E) cycle detection."""
     ts = TopologicalSorter()
@@ -88,10 +85,8 @@ def detect_cycles(self) -> List[List[DepKey]]:
 def _key_id(dep) -> str:
     return dep.__name__ if hasattr(dep, "__name__") else str(dep)
 
-
 def _mermaid_id(dep) -> str:
     return f"n{abs(hash(_key_id(dep)))}"
-
 
 def to_mermaid(self) -> str:
     """Export Mermaid definition."""
@@ -126,14 +121,11 @@ def to_mermaid(self) -> str:
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 class Database:
     pass
 
-
 class PostgresDB(Database):
     pass
-
 
 injector = Injector()
 
@@ -148,10 +140,8 @@ injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 class Request:
     pass
-
 
 injector = Injector()
 
@@ -174,7 +164,6 @@ from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.scope.context import ScopeContext
 
-
 @attrs.frozen
 class SessionToken:
     _state: "_SessionState" = attrs.field(alias="_state")
@@ -183,11 +172,9 @@ class SessionToken:
     def scope(self) -> ScopeContext:
         return self._state.scope
 
-
 @attrs.mutable
 class _SessionState:
     scope: ScopeContext
-
 
 _current_request_scope: ContextVar[Optional[ScopeContext]] = ContextVar(
     "request_scope", default=None
@@ -195,7 +182,6 @@ _current_request_scope: ContextVar[Optional[ScopeContext]] = ContextVar(
 _current_session_scope: ContextVar[Optional[_SessionState]] = ContextVar(
     "session_scope", default=None
 )
-
 
 class ScopeManager:
     def __init__(self, version_id: int, lock: Lock = None) -> None:
@@ -282,10 +268,8 @@ class ScopeManager:
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
-
 class TenantState:
     pass
-
 
 injector = Injector()
 
@@ -309,16 +293,13 @@ from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 from di_effect_compat.attrs import frozen
 
-
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: object
     compile_ms: float
 
-
 def _comp_key(computation: Computation) -> object:
     return getattr(computation, "_fn", computation)
-
 
 class Injector:
     def __init__(self) -> None:
@@ -371,7 +352,6 @@ class Injector:
 from typing import Any
 from di_effect_core.exceptions.base import Error
 
-
 class DependencyNotFoundError(Error):
     """Dependency not registered."""
 
@@ -385,12 +365,10 @@ class DependencyNotFoundError(Error):
             suggestions=suggestions,
         )
 
-
 class DependencyCycleError(Error):
     """Circular dependency."""
 
     code = "DI002"
-
 
 class InvalidScopeError(Error):
     """Invalid scope."""
@@ -409,10 +387,8 @@ from di_effect_core.registry.registry import Registry
 
 logger = logging.getLogger(__name__)
 
-
 class Database:
     pass
-
 
 registry = Registry()
 registry_size = 0

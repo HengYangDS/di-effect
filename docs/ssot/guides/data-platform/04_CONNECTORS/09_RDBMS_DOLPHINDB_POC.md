@@ -50,10 +50,8 @@ from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-
 @step(inputs=("orders_raw",), outputs=("orders_curated",))
 def transform_orders(rows): ...
-
 
 extract = extract_step(
     name="extract_rdbms",
