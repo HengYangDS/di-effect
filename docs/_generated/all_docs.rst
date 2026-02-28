@@ -273,6 +273,7 @@ All Docs
    ../rules/guidelines/README
    ../rules/guidelines/context_rationale
    ../rules/guidelines/implementation_reference
+   ../rules/guidelines/index
    ../rules/guidelines/quick_reference
    ../ssot/00_DEPLOYMENT_CHECKLIST
    ../ssot/00_HOW_TO_READ
