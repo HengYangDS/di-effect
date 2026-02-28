@@ -45,8 +45,8 @@ Use when:
 Notes:
 
 - Key names are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT).
-  Appendix A in [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) mirrors
-  the registry for documentation.
+  Appendix A in [../90_APPENDIX.md](../90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md)
+  mirrors the registry for documentation.
 
 ---
 
@@ -81,8 +81,8 @@ Do not:
 - Full failover spec:
   [02_SCHEMA_CHECKPOINT.md](02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal)
 - Ops runbook:
-  [../07_OPERATIONS/04_RELIABILITY_INTEGRATION.md](../07_OPERATIONS/04_RELIABILITY_INTEGRATION.md#81-source-failover-and-degradation-minimal)
+  [../07_OPERATIONS/04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md](../07_OPERATIONS/04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md)
 - Acceptance evidence:
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-q-integration-acceptance-checklist-minimum)
+  [../90_APPENDIX.md](../90_APPENDIX/19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
 - Incident template:
   [../07_OPERATIONS/06_INCIDENT_TEMPLATE.md](../07_OPERATIONS/06_INCIDENT_TEMPLATE.md)

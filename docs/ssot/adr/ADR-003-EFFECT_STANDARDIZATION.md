@@ -96,11 +96,13 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009), runtime gaps use
   ADR-008.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (see
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Layering**: Architecture boundaries are defined in ADR-002.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.

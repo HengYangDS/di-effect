@@ -65,7 +65,9 @@ Usage rules:
 - Dataset owners can override weights only with governance approval.
 - If the dataset has no patch tables, drop the backlog component and renormalize weights.
 
-### Health Override Usage (Local)
+---
+
+## Health Override Usage (Local)
 
 > **Goal**: Generate and apply health overrides for data map snapshots.
 
@@ -81,8 +83,6 @@ Workflow (minimal):
 - Seed overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`
 
 Schema reference:
-[../90_APPENDIX.md](../90_APPENDIX.md#appendix-n2-data-map-health-extension-optional). Governance
-anchor:
-[../06_GOVERNANCE_OBSERVABILITY.md](../06_GOVERNANCE_OBSERVABILITY.md#data-map-health-extensions---hot-path).
-
----
+[../90_APPENDIX.md](../../90_APPENDIX/16_APPENDIX_N_2_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
+Governance anchor:
+[../06_GOVERNANCE_OBSERVABILITY.md](../../06_GOVERNANCE_OBSERVABILITY/21_DATA_MAP_HEALTH_EXTENSIONS_HOT_PATH.md).

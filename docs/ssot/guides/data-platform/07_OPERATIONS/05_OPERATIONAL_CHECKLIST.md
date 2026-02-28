@@ -34,7 +34,7 @@ Key takeaways:
 - Versioning and observability are non-optional.
 - Compatibility must be preserved across adapters.
 - Policy keys follow the policy registry (`di_effect_data/policy/registry.toml`); Appendix A in
-  [../90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the documentation
+  [../90_APPENDIX.md](../90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md) is the documentation
   mirror; signals are emitted by adapters and hooks.
 - Hot path SLA handling is centralized in [07_HOT_PATH_SLA_RUNBOOK.md](07_HOT_PATH_SLA_RUNBOOK.md).
 
@@ -192,7 +192,7 @@ Required report (weekly):
 - top cost drivers by `ownership.team`
 
 Template: see Appendix P (Ops Report Template) in
-[../90_APPENDIX.md](../90_APPENDIX.md#appendix-p-ops-report-template-minimal).
+[../90_APPENDIX.md](../90_APPENDIX/18_APPENDIX_P_OPS_REPORT_TEMPLATE_MINIMAL.md).
 
 ---
 

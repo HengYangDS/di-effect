@@ -46,5 +46,3 @@ Notes:
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`,
   `di-effect-governance`, or `di-effect-orchestration` (see
   [planning/00/01_ECOSYSTEM_PLAN.md](../../../planning/00/01_ECOSYSTEM_PLAN.md)).
-
----

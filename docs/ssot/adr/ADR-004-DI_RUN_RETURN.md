@@ -96,11 +96,13 @@ This ADR defines which budgets apply.
 - **Result Semantics**: Result[E, T] follows ADR-023; error channel policy follows ADR-028.
 - **Exception Hierarchy**: Framework exceptions follow ADR-007.
 - **TypeVar Policy**: Type variables follow ADR-009.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (see
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Observability**: Exceptions and Result logs use safe encoding (ADR-011, ADR-023).
 
 **Continued**:

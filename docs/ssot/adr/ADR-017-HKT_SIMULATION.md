@@ -3,6 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
+- **Last Updated**: 2026-02-28
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 1.3
@@ -68,7 +69,8 @@ preserving toolchain compatibility?
 - Allow cross-type reuse where feasible.
 - Keep TypeVar governance consistent (ADR-009).
 - Preserve lawfulness for Result/Effect (ADR-023, ADR-002).
-- Use Protocol-based reuse rather than new abstract base classes (see [implementation_reference.md](../../rules/guidelines/implementation_reference.md#21-structural-patterns-protocol-abc-composition)).
+- Use Protocol-based reuse rather than new abstract base classes (see
+  [implementation_reference.md](../../rules/guidelines/implementation_reference.md#21-structural-patterns-protocol-abc-composition)).
 
 ### Assumptions
 
@@ -92,7 +94,8 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Type system**: Use typing and typing_extensions only; no type-checker plugins.

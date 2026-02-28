@@ -141,7 +141,8 @@ Canonical CLI forms live in [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md). Gu
 
 ## Diff Coverage
 
-Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07. See [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
+Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07. See
+[05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md) for the canonical commands.
 
 ---
 

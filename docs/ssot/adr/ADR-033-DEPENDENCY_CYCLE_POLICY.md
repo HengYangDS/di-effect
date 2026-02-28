@@ -3,6 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
+- **Last Updated**: 2026-02-28
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-01-26
 - **Latest Version**: 1.0
@@ -93,14 +94,16 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9 (ADR-008).
 - **DepKey identity**: Dependency identity uses DepKey wrappers (ADR-030).
 - **Error policy**: Dependency cycles are framework errors (ADR-028).
 - **Exceptions**: Use core exception types for cycle errors (ADR-007).
 - **Immutability**: Graph structures are immutable (ADR-001).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (see
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 

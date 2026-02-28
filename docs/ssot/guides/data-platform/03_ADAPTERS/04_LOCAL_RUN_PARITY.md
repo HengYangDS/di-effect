@@ -12,9 +12,11 @@ Key takeaways:
 - Execution order is deterministic via `validate_spec`.
 - Overrides inject test data without changing the graph.
 - Canonical PipelineSpec and AdapterContext examples live in Appendix L (see
-  [13_APPENDIX_L_CANONICAL_EXAMPLES.md](../../90_APPENDIX/13_APPENDIX_L_CANONICAL_EXAMPLES.md)).
+  [13_APPENDIX_L_CANONICAL_EXAMPLES.md](../90_APPENDIX/13_APPENDIX_L_CANONICAL_EXAMPLES.md)).
 
-### Acceptance Gates - Executable Checklist
+---
+
+## Acceptance Gates - Executable Checklist
 
 Notes:
 
@@ -23,16 +25,18 @@ Notes:
 - Use [RUN-10](../../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the
   examples below.
 
-| Gate                          | Evidence                                       | Minimal check (keyword)                        |
-| ----------------------------- | ---------------------------------------------- | ---------------------------------------------- |
-| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                         |
-| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                              |
-| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                               |
-| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`                |
-| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                   |
+| Gate                          | Evidence                                       | Minimal check (keyword)                           |
+| ----------------------------- | ---------------------------------------------- | ------------------------------------------------- |
+| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                            |
+| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                                 |
+| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                                  |
+| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`                   |
+| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                      |
 | Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../../reference/05_RUNBOOK_REGISTRY.md) |
 
-### Integration Acceptance (Minimum)
+---
+
+## Integration Acceptance (Minimum)
 
 > **Goal**: Validate non-orchestrator integrations with lightweight evidence.
 
@@ -48,12 +52,14 @@ Notes:
 Notes:
 
 - Use Appendix Q as the acceptance checklist (see
-  [19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../../90_APPENDIX/19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  [19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md](../90_APPENDIX/19_APPENDIX_Q_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
 - Integration landing guidance is in
-  [12_INTEGRATION_RECOMMENDATIONS.md](../../12_INTEGRATION_RECOMMENDATIONS.md).
+  [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
 
-### Integration Adapter Test Matrix (Minimum)
+---
+
+## Integration Adapter Test Matrix (Minimum)
 
 > **Goal**: Map adapter tests to acceptance evidence with minimal coverage.
 
@@ -70,7 +76,9 @@ Notes:
 - Gates are minimal; tighten to org policy as needed.
 - Keep artifacts deterministic and stored in CI evidence.
 
-### CI Evidence Template
+---
+
+## CI Evidence Template
 
 Template (store one artifact per gate run):
 
@@ -128,5 +136,3 @@ Notes:
 - DI dependencies still resolve inside each step.
 - Result objects are returned for full error visibility.
 - Data movement is external; inject data via overrides for local tests.
-
----

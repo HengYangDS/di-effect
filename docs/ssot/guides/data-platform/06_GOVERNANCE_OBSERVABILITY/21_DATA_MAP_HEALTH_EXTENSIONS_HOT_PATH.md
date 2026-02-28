@@ -58,7 +58,9 @@ Update rules (minimum):
 - Keep `health_status` aligned with `catalog.status` in the data map.
 - Store raw time-series in monitoring; keep only the latest snapshot in the data map.
 
-### Catalog/Data Map Config Example (Minimal)
+---
+
+## Catalog/Data Map Config Example (Minimal)
 
 > **Goal**: Show where `backlog_limit_rows` and optional health weight overrides live.
 
@@ -94,7 +96,5 @@ Notes:
 - Generator: `python -m tools.data_map.scripts.generate_health_overrides`.
 
 Operational anchor:
-[07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md). Schema
-reference: [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
-
----
+[../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md). Schema
+reference: [90_APPENDIX.md](../90_APPENDIX/16_APPENDIX_N_2_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).

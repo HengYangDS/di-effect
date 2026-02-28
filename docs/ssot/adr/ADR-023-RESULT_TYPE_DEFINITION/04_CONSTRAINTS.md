@@ -1,4 +1,4 @@
-# Constraints
+# ADR-023 Constraints
 
 - **Status**: Active
 
@@ -6,7 +6,8 @@
 
 - **Reference map**: [../ADR-023-RESULT_TYPE_DEFINITION.md](../ADR-023-RESULT_TYPE_DEFINITION.md)
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../../tox.ini)).
 
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 
@@ -27,9 +28,7 @@
 **Continued**:
 
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../../pyproject.toml) and
-  lock files.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../../pyproject.toml)
+  and lock files.
 - **SSOT**: Compatibility and dependency policy are defined in `tox.ini` and `pyproject.toml`; this
   ADR only references them.
-
----

@@ -17,4 +17,4 @@ Required fields (minimal):
 - decision + follow-up actions
 
 Template: see Appendix O (Access Review Template) in
-[../90_APPENDIX.md](../90_APPENDIX.md#appendix-o-access-review-template-minimal).
+[../90_APPENDIX.md](../../../90_APPENDIX/17_APPENDIX_O_ACCESS_REVIEW_TEMPLATE_MINIMAL.md).

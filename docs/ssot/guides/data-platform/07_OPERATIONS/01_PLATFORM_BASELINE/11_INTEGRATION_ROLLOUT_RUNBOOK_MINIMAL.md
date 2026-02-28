@@ -24,5 +24,3 @@ Notes:
   templates.
 - Use Appendix R for canary/rollback template (see
   [24_APPENDIX_R_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md](../../90_APPENDIX/24_APPENDIX_R_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
-
----

@@ -3,6 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
+- **Last Updated**: 2026-02-28
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-02-19
 - **Latest Version**: 2.3
@@ -99,12 +100,14 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars`
   backport with the same import path (no compat wrapper), per ADR-008.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (see
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Immutability**: Core DI components follow ADR-001; MapBackend selection/semantics follow
   ADR-029.
 - **Thread Safety**: Scope write paths follow ADR-012.

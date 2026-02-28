@@ -20,7 +20,9 @@ Notes:
 - Tier-to-signal mapping lives in Appendix Q.3 (see
   [22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md](../../90_APPENDIX/22_APPENDIX_Q_3_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
 
-### SLO Exceptions and Escalation
+---
+
+## SLO Exceptions and Escalation
 
 | Exception                  | Approval              | TTL     | Requirements              |
 | -------------------------- | --------------------- | ------- | ------------------------- |
@@ -35,7 +37,9 @@ Escalation:
 - Exceptions and incidents are logged with `release.version` and `ownership.team`.
 - Expired exceptions fail fast in prod.
 
-### Quality and Lineage Closed Loop
+---
+
+## Quality and Lineage Closed Loop
 
 > **Goal**: Guarantee that quality and lineage form a minimal closed loop.
 
@@ -59,7 +63,9 @@ Notes:
 - Data maps consume lineage events; no script content required.
 - `lineage.emitted` is emitted only when `lineage.emit=true`.
 
-### Data Map SLA and Refresh Cadence
+---
+
+## Data Map SLA and Refresh Cadence
 
 > **Goal**: Keep the data map trustworthy, fresh, and usable for operations.
 
@@ -98,7 +104,9 @@ Notes:
 - Tier targets are policy defaults; governance can raise them.
 - Staleness > 2x SLA triggers incident and re-sync.
 
-### Data Map SLA Exceptions
+---
+
+## Data Map SLA Exceptions
 
 > **Goal**: Allow controlled exceptions without breaking trust.
 
@@ -120,7 +128,9 @@ Notes:
 - Log exceptions with `release.version` and `ownership.team`.
 - Include data map staleness metrics in the exception record.
 
-### Lifecycle and Deprecation Policy
+---
+
+## Lifecycle and Deprecation Policy
 
 | Item          | Stage/Cadence  | Window/Support        | Notes                                          |
 | ------------- | -------------- | --------------------- | ---------------------------------------------- |
@@ -133,7 +143,9 @@ Notes:
 Deprecations are tied to `release.version`; adapters stay backward compatible during warn windows.
 Support windows define security and critical bug fix eligibility.
 
-### Governance, Risk, and Onboarding
+---
+
+## Governance, Risk, and Onboarding
 
 | Type    | Item           | Impact/Policy               | Mitigation/Enforcement                 |
 | ------- | -------------- | --------------------------- | -------------------------------------- |
@@ -159,5 +171,3 @@ Onboarding checklist:
 - Run a dev pipeline and validate `quality.*`.
 
 Completion requires a clean policy lint and visible audit logs.
-
----

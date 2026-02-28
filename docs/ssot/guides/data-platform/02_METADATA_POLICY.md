@@ -22,7 +22,7 @@
 Notes:
 
 - Policy keys are defined by the policy registry (`di_effect_data/policy/registry.toml`) (SSOT);
-  Appendix A in [90_APPENDIX.md](90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the
+  Appendix A in [90_APPENDIX.md](90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md) is the
   documentation mirror; CI lints strictly and runtime preserves unknown keys.
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required;
   `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
@@ -265,7 +265,8 @@ Precedence:
 | 2     | YAML overrides    | Environment-specific `source.*`/`sink.*`/metadata |
 | 3     | Runtime overrides | Orchestrator context and per-run values           |
 
-Note: Policy conflict precedence is centralized in Appendix I (see [90_APPENDIX.md](90_APPENDIX.md#appendix-i-policy-conflict-resolution)); avoid ad-hoc rules in
+Note: Policy conflict precedence is centralized in Appendix I (see
+[90_APPENDIX.md](90_APPENDIX/10_APPENDIX_I_POLICY_CONFLICT_RESOLUTION.md)); avoid ad-hoc rules in
 adapters.
 
 Notes:
@@ -276,4 +277,5 @@ Notes:
 - Keep secrets in env or secret managers, not YAML.
 - Secrets should be injected via providers and never stored in `PipelineSpec.metadata` or logs.
 - Rotate credentials and audit access outside the pipeline.
-- Source resilience patterns: see [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+- Source resilience patterns: see
+  [04_SOURCE_RESILIENCE_CHEATSHEET.md](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).

@@ -3,6 +3,7 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
+- **Last Updated**: 2026-02-28
 - **Decision Date**: 2026-01-22
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.2
@@ -94,14 +95,16 @@ This ADR defines which budgets apply.
 
 - **Core typing**: Public APIs keep explicit type hints.
 - **Boundary placement**: Configuration is an extension layer, not core.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+  [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1
   for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors (ADR-028) and must be safe-loggable (ADR-011,
   ADR-026).
 - **Backports**: Allowed; parsing uses stdlib/backports (ADR-008) when needed.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (see
+  [context_rationale.md](../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 

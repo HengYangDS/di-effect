@@ -303,8 +303,10 @@ Minimal snapshot payload (example):
 Notes:
 
 - `backlog_limit_rows` is a catalog/data map config value, not a policy key.
-- Health scoring rules live in the runbook; see [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
-- For snapshot fields, see [90_APPENDIX.md](90_APPENDIX.md#appendix-n2-data-map-health-extension-optional).
+- Health scoring rules live in the runbook; see
+  [07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+- For snapshot fields, see
+  [90_APPENDIX.md](90_APPENDIX/16_APPENDIX_N_2_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
 
 ---
 

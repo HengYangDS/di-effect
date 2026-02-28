@@ -33,5 +33,6 @@ This section is split into smaller documents.
 ## Priority Context
 
 PIT + CDC are Stage 1 deliverables in the quant platform roadmap because upstream overwrites must
-retain history. See [00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW.md#execution-roadmap---quant-platform-batch-first-pit-required)
+retain history. See
+[00_INTRO/02_OVERVIEW.md](../00_INTRO/02_OVERVIEW/16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)
 for the execution priorities and exit criteria.

@@ -23,8 +23,9 @@
 > **Metadata keys**:
 >
 > - SSOT: `di_effect_data/policy/registry.toml` (policy registry).
-> - Appendix A in [90_APPENDIX.md](../90_APPENDIX.md#appendix-a-policy-dsl---metadata-keys) is the
->   documentation mirror.
+> - Appendix A in
+>   [90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md](../90_APPENDIX/02_APPENDIX_A_POLICY_DSL_METADATA_KEYS.md)
+>   is the documentation mirror.
 > - CI enforces policy registry lint in strict mode; runtime warns and preserves unknown keys.
 > - Governance-sensitive deployments should include `audit.sink` and `ownership.team`
 >   (`ownership.contact` recommended).
@@ -68,7 +69,5 @@ This document is split into focused sections:
 - [Architecture Overview](02_OVERVIEW/21_ARCHITECTURE_OVERVIEW.md)
 - [Extensibility Contract](02_OVERVIEW/22_EXTENSIBILITY_CONTRACT.md)
 - [Resolved Questions - Logic](02_OVERVIEW/23_RESOLVED_QUESTIONS_LOGIC.md)
-
----
 
 For cross-links and navigation, use the section index above.

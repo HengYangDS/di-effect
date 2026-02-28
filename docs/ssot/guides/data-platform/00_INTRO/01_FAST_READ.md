@@ -142,7 +142,8 @@ Notes:
 
 **Continued**:
 
-- For streaming, ML features, APIs, and integration choices, see [09_STREAMING_REALTIME.md](../09_STREAMING_REALTIME.md),
+- For streaming, ML features, APIs, and integration choices, see
+  [09_STREAMING_REALTIME.md](../09_STREAMING_REALTIME.md),
   [10_FEATURE_STORE_ML.md](../10_FEATURE_STORE_ML.md),
   [11_DATA_APIS_SHARING.md](../11_DATA_APIS_SHARING.md), and
   [12_INTEGRATION_RECOMMENDATIONS.md](../12_INTEGRATION_RECOMMENDATIONS.md).
