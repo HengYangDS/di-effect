@@ -1,7 +1,7 @@
 # 05 - Phase 1: MVP Implementation - 10 Days
 
 - **Version**: 6.3 Final
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Status**: Extracted from Implementation Guide
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**:
@@ -39,10 +39,10 @@ demonstrable minimum viable product.
 flowchart LR
  subgraph P1["P1"]
  direction LR
- E["exceptions 1d"] --> R["result/core 1.5d"]
- R --> REG["registry 1d"]
- REG --> I["injector 2d"]
- I --> G["graph 2.5d"]
+ E["exceptions/base 1d"] --> R["result/base 1.5d"]
+ R --> REG["registry/registry 1d"]
+ REG --> I["injector/core 2d"]
+ I --> G["graph/core 2.5d"]
  G --> T["Tests+Docs 2d"]
  end
  classDef module fill:#fafafa,stroke:#424242,stroke-width:2px,color:#212121
@@ -51,8 +51,8 @@ flowchart LR
 
 ### Diagram Key Points
 
-1. **Dependency chain**: exceptions -> result/core -> registry -> injector -> graph, implemented in
-   order
+1. **Dependency chain**: exceptions/base -> result/base -> registry/registry -> injector/core ->
+   graph/core, implemented in order
 2. **Core modules**: 5 foundation modules form the framework base, each taking 1-2.5 days
 3. **Testing throughout**: Test immediately after each module implementation
 4. **MVP goal**: Produce a demonstrable basic DI system in 10 days
@@ -63,14 +63,14 @@ flowchart LR
 
 ## 1. Scope
 
-| Module         | Functionality                      | Effort   |
-| -------------- | ---------------------------------- | -------- |
-| exceptions.py  | Error base class (ADR-007)         | 1 day    |
-| result/core.py | Result[E, T] Monad                 | 1.5 days |
-| registry.py    | Basic registry                     | 1 day    |
-| injector.py    | Injector (SINGLETON/TRANSIENT)     | 2 days   |
-| graph.py       | Topological sort + cycle detection | 2.5 days |
-| Testing        | Core functionality tests           | 2 days   |
+| Module               | Functionality                      | Effort   |
+| -------------------- | ---------------------------------- | -------- |
+| exceptions/base.py   | Error base class (ADR-007)         | 1 day    |
+| result/base.py       | Result[E, T] Monad                 | 1.5 days |
+| registry/registry.py | Basic registry                     | 1 day    |
+| injector/core.py     | Injector (SINGLETON/TRANSIENT)     | 2 days   |
+| graph/core.py        | Topological sort + cycle detection | 2.5 days |
+| Testing              | Core functionality tests           | 2 days   |
 
 **Total**: 10 days
 
@@ -78,7 +78,7 @@ flowchart LR
 
 ## 2. Implementation Tasks
 
-### Day 1: exceptions.py - ADR-007
+### Day 1: exceptions/base.py - ADR-007
 
 **Tasks**:
 
@@ -143,7 +143,7 @@ def test_error_inheritance() -> Any:
 - [OK] Spell check returns top 3 suggestions
 - [OK] Test coverage >=95%
 
-### Day 2-2.5: result/core.py
+### Day 2-2.5: result/base.py
 
 **Tasks**:
 
@@ -197,7 +197,7 @@ def test_right_identity() -> Any:
 - [OK] unwrap/expect behavior correct; Failure raises UnwrapError carrying Result; fold for explicit
   deconstruction
 
-### Day 3-4: registry.py + injector.py
+### Day 3-4: registry/registry.py + injector/core.py
 
 **Tasks**:
 
@@ -221,7 +221,7 @@ class Registration:
     scope: Scope
 
 
-# registry.py
+# registry/registry.py
 class Registry:
     def __init__(self) -> None:
         self._registrations = map_backend()  # ADR-029
@@ -236,7 +236,7 @@ class Registry:
         self._version += 1
 
 
-# injector.py
+# injector/core.py
 class Injector:
     def resolve(self, dep_type: Any) -> Any:
         registration = self._registry.get(dep_type)
@@ -281,7 +281,7 @@ def test_transient_scope() -> Any:
 - [OK] Version management increments correctly
 - [OK] Unregistered dependency raises DependencyNotFoundError
 
-### Day 5-7: graph.py
+### Day 5-7: graph/core.py
 
 **Tasks**:
 

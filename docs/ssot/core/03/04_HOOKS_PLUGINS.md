@@ -5,7 +5,7 @@
 - **Next**: [../03/05_TESTING.md](../03/05_TESTING.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -221,7 +221,9 @@ class MyPlugin:
 
 ## 2. plugins/opentelemetry.py - extension-only
 
-> **Location**: `di-effect-observability/plugins/opentelemetry.py` (extension package).
+> **Location**:
+> `packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py` (extension
+> package).
 >
 > **Section Goal**: Implement the OpenTelemetry plugin for distributed tracing (traces), metrics,
 > slow dependency detection, and error tracking to support production observability (extension-only,
@@ -301,19 +303,22 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 
 - Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are
   present.
-- Handles events by name; see `plugins/opentelemetry.py` for full mapping.
+- Handles events by name; see
+  `packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py` for full
+  mapping.
 
 ---
 
 ## Code Statistics
 
 ```text
-Module Lines Purpose
+Module Path Purpose
 ---
-hooks.py ~145 Hook system (Pluggy)
-di-effect-observability/plugins/opentelemetry.py ~217 OpenTelemetry integration (extension-only)
+hooks/core.py Hook system (Pluggy)
+hooks/plugins.py Plugin helpers
+packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
 ---
-Total ~360 Hooks + Plugins (2 modules)
+Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
 ---
@@ -321,12 +326,13 @@ Total ~360 Hooks + Plugins (2 modules)
 ## Test Coverage Requirements
 
 ```text
-tests/di_effect_core/
-|-- unit/
-| +-- test_hooks.py # Pluggy integration, hook triggering
+tests/unit/di_effect_core/
+|-- test_hooks.py # Pluggy integration, hook triggering
+|-- test_plugins.py # plugin registration helpers
 
-tests/di_effect_observability/
-+-- test_opentelemetry.py # OTel integration, traces + metrics (extension-only)
+tests/unit/di_effect_observability/
+|-- test_opentelemetry.py # OTel integration, traces + metrics (extension-only)
+|-- test_metrics.py # metrics sinks + aggregation
 
 Coverage target: Line >=95%, Branch >=90%
 Critical paths: 100%

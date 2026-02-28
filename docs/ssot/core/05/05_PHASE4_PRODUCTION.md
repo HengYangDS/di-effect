@@ -1,7 +1,7 @@
 # 05 - Phase 4: Production Ready Implementation - 5 Days
 
 - **Version**: 6.3 Final
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Status**: Extracted from Implementation Guide
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**:
@@ -599,7 +599,7 @@ This guide covers the implementation of centralized type variable management (AD
 ### B.2 Creating types.py Core File
 
 ```python
-# src/di_effect_core/types.py
+# packages/di-effect-core/src/di_effect_core/types.py
 """
 Centralized type variable definitions for di-effect-core.
 
@@ -678,7 +678,8 @@ __all__ = [
 Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks are optional and may
 be added later.
 
-- [OK] Create `src/di_effect_core/types.py` with canonical TypeVars (R/E/T/K/etc)
+- [OK] Create `packages/di-effect-core/src/di_effect_core/types.py` with canonical TypeVars
+  (R/E/T/K/etc)
 - [OK] Add `__all__` export list
 - [OK] Migrate canonical TypeVar definitions into `types.py`
 - [OK] Update imports in core modules to use canonical TypeVars

@@ -5,7 +5,7 @@
 - **Next**: [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md)
 - **Reading Time**: 15 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -97,7 +97,7 @@ R = TypeVar("R", covariant=True)  # incorrect variance
 
 #### Type variable registry
 
-**Core type variables** (implemented in `src/di_effect_core/types.py`):
+**Core type variables** (implemented in `packages/di-effect-core/src/di_effect_core/types.py`):
 
 | Name       | Variance      | Constraint  | Usage                              | Doc reference     |
 | ---------- | ------------- | ----------- | ---------------------------------- | ----------------- |
@@ -112,7 +112,7 @@ registry (ADR-009).
 
 #### types.py design standard
 
-**File location**: `src/di_effect_core/types.py`
+**File location**: `packages/di-effect-core/src/di_effect_core/types.py`
 
 **Full implementation** (about 30 lines of core code):
 
@@ -347,6 +347,6 @@ flowchart LR
 Read [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) for
 implementation details.
 
-- **Copyright**: (c) 2026 di-effect-core Project
+- **Copyright**: (c) 2026 di-effect Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development

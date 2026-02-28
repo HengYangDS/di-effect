@@ -5,7 +5,7 @@
 - **Next**: [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -486,7 +486,7 @@ Read [../04/02_LIFECYCLE_DIAGNOSTICS.md](../04/02_LIFECYCLE_DIAGNOSTICS.md) for:
 
 - Error diagnostics enhancements
 
-- **Copyright**: (c) 2026 di-effect-core Project
+- **Copyright**: (c) 2026 di-effect Project
 
 - **License**: Apache 2.0
 

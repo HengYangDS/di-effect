@@ -5,7 +5,7 @@
 - **Reference map**:
   [guides/data-platform/00_INTRO/02_OVERVIEW.md](guides/data-platform/00_INTRO/02_OVERVIEW.md) (Dao
   -> Fa -> Shu -> Yong)
-- **Project**: di-effect-core DI+Effect framework
+- **Project**: di-effect DI+Effect framework
 - **Phase**: Design + implementation complete; release readiness in progress
 - **Back**: [../README.md](../README.md)
 
@@ -204,6 +204,7 @@ All new documents must be registered in [REGISTRY.md](REGISTRY.md) before linkin
 | 2026-02-14 | Add ADR-036 (Resource Limits Placement)                                      |
 | 2026-02-13 | Update MapBackend ADR to v1.4                                                |
 
-**For detailed document structure**, see
-[guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md). **For reading
-guidance**, see [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md).
+- **For detailed document structure**, see
+  [guides/design/02_GUIDE_ORGANIZATION.md](guides/design/02_GUIDE_ORGANIZATION.md).
+- **For reading guidance**, see
+  [guides/reference/01_QUICK_REFERENCE.md](guides/reference/01_QUICK_REFERENCE.md).

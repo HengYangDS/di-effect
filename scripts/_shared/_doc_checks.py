@@ -42,6 +42,7 @@ DOC_MODULES = 'scripts.checks.check_doc_modules'
 MARKDOWN_LINT = 'scripts.checks.check_markdown_lint'
 DOC_FRESHNESS = 'scripts.checks.check_doc_freshness'
 DOC_AUTO_BLOCKS = 'scripts.maintenance.update_doc_auto_blocks'
+DOC_REFERENCE_BREAKS = 'scripts.maintenance.normalize_markdown_reference_breaks'
 VALE_RUN = 'scripts.run.run_vale'
 
 MARKDOWNLINT_CONFIG = '.config/lint/markdown/.markdownlint-cli2.yaml'
@@ -165,6 +166,10 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         _make_step(
             'Check doc auto blocks',
             build_module_command(DOC_AUTO_BLOCKS, '--check'),
+        ),
+        _make_step(
+            'Check reference breaks',
+            build_module_command(DOC_REFERENCE_BREAKS, '--check'),
         ),
         _make_step(
             'Check doc freshness',

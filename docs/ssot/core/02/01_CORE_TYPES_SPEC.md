@@ -5,7 +5,7 @@
 - **Next**: [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -1062,7 +1062,7 @@ Read [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md) for:
 
 - Type system summary
 
-- **Copyright**: (c) 2026 di-effect-core Project
+- **Copyright**: (c) 2026 di-effect Project
 
 - **License**: Apache 2.0
 

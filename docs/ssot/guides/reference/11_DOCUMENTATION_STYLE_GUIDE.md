@@ -36,6 +36,8 @@
 - Keep paragraphs short; avoid multi-screen paragraphs.
 - Use one blank line between paragraphs.
 - Do not use trailing spaces for line breaks unless intentional.
+- Do not rely on soft line wraps for visible line breaks; use list items or separate paragraphs when
+  you need distinct lines (especially in headers and footers).
 - End every file with a single newline; no trailing blank lines.
 
 ### Lists

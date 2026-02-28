@@ -3,7 +3,7 @@
 - **Document Series**: 00 Overview (Appendix)
 - **Parent**: [02_EXAMPLES_FAQ.md](02_EXAMPLES_FAQ.md)
 - **Status**: Complete
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -516,6 +516,6 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 | **Scope**        | Dependency lifecycle strategy                                         |
 | **Lazy[T]**      | Lazy proxy (breaks cycles)                                            |
 
-- **Copyright**: (c) 2026 di-effect-core Project
+- **Copyright**: (c) 2026 di-effect Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development

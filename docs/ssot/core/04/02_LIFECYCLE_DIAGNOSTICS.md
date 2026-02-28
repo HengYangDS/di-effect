@@ -5,7 +5,7 @@
 - **Next**: [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md)
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -794,6 +794,6 @@ class HealthCheck:
 Read [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md) for the phased
 implementation plan.
 
-- **Copyright**: (c) 2026 di-effect-core Project
+- **Copyright**: (c) 2026 di-effect Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development

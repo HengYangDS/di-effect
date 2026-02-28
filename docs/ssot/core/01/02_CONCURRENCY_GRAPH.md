@@ -5,7 +5,7 @@
 - **Next**: [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-08
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -39,55 +39,50 @@ Developers who need to understand the internal module layout and extension mecha
 
 ### 6.1 Internal module structure
 
-**`di_effect_core/`** modules:
+**`packages/di-effect-core/src/di_effect_core/`** modules:
 
 - **`__init__.py`** - public API exports
 - Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`,
   `Scope`, `Error`, `Lazy`
 - TypeVars are **not** re-exported; import from `di_effect_core.types` (ADR-009)
 - **`types.py`** - core TypeVar registry (ADR-009)
+- **`typing/`** - typing helpers (see `typing/utils.py`)
 - **`result/`** - Layer 0: Result[E, T]
-- Modules: `core.py`, `safe.py`, `logging.py`, `extensions.py`
+- Modules: `base.py`, `safe.py`, `logging.py`, `combinators.py`, `outcomes.py`, `inspectors.py`,
+  `helpers.py`
 - Dependencies: `di_effect_compat` (compat modules), `pyrsistent`
 
 **Continued**:
 
-- **`effect.py`** - Layer 1: Effect[R, E, T]
-- Class: `Effect`
-- Dependencies: `di_effect_compat` (compat modules)
-- **`computation.py`** - Layer 2: Computation[R, E, T]
-- Class: `Computation`
-- Dependencies: `effect.py`, `compat.cache.cached_property`
-- **`registry.py`** + **`scope.py`** - Layer 3: Registry/Scope
+- **`runtime/`** - Layer 1: Effect[R, E, T]
+- Modules: `effect.py`, `di.py`, `lazy.py`, `wrapping.py`
+- **`computation/`** - Layer 2: Computation[R, E, T]
+- Module: `core.py`
+- **`registry/`** - Layer 3: Registry metadata
+- Modules: `registry.py`, `builder.py`, `registration.py`, `scope.py`
+- **`scope/`** - Layer 3: Scope lifecycle + context
+- Modules: `manager.py`, `state.py`, `context.py`, `builder.py`, `sync_ops.py`, `async_ops.py`
 
 **Continued**:
 
-- Dependency management, lifecycle strategy, version tracking
-- **`injector.py`** - Layer 4: Injector
-- Class: `Injector`
-- Dependencies: `computation.py`, `graph.py`, `registry.py`, `scope.py`, `exceptions`
-- **`injector/threading.py`** - Thread-safe injector
-- Class: `ThreadSafeInjector` (lock-free reads, locked Scope writes)
-- **`injector/asyncio.py`** - Async injector
+- **`injector/`** - Layer 4: Injector
+- Modules: `core.py`, `threading.py`, `asyncio.py`, `resolution.py`, `config.py`, `metrics.py`
+- Subpackages: `plan_cache/`, `plan_ops/`, `resolve_ops/`
+- **`graph/`** - DependencyGraph
+- Modules: `core.py`, `models.py`
+- **`exceptions/`** - Exception system (ADR-007)
+- Modules: `base.py`, `missing.py`, `cycle.py`, `resource.py`, `scope.py`, `contract.py`,
+  `injection.py`, `optional.py`, `config.py`
+- **`compiler/`** - ExecutionPlan and spec plan (ADR-013)
+- Modules: `core.py`, `spec_plan.py`
 
-**Continued**:
+**Support modules**:
 
-- Class: `AsyncInjector` (run is awaitable)
-- **`graph.py`** - DependencyGraph
-- Class: `DependencyGraph`
-- Dependencies: `pyrsistent` (pmap, pset)
-- **`exceptions.py`** - Exception system (ADR-007)
-- Definitions: `Error`, `DependencyNotFoundError`, `DependencyCycleError`, `InvalidScopeError` --
-  **`compiler.py`** - ExecutionPlan (ADR-013)
-
-**Continued**:
-
-- Class: `ExecutionPlan`
-- Dependencies: `computation.py`, `keys.py`, `lazy.py`, `registry.py`, `result/core.py`
-- **`hooks.py`** - Hook system
-- **`lazy.py`** - Lazy[T]
-- **`types.py`** - shared types (TypeVars, Protocols)
-- **OpenTelemetry plugin** - extension-only (di-effect-observability)
+- **`hooks/`**, **`keys/`**, **`policy/`**, **`config/`**, **`diagnostics/`**, **`serde/`**,
+  **`optional/`**, **`concurrency/`**, **`collections/`**, **`markers/`**, **`normalize/`**,
+  **`events/`**
+- **OpenTelemetry plugin** - extension-only
+  (`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`)
 
 ### 6.2 Dependency graph
 
@@ -98,46 +93,46 @@ flowchart LR
  direction TB
  subgraph Layer0["Layer 0"]
  direction TB
- result_core["result/ core.py"]
+ result_base["result/base.py"]
  end
  subgraph Layer1["Layer 1"]
  direction TB
- effect["effect.py"]
+ effect_runtime["runtime/effect.py"]
  end
  subgraph Layer2["Layer 2"]
  direction TB
- computation["computation.py"]
+ computation_core["computation/core.py"]
  end
  subgraph Layer3["Layer 3"]
  direction TB
- registry["registry.py"]
- scope["scope.py"]
+ registry_core["registry/registry.py"]
+ scope_manager["scope/manager.py"]
  end
  subgraph Layer4["Layer 4"]
  direction TB
- injector["injector.py"]
- compiler["compiler.py"]
+ injector_core["injector/core.py"]
+ compiler_core["compiler/core.py"]
  end
  end
  subgraph Support["Support"]
  direction TB
- graph_mod["graph.py"]
- exceptions["exceptions.py"]
+ graph_core["graph/core.py"]
+ exceptions_base["exceptions/base.py"]
  end
  subgraph External["External"]
  direction TB
- compat_attrs["compat attrs"]
+ compat_attrs["di_effect_compat"]
  pyrsistent["pyrsistent"]
  end
- result_core --> effect --> computation --> injector
- computation --> registry
- registry --> injector
- scope --> injector
- graph_mod --> injector
- exceptions --> injector
- effect --> compat_attrs
- result_core --> compat_attrs
- result_core --> pyrsistent
+ result_base --> effect_runtime --> computation_core --> injector_core
+ computation_core --> registry_core
+ registry_core --> injector_core
+ scope_manager --> injector_core
+ graph_core --> injector_core
+ exceptions_base --> injector_core
+ effect_runtime --> compat_attrs
+ result_base --> compat_attrs
+ result_base --> pyrsistent
  graph_mod --> pyrsistent
  classDef layer1 fill:#fafafa,stroke:#424242,stroke-width:2px,color:#212121
  classDef layer2 fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#212121
@@ -336,6 +331,6 @@ This architecture fully implements the ADR decisions:
 Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) for full type definitions and monad
 laws.
 
-- **Copyright**: (c) 2026 di-effect-core Project
+- **Copyright**: (c) 2026 di-effect Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development

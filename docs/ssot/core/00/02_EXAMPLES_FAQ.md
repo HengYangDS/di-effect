@@ -5,7 +5,7 @@
 - **Next**: [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) - Layers and DSL design
 - **Reading Time**: 25 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -147,7 +147,7 @@ See [../05/01_IMPLEMENTATION_GUIDE.md](../05/01_IMPLEMENTATION_GUIDE.md):
 
 ### 9.3 Contribute
 
-Development is in the `di-effect-core` repository. Clone the repo and enter it, then:
+Development happens in the `di-effect` monorepo. Clone the repo and enter it, then:
 
 ```bash
 # Install dev dependencies

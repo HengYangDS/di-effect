@@ -5,7 +5,7 @@
 - **Next**: [../04/01_COMPILATION_CACHE.md](../04/01_COMPILATION_CACHE.md)
 - **Reading Time**: 30 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -330,42 +330,40 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ### 4.1 ADR implementation checklist
 
-| ADR | Decision                      | Location                                                              |
-| --- | ----------------------------- | --------------------------------------------------------------------- |
-| 001 | Immutability                  | di_effect_compat.attrs.frozen + pyrsistent (result/core.py, graph.py) |
-| 002 | Five-layer architecture       | result/effect/computation/registry/injector                           |
-| 004 | Injector.run() returns Result | injector.py                                                           |
-| 005 | Scope abstraction             | scope.py (ScopeManager + contextvars)                                 |
-| 007 | Exception system              | exceptions.py (Error + subclasses)                                    |
-| 008 | Backports integration         | computation.py, injector/asyncio.py                                   |
-| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                  |
-| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                           |
-| 013 | Progressive compilation       | compiler.py, injector.py                                              |
-| 015 | OpenTelemetry plugin          | hooks.py + di-effect-observability (extension-only)                   |
-| 018 | Graph export + visualization  | graph.py (Mermaid/JSON/stats; ADR-019 superseded)                     |
-| 023 | Result type definition        | result/core.py                                                        |
-| B-3 | Lazy[T] cycle breaking        | lazy.py (lazy-object-proxy)                                           |
+| ADR | Decision                      | Location                                                                                              |
+| --- | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 001 | Immutability                  | di_effect_compat.attrs.frozen + collections/pmap.py (result/, graph/)                                 |
+| 002 | Five-layer architecture       | result/ + runtime/effect.py + computation/core.py + registry/ + injector/                             |
+| 004 | Injector.run() returns Result | injector/core.py                                                                                      |
+| 005 | Scope abstraction             | scope/manager.py + scope/state.py                                                                     |
+| 007 | Exception system              | exceptions/ (base.py + subclasses)                                                                    |
+| 008 | Backports integration         | computation/core.py, injector/asyncio.py                                                              |
+| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                                                  |
+| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                                                           |
+| 013 | Progressive compilation       | compiler/core.py + injector/plan_ops                                                                  |
+| 015 | OpenTelemetry plugin          | hooks/core.py + packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py |
+| 018 | Graph export + visualization  | graph/core.py (Mermaid/JSON/stats)                                                                    |
+| 023 | Result type definition        | result/base.py                                                                                        |
+| B-3 | Lazy[T] cycle breaking        | runtime/lazy.py (lazy-object-proxy)                                                                   |
 
 ### 4.2 Code statistics
 
 ```text
-Module Lines Purpose
+Module Path Purpose
 ---
-exceptions.py ~120 Exception system (spellcheck + cycle detection)
-result/core.py ~90 Result[E, T] monad
-effect.py ~50 Effect[R, E, T] monad (Layer 1)
-computation.py ~100 Computation[R, E, T] (Layer 2)
-graph.py ~150 Dependency graph + Mermaid/JSON + stats
-registry.py ~130 Registry + versioning (ADR-013)
-injector.py ~80 Base injector
-injector/threading.py ~40 Thread-safe injector (Scope writes locked)
-injector/asyncio.py ~100 Async injector (asyncio.gather)
-scope.py ~100 Scope management (contextvars)
-lazy.py ~70 Lazy[T] resolution
-hooks.py ~130 Hook system (Pluggy)
-di-effect-observability/plugins/opentelemetry.py ~220 OpenTelemetry integration (extension-only)
+exceptions/ Error taxonomy + context
+result/ Result base + combinators
+runtime/effect.py Effect composition
+computation/core.py Computation metadata
+graph/ Graph analysis + export
+registry/ Registry + versioning
+injector/ Core injector + thread/async variants
+scope/ Scope manager + helpers
+runtime/lazy.py Lazy[T] resolution
+hooks/ Hook system (Pluggy)
+packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
 ---
-Total ~1380 Core implementation (13 modules)
+Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
 ### 4.3 Type checking
