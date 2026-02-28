@@ -8,7 +8,7 @@
 
 ## Summary
 
-- Add codespell, vale, and lychee to the doc check pipeline when available.
+- Add codespell and vale when available; require lychee for external link checks.
 - Reduce duplicate markdown checks now covered by markdownlint rules.
 - Update SSOT docs to reflect revised checks and tooling baseline.
 
@@ -28,7 +28,7 @@
 
 ## Spec Delta
 
-- Doc checks now run codespell + vale + lychee when installed; skipped otherwise.
+- Doc checks now run codespell + vale when installed; lychee is required.
 - Markdownlint owns inline HTML and horizontal rule enforcement; custom checks focus on
   SSOT-specific rules.
 
@@ -37,6 +37,7 @@
 ## Risks
 
 - Environments without vale/codespell will skip prose checks (doc checks still pass).
+- Missing lychee fails full doc checks.
 - External link checks can be slower or flaky depending on network conditions.
 - Changes rely on markdownlint configuration staying enabled for overlap rules.
 
@@ -50,4 +51,4 @@
 
 ## Migration Notes
 
-- Install vale, codespell, and lychee to enable full prose checks in doc gates.
+- Install vale and codespell for prose checks; lychee is required for full doc checks.

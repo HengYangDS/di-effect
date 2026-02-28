@@ -6,6 +6,7 @@
 
 import importlib.util
 import os
+import sys
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -17,6 +18,7 @@ from scripts._shared._doc_utils import SSOT_DIRNAME
 from scripts._shared._lint_paths import CODESPELL_CONFIG
 from scripts._shared._tooling import build_module_command
 from scripts._shared._tooling import find_executable
+from scripts._shared._tooling import require_executable
 
 # ============================================================================
 # Exports
@@ -271,9 +273,16 @@ def _build_lychee_command(
     rel_docs: Sequence[str],
     rel_all: Sequence[str],
 ) -> Optional[List[str]]:
-    exe = find_executable('lychee')
+    exe = require_executable(
+        'lychee',
+        install_hint='Install lychee to enable external link checks.',
+    )
     if not exe:
-        return None
+        return [
+            sys.executable,
+            '-c',
+            "import sys; print('lychee is required for doc checks'); sys.exit(1)",
+        ]
     targets = list(rel_docs) if rel_docs else list(rel_all) if rel_all else list(DOCS_SCOPE)
     if not targets:
         return None

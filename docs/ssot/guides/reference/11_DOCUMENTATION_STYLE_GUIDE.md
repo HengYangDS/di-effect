@@ -113,7 +113,8 @@ These are already wired into the repo and are the default path:
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   `.config/lint/markdown/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
-- External link check: `lychee` (config `.config/tooling/docs/lychee.toml`, runs when installed).
+- External link check: `lychee` (config `.config/tooling/docs/lychee.toml`, required for full doc
+  checks).
 - Spelling: `codespell` (config `.config/lint/prose/codespell.ini`).
 - Prose lint: `python -m scripts.run.run_vale --include-ssot` (config
   `.config/lint/prose/vale.ini`).
@@ -138,8 +139,8 @@ Notes:
   passthroughs.
 - Override Mermaid CLI config with `--mermaid-config` when needed.
 - Mermaid render requires mermaid-cli (`mmdc`) or an `npx`-resolvable install.
-- `run_doc_checks` runs codespell + vale + lychee when available; if the tools are not installed,
-  those steps are skipped.
+- `run_doc_checks` runs codespell + vale when available; lychee is required and fails doc checks
+  when missing.
 
 ---
 
