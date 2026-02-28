@@ -28,8 +28,7 @@
 ## DDB-01.02 Version Baseline and Sources
 
 - Baseline facts and limits: per DDB-01.09 in `version_facts.md`.
-- Sources: Official documentation and release notes in DDB-90.01 in
-  `../90_references/README.md`.
+- Sources: Official documentation and release notes in DDB-90.01 in `../90_references/README.md`.
 - Revalidate the baseline on each new release.
 - Other versioned references in this research set assume this baseline.
 - Python API release notes baseline is 3.0.3, which drops Python 3.6 and 3.7; confirm runtime impact

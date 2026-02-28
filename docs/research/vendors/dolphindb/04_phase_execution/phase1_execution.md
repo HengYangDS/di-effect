@@ -19,6 +19,5 @@ Steps:
 
 Minimum acceptance:
 
-- Use the quantified thresholds per DDB-07.05 in
-  `../02_poc_planning/acceptance_metrics.md`; document deviations and
-  waivers.
+- Use the quantified thresholds per DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`;
+  document deviations and waivers.

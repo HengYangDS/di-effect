@@ -521,12 +521,12 @@ Key takeaways:
 - Registry controls approval and promotion.
 - Events provide auditability.
 
-| Endpoint            | Method | Purpose               | Fields                                                    |
-| ------------------- | ------ | --------------------- | --------------------------------------------------------- |
-| `/scripts/register` | POST   | Register script       | `script.id`, `script.path`, `script.hash`, `script.owner` |
-| `/scripts/approve`  | POST   | Approve for promotion | `script.id`, `approver`, `tag`                            |
-| `/scripts/metadata` | GET    | Fetch metadata        | `script.id` -> metadata                                   |
-| `/scripts/resolve`  | GET    | Resolve content       | `script.id` -> path/hash                                  |
+| Endpoint                    | Method | Purpose               | Fields                                                    |
+| --------------------------- | ------ | --------------------- | --------------------------------------------------------- |
+| `/script-registry/register` | POST   | Register script       | `script.id`, `script.path`, `script.hash`, `script.owner` |
+| `/script-registry/approve`  | POST   | Approve for promotion | `script.id`, `approver`, `tag`                            |
+| `/script-registry/metadata` | GET    | Fetch metadata        | `script.id` -> metadata                                   |
+| `/script-registry/resolve`  | GET    | Resolve content       | `script.id` -> path/hash                                  |
 
 Events:
 

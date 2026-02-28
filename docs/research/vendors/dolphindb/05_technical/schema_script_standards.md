@@ -15,7 +15,6 @@
 ### DDB-06.05.02 Script and job conventions
 
 - Align job metadata with GOV-05.03 in `../../../platform/governance/05_access/job_governance.md`
-  and metadata registration per DDB-10.01.03 in
-  `../08_operations/metadata_isolation.md`.
+  and metadata registration per DDB-10.01.03 in `../08_operations/metadata_isolation.md`.
 - Batch jobs run in batch pools; streaming logic must be replayable.
 - Job names include data domain and version, matching dataset naming.

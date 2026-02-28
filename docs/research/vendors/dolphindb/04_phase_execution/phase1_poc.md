@@ -30,11 +30,9 @@ Deliverables:
 
 Gate:
 
-- acceptance thresholds met (DDB-07.05 in
-  `../02_poc_planning/acceptance_metrics.md`) and evidence pack
-  reviewed
+- acceptance thresholds met (DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`) and evidence
+  pack reviewed
 
 Timebox:
 
-- typical 2-4 weeks; per DDB-07.08 in
-  `../02_poc_planning/execution_cadence.md` for cadence
+- typical 2-4 weeks; per DDB-07.08 in `../02_poc_planning/execution_cadence.md` for cadence

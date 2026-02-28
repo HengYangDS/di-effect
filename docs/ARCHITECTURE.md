@@ -17,7 +17,7 @@ documentation under ssot/. Reference map:
 
 ## Dao -> Fa -> Shu -> Yong Map
 
-- Dao (principles): SSOT rules + ADRs; see ssot/adr/README.md and
+- Dao (principles): SSOT rules + ADRs; see ssot/adr/ADR_INDEX.md and
   ssot/planning/00/04_FULL_PICTURE_PROGRESS.md.
 - Fa (runtime contracts): Result/Effect/Computation + DI graph; packages/di-effect-core; see
   ssot/core/01/01_LAYERS_DSL.md.
@@ -47,7 +47,7 @@ ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md.
 - SSOT index: ssot/README.md
 - Core architecture: ssot/core/01/01_LAYERS_DSL.md
 - Concurrency and graph model: ssot/core/01/02_CONCURRENCY_GRAPH.md
-- ADR index: ssot/adr/README.md
+- ADR index: ssot/adr/ADR_INDEX.md
 - Design style guide: ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
 - Runbook registry: ssot/guides/reference/05_RUNBOOK_REGISTRY.md (canonical commands)
 

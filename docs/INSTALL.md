@@ -116,7 +116,8 @@ pip install -e packages/di-effect-core \
 ```bash
 cd di-effect
 git fetch origin
-git checkout v0.3.1  # or latest tag
+git tag --list
+git checkout v0.3.0  # replace with the latest tag from the list
 ```
 
 ### Method 3: Internal PyPI (If Configured)

@@ -53,8 +53,7 @@ Notes:
   `../02_poc_planning/acceptance_metrics.md` for gold tiers.
 - Resolve `governance_6_2_default` to the rate limits per GOV-06.02 in
   `../../../platform/governance/06_sla/sla_contracts.md`.
-- Changes follow gates and rollback (per DDB-10.03 in
-  `../08_operations/release_management.md`).
+- Changes follow gates and rollback (per DDB-10.03 in `../08_operations/release_management.md`).
 
 ### DDB-11.05.04 Versioning and deprecation
 

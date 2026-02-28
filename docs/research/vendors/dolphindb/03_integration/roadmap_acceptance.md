@@ -2,8 +2,7 @@
 
 ## DDB-03.06 Delivery Roadmap and Milestones
 
-- Use the detailed phase plan per DDB-17.09 in
-  `../04_phase_execution/README.md` as the canonical
+- Use the detailed phase plan per DDB-17.09 in `../04_phase_execution/README.md` as the canonical
   roadmap (0-4).
 
 - Architecture outputs feed Phase 0/1 deliverables: data inventory, partition templates, baseline

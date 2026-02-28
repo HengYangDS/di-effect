@@ -35,9 +35,9 @@
 ### Section Indexes
 
 - **[Core Design](core/README.md)** - Runtime architecture (24 docs)
-- **[ADRs](adr/README.md)** - Architecture Decision Records (41 docs)
-- **[Guides](guides/README.md)** - Developer guides (87 docs)
-- **[Planning](planning/README.md)** - Roadmap and execution (6 docs)
+- **[ADRs](adr/README.md)** - Architecture Decision Records (43 docs)
+- **[Guides](guides/README.md)** - Developer guides (89 docs)
+- **[Planning](planning/README.md)** - Roadmap and execution (7 docs)
 
 ---
 
@@ -59,7 +59,7 @@
 
 **Entry**: [core/README.md](core/README.md)
 
-### Architecture Decision Records (41 documents)
+### Architecture Decision Records (43 documents)
 
 **Purpose**: Formal architecture decisions
 
@@ -80,7 +80,7 @@ Key ADRs:
 
 **Template**: [ADR_TEMPLATE.md](adr/templates/ADR_TEMPLATE.md)
 
-### Guides (87 documents)
+### Guides (89 documents)
 
 **Purpose**: Developer guides and best practices
 
@@ -90,12 +90,12 @@ Key ADRs:
 | **Design**        | 3         | Style guides, documentation organization         |
 | **Usage**         | 9         | Code examples, migration, enterprise positioning |
 | **FP**            | 2         | Functional programming patterns                  |
-| **Performance**   | 7         | Benchmarks, tuning, monitoring                   |
-| **Data Platform** | 50        | Data engineering patterns and POCs               |
+| **Performance**   | 8         | Benchmarks, tuning, monitoring                   |
+| **Data Platform** | 51        | Data engineering patterns and POCs               |
 
 **Entry**: [guides/README.md](guides/README.md)
 
-### Planning (6 documents)
+### Planning (7 documents)
 
 **Purpose**: Roadmap and execution tracking
 

@@ -23,10 +23,10 @@ Interactive Jupyter notebooks for hands-on learning of di-effect patterns.
 ### 1. Install Jupyter (Optional)
 
 ```bash
-# Install with notebook dependencies
-pip install -e ".[notebooks]"
+# Install core + data packages (from repo)
+pip install -e packages/di-effect-core -e packages/di-effect-data
 
-# Or manually
+# Install Jupyter
 pip install jupyter ipykernel
 ```
 

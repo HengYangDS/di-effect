@@ -10,7 +10,7 @@ research archive, and provides role-based entry points.
 | Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
 | ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
 | New Developer       | [QUICKSTART.md](QUICKSTART.md)                                   | 15 min | [Quick Start Guide](ssot/core/00/01_QUICK_START.md) -> [Code Examples](ssot/guides/usage/01_CODE_EXAMPLES.md)             |
-| Technical Architect | [ARCHITECTURE.md](ARCHITECTURE.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/README.md)                                        |
+| Technical Architect | [ARCHITECTURE.md](ARCHITECTURE.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
 | Product Manager     | [Project Status](ssot/core/00/00_STATUS.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
 | SRE / DevOps        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS/README.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
 | Release Manager     | [Release Hub](release/README.md)                                 | 10 min | [CHANGELOG](release/CHANGELOG.md) -> [Release Guide](release/GITLAB_RELEASE_GUIDE.md)                                     |
@@ -30,7 +30,7 @@ Purpose: formal, binding, versioned design decisions and specifications.
 - Usage: foundation for code implementation and architecture review
 - Entry points:
   - [Core Design](ssot/core/README.md) - runtime architecture
-  - [ADRs](ssot/adr/README.md) - architecture decision records
+  - [ADRs](ssot/adr/ADR_INDEX.md) - architecture decision records
   - [Guides](ssot/guides/README.md) - developer guides
   - [Planning](ssot/planning/README.md) - roadmap and execution
 
@@ -62,20 +62,20 @@ Research (Exploration) -> POC Validation -> Evidence Pack -> SSOT Proposal -> AD
 
 | Section          | Files | Purpose                             | Entry Point                                                    |
 | ---------------- | ----- | ----------------------------------- | -------------------------------------------------------------- |
-| Core Design      | 18    | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
-| ADRs             | 36    | Architecture decisions              | [adr/README.md](ssot/adr/README.md)                            |
-| Reference Guides | 10    | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
-| Usage Guides     | 3     | Code examples, migration            | [usage/README.md](ssot/guides/usage/README.md)                 |
-| Data Platform    | 50+   | Data engineering patterns           | [data-platform/README.md](ssot/guides/data-platform/README.md) |
-| Performance      | 6     | Benchmarks, tuning, monitoring      | [perf/README.md](ssot/guides/perf/README.md)                   |
-| Design           | 2     | Style guides, organization          | [design/README.md](ssot/guides/design/README.md)               |
+| Core Design      | 24    | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
+| ADRs             | 43    | Architecture decisions              | [ADR_INDEX.md](ssot/adr/ADR_INDEX.md)                          |
+| Reference Guides | 15    | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
+| Usage Guides     | 9     | Code examples, migration            | [usage/README.md](ssot/guides/usage/README.md)                 |
+| Data Platform    | 51    | Data engineering patterns           | [data-platform/README.md](ssot/guides/data-platform/README.md) |
+| Performance      | 8     | Benchmarks, tuning, monitoring      | [perf/README.md](ssot/guides/perf/README.md)                   |
+| Design           | 3     | Style guides, organization          | [design/README.md](ssot/guides/design/README.md)               |
 
 ### Research Documentation (Exploratory)
 
 | Section    | Files | Purpose                             | Entry Point                                                    |
 | ---------- | ----- | ----------------------------------- | -------------------------------------------------------------- |
-| DolphinDB  | 128   | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
-| Governance | 87    | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
+| DolphinDB  | 145   | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
+| Governance | 102   | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
 
 ---
 
@@ -83,7 +83,7 @@ Research (Exploration) -> POC Validation -> Evidence Pack -> SSOT Proposal -> AD
 
 ### Add a New Feature
 
-1. Review related ADRs: [ADR Index](ssot/adr/README.md)
+1. Review related ADRs: [ADR Index](ssot/adr/ADR_INDEX.md)
 2. Check core types: [Core Types Spec](ssot/core/02/01_CORE_TYPES_SPEC.md)
 3. Follow implementation guide: [Implementation Guide](ssot/core/05/01_IMPLEMENTATION_GUIDE.md)
 4. Write tests: [Testing Strategy](ssot/guides/reference/04_TESTING_STRATEGY.md)
@@ -168,15 +168,17 @@ python -m scripts.run.run_policy
 
 ## Documentation Statistics
 
-- Total documents: 397 markdown/RST files
-- SSOT documents: 144 files (core, ADRs, guides, planning)
+Counts exclude generated docs under `docs/_generated/`, `docs/_static/`, and `docs/_templates/`.
+
+- Total documents: 439 markdown/RST files
+- SSOT documents: 172 files (core, ADRs, guides, planning)
 - Research documents: 249 files (DolphinDB, governance)
-- README navigation files: 47 files
-- Total directories: 61 directories
-- Largest documents:
-  - Implementation Guide: 1875 lines
-  - Code Examples: 1790 lines
-  - Data Platform Appendix: 1446 lines
+- README navigation files: 49 files
+- Total directories: 64 directories
+- Largest documents (by line count):
+  - Data Platform Appendix: 1513 lines
+  - Reliability Integration: 1243 lines
+  - Migration Guide: 1203 lines
 
 ---
 
