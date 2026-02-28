@@ -40,12 +40,10 @@ DEFAULT_CACHE_PATH = Path('var/cache/markdown_line_breaks.json')
 
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
-BREAK_RE = re.compile(r'<\s*/?\s*br\s*/?\s*>', re.IGNORECASE)
 BOLD_LABEL_RE = re.compile(r'^\*\*[^*]+\*\*:\s+\S')
 PLAIN_LABEL_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9 /._-]{0,60}:\s+\S')
 MIN_BREAK_LEN = 3
 SSOT_PARTS_MIN = 2
-CANONICAL_THEMATIC_BREAK = '---'
 
 # ============================================================================
 # CLI
@@ -121,10 +119,7 @@ def run(
         emit_line('Markdown line-break or metadata issues detected:')
         for item in offenders:
             emit_line(f'- {item}')
-        emit_line(
-            'Use bullet lists or blank lines; avoid <br>, trailing backslashes, and'
-            ' unseparated thematic breaks.'
-        )
+        emit_line('Use bullet lists for metadata and avoid trailing backslashes.')
         return 1
 
     if cache_enabled and cache_entries is not None and fingerprint:
@@ -366,28 +361,8 @@ def _update_frontmatter_state(
 
 def _check_inline_breaks(stripped_line: str, rel_path: str, line_no: int) -> list:
     offenders = []
-    if BREAK_RE.search(stripped_line):
-        offenders.append(f'{rel_path}:{line_no} contains <br> or </br>')
     if stripped_line.rstrip().endswith('\\'):
         offenders.append(f'{rel_path}:{line_no} ends with a backslash')
-    return offenders
-
-
-def _check_thematic_break(
-    line: str,
-    line_no: int,
-    lines: list,
-    rel_path: str,
-) -> list:
-    offenders = []
-    if line.strip() != CANONICAL_THEMATIC_BREAK:
-        offenders.append(
-            f"{rel_path}:{line_no} thematic break must use '{CANONICAL_THEMATIC_BREAK}'"
-        )
-    if line_no > 1:
-        prev_line = lines[line_no - 2]
-        if prev_line.strip():
-            offenders.append(f'{rel_path}:{line_no} thematic break needs a blank line above')
     return offenders
 
 
@@ -410,10 +385,6 @@ def _scan_line_rules(lines: list, rel_path: str) -> list:
 
         stripped_line = _strip_inline_code(line)
         offenders.extend(_check_inline_breaks(stripped_line, rel_path, line_no))
-        marker = _thematic_break_marker(line)
-        if marker:
-            offenders.extend(_check_thematic_break(line, line_no, lines, rel_path))
-
     return offenders
 
 

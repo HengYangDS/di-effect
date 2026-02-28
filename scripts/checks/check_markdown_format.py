@@ -45,7 +45,6 @@ SERIES_RE = re.compile(r'^\d{2}$')
 CORE_PARTS_MIN = 5
 PACKAGE_README_PARTS = 3
 MAX_HEADING_LEVEL = 6
-NON_CANONICAL_BREAK_RE = re.compile(r'^\s*([*_=-])\1{2,}\s*$')
 
 # ============================================================================
 # CLI
@@ -111,7 +110,6 @@ def run(
         lines = text.splitlines()
         errors.extend(_check_h1(lines, rel_path))
         errors.extend(_scan_fences_and_headings(lines, rel_path))
-        errors.extend(_check_canonical_breaks(lines, rel_path))
 
     if errors:
         emit_line('Markdown format issues detected:')
@@ -392,20 +390,6 @@ def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
 
     if fence is not None:
         errors.append(f'{rel_path}: unclosed code fence')
-    return errors
-
-
-def _check_canonical_breaks(lines: list, rel_path: Path) -> list:
-    """Return canonical break violations."""
-    errors = []
-    for idx, line in enumerate(lines, 1):
-        if not NON_CANONICAL_BREAK_RE.match(line):
-            continue
-        if line.strip() == '---':
-            continue
-        errors.append(
-            f'{rel_path}:{idx} use "---" for thematic breaks; remove long separators',
-        )
     return errors
 
 

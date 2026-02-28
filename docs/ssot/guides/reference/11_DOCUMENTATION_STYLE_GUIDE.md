@@ -1,7 +1,7 @@
 # Documentation Style Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-02-28
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 - **Back**: [README.md](README.md)
@@ -113,6 +113,9 @@ These are already wired into the repo and are the default path:
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   `.config/lint/markdown/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
+- Spelling: `codespell` (config `.config/lint/prose/codespell.ini`).
+- Prose lint: `python -m scripts.run.run_vale --include-ssot` (config
+  `.config/lint/prose/vale.ini`).
 - Size check: `python -m scripts.checks.check_doc_size`.
 - EOF cleanup: `python -m scripts.maintenance.normalize_markdown_eof`.
 - Thematic break cleanup: `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.
@@ -134,13 +137,14 @@ Notes:
   passthroughs.
 - Override Mermaid CLI config with `--mermaid-config` when needed.
 - Mermaid render requires mermaid-cli (`mmdc`) or an `npx`-resolvable install.
+- `run_doc_checks` runs codespell + vale when available; if the tools are not installed, those steps
+  are skipped.
 
 ---
 
 ## Recommended Modern Tools (Optional)
 
-- `vale`: prose linting (terminology and style consistency).
-- `cspell`: spelling checks across docs and code.
+- `cspell`: spelling checks across docs and code (alternative to codespell).
 - `lychee`: link checker with caching and exclusions.
 
 Use these if you want stricter editorial enforcement beyond the repo baseline.

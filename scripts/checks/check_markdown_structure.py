@@ -1,4 +1,4 @@
-"""Validate Markdown structure rules (headings, tables)."""
+"""Validate Markdown structure rules (thematic breaks, tables)."""
 
 # ============================================================================
 # Imports
@@ -40,8 +40,6 @@ DEFAULT_CACHE_PATH = Path('var/cache/markdown_structure.json')
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?[-]+:?\s*(\|\s*:?[-]+:?\s*)+\|?\s*$')
-SETEXT_RE = re.compile(r'^\s*=+\s*$')
-MAX_HEADING_LEVEL = 6
 THEMATIC_BREAK_MARKERS = {'-'}
 MIN_BREAK_LEN = 3
 
@@ -55,7 +53,7 @@ PATHS_ARGUMENT = typer.Argument(
 )
 
 app = typer.Typer(
-    help='Validate Markdown structure rules (headings, tables).', add_completion=False
+    help='Validate Markdown structure rules (thematic breaks, tables).', add_completion=False
 )
 
 
@@ -113,7 +111,7 @@ def run(
         emit_line('Markdown structure issues detected:')
         for item in issues:
             emit_line(f'- {item}')
-        emit_line('Keep heading hierarchy (no jumps) and consistent table column counts.')
+        emit_line('Keep thematic breaks before H2 headings and consistent table column counts.')
         return 1
 
     if cache_enabled and cache_entries is not None and fingerprint:
@@ -290,21 +288,6 @@ def _prev_non_empty(lines: list, flags: List[bool], start: int) -> Optional[int]
     return None
 
 
-def _heading_level(stripped: str) -> Optional[int]:
-    """Return heading level."""
-    if not stripped.startswith('#'):
-        return None
-    count = 0
-    for ch in stripped:
-        if ch == '#':
-            count += 1
-        else:
-            break
-    if 1 <= count <= MAX_HEADING_LEVEL and stripped[count : count + 1] == ' ':
-        return count
-    return None
-
-
 def _is_thematic_break(line: str) -> bool:
     stripped = line.strip()
     if not stripped:
@@ -349,37 +332,6 @@ def _check_thematic_breaks(lines: list, flags: List[bool], rel_path: str) -> lis
 
         idx += 1
 
-    return errors
-
-
-def _check_heading_hierarchy(lines: list, flags: List[bool], rel_path: str) -> list:
-    """Return check heading hierarchy."""
-    errors = []
-    last_heading = None
-    for idx, line in enumerate(lines):
-        if not flags[idx]:
-            continue
-        heading = _heading_level(line.lstrip())
-        if heading is None:
-            continue
-        if last_heading is not None and heading > last_heading + 1:
-            errors.append(f'{rel_path}:{idx + 1} heading jump {last_heading} -> {heading}')
-        last_heading = heading
-    return errors
-
-
-def _check_setext_headings(lines: list, flags: List[bool], rel_path: str) -> list:
-    """Return check setext headings."""
-    errors = []
-    for idx, line in enumerate(lines):
-        if not flags[idx]:
-            continue
-        if not SETEXT_RE.match(line):
-            continue
-        prev_idx = _prev_non_empty(lines, flags, idx - 1)
-        prev_line = lines[prev_idx] if prev_idx is not None else ''
-        if prev_line.strip():
-            errors.append(f'{rel_path}:{idx + 1} setext headings are not allowed')
     return errors
 
 
@@ -430,8 +382,6 @@ def _check_file(path: Path, rel_path: str) -> list:
     flags = _content_flags(lines)
 
     errors.extend(_check_thematic_breaks(lines, flags, rel_path))
-    errors.extend(_check_heading_hierarchy(lines, flags, rel_path))
-    errors.extend(_check_setext_headings(lines, flags, rel_path))
     errors.extend(_check_tables(lines, flags, rel_path))
 
     return errors

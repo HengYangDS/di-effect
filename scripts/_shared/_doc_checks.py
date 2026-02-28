@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import importlib.util
+import os
+from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -11,6 +14,7 @@ from typing import Sequence
 
 from scripts._shared._doc_utils import DOCS_DIRNAME
 from scripts._shared._doc_utils import SSOT_DIRNAME
+from scripts._shared._lint_paths import CODESPELL_CONFIG
 from scripts._shared._tooling import build_module_command
 from scripts._shared._tooling import find_executable
 
@@ -36,8 +40,11 @@ DOC_MODULES = 'scripts.checks.check_doc_modules'
 MARKDOWN_LINT = 'scripts.checks.check_markdown_lint'
 DOC_FRESHNESS = 'scripts.checks.check_doc_freshness'
 DOC_AUTO_BLOCKS = 'scripts.maintenance.update_doc_auto_blocks'
+VALE_RUN = 'scripts.run.run_vale'
 
 MARKDOWNLINT_CONFIG = '.config/lint/markdown/.markdownlint-cli2.yaml'
+CODESPELL_MODULE = 'codespell_lib'
+DOCS_SCOPE = ('docs', 'rules')
 
 DOC_LINKS = 'scripts.lint.check_doc_links'
 MERMAID_RENDER = 'scripts.checks.check_mermaid_render'
@@ -128,7 +135,7 @@ def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
 
 def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
     suffix = list(rel_all) if rel_all else []
-    return [
+    steps = [
         _make_step(
             'Check markdown line breaks',
             build_module_command(MARKDOWN_LINE_BREAKS, *suffix),
@@ -166,6 +173,8 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
             _build_markdownlint_command(suffix),
         ),
     ]
+    steps.extend(_build_prose_steps(suffix))
+    return steps
 
 
 def _build_mdformat_command(rel_all: Sequence[str]) -> List[str]:
@@ -182,6 +191,58 @@ def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
     if exe and rel_all:
         return [exe, '--config', MARKDOWNLINT_CONFIG, *rel_all]
     return build_module_command(MARKDOWN_LINT, *list(rel_all))
+
+
+def _build_prose_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
+    steps: List[Dict[str, List[str]]] = []
+    codespell_command = _build_codespell_command(rel_all)
+    if codespell_command:
+        steps.append(_make_step('Check spelling (codespell)', codespell_command))
+    vale_command = _build_vale_command(rel_all)
+    if vale_command:
+        steps.append(_make_step('Check prose lint (vale)', vale_command))
+    return steps
+
+
+def _build_codespell_command(rel_all: Sequence[str]) -> Optional[List[str]]:
+    if not _has_codespell():
+        return None
+    targets = list(rel_all) if rel_all else list(DOCS_SCOPE)
+    exe = find_executable('codespell')
+    if exe:
+        return [exe, '--config', str(CODESPELL_CONFIG), *targets]
+    return build_module_command(CODESPELL_MODULE, '--config', str(CODESPELL_CONFIG), *targets)
+
+
+def _build_vale_command(rel_all: Sequence[str]) -> Optional[List[str]]:
+    if not _has_vale():
+        return None
+    command = build_module_command(VALE_RUN, '--include-ssot')
+    if rel_all:
+        command.extend(rel_all)
+    return command
+
+
+def _has_codespell() -> bool:
+    if find_executable('codespell'):
+        return True
+    return importlib.util.find_spec(CODESPELL_MODULE) is not None
+
+
+def _has_vale() -> bool:
+    env_override = os.getenv('DI_EFFECT_VALE_BIN')
+    if env_override:
+        path = Path(env_override).expanduser()
+        if path.exists():
+            return True
+    if find_executable('vale'):
+        return True
+    local_app = os.getenv('LOCALAPPDATA')
+    if local_app:
+        winget_link = Path(local_app) / 'Microsoft' / 'WinGet' / 'Links' / 'vale.exe'
+        if winget_link.exists():
+            return True
+    return False
 
 
 def _build_doc_links_command(
