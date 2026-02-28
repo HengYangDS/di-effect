@@ -1,0 +1,345 @@
+"""Check documentation freshness based on governance policy."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import fnmatch
+import sys
+from dataclasses import dataclass
+from datetime import date
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Set
+from typing import Tuple
+
+from di_effect_cli.output import emit_line
+from di_effect_cli.runtime import run_app
+from di_effect_cli.runtime import typer
+from di_effect_compat.toml import tomllib
+from di_effect_stdlib.io.text import read_text
+from scripts._shared._bootstrap import bootstrap_script
+from scripts._shared._config import CONFIG_OPTION
+from scripts._shared._config import CONFIG_SECTION_OPTION
+from scripts._shared._config import LOG_JSON_OPTION
+from scripts._shared._config import apply_cli_options
+from scripts._shared._doc_utils import resolve_doc_paths
+from scripts._shared._git_utils import git_changed_files
+from scripts._shared._git_utils import resolve_diff_base
+from scripts._shared._script_utils import normalize_path
+from scripts._shared._script_utils import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
+DEFAULT_GOVERNANCE = Path('.config/tooling/docs/governance.toml')
+DATE_PREFIX_LEN = 10
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Check documentation freshness.', add_completion=False)
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Docs to check (defaults to signal-driven selection).',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    governance_config: str = typer.Option(
+        str(DEFAULT_GOVERNANCE),
+        '--governance-config',
+        help='Governance config path.',
+    ),
+    changed_only: bool = typer.Option(
+        True,
+        '--changed-only/--all',
+        help='Check changed/signal-driven docs only or all governed docs.',
+    ),
+    base: Optional[str] = typer.Option(
+        None,
+        '--base',
+        help='Git base ref for changed-only diff.',
+    ),
+    head: Optional[str] = typer.Option(
+        None,
+        '--head',
+        help='Git head ref for changed-only diff.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    paths: List[Path] = PATHS_ARGUMENT,
+) -> int:
+    args = SimpleNamespace(
+        governance_config=governance_config,
+        changed_only=changed_only,
+        base=base,
+        head=head,
+        paths=paths,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = repo_root()
+    config_path = normalize_path(Path(args.governance_config), root)
+    if not config_path.exists():
+        emit_line(f'Governance config not found: {config_path}', file=sys.stderr)
+        return 2
+    policy = _load_policy(config_path)
+    classes = _load_doc_classes(policy)
+    if not classes:
+        emit_line('No doc classes configured.')
+        return 0
+
+    docs_to_check = _resolve_docs_to_check(
+        root=root,
+        policy=policy,
+        classes=classes,
+        changed_only=args.changed_only,
+        base=args.base,
+        head=args.head,
+        paths=args.paths,
+    )
+    if not docs_to_check:
+        emit_line('No documents selected for freshness check.')
+        return 0
+
+    failures = _check_docs(docs_to_check, classes)
+    if failures:
+        emit_line('Freshness violations:')
+        for item in failures:
+            emit_line(f'- {item}')
+        return 1
+    emit_line('Document freshness check passed.')
+    return 0
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+@dataclass(frozen=True)
+class _DocClass:
+    name: str
+    patterns: Tuple[str, ...]
+    max_age_days: int
+    metadata_field: str
+    metadata_required: bool
+
+
+def _load_policy(path: Path) -> dict:
+    payload = read_text(path, encoding='utf-8')
+    return tomllib.loads(payload)
+
+
+def _load_doc_classes(policy: dict) -> List[_DocClass]:
+    classes = []
+    raw = policy.get('doc_classes', {})
+    if not isinstance(raw, dict):
+        return classes
+    for name, entry in raw.items():
+        if not isinstance(entry, dict):
+            continue
+        patterns = tuple(str(p) for p in entry.get('patterns', []) if p)
+        if not patterns:
+            continue
+        max_age = int(entry.get('max_age_days', 0) or 0)
+        field = str(entry.get('metadata_field', 'Last Updated'))
+        required = bool(entry.get('metadata_required', True))
+        classes.append(
+            _DocClass(
+                name=str(name),
+                patterns=patterns,
+                max_age_days=max_age,
+                metadata_field=field,
+                metadata_required=required,
+            )
+        )
+    return classes
+
+
+def _resolve_docs_to_check(
+    *,
+    root: Path,
+    policy: dict,
+    classes: Sequence[_DocClass],
+    changed_only: bool,
+    base: Optional[str],
+    head: Optional[str],
+    paths: Sequence[Path],
+) -> List[Path]:
+    if paths:
+        return resolve_doc_paths(root, paths=paths, repo_root=root)
+
+    if not changed_only:
+        return _collect_class_docs(root, classes)
+
+    changed = _resolve_changed_files(root, base=base, head=head)
+    if changed is None:
+        emit_line('Unable to resolve git diff; falling back to full scan.')
+        return _collect_class_docs(root, classes)
+
+    docs = set(_select_changed_docs(root, changed))
+    if _signals_active(policy, changed):
+        docs.update(_expand_high_impact(root, policy))
+    return sorted(docs)
+
+
+def _resolve_changed_files(
+    root: Path, *, base: Optional[str], head: Optional[str]
+) -> Optional[List[str]]:
+    base_ref = resolve_diff_base(root, base)
+    return git_changed_files(root, base_ref, head)
+
+
+def _select_changed_docs(root: Path, changed: Sequence[str]) -> Iterable[Path]:
+    for entry in changed:
+        if not entry.endswith('.md'):
+            continue
+        path = (root / entry).resolve()
+        if path.exists():
+            yield path
+
+
+def _signals_active(policy: dict, changed: Sequence[str]) -> bool:
+    signals = policy.get('signals', {})
+    if not isinstance(signals, dict):
+        return False
+    changed_set = [path.replace('\\', '/') for path in changed]
+    for entry in signals.values():
+        if not isinstance(entry, dict):
+            continue
+        paths = entry.get('paths', [])
+        if not isinstance(paths, list):
+            continue
+        for prefix in paths:
+            if not prefix:
+                continue
+            norm = str(prefix).rstrip('/')
+            for changed_path in changed_set:
+                if changed_path.startswith(norm):
+                    return True
+    return False
+
+
+def _expand_high_impact(root: Path, policy: dict) -> Set[Path]:
+    patterns = policy.get('paths', {}).get('high_impact', [])
+    return set(_expand_patterns(root, patterns))
+
+
+def _collect_class_docs(root: Path, classes: Sequence[_DocClass]) -> List[Path]:
+    patterns: List[str] = []
+    for doc_class in classes:
+        patterns.extend(doc_class.patterns)
+    return list(_expand_patterns(root, patterns))
+
+
+def _expand_patterns(root: Path, patterns: Sequence[str]) -> Iterable[Path]:
+    seen: Set[Path] = set()
+    for pattern in patterns:
+        if not pattern:
+            continue
+        glob_pattern = pattern + '**/*.md' if pattern.endswith('/') else pattern
+        for path in root.glob(glob_pattern):
+            if path.is_dir():
+                continue
+            if path.suffix != '.md' and path.name != 'README.md':
+                continue
+            resolved = path.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            yield resolved
+
+
+def _match_doc_class(path: Path, classes: Sequence[_DocClass], root: Path) -> Optional[_DocClass]:
+    posix_path = path.relative_to(root).as_posix()
+    for doc_class in classes:
+        for pattern in doc_class.patterns:
+            if fnmatch.fnmatch(posix_path, pattern):
+                return doc_class
+    return None
+
+
+def _check_docs(paths: Sequence[Path], classes: Sequence[_DocClass]) -> List[str]:
+    root = repo_root()
+    failures: List[str] = []
+    today = datetime.now(tz=timezone.utc).date()
+    for path in paths:
+        doc_class = _match_doc_class(path, classes, root)
+        if doc_class is None:
+            continue
+        metadata = _read_metadata(path, doc_class.metadata_field)
+        if metadata is None:
+            if doc_class.metadata_required:
+                failures.append(
+                    '{0}: missing {1}'.format(path.relative_to(root), doc_class.metadata_field)
+                )
+            continue
+        delta = (today - metadata).days
+        if doc_class.max_age_days and delta > doc_class.max_age_days:
+            failures.append(
+                '{0}: {1} is {2} days old (max {3})'.format(
+                    path.relative_to(root),
+                    doc_class.metadata_field,
+                    delta,
+                    doc_class.max_age_days,
+                )
+            )
+    return failures
+
+
+def _read_metadata(path: Path, field: str) -> Optional[date]:
+    marker = '- **{0}**:'.format(field)
+    content = read_text(path, encoding='utf-8')
+    for line in content.splitlines():
+        if not line.startswith(marker):
+            continue
+        value = line.split(marker, 1)[1].strip()
+        if not value:
+            return None
+        return _parse_date(value)
+    return None
+
+
+def _parse_date(value: str) -> Optional[date]:
+    token = value.strip()
+    if len(token) >= DATE_PREFIX_LEN:
+        token = token[:DATE_PREFIX_LEN]
+    try:
+        return date.fromisoformat(token)
+    except ValueError:
+        return None
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

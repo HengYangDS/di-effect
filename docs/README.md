@@ -3,6 +3,8 @@
 This is the documentation hub for the di-effect repository. It maps the SSOT design system and the
 research archive, and provides role-based entry points.
 
+- **Last Updated**: 2026-02-28
+
 ---
 
 ## Start Here

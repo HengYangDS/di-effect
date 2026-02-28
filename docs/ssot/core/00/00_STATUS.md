@@ -8,22 +8,31 @@
 
 ## Project Status
 
-Implementation complete; core + extension packages shipped; SSOT checks automated; 1437 tests passed
-(1 deselected, zero skipped); 96.52% line coverage (matrix py36-py313; local py313).
+Implementation complete; core + extension packages shipped; SSOT checks automated.
+
+<!-- DOC-AUTO: status_metrics -->
+
+- Tests (latest junit): 2387 total, 0 failed, 0 skipped
+- Coverage (line-rate): 95.33% (source: var/reports/tests/coverage.xml)
+- ADRs: 37 total (36 Accepted, 0 Draft, 1 Superseded)
+- Packages: 30 under packages/
+- Python support: 3.6 - 3.13 (default 3.12)
+- Test run: 2026-02-28T13:16:16Z
+
+<!-- /DOC-AUTO -->
 
 ---
 
 ## Executive Summary
 
-The DI + Effect framework is fully implemented in the monorepo, based on 35 ADRs (34 Accepted / 0
-Draft / 1 Superseded, see adr/README). Core runtime, extensions, tests, and documentation are
-aligned with SSOT.
+The DI + Effect framework is fully implemented in the monorepo. Core runtime, extensions, tests, and
+documentation are aligned with SSOT.
 
 **Key achievements**:
 
-- 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded)
-- 30 packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md for the full list)
-- 1437 passed, 1 deselected; 96.52% line coverage (matrix py36-py313; local py313)
+- ADR registry complete and indexed (see adr/README and ADR_INDEX)
+- Packages implemented across Tier 1-5 (see planning/00/01_ECOSYSTEM_PLAN.md)
+- Test/coverage metrics tracked via auto-generated status block
 - Progressive compilation + shared plan cache + metrics implemented
 - SSOT checks automated via policy gates; the policy registry
   (`di_effect_data/policy/registry.toml`) is the metadata key SSOT and Appendix A in
@@ -104,7 +113,7 @@ src/di_effect_core/
 |-- hooks.py # ADR-027: hook system
 ```
 
-**Core code**: ~2500 lines of production-grade implementation
+**Core code**: production implementation lives under `packages/di-effect-core`
 
 ### Dependency graph
 

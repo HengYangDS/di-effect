@@ -5,6 +5,7 @@
 - **GitLab**: <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
 - **Version**: v0.3.0
 - **Release Date**: 2026-02-20
+- **Last Updated**: 2026-02-28
 
 ## Prerequisites
 
@@ -38,7 +39,7 @@ pip --version
 
 - No repository cloning needed
 - Automatic dependency resolution
-- Easy version pinning
+- Deterministic version pinning
 - Standard pip workflow
 
 **Cons**:
@@ -82,7 +83,7 @@ pip install -r requirements.txt
 **Pros**:
 
 - Full source code access
-- Easy local modifications
+- Local modifications via editable installs
 - Fast re-installs
 - Single repository clone
 

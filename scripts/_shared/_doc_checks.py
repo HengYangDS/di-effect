@@ -12,6 +12,7 @@ from typing import Sequence
 from scripts._shared._doc_utils import DOCS_DIRNAME
 from scripts._shared._doc_utils import SSOT_DIRNAME
 from scripts._shared._tooling import build_module_command
+from scripts._shared._tooling import find_executable
 
 # ============================================================================
 # Exports
@@ -33,6 +34,10 @@ MARKDOWN_FORMAT = 'scripts.checks.check_markdown_format'
 MARKDOWN_STRUCTURE = 'scripts.checks.check_markdown_structure'
 DOC_MODULES = 'scripts.checks.check_doc_modules'
 MARKDOWN_LINT = 'scripts.checks.check_markdown_lint'
+DOC_FRESHNESS = 'scripts.checks.check_doc_freshness'
+DOC_AUTO_BLOCKS = 'scripts.maintenance.update_doc_auto_blocks'
+
+MARKDOWNLINT_CONFIG = '.config/lint/markdown/.markdownlint-cli2.yaml'
 
 DOC_LINKS = 'scripts.lint.check_doc_links'
 MERMAID_RENDER = 'scripts.checks.check_mermaid_render'
@@ -134,12 +139,7 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         ),
         _make_step(
             'Check markdown format (mdformat)',
-            build_module_command(
-                'scripts.run.run_markdown_format',
-                '--check',
-                '--include-ssot',
-                *suffix,
-            ),
+            _build_mdformat_command(suffix),
         ),
         _make_step(
             'Check markdown format',
@@ -150,14 +150,38 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
             build_module_command(MARKDOWN_STRUCTURE, *suffix),
         ),
         _make_step(
+            'Check doc auto blocks',
+            build_module_command(DOC_AUTO_BLOCKS, '--check'),
+        ),
+        _make_step(
+            'Check doc freshness',
+            build_module_command(DOC_FRESHNESS, *suffix),
+        ),
+        _make_step(
             'Check doc module commands',
             build_module_command(DOC_MODULES, *suffix),
         ),
         _make_step(
             'Check markdown lint',
-            build_module_command(MARKDOWN_LINT, *suffix),
+            _build_markdownlint_command(suffix),
         ),
     ]
+
+
+def _build_mdformat_command(rel_all: Sequence[str]) -> List[str]:
+    return build_module_command(
+        'scripts.run.run_markdown_format',
+        '--check',
+        '--include-ssot',
+        *list(rel_all),
+    )
+
+
+def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
+    exe = find_executable('markdownlint-cli2')
+    if exe and rel_all:
+        return [exe, '--config', MARKDOWNLINT_CONFIG, *rel_all]
+    return build_module_command(MARKDOWN_LINT, *list(rel_all))
 
 
 def _build_doc_links_command(

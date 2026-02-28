@@ -61,6 +61,12 @@
 - Use canonical thematic breaks (`---`).
 - Do not mix markers; rely on normalization tooling.
 
+### Auto-Generated Blocks
+
+- Use `<!-- DOC-AUTO: block_id -->` and `<!-- /DOC-AUTO -->` for generated metrics.
+- Do not edit inside auto blocks; run `python -m scripts.maintenance.update_doc_auto_blocks`.
+- Auto blocks are checked via `python -m scripts.checks.check_doc_freshness`.
+
 ### Templates and Placeholders
 
 - Templates live under `docs/ssot/adr/templates/` (other template dirs require SSOT approval).
@@ -112,6 +118,9 @@ These are already wired into the repo and are the default path:
 - Thematic break cleanup: `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.
 - Docs index: `python -m scripts.maintenance.generate_docs_toctree`.
 - Full gate: `python -m scripts.run.run_doc_checks`.
+- Governance policy: `.config/tooling/docs/governance.toml`.
+- Freshness gate: `python -m scripts.checks.check_doc_freshness`.
+- Auto blocks: `python -m scripts.maintenance.update_doc_auto_blocks`.
 
 Notes:
 
