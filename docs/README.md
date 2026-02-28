@@ -64,7 +64,7 @@ Research (Exploration) -> POC Validation -> Evidence Pack -> SSOT Proposal -> AD
 
 | Section          | Files | Purpose                             | Entry Point                                                    |
 | ---------------- | ----- | ----------------------------------- | -------------------------------------------------------------- |
-| Core Design      | 24    | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
+| Core Design      | 25    | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
 | ADRs             | 43    | Architecture decisions              | [ADR_INDEX.md](ssot/adr/ADR_INDEX.md)                          |
 | Reference Guides | 15    | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
 | Usage Guides     | 9     | Code examples, migration            | [usage/README.md](ssot/guides/usage/README.md)                 |
