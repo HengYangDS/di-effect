@@ -118,6 +118,7 @@ __all__ = ["Error"]
 
 MAX_CONTEXT_KEYS = 8
 
+
 class Error(Exception):
     """Framework base error with structured context."""
 
@@ -140,6 +141,7 @@ class Error(Exception):
             context["diagnostics"] = diagnostics
         self.diagnostics = diagnostics
         self.context = pmap(_limit_context(context))
+
 
 def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
     """Return limit context."""
@@ -186,6 +188,7 @@ from di_effect_core.types import T
 
 U = TypeVar("U")
 V = TypeVar("V")
+
 
 @attrs.frozen
 class Effect(Generic[R, E, T]):

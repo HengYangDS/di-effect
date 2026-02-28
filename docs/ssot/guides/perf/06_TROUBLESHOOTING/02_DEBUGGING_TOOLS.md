@@ -63,10 +63,12 @@ stats.print_stats(20)  # Top 20 functions
 ```python
 from memory_profiler import profile
 
+
 @profile
 def resolve_many():
     for _ in range(1000):
         service = injector.resolve(MyService)
+
 
 resolve_many()
 ```

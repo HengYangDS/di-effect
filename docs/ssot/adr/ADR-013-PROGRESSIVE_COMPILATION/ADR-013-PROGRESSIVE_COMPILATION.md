@@ -243,10 +243,12 @@ at implementation stage.
 ```python
 from typing import Dict, Tuple
 
+
 class ExecutionPlan:
     def __init__(self, registry_version: int, graph_version: int) -> None:
         self.registry_version = registry_version
         self.graph_version = graph_version
+
 
 class PlanCache:
     def __init__(self) -> None:
@@ -264,6 +266,7 @@ class PlanCache:
 ```python
 from typing import Any
 
+
 def normalize_tokens(items: Any) -> Any:
     # Convert unordered inputs into deterministic tuples.
     return tuple(sorted(items))
@@ -279,6 +282,7 @@ Notes:
 ```python
 from typing import Any
 from graphlib import TopologicalSorter
+
 
 def topo_order(edges: Any) -> Any:
     graph = TopologicalSorter(edges)

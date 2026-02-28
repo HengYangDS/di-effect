@@ -269,8 +269,10 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 
+
 class UserService:
     pass
+
 
 injector = Injector()
 
@@ -279,6 +281,7 @@ try:
     injector.resolve(UserService)
 except DependencyNotFoundError:
     raise
+
 
 # Business error -> Result
 def price_handler() -> Result[Exception, int]:

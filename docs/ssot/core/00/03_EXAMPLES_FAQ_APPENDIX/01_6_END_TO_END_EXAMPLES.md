@@ -24,6 +24,7 @@ from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 
+
 class _PoolConn:
     async def __aenter__(self) -> Any:
         return self
@@ -34,12 +35,15 @@ class _PoolConn:
     async def fetch(self, sql: str) -> Any:
         return []
 
+
 class _Pool:
     def acquire(self) -> _PoolConn:
         return _PoolConn()
 
+
 def create_pool() -> _Pool:
     return _Pool()
+
 
 class aioredis:
     class Redis:
@@ -49,8 +53,10 @@ class aioredis:
         async def set(self, key: str, value: Any, ttl: int = None) -> Any:
             return None
 
+
 # 1. Create async injector
 async_injector = AsyncInjector()
+
 
 # 2. Database connection pool
 class Database:
@@ -61,7 +67,9 @@ class Database:
         async with self.pool.acquire() as conn:
             return await conn.fetch(sql)
 
+
 async_injector.register(Database, lambda: Database(), Scope.SINGLETON)
+
 
 # 3. Cache
 class Cache:
@@ -74,7 +82,9 @@ class Cache:
     async def set(self, key: str, value: Any, ttl: int = None) -> Any:
         await self.client.set(key, value, ttl=ttl)
 
+
 async_injector.register(Cache, lambda: Cache(), Scope.SINGLETON)
+
 
 # 4. Business logic
 @di.injectable
@@ -96,8 +106,10 @@ async def get_user_orders(
     except Exception as e:
         return Result.failure(e)
 
+
 # 5. FastAPI route
 app = FastAPI()
+
 
 @app.get("/users/{user_id}/orders")
 async def orders_endpoint(user_id: int) -> Any:
@@ -123,9 +135,11 @@ from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
+
 class Database:
     async def query(self, user_id: int) -> list:
         raise NotImplementedError("Provide a concrete async database")
+
 
 class Cache:
     async def get(self, key: str) -> object:
@@ -133,6 +147,7 @@ class Cache:
 
     async def set(self, key: str, value: object) -> None:
         raise NotImplementedError("Provide a concrete cache backend")
+
 
 async def get_user_orders(
     user_id: Param[int],
@@ -145,6 +160,7 @@ async def get_user_orders(
     rows = await db.query(user_id)
     await cache.set(f"orders:{user_id}", rows)
     return Result.success(rows)
+
 
 @pytest.mark.asyncio
 async def test_get_user_orders() -> Any:
@@ -183,18 +199,22 @@ from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
+
 # Problem: A -> B, B -> A (cycle)
 class ServiceA0:
     def __init__(self, b: "ServiceB0") -> None:
         self.b = b
 
+
 class ServiceB0:
     def __init__(self, a: ServiceA0) -> None:
         self.a = a
 
+
 # Direct registration raises DependencyCycleError
 # injector.register(ServiceA0, lambda: ServiceA0(injector.resolve(ServiceB0)))
 # injector.register(ServiceB0, lambda: ServiceB0(injector.resolve(ServiceA0)))
+
 
 # Use Lazy[T] to break the cycle
 class ServiceA:
@@ -205,9 +225,11 @@ class ServiceA:
     def b(self) -> "ServiceB":
         return self._b.get()  # Deferred resolution
 
+
 class ServiceB:
     def __init__(self, a: Inject[ServiceA]) -> None:
         self.a = a
+
 
 # Register
 injector.register(
@@ -230,9 +252,11 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.injector.threading import ThreadSafeInjector
 
+
 class PostgresDB:
     def query(self, sql: str) -> Any:
         return []
+
 
 @di.injectable
 def get_user_orders_sync(
@@ -243,6 +267,7 @@ def get_user_orders_sync(
         return Result.success(db.query(f"SELECT * FROM orders WHERE user_id={user_id}"))
     except Exception as exc:
         return Result.failure(exc)
+
 
 # Flask/Django scenario
 injector = ThreadSafeInjector()  # Thread-safe version
@@ -256,10 +281,12 @@ injector.register(PostgresDB, lambda: PostgresDB(), scope=Scope.SINGLETON)
 results = []
 results_lock = threading.Lock()
 
+
 def worker() -> Any:
     result = injector.run(get_user_orders_sync, user_id=1)
     with results_lock:
         results.append(result)
+
 
 threads = [threading.Thread(target=worker) for _ in range(10)]
 for t in threads:

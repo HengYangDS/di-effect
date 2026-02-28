@@ -30,15 +30,19 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.registry.scope import Scope
 
+
 class Databasee:
     pass
+
 
 class Cache:
     pass
 
+
 async_injector = AsyncInjector()  # ADR-010
 async_injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
+
 
 @di.injectable
 async def handler(
@@ -46,6 +50,7 @@ async def handler(
 ) -> Result[Exception, str]:
     _ = cache
     return Result.success(f"ready:{db.__class__.__name__}")
+
 
 async def run_async() -> Any:
     result = await async_injector.run(handler)

@@ -17,8 +17,10 @@ from di_effect_compat.attrs import define, field
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 def connect(dsn: str) -> object:
     return object()
+
 
 @define
 class Database:
@@ -30,6 +32,7 @@ class Database:
 
     def __pre_destroy__(self) -> Any:
         self.conn = None
+
 
 injector = Injector()
 injector.register(

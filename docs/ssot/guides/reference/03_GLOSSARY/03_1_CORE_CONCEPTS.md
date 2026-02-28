@@ -50,9 +50,11 @@ from di_effect_core.injector.core import Injector
 injector = Injector()
 di = di.use(injector)
 
+
 @di.register
 class UserService:
     pass
+
 
 # Incorrect
 @di.component  # Do not use Spring terminology
@@ -80,19 +82,23 @@ from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
 
+
 # Correct
 @di.register(scope=Scope.SINGLETON)
 class Database:
     pass
 
+
 @di.register(scope=Scope.REQUEST)
 class RequestContext:
     pass
+
 
 # Incorrect
 @di.register(scope="REQUEST")  # Do not use strings
 class BadRequestContext:
     pass
+
 
 @di.register(scope=Scope.PROTOTYPE)  # Do not use Spring terminology
 class BadPrototype:
@@ -123,17 +129,21 @@ from di_effect_core.markers.injection import Inject
 
 T = TypeVar("T")
 
+
 class Provider(Generic[T]):
     pass
+
 
 class ServiceB:
     def method(self) -> Any:
         return None
 
+
 # Correct
 class Consumer:
     def __init__(self, service: Lazy[Inject["ServiceB"]]) -> None:
         self.service = service  # deferred evaluation
+
 
 # Incorrect
 class ConsumerPrior:

@@ -15,22 +15,27 @@
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 class Database:
     def __init__(self) -> None:
         self.name = "prod"
+
 
 class FakeDatabase(Database):
     def __init__(self) -> None:
         super().__init__()
         self.name = "fake"
 
+
 def register_base(registry: Injector) -> None:
     registry.register(Database, lambda: Database(), scope=Scope.SINGLETON)
+
 
 def register_test_overrides(registry: Injector) -> None:
     registry.register(
         Database, lambda: FakeDatabase(), scope=Scope.SINGLETON, override=True
     )
+
 
 injector = Injector()
 register_base(injector)

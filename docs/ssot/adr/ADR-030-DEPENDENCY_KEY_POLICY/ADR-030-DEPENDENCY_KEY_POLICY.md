@@ -257,6 +257,7 @@ flowchart LR
 from typing import Tuple
 from di_effect_compat.attrs import frozen, field
 
+
 @frozen
 class TypeKey:
     typ: type
@@ -268,6 +269,7 @@ class TypeKey:
     @property
     def canonical(self) -> str:
         return f"{self.typ.__module__}.{self.typ.__qualname__}"
+
 
 @frozen
 class NameKey:
@@ -282,11 +284,14 @@ class NameKey:
         if self.display is None:
             object.__setattr__(self, "display", self.canonical)
 
+
 Path = Tuple[str, ...]
+
 
 def normalize_path(path: Path) -> str:
     parts = [segment.strip() for segment in path if segment.strip()]
     return ".".join(parts)
+
 
 def name_key_from_path(path: Path) -> NameKey:
     canonical = normalize_path(path)

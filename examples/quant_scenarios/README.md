@@ -86,6 +86,7 @@ flowchart TB
 ```
 
 Step detail notes:
+
 - Step 2: Completeness checks, sanity checks (price > 0, volume > 0), PIT validation.
 - Step 4: Neutralization, standardization (z-score), winsorization (3σ), orthogonalization.
 - Step 5: Factor distribution analysis, IC calculation, anomaly checks vs previous day.
@@ -206,11 +207,13 @@ flowchart TB
 ```
 
 Parser outputs:
+
 - Extract: symbol, price, volume, timestamp, bid, ask.
 - Validate: price > 0, volume > 0.
 - Tag: trade type (buy, sell, neutral).
 
 Aggregator metrics:
+
 - Open, High, Low, Close.
 - Volume (sum of tick volumes).
 - VWAP (sum(price × volume) / sum(volume)).
@@ -489,6 +492,7 @@ flowchart TB
 ```
 
 Learning focus:
+
 - Step 1: PIT semantics (prevent look-ahead bias).
 - Step 2: Real-time stream processing, OHLCV aggregation.
 - Step 3: Level-2 market data, order book analysis.
@@ -532,8 +536,11 @@ flowchart TB
 ```
 
 Timing detail notes:
-- 09:01 Data collection: DolphinDB OHLCV, PostgreSQL PIT fundamentals, Redis market structure (parallel, ~10s).
-- 09:01:10 Validation: completeness (99.9% threshold), sanity (price > 0, volume > 0), PIT checks (~2s).
+
+- 09:01 Data collection: DolphinDB OHLCV, PostgreSQL PIT fundamentals, Redis market structure
+  (parallel, ~10s).
+- 09:01:10 Validation: completeness (99.9% threshold), sanity (price > 0, volume > 0), PIT checks
+  (~2s).
 - 09:01:12 Factor calculation: momentum, value, quality, size, volatility workers (parallel, ~30s).
 - 09:01:42 Post-processing: neutralization, standardization (z-score), winsorization (3σ) (~5s).
 - 09:01:47 Quality checks: distribution stats, IC calculation, anomaly detection (~3s).

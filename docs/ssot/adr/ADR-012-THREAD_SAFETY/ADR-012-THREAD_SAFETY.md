@@ -221,6 +221,7 @@ threads.
 from typing import Any
 from di_effect_core.injector.core import Injector
 
+
 class ThreadSafeInjector(Injector):
     def resolve(self, typ: Any) -> Any:
         # Read-only paths are lock-free; Scope writes are guarded internally.
@@ -238,6 +239,7 @@ Notes:
 from typing import Any
 from threading import Lock
 from di_effect_compat.map_backend import MapBackend, map_backend
+
 
 class ScopeStore:
     def __init__(self) -> None:

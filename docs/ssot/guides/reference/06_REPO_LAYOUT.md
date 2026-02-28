@@ -31,6 +31,34 @@
 
 ---
 
+## Naming and Casing Conventions (Repo-wide)
+
+### Directories
+
+- Default: use `snake_case`.
+- `packages/`: use `kebab-case` with the `di-effect-` prefix.
+- SSOT series folders: `NN_NAME` (uppercase words with underscores).
+- ADR folders: `ADR-000-TITLE` (uppercase with hyphens).
+- `changes/`, `decisions/`, `specs/`: keep numeric/date prefixes with `kebab-case` slugs.
+
+### Markdown Files
+
+- Index files: always `README.md`.
+- Root and `docs/` public docs: `SCREAMING_SNAKE.md` (for example `ARCHITECTURE.md`, `INSTALL.md`,
+  `QUICKSTART.md`, `TESTING.md`, `CONTRIBUTING.md`).
+- SSOT docs: `NN_TITLE.md` in series folders; exceptions: `README.md`, `NOTICE.md`, `REGISTRY.md`,
+  `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
+- ADR docs: `ADR-000-TITLE.md` under matching `ADR-000-TITLE/`.
+- `changes/`, `decisions/`, `specs/`: lowercase `YYYY-MM-DD-slug.md` or `0001-slug.md`.
+
+### Rules
+
+- Do not mix casing styles within the same directory.
+- When adding new files, match the local convention and update links if you rename.
+- Avoid partial renames; casing changes must be accompanied by link updates and path checks.
+
+---
+
 ## Config Governance
 
 - `.config/` is a curated surface: only approved directories + README.

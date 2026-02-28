@@ -240,6 +240,7 @@ except ImportError:
         call = functools.partial(fn, *args, **kwargs)
         return await loop.run_in_executor(None, call)
 
+
 class AsyncInjector:
     def __init__(self) -> None:
         self._registry: Dict[Any, Any] = {}

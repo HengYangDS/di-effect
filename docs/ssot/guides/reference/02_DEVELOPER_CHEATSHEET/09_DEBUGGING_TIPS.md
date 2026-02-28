@@ -41,11 +41,14 @@ if cycles:
 from di_effect_core.injector.core import Injector
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
+
 class Databasee:
     pass
 
+
 class Database:
     pass
+
 
 # Create an Injector
 injector = Injector()

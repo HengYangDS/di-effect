@@ -57,11 +57,14 @@ sink = rdbms_sink(
     mode="overwrite",
 )
 
+
 @step(inputs=("orders_raw",), outputs=("orders_curated",))
 def transform_orders(rows): ...
 
+
 @step(inputs=("orders_raw",), outputs=("orders_rows",))
 def parse_orders(raw_bytes): ...
+
 
 spec = (
     pipeline("orders_object_store_to_db")
@@ -86,8 +89,10 @@ from di_effect_data.io_spec.object_store import s3_sink
 source = rdbms_source(table="orders_curated", database="/tmp/warehouse.db")
 sink = s3_sink(uri="s3://demo-bucket/orders_curated.json", fmt="json")
 
+
 @step(name="prepare_export", inputs=("orders_curated",), outputs=("orders_export",))
 def prepare_export(rows): ...
+
 
 spec = (
     pipeline("orders_db_to_object_store")
@@ -114,8 +119,10 @@ from di_effect_dataeng.io_connectors.registry import register_object_store_io
 source = s3_source(uri="s3://demo-bucket/orders.csv", fmt="csv")
 sink_oss = oss_sink(uri="oss://warehouse/orders.json", fmt="json")
 
+
 @step(inputs=("orders_raw",), outputs=("orders_rows",))
 def parse_orders(raw_bytes): ...
+
 
 spec = (
     pipeline("orders_object_store_ingestion")

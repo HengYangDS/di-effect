@@ -66,8 +66,10 @@ flowchart LR
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     pass
+
 
 injector = Injector()
 

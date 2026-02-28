@@ -110,6 +110,7 @@ try:
 except ImportError:
     nx = None
 
+
 def validate_spec(spec: PipelineSpec) -> List[str]:
     if nx is not None:
         graph = nx.DiGraph()
