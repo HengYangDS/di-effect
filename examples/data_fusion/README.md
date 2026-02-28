@@ -97,10 +97,13 @@ def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
 
 **Workflow**:
 
-```text
-extract_rdbms ──→ merge_bars ──→ load_ddb (DolphinDB)
-                     ↑
-extract_csv ─────────┘         └→ load_csv (CSV export)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  rdbms["extract_rdbms"] --> merge["merge_bars"]
+  csv["extract_csv"] --> merge
+  merge --> ddb["load_ddb (DolphinDB)"]
+  merge --> csv_out["load_csv (CSV export)"]
 ```
 
 **Business Logic**:
@@ -184,12 +187,17 @@ def merge_zipper(events: List[Event]) -> Dict[str, object]:
 
 **Workflow**:
 
-```text
-extract_rdbms ──→ normalize_events ──→ select_events ──→ merge_zipper ──→ select_zipper ──→ load_zipper (DolphinDB)
-                        ↑                   ↓                    ↓
-extract_csv ───────────┘          select_metrics        select_checkpoint
-                                        ↓                         ↓
-                                  load_metrics             load_checkpoint
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  rdbms["extract_rdbms"] --> normalize["normalize_events"]
+  csv["extract_csv"] --> normalize
+  normalize --> select_events["select_events"]
+  select_events --> merge_zipper["merge_zipper"]
+  merge_zipper --> select_zipper["select_zipper"]
+  select_zipper --> load_zipper["load_zipper (DolphinDB)"]
+  select_events --> select_metrics["select_metrics"] --> load_metrics["load_metrics"]
+  merge_zipper --> select_checkpoint["select_checkpoint"] --> load_checkpoint["load_checkpoint"]
 ```
 
 **Business Logic**:
@@ -251,9 +259,12 @@ pipeline("a_share_daily_multi_sink").steps(extract, transform_bars, load_csv, lo
 
 **Workflow**:
 
-```text
-extract_bars ──→ transform_bars ──→ load_csv (CSV)
-                                  └→ load_json (JSON)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  extract["extract_bars"] --> transform["transform_bars"]
+  transform --> load_csv["load_csv (CSV)"]
+  transform --> load_json["load_json (JSON)"]
 ```
 
 **Run**:
@@ -430,28 +441,28 @@ traditional market data.
 
 **Architecture**:
 
-```text
-Traditional Sources          Alternative Sources
-┌─────────────────┐         ┌──────────────────┐
-│ RDBMS (prices)  │         │ S3 (sentiment)   │
-│ CSV (factors)   │         │ API (satellite)  │
-└────────┬────────┘         └────────┬─────────┘
-         │                           │
-         └──────────┬────────────────┘
-                    │
-              normalize_events
-                    │
-          ┌─────────┴─────────┐
-          │   Fusion Engine   │  ← merge_latest_rows()
-          │  (timestamp-based) │
-          └─────────┬─────────┘
-                    │
-              merge_zipper
-                    │
-          ┌─────────┴─────────┐
-          │  PIT Zipper Table │
-          │  (look-ahead safe) │
-          └───────────────────┘
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  subgraph traditional["Traditional Sources"]
+    direction TB
+    t1["RDBMS (prices)"]
+    t2["CSV (factors)"]
+  end
+
+  subgraph alternative["Alternative Sources"]
+    direction TB
+    a1["S3 (sentiment)"]
+    a2["API (satellite)"]
+  end
+
+  t1 --> normalize["normalize_events"]
+  t2 --> normalize
+  a1 --> normalize
+  a2 --> normalize
+  normalize --> fusion["Fusion Engine (merge_latest_rows)"]
+  fusion --> merge["merge_zipper"]
+  merge --> pit["PIT Zipper Table (look-ahead safe)"]
 ```
 
 **Key Consideration**: Timestamp alignment across heterogeneous sources.

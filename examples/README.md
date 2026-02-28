@@ -46,8 +46,10 @@ python -m examples.quant_scenarios.daily_factor_pipeline
 
 **Solution**: PIT tables ensure you only see what was actually available at decision time.
 
-```text
-CDC Events → Normalize → Zipper (SCD2) → PIT Table → Factor Calculation
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  cdc["CDC Events"] --> normalize["Normalize"] --> zipper["Zipper (SCD2)"] --> pit["PIT Table"] --> factors["Factor Calculation"]
 ```
 
 **Real-world impact**: Studies show look-ahead bias can overstate backtest returns by 10-30%
@@ -59,43 +61,32 @@ annualized.
 
 ### Recommended Learning Order (by Dependencies)
 
-```text
-Layer 1: Core Contracts (foundations/)
-├─ DI basics → Result error handling → Effect lazy computation → Computation wrapper
-└─ Foundation for Pipeline DSL and business scenarios
-
-Layer 2: Pipeline DSL (dsl_and_pipelines/) ⭐ CORE
-├─ Pipeline introduction → Spec/Plan/Runner protocol → Metadata policies
-└─ Understand di-effect's core design philosophy
-
-Layer 3: Data Ingestion (data_ingestion/)
-├─ RDBMS → Redis → DolphinDB → Object Storage
-└─ Master various data source integrations
-
-Layer 4: CDC/PIT (cdc_and_pit/) ⭐ QUANT CORE
-├─ CDC concepts → CDC to PIT conversion → Binlog CDC
-└─ Avoid look-ahead bias with Point-in-Time data
-
-Layer 5: Quantitative Scenarios (quant_scenarios/) ⭐ PRACTICAL
-├─ A-share daily → A-share minute bars → Factor calculation E2E
-└─ Complete business scenarios
-
-Layer 6: Data Fusion (data_fusion/)
-├─ Multi-source fusion → Multi-source PIT → Multi-sink
-└─ Handle complex data integration requirements
-
-Layer 7: Governance & Quality (governance_and_quality/)
-├─ Data quality → Lineage tracking → DataHub integration
-└─ Enterprise-grade data governance
-
-Layer 8: Production Orchestration (orchestration/)
-├─ Local execution → Airflow export → Adapter parity
-└─ Production deployment
-
-Layer 9: Advanced Topics (advanced_production/)
-├─ Real-time streaming → Cost optimization → Compliance auditing
-└─ Advanced production capabilities
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  l1["Layer 1: Core Contracts (foundations/)"]
+  l2["Layer 2: Pipeline DSL (dsl_and_pipelines/)"]
+  l3["Layer 3: Data Ingestion (data_ingestion/)"]
+  l4["Layer 4: CDC/PIT (cdc_and_pit/)"]
+  l5["Layer 5: Quant Scenarios (quant_scenarios/)"]
+  l6["Layer 6: Data Fusion (data_fusion/)"]
+  l7["Layer 7: Governance & Quality (governance_and_quality/)"]
+  l8["Layer 8: Orchestration (orchestration/)"]
+  l9["Layer 9: Advanced Topics (advanced_production/)"]
+  l1 --> l2 --> l3 --> l4 --> l5 --> l6 --> l7 --> l8 --> l9
 ```
+
+Layer focus notes:
+
+- Layer 1: DI basics, Result error handling, Effect lazy computation, Computation wrapper.
+- Layer 2 (core): Pipeline intro, Spec/Plan/Runner protocol, metadata policies.
+- Layer 3: RDBMS, Redis, DolphinDB, object storage connectors.
+- Layer 4 (quant core): CDC concepts, CDC to PIT conversion, binlog CDC.
+- Layer 5 (practical): A-share daily, minute bars, factor calculation E2E.
+- Layer 6: Multi-source fusion, multi-source PIT, multi-sink.
+- Layer 7: Data quality, lineage tracking, DataHub integration.
+- Layer 8: Local execution, Airflow export, adapter parity.
+- Layer 9: Real-time streaming, cost optimization, compliance auditing.
 
 ---
 

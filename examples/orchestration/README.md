@@ -45,17 +45,16 @@ clean, testable workflows.
 
 **Architecture**:
 
-```text
-FactorScheduler (orchestrates daily job)
-    ↓ (depends on)
-FactorCalculator (calculates factors)
-    ↓ (depends on 3 services)
-    ├─ DatabaseConnection (SINGLETON) - query OHLCV data
-    ├─ CacheService (SINGLETON) - cache intermediate results
-    └─ StorageService (SINGLETON) - upload to S3/OSS
-
-All dependencies resolved automatically by Injector!
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  scheduler["FactorScheduler (daily job)"] --> calculator["FactorCalculator"]
+  calculator --> db["DatabaseConnection (SINGLETON)"]
+  calculator --> cache["CacheService (SINGLETON)"]
+  calculator --> storage["StorageService (SINGLETON)"]
 ```
+
+All dependencies are resolved automatically by the Injector.
 
 **Key Code Pattern**:
 
@@ -180,21 +179,24 @@ def main():
 
 **Dependency Resolution**:
 
-```text
-Injector.resolve(FactorScheduler)
-    → needs FactorCalculator
-        → needs DatabaseConnection (SINGLETON)
-        → needs CacheService (SINGLETON)
-        → needs StorageService (SINGLETON)
-    → constructs: DatabaseConnection (once, cached)
-    → constructs: CacheService (once, cached)
-    → constructs: StorageService (once, cached)
-    → constructs: FactorCalculator(db, cache, storage)
-    → constructs: FactorScheduler(calculator)
-    → returns: FactorScheduler instance
-
-All wiring automatic! No manual factory code needed.
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  resolve["Injector.resolve(FactorScheduler)"] --> need_calc["Needs FactorCalculator"]
+  need_calc --> need_db["Needs DatabaseConnection (SINGLETON)"]
+  need_calc --> need_cache["Needs CacheService (SINGLETON)"]
+  need_calc --> need_storage["Needs StorageService (SINGLETON)"]
+  need_db --> build_db["Construct DatabaseConnection (once)"]
+  need_cache --> build_cache["Construct CacheService (once)"]
+  need_storage --> build_storage["Construct StorageService (once)"]
+  build_db --> build_calc["Construct FactorCalculator"]
+  build_cache --> build_calc
+  build_storage --> build_calc
+  build_calc --> build_sched["Construct FactorScheduler"]
+  build_sched --> return_sched["Return FactorScheduler instance"]
 ```
+
+All wiring is automatic; no manual factory code is needed.
 
 **Caching Demonstration**:
 
@@ -348,25 +350,19 @@ def daily_factor_job():
 
 ### Daily Factor Calculation with Airflow
 
-```text
-Airflow Scheduler
-    ↓ (triggers at 09:00)
-Airflow DAG: daily_factor_calculation
-    ↓ (starts task)
-PythonOperator: calculate_factors
-    ↓ (creates)
-di-effect Injector
-    ├─ DatabaseConnection (SINGLETON)
-    ├─ CacheService (SINGLETON)
-    └─ StorageService (SINGLETON)
-    ↓ (resolves)
-FactorScheduler
-    ↓ (orchestrates)
-FactorCalculator
-    ↓ (produces)
-Factor Results (stored in S3 + PostgreSQL)
-    ↓ (triggers)
-Airflow Success Callback (send Slack notification)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  scheduler["Airflow Scheduler"] --> dag["Airflow DAG: daily_factor_calculation"]
+  dag --> task["PythonOperator: calculate_factors"]
+  task --> injector["di-effect Injector"]
+  injector --> db["DatabaseConnection (SINGLETON)"]
+  injector --> cache["CacheService (SINGLETON)"]
+  injector --> storage["StorageService (SINGLETON)"]
+  injector --> factor_scheduler["FactorScheduler"]
+  factor_scheduler --> calculator["FactorCalculator"]
+  calculator --> results["Factor Results (S3 + PostgreSQL)"]
+  results --> callback["Airflow Success Callback (Slack)"]
 ```
 
 **Deployment**:

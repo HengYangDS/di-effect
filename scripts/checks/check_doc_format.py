@@ -45,6 +45,7 @@ MAX_FILES = 30
 DEFAULT_BASELINE = Path('docs/ssot/.format_baseline.txt')
 DEFAULT_MAX_JOBS = 8
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
+ORDERED_LIST_SUBITEM_INDENT = 3
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
@@ -215,10 +216,38 @@ def _check_lists(lines: list, flags: list, filepath: str) -> List[str]:
                 continue
             indent = len(match.group(1))
             # Check if indent is multiple of 2 or 4
-            if indent % 2 != 0:
+            if indent % 2 != 0 and not _is_ordered_list_subitem(lines, i - 1, indent):
                 issues.append(f'{filepath}:{i} - Odd list indentation: {indent} spaces')
 
     return issues
+
+
+def _is_ordered_list_subitem(lines: list, start_idx: int, indent: int) -> bool:
+    """Allow odd indentation for unordered lists nested under ordered lists."""
+    if indent < ORDERED_LIST_SUBITEM_INDENT:
+        return False
+    idx = start_idx - 1
+    while idx >= 0:
+        candidate = lines[idx].rstrip()
+        if not candidate:
+            idx -= 1
+            continue
+        bullet = re.match(r'^(\s*)[-*+]\s', candidate)
+        if bullet:
+            bullet_indent = len(bullet.group(1))
+            if bullet_indent >= indent:
+                idx -= 1
+                continue
+            return False
+        match = re.match(r'^(\s*)\d+\.\s', candidate)
+        if match is not None:
+            parent_indent = len(match.group(1))
+            return indent == parent_indent + ORDERED_LIST_SUBITEM_INDENT
+        if candidate.startswith(' ' * indent):
+            idx -= 1
+            continue
+        return False
+    return False
 
 
 def _check_whitespace(lines: list, flags: list, filepath: str) -> List[str]:

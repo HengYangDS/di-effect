@@ -52,14 +52,14 @@ Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 
 ### 7.1 Benchmark Results
 
-| Scenario                            | Performance        | Comparison                                |
-| ----------------------------------- | ------------------ | ----------------------------------------- |
-| DI resolution (not compiled)        | Baseline           | Baseline                                  |
-| DI resolution (compiled, ADR-013)   | Faster             | Targets in`guides/perf/01_BENCHMARKS.md`  |
-| Compilation overhead (one-time)     | Workload-dependent | Measure via`guides/perf/01_BENCHMARKS.md` |
-| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                       |
-| Effect.map chain (10 steps)         | In-memory          | Measure via`guides/perf/01_BENCHMARKS.md` |
-| ThreadSafeInjector overhead         | Bounded            | Measure via`guides/perf/01_BENCHMARKS.md` |
+| Scenario                            | Performance        | Comparison                                 |
+| ----------------------------------- | ------------------ | ------------------------------------------ |
+| DI resolution (not compiled)        | Baseline           | Baseline                                   |
+| DI resolution (compiled, ADR-013)   | Faster             | Targets in `guides/perf/01_BENCHMARKS.md`  |
+| Compilation overhead (one-time)     | Workload-dependent | Measure via `guides/perf/01_BENCHMARKS.md` |
+| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                        |
+| Effect.map chain (10 steps)         | In-memory          | Measure via `guides/perf/01_BENCHMARKS.md` |
+| ThreadSafeInjector overhead         | Bounded            | Measure via `guides/perf/01_BENCHMARKS.md` |
 
 ### 7.2 Memory Usage
 
@@ -76,15 +76,17 @@ Targets and sample workloads live in `guides/perf/01_BENCHMARKS.md`.
 ### 7.3 Optimization Suggestions
 
 1. **Use compilation**: enable `auto_compile=True` by default
+
 2. **Choose scope wisely**:
 
-- Database -> SINGLETON
-- Request -> TRANSIENT
-- RequestContext -> REQUEST
-- TenantState -> SESSION
+   - Database -> SINGLETON
+   - Request -> TRANSIENT
+   - RequestContext -> REQUEST
+   - TenantState -> SESSION
 
-1. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
-2. **Avoid overusing DI**: simple functions do not need DI
+3. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
+
+4. **Avoid overusing DI**: simple functions do not need DI
 
 ---
 
@@ -103,24 +105,24 @@ Moved to [03_EXAMPLES_FAQ_APPENDIX.md](03_EXAMPLES_FAQ_APPENDIX.md).
 1. **Architecture**: Read [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) and
    [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)
 
-- Five-layer architecture
-- Three-tier concurrency model
-- DependencyGraph algorithms
+   - Five-layer architecture
+   - Three-tier concurrency model
+   - DependencyGraph algorithms
 
-1. **Type system**: Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) and
+2. **Type system**: Read [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) and
    [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)
 
-- Monad law validation
-- Generic constraints
-- Variance rules
+   - Monad law validation
+   - Generic constraints
+   - Variance rules
 
-1. **Implementation**: Read
+3. **Implementation**: Read
    [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) +
    [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md)
 
-- Core algorithms
-- Optimization techniques
-- Edge case handling
+   - Core algorithms
+   - Optimization techniques
+   - Edge case handling
 
 ### 9.2 Implementation Guide
 

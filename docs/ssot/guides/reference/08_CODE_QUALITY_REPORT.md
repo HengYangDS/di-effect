@@ -123,14 +123,23 @@ well-organized with 35 methods and 10 test cases.
 
 ### Test Organization
 
-```text
-tests/
-├── unit/           # Fast, isolated unit tests (primary)
-├── integration/    # Component integration tests
-├── e2e/            # End-to-end scenario tests
-├── benchmarks/     # Performance benchmarks (separate)
-└── property/       # Property-based tests (hypothesis)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  tests["tests/"]
+  unit["unit (primary)"]
+  integration["integration"]
+  e2e["e2e"]
+  benchmarks["benchmarks (perf)"]
+  property["property (hypo)"]
+  tests --> unit
+  tests --> integration
+  tests --> e2e
+  tests --> benchmarks
+  tests --> property
 ```
+
+Unit tests are fast and isolated, benchmarks run separately, and property tests use Hypothesis.
 
 ### Test Counts by Type
 

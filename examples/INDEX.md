@@ -69,22 +69,18 @@
 
 #### For developers new to DI or coming from other frameworks
 
-```text
-Step 1: injector_basics.py (10min)
-  ↓
-Step 2: hello_di.ipynb (20min) - Interactive practice
-  ↓
-Step 3: injector_dependencies.py (15min)
-  ↓
-Step 4: injector_scopes.py (15min) - SINGLETON vs TRANSIENT
-  ↓
-Step 5: injector_providers.py (20min) - Factory pattern
-  ↓
-Step 6: lazy_dependencies.py (20min) - Circular deps
-  ↓
-Step 7: injector_async.py (25min) - Async resolution
-  ↓
-Step 8: markers_advanced.py (20min) - Param/Value/ConfigKey
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  s1["injector_basics.py (10m)"]
+  s2["hello_di.ipynb (20m)"]
+  s3["injector_dependencies.py (15m)"]
+  s4["injector_scopes.py (15m)"]
+  s5["injector_providers.py (20m)"]
+  s6["lazy_dependencies.py (20m)"]
+  s7["injector_async.py (25m)"]
+  s8["markers_advanced.py (20m)"]
+  s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8
 ```
 
 **Outcome**: Master all DI patterns in di-effect
@@ -93,20 +89,17 @@ Step 8: markers_advanced.py (20min) - Param/Value/ConfigKey
 
 #### For developers interested in FP patterns in Python
 
-```text
-Step 1: result_basics.py (10min)
-  ↓
-Step 2: result_patterns.py (15min) - Railway programming
-  ↓
-Step 3: result_patterns.ipynb (20min) - Interactive practice
-  ↓
-Step 4: effect_basics.py (15min) - Reader monad
-  ↓
-Step 5: effect_patterns.py (20min) - Effect composition
-  ↓
-Step 6: computation_basics.py (15min) - Wrapping functions
-  ↓
-Step 7: factory.py (20min) - Protocol-based abstractions
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  s1["result_basics.py (10m)"]
+  s2["result_patterns.py (15m)"]
+  s3["result_patterns.ipynb (20m)"]
+  s4["effect_basics.py (15m)"]
+  s5["effect_patterns.py (20m)"]
+  s6["computation_basics.py (15m)"]
+  s7["factory.py (20m)"]
+  s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
 ```
 
 **Outcome**: Master Result/Effect monads and railway-oriented programming
@@ -115,24 +108,25 @@ Step 7: factory.py (20min) - Protocol-based abstractions
 
 #### For data engineers building ETL/ELT pipelines
 
-```text
-Step 1: pipeline.py (20min) - Pipeline DSL basics
-  ↓
-Step 2: first_pipeline.ipynb (30min) - Interactive building
-  ↓
-Step 3: pipeline_steps.py (25min) - Step patterns
-  ↓
-Step 4: data_ingestion/* (90min) - All data sources
-  │  ├─ rdbms_connector.py
-  │  ├─ redis_snapshot.py
-  │  ├─ dolphindb_timeseries.py
-  │  └─ object_store.py
-  ↓
-Step 5: multi_source_fusion.py (30min) - Combine sources
-  ↓
-Step 6: quality_lineage.py (30min) - Quality + governance
-  ↓
-Step 7: production_patterns.ipynb (45min) - Production deploy
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  s1["pipeline.py (20m)"]
+  s2["first_pipeline.ipynb (30m)"]
+  s3["pipeline_steps.py (25m)"]
+  s4["data_ingestion/ (90m)"]
+  s5["multi_source_fusion.py (30m)"]
+  s6["quality_lineage.py (30m)"]
+  s7["production_patterns.ipynb (45m)"]
+  rdbms["rdbms_connector.py"]
+  redis["redis_snapshot.py"]
+  ddb["dolphindb_timeseries.py"]
+  object_store["object_store.py"]
+  s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
+  s4 --> rdbms
+  s4 --> redis
+  s4 --> ddb
+  s4 --> object_store
 ```
 
 **Outcome**: Build production-grade data pipelines
@@ -141,22 +135,18 @@ Step 7: production_patterns.ipynb (45min) - Production deploy
 
 #### For quants and financial engineers
 
-```text
-Step 1: Read Glossary in examples/README.md (10min)
-  ↓
-Step 2: cdc_to_pit.py (25min) - CDC/PIT concepts
-  ↓
-Step 3: binlog_realtime.py (30min) - Real-time CDC
-  ↓
-Step 4: fundamental_pit.py (30min) - Financial PIT tables
-  ↓
-Step 5: daily_factor_pipeline.py (45min) - Complete E2E
-  ↓
-Step 6: minute_bars.py (30min) - High-frequency data
-  ↓
-Step 7: tick_snapshot.py (30min) - Tick-level processing
-  ↓
-Step 8: streaming.py (40min) - Real-time streaming
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  s1["Glossary (10m)"]
+  s2["cdc_to_pit.py (25m)"]
+  s3["binlog_realtime.py (30m)"]
+  s4["fundamental_pit.py (30m)"]
+  s5["daily_factor_pipeline.py (45m)"]
+  s6["minute_bars.py (30m)"]
+  s7["tick_snapshot.py (30m)"]
+  s8["streaming.py (40m)"]
+  s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8
 ```
 
 **Outcome**: Build production quant data platform
@@ -393,26 +383,37 @@ governance_and_quality/\* examples
 
 ### By Concept Complexity
 
-```text
-Low Complexity (🟢)
-├─ Dependency Injection basics
-├─ Result Success/Failure
-├─ Simple pipelines
-└─ File I/O
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  root["Complexity"]
 
-Medium Complexity (🟡)
-├─ Dependency graphs
-├─ Effect composition
-├─ Multi-step pipelines
-├─ Database connectors
-└─ Basic CDC
+  subgraph low["Low (🟢)"]
+    l1["Dependency Injection basics"]
+    l2["Result Success/Failure"]
+    l3["Simple pipelines"]
+    l4["File I/O"]
+  end
 
-High Complexity (🔴)
-├─ Async DI resolution
-├─ CDC/PIT conversion
-├─ Real-time streaming
-├─ Multi-source fusion
-└─ Production patterns
+  subgraph mid["Medium (🟡)"]
+    m1["Dependency graphs"]
+    m2["Effect composition"]
+    m3["Multi-step pipelines"]
+    m4["Database connectors"]
+    m5["Basic CDC"]
+  end
+
+  subgraph high["High (🔴)"]
+    h1["Async DI resolution"]
+    h2["CDC/PIT conversion"]
+    h3["Real-time streaming"]
+    h4["Multi-source fusion"]
+    h5["Production patterns"]
+  end
+
+  root --> l1
+  root --> m1
+  root --> h1
 ```
 
 ---
@@ -473,7 +474,7 @@ Don't jump to 🔴 advanced examples without completing 🟢 beginner examples.
 
 When learning new concepts, start with notebooks (01-04) before diving into Python examples.
 
-### Tip 3: Run Examples, Don't Just Read
+### Tip 3: Run Examples, Don't Only Read
 
 Execute every example with `python -m examples.path.to.file` for muscle memory.
 

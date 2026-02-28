@@ -13,12 +13,12 @@ signals and review obligations across docs, see [00_DOC_AUDIT.md](00_DOC_AUDIT.m
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 9 total, 0 failed, 0 skipped
-- Coverage (line-rate): 95.20% (source: var/reports/tests/coverage.xml)
+- Tests (latest junit): 2387 total, 0 failed, 0 skipped
+- Coverage (line-rate): 95.22% (source: var/reports/tests/coverage.xml)
 - ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
 - Packages: 30 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test run: 2026-02-28T16:17:40Z
+- Test run: 2026-02-28T19:06:34Z
 
 <!-- /DOC-AUTO -->
 
@@ -44,7 +44,7 @@ the parent file as the entry point.
 | Document                                                                                                                                                                         | Scope                                          |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | [../00/01_QUICK_START.md](01_QUICK_START.md)                                                                                                                                     | 26                                             |
-| [../00/02_EXAMPLES_FAQ.md](02_EXAMPLES_FAQ.md)                                                                                                                                   | 175                                            |
+| [../00/02_EXAMPLES_FAQ.md](02_EXAMPLES_FAQ.md)                                                                                                                                   | 177                                            |
 | [../01/01_LAYERS_DSL.md](../01/01_LAYERS_DSL.md) + [../01/02_CONCURRENCY_GRAPH.md](../01/02_CONCURRENCY_GRAPH.md)                                                                | Architecture, concurrency model, data flow     |
 | [../02/01_CORE_TYPES_SPEC.md](../02/01_CORE_TYPES_SPEC.md) + [../02/02_ADVANCED_TYPES.md](../02/02_ADVANCED_TYPES.md)                                                            | Type system, five-layer architecture, generics |
 | [../03/01_CORE_TYPES_IMPLEMENTATION.md](../03/01_CORE_TYPES_IMPLEMENTATION.md) + [../03/02_DI_SYSTEM.md](../03/02_DI_SYSTEM.md) + [../03/03_UTILITIES.md](../03/03_UTILITIES.md) | Full implementation code (core modules)        |

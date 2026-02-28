@@ -593,14 +593,17 @@ lineage.add(
 
 **Feature Store Architecture**:
 
-```text
-PIT Zipper Table (historical data with valid_from/valid_to)
-       ↓
-Training Snapshot (3-year window for backtesting)
-       ↓
-Factor Features (ret, turnover, volume_ma20, ...)
-       ├─→ Online Features (latest-only, <1ms serving)
-       └─→ Training Dataset (with labels for ML)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  pit["PIT Zipper Table (historical)"]
+  snapshot["Training Snapshot (3-year window)"]
+  features["Factor Features (ret, turnover)"]
+  online["Online Features (latest-only)"]
+  training["Training Dataset (labels)"]
+  pit --> snapshot --> features
+  features --> online
+  features --> training
 ```
 
 **Run**:
@@ -729,41 +732,24 @@ scheduler.run_every(streaming_spec, interval_ms=100)
 
 **Architecture**:
 
-```text
-┌─────────────────────────────────────────────────────────────┐
-│ Stage 1: Bronze (Raw Data)                                  │
-│ - Monitoring: CDC metrics, checkpoints                      │
-│ - SLA: 5 minutes freshness                                  │
-└─────────────────────┬───────────────────────────────────────┘
-                      ↓
-┌─────────────────────────────────────────────────────────────┐
-│ Stage 2: Silver (Curated Data)                              │
-│ - Governance: Catalog, lineage, access policies             │
-│ - Quality: Automated validation                             │
-│ - SLA: 10 minutes freshness                                 │
-└─────────────────────┬───────────────────────────────────────┘
-                      ↓
-┌─────────────────────────────────────────────────────────────┐
-│ Stage 3: Hot Path (Real-Time Streaming)                     │
-│ - Streaming: Kafka micro-batches                            │
-│ - PIT: Exactly-once semantics                               │
-│ - SLA: <1 second latency                                    │
-└─────────────────────┬───────────────────────────────────────┘
-                      ↓
-┌─────────────────────────────────────────────────────────────┐
-│ Stage 4: Gold (Business Critical)                           │
-│ - Compliance: PII redaction, cost guardrails                │
-│ - Access: Role-based policies                               │
-│ - SLA: 99.99% availability                                  │
-└─────────────────────┬───────────────────────────────────────┘
-                      ↓
-┌─────────────────────────────────────────────────────────────┐
-│ Stage 5: Feature Store (ML)                                 │
-│ - Features: PIT-compliant engineering                       │
-│ - Lineage: Features → raw data                              │
-│ - Serving: <1ms online inference                            │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  s1["Stage 1: Bronze (Raw Data)"]
+  s2["Stage 2: Silver (Curated)"]
+  s3["Stage 3: Hot Path (Streaming)"]
+  s4["Stage 4: Gold (Business)"]
+  s5["Stage 5: Feature Store (ML)"]
+  s1 --> s2 --> s3 --> s4 --> s5
 ```
+
+Stage details:
+
+- Stage 1: Monitoring, CDC metrics, checkpoints. SLA: 5 minutes freshness.
+- Stage 2: Catalog, lineage, access policies, automated validation. SLA: 10 minutes freshness.
+- Stage 3: Kafka micro-batches, PIT exactly-once semantics. SLA: \<1 second latency.
+- Stage 4: PII redaction, cost guardrails, role-based access. SLA: 99.99% availability.
+- Stage 5: PIT-compliant features, lineage to raw data, \<1ms online serving.
 
 **Production Metrics**:
 

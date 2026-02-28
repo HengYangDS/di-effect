@@ -276,18 +276,41 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 
 ### Where to Place Your Example
 
-```text
-examples/
-├── foundations/          # Core DI, Result, Effect patterns
-├── dsl_and_pipelines/   # Pipeline DSL and composition
-├── data_ingestion/      # Data source connectors
-├── cdc_and_pit/         # CDC/PIT specific patterns
-├── quant_scenarios/     # Quantitative finance use cases
-├── data_fusion/         # Multi-source data integration
-├── governance_and_quality/  # Data quality and lineage
-├── orchestration/       # Airflow/Dagster integration
-└── advanced_production/ # Production patterns
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  examples["examples/"]
+  foundations["foundations/"]
+  dsl["dsl_and_pipelines/"]
+  ingestion["data_ingestion/"]
+  cdc["cdc_and_pit/"]
+  quant["quant_scenarios/"]
+  fusion["data_fusion/"]
+  governance["governance_and_quality/"]
+  orchestration["orchestration/"]
+  advanced["advanced_production/"]
+  examples --> foundations
+  examples --> dsl
+  examples --> ingestion
+  examples --> cdc
+  examples --> quant
+  examples --> fusion
+  examples --> governance
+  examples --> orchestration
+  examples --> advanced
 ```
+
+Directory purpose:
+
+- foundations/: Core DI, Result, Effect patterns.
+- dsl_and_pipelines/: Pipeline DSL and composition.
+- data_ingestion/: Data source connectors.
+- cdc_and_pit/: CDC/PIT specific patterns.
+- quant_scenarios/: Quantitative finance use cases.
+- data_fusion/: Multi-source data integration.
+- governance_and_quality/: Data quality and lineage.
+- orchestration/: Airflow/Dagster integration.
+- advanced_production/: Production patterns.
 
 **Decision Guide**:
 

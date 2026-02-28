@@ -12,20 +12,47 @@ the entry point and the section index inside it for navigation.
 
 ## Directory Tree
 
-```text
-docs/ssot/
-├── README.md           # Quick navigation hub
-├── 00_STRUCTURE.md     # This file (detailed structure)
-├── 00_HOW_TO_READ.md   # Reading strategies and paths
-├── REGISTRY.md         # Document registry (canonical index)
-├── NOTICE.md           # SSOT context and validation tools
-├── index.rst           # Sphinx index
-├── core/               # Core design (see registry for full list)
-├── adr/                # Architecture Decision Records (see ADR index)
-│   └── templates/      # ADR templates
-├── guides/             # Developer guides (see registry)
-└── planning/           # Roadmap and execution (7 docs)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  root["docs/ssot"]
+  readme["README.md"]
+  structure["00_STRUCTURE.md"]
+  how_to["00_HOW_TO_READ.md"]
+  registry["REGISTRY.md"]
+  notice["NOTICE.md"]
+  index_rst["index.rst"]
+  core["core/"]
+  adr["adr/"]
+  adr_templates["templates/"]
+  guides["guides/"]
+  planning["planning/"]
+  root --> readme
+  root --> structure
+  root --> how_to
+  root --> registry
+  root --> notice
+  root --> index_rst
+  root --> core
+  root --> adr
+  root --> guides
+  root --> planning
+  adr --> adr_templates
 ```
+
+Key entries:
+
+- README.md: Quick navigation hub.
+- 00_STRUCTURE.md: This file (detailed structure).
+- 00_HOW_TO_READ.md: Reading strategies and paths.
+- REGISTRY.md: Document registry (canonical index).
+- NOTICE.md: SSOT context and validation tools.
+- index.rst: Sphinx index.
+- core/: Core design (see registry for full list).
+- adr/: Architecture Decision Records (see ADR index).
+- adr/templates/: ADR templates.
+- guides/: Developer guides (see registry).
+- planning/: Roadmap and execution (7 docs).
 
 ---
 

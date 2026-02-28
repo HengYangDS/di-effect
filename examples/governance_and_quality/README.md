@@ -135,23 +135,17 @@ soda_report = run_soda_checks(rows, soda_checks_yaml)
 
 **Workflow**:
 
-```text
-Pipeline Spec
-     ↓
-build_data_map_snapshot()
-     ↓
-┌────────────────┬─────────────────┐
-│ Data Map       │ Lineage Graph   │
-│ - 15 datasets  │ - 42 edges      │
-│ - Schema info  │ - Upstreams     │
-└────────────────┴─────────────────┘
-          ↓
-    Quality Checks
-    ┌─────────────────────────────┐
-    │ Builtin   │ GE    │ Soda    │
-    │ 5 checks  │ 2 exp │ 3 rules │
-    │ ✅ PASS   │ ✅ OK │ ✅ OK   │
-    └─────────────────────────────┘
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  spec["Pipeline Spec"] --> snapshot["build_data_map_snapshot()"]
+  snapshot --> data_map["Data Map (15 datasets)"]
+  snapshot --> lineage["Lineage Graph (42 edges)"]
+  data_map --> quality["Quality Checks"]
+  lineage --> quality
+  quality --> builtin["Builtin (5 checks)"]
+  quality --> ge["GE (2 expectations)"]
+  quality --> soda["Soda (3 rules)"]
 ```
 
 **Run**:
@@ -386,18 +380,11 @@ python -m examples.governance_and_quality.datahub_integration
 
 **Typical Workflow**:
 
-```text
-CI/CD Pipeline
-     ↓
-Deploy new pipeline spec
-     ↓
-Extract catalog entries from spec
-     ↓
-Generate DataHub payloads
-     ↓
-Emit to DataHub
-     ↓
-DataHub UI updated (no manual entry!)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  cicd["CI/CD Pipeline"] --> deploy["Deploy new pipeline spec"] --> extract["Extract catalog entries"]
+  extract --> payloads["Generate DataHub payloads"] --> emit["Emit to DataHub"] --> ui["DataHub UI updated"]
 ```
 
 **DataHub Integration Benefits**:
@@ -547,16 +534,13 @@ def daily_quality_validation():
 
 **Architecture**:
 
-```text
-Tick Events (100Hz)
-     ↓
-Ingest (SLA: <100ms)
-     ↓
-Minute Aggregation (SLA: <500ms) ← HOT PATH
-     ↓
-Publish to Consumers (SLA: <1s) ← HOT PATH
-     ↓
-Trading Strategies
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  tick["Tick Events (100Hz)"] --> ingest["Ingest (SLA <100ms)"]
+  ingest --> aggregate["Minute Aggregation (SLA <500ms)"]
+  aggregate --> publish["Publish to Consumers (SLA <1s)"]
+  publish --> strategies["Trading Strategies"]
 ```
 
 **Health Template**:

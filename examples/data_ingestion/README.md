@@ -222,17 +222,25 @@ def save_factor_results(
 
 **Storage Layout**:
 
-```yaml
-s3://quant-factors/
-├── momentum_20d/
-│   ├── year=2024/
-│   │   ├── month=01/
-│   │   │   ├── 2024-01-15.parquet
-│   │   │   └── 2024-01-16.parquet
-│   │   └── month=02/
-│   └── year=2023/
-└── value_bp/
-    └── ...
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  root["s3://quant-factors/"]
+  momentum["momentum_20d/"]
+  y2024["year=2024/"]
+  m01["month=01/"]
+  f15["2024-01-15.parquet"]
+  f16["2024-01-16.parquet"]
+  y2023["year=2023/"]
+  value["value_bp/"]
+
+  root --> momentum
+  momentum --> y2024
+  y2024 --> m01
+  m01 --> f15
+  m01 --> f16
+  momentum --> y2023
+  root --> value
 ```
 
 **Benefits**: Hive-style partitioning enables fast range queries in Spark/Presto
@@ -370,39 +378,30 @@ class HybridFactorStore:
 
 ### Recommended Sequence (2 hours total):
 
-```text
-Step 1: database.py (15min)
-  ↓
-  Learn: Factory pattern, DI for connections
-  ↓
-Step 2: rdbms_connector.py (20min)
-  ↓
-  Learn: Connection pooling, transactions
-  ↓
-Step 3: redis_snapshot.py (15min)
-  ↓
-  Learn: Caching, pipeline batching
-  ↓
-Step 4: dataframe_io.py (15min)
-  ↓
-  Learn: Format tradeoffs
-  ↓
-Step 5: dolphindb_timeseries.py (25min)
-  ↓
-  Learn: Time-series DB optimization
-  ↓
-Step 6: object_store.py (20min)
-  ↓
-  Learn: Cloud storage patterns
-  ↓
-Step 7: memmap_storage.py (20min)
-  ↓
-  Learn: Zero-copy I/O
-  ↓
-Step 8: hybrid_storage.py (25min)
-  ↓
-  Learn: Cost-optimized architecture
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  s1["database.py (15m)"]
+  s2["rdbms_connector.py (20m)"]
+  s3["redis_snapshot.py (15m)"]
+  s4["dataframe_io.py (15m)"]
+  s5["dolphindb_timeseries.py (25m)"]
+  s6["object_store.py (20m)"]
+  s7["memmap_storage.py (20m)"]
+  s8["hybrid_storage.py (25m)"]
+  s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8
 ```
+
+Learning focus:
+
+- Step 1: Factory pattern, DI for connections.
+- Step 2: Connection pooling, transactions.
+- Step 3: Caching, pipeline batching.
+- Step 4: Format tradeoffs.
+- Step 5: Time-series DB optimization.
+- Step 6: Cloud storage patterns.
+- Step 7: Zero-copy I/O.
+- Step 8: Cost-optimized architecture.
 
 ---
 
@@ -430,25 +429,32 @@ Step 8: hybrid_storage.py (25min)
 
 ### Typical Data Flow:
 
-```text
-External Sources
-├─ Market Data API (REST/WebSocket)
-│  └─ Redis (real-time cache) ─────────────┐
-├─ Exchange Feed (Binary)                   │
-│  └─ Kafka (stream buffer) ────────────────┤
-└─ Data Vendors (Wind/Bloomberg)            │
-   └─ MySQL (metadata catalog) ─────────────┤
-                                             ↓
-                                    Ingestion Layer
-                                             ↓
-                                    Storage Layer
-                                    ├─ DolphinDB (OHLCV time-series)
-                                    ├─ PostgreSQL (fundamentals, factors)
-                                    ├─ S3/OSS (historical archives)
-                                    └─ Redis (low-latency cache)
-                                             ↓
-                                    Processing Layer
-                                    └─ Factor Calculation Pipelines
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  subgraph external["External Sources"]
+    direction TB
+    api["Market Data API (REST/WebSocket)"]
+    feed["Exchange Feed (Binary)"]
+    vendors["Data Vendors (Wind/Bloomberg)"]
+  end
+
+  api --> redis_cache["Redis (real-time cache)"]
+  feed --> kafka["Kafka (stream buffer)"]
+  vendors --> mysql["MySQL (metadata catalog)"]
+
+  redis_cache --> ingestion["Ingestion Layer"]
+  kafka --> ingestion
+  mysql --> ingestion
+
+  ingestion --> storage["Storage Layer"]
+  storage --> ddb["DolphinDB (OHLCV time-series)"]
+  storage --> pg["PostgreSQL (fundamentals, factors)"]
+  storage --> s3["S3/OSS (historical archives)"]
+  storage --> redis_out["Redis (low-latency cache)"]
+
+  storage --> processing["Processing Layer"]
+  processing --> pipelines["Factor Calculation Pipelines"]
 ```
 
 **This Directory Covers**: All components in Storage Layer

@@ -36,17 +36,23 @@ streams.
 
 **How It Works**:
 
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  db["Database Modification"] --> binlog["Binary Log Entry"] --> parser["CDC Parser"] --> stream["Event Stream"]
+```
+
+Example event:
+
 ```text
-Database Modification → Binary Log Entry → CDC Parser → Event Stream
-Example: UPDATE stock_fundamentals SET pe_ratio = 25.3 WHERE symbol = 'AAPL'
-         ↓
-         CDC Event: {
-             operation: 'UPDATE',
-             table: 'stock_fundamentals',
-             before: { symbol: 'AAPL', pe_ratio: 24.1 },
-             after: { symbol: 'AAPL', pe_ratio: 25.3 },
-             timestamp: '2024-01-15 10:30:00'
-         }
+Example SQL: UPDATE stock_fundamentals SET pe_ratio = 25.3 WHERE symbol = 'AAPL'
+CDC Event: {
+    operation: 'UPDATE',
+    table: 'stock_fundamentals',
+    before: { symbol: 'AAPL', pe_ratio: 24.1 },
+    after: { symbol: 'AAPL', pe_ratio: 25.3 },
+    timestamp: '2024-01-15 10:30:00'
+}
 ```
 
 **Benefits**:
@@ -108,22 +114,27 @@ def backtest_2023():
 
 **Algorithm Overview**:
 
-```text
-CDC Event Stream
-    ↓
-Step 1: Normalize Events
-    {operation, table, before, after, timestamp, watermark}
-    ↓
-Step 2: Build Zipper Table (SCD Type 2)
-    | symbol | value | valid_from        | valid_to          |
-    |--------|-------|-------------------|-------------------|
-    | AAPL   | 24.1  | 2024-01-01 00:00  | 2024-01-15 10:30  |
-    | AAPL   | 25.3  | 2024-01-15 10:30  | 9999-12-31 23:59  | ← Current
-    ↓
-Step 3: Generate PIT Snapshots
-    as_of_date='2024-01-10' → pe_ratio=24.1 (old value)
-    as_of_date='2024-01-16' → pe_ratio=25.3 (new value)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  stream["CDC Event Stream"] --> normalize["Step 1: Normalize Events"] --> zipper["Step 2: Build Zipper Table (SCD2)"] --> pit["Step 3: Generate PIT Snapshots"]
 ```
+
+Normalized payload includes: `{operation, table, before, after, timestamp, watermark}`.
+
+Zipper table sample:
+
+```text
+| symbol | value | valid_from        | valid_to          |
+|--------|-------|-------------------|-------------------|
+| AAPL   | 24.1  | 2024-01-01 00:00  | 2024-01-15 10:30  |
+| AAPL   | 25.3  | 2024-01-15 10:30  | 9999-12-31 23:59  | ← Current
+```
+
+PIT examples:
+
+- as_of_date='2024-01-10' → pe_ratio=24.1 (old value)
+- as_of_date='2024-01-16' → pe_ratio=25.3 (new value)
 
 **Key Code Pattern**:
 
@@ -215,20 +226,13 @@ calculation
 
 **Architecture**:
 
-```text
-MySQL Database (Source)
-    ↓ (binary log replication)
-Binlog Stream Reader
-    ↓
-CDC Event Parser
-    ↓
-Event Buffer (in-memory)
-    ↓
-Checkpoint Manager (save position every 1000 events)
-    ↓
-PIT Table Builder
-    ↓
-Target Database (Replica with PIT semantics)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  mysql["MySQL Database (Source)"] -->|"binlog replication"| reader["Binlog Stream Reader"]
+  reader --> parser["CDC Event Parser"] --> buffer["Event Buffer (in-memory)"]
+  buffer --> checkpoint["Checkpoint Manager (per 1000 events)"] --> pit["PIT Table Builder"]
+  pit --> target["Target Database (PIT Replica)"]
 ```
 
 **Key Code Pattern**:
@@ -504,19 +508,17 @@ returns_correct = backtest_with_pit()  # 22% annualized return
 
 ### Recommended Sequence (1.5 hours):
 
-```text
-Step 1: cdc_to_pit.py (25min)
-  ↓
-  Learn: Core CDC-to-PIT conversion algorithm, zipper table pattern
-  ↓
-Step 2: binlog_realtime.py (30min)
-  ↓
-  Learn: Real-time CDC from MySQL, checkpoint management
-  ↓
-Step 3: fundamental_pit.py (30min)
-  ↓
-  Learn: Real-world application, report_date vs publish_date, factor calculation
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  s1["cdc_to_pit.py (25m)"] --> s2["binlog_realtime.py (30m)"] --> s3["fundamental_pit.py (30m)"]
 ```
+
+Learning focus:
+
+- Step 1: Core CDC-to-PIT conversion algorithm, zipper table pattern.
+- Step 2: Real-time CDC from MySQL, checkpoint management.
+- Step 3: Real-world application, report_date vs publish_date, factor calculation.
 
 ---
 
@@ -539,24 +541,26 @@ Step 3: fundamental_pit.py (30min)
 
 ### Typical CDC/PIT Pipeline:
 
-```text
-Source Database (MySQL)
-    ↓ (binlog replication)
-CDC Capture (binlog_realtime.py)
-    ↓
-Kafka (event buffer)
-    ↓
-CDC Processor
-    ├─ Parse events
-    ├─ Build zipper table
-    └─ Generate PIT snapshots
-    ↓
-Target Databases
-    ├─ PostgreSQL (analytical queries)
-    ├─ DolphinDB (time-series analysis)
-    └─ Parquet on S3 (long-term archive)
-    ↓
-Backtest Engine (uses PIT data)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  source["Source Database (MySQL)"] -->|"binlog replication"| capture["CDC Capture (binlog_realtime.py)"]
+  capture --> kafka["Kafka (event buffer)"]
+
+  subgraph processor["CDC Processor"]
+    direction TB
+    parse["Parse events"]
+    zipper["Build zipper table"]
+    snapshots["Generate PIT snapshots"]
+    parse --> zipper --> snapshots
+  end
+
+  kafka --> parse
+  snapshots --> targets["Target Databases"]
+  targets --> pg["PostgreSQL (analytical queries)"]
+  targets --> ddb["DolphinDB (time-series analysis)"]
+  targets --> s3["Parquet on S3 (long-term archive)"]
+  targets --> backtest["Backtest Engine (uses PIT data)"]
 ```
 
 **This Directory Covers**: CDC Capture + CDC Processor components

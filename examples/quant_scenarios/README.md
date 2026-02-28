@@ -57,47 +57,39 @@ quantitative finance problems.
 
 **Architecture**:
 
-```text
-Daily Factor Pipeline (runs at market close)
-    ↓
-Step 1: Data Collection (parallel)
-    ├─ DolphinDB: OHLCV (close, volume, VWAP)
-    ├─ PostgreSQL: Fundamentals PIT (PE, PB, ROE)
-    └─ Redis: Market structure (industry, index membership)
-    ↓
-Step 2: Data Validation
-    ├─ Check completeness (all 5000 stocks present?)
-    ├─ Check sanity (price > 0, volume > 0)
-    └─ Check PIT (no future data)
-    ↓
-Step 3: Factor Calculation (parallel by factor type)
-    ├─ Momentum: 20-day, 60-day, 120-day returns
-    ├─ Value: PE_percentile, PB_percentile, PS_percentile
-    ├─ Quality: ROE_rank, ROA_rank, asset_turnover
-    ├─ Size: Log market cap, free float
-    └─ Volatility: 20-day std, 60-day std
-    ↓
-Step 4: Factor Post-Processing
-    ├─ Neutralization (industry, market cap)
-    ├─ Standardization (z-score)
-    ├─ Winsorization (clip outliers at 3σ)
-    └─ Orthogonalization (remove correlations)
-    ↓
-Step 5: Quality Checks
-    ├─ Factor distribution analysis
-    ├─ IC (information coefficient) calculation
-    └─ Compare with previous day (detect anomalies)
-    ↓
-Step 6: Storage (parallel)
-    ├─ PostgreSQL: Factor values (for querying)
-    ├─ Parquet on S3: Daily snapshots (for backtesting)
-    └─ Redis: Latest factors (for real-time access)
-    ↓
-Step 7: Monitoring
-    ├─ Log completion time
-    ├─ Alert on failures
-    └─ Update dashboard metrics
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  start["Daily Factor Pipeline"]
+  s1["Step 1: Data Collection (parallel)"]
+  s2["Step 2: Data Validation"]
+  s3["Step 3: Factor Calculation (parallel)"]
+  s4["Step 4: Post-Processing"]
+  s5["Step 5: Quality Checks"]
+  s6["Step 6: Storage (parallel)"]
+  s7["Step 7: Monitoring"]
+  start --> s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
+
+  s1 --> ohlcv["DolphinDB: OHLCV"]
+  s1 --> pit["PostgreSQL: Fundamentals PIT"]
+  s1 --> structure["Redis: Market structure"]
+
+  s3 --> momentum["Momentum factors"]
+  s3 --> value["Value factors"]
+  s3 --> quality["Quality factors"]
+  s3 --> size["Size factors"]
+  s3 --> volatility["Volatility factors"]
+
+  s6 --> pg["PostgreSQL: Factor values"]
+  s6 --> s3parquet["S3 Parquet: Daily snapshots"]
+  s6 --> redis["Redis: Latest factors"]
 ```
+
+Step detail notes:
+- Step 2: Completeness checks, sanity checks (price > 0, volume > 0), PIT validation.
+- Step 4: Neutralization, standardization (z-score), winsorization (3σ), orthogonalization.
+- Step 5: Factor distribution analysis, IC calculation, anomaly checks vs previous day.
+- Step 7: Log completion time, alert on failures, update dashboard metrics.
 
 **Key Code Pattern**:
 
@@ -206,26 +198,24 @@ def neutralize_factors(
 
 **Algorithm**:
 
-```text
-Tick Stream (from exchange feed)
-    ↓
-Tick Parser
-    ├─ Extract: symbol, price, volume, timestamp, bid, ask
-    ├─ Validate: price > 0, volume > 0
-    └─ Tag: trade type (buy/sell/neutral)
-    ↓
-Window Aggregator (tumbling 1-minute windows)
-    ├─ Open: First tick price in window
-    ├─ High: Max tick price in window
-    ├─ Low: Min tick price in window
-    ├─ Close: Last tick price in window
-    ├─ Volume: Sum of tick volumes
-    ├─ VWAP: Σ(price × volume) / Σ(volume)
-    ├─ Trades: Count of ticks
-    └─ Spread: Avg(ask - bid)
-    ↓
-Bar Output (every 60 seconds)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  tick["Tick Stream (exchange feed)"] --> parser["Tick Parser"]
+  parser --> aggregator["Window Aggregator (1-min)"] --> output["Bar Output (every 60s)"]
 ```
+
+Parser outputs:
+- Extract: symbol, price, volume, timestamp, bid, ask.
+- Validate: price > 0, volume > 0.
+- Tag: trade type (buy, sell, neutral).
+
+Aggregator metrics:
+- Open, High, Low, Close.
+- Volume (sum of tick volumes).
+- VWAP (sum(price × volume) / sum(volume)).
+- Trades (count).
+- Spread (avg ask - bid).
 
 **Key Code**:
 
@@ -488,23 +478,21 @@ logger.info(
 
 ### Recommended Sequence (3.5 hours):
 
-```text
-Step 1: fundamental_pit.py (30min)
-  ↓
-  Learn: PIT semantics (prevent look-ahead bias)
-  ↓
-Step 2: minute_bars.py (30min)
-  ↓
-  Learn: Real-time stream processing, OHLCV aggregation
-  ↓
-Step 3: tick_snapshot.py (30min)
-  ↓
-  Learn: Level-2 market data, order book analysis
-  ↓
-Step 4: daily_factor_pipeline.py (45min + 1h hands-on)
-  ↓
-  Learn: Complete production pipeline, integrate all concepts
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  s1["fundamental_pit.py (30m)"]
+  s2["minute_bars.py (30m)"]
+  s3["tick_snapshot.py (30m)"]
+  s4["daily_factor_pipeline.py (45m + 1h hands-on)"]
+  s1 --> s2 --> s3 --> s4
 ```
+
+Learning focus:
+- Step 1: PIT semantics (prevent look-ahead bias).
+- Step 2: Real-time stream processing, OHLCV aggregation.
+- Step 3: Level-2 market data, order book analysis.
+- Step 4: Complete production pipeline, integrate all concepts.
 
 ---
 
@@ -529,46 +517,28 @@ Step 4: daily_factor_pipeline.py (45min + 1h hands-on)
 
 ### Daily Factor Calculation System:
 
-```yaml
-09:00 Market Close
-    ↓
-09:01 Data Collection Starts
-    ├─ DolphinDB: Query yesterday's OHLCV (all 5000 stocks)
-    ├─ PostgreSQL: Query PIT fundamentals (published ≤ yesterday)
-    └─ Redis: Fetch market structure (industry, index membership)
-    ↓ (10 seconds - parallel queries)
-09:01:10 Data Validation
-    ├─ Check completeness (99.9% threshold)
-    ├─ Check sanity (price > 0, volume > 0)
-    └─ Check PIT (no future data)
-    ↓ (2 seconds)
-09:01:12 Factor Calculation (parallel by factor type)
-    ├─ Worker 1: Momentum factors (20d, 60d, 120d)
-    ├─ Worker 2: Value factors (PE, PB, PS)
-    ├─ Worker 3: Quality factors (ROE, ROA, turnover)
-    ├─ Worker 4: Size factors (market cap, free float)
-    └─ Worker 5: Volatility factors (std, beta)
-    ↓ (30 seconds - parallel execution)
-09:01:42 Factor Post-Processing
-    ├─ Neutralization (industry, market cap)
-    ├─ Standardization (z-score)
-    └─ Winsorization (clip 3σ outliers)
-    ↓ (5 seconds)
-09:01:47 Quality Checks
-    ├─ Factor distribution (mean ≈ 0, std ≈ 1)
-    ├─ IC calculation (information coefficient)
-    └─ Anomaly detection (compare with previous day)
-    ↓ (3 seconds)
-09:01:50 Storage (parallel)
-    ├─ PostgreSQL: INSERT factors (queryable)
-    ├─ S3: Upload Parquet (backtest archive)
-    └─ Redis: SET latest factors (real-time access)
-    ↓ (10 seconds)
-09:02:00 Complete ✅
-    ├─ Log: "Daily factor pipeline completed successfully"
-    ├─ Slack: "✅ Factors ready for 2024-01-15"
-    └─ Dashboard: Update metrics
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  t0["09:00 Market Close"]
+  t1["09:01 Data Collection Starts"]
+  t2["09:01:10 Data Validation"]
+  t3["09:01:12 Factor Calculation"]
+  t4["09:01:42 Post-Processing"]
+  t5["09:01:47 Quality Checks"]
+  t6["09:01:50 Storage"]
+  t7["09:02:00 Complete"]
+  t0 --> t1 --> t2 --> t3 --> t4 --> t5 --> t6 --> t7
 ```
+
+Timing detail notes:
+- 09:01 Data collection: DolphinDB OHLCV, PostgreSQL PIT fundamentals, Redis market structure (parallel, ~10s).
+- 09:01:10 Validation: completeness (99.9% threshold), sanity (price > 0, volume > 0), PIT checks (~2s).
+- 09:01:12 Factor calculation: momentum, value, quality, size, volatility workers (parallel, ~30s).
+- 09:01:42 Post-processing: neutralization, standardization (z-score), winsorization (3σ) (~5s).
+- 09:01:47 Quality checks: distribution stats, IC calculation, anomaly detection (~3s).
+- 09:01:50 Storage: PostgreSQL insert, S3 Parquet upload, Redis latest factors (parallel, ~10s).
+- 09:02:00 Complete: log completion, Slack notification, dashboard update.
 
 **Total Time**: ~1 minute (09:00 → 09:02) **Success Rate**: 99.8% **Key Metrics**: Completeness
 99.9%, IC stability 0.7+, latency \<90s
