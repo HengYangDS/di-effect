@@ -8,7 +8,7 @@
 
 ## Summary
 
-- Add codespell and vale to the doc check pipeline when available.
+- Add codespell, vale, and lychee to the doc check pipeline when available.
 - Reduce duplicate markdown checks now covered by markdownlint rules.
 - Update SSOT docs to reflect revised checks and tooling baseline.
 
@@ -22,12 +22,13 @@
 - `scripts/checks/check_markdown_structure.py`
 - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
 - `docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md`
+- `.config/tooling/docs/lychee.toml`
 
 ---
 
 ## Spec Delta
 
-- Doc checks now run codespell + vale when installed; skipped otherwise.
+- Doc checks now run codespell + vale + lychee when installed; skipped otherwise.
 - Markdownlint owns inline HTML and horizontal rule enforcement; custom checks focus on
   SSOT-specific rules.
 
@@ -36,6 +37,7 @@
 ## Risks
 
 - Environments without vale/codespell will skip prose checks (doc checks still pass).
+- External link checks can be slower or flaky depending on network conditions.
 - Changes rely on markdownlint configuration staying enabled for overlap rules.
 
 ---
@@ -48,4 +50,4 @@
 
 ## Migration Notes
 
-- Install vale and codespell to enable full prose checks in doc gates.
+- Install vale, codespell, and lychee to enable full prose checks in doc gates.

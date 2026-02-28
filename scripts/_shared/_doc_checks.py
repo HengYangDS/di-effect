@@ -45,6 +45,7 @@ VALE_RUN = 'scripts.run.run_vale'
 MARKDOWNLINT_CONFIG = '.config/lint/markdown/.markdownlint-cli2.yaml'
 CODESPELL_MODULE = 'codespell_lib'
 DOCS_SCOPE = ('docs', 'rules')
+LYCHEE_CONFIG = '.config/tooling/docs/lychee.toml'
 
 DOC_LINKS = 'scripts.lint.check_doc_links'
 MERMAID_RENDER = 'scripts.checks.check_mermaid_render'
@@ -112,6 +113,9 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
             steps.extend(_build_ssot_steps(rel_ssot, doc_jobs=doc_jobs))
 
     if include_linkcheck:
+        lychee_command = _build_lychee_command(rel_docs=rel_docs, rel_all=rel_all)
+        if lychee_command:
+            steps.append(_make_step('Check external links (lychee)', lychee_command))
         if docs_linkcheck_output is None:
             docs_linkcheck_output = 'var/artifacts/docs/linkcheck'
         steps.append(
@@ -260,6 +264,20 @@ def _build_doc_links_command(
     if markdown_root:
         command.extend(['--root', markdown_root])
     return command
+
+
+def _build_lychee_command(
+    *,
+    rel_docs: Sequence[str],
+    rel_all: Sequence[str],
+) -> Optional[List[str]]:
+    exe = find_executable('lychee')
+    if not exe:
+        return None
+    targets = list(rel_docs) if rel_docs else list(rel_all) if rel_all else list(DOCS_SCOPE)
+    if not targets:
+        return None
+    return [exe, '--config', LYCHEE_CONFIG, *targets]
 
 
 def _build_mermaid_command(
