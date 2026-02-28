@@ -283,7 +283,7 @@ python -m examples.data_fusion.multi_sink
 #### 1. multi_sink.py (10 min)
 
 - Simplest pattern: fan-out writes
-- No fusion logic, just multiple destinations
+- No fusion logic, multiple destinations
 - Learn declarative sink specification
 
 ##### 2. multi_source_fusion.py (30 min)
@@ -747,12 +747,9 @@ register_dolphindb_io_real(
 
 ### Papers & Articles
 
-- **Point-in-Time Data**:
-  [Avoiding Look-Ahead Bias in Backtesting](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2989816)
-- **Data Quality**:
-  [Data Quality Challenges in Quantitative Finance](https://www.risk.net/data-quality-challenges)
-- **Multi-Source Fusion**:
-  [Vendor Data Consolidation Best Practices](https://www.cftc.gov/sites/default/files/2019-12/oceo_marketdata1218.pdf)
+- **Point-in-Time Data**: [Look-Ahead Bias](https://www.investopedia.com/terms/l/lookaheadbias.asp)
+- **Data Quality**: [ISO 8000 Data Quality](https://www.iso.org/iso-8000-data-quality.html)
+- **Multi-Source Fusion**: [Data Fusion](https://en.wikipedia.org/wiki/Data_fusion)
 
 ---
 
@@ -775,5 +772,4 @@ After mastering data fusion:
    - Validate fusion output
    - Track data lineage across vendors
 
-**Questions?** Open an issue with the `data-fusion` label:
-[di-effect Issues](https://github.com/your-org/di-effect/issues)
+**Questions?** Open an issue with the `data-fusion` label in your tracker.
