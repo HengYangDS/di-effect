@@ -70,7 +70,10 @@ def _repo_root() -> Path:
     candidate = Path(__file__).resolve()
     if candidate.is_file():
         candidate = candidate.parent
+    pyproject_root = None
     for parent in (candidate, *candidate.parents):
-        if (parent / 'pyproject.toml').is_file() or (parent / '.git').exists():
+        if (parent / '.git').exists():
             return parent
-    return candidate
+        if pyproject_root is None and (parent / 'pyproject.toml').is_file():
+            pyproject_root = parent
+    return pyproject_root or candidate

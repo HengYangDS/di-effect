@@ -9,7 +9,8 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 
 - Proceed without confirmation for doc edits, refactors, sync scripts, and evidence updates.
 - When unexpected or non-self changes are detected in multi-agent work, keep/include them and
-  proceed if safe; log the assumption instead of pausing for confirmation.
+  proceed if safe; include untracked files only when configured; log the assumption instead of
+  pausing for confirmation.
 - In multi-agent unattended runs, include unrelated and untracked changes by default using ACP-2 git
   guardrails (`auto_include_unrelated`, `allow_untracked`, `max_files`, `max_lines`). Do not prompt;
   log assumptions only if the inclusion decision is ambiguous.

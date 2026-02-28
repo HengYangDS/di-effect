@@ -3,6 +3,7 @@
 # Keep the repo root clean. All generated output lives under var/ (guidelines_full.md bundle).
 # ==============================================================================
 /var/
+/packages/**/var/
 
 # ==============================================================================
 # Python Bytecode and Metadata

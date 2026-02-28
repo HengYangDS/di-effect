@@ -250,11 +250,15 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         candidates = [item for item in candidates if item]
         candidates = list(dict.fromkeys(candidates))
         auto_include_unrelated = bool(config.get('auto_include_unrelated'))
+        auto_include_untracked = bool(config.get('auto_include_untracked'))
         if not candidates:
             return None, 'No matching git changes for task files. Sync task files first.'
-        if not config.get('allow_untracked'):
-            untracked = [entry['path'] for entry in entries if entry.get('untracked')]
-            if untracked:
+        untracked = [entry['path'] for entry in entries if entry.get('untracked')]
+        if untracked:
+            if auto_include_untracked:
+                candidates.extend(untracked)
+                candidates = list(dict.fromkeys(candidates))
+            elif not config.get('allow_untracked'):
                 preview = ', '.join(sorted(untracked)[:OVERLAP_PREVIEW_LIMIT])
                 return (
                     None,
@@ -269,7 +273,9 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 path = entry.get('path')
                 if not path or path in allowed:
                     continue
-                if entry.get('untracked') and config.get('allow_untracked'):
+                if entry.get('untracked') and (
+                    config.get('allow_untracked') or auto_include_untracked
+                ):
                     continue
                 outside.append(path)
             if outside:

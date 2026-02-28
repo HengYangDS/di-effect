@@ -5,7 +5,6 @@
 # ============================================================================
 
 import re
-from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
@@ -16,6 +15,7 @@ from typing import Tuple
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_compat.attrs import frozen
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
@@ -103,7 +103,7 @@ def run(
 # ============================================================================
 
 
-@dataclass(frozen=True)
+@frozen
 class _Paragraph:
     start: int
     end: int

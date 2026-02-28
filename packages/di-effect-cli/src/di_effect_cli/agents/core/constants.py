@@ -78,6 +78,7 @@ DEFAULT_GIT_CONFIG = {
     'require_clean': True,
     'require_index_clean': True,
     'auto_include_unrelated': False,
+    'auto_include_untracked': False,
     'allow_untracked': False,
     'max_files': 15,
     'max_lines': 200,

@@ -8,7 +8,6 @@ import fnmatch
 import json
 import re
 import sys
-from dataclasses import dataclass
 from datetime import date
 from datetime import datetime
 from datetime import timezone
@@ -26,6 +25,7 @@ from xml.etree import ElementTree
 from di_effect_cli.output import emit_line
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
+from di_effect_compat.attrs import frozen
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -212,7 +212,7 @@ def _render_block(block_id: str, root: Path, policy: dict) -> str:
     return '- Unsupported auto block: {0}'.format(block_id)
 
 
-@dataclass(frozen=True)
+@frozen
 class _DocClass:
     name: str
     patterns: Tuple[str, ...]

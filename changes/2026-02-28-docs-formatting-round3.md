@@ -8,7 +8,8 @@
 
 ## Summary
 
-- Remove MyST toctree directive from docs/rules/guidelines.md and replace with plain Markdown links.
+- Remove MyST toctree directive from [docs/rules/guidelines.md](../docs/rules/guidelines.md) and
+  replace with plain Markdown links.
 - Refresh the notebooks README issue link to point at the internal GitLab tracker.
 - Normalize wrapping in DolphinDB research docs via mdformat.
 

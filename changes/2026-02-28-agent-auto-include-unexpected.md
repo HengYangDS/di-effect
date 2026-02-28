@@ -8,7 +8,8 @@
 
 ## Summary
 
-- Add ACP-2 git config support for auto-including unrelated changes during commit planning.
+- Add ACP-2 git config support for auto-including unrelated and untracked changes during commit
+  planning.
 - Update autonomy and coordination guidance to keep/include unexpected changes in multi-agent runs.
 - Document the behavior in the autonomous execution SSOT protocol.
 
@@ -25,15 +26,16 @@
 
 ## Spec Delta
 
-- ACP-2 commit planning can auto-expand candidates with unrelated changes when configured.
+- ACP-2 commit planning can auto-expand candidates with unrelated and untracked changes when
+  configured.
 - Multi-agent execution keeps/includes unexpected changes when safe and logs assumptions.
 
 ---
 
 ## Risks
 
-Low to medium. Auto-including unrelated changes can widen commit scope; `max_files`/`max_lines`
-limits still apply and untracked files remain blocked unless explicitly enabled.
+Low to medium. Auto-including unrelated/untracked changes can widen commit scope; `max_files` and
+`max_lines` limits still apply.
 
 ---
 

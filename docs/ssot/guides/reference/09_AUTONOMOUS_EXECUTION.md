@@ -64,7 +64,8 @@ Proceed by default when all conditions are true:
 - The target scope is unambiguous.
 - The change stays within current SSOT/ADR guidance.
 - In multi-agent workflows, unexpected changes not attributable to the current agent are
-  kept/included when they are in-scope and non-destructive; log the assumption.
+  kept/included when they are in-scope and non-destructive; include untracked files only when
+  configured; log the assumption.
 - Unattended multi-agent runs include unrelated and untracked changes by default when
   `.config/tooling/agents/git.toml` enables `auto_include_unrelated` and `allow_untracked` with safe
   `max_files`/`max_lines` limits; do not pause for confirmation.
