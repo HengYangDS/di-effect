@@ -1,4 +1,4 @@
-# 4. ADR Decision Summary
+# 00.4 ADR Decision Summary
 
 - **Status**: Active
 - **Last Updated**: 2026-02-28
@@ -7,9 +7,12 @@
 > **Section Goal**: Quick overview of key architecture decisions.
 
 **About output in examples**: These examples capture output as return values to keep data-only
-flows. In production, use structured logging (such as structlog) or return data objects. See **ADR-011: Observability Strategy**.
+flows. In production, use structured logging (such as structlog) or return data objects. See
+**ADR-011: Observability Strategy**.
 
-### 4.1 Core ADRs - first 11
+---
+
+## 4.1 Core ADRs - first 11
 
 | ADR     | Decision                       | Key Impact                                                      |
 | ------- | ------------------------------ | --------------------------------------------------------------- |
@@ -25,7 +28,9 @@ flows. In production, use structured logging (such as structlog) or return data 
 | **010** | Async processing               | AsyncInjector with `asyncio.gather`                             |
 | **011** | Observability strategy         | Return, Do Not Print (return data objects)                      |
 
-### 4.2 Auto-Accepted Items - 6 non-controversial
+---
+
+## 4.2 Auto-Accepted Items - 6 non-controversial
 
 | Item    | Content                              | Effort  |
 | ------- | ------------------------------------ | ------- |
@@ -36,7 +41,9 @@ flows. In production, use structured logging (such as structlog) or return data 
 | **B-5** | Lifecycle protocol                   | 2 days  |
 | **B-6** | detailed diagnostics                 | 3 days  |
 
-### 4.3 Other Key Decisions - ADR-007 to ADR-033
+---
+
+## 4.3 Other Key Decisions - ADR-007 to ADR-033
 
 | ADR     | Decision                     | Notes                                                                    |
 | ------- | ---------------------------- | ------------------------------------------------------------------------ |
@@ -67,11 +74,11 @@ flows. In production, use structured logging (such as structlog) or return data 
 | **032** | Compat boundary              | `di-effect-compat` is public; no core re-exports                         |
 | **033** | Cycle policy                 | Deterministic cycle handling + Lazy[T] rules                             |
 
-### 4.4 Extension Boundary ADRs - Accepted
+---
+
+## 4.4 Extension Boundary ADRs - Accepted
 
 | ADR     | Decision                       | Notes                                                              |
 | ------- | ------------------------------ | ------------------------------------------------------------------ |
 | **034** | Pipeline DSL specification     | Extension-only PipelineSpec/StepSpec + metadata schema             |
 | **035** | Orchestration adapter contract | Deterministic export ordering + parity tests; adapter policy rules |
-
----

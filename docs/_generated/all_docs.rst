@@ -7,7 +7,6 @@ All Docs
    ../ARCHITECTURE
    ../CONTRIBUTING
    ../DECISIONS
-   ../EXAMPLES
    ../INSTALL
    ../MIGRATION
    ../QUICKSTART
@@ -15,6 +14,7 @@ All Docs
    ../TESTING
    ../api/di_effect_core
    ../api/index
+   ../examples
    ../portal/README
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE
