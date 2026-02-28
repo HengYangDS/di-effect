@@ -519,7 +519,8 @@ Phase 3 (Autopilot + Watch):
 Phase 4 (Git Automation + Safety):
 
 - Default `branch_strategy=agent` with `git.lock` serialization.
-- Enable unattended inclusion via `auto_include_unrelated` and `allow_untracked`.
+- Enable unattended inclusion via `auto_include_unrelated` and `auto_include_untracked`
+  (or `allow_untracked`).
 - Enforce `max_files`/`max_lines` to keep commits bounded.
 
 Phase 5 (Cross-Provider Compatibility):

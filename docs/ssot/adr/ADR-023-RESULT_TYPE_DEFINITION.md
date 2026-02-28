@@ -116,8 +116,8 @@ stable?
 - **BaseException capture**: system-exit conditions remain outside the error channel.
 - **Typing.Union as SSOT**: a Union alias is not a semantic definition of Result.
 - **Convenience combinators**: map_or/map_or_else, apply, swap (only for Exception-valued Success),
-  zip/zip_with, ensure, and inspect_success/inspect_failure live in
-  `di_effect_core.result.extensions` (see ADR-024).
+  zip/zip_with, ensure live in `di_effect_core.result.combinators`, and
+  inspect_success/inspect_failure live in `di_effect_core.result.inspectors` (see ADR-024).
 - **Do-notation**: generator-based do-notation is out of scope; it requires type-checker plugin
   support.
 

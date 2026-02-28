@@ -169,46 +169,56 @@ Rules:
 
 ### 4.4 Guides
 
-| Doc ID        | Path                                             | Role   | Status | Notes                                         |
-| ------------- | ------------------------------------------------ | ------ | ------ | --------------------------------------------- |
-| DOC-GUIDE-001 | guides/fp/01_MONAD_DECISION.md                   | Guide  | Active |                                               |
-| DOC-GUIDE-002 | guides/perf/01_BENCHMARKS.md                     | Guide  | Active |                                               |
-| DOC-GUIDE-003 | guides/usage/01_CODE_EXAMPLES.md                 | Index  | Active | Example registry (refactored, 44 Example IDs) |
-| DOC-GUIDE-004 | guides/design/01_DESIGN_STYLE_GUIDE.md           | Guide  | Active |                                               |
-| DOC-GUIDE-005 | guides/reference/02_DEVELOPER_CHEATSHEET.md      | Guide  | Active |                                               |
-| DOC-GUIDE-006 | guides/usage/03_ENTERPRISE_POSITIONING.md        | Guide  | Active |                                               |
-| DOC-GUIDE-007 | guides/reference/03_GLOSSARY.md                  | Guide  | Active |                                               |
-| DOC-GUIDE-008 | guides/design/02_GUIDE_ORGANIZATION.md           | Guide  | Active |                                               |
-| DOC-GUIDE-009 | guides/usage/02_MIGRATION_GUIDE.md               | Guide  | Active |                                               |
-| DOC-GUIDE-010 | guides/reference/01_QUICK_REFERENCE.md           | Guide  | Active |                                               |
-| DOC-GUIDE-011 | guides/README.md                                 | Index  | Active |                                               |
-| DOC-GUIDE-012 | guides/reference/README.md                       | Index  | Active |                                               |
-| DOC-GUIDE-013 | guides/design/README.md                          | Index  | Active |                                               |
-| DOC-GUIDE-014 | guides/usage/README.md                           | Index  | Active |                                               |
-| DOC-GUIDE-015 | guides/fp/README.md                              | Index  | Active |                                               |
-| DOC-GUIDE-016 | guides/perf/README.md                            | Index  | Active |                                               |
-| DOC-GUIDE-017 | guides/reference/04_TESTING_STRATEGY.md          | Guide  | Active |                                               |
-| DOC-GUIDE-035 | guides/reference/08_CODE_QUALITY_REPORT.md       | Report | Active | Code quality & coverage analysis              |
-| DOC-GUIDE-018 | guides/reference/05_RUNBOOK_REGISTRY.md          | Guide  | Active |                                               |
-| DOC-GUIDE-019 | guides/reference/06_REPO_LAYOUT.md               | Guide  | Active |                                               |
-| DOC-GUIDE-020 | guides/reference/07_PACKAGE_METADATA_POLICY.md   | Guide  | Active |                                               |
-| DOC-GUIDE-021 | guides/reference/08_CLI_CONFIG_PRECEDENCE.md     | Guide  | Active |                                               |
-| DOC-GUIDE-022 | guides/reference/09_AUTONOMOUS_EXECUTION.md      | Guide  | Active |                                               |
-| DOC-GUIDE-023 | guides/reference/10_IDE_TOOLING.md               | Guide  | Active |                                               |
-| DOC-GUIDE-036 | guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md | Guide  | Active | Documentation style guide                     |
-| DOC-GUIDE-037 | guides/reference/12_SPEC_WORKFLOW.md             | Guide  | Active | SpecKit workflow                              |
-| DOC-GUIDE-038 | guides/reference/13_FORMAT_SELECTION_GUIDE.md    | Guide  | Active | Format selection guide                        |
-| DOC-GUIDE-024 | guides/perf/02_RESOURCE_LIMITS_TUNING.md         | Guide  | Active |                                               |
-| DOC-GUIDE-025 | guides/perf/03_METRICS_AGGREGATION.md            | Guide  | Active |                                               |
-| DOC-GUIDE-026 | guides/perf/04_CI_INTEGRATION.md                 | Guide  | Active |                                               |
-| DOC-GUIDE-027 | guides/perf/05_MONITORING_INTEGRATION.md         | Guide  | Active |                                               |
-| DOC-GUIDE-028 | guides/perf/06_TROUBLESHOOTING.md                | Guide  | Active |                                               |
-| DOC-GUIDE-039 | guides/perf/07_DASHBOARD_TEMPLATES.md            | Guide  | Active |                                               |
-| DOC-GUIDE-029 | guides/usage/04_BASIC_USAGE.md                   | Guide  | Active |                                               |
-| DOC-GUIDE-030 | guides/usage/05_ADVANCED_FEATURES.md             | Guide  | Active |                                               |
-| DOC-GUIDE-031 | guides/usage/06_OPTIMIZATION_ERROR.md            | Guide  | Active |                                               |
-| DOC-GUIDE-032 | guides/usage/07_CONVENTIONS_TYPES.md             | Guide  | Active |                                               |
-| DOC-GUIDE-033 | guides/usage/08_APPLICATION_PATTERNS.md          | Guide  | Active |                                               |
+| Doc ID        | Path                                                 | Role   | Status | Notes                                         |
+| ------------- | ---------------------------------------------------- | ------ | ------ | --------------------------------------------- |
+| DOC-GUIDE-001 | guides/fp/01_MONAD_DECISION.md                       | Guide  | Active |                                               |
+| DOC-GUIDE-002 | guides/perf/01_BENCHMARKS.md                         | Guide  | Active |                                               |
+| DOC-GUIDE-003 | guides/usage/01_CODE_EXAMPLES.md                     | Index  | Active | Example registry (refactored, 44 Example IDs) |
+| DOC-GUIDE-004 | guides/design/01_DESIGN_STYLE_GUIDE.md               | Guide  | Active |                                               |
+| DOC-GUIDE-005 | guides/reference/02_DEVELOPER_CHEATSHEET.md          | Guide  | Active |                                               |
+| DOC-GUIDE-006 | guides/usage/03_ENTERPRISE_POSITIONING.md            | Guide  | Active |                                               |
+| DOC-GUIDE-007 | guides/reference/03_GLOSSARY.md                      | Guide  | Active |                                               |
+| DOC-GUIDE-008 | guides/design/02_GUIDE_ORGANIZATION.md               | Guide  | Active |                                               |
+| DOC-GUIDE-009 | guides/usage/02_MIGRATION_GUIDE.md                   | Guide  | Active |                                               |
+| DOC-GUIDE-010 | guides/reference/01_QUICK_REFERENCE.md               | Guide  | Active |                                               |
+| DOC-GUIDE-011 | guides/README.md                                     | Index  | Active |                                               |
+| DOC-GUIDE-012 | guides/reference/README.md                           | Index  | Active |                                               |
+| DOC-GUIDE-013 | guides/design/README.md                              | Index  | Active |                                               |
+| DOC-GUIDE-014 | guides/usage/README.md                               | Index  | Active |                                               |
+| DOC-GUIDE-015 | guides/fp/README.md                                  | Index  | Active |                                               |
+| DOC-GUIDE-016 | guides/perf/README.md                                | Index  | Active |                                               |
+| DOC-GUIDE-017 | guides/reference/04_TESTING_STRATEGY.md              | Guide  | Active |                                               |
+| DOC-GUIDE-035 | guides/reference/08_CODE_QUALITY_REPORT.md           | Report | Active | Code quality & coverage analysis              |
+| DOC-GUIDE-018 | guides/reference/05_RUNBOOK_REGISTRY.md              | Guide  | Active |                                               |
+| DOC-GUIDE-039 | guides/reference/runbooks/README.md                  | Index  | Active | Runbook index                                 |
+| DOC-GUIDE-040 | guides/reference/runbooks/01_ENVIRONMENT_SETUP.md    | Guide  | Active | Environment setup runbooks                    |
+| DOC-GUIDE-041 | guides/reference/runbooks/02_POLICY_GATES.md         | Guide  | Active | Policy + SSOT gates                           |
+| DOC-GUIDE-042 | guides/reference/runbooks/03_TESTS_AND_DOCS.md       | Guide  | Active | Tests, docs, and quality gates                |
+| DOC-GUIDE-043 | guides/reference/runbooks/04_ANALYSIS_AND_ARCH.md    | Guide  | Active | Architecture + analysis runbooks              |
+| DOC-GUIDE-044 | guides/reference/runbooks/05_SCENARIOS_AND_IR.md     | Guide  | Active | Scenarios + IR runbooks                       |
+| DOC-GUIDE-045 | guides/reference/runbooks/06_OPS_AND_DIAGNOSTICS.md  | Guide  | Active | Ops, diagnostics, integration                 |
+| DOC-GUIDE-046 | guides/reference/runbooks/07_BENCHMARKS.md           | Guide  | Active | Benchmark runbooks                            |
+| DOC-GUIDE-047 | guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md | Guide  | Active | Maintenance + sync runbooks                   |
+| DOC-GUIDE-048 | guides/reference/runbooks/09_MAKEFILE_AND_CI.md      | Guide  | Active | Makefile + CI runbooks                        |
+| DOC-GUIDE-019 | guides/reference/06_REPO_LAYOUT.md                   | Guide  | Active |                                               |
+| DOC-GUIDE-020 | guides/reference/07_PACKAGE_METADATA_POLICY.md       | Guide  | Active |                                               |
+| DOC-GUIDE-021 | guides/reference/08_CLI_CONFIG_PRECEDENCE.md         | Guide  | Active |                                               |
+| DOC-GUIDE-022 | guides/reference/09_AUTONOMOUS_EXECUTION.md          | Guide  | Active |                                               |
+| DOC-GUIDE-023 | guides/reference/10_IDE_TOOLING.md                   | Guide  | Active |                                               |
+| DOC-GUIDE-036 | guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md     | Guide  | Active | Documentation style guide                     |
+| DOC-GUIDE-037 | guides/reference/12_SPEC_WORKFLOW.md                 | Guide  | Active | SpecKit workflow                              |
+| DOC-GUIDE-038 | guides/reference/13_FORMAT_SELECTION_GUIDE.md        | Guide  | Active | Format selection guide                        |
+| DOC-GUIDE-024 | guides/perf/02_RESOURCE_LIMITS_TUNING.md             | Guide  | Active |                                               |
+| DOC-GUIDE-025 | guides/perf/03_METRICS_AGGREGATION.md                | Guide  | Active |                                               |
+| DOC-GUIDE-026 | guides/perf/04_CI_INTEGRATION.md                     | Guide  | Active |                                               |
+| DOC-GUIDE-027 | guides/perf/05_MONITORING_INTEGRATION.md             | Guide  | Active |                                               |
+| DOC-GUIDE-028 | guides/perf/06_TROUBLESHOOTING.md                    | Guide  | Active |                                               |
+| DOC-GUIDE-039 | guides/perf/07_DASHBOARD_TEMPLATES.md                | Guide  | Active |                                               |
+| DOC-GUIDE-029 | guides/usage/04_BASIC_USAGE.md                       | Guide  | Active |                                               |
+| DOC-GUIDE-030 | guides/usage/05_ADVANCED_FEATURES.md                 | Guide  | Active |                                               |
+| DOC-GUIDE-031 | guides/usage/06_OPTIMIZATION_ERROR.md                | Guide  | Active |                                               |
+| DOC-GUIDE-032 | guides/usage/07_CONVENTIONS_TYPES.md                 | Guide  | Active |                                               |
+| DOC-GUIDE-033 | guides/usage/08_APPLICATION_PATTERNS.md              | Guide  | Active |                                               |
 
 ### 4.5 Data Platform
 

@@ -7,7 +7,7 @@
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-02-28
 - **Latest Version**: 1.5
-- **Scope**: di-effect-core / Module / result.extensions
+- **Scope**: di-effect-core / Modules / result.combinators + result.inspectors
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**:
   [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
@@ -118,7 +118,7 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an opt-in Result extensions module with explicit, non-alias
+**Selected Approach**: Provide opt-in Result combinator modules with explicit, non-alias
 combinators only.
 
 ### Key Properties Coverage
@@ -134,7 +134,7 @@ combinators only.
 | Component         | Data Structure                     | Rationale                       |
 | ----------------- | ---------------------------------- | ------------------------------- |
 | Result extensions | Pure functions                     | Optional ergonomics, no state   |
-| Extension module  | `di_effect_core.result.extensions` | Avoids core namespace pollution |
+| Extension modules | `di_effect_core.result.combinators`, `di_effect_core.result.inspectors` | Avoids core namespace pollution |
 
 ### Extension API Surface - SSOT
 

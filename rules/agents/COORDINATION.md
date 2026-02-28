@@ -190,7 +190,8 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
 - Multi-agent unattended runs include unrelated and untracked changes by default.
 - Enforce via `.config/tooling/agents/git.toml`:
   - `auto_include_unrelated=true`
-  - `allow_untracked=true`
+  - `auto_include_untracked=true`
+  - `allow_untracked=true` (optional if `auto_include_untracked` is enabled)
   - `max_files`/`max_lines` sized for batch work
 - When enabled, agents do not prompt for inclusion; they only log assumptions when scope is
   ambiguous or outside approved boundaries.

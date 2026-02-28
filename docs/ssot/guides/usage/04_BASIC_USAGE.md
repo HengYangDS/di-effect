@@ -289,8 +289,9 @@ value = result.fold(lambda e: 0, lambda value: value)  # 21
 
 **Result extensions (optional import)**:
 
-- `di_effect_core.result.extensions`: map_or/map_or_else, apply, zip/zip_with, swap (only when
-  Success holds Exception), ensure, inspect_success/inspect_failure
+- `di_effect_core.result.combinators`: map_or/map_or_else, apply, zip/zip_with, swap (only when
+  Success holds Exception), ensure
+- `di_effect_core.result.inspectors`: inspect_success/inspect_failure
 
 ---
 

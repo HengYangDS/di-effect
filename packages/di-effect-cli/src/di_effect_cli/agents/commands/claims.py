@@ -9,7 +9,6 @@ Boundary: Assumes ACP-2 layout exists and only touches claim state.
 # Imports
 # ============================================================================
 
-import json
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,6 +27,7 @@ from di_effect_cli.agents.core.utils import fail
 from di_effect_cli.agents.core.utils import get_agent_id
 from di_effect_cli.agents.core.utils import read_json
 from di_effect_cli.agents.core.utils import validate_task_id
+from di_effect_cli.agents.core.utils import write_json
 
 # ============================================================================
 # Exports
@@ -79,8 +79,7 @@ def claim_task(task_id: str, agent_id: str, ttl_min: int, force: bool) -> int:
         'ttl_minutes': ttl_min,
     }
     try:
-        with claim_path.open('x', encoding='utf-8') as handle:
-            handle.write(json.dumps(claim, ensure_ascii=True, indent=2) + '\n')
+        write_json(claim_path, claim, indent=2, mode='x')
     except FileExistsError:
         return fail('Task already claimed.')
     append_event(

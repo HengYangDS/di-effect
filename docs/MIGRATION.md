@@ -111,7 +111,7 @@ public class ConfigService { }
 **di-effect**:
 
 ```python
-from di_effect_core.injector.scope import Scope
+from di_effect_core.registry.scope import Scope
 
 injector.register(ConfigService, scope=Scope.SINGLETON)  # Default
 ```
@@ -283,7 +283,7 @@ service = container.user_service()
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.injector.scope import Scope
+from di_effect_core.registry.scope import Scope
 
 # Configuration
 config = {"db": {"host": "localhost", "port": 3306}}
@@ -385,7 +385,7 @@ service = injector.get(UserService)
 
 ```python
 from di_effect_core.injector.core import Injector
-from di_effect_core.injector.scope import Scope
+from di_effect_core.registry.scope import Scope
 from di_effect_core.markers.injection import Inject
 
 
@@ -543,7 +543,7 @@ public class MyService {
 
 ```python
 from di_effect_core.markers.injection import Inject
-from di_effect_core.injector.scope import Scope
+from di_effect_core.registry.scope import Scope
 
 
 class MyService:

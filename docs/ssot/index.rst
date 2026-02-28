@@ -118,6 +118,16 @@ SSOT Index
    guides/reference/03_GLOSSARY
    guides/reference/04_TESTING_STRATEGY
    guides/reference/05_RUNBOOK_REGISTRY
+   guides/reference/runbooks/README
+   guides/reference/runbooks/01_ENVIRONMENT_SETUP
+   guides/reference/runbooks/02_POLICY_GATES
+   guides/reference/runbooks/03_TESTS_AND_DOCS
+   guides/reference/runbooks/04_ANALYSIS_AND_ARCH
+   guides/reference/runbooks/05_SCENARIOS_AND_IR
+   guides/reference/runbooks/06_OPS_AND_DIAGNOSTICS
+   guides/reference/runbooks/07_BENCHMARKS
+   guides/reference/runbooks/08_MAINTENANCE_AND_SYNC
+   guides/reference/runbooks/09_MAKEFILE_AND_CI
    guides/reference/06_REPO_LAYOUT
    guides/reference/07_PACKAGE_METADATA_POLICY
    guides/reference/08_CLI_CONFIG_PRECEDENCE

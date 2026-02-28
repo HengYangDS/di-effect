@@ -135,8 +135,9 @@ result = Result.success("bad").flat_map(parse_int)
 ```
 
 - **Result core combinators**: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).
-- **Result extensions**: `di_effect_core.result.extensions` (map_or/map_or_else, apply,
-  zip/zip_with, swap (only when Success holds Exception), ensure, inspect\_\*).
+- **Result extensions**: `di_effect_core.result.combinators` (map_or/map_or_else, apply, zip/zip_with,
+  swap (only when Success holds Exception), ensure) +
+  `di_effect_core.result.inspectors` (inspect_success/inspect_failure).
 
 ### Result vs Exception Boundaries
 

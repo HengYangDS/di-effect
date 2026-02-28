@@ -12,8 +12,8 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
   proceed if safe; include untracked files only when configured; log the assumption instead of
   pausing for confirmation.
 - In multi-agent unattended runs, include unrelated and untracked changes by default using ACP-2 git
-  guardrails (`auto_include_unrelated`, `allow_untracked`, `max_files`, `max_lines`). Do not prompt;
-  log assumptions only if the inclusion decision is ambiguous.
+  guardrails (`auto_include_unrelated`, `auto_include_untracked`, `allow_untracked`, `max_files`,
+  `max_lines`). Do not prompt; log assumptions only if the inclusion decision is ambiguous.
 - Prefer existing files over new ones; only add new files when required by policy.
 - Place normative guidance in SSOT, exploratory notes in research, and agent defaults in
   `rules/agents/`.

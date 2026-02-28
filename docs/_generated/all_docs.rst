@@ -430,6 +430,16 @@ All Docs
    ../ssot/guides/reference/12_SPEC_WORKFLOW
    ../ssot/guides/reference/13_FORMAT_SELECTION_GUIDE
    ../ssot/guides/reference/README
+   ../ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP
+   ../ssot/guides/reference/runbooks/02_POLICY_GATES
+   ../ssot/guides/reference/runbooks/03_TESTS_AND_DOCS
+   ../ssot/guides/reference/runbooks/04_ANALYSIS_AND_ARCH
+   ../ssot/guides/reference/runbooks/05_SCENARIOS_AND_IR
+   ../ssot/guides/reference/runbooks/06_OPS_AND_DIAGNOSTICS
+   ../ssot/guides/reference/runbooks/07_BENCHMARKS
+   ../ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC
+   ../ssot/guides/reference/runbooks/09_MAKEFILE_AND_CI
+   ../ssot/guides/reference/runbooks/README
    ../ssot/guides/usage/01_CODE_EXAMPLES
    ../ssot/guides/usage/02_MIGRATION_GUIDE
    ../ssot/guides/usage/03_ENTERPRISE_POSITIONING

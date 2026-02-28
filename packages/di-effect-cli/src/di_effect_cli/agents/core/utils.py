@@ -89,15 +89,24 @@ def json_line(payload: Mapping[str, Any]) -> str:
     return dump_json(payload, compact=True) + '\n'
 
 
-def write_json(path: Path, payload: Mapping[str, Any], *, indent: int = 2) -> None:
+def write_json(
+    path: Path,
+    payload: Mapping[str, Any],
+    *,
+    indent: int = 2,
+    mode: str = 'w',
+) -> None:
     """Write a JSON payload to a file with a trailing newline.
 
     Args:
         path (Path): JSON file path.
         payload (Mapping[str, Any]): Payload to serialize.
         indent (int): Indentation level for the JSON output.
+        mode (str): File mode (use 'x' for exclusive creation).
     """
-    path.write_text(dump_json(payload, indent=indent) + '\n', encoding='utf-8')
+    payload_text = dump_json(payload, indent=indent) + '\n'
+    with path.open(mode, encoding='utf-8') as handle:
+        handle.write(payload_text)
 
 
 def emit_json(payload: Mapping[str, Any], *, json_lines: bool) -> None:

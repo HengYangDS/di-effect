@@ -1,7 +1,7 @@
 # Performance Troubleshooting Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-02-19
+- **Last Updated**: 2026-02-28
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -525,9 +525,10 @@ Before deploying to production:
 
 ```python
 # Run diagnostics
-from di_effect_core.injector.diagnostics import print_diagnostics
+from di_effect_core.injector.core import Injector
 
-print_diagnostics(injector)
+snapshot = injector.diagnostics()
+print(snapshot)
 ```
 
 ### 2. Share Metrics

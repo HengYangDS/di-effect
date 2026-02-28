@@ -27,7 +27,8 @@ result = Result.failure(ValueError("error")).map(
     lambda x: x * 2
 )  # Failure(ValueError('error'))
 # Result core: map/flat_map/map_error/or_else/fold + sequence/traverse
-# Result extensions: di_effect_core.result.extensions (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure, inspect_*)
+# Result extensions: di_effect_core.result.combinators (map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds Exception), ensure)
+# Result inspections: di_effect_core.result.inspectors (inspect_success/inspect_failure)
 
 # 2. Effect[R, E, T] - pure composition with explicit ctx + Result
 effect = Effect.pure(42).flat_map(lambda x: Effect.pure(x * 2))

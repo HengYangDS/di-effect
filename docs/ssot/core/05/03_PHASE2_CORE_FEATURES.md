@@ -433,7 +433,7 @@ class ScopeManager:
 # examples/core/async_di.py
 import asyncio
 import logging
-from di_effect_core.injector.async_injector import AsyncInjector
+from di_effect_core.injector.asyncio import AsyncInjector
 
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)

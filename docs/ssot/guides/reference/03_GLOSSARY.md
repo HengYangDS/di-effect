@@ -320,7 +320,8 @@ if result.is_success():
 - **Core combinators**: map / flat_map / map_error / or_else / fold / sequence / traverse
   (fail-fast).
 - **Extension combinators**: map_or/map_or_else, apply, zip/zip_with, swap (only when Success holds
-  Exception), ensure, inspect\_\* (`di_effect_core.result.extensions`).
+  Exception), ensure (`di_effect_core.result.combinators`); inspections via
+  inspect_success/inspect_failure (`di_effect_core.result.inspectors`).
 - **Types**: `class Result(Generic[E, T]): pass` | `class Success(Result[E, T]): pass` |
   `class Failure(Result[E, T]): pass`
 

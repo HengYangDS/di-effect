@@ -67,8 +67,9 @@ Proceed by default when all conditions are true:
   kept/included when they are in-scope and non-destructive; include untracked files only when
   configured; log the assumption.
 - Unattended multi-agent runs include unrelated and untracked changes by default when
-  `.config/tooling/agents/git.toml` enables `auto_include_unrelated` and `allow_untracked` with safe
-  `max_files`/`max_lines` limits; do not pause for confirmation.
+  `.config/tooling/agents/git.toml` enables `auto_include_unrelated` and
+  `auto_include_untracked` (or `allow_untracked`) with safe `max_files`/`max_lines` limits; do not
+  pause for confirmation.
 - Assumptions are logged when defaults are applied.
 
 Stop and request confirmation when any condition is true:

@@ -1,7 +1,7 @@
 # Guides - Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-02-25
+- **Last Updated**: 2026-02-28
 - **Reference map**: [Overview](../data-platform/00_INTRO/02_OVERVIEW.md)
 - **Back**: [../README.md](../README.md)
 
@@ -11,7 +11,8 @@
 - [02_DEVELOPER_CHEATSHEET.md](02_DEVELOPER_CHEATSHEET.md): developer cheat sheet.
 - [03_GLOSSARY.md](03_GLOSSARY.md): terminology SSOT.
 - [04_TESTING_STRATEGY.md](04_TESTING_STRATEGY.md): testing best practices.
-- [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md): run/test command registry.
+- [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md): run/test command registry index.
+- [runbooks/README.md](runbooks/README.md): focused runbook collection.
 - [06_REPO_LAYOUT.md](06_REPO_LAYOUT.md): repo layout and artifact policy.
 - [07_PACKAGE_METADATA_POLICY.md](07_PACKAGE_METADATA_POLICY.md): package metadata policy.
 - [08_CLI_CONFIG_PRECEDENCE.md](08_CLI_CONFIG_PRECEDENCE.md): CLI config precedence.

@@ -98,7 +98,7 @@ def test_basic_service_resolution():
 ### Test 2: Singleton Scope
 
 ```python
-from di_effect_core.injector.scope import Scope
+from di_effect_core.registry.scope import Scope
 
 
 def test_singleton_scope():
