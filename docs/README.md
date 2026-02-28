@@ -51,10 +51,13 @@ Purpose: exploratory, evaluative, and evolving research notes.
 
 ### Promotion Path
 
-```text
-Research (Exploration) -> POC Validation -> Evidence Pack -> SSOT Proposal -> ADR (Binding)
-         ^                                                                   |
-         +--------------------- Feedback and Iteration ----------------------+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  Research["Research"] --> POC["POC validation"] --> Evidence["Evidence pack"] --> SSOT["SSOT proposal"] --> ADR["ADR (binding)"]
+  ADR -->|"Feedback loop"| Research
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class Research,POC,Evidence,SSOT,ADR step
 ```
 
 ---

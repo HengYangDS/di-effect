@@ -4,10 +4,10 @@
 - **Previous**: [../00/05_ECOSYSTEM_PLAN_APPENDIX.md](../00/05_ECOSYSTEM_PLAN_APPENDIX.md)
 - **Next**: -
 - **Reading Time**: 20 minutes
-- **Last Updated**: 2026-02-27
+- **Last Updated**: 2026-03-01
 - **Status**: Active
 - **Status Notes**: ADR-037 accepted; P0-1 implemented; P2-6 detailed; effort ranges documented.
-- **Version**: 0.4
+- **Version**: 0.5
 - **Decision Date**: 2026-02-26
 - **Scope**: IR foundation, Substrait logical IR, audit envelope, IR execution enforcement
 - **Owner**: Architecture Committee
@@ -37,6 +37,9 @@ Key outcomes in the first month:
 - Use CAS (content-addressable storage) for immutable IR artifacts and audit replay.
 - Enforce audit envelope fields across execution paths.
 - Enforce IR emission across compile and export paths.
+
+CAS stores IR payloads by their hash to guarantee immutable, deduplicated artifacts and stable audit
+replay.
 
 ---
 
@@ -366,6 +369,33 @@ Rollback plan:
 - Audit envelope is required when IR is emitted.
 - Dual-path compatibility means prior runners and IR-first adapters execute in parallel with parity
   checks, and the prior path remains a supported rollback until governance gates pass.
+
+### 8.7 Phase Workstream Sequencing (Refactor -> Tests -> Docs -> Packaging)
+
+SSOT or ADR updates still land before refactors when contracts or public APIs change. Within each
+phase execution cycle, the order of work is refactor -> tests -> docs -> packaging so that parity
+and governance gates remain the primary stop condition.
+
+| Phase | Refactor Focus                                                                                                                             | Tests                                                         | Docs                                                             | Packaging                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
+| 2     | IR-first runner in `di_effect_data`; adapter contract in `di_effect_orchestration`; engine bindings in `di_effect_dataeng`/`di_effect_db`. | Parity harness + golden pipeline regression + hash stability. | Adapter contract + IR architecture phase status + runbook notes. | No new extras until parity gates are green. |
+| 3     | Policy gate enforcement + lineage mapping in `di_effect_data/policy`.                                                                      | Audit envelope gate + parity regression matrix.               | Governance/compliance guides + policy registry updates.          | Sync policy registry artifacts.             |
+| 4     | Optional Rust canonicalizer + FFI boundary + DataFusion adapter.                                                                           | Cross-language hash parity + DataFusion smoke.                | FFI boundary spec + engine capability notes.                     | Optional Rust extra if adopted.             |
+| 5     | Compute Unit Manifest schema + export migration.                                                                                           | Manifest inventory validation + export checks.                | Manifest spec + migration runbook.                               | Manifest version in export payload.         |
+| 6     | Conformance suite + optimizer passes + capability registry.                                                                                | Conformance matrix + optimizer on/off parity.                 | Capability matrix + optimizer policy.                            | Engine extras after parity stability.       |
+
+### 8.8 Data Platform Scenario Mapping (MySQL -> DolphinDB -> Service)
+
+The SQL-first extraction and loading flow remains the canonical path for MySQL to DolphinDB. IR
+emission attaches to compile/export, and Query IR covers the SQL steps that map into DolphinDB SQL
+during adapter translation. Unified service layers consume DolphinDB outputs while audit envelopes
+tie results to IR hashes for governance.
+
+References:
+
+- `docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB/02_SQL_FIRST_EXTRACTION_AND_LOADING.md`
+- `docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB/03_DOLPHINDB_IN_DATABASE_TRANSFORM.md`
+- `docs/ssot/guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md`
 
 ---
 

@@ -1,6 +1,8 @@
 # Contributing
 
-Thanks for contributing to di-effect! Reference map: [Docs Index](README.md)
+- **Reference map**: [Docs Index](README.md)
+
+Thanks for contributing to di-effect!
 
 ## Branching
 

@@ -52,36 +52,44 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 > **Section Goal**: Show where core type modules sit in the DI + Effect framework, clarify
 > responsibilities, estimated LOC, and dependencies.
 
-```text
-packages/di-effect-core/src/di_effect_core/
-|-- __init__.py # public API exports
-|-- types.py # TypeVar registry (ADR-009)
-|-- exceptions/
-| |-- base.py # Error base (ADR-007)
-| |-- missing.py # missing dependency errors
-| |-- cycle.py # cycle detection errors
-| |-- scope.py # scope errors
-| |-- contract.py # contract enforcement errors
-| |-- injection.py # injection errors
-| +-- resource.py # resource limit errors
-|-- result/
-| |-- base.py # Result[E, T] monad
-| |-- safe.py # safe wrappers
-| |-- logging.py # log serialization helpers
-| |-- combinators.py # core combinators
-| |-- outcomes.py # Success/Failure
-| +-- inspectors.py # inspectors and helpers
-|-- runtime/
-| |-- effect.py # Effect[R, E, T]
-| +-- di.py # runtime helpers
-|-- computation/
-| +-- core.py # Computation[R, E, T]
-|-- diagnostics/
-| |-- core.py # DiagnosticsReport
-| +-- validation.py # ValidationIssue/ValidationReport
-|-- serde/
-| |-- core.py # safe encoding
-| +-- exceptions.py # serde errors
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Root["di_effect_core"]
+  Root --> Init["__init__.py API"]
+  Root --> Types["types.py TypeVar"]
+  Root --> Exceptions["exceptions/"]
+  Root --> Result["result/"]
+  Root --> Runtime["runtime/"]
+  Root --> Computation["computation/"]
+  Root --> Diagnostics["diagnostics/"]
+  Root --> Serde["serde/"]
+
+  Exceptions --> ExBase["base.py error base"]
+  Exceptions --> ExMissing["missing.py deps"]
+  Exceptions --> ExCycle["cycle.py errors"]
+  Exceptions --> ExScope["scope.py errors"]
+  Exceptions --> ExContract["contract.py guard"]
+  Exceptions --> ExInjection["injection.py DI"]
+  Exceptions --> ExResource["resource.py limits"]
+
+  Result --> ResBase["base.py Result"]
+  Result --> ResSafe["safe.py wrappers"]
+  Result --> ResLog["logging.py logs"]
+  Result --> ResComb["combinators.py"]
+  Result --> ResOut["outcomes.py"]
+  Result --> ResInspect["inspectors.py"]
+
+  Runtime --> RtEffect["effect.py Effect"]
+  Runtime --> RtDi["di.py runtime"]
+
+  Computation --> CompCore["core.py compute"]
+
+  Diagnostics --> DiagCore["core.py diag"]
+  Diagnostics --> DiagVal["validation.py"]
+
+  Serde --> SerdeCore["core.py encode"]
+  Serde --> SerdeEx["exceptions.py"]
 ```
 
 Core types live under these modules; see 03.02/03.03 for injector, registry, scope, hooks, and other
@@ -89,8 +97,10 @@ subsystems.
 
 **Dependency chain**:
 
-```text
-exceptions/base.py -> result/base.py -> runtime/effect.py -> computation/core.py -> injector/core.py
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  ExBase["exceptions/base.py"] --> ResBase["result/base.py"] --> RtEffect["runtime/effect.py"] --> CompCore["computation/core"] --> InjCore["injector/core.py"]
 ```
 
 ---
@@ -118,6 +128,7 @@ __all__ = ["Error"]
 
 MAX_CONTEXT_KEYS = 8
 
+
 class Error(Exception):
     """Framework base error with structured context."""
 
@@ -140,6 +151,7 @@ class Error(Exception):
             context["diagnostics"] = diagnostics
         self.diagnostics = diagnostics
         self.context = pmap(_limit_context(context))
+
 
 def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
     """Return limit context."""
@@ -186,6 +198,7 @@ from di_effect_core.types import T
 
 U = TypeVar("U")
 V = TypeVar("V")
+
 
 @attrs.frozen
 class Effect(Generic[R, E, T]):
@@ -272,17 +285,22 @@ Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 
 ## Test Coverage Requirements
 
-```text
-tests/unit/di_effect_core/
-|-- test_exceptions.py # Error base + taxonomy
-|-- test_result.py # Result base behavior
-|-- test_effect.py # Effect chaining semantics
-|-- test_types.py # TypeVar registry
-|-- computation/test_computation_core.py # Computation metadata
-
-Coverage target: Line >=95%, Branch >=90% (see 00_STATUS.md)
-Critical paths: 100%
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Tests["tests/"]
+  Tests --> Unit["unit/"]
+  Unit --> UnitCore["di_effect_core"]
+  UnitCore --> TestExceptions["test_exceptions.py"]
+  UnitCore --> TestResult["test_result.py"]
+  UnitCore --> TestEffect["test_effect.py"]
+  UnitCore --> TestTypes["test_types.py"]
+  UnitCore --> TestComp["test_comp_core.py"]
 ```
+
+Note: `test_comp_core.py` maps to `computation/test_computation_core.py`.
+
+Coverage target: Line >=95%, Branch >=90% (see 00_STATUS.md) Critical paths: 100%
 
 ---
 

@@ -11,6 +11,7 @@ import pytest
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.metrics import MetricsAggregator
 
+
 def test_aggregator_percentiles():
     """Verify percentile calculation."""
     aggregator = MetricsAggregator()

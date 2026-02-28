@@ -11,7 +11,7 @@
 - Keep within 100 lines.
 - Use 4 spaces for indentation.
 - Python examples follow
-  [context_rationale.md](../../../../../rules/guidelines/context_rationale.md#31-code-standards).
+  [context_rationale.md](../../../../rules/guidelines/context_rationale.md#31-code-standards).
 
 ### 5.2 Code Example
 
@@ -21,6 +21,7 @@ from typing import Callable, Generic, TypeVar
 
 R = TypeVar("R")
 S = TypeVar("S")
+
 
 class Effect(Generic[R]):
     def __init__(self, fn: Callable[[], R]) -> None:

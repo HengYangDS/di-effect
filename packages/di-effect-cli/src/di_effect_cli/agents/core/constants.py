@@ -16,6 +16,7 @@ import re
 # ============================================================================
 
 __all__ = [
+    'AGENT_ID_REQUIRED_MESSAGE',
     'DEFAULT_CLAIM_TTL_MIN',
     'DEFAULT_GIT_CONFIG',
     'DEFAULT_SCORE_CONFIG',
@@ -43,6 +44,7 @@ TASK_ID_RE = re.compile(r'^[a-z0-9][a-z0-9_-]*$')
 
 DEFAULT_CLAIM_TTL_MIN = 120
 OVERLAP_PREVIEW_LIMIT = 3
+AGENT_ID_REQUIRED_MESSAGE = 'Missing agent id. Set AGENT_ID or pass --agent.'
 PRIORITY_MIN = 0
 PRIORITY_MAX = 5
 

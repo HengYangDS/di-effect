@@ -30,6 +30,7 @@ from di_effect_cli.agents.core.claims import load_claims
 from di_effect_cli.agents.core.claims import touch_claim_file
 from di_effect_cli.agents.core.config import load_git_config
 from di_effect_cli.agents.core.config import load_score_config
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.events import append_event
 from di_effect_cli.agents.core.events import load_events
 from di_effect_cli.agents.core.git import git_is_clean
@@ -69,7 +70,7 @@ def run_pulse(args: SimpleNamespace) -> int:
     """
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     return _pulse_agent(agent_id, silent=args.silent, quiet=False)
 
 
@@ -93,7 +94,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
         pulse_enabled = True
         doctor_enabled = True
     if (args.pulse or args.focus_claim) and not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     cycles = 0
     try:
         while True:
@@ -126,7 +127,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                                 'Recommended task has a stale claim. Use --force to take over.'
                             )
                         if not agent_id:
-                            return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+                            return fail(AGENT_ID_REQUIRED_MESSAGE)
                         claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)
                 else:
                     focus_args = SimpleNamespace(
@@ -167,7 +168,7 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
     interval = max(1, int(args.interval))
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     max_claims = max(1, int(args.max_claims))
     quiet = args.quiet or args.json_lines
     cycles = 0

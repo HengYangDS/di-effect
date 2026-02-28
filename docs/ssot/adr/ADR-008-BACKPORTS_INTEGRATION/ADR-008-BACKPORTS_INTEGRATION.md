@@ -124,8 +124,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
   `typing_extensions`.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
   defined gaps.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
@@ -393,6 +392,7 @@ import inspect
 
 from di_effect_compat.metadata import metadata
 
+
 def entry_points(group: Any = None) -> Any:
     eps = metadata.entry_points
     if "group" in inspect.signature(eps).parameters:
@@ -408,10 +408,12 @@ from di_effect_compat.cache import cached_property
 from di_effect_compat.metadata import entry_points
 from di_effect_compat.zoneinfo import available_timezones as zoneinfo_timezones
 
+
 class Plugins:
     @cached_property
     def hooks(self) -> Any:
         return list(entry_points(group="di_effect_core.runtime.effect.plugins"))
+
 
 def available_timezones() -> list:
     return sorted(zoneinfo_timezones())

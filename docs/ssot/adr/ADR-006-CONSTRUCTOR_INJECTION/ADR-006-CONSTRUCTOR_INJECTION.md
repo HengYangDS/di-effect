@@ -95,16 +95,15 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Type Hints**: Public APIs must be typed (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#31-code-standards)).
+- **Type Hints**: Public APIs must be typed
+  (../../../rules/guidelines/context_rationale.md#31-code-standards)).
 - **Immutability**: Core objects favor di_effect_compat.attrs.frozen where appropriate (ADR-001).
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
   [tox.ini](../../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency reuse**: Use makefun/wrapt from `pyproject.toml` for signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 
@@ -231,6 +230,7 @@ import makefun
 
 from di_effect_core.types import T
 
+
 def provider(fn: Callable[..., T]) -> Callable[..., T]:
     """Mark a factory as a provider while preserving signature."""
 
@@ -255,6 +255,7 @@ from typing import Callable, Type
 from di_effect_core.injector.core import Injector
 
 from di_effect_core.types import T
+
 
 def register_ctor(injector: Injector, typ: Type[T], factory: Callable[..., T]) -> None:
     sig = inspect.signature(factory)

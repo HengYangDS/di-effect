@@ -99,8 +99,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -269,8 +268,10 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 
+
 class UserService:
     pass
+
 
 injector = Injector()
 
@@ -279,6 +280,7 @@ try:
     injector.resolve(UserService)
 except DependencyNotFoundError:
     raise
+
 
 # Business error -> Result
 def price_handler() -> Result[Exception, int]:

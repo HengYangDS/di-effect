@@ -101,8 +101,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -229,6 +228,7 @@ from pluggy import HookimplMarker
 hookimpl = HookimplMarker("di_effect_core")
 
 from opentelemetry import trace
+
 
 class OpenTelemetryPlugin:
     @hookimpl

@@ -24,14 +24,22 @@ class size thresholds (Section 3.3). Example (project-flavored): see Appendix E.
 Rule: use classes when state mutates across calls; use pure functions when inputs fully determine
 outputs.
 
-```text
-Has mutable state over time?
-|-- YES -> OOP (class with methods)
-|   \-- Complex invariants? -> Rich domain object
-|       Simple data? -> project attrs wrapper (Appendix D)
-\-- NO -> FP (pure functions)
-    \-- Data pipeline? -> Comprehensions/generators
-        Single operation? -> Utility function
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Q1{"Mutable state"}
+  Q1 -->|"Yes"| OOP["OOP class"]
+  OOP --> Q2{"Complex invariants"}
+  Q2 -->|"Yes"| Domain["Domain object"]
+  Q2 -->|"No"| Attrs["Attrs wrapper"]
+  Q1 -->|"No"| FP["Pure functions"]
+  FP --> Q3{"Data pipeline"}
+  Q3 -->|"Yes"| Comp["Comprehensions"]
+  Q3 -->|"No"| Util["Utility function"]
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  classDef decision fill:#fff7ed,stroke:#f59e0b,stroke-width:2px,color:#7c2d12
+  class Q1,Q2,Q3 decision
+  class OOP,Domain,Attrs,FP,Comp,Util step
 ```
 
 ### 2.2 Behavioral Patterns (Strategy, Observer, Adapter)

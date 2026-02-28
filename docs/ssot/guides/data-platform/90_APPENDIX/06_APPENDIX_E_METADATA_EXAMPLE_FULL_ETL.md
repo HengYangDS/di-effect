@@ -20,10 +20,13 @@ from typing import Dict, List, Any
 from di_effect_data.pipeline.steps import pipeline, step
 from di_effect_core.injector.core import Injector
 
+
 class AppConfig:
     pass
 
+
 Rows = List[Dict[str, object]]
+
 
 class AirflowAdapter:
     def __init__(self, injector: Injector) -> None:
@@ -31,6 +34,7 @@ class AirflowAdapter:
 
     def build(self, spec: Any) -> Any:
         return {"dag": spec}
+
 
 injector = Injector()
 
@@ -44,10 +48,12 @@ step_meta = {
     "resource.memory_mb": 4096,
 }
 
+
 @step(metadata=step_meta)
 def extract(configuration: AppConfig) -> Rows:
     _ = configuration
     return [{"order_id": 1, "amount": 10.0}]
+
 
 etl = (
     pipeline("orders_etl", metadata=pipeline_meta).steps(extract).schedule("0 2 * * *")

@@ -91,8 +91,7 @@ This ADR defines which budgets apply.
   custom pools.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
 
 **Continued**:
@@ -221,6 +220,7 @@ parallelism is handled by AsyncInjector.
 ```python
 from typing import Any
 
+
 def resolve_sequential(plan: Any, resolver: Any) -> Any:
     results = []
     for step in plan.steps:
@@ -239,6 +239,7 @@ Notes:
 from typing import Any
 from concurrent.futures import ThreadPoolExecutor
 
+
 def resolve_in_app_boundary(steps: Any, resolver: Any, max_workers: Any = 4) -> Any:
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         futures = [pool.submit(resolver, step) for step in steps]
@@ -255,6 +256,7 @@ Notes:
 ```python
 from typing import Any
 from concurrent.futures import ThreadPoolExecutor
+
 
 def resolve_parallel(dependencies: Any, resolve: Any) -> Any:
     with ThreadPoolExecutor(max_workers=4) as pool:

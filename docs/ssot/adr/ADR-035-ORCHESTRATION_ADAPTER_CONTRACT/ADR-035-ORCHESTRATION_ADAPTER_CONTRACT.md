@@ -115,8 +115,8 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
   [tox.ini](../../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../../pyproject.toml).
 - **Core boundary**: Core semantics in ADR-002/ADR-023/ADR-028 remain unchanged.
@@ -332,10 +332,12 @@ from typing import Mapping, Optional, Tuple
 from typing_extensions import Protocol
 from di_effect_compat.attrs import frozen
 
+
 @frozen
 class PipelineSpec:
     name: str
     steps: Tuple[str, ...] = ()
+
 
 @frozen
 class AdapterContext:
@@ -344,6 +346,7 @@ class AdapterContext:
     schedule_time: Optional[str] = None
     attempt: int = 1
     upstream_tasks: Tuple[str, ...] = ()
+
 
 class OrchestrationAdapter(Protocol):
     def validate(self, spec: "PipelineSpec", strict: bool = True) -> list:

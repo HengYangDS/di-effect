@@ -30,16 +30,20 @@ This document is the final part of the 03 series and focuses on **testing and qu
 
 ## 1. Test suite overview
 
-```text
-tests/
-|-- unit/di_effect_core/ # core DI unit coverage
-|-- integration/di_effect_core/ # DI flow + async flow integration
-+-- property/di_effect_core/ # opt-in property tests
-
-Coverage targets: Line >=95%, Branch >=90%
-Critical paths: 100%
-Failure path coverage: >80% (P1-5 requirement)
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Tests["tests/"]
+  Tests --> Unit["unit/"]
+  Unit --> UnitCore["di_effect_core"]
+  Tests --> Integration["integration/"]
+  Integration --> IntCore["di_effect_core"]
+  Tests --> Property["property/"]
+  Property --> PropCore["di_effect_core"]
 ```
+
+Coverage targets: Line >=95%, Branch >=90% Critical paths: 100% Failure path coverage: >80% (P1-5
+requirement)
 
 **App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to
 keep tests small and deterministic (see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and
@@ -69,6 +73,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
+
 def test_factory_exception_during_singleton_creation() -> Any:
     """When a singleton factory raises, it should:
     1. Not cache the exception instance
@@ -95,6 +100,7 @@ def test_factory_exception_during_singleton_creation() -> Any:
     assert result == "Success"
     assert call_count["count"] == 2  # verify retry
 
+
 def test_transient_factory_exception_propagation() -> Any:
     """Transient factory exceptions should propagate directly."""
     injector = Injector()
@@ -110,6 +116,7 @@ def test_transient_factory_exception_propagation() -> Any:
 
     with pytest.raises(RuntimeError, match="Always fails"):
         injector.resolve(str)
+
 
 def test_dependency_chain_failure_propagation() -> Any:
     """Missing dependency in a chain should surface with full path."""
@@ -148,6 +155,7 @@ import pytest
 
 from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
+
 
 def test_concurrent_resolve_with_one_failure() -> Any:
     """One thread failure should not affect other threads in singleton creation."""
@@ -192,6 +200,7 @@ def test_concurrent_resolve_with_one_failure() -> Any:
     assert len(results) >= 9  # others succeed
     assert all(v == "Success" for v in results.values())
 
+
 def test_thread_safe_injector_exception_cleanup() -> Any:
     """ThreadSafeInjector should release locks after exceptions."""
     injector = ThreadSafeInjector()
@@ -227,10 +236,12 @@ import pytest
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
 
+
 def create_task_compat(coro):
     if hasattr(asyncio, "create_task"):
         return asyncio.create_task(coro)
     return asyncio.ensure_future(coro)
+
 
 @pytest.mark.asyncio
 async def test_async_cancellation_cleanup() -> Any:
@@ -258,6 +269,7 @@ async def test_async_cancellation_cleanup() -> Any:
     # Verify cleanup
     await asyncio.sleep(0.1)  # wait for finally
     assert cleanup_called, "Factory cleanup should be called"
+
 
 @pytest.mark.asyncio
 async def test_async_partial_failure_rollback() -> Any:

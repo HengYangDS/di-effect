@@ -101,8 +101,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 - **Safe encoding**: Payloads must be safe-encodable (ADR-026).
@@ -306,6 +305,7 @@ from pluggy import HookspecMarker
 from di_effect_core.events.envelope import EventEnvelope
 
 hookspec = HookspecMarker("di_effect_core")
+
 
 class HookSpecs:
     @hookspec

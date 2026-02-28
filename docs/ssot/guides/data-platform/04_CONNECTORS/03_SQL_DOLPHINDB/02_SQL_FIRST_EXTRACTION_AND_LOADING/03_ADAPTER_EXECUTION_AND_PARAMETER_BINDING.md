@@ -13,9 +13,11 @@ from di_effect_db.sql import SqlExecutor
 from di_effect_db.sqlalchemy.executor import SqlAlchemyExecutor
 from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
 
+
 @frozen(slots=True)
 class DbConfig:
     dsn: str
+
 
 @di.pure
 def sql_executor(configuration: Inject[DbConfig]) -> SqlExecutor:

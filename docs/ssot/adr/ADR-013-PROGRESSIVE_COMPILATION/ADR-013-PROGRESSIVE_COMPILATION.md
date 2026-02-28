@@ -94,8 +94,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
   path) per ADR-008/ADR-032.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 
@@ -243,10 +242,12 @@ at implementation stage.
 ```python
 from typing import Dict, Tuple
 
+
 class ExecutionPlan:
     def __init__(self, registry_version: int, graph_version: int) -> None:
         self.registry_version = registry_version
         self.graph_version = graph_version
+
 
 class PlanCache:
     def __init__(self) -> None:
@@ -264,6 +265,7 @@ class PlanCache:
 ```python
 from typing import Any
 
+
 def normalize_tokens(items: Any) -> Any:
     # Convert unordered inputs into deterministic tuples.
     return tuple(sorted(items))
@@ -279,6 +281,7 @@ Notes:
 ```python
 from typing import Any
 from graphlib import TopologicalSorter
+
 
 def topo_order(edges: Any) -> Any:
     graph = TopologicalSorter(edges)

@@ -98,8 +98,7 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
   [tox.ini](../../../../tox.ini)).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -239,6 +238,7 @@ except ImportError:
         loop = asyncio.get_event_loop()
         call = functools.partial(fn, *args, **kwargs)
         return await loop.run_in_executor(None, call)
+
 
 class AsyncInjector:
     def __init__(self) -> None:

@@ -6,7 +6,7 @@
 
 Resolve conflicts in this order:
 
-1. [`rules/guidelines.md`](../../../../rules/guidelines.md)
+1. [`rules/guidelines.md`](../../../rules/guidelines.md)
 2. ADR SSOTs in `docs/ssot/adr/`
 3. Policy registry (`di_effect_data/policy/registry.toml`) for metadata keys (SSOT); Appendix A in
    `guides/data-platform/90_APPENDIX.md` is the documentation mirror; optional machine-readable

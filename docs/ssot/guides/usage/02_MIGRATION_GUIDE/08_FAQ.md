@@ -16,13 +16,16 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
+
 class UserService:
     def hello(self) -> str:
         return "ok"
 
+
 di = Injector()
 di.register(UserService, lambda: UserService())
 service = di.resolve(UserService)
+
 
 # Effect mode (functional programming)
 @Computation.from_function
@@ -49,14 +52,18 @@ from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 
+
 class Database:
     pass
+
 
 class ProductionDatabase(Database):
     pass
 
+
 class MockDatabase(Database):
     pass
+
 
 class UserService:
     def __init__(self, db: Inject[Database]) -> None:
@@ -65,6 +72,7 @@ class UserService:
     def get_user(self, user_id: int) -> object:
         return {"id": user_id}
 
+
 di = Injector()
 di.register(Database, lambda: ProductionDatabase())
 
@@ -72,6 +80,7 @@ di.register(Database, lambda: ProductionDatabase())
 test_di = Injector()
 test_di.register(Database, lambda: MockDatabase())
 test_di.register(UserService)
+
 
 # Use test_di in tests
 def test_user_service() -> Any:

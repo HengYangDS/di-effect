@@ -95,8 +95,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -228,6 +227,7 @@ from pluggy import HookspecMarker
 
 hookspec = HookspecMarker("di_effect_core")
 
+
 class ObservabilitySpec:
     @hookspec
     def on_event(self, name: str, payload: Dict[str, object]) -> None:
@@ -258,6 +258,7 @@ import structlog
 from di_effect_core.hooks.core import hookimpl
 
 logger = structlog.get_logger("di-effect-core")
+
 
 @hookimpl
 def on_event(name: Any, payload: Any) -> Any:

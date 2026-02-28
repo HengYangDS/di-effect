@@ -15,6 +15,7 @@ from di_effect_cli.agents.commands.claims import claim_task
 from di_effect_cli.agents.core.board import sync_board
 from di_effect_cli.agents.core.claims import load_claims
 from di_effect_cli.agents.core.config import load_score_config
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.core.events import load_events
 from di_effect_cli.agents.core.identity import get_agent_id
@@ -150,7 +151,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         return 0
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     if candidate['stale'] and not args.force:
         return fail('Recommended task has a stale claim. Use --force to take over.')
     result = claim_task(candidate['task_id'], agent_id, args.ttl_min, args.force)

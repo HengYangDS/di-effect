@@ -57,6 +57,7 @@ from di_effect_db.sql import resolve_sql_mode
 from di_effect_db.sql import run_sql_step
 from di_effect_stdlib.resources import resolve_resource_path
 
+
 def run_step(
     executor: SqlExecutor, meta: Mapping[str, object], runtime_ctx: Mapping[str, object]
 ) -> object:

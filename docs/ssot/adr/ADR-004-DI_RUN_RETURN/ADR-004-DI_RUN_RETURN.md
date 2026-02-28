@@ -99,8 +99,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Observability**: Exceptions and Result logs use safe encoding (ADR-011, ADR-023).
 
 **Continued**:
@@ -244,6 +243,7 @@ from typing import Any
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.base import Result
 
+
 def run(computation: Any, **overrides: Any) -> Any:
     # Returns Result[E, T]
     # Raises FrameworkError on configuration failures
@@ -261,6 +261,7 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.base import Result
 
+
 def run_handler(injector: Any, computation: Any) -> Any:
     try:
         return injector.run(computation)
@@ -270,6 +271,7 @@ def run_handler(injector: Any, computation: Any) -> Any:
     except ConfigError:
         # Framework error: invalid framework config
         raise
+
 
 def domain_handler() -> Result[Exception, int]:
     # Business error stays in Result
@@ -285,6 +287,7 @@ Notes:
 
 ```python
 from typing import Any
+
 
 async def run_with_async_injector(injector: Any, computation: Any) -> Any:
     result = await injector.run(computation)

@@ -91,8 +91,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 
@@ -221,6 +220,7 @@ threads.
 from typing import Any
 from di_effect_core.injector.core import Injector
 
+
 class ThreadSafeInjector(Injector):
     def resolve(self, typ: Any) -> Any:
         # Read-only paths are lock-free; Scope writes are guarded internally.
@@ -238,6 +238,7 @@ Notes:
 from typing import Any
 from threading import Lock
 from di_effect_compat.map_backend import MapBackend, map_backend
+
 
 class ScopeStore:
     def __init__(self) -> None:

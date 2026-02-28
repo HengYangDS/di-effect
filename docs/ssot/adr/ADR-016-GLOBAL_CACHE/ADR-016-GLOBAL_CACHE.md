@@ -96,8 +96,7 @@ This ADR defines which budgets apply.
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
 
 **Continued**:
@@ -216,6 +215,7 @@ unchanged.
 from typing import Any
 from threading import Lock
 from cachetools import TTLCache
+
 
 class GlobalCache:
     def __init__(self, maxsize: int, ttl_s: int) -> None:

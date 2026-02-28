@@ -38,7 +38,8 @@ def get_agent_id(args: Any) -> Optional[str]:
     Returns:
         Optional[str]: Agent id when available.
     """
-    return args.agent or os.environ.get('AGENT_ID')
+    agent = getattr(args, 'agent', None)
+    return agent or os.environ.get('AGENT_ID')
 
 
 def validate_task_id(task_id: str) -> Optional[str]:

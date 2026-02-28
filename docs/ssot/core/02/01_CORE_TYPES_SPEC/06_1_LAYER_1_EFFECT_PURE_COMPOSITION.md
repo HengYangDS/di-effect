@@ -94,6 +94,7 @@ from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
 
+
 @frozen(slots=True)
 class Effect(Generic[R, E, T]):
     """Pure composition of ctx + Result."""
@@ -152,6 +153,7 @@ class Effect(Generic[R, E, T]):
 from typing import Any
 from di_effect_core.runtime.effect import Effect
 
+
 def test_left_identity() -> Any:
     ctx: dict = {}
 
@@ -160,14 +162,18 @@ def test_left_identity() -> Any:
 
     assert Effect.pure(10).flat_map(f).run(ctx) == f(10).run(ctx)
 
+
 # Right identity
+
 
 def test_right_identity() -> Any:
     ctx: dict = {}
     m = Effect.pure(42)
     assert m.flat_map(Effect.pure).run(ctx) == m.run(ctx)
 
+
 # Associativity
+
 
 def test_associativity() -> Any:
     ctx: dict = {}

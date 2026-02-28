@@ -73,6 +73,7 @@ from di_effect_core.types import R, E, T
 # Example (local type vars use U/V)
 U = TypeVar("U")
 
+
 class Effect(Generic[R, E, T]):
     def map(self, f: Callable[[T], U]) -> "Effect[R, E, U]":
         raise NotImplementedError(

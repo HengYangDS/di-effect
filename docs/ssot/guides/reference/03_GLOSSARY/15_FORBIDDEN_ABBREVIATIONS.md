@@ -38,11 +38,14 @@ R = TypeVar("R")
 
 recursion_stack = []
 
+
 def load_config() -> Any:
     return {"env": "dev"}
 
+
 class _Comp:
     dep = {"db": "Database"}
+
 
 comp = _Comp()
 configuration = load_config()
@@ -50,8 +53,10 @@ configuration = load_config()
 # Correct (enterprise exceptions)
 dep = comp.dep  # dep is enterprise standard
 
+
 def _run(ctx: R) -> Any:  # ctx is enterprise standard
     return ctx
+
 
 # Incorrect
 rec_stack = []

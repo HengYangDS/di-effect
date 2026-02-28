@@ -16,6 +16,7 @@ from typing import Dict
 
 from di_effect_cli.agents.core.board import sync_board
 from di_effect_cli.agents.core.claims import touch_claim_file
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.core.events import append_event
 from di_effect_cli.agents.core.git import git_status_files
@@ -137,7 +138,7 @@ def run_claim(args: SimpleNamespace) -> int:
         return fail(error)
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     if not task_exists(args.task_id):
         return fail('Task not found. Use task add first.')
     result = claim_task(args.task_id, agent_id, args.ttl_min, args.force)
@@ -172,7 +173,7 @@ def run_release(args: SimpleNamespace) -> int:
         return fail(error)
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     return release_task(args.task_id, agent_id, args.status)
 
 
@@ -187,7 +188,7 @@ def run_note(args: SimpleNamespace) -> int:
     """
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     event = {
         'type': 'note',
         'agent': agent_id,

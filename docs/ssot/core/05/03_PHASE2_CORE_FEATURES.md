@@ -99,6 +99,7 @@ from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
 
+
 @frozen
 class Effect(Generic[R, E, T]):
     """Pure function composition: ctx + Result"""
@@ -143,6 +144,7 @@ from di_effect_compat.map_backend import (
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
+
 
 @frozen
 class Computation(Generic[R, E, T]):
@@ -208,6 +210,7 @@ import asyncio
 
 from di_effect_core.injector.core import Injector
 
+
 class AsyncInjector(Injector):
     async def resolve_async(self, dep_type: Any) -> Any:
         registration = self._registry.get(dep_type)
@@ -250,6 +253,7 @@ import threading
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 
+
 class ThreadSafeInjector(Injector):
     def __init__(self) -> None:
         super().__init__()
@@ -273,8 +277,10 @@ from typing import Any
 import threading
 from di_effect_core.injector.threading import ThreadSafeInjector
 
+
 class Counter:
     pass
+
 
 def test_thread_safety() -> Any:
     injector = ThreadSafeInjector()
@@ -323,6 +329,7 @@ from di_effect_compat import attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.scope.context import ScopeContext
 
+
 @attrs.frozen
 class SessionToken:
     _state: "_SessionState" = attrs.field(alias="_state")
@@ -331,9 +338,11 @@ class SessionToken:
     def scope(self) -> ScopeContext:
         return self._state.scope
 
+
 @attrs.mutable
 class _SessionState:
     scope: ScopeContext
+
 
 class ScopeManager:
     def __init__(self) -> None:
@@ -429,15 +438,18 @@ from di_effect_core.injector.asyncio import AsyncInjector
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
 
+
 class Database:
     async def connect(self):
         await asyncio.sleep(0.1)  # Simulate async operation
         return self
 
+
 class Cache:
     async def connect(self):
         await asyncio.sleep(0.1)
         return self
+
 
 async def main():
     injector = AsyncInjector()
@@ -451,6 +463,7 @@ async def main():
     )
 
     logger.info("Connected: %s, %s", db, cache)
+
 
 asyncio.run(main())
 ```

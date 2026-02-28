@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,6 +33,8 @@ from scripts._shared._script_utils import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+PATH_LEN_MARGIN = 16
+WINDOWS_PATH_MAX = 260
 
 # ============================================================================
 # CLI
@@ -118,17 +121,23 @@ def run(  # noqa: PLR0913
         log_json=log_json,
         script_path=Path(__file__),
     )
-    copy_source_override = False
-    if (
-        sys.platform.startswith('win')
-        and args.copy_source
-        and 'copy_source' not in applied
-        and _param_is_default(ctx, 'copy_source')
-    ):
-        args.copy_source = False
-        copy_source_override = True
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
+    source_dir = normalize_path(Path(args.source_dir), root)
+    output_dir = normalize_path(Path(args.output_dir), root)
+    doctree_dir = normalize_path(Path(args.doctree_dir), root)
+    copy_source_override = False
+    copy_source_max = None
+    copy_source_estimate = None
+    if args.copy_source and 'copy_source' not in applied and _param_is_default(ctx, 'copy_source'):
+        copy_source_max = _path_max(output_dir)
+        if copy_source_max is not None:
+            copy_source_estimate = _estimate_sources_path_len(
+                source_dir, output_dir, copy_source_max
+            )
+            if copy_source_estimate is not None and copy_source_estimate >= copy_source_max:
+                args.copy_source = False
+                copy_source_override = True
     env = apply_pythonpath()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -136,10 +145,6 @@ def run(  # noqa: PLR0913
         log_name='run-docs.log',
         metadata={'tool': 'run_docs'},
     )
-
-    source_dir = normalize_path(Path(args.source_dir), root)
-    output_dir = normalize_path(Path(args.output_dir), root)
-    doctree_dir = normalize_path(Path(args.doctree_dir), root)
     output_dir.mkdir(parents=True, exist_ok=True)
     doctree_dir.mkdir(parents=True, exist_ok=True)
     if (
@@ -155,12 +160,17 @@ def run(  # noqa: PLR0913
             reason='standard docs layout and artifact location',
         )
     if copy_source_override and evidence.evidence_dir:
+        reason = 'estimated _sources path length exceeds platform limit'
+        if copy_source_estimate is not None and copy_source_max is not None:
+            reason = 'estimated _sources path length {0} exceeds limit {1}'.format(
+                copy_source_estimate, copy_source_max
+            )
         record_assumption(
             evidence.evidence_dir,
-            context='Sphinx html_copy_source disabled on Windows',
-            decision='disable HTML source copying by default on Windows',
+            context='Sphinx html_copy_source disabled by path-length guard',
+            decision='disable HTML source copying when _sources paths exceed platform limits',
             alternatives=['--copy-source', '--output-dir <short>'],
-            reason='avoid path-length failures in _sources output tree',
+            reason=reason,
         )
 
     exit_code = 0
@@ -235,6 +245,45 @@ def _param_is_default(ctx: typer.Context, param: str) -> bool:
     if source is None:
         return True
     return source == ParameterSource.DEFAULT
+
+
+def _path_max(path: Path) -> Optional[int]:
+    if sys.platform.startswith('win'):
+        return WINDOWS_PATH_MAX
+    get_pathconf = getattr(os, 'pathconf', None)
+    if get_pathconf is None:
+        return None
+    target = path
+    while not target.exists():
+        parent = target.parent
+        if parent == target:
+            break
+        target = parent
+    try:
+        return get_pathconf(str(target), 'PC_PATH_MAX')
+    except (OSError, ValueError):
+        return None
+
+
+def _estimate_sources_path_len(
+    source_dir: Path, output_dir: Path, path_max: Optional[int]
+) -> Optional[int]:
+    if not source_dir.exists():
+        return None
+    base_dir = output_dir / '_sources'
+    max_len = len(str(base_dir)) + PATH_LEN_MARGIN
+    try:
+        for path in source_dir.rglob('*'):
+            if not path.is_file():
+                continue
+            rel_path = path.relative_to(source_dir)
+            candidate_len = len(str(base_dir / rel_path)) + PATH_LEN_MARGIN
+            max_len = max(max_len, candidate_len)
+            if path_max is not None and max_len >= path_max:
+                return max_len
+    except OSError:
+        return None
+    return max_len
 
 
 def _sphinx_command(*base_args: str, copy_source: bool) -> List[str]:

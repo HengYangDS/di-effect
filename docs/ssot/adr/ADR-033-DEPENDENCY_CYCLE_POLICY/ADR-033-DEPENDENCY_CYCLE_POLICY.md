@@ -100,8 +100,7 @@ This ADR defines which budgets apply.
 - **Exceptions**: Use core exception types for cycle errors (ADR-007).
 - **Immutability**: Graph structures are immutable (ADR-001).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
-  (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 **Continued**:
 
@@ -252,6 +251,7 @@ from typing import Iterable, List, Tuple
 from graphlib import CycleError, TopologicalSorter
 
 Edge = Tuple[object, object, bool]  # (src, dst, is_lazy)
+
 
 def detect_cycles(edges: Iterable[Edge]) -> List[object]:
     ts = TopologicalSorter()

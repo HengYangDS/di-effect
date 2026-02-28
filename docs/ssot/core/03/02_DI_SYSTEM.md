@@ -56,50 +56,62 @@ implementation:
 > **Section Goal**: Show where DI system modules sit in the framework, clarify responsibilities, and
 > dependencies.
 
-```text
-packages/di-effect-core/src/di_effect_core/
-|-- graph/
-| |-- core.py # DependencyGraph + exports
-| |-- models.py # GraphStatistics, DependencyEdge
-|-- registry/
-| |-- registry.py # Registry storage
-| |-- builder.py # RegistryBuilder
-| |-- scope.py # Scope enum + helpers
-|-- injector/
-| |-- core.py # Injector facade
-| |-- threading.py # ThreadSafeInjector
-| |-- asyncio.py # AsyncInjector
-| |-- resolution.py # Resolution helpers
-| |-- config.py # DIConfig, limits
-| |-- metrics.py # Resolution metrics
-| |-- services/ # RegistryOps/Resolver/Executor/Scopes
-| |-- plan_cache/ # plan caching
-| |-- plan_ops/ # plan execution
-| +-- resolve_ops/ # resolution primitives
-|-- compiler/
-| |-- core.py # ExecutionPlan
-| +-- spec_plan.py # SpecPlan runner
-|-- scope/
-| |-- manager.py # ScopeManager
-| +-- builder.py # scope builders
-|-- hooks/
-| |-- core.py # HookManager
-| +-- plugins.py # hook plugin helpers
-|-- policy/ # resolution policies
-|-- keys/ # DepKey, NameKey, TypeKey
-|-- diagnostics/ # diagnostics payloads
-|-- exceptions/ # DI error taxonomy
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Root["di_effect_core"]
+  Root --> Graph["graph/"]
+  Root --> Registry["registry/"]
+  Root --> Injector["injector/"]
+  Root --> Compiler["compiler/"]
+  Root --> Scope["scope/"]
+  Root --> Hooks["hooks/"]
+  Root --> Policy["policy/"]
+  Root --> Keys["keys/"]
+  Root --> Diagnostics["diagnostics/"]
+  Root --> Exceptions["exceptions/"]
+
+  Graph --> GraphCore["core.py graph"]
+  Graph --> GraphModels["models.py stats"]
+
+  Registry --> RegStore["registry.py"]
+  Registry --> RegBuilder["builder.py"]
+  Registry --> RegScope["scope.py"]
+
+  Injector --> InjCore["core.py"]
+  Injector --> InjThread["threading.py"]
+  Injector --> InjAsync["asyncio.py"]
+  Injector --> InjResolution["resolution.py"]
+  Injector --> InjConfig["config.py"]
+  Injector --> InjMetrics["metrics.py"]
+  Injector --> InjServices["services/"]
+  Injector --> InjPlanCache["plan_cache/"]
+  Injector --> InjPlanOps["plan_ops/"]
+  Injector --> InjResolveOps["resolve_ops/"]
+
+  Compiler --> CompCore["core.py plan"]
+  Compiler --> CompSpec["spec_plan.py"]
+
+  Scope --> ScopeManager["manager.py"]
+  Scope --> ScopeBuilder["builder.py"]
+
+  Hooks --> HooksCore["core.py hooks"]
+  Hooks --> HooksPlugins["plugins.py"]
 ```
 
 DI system spans graph/registry/injector/compiler/scope/hook modules. See 03.01 for Result/Effect.
 
 **Dependency chain**:
 
-```text
-computation/core.py -> injector/core.py -> injector/threading.py
-                                     -> injector/asyncio.py
-
-graph/core.py + registry/registry.py + scope/manager.py are used by injector/core.py
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+  Comp["computation/core"] --> InjCore["injector/core.py"]
+  InjCore --> InjThread["injector/threading"]
+  InjCore --> InjAsync["injector/asyncio"]
+  Graph["graph/core.py"] --> InjCore
+  Registry["registry/registry"] --> InjCore
+  ScopeMgr["scope/manager.py"] --> InjCore
 ```
 
 ---
@@ -122,6 +134,7 @@ from typing import Tuple
 
 from di_effect_compat import attrs
 from di_effect_core.keys.core import DepKey
+
 
 @attrs.frozen
 class GraphStatistics:
@@ -171,6 +184,7 @@ from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.registry.registry import Registry
 
+
 class Injector:
     """Resolve and execute dependency graphs (single-thread)."""
 
@@ -201,6 +215,7 @@ from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
 from di_effect_core.registry.registry import Registry
 
+
 class ThreadSafeInjector(Injector):
     """Read path lock-free, scope writes locked."""
 
@@ -224,6 +239,7 @@ class ThreadSafeInjector(Injector):
 from typing import Optional
 
 from di_effect_core.injector.config import DIConfig
+
 
 class AsyncInjector:
     """Async injector with asyncio.gather resolution."""
@@ -249,16 +265,19 @@ Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 
 ## Test Coverage Requirements
 
-```text
-tests/
-|-- unit/di_effect_core/ # injector/graph/policy/async unit coverage
-|-- integration/di_effect_core/ # DI flow + async flow integration
-+-- property/di_effect_core/ # opt-in property tests
-
-Coverage target: Line >=95%, Branch >=90%
-Critical paths: 100%
-Failure path coverage: >80%
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  Tests["tests/"]
+  Tests --> Unit["unit/"]
+  Unit --> UnitCore["di_effect_core"]
+  Tests --> Integration["integration/"]
+  Integration --> IntCore["di_effect_core"]
+  Tests --> Property["property/"]
+  Property --> PropCore["di_effect_core"]
 ```
+
+Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path coverage: >80%
 
 ---
 

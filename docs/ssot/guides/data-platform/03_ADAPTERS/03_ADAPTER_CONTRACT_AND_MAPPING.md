@@ -21,8 +21,10 @@ from typing import Any, Dict
 from di_effect_core.injector.core import Injector
 from di_effect_data.runtime import unwrap_result
 
+
 def run_step(injector: Injector, fn, overrides: Dict[str, Any]) -> object:
     return unwrap_result(injector.run(fn, **overrides))
+
 
 def run_step_entry(
     module_path: str, pipeline_obj: str, step_name: str, overrides: Dict[str, Any]
@@ -38,6 +40,8 @@ Notes:
 - `export` must be deterministic.
 - Unknown keys are preserved.
 - Adapters may offer optional helpers (`build`, `normalize_context`).
+
+---
 
 ## Adapter Manifest (Capability Declaration)
 
@@ -57,6 +61,18 @@ assert_manifest(adapter)
 **Capability keys** (non-exhaustive): `export`, `validate`, `policy.mapping`, `runtime.context`,
 `export.format.dag`, `export.format.payload`, `export.format.definition`, `assets`.
 
+---
+
+## IR-First Adapter Track (Planned)
+
+IR-first adapters consume Pipeline IR and Query IR artifacts from CAS to drive execution. Use a
+dual-path compatibility window: baseline runner and IR-first adapter both execute, parity tests
+compare outputs, and rollback remains available until governance gates pass.
+
+Reference:
+
+- [17_IR_EXECUTION_ARCHITECTURE.md](../17_IR_EXECUTION_ARCHITECTURE.md)
+
 ### Orchestrator Mapping - Graph + Runtime + Policy
 
 | Orchestrator     | Native Graph    | Step Wrapper            | Context                        | Policy Mapping                        |
@@ -74,10 +90,12 @@ from typing import Any, Dict
 from di_effect_compat.attrs import frozen
 from dynaconf import Dynaconf
 
+
 @frozen(slots=True)
 class AppConfig:
     db_url: str
     retries: int = 2
+
 
 def load_config() -> AppConfig:
     settings = Dynaconf(settings_files=["settings.toml", ".secrets.toml"])

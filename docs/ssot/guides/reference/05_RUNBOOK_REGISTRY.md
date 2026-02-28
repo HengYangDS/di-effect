@@ -82,6 +82,7 @@ and assumption schema.
 | `python -m scripts.lint.check_doc_links`                            | Check documentation internal links for broken references.                | `scripts/lint/check_doc_links.py`                            |
 | `python -m scripts.maintenance.add_doc_dates`                       | Add 'Last Updated' field to documents missing it.                        | `scripts/maintenance/add_doc_dates.py`                       |
 | `python -m scripts.maintenance.autonomous_evolve`                   | Run an unattended auto-repair and evolution cycle.                       | `scripts/maintenance/autonomous_evolve.py`                   |
+| `python -m scripts.maintenance.classify_doc_changes`                | Classify Markdown changes as format-only or content updates.             | `scripts/maintenance/classify_doc_changes.py`                |
 | `python -m scripts.maintenance.clean_artifacts`                     | Clean non-canonical artifacts from the repository root.                  | `scripts/maintenance/clean_artifacts.py`                     |
 | `python -m scripts.maintenance.diff_compliance_report`              | Diff compliance reports to highlight new format violations.              | `scripts/maintenance/diff_compliance_report.py`              |
 | `python -m scripts.maintenance.fix_doc_format`                      | Fix common documentation formatting issues.                              | `scripts/maintenance/fix_doc_format.py`                      |

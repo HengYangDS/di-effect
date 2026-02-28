@@ -9,8 +9,10 @@ from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 
+
 class Databasee:
     pass
+
 
 # 1. Result[E, T] - type-safe error handling
 result = Result.success(42).map(lambda x: x * 2)  # Success(84)

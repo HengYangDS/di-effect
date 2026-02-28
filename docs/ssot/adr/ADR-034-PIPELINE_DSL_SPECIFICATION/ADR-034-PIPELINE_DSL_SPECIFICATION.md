@@ -100,8 +100,8 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
   [tox.ini](../../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses (see
-  [context_rationale.md](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses
+  (../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../../pyproject.toml).
 - **Core boundary**: Core semantics defined in ADR-002/ADR-023/ADR-028 remain unchanged.
@@ -272,6 +272,7 @@ from pyrsistent.typing import PMap
 from di_effect_core.computation.core import Computation
 from di_effect_core.runtime.effect import Effect
 
+
 @frozen
 class StepSpec:
     name: str
@@ -279,6 +280,7 @@ class StepSpec:
     inputs: Tuple[str, ...] = ()
     outputs: Tuple[str, ...] = ()
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
+
 
 @frozen
 class PipelineSpec:

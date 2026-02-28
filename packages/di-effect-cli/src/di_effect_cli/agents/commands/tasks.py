@@ -15,6 +15,7 @@ from typing import List
 from di_effect_cli.agents.core.board import sync_board
 from di_effect_cli.agents.core.claims import claims_for_agent
 from di_effect_cli.agents.core.claims import load_claims
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.events import append_event
 from di_effect_cli.agents.core.events import load_events
 from di_effect_cli.agents.core.files import merge_files
@@ -75,7 +76,7 @@ def run_task_add(args: SimpleNamespace) -> int:
         return fail(error)
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     tasks, _ = build_state(load_events())
     if args.task_id in tasks:
         return fail('Task already exists. Use task update instead.')
@@ -111,7 +112,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901
         return fail(error)
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     if not task_exists(args.task_id):
         return fail('Task not found. Use task add first.')
     files: List[str] = []
@@ -156,7 +157,7 @@ def run_move(args: SimpleNamespace) -> int:
         return fail(error)
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     if not task_exists(args.task_id):
         return fail('Task not found. Use task add first.')
     event = {
@@ -183,7 +184,7 @@ def run_files(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911
     """
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     tasks, _ = build_state(load_events())
     claims = load_claims()
     target_task_ids: List[str] = []

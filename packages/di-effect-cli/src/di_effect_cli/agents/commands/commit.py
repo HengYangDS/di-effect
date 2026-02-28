@@ -20,6 +20,7 @@ from di_effect_cli.agents.core.board import sync_board
 from di_effect_cli.agents.core.claims import claims_for_agent
 from di_effect_cli.agents.core.claims import load_claims
 from di_effect_cli.agents.core.config import load_git_config
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.core.events import append_event
 from di_effect_cli.agents.core.events import load_events
@@ -64,7 +65,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     """
     agent_id = get_agent_id(args)
     if not agent_id:
-        return fail('Missing agent id. Set AGENT_ID or pass --agent.')
+        return fail(AGENT_ID_REQUIRED_MESSAGE)
     if not hasattr(args, 'json'):
         args.json = False
     if not hasattr(args, 'json_lines'):
