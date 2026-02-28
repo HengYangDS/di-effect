@@ -87,7 +87,7 @@ The Effect layer is a **pure functional abstraction** and does not depend on the
 from typing import Callable
 from typing_extensions import TypeAlias
 
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 Effect: TypeAlias = Callable[[R], Result[E, T]]  # ctx + Result composition
@@ -161,7 +161,7 @@ ADR-023: Result semantics
 
 from typing import Generic, Callable, TypeVar
 from di_effect_compat.attrs import frozen
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
@@ -390,7 +390,7 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 
@@ -670,7 +670,7 @@ from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.registry.registry import Registry
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.types import R, E, T
@@ -979,7 +979,7 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 @frozen(slots=True)

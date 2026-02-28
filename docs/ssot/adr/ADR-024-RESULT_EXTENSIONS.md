@@ -4,8 +4,9 @@
 - **Priority**: P2
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-26
-- **Latest Version**: 1.4
+- **Updated**: 2026-02-28
+- **Last Updated**: 2026-02-28
+- **Latest Version**: 1.5
 - **Scope**: di-effect-core / Module / result.extensions
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**:
@@ -278,7 +279,8 @@ from typing import Callable, Tuple, TypeVar
 from pyrsistent.typing import PMap
 
 # Result, Success, Failure are defined in the core Result module (ADR-023).
-from di_effect_core.result.core import Result, Success, Failure
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success, Failure
 
 from di_effect_core.types import E, T
 
@@ -343,7 +345,8 @@ from typing import Callable, Tuple, TypeVar, cast
 from pyrsistent.typing import PMap
 
 # Result, Success, Failure are defined in the core Result module (ADR-023).
-from di_effect_core.result.core import Result, Success, Failure
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success, Failure
 
 from di_effect_core.types import E, T
 
@@ -456,6 +459,7 @@ Extensions must not add new constructors or capture exceptions implicitly.
 
 | Version | Date       | Change                                            |
 | ------- | ---------- | ------------------------------------------------- |
+| 1.5     | 2026-02-28 | Doc maintenance: update Result import paths.      |
 | 1.4     | 2026-01-26 | Promote to Accepted                               |
 | 1.3     | 2026-01-26 | Tighten swap type constraints and prototype notes |
 | 1.0     | 2026-01-24 | Initial result extensions scope                   |

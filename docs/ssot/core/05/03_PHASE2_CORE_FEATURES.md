@@ -1,7 +1,7 @@
 # 05 - Phase 2: Core Features Implementation - 15 Days
 
 - **Version**: 6.3 Final
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Status**: Extracted from Implementation Guide
 - **Parent**: [01_IMPLEMENTATION_GUIDE.md](./01_IMPLEMENTATION_GUIDE.md)
 - **Reference map**:
@@ -94,7 +94,7 @@ handling.
 from typing import Callable, Generic, TypeVar, Any
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
@@ -142,7 +142,7 @@ from di_effect_compat.map_backend import (
     select_map_backend,
 )
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 

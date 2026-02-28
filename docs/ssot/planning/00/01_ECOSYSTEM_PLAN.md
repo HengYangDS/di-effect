@@ -4,7 +4,7 @@
 - **Previous**: -
 - **Next**: [02_SSOT_ALIGNMENT_CHECKLIST.md](02_SSOT_ALIGNMENT_CHECKLIST.md)
 - **Reading Time**: 35 minutes
-- **Last Updated**: 2026-02-24
+- **Last Updated**: 2026-02-28
 - **Status**: Active
 - **Status Notes**: Approved (Architecture Committee)
 - **Version**: 0.11
@@ -104,25 +104,22 @@ Core invariants:
 
 ## 6. Core Scope (di-effect-core)
 
-Baseline module set (from final design):
+Baseline module set (current layout):
 
-- **init**.py
-- di.py (DSL entrypoint)
-- types.py (TypeVar registry)
-- exceptions.py
-- optional.py (optional dependency loader)
-- result/
-- effect.py
-- computation.py
-- graph.py
-- registry.py
-- scope.py
-- injector.py
-- injector/threading.py
-- injector/asyncio.py
-- compiler.py
-- lazy.py
-- hooks.py
+- `__init__.py`, `constants.py`, `types.py`, `py.typed`
+- `runtime/` (di.py, effect.py, lazy.py, wrapping.py)
+- `result/` (base.py, outcomes.py, combinators.py, helpers.py, inspectors.py, logging.py, safe.py)
+- `computation/` (core.py)
+- `graph/` (core.py, models.py)
+- `registry/` (registry.py, registration.py, builder.py, scope.py)
+- `scope/` (manager.py, context.py, state.py, sync_ops.py, async_ops.py)
+- `injector/` (core.py, threading.py, asyncio.py, resolution.py, plan_ops/, resolve_ops/,
+  plan_cache/)
+- `compiler/` (core.py, spec_plan.py)
+- `hooks/` (core.py, plugins.py)
+- `exceptions/` (base.py, contract.py, config.py, cycle.py, injection.py, missing.py, optional.py)
+- Supporting modules: `collections/`, `concurrency/`, `config/`, `diagnostics/`, `events/`, `keys/`,
+  `markers/`, `normalize/`, `optional/`, `policy/`, `serde/`, `typing/`
 - Observability formatters and OpenTelemetry plugin live in di-effect-observability (extension-only)
 
 ### 6.1 Field Capability Absorption (inside core, no facade)
@@ -497,13 +494,54 @@ Open review items:
 
 ---
 
-## 18. Open Decisions
+## 18. Multi-Agent Coordination Roadmap
+
+> **Section Goal**: Define the staged rollout for cross-provider, unattended agent coordination.
+
+Phase 1 (Shared State + Identity):
+
+- Enforce unique `AGENT_ID` per agent (`<provider>-<session>`).
+- Require `AGENTS_DIR` for shared storage and consistent locks.
+- Standardize heartbeats with provider/model/capabilities metadata.
+
+Phase 2 (Task Intake + Scoring):
+
+- Route work through ACP-2 tasks with explicit scope/priority/files.
+- Enforce scoring via `.config/tooling/agents/score.toml`.
+- Capture file overlap via `--files-from-git` by default.
+
+Phase 3 (Autopilot + Watch):
+
+- Deploy `watch --daemon` per agent for heartbeat + board refresh.
+- Use `autopilot --json-lines` for machine-readable telemetry.
+- Auto-release idle claims with policy-configured thresholds.
+
+Phase 4 (Git Automation + Safety):
+
+- Default `branch_strategy=agent` with `git.lock` serialization.
+- Enable unattended inclusion via `auto_include_unrelated` and `allow_untracked`.
+- Enforce `max_files`/`max_lines` to keep commits bounded.
+
+Phase 5 (Cross-Provider Compatibility):
+
+- Normalize file paths to forward slashes in task metadata.
+- Standardize JSONL output for automation integrations.
+- Keep `events.log` as SSOT across providers (Codex/Claude/etc.).
+
+Phase 6 (Testing + Hardening):
+
+- Add integration tests for claim overlap, stale takeover, and git guardrails.
+- Add smoke tests for `autopilot` and `commit --plan --json`.
+
+---
+
+## 19. Open Decisions
 
 1. None (HybridCache activation thresholds implemented; see di_effect_perf.caching.policy).
 
 ---
 
-## 19. Next Actions
+## 20. Next Actions
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
@@ -521,6 +559,6 @@ Open review items:
 
 ---
 
-## 20. Execution Roadmap (Stages 0-5)
+## 21. Execution Roadmap (Stages 0-5)
 
 Moved to [05_ECOSYSTEM_PLAN_APPENDIX.md](05_ECOSYSTEM_PLAN_APPENDIX.md).

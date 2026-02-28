@@ -1,6 +1,6 @@
 # Testing Guide for di-effect Applications
 
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-28
 - **Scope**: DI, Result, Effect, and pipeline testing plus integration patterns.
 - **Audience**: Maintainers and application developers.
 
@@ -216,9 +216,9 @@ from di_effect_core.result.outcomes import Success, Failure
 def test_result_success_path():
     """Test successful Result computation."""
 
-    def divide(a: float, b: float) -> Result[str, float]:
+    def divide(a: float, b: float) -> Result[Exception, float]:
         if b == 0:
-            return Failure(error="Division by zero")
+            return Failure(error=ValueError("Division by zero"))
         return Success(value=a / b)
 
     # Act
@@ -236,9 +236,9 @@ def test_result_success_path():
 def test_result_error_path():
     """Test failed Result computation."""
 
-    def divide(a: float, b: float) -> Result[str, float]:
+    def divide(a: float, b: float) -> Result[Exception, float]:
         if b == 0:
-            return Failure(error="Division by zero")
+            return Failure(error=ValueError("Division by zero"))
         return Success(value=a / b)
 
     # Act
@@ -246,7 +246,7 @@ def test_result_error_path():
 
     # Assert
     assert result.is_failure()
-    assert result.error == "Division by zero"
+    assert str(result.error) == "Division by zero"
     assert not result.is_success()
 ```
 
@@ -256,13 +256,13 @@ def test_result_error_path():
 def test_result_composition():
     """Test Result chaining with map and flat_map."""
 
-    def parse_int(s: str) -> Result[str, int]:
+    def parse_int(s: str) -> Result[Exception, int]:
         try:
             return Success(value=int(s))
         except ValueError:
-            return Failure(error=f"Invalid integer: {s}")
+            return Failure(error=ValueError(f"Invalid integer: {s}"))
 
-    def double(x: int) -> Result[str, int]:
+    def double(x: int) -> Result[Exception, int]:
         return Success(value=x * 2)
 
     # Success path
@@ -277,7 +277,7 @@ def test_result_composition():
         .map(lambda x: x + 1)  # Never executed
     )
     assert result_failure.is_failure()
-    assert "Invalid integer" in result_failure.error
+    assert "Invalid integer" in str(result_failure.error)
 ```
 
 ---
@@ -297,7 +297,7 @@ def test_effect_with_context():
         def __init__(self, api_key: str):
             self.api_key = api_key
 
-    def get_api_key() -> Effect[Config, str, str]:
+    def get_api_key() -> Effect[Config, Exception, str]:
         return Effect(lambda ctx: Success(value=ctx.api_key))
 
     # Arrange
@@ -322,7 +322,7 @@ def test_effect_different_contexts():
         def __init__(self, multiplier: int):
             self.multiplier = multiplier
 
-    def calculate() -> Effect[Config, str, int]:
+    def calculate() -> Effect[Config, Exception, int]:
         return Effect(lambda ctx: Success(value=10 * ctx.multiplier))
 
     # Arrange
@@ -349,10 +349,10 @@ def test_effect_composition():
         def __init__(self, base_url: str):
             self.base_url = base_url
 
-    def get_base_url() -> Effect[Config, str, str]:
+    def get_base_url() -> Effect[Config, Exception, str]:
         return Effect(lambda ctx: Success(value=ctx.base_url))
 
-    def build_endpoint(base: str) -> Effect[Config, str, str]:
+    def build_endpoint(base: str) -> Effect[Config, Exception, str]:
         return Effect(lambda _ctx: Success(value=f"{base}/api/users"))
 
     # Arrange
@@ -462,17 +462,17 @@ def test_end_to_end_user_workflow():
         def __init__(self, db: Inject[MockDatabase]):
             self.db = db
 
-        def get_user(self, user_id: int) -> Result[str, dict]:
+        def get_user(self, user_id: int) -> Result[Exception, dict]:
             user = self.db.find_user(user_id)
             if not user:
-                return Failure(error=f"User {user_id} not found")
+                return Failure(error=ValueError(f"User {user_id} not found"))
             return Success(value=user)
 
     class NotificationService:
         def __init__(self, email: Inject[MockEmailService]):
             self.email = email
 
-        def notify_user(self, user: dict, message: str) -> Result[str, bool]:
+        def notify_user(self, user: dict, message: str) -> Result[Exception, bool]:
             self.email.send(to=user["email"], subject="Notification", body=message)
             return Success(value=True)
 
@@ -485,7 +485,7 @@ def test_end_to_end_user_workflow():
             self.user_repo = user_repo
             self.notification = notification
 
-        def send_welcome_email(self, user_id: int) -> Result[str, bool]:
+        def send_welcome_email(self, user_id: int) -> Result[Exception, bool]:
             return self.user_repo.get_user(user_id).flat_map(
                 lambda user: self.notification.notify_user(
                     user, f"Welcome, {user['name']}!"

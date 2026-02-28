@@ -4,8 +4,9 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-26
-- **Latest Version**: 1.0
+- **Updated**: 2026-02-28
+- **Last Updated**: 2026-02-28
+- **Latest Version**: 1.1
 - **Scope**: di-effect-core / Core / error boundary
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**:
@@ -268,7 +269,7 @@ exceptions by default.
 ```python
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class UserService:
@@ -293,6 +294,7 @@ def price_handler() -> Result[Exception, int]:
 
 ## Version History
 
-| Version | Date       | Change          |
-| ------- | ---------- | --------------- |
-| 1.0     | 2026-01-26 | Initial version |
+| Version | Date       | Change                                       |
+| ------- | ---------- | -------------------------------------------- |
+| 1.1     | 2026-02-28 | Doc maintenance: update Result import paths. |
+| 1.0     | 2026-01-26 | Initial version                              |

@@ -4,8 +4,9 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-26
-- **Latest Version**: 2.2
+- **Updated**: 2026-02-28
+- **Last Updated**: 2026-02-28
+- **Latest Version**: 2.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**:
@@ -243,7 +244,7 @@ boundary as Result failures.
 ```python
 from typing import Any
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 def run(computation: Any, **overrides: Any) -> Any:
@@ -261,7 +262,7 @@ def run(computation: Any, **overrides: Any) -> Any:
 from typing import Any
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 def run_handler(injector: Any, computation: Any) -> Any:
@@ -303,5 +304,6 @@ async def run_with_async_injector(injector: Any, computation: Any) -> Any:
 
 | Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
+| 2.3     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial return strategy                         |

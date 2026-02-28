@@ -1,7 +1,7 @@
 # Core Code Examples - Application Patterns
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-28
 - **Purpose**: Application-Layer Minimization Patterns (21 patterns)
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
@@ -187,7 +187,7 @@ injector.register(
 - **Document references**: guides/usage/03_ENTERPRISE_POSITIONING.md §9.5
 
 ```python
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 def validate_user_id(user_id: int) -> Result[ValueError, int]:

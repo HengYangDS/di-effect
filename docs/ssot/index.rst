@@ -65,6 +65,7 @@ SSOT Index
 
    core/README
    core/00/00_STATUS
+   core/00/00_DOC_AUDIT
    core/00/01_QUICK_START
    core/00/02_EXAMPLES_FAQ
    core/01/01_LAYERS_DSL

@@ -1,7 +1,7 @@
 # Core Code Examples - Basic Usage
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Purpose**: Basic DI, Scope Management, and Effect Monad examples
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
@@ -31,7 +31,7 @@ from typing import Dict, List
 from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 injector = Injector()
 
@@ -88,7 +88,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 injector = Injector()
 
@@ -156,7 +156,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 injector = Injector()
 
@@ -208,7 +208,7 @@ result = injector.run(use_services)
 
 ```python
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 # Create Effect
@@ -245,7 +245,7 @@ result_error = safe_divide_and_double(10, 0).run({})
 - **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 0
 
 ```python
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 # Create Result
 success: Result[ValueError, int] = Result.success(42)

@@ -4,8 +4,9 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-26
-- **Latest Version**: 3.4
+- **Updated**: 2026-02-28
+- **Last Updated**: 2026-02-28
+- **Latest Version**: 3.5
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**:
@@ -326,7 +327,7 @@ from di_effect_core.computation.core import Computation
 
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 def make_effect() -> Effect[dict, Exception, int]:
@@ -349,5 +350,6 @@ Notes:
 
 | Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
+| 3.5     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 3.4     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial three-layer concept                     |

@@ -1,8 +1,11 @@
 # Migration Guide: From Other DI Frameworks to di-effect
 
----
+This guide maps common DI frameworks to di-effect, with concrete examples and a step-by-step
+migration plan.
 
 ## Smooth transition from Spring, Guice, Dependency Injector, or Injector to di-effect
+
+This section aligns concepts, naming, and behavior so teams can port services without surprises.
 
 ---
 
@@ -453,9 +456,9 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success, Failure
 
 
-def get_user(user_id: int) -> Result[str, User]:
+def get_user(user_id: int) -> Result[Exception, User]:
     if not user_exists(user_id):
-        return Failure(error="User not found")  # Explicit error
+        return Failure(error=ValueError("User not found"))  # Explicit error
     user = db.query(...)
     return Success(value=user)
 ```
@@ -480,13 +483,13 @@ class Config:
         self.timeout = timeout
 
 
-def fetch_data(symbol: str) -> Effect[Config, str, dict]:
+def fetch_data(symbol: str) -> Effect[Config, Exception, dict]:
     """Computation that depends on Config context."""
 
-    def _fetch(ctx: Config) -> Result[str, dict]:
+    def _fetch(ctx: Config) -> Result[Exception, dict]:
         # Use ctx.api_key and ctx.timeout
         if not ctx.api_key:
-            return Failure(error="API key missing")
+            return Failure(error=ValueError("API key missing"))
         # Fetch data
         return Success(value={"symbol": symbol, "price": 100.5})
 
@@ -505,6 +508,9 @@ result2 = effect.run(config2)
 ```
 
 #### No equivalent in Spring/Guice/dependency_injector
+
+di-effect exposes context-aware effect execution; this capability does not have a direct analog in
+the compared frameworks.
 
 ---
 
@@ -638,7 +644,7 @@ def process_order(order_id: int) -> Order:
 **After**:
 
 ```python
-def process_order(order_id: int) -> Result[str, Order]:
+def process_order(order_id: int) -> Result[Exception, Order]:
     return (
         order_repo.find_by_id(order_id)
         .flat_map(lambda order: payment_service.process(order))

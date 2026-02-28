@@ -1,7 +1,7 @@
 # Glossary
 
 - **Version**: 2.9 - dataset identifiers and artifact terminology
-- **Last Updated**: 2026-02-11
+- **Last Updated**: 2026-02-28
 - **Purpose**: Standard terminology for the di-effect-core enterprise framework
 - **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
 - **Status**: Active
@@ -303,7 +303,7 @@ error_chain/tracing/audit. **See** FAQ Q3
 
 ```python
 import logging
-from di_effect_core.result.core import Success
+from di_effect_core.result.outcomes import Success
 
 logger = logging.getLogger(__name__)
 
@@ -343,7 +343,7 @@ separate FP abstraction.
 ```python
 from di_effect_core.computation.core import Computation
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class Database:
@@ -397,7 +397,7 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.base import Error
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class Database:
@@ -733,7 +733,8 @@ Section 2.4
 ```python
 # Type definition
 from typing import Callable, Generic, TypeVar, Any
-from di_effect_core.result.core import Result, Success
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
 
 R = TypeVar("R")
 E = TypeVar("E")

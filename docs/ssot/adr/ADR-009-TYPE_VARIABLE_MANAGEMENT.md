@@ -4,8 +4,9 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-26
-- **Latest Version**: 3.5
+- **Updated**: 2026-02-28
+- **Last Updated**: 2026-02-28
+- **Latest Version**: 3.6
 - **Scope**: di-effect-core / Core / type system
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**:
@@ -313,7 +314,7 @@ __all__ = [
 ```python
 from typing import Callable, TypeVar
 
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import E, T
 
 U = TypeVar("U")
@@ -370,5 +371,6 @@ not the registry definition.
 
 | Version | Date       | Change                                                  |
 | ------- | ---------- | ------------------------------------------------------- |
+| 3.6     | 2026-02-28 | Doc maintenance: update Result import paths.            |
 | 3.5     | 2026-01-26 | Clarify R as dependency/context (remove Reader wording) |
 | 1.0     | 2026-01-21 | Initial policy draft                                    |

@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-02-28
 - **Owner**: Architecture Committee
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
@@ -63,6 +63,11 @@ Proceed by default when all conditions are true:
 - The change is non-destructive (docs, refactors, evidence updates).
 - The target scope is unambiguous.
 - The change stays within current SSOT/ADR guidance.
+- In multi-agent workflows, unexpected changes not attributable to the current agent are
+  kept/included when they are in-scope and non-destructive; log the assumption.
+- Unattended multi-agent runs include unrelated and untracked changes by default when
+  `.config/tooling/agents/git.toml` enables `auto_include_unrelated` and `allow_untracked` with safe
+  `max_files`/`max_lines` limits; do not pause for confirmation.
 - Assumptions are logged when defaults are applied.
 
 Stop and request confirmation when any condition is true:

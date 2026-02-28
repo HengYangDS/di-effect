@@ -1,6 +1,6 @@
 # Architecture Decision Flowchart for di-effect
 
-- **Last Updated**: 2026-02-21
+- **Last Updated**: 2026-02-28
 - **Purpose**: Help developers choose the right pattern for their use case.
 - **Audience**: All levels (beginner to expert).
 
@@ -255,7 +255,7 @@ class UserService:
     def __init__(self, db: Inject[Database]):
         self.db = db
 
-    def get_user(self, user_id: int) -> Result[str, User]:
+    def get_user(self, user_id: int) -> Result[Exception, User]:
         # Implementation
         pass
 ```
@@ -271,8 +271,8 @@ class UserService:
 **When**: Context-dependent operations that can fail
 
 ```python
-def fetch_data(symbol: str) -> Effect[Config, str, dict]:
-    def _fetch(ctx: Config) -> Result[str, dict]:
+def fetch_data(symbol: str) -> Effect[Config, Exception, dict]:
+    def _fetch(ctx: Config) -> Result[Exception, dict]:
         # Use ctx.api_key, can return Failure
         pass
 
@@ -312,9 +312,9 @@ def transform(data: list) -> list:
 
 ```python
 @step
-def validate_data(data: list) -> Result[str, list]:
+def validate_data(data: list) -> Result[Exception, list]:
     if not data:
-        return Failure(error="No data")
+        return Failure(error=ValueError("No data"))
     return Success(value=data)
 ```
 
@@ -501,11 +501,11 @@ def some_function(service: Inject[MyService]):
 **Bad**:
 
 ```python
-def read_file(path: str) -> Result[str, str]:
+def read_file(path: str) -> Result[Exception, str]:
     try:
         return Success(value=Path(path).read_text())
     except FileNotFoundError:
-        return Failure(error="File not found")  # Wrong!
+        return Failure(error=FileNotFoundError("File not found"))  # Wrong!
 ```
 
 **Why Bad**:

@@ -4,7 +4,7 @@
 - **Next**: [../00/02_EXAMPLES_FAQ.md](../00/02_EXAMPLES_FAQ.md)
 - **Reading Time**: 20 minutes
 - **Status**: Complete
-- **Last Updated**: 2026-02-12
+- **Last Updated**: 2026-02-28
 - **Reference map**:
   [../../guides/data-platform/00_INTRO/02_OVERVIEW.md](../../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -143,7 +143,7 @@ def create_order_handler() -> Any:
 from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class Config:
@@ -296,7 +296,7 @@ from typing import Tuple
 
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
 
 
@@ -408,7 +408,7 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class Database:
@@ -503,7 +503,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 # 1. Create injector
 injector = Injector()
@@ -554,7 +554,7 @@ value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: valu
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
 
 injector = Injector()
@@ -691,7 +691,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 di = di.use(Injector())
 
@@ -723,7 +723,7 @@ from typing import Callable, Type
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 
@@ -780,7 +780,7 @@ from typing import Callable, Generic, TypeVar
 
 from di_effect_compat.attrs import frozen
 from di_effect_core.types import R, E, T
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 U = TypeVar("U")
 

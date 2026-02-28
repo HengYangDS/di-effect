@@ -60,7 +60,7 @@ features are ADR-driven.
 ```python
 # Problem: run() repeats dependency analysis every time
 from di_effect_core.injector.core import Injector
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 def handler(user_id: int) -> Result[Exception, int]:
@@ -135,7 +135,7 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 

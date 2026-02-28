@@ -4,7 +4,7 @@
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-02-24
+- **Last Updated**: 2026-02-28
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
   Shu -> Yong)
 
@@ -190,7 +190,7 @@ def get_user(
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class User:
@@ -655,7 +655,7 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class User:
@@ -762,7 +762,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.computation.core import Computation
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class UserService:
@@ -991,7 +991,7 @@ from typing import Any
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class User:
@@ -1198,6 +1198,6 @@ See:
 
 - **Issue tracking**: GitHub Issues (to be created)
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 
 - **Contributors**: Submit your migration notes and best practices.

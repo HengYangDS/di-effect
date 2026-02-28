@@ -1,7 +1,7 @@
 # Core Code Examples - Advanced Features
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Purpose**: Advanced features including concurrency, async, type system, and testing
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
@@ -30,7 +30,7 @@ from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 import threading
 import time
 
@@ -84,7 +84,7 @@ from typing import List, Any
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 import asyncio
 
 async_injector = AsyncInjector()
@@ -131,7 +131,7 @@ async def run_async() -> Any:
 from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 injector = Injector()
 
@@ -181,7 +181,7 @@ result = injector.run(use_database)
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 # Minimal instances for injection override examples
@@ -239,8 +239,8 @@ outcome = result.fold(
 
 ```python
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.result.core import Failure
-from di_effect_core.result.core import Success
+from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
 from di_effect_core.types import E, T
 from typing import Generic
 
@@ -295,7 +295,7 @@ from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 injector = Injector()
 

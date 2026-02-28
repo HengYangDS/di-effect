@@ -217,7 +217,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         body_lines.extend(footers)
     body = '\n'.join(body_lines).strip()
 
-    def build_plan() -> Tuple[Optional[Dict[str, Any]], Optional[str]]:  # noqa: C901, PLR0912
+    def build_plan() -> Tuple[Optional[Dict[str, Any]], Optional[str]]:  # noqa: C901, PLR0912, PLR0915
         """Build a commit plan from git status and config.
 
         Returns:
@@ -249,6 +249,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
             candidates = list(changed_paths)
         candidates = [item for item in candidates if item]
         candidates = list(dict.fromkeys(candidates))
+        auto_include_unrelated = bool(config.get('auto_include_unrelated'))
         if not candidates:
             return None, 'No matching git changes for task files. Sync task files first.'
         if not config.get('allow_untracked'):
@@ -272,8 +273,12 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                     continue
                 outside.append(path)
             if outside:
-                preview = ', '.join(sorted(outside)[:OVERLAP_PREVIEW_LIMIT])
-                return None, 'Unrelated git changes present: {0}.'.format(preview)
+                if auto_include_unrelated:
+                    candidates.extend(outside)
+                    candidates = list(dict.fromkeys(candidates))
+                else:
+                    preview = ', '.join(sorted(outside)[:OVERLAP_PREVIEW_LIMIT])
+                    return None, 'Unrelated git changes present: {0}.'.format(preview)
         max_files = int(config.get('max_files') or 0)
         if max_files and len(candidates) > max_files:
             return (

@@ -4,7 +4,7 @@
 - **Back**: [../README.md](../README.md)
 - **Spec/Plan/Runner**: [13_SPEC_PLAN_RUNNER.md](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-26
+- **Last Updated**: 2026-02-28
 - **Reference map**: [00_INTRO/02_OVERVIEW.md](00_INTRO/02_OVERVIEW.md) (Dao -> Fa -> Shu -> Yong)
 
 ---
@@ -204,7 +204,8 @@ Format policy:
 Typed config (example):
 
 ```python
-from di_effect_core.result.core import Result, Failure
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Failure
 
 
 def unwrap_result(result: Result) -> object:

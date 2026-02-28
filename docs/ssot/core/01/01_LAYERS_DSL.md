@@ -196,7 +196,7 @@ Injector.run(Computation[R, E, T]) # Layer 4: runtime orchestration -> Result[E,
 from typing import Callable, Generic, TypeVar
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 U = TypeVar("U")
@@ -310,7 +310,7 @@ class Computation(Generic[R, E, T]):
 
 ```python
 from di_effect_core.computation.core import Computation
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
 
@@ -333,7 +333,7 @@ class Injector:
 ```python
 from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.markers.injection import Inject, Param
 
 injector = Injector()
@@ -853,7 +853,7 @@ from cachetools import LRUCache
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.compiler.core import compile_execution_plan
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 from di_effect_compat.attrs import frozen
 

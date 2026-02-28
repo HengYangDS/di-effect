@@ -1,7 +1,7 @@
 # Core Code Examples - Optimization & Error Handling
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Purpose**: Performance optimization, error handling, and visualization examples
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
@@ -30,7 +30,7 @@ from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 injector = Injector(auto_compile=True, compile_threshold=0)
 
@@ -77,7 +77,7 @@ import inspect
 from di_effect_compat.cache import cache
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 @di.injectable
@@ -121,7 +121,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class UndefinedService:
@@ -163,7 +163,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 injector = Injector()
 
@@ -214,7 +214,7 @@ from typing import Any
 from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 injector = Injector()
 

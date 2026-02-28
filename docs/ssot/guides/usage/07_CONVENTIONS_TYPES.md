@@ -1,7 +1,7 @@
 # Core Code Examples - Conventions & Types
 
 - **Document version**: 2.0
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Purpose**: Naming conventions and advanced type system examples
 - **Status**: Active
 - **Reference map**: [data platform SSOT](../data-platform/00_INTRO/02_OVERVIEW.md) (Dao -> Fa ->
@@ -57,7 +57,7 @@ effect.flatMap(lambda x: Effect.pure(x * 2))  # Non-standard alias
 # Correct: import centralized TypeVars from types.py
 from di_effect_core.types import R, E, T, E_contra, T_contra
 from typing import TypeVar, Generic, Callable
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 U = TypeVar("U")
 V = TypeVar("V")

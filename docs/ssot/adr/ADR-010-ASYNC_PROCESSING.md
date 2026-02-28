@@ -4,8 +4,9 @@
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-26
-- **Latest Version**: 2.2
+- **Updated**: 2026-02-28
+- **Last Updated**: 2026-02-28
+- **Latest Version**: 2.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**:
@@ -230,7 +231,7 @@ import asyncio
 import functools
 from typing import Any, Callable, Dict
 
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 try:
     from asyncio import to_thread  # Python 3.9+
@@ -290,5 +291,6 @@ Notes:
 
 | Version | Date       | Change                                       |
 | ------- | ---------- | -------------------------------------------- |
+| 2.3     | 2026-02-28 | Doc maintenance: update Result import paths. |
 | 2.2     | 2026-01-26 | Rename deps node ids to providers in diagram |
 | 1.0     | 2026-01-21 | Initial async direction                      |

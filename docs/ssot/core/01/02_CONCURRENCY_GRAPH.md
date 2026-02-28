@@ -248,7 +248,7 @@ class TracingPlugin:
 ```python
 from typing import Any
 from di_effect_core.runtime.di import di
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 def my_decorator(func: Any) -> Any:

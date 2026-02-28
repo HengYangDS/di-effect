@@ -4,8 +4,9 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-26
-- **Latest Version**: 4.8
+- **Updated**: 2026-02-28
+- **Last Updated**: 2026-02-28
+- **Latest Version**: 4.9
 - **Scope**: Core (di-effect-core)
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**:
@@ -468,7 +469,8 @@ from di_effect_compat.attrs import evolve
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 from di_effect_core.types import E, T
-from di_effect_core.result.core import Result, Success, Failure
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success, Failure
 
 F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
@@ -563,7 +565,8 @@ from typing import Any, Callable, Tuple, Type, TypeVar, cast
 from pyrsistent.typing import PMap
 
 from di_effect_core.types import T
-from di_effect_core.result.core import Result, Success, Failure
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success, Failure
 
 F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
@@ -644,7 +647,8 @@ def flat_map_safe(
 from typing import Dict, Mapping, Set
 from di_effect_core.serde.core import safe_encode
 from di_effect_core.types import E, T
-from di_effect_core.result.core import Result, Success
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
 
 
 def to_log_dict(
@@ -684,7 +688,7 @@ Notes:
 ```python
 from typing import Any
 
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class UnwrapError(Exception):
@@ -743,5 +747,6 @@ Notes:
 
 | Version | Date       | Change                                          |
 | ------- | ---------- | ----------------------------------------------- |
+| 4.9     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 4.8     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial Result concept                          |

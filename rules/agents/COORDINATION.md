@@ -171,8 +171,9 @@ Example output (`commit --plan --json`):
 Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
 
 - Guardrails: requires active claim by default (`require_claim`); refuses staged changes when
-  `require_index_clean` is true; refuses unrelated changes when `require_clean` is true; enforces
-  `max_files` and `max_lines` per commit; blocks untracked files unless `allow_untracked` is true.
+  `require_index_clean` is true; refuses unrelated changes when `require_clean` is true unless
+  `auto_include_unrelated` is enabled (auto-expands commit candidates); enforces `max_files` and
+  `max_lines` per commit; blocks untracked files unless `allow_untracked` is true.
 - Branching: `branch_strategy=agent` -> `agents/<agent_id>`; `branch_strategy=task` ->
   `agents/<task_id>`; `branch_strategy=none` -> current branch.
 - Cadence: auto-commit is gated by `enabled=true` and `auto_commit=true`; `auto_commit_plan=true`
@@ -180,6 +181,18 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
   now/next/done); `autopilot --auto-commit` runs only when a single claim is active for the agent.
 - Multi-agent safety: `git.lock` serializes commit/push to avoid concurrent index/branch races; use
   unique `AGENT_ID` values across providers (Codex/Claude/etc.) and prefer separate branches.
+
+---
+
+## Unattended Inclusion Policy
+
+- Multi-agent unattended runs include unrelated and untracked changes by default.
+- Enforce via `.config/tooling/agents/git.toml`:
+  - `auto_include_unrelated=true`
+  - `allow_untracked=true`
+  - `max_files`/`max_lines` sized for batch work
+- When enabled, agents do not prompt for inclusion; they only log assumptions when scope is
+  ambiguous or outside approved boundaries.
 
 ---
 

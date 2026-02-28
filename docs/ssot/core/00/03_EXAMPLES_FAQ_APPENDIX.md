@@ -30,7 +30,7 @@ from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class _PoolConn:
@@ -141,7 +141,7 @@ import pytest
 from unittest.mock import AsyncMock
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject, Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class Database:
@@ -257,7 +257,7 @@ from typing import List, Any
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.injector.threading import ThreadSafeInjector
 
 
@@ -435,7 +435,7 @@ from typing import Any
 from di_effect_core.runtime.di import di
 from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class Database:

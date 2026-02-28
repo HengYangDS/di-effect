@@ -12,7 +12,7 @@
 ## Core Concepts - 30-Second Version
 
 ```python
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.core import Injector
 
@@ -53,7 +53,7 @@ from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 # Result
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 # Effect
 from di_effect_core.runtime.effect import Effect
@@ -553,7 +553,7 @@ from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 class Databasee:
