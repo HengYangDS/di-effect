@@ -108,10 +108,12 @@ Evidence: `packages/di-effect-data/src/di_effect_data/ir/envelope.py`.
 
 Canonicalization uses `safe_encode` and stable ordering for mappings, sequences, and sets. Payloads
 are serialized with sorted keys and compact separators before hashing. Hashes use sha256 and follow
-the `sha256:<digest>` format.
+the `sha256:<digest>` format. The canonicalization logic is centralized in the shared IR helper and
+used by both pipeline and query builders.
 
 Evidence:
 
+- `packages/di-effect-data/src/di_effect_data/ir/canonical.py`
 - `packages/di-effect-data/src/di_effect_data/ir/pipeline.py`
 - `packages/di-effect-data/src/di_effect_data/ir/query.py`
 - `packages/di-effect-data/src/di_effect_data/ir/cas.py`
