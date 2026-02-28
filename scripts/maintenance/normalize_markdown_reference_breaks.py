@@ -1,4 +1,4 @@
-"""Normalize reference line breaks in Markdown headers/footers."""
+"""Normalize reference line breaks in Markdown headers/footers and reference lists."""
 
 # ============================================================================
 # Imports
@@ -52,7 +52,7 @@ REFERENCE_SENTENCE_RE = re.compile(r'(?:(?<=^)|(?<=\.\s))(\*\*?(?:For|See)\b)')
 # ============================================================================
 
 app = typer.Typer(
-    help='Normalize reference line breaks in markdown headers/footers.',
+    help='Normalize reference line breaks in markdown headers/footers and reference lists.',
     add_completion=False,
 )
 

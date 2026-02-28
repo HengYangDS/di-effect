@@ -1,12 +1,15 @@
 # ACP-2 Agent Modules
 
-Purpose: Keep coordination tooling small, testable, and easy to extend.
+Purpose: Keep coordination tooling small, testable, and designed for extension.
 
 ## Layout
 
 - Entry points: `agent.py` (bootstrap), `cli.py` (Typer CLI).
 - Command handlers: `packages/di-effect-cli/src/di_effect_cli/agents/commands/*`.
-- Core services: `packages/di-effect-cli/src/di_effect_cli/agents/core/*`.
+- State helpers: `packages/di-effect-cli/src/di_effect_cli/agents/state/*`.
+- IO helpers: `packages/di-effect-cli/src/di_effect_cli/agents/io/*`.
+- Git helpers: `packages/di-effect-cli/src/di_effect_cli/agents/git/*`.
+- Config/constants: `packages/di-effect-cli/src/di_effect_cli/agents/config.py` and `constants.py`.
 
 ---
 

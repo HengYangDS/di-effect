@@ -11,16 +11,20 @@
 **Core idea**: Separate composition semantics from runtime, progressively adding responsibility
 across five layers.
 
-```text
-Result[E, T] # Layer 0: error boundary
- v composition semantics
-Effect[R, E, T] # Layer 1: pure composition (ctx + Result)
- v add dependency metadata + extension hooks
-Computation[R, E, T] # Layer 2: policy wrapper over Effect + dep + extensions
- v dependency management and lifecycle
-Dependency management (Registry/Scope) # Layer 3: dependency management
- v orchestration
-Injector.run(Computation[R, E, T]) # Layer 4: runtime orchestration -> Result[E, T]
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  L0["Layer 0 Result"]
+  L1["Layer 1 Effect"]
+  L2["Layer 2 Compute"]
+  L3["Layer 3 Registry"]
+  L4["Layer 4 Injector"]
+  L0 -->|"compose"| L1
+  L1 -->|"metadata"| L2
+  L2 -->|"lifecycle"| L3
+  L3 -->|"orchestrate"| L4
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class L0,L1,L2,L3,L4 step
 ```
 
 ### 2.2 Layer 0: Result[E, T] - explicit error boundary
@@ -220,15 +224,17 @@ result.fold(handle_error, handle_success)
 
 **Internal flow**:
 
-```text
-1. di.injectable(handler)
--> Computation.from_function(handler)
--> Computation(effect=Effect.from_function(handler), _fn=handler)
-
-2. injector.run(computation, user_id=1)
--> computation.dep # {'db': Database}
--> injector.resolve_all({'db': Database})
--> {'db': <PostgresDB instance>}
--> handler(db=<PostgresDB>, user_id=1)
--> Result[Exception, User]
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"nodeSpacing": 22, "rankSpacing": 26, "padding": 4, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontSize": "12px"}}}%%
+flowchart TB
+  subgraph Build["1. Build comp"]
+    direction TB
+    B1["di.injectable"] --> B2["comp.from_fn"] --> B3["comp effect"]
+  end
+  subgraph Run["2. Run comp"]
+    direction TB
+    R1["injector.run"] --> R2["comp.dep"] --> R3["resolve_all"] --> R4["db instance"] --> R5["handler call"] --> R6["Result value"]
+  end
+  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
+  class B1,B2,B3,R1,R2,R3,R4,R5,R6 step
 ```

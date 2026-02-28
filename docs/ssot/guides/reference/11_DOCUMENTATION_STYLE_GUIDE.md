@@ -43,6 +43,8 @@
 - Do not use trailing spaces for line breaks unless intentional.
 - Do not rely on soft line wraps for visible line breaks; use list items or separate paragraphs when
   you need distinct lines (especially in headers and footers).
+- Keep header/footer reference list items under the wrap limit (100 chars); shorten link text when
+  needed to avoid mdformat reflow.
 - End every file with a single newline; no trailing blank lines.
 
 ### Lists

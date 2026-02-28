@@ -3,7 +3,7 @@
 - **Index**: [README.md](README.md)
 - **Back**: [../README.md](../README.md)
 - **Status**: Active
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
 
 ---
@@ -339,6 +339,30 @@ Evidence targets:
 - Result: export contract test passed; CAS artifacts present under `var/artifacts/ir-cas/`.
 
 - Evidence: `var/evidence/ir-cas-validation-20260228/run-tests.log`
+
+### 10.3 Developer Experience, Coverage, and Cost
+
+IR remains spec-first: authors work in `PipelineSpec` and metadata policy, while IR emission,
+canonicalization, and CAS storage happen automatically in compile/export paths. Substrait is
+logical-only until the IR-first adapter path is stable; DolphinDB stays SQL-native.
+
+| Dimension       | Strengths                                                                 | Costs / Trade-offs                                                      |
+| --------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Developer UX    | No manual IR authoring; deterministic artifacts for debugging and replay. | Additional IR artifacts to inspect; stricter policy gates.              |
+| Coverage        | All pipelines emit Pipeline IR; SQL steps emit Query IR.                  | Non-SQL steps need engine-specific adapters for parity validation.      |
+| Flexibility     | Dual-path compatibility + adapter-level translation.                      | Adapter parity harness becomes a long-term maintenance requirement.     |
+| Performance     | Optimizer and engine-specific plans are gated and optional.               | Physical plan support requires conformance tests and capability matrix. |
+| Governance      | Audit envelope ties outputs to IR hashes.                                 | Governance gates can block runs until parity coverage is complete.      |
+| Rust / FFI path | Optional Phase 4 acceleration with hash parity.                           | Cross-language maintenance and CI complexity.                           |
+
+Cost-reduction levers (no loss of governance or determinism):
+
+- Keep Python canonicalization as the default; enable Rust only after parity is proven.
+- Constrain the Substrait logical subset and expand it only with parity evidence.
+- Reuse policy registry validation across adapters to avoid per-engine re-implementation.
+
+Smooth transition is enforced by dual-path compatibility: baseline runners remain supported while
+IR-first adapters are gated by parity tests and audit envelope validation.
 
 ---
 

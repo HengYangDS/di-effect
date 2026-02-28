@@ -11,7 +11,7 @@
 - Keep within 100 lines.
 - Use 4 spaces for indentation.
 - Python examples follow
-  [context_rationale.md](../../../../rules/guidelines/context_rationale.md#31-code-standards).
+  [context_rationale.md](../../../..//rules/guidelines/context_rationale.md#31-code-standards).
 
 ### 5.2 Code Example
 

@@ -2,7 +2,7 @@
 
 Responsibility: Apply ACP-2 git commit policy and emit commit plans or commits.
 Usage: Call run_commit() from CLI wiring to enforce commit guardrails.
-Boundary: Delegates git operations to core helpers; no CLI registration.
+Boundary: Delegates git operations to ACP-2 git helpers; no CLI registration.
 """
 
 # ============================================================================
@@ -16,30 +16,30 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.agents.core.board import sync_board
-from di_effect_cli.agents.core.claims import claims_for_agent
-from di_effect_cli.agents.core.claims import load_claims
-from di_effect_cli.agents.core.config import load_git_config
-from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
-from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
-from di_effect_cli.agents.core.events import append_event
-from di_effect_cli.agents.core.events import load_events
-from di_effect_cli.agents.core.files import merge_files
-from di_effect_cli.agents.core.git import git_checkout_branch
-from di_effect_cli.agents.core.git import git_count_file_lines
-from di_effect_cli.agents.core.git import git_current_branch
-from di_effect_cli.agents.core.git import git_diff_numstat
-from di_effect_cli.agents.core.git import git_has_staged_changes
-from di_effect_cli.agents.core.git import git_run
-from di_effect_cli.agents.core.git import git_status_entries
-from di_effect_cli.agents.core.git import normalize_branch_name
-from di_effect_cli.agents.core.identity import get_agent_id
-from di_effect_cli.agents.core.identity import validate_task_id
-from di_effect_cli.agents.core.lock import FileLock
-from di_effect_cli.agents.core.output import emit_json
-from di_effect_cli.agents.core.output import fail
-from di_effect_cli.agents.core.paths import get_paths
-from di_effect_cli.agents.core.state import build_state
+from di_effect_cli.agents.config import load_git_config
+from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.constants import OVERLAP_PREVIEW_LIMIT
+from di_effect_cli.agents.git.branches import git_checkout_branch
+from di_effect_cli.agents.git.branches import git_current_branch
+from di_effect_cli.agents.git.branches import normalize_branch_name
+from di_effect_cli.agents.git.diff import git_count_file_lines
+from di_effect_cli.agents.git.diff import git_diff_numstat
+from di_effect_cli.agents.git.run import git_run
+from di_effect_cli.agents.git.status import git_has_staged_changes
+from di_effect_cli.agents.git.status import git_status_entries
+from di_effect_cli.agents.identity import get_agent_id
+from di_effect_cli.agents.identity import validate_task_id
+from di_effect_cli.agents.io.files import merge_files
+from di_effect_cli.agents.io.lock import FileLock
+from di_effect_cli.agents.io.output import emit_json
+from di_effect_cli.agents.io.output import fail
+from di_effect_cli.agents.io.paths import get_paths
+from di_effect_cli.agents.state.board import sync_board
+from di_effect_cli.agents.state.claims import claims_for_agent
+from di_effect_cli.agents.state.claims import load_claims
+from di_effect_cli.agents.state.events import append_event
+from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.tasks import build_state
 
 # ============================================================================
 # Exports

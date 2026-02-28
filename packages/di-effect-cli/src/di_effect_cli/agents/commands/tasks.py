@@ -2,7 +2,7 @@
 
 Responsibility: Implement ACP-2 task CRUD and file sync command behavior.
 Usage: Call run_task_add/run_task_update/run_files from CLI wiring.
-Boundary: Delegates persistence to core helpers; no CLI registration.
+Boundary: Delegates persistence to state/io helpers; no CLI registration.
 """
 
 # ============================================================================
@@ -12,22 +12,22 @@ Boundary: Delegates persistence to core helpers; no CLI registration.
 from types import SimpleNamespace
 from typing import List
 
-from di_effect_cli.agents.core.board import sync_board
-from di_effect_cli.agents.core.claims import claims_for_agent
-from di_effect_cli.agents.core.claims import load_claims
-from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
-from di_effect_cli.agents.core.events import append_event
-from di_effect_cli.agents.core.events import load_events
-from di_effect_cli.agents.core.files import merge_files
-from di_effect_cli.agents.core.files import normalize_files
-from di_effect_cli.agents.core.git import git_status_files
-from di_effect_cli.agents.core.identity import get_agent_id
-from di_effect_cli.agents.core.identity import validate_task_id
-from di_effect_cli.agents.core.output import fail
-from di_effect_cli.agents.core.paths import ensure_layout
-from di_effect_cli.agents.core.paths import get_paths
-from di_effect_cli.agents.core.state import build_state
-from di_effect_cli.agents.core.state import task_exists
+from di_effect_cli.agents.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.git.status import git_status_files
+from di_effect_cli.agents.identity import get_agent_id
+from di_effect_cli.agents.identity import validate_task_id
+from di_effect_cli.agents.io.files import merge_files
+from di_effect_cli.agents.io.files import normalize_files
+from di_effect_cli.agents.io.output import fail
+from di_effect_cli.agents.io.paths import ensure_layout
+from di_effect_cli.agents.io.paths import get_paths
+from di_effect_cli.agents.state.board import sync_board
+from di_effect_cli.agents.state.claims import claims_for_agent
+from di_effect_cli.agents.state.claims import load_claims
+from di_effect_cli.agents.state.events import append_event
+from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.tasks import build_state
+from di_effect_cli.agents.state.tasks import task_exists
 
 # ============================================================================
 # Exports

@@ -9,21 +9,23 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 
-import di_effect_cli.agents.core.board as board_mod
-import di_effect_cli.agents.core.claims as claims_mod
-import di_effect_cli.agents.core.config as config_mod
-import di_effect_cli.agents.core.events as events_mod
-import di_effect_cli.agents.core.files as files_mod
-import di_effect_cli.agents.core.git as git_mod
-import di_effect_cli.agents.core.identity as identity_mod
-import di_effect_cli.agents.core.json_io as json_io_mod
-import di_effect_cli.agents.core.lock as lock_mod
-import di_effect_cli.agents.core.output as output_mod
-import di_effect_cli.agents.core.paths as paths_mod
-import di_effect_cli.agents.core.presence as presence_mod
-import di_effect_cli.agents.core.score as score_mod
-import di_effect_cli.agents.core.state as state_mod
-import di_effect_cli.agents.core.time as time_mod
+import di_effect_cli.agents.config as config_mod
+import di_effect_cli.agents.git.branches as git_branches_mod
+import di_effect_cli.agents.git.diff as git_diff_mod
+import di_effect_cli.agents.git.status as git_status_mod
+import di_effect_cli.agents.identity as identity_mod
+import di_effect_cli.agents.io.files as files_mod
+import di_effect_cli.agents.io.json as json_mod
+import di_effect_cli.agents.io.lock as lock_mod
+import di_effect_cli.agents.io.output as output_mod
+import di_effect_cli.agents.io.paths as paths_mod
+import di_effect_cli.agents.state.board as board_mod
+import di_effect_cli.agents.state.claims as claims_mod
+import di_effect_cli.agents.state.events as events_mod
+import di_effect_cli.agents.state.presence as presence_mod
+import di_effect_cli.agents.state.score as score_mod
+import di_effect_cli.agents.state.tasks as state_mod
+import di_effect_cli.agents.time as time_mod
 from di_effect_core.exceptions.config import ConfigError
 
 # ============================================================================
@@ -62,8 +64,8 @@ def test_identity_json_output_and_time(monkeypatch, tmp_path, capsys):
     payload = {'ok': True}
     path = tmp_path / 'data.json'
     path.write_text(json.dumps(payload), encoding='utf-8')
-    assert json_io_mod.read_json(path) == payload
-    assert json_io_mod.read_json(tmp_path / 'missing.json') is None
+    assert json_mod.read_json(path) == payload
+    assert json_mod.read_json(tmp_path / 'missing.json') is None
 
     output_mod.emit_json({'ok': True}, json_lines=False)
     out = capsys.readouterr().out
@@ -222,9 +224,6 @@ def test_score_analyze_and_select():
 
 
 def test_git_helpers(monkeypatch, tmp_path):
-    paths = _make_paths(tmp_path)
-    monkeypatch.setattr(git_mod, 'get_paths', lambda: paths)
-
     class DummyResult:
         def __init__(self, returncode=0, stdout='', stderr=''):
             self.returncode = returncode
@@ -245,29 +244,31 @@ def test_git_helpers(monkeypatch, tmp_path):
             return DummyResult(stdout='10\t2\tfile.txt\n-\t-\tbin.dat\n')
         return DummyResult(returncode=0)
 
-    monkeypatch.setattr(git_mod, 'git_run', fake_git_run)
+    monkeypatch.setattr(git_status_mod, 'git_run', fake_git_run)
+    monkeypatch.setattr(git_branches_mod, 'git_run', fake_git_run)
+    monkeypatch.setattr(git_diff_mod, 'git_run', fake_git_run)
 
-    entries = git_mod.git_status_entries()
+    entries = git_status_mod.git_status_entries()
     assert entries
     assert any(entry['rename_from'] for entry in entries)
 
-    files = git_mod.git_status_files()
+    files = git_status_mod.git_status_files()
     assert 'file.txt' in files
 
-    assert git_mod.git_is_clean(entries) is False
-    assert git_mod.git_has_staged_changes() is True
-    assert git_mod.git_current_branch() == 'main'
-    assert git_mod.git_branch_exists('main') is True
+    assert git_status_mod.git_is_clean(entries) is False
+    assert git_status_mod.git_has_staged_changes() is True
+    assert git_branches_mod.git_current_branch() == 'main'
+    assert git_branches_mod.git_branch_exists('main') is True
 
-    stats = git_mod.git_diff_numstat(['file.txt', 'bin.dat'])
+    stats = git_diff_mod.git_diff_numstat(['file.txt', 'bin.dat'])
     assert stats['file.txt'] == (10, 2)
     assert stats['bin.dat'] == (None, None)
 
     file_path = tmp_path / 'lines.txt'
     file_path.write_text('a\nB\n', encoding='utf-8')
-    assert git_mod.git_count_file_lines(file_path) == 3
+    assert git_diff_mod.git_count_file_lines(file_path) == 3
 
-    assert git_mod.normalize_branch_name('hello world') == 'hello-world'
+    assert git_branches_mod.normalize_branch_name('hello world') == 'hello-world'
 
 
 def test_board_sync(monkeypatch, tmp_path):

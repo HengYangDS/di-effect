@@ -30,7 +30,7 @@ from di_effect_cli.agents.commands.validators import branch_strategy_option
 from di_effect_cli.agents.commands.validators import priority_option
 from di_effect_cli.agents.commands.validators import release_status_option
 from di_effect_cli.agents.commands.validators import status_option
-from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
+from di_effect_cli.agents.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.runtime import run_app
 from di_effect_cli.runtime import typer
 from scripts._shared._config import CONFIG_OPTION
@@ -97,7 +97,7 @@ def init(ctx: typer.Context) -> int:
 
 
 @_task_app.command('add')
-def task_add(
+def _task_add(
     ctx: typer.Context,
     task_id: str,
     title: str,
@@ -122,7 +122,7 @@ def task_add(
 
 
 @_task_app.command('update')
-def task_update(
+def _task_update(
     ctx: typer.Context,
     task_id: str,
     title: str = typer.Option('', '--title'),
