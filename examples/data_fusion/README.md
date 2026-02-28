@@ -352,7 +352,7 @@ extract_s3 = extract_step(
 )
 ```
 
-See [`data_ingestion/rdbms_connector.py`](../data_ingestion/README.md#rdbms-connectorpy) for
+See [`data_ingestion/rdbms_connector.py`](../data_ingestion/README.md#rdbmsconnectorpy) for
 production database configuration.
 
 ---
@@ -588,7 +588,7 @@ normalize_events(
 **Impact**: 10-30% overstatement of returns due to look-ahead bias.
 
 **See Also**:
-[`cdc_and_pit/README.md`](../cdc_and_pit/README.md#pitfall-1-using-report-date-instead-of-publish-date)
+[`cdc_and_pit/README.md`](../cdc_and_pit/README.md#pitfall-1-using-reportdate-instead-of-publishdate)
 
 ### Pitfall 2: Key Field Cardinality Mismatch
 
