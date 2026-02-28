@@ -4,14 +4,21 @@
 # Imports
 # ============================================================================
 
+import fnmatch
 import json
 import re
 import sys
+from dataclasses import dataclass
+from datetime import date
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
 from typing import cast
 from xml.etree import ElementTree
@@ -37,6 +44,8 @@ from scripts._shared._script_utils import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_GOVERNANCE = Path('.config/tooling/docs/governance.toml')
+DATE_PREFIX_LEN = 10
+MAX_AUDIT_ROWS = 50
 
 AUTO_BLOCK_START = '<!-- DOC-AUTO: {0} -->'
 AUTO_BLOCK_END = '<!-- /DOC-AUTO -->'
@@ -81,7 +90,7 @@ def run(
         return 2
     payload = _load_toml(config_path)
     auto_blocks = _select_auto_blocks(payload, args.block_id)
-    return _process_auto_blocks(root, auto_blocks, check=args.check)
+    return _process_auto_blocks(root, payload, auto_blocks, check=args.check)
 
 
 # ============================================================================
@@ -109,13 +118,15 @@ def _select_auto_blocks(payload: dict, block_id: Optional[str]) -> List[Tuple[st
     return auto_blocks
 
 
-def _process_auto_blocks(root: Path, auto_blocks: List[Tuple[str, Path]], *, check: bool) -> int:
+def _process_auto_blocks(
+    root: Path, policy: dict, auto_blocks: List[Tuple[str, Path]], *, check: bool
+) -> int:
     if not auto_blocks:
         emit_line('No auto blocks configured.')
         return 0
     updated = []
     for block, doc_path in auto_blocks:
-        result = _update_doc_block(root, block, doc_path, check=check)
+        result = _update_doc_block(root, policy, block, doc_path, check=check)
         if result is None:
             continue
         updated.append(result)
@@ -148,7 +159,9 @@ def _resolve_auto_blocks(payload: dict) -> List[Tuple[str, Path]]:
     return resolved
 
 
-def _update_doc_block(root: Path, block_id: str, doc_path: Path, *, check: bool) -> Optional[str]:
+def _update_doc_block(
+    root: Path, policy: dict, block_id: str, doc_path: Path, *, check: bool
+) -> Optional[str]:
     target = (root / doc_path).resolve()
     if not target.exists():
         emit_line(f'Auto block target missing: {doc_path}')
@@ -156,7 +169,7 @@ def _update_doc_block(root: Path, block_id: str, doc_path: Path, *, check: bool)
     content = read_text(target, encoding='utf-8')
     start = AUTO_BLOCK_START.format(block_id)
     end = AUTO_BLOCK_END
-    block = _render_block(block_id, root)
+    block = _render_block(block_id, root, policy)
     updated = _replace_block(content, start, end, block)
     if updated == content:
         return None
@@ -191,10 +204,21 @@ def _replace_block(content: str, start: str, end: str, block: str) -> str:
     return '\n'.join(merged) + '\n'
 
 
-def _render_block(block_id: str, root: Path) -> str:
+def _render_block(block_id: str, root: Path, policy: dict) -> str:
     if block_id == 'status_metrics':
         return _render_status_metrics(root)
+    if block_id == 'doc_freshness_audit':
+        return _render_doc_freshness_audit(root, policy)
     return '- Unsupported auto block: {0}'.format(block_id)
+
+
+@dataclass(frozen=True)
+class _DocClass:
+    name: str
+    patterns: Tuple[str, ...]
+    max_age_days: int
+    metadata_field: str
+    metadata_required: bool
 
 
 def _render_status_metrics(root: Path) -> str:
@@ -330,6 +354,193 @@ def _format_pct(value: Optional[float]) -> str:
     if value is None:
         return 'unknown'
     return '{0:.2f}%'.format(value * 100)
+
+
+def _render_doc_freshness_audit(root: Path, policy: dict) -> str:
+    classes = _load_doc_classes(policy)
+    if not classes:
+        return '- No doc classes configured.'
+    docs = _collect_class_docs(root, classes)
+    if not docs:
+        return '- No governed docs found.'
+
+    today = datetime.now(tz=timezone.utc).date()
+    entries, missing, stale = _collect_freshness_issues(root, docs, classes, today)
+    lines = _render_freshness_summary(len(docs), stale, missing)
+    if not entries:
+        lines.append('- All governed docs are within freshness windows.')
+        return '\n'.join(lines)
+
+    lines.extend(_render_freshness_table(entries))
+    return '\n'.join(lines)
+
+
+def _collect_freshness_issues(
+    root: Path,
+    docs: Iterable[Path],
+    classes: Iterable[_DocClass],
+    today: date,
+) -> Tuple[List[dict], int, int]:
+    entries: List[dict] = []
+    missing = 0
+    stale = 0
+    for path in docs:
+        doc_class = _match_doc_class(path, classes, root)
+        if doc_class is None:
+            continue
+        metadata = _read_metadata(path, doc_class.metadata_field)
+        rel_path = path.relative_to(root).as_posix()
+        if metadata is None:
+            if doc_class.metadata_required:
+                missing += 1
+                entries.append(
+                    {
+                        'path': rel_path,
+                        'class': doc_class.name,
+                        'last_updated': 'missing',
+                        'age': None,
+                        'issue': 'missing metadata',
+                    }
+                )
+            continue
+        age = (today - metadata).days
+        if doc_class.max_age_days and age > doc_class.max_age_days:
+            stale += 1
+            entries.append(
+                {
+                    'path': rel_path,
+                    'class': doc_class.name,
+                    'last_updated': metadata.isoformat(),
+                    'age': age,
+                    'issue': 'stale',
+                }
+            )
+    return entries, missing, stale
+
+
+def _render_freshness_summary(total: int, stale: int, missing: int) -> List[str]:
+    return [
+        '- Governed docs: {0}'.format(total),
+        '- Stale (age): {0}'.format(stale),
+        '- Missing metadata: {0}'.format(missing),
+    ]
+
+
+def _render_freshness_table(entries: List[dict]) -> List[str]:
+    entries.sort(
+        key=lambda item: (
+            0 if item['issue'] == 'missing metadata' else 1,
+            -(item['age'] or 0),
+            item['path'],
+        )
+    )
+    lines = [
+        '',
+        '| Path | Class | Last Updated | Age (days) | Issue |',
+        '| ---- | ----- | ------------ | ---------- | ----- |',
+    ]
+    for item in entries[:MAX_AUDIT_ROWS]:
+        age = '' if item['age'] is None else str(item['age'])
+        lines.append(
+            '| {0} | {1} | {2} | {3} | {4} |'.format(
+                item['path'],
+                item['class'],
+                item['last_updated'],
+                age,
+                item['issue'],
+            )
+        )
+    if len(entries) > MAX_AUDIT_ROWS:
+        lines.append('')
+        lines.append(
+            '- Truncated {0} additional entries; run `python -m scripts.checks.check_doc_freshness --all` for full list.'.format(
+                len(entries) - MAX_AUDIT_ROWS
+            )
+        )
+    return lines
+
+
+def _load_doc_classes(policy: dict) -> List[_DocClass]:
+    classes: List[_DocClass] = []
+    raw = policy.get('doc_classes', {})
+    if not isinstance(raw, dict):
+        return classes
+    for name, entry in raw.items():
+        if not isinstance(entry, dict):
+            continue
+        patterns = tuple(str(p) for p in entry.get('patterns', []) if p)
+        if not patterns:
+            continue
+        max_age = int(entry.get('max_age_days', 0) or 0)
+        field = str(entry.get('metadata_field', 'Last Updated'))
+        required = bool(entry.get('metadata_required', True))
+        classes.append(
+            _DocClass(
+                name=str(name),
+                patterns=patterns,
+                max_age_days=max_age,
+                metadata_field=field,
+                metadata_required=required,
+            )
+        )
+    return classes
+
+
+def _collect_class_docs(root: Path, classes: Iterable[_DocClass]) -> List[Path]:
+    patterns: List[str] = []
+    for doc_class in classes:
+        patterns.extend(doc_class.patterns)
+    return list(_expand_patterns(root, patterns))
+
+
+def _expand_patterns(root: Path, patterns: Iterable[str]) -> Iterable[Path]:
+    seen: Set[Path] = set()
+    for pattern in patterns:
+        if not pattern:
+            continue
+        glob_pattern = pattern + '**/*.md' if pattern.endswith('/') else pattern
+        for path in root.glob(glob_pattern):
+            if path.is_dir():
+                continue
+            if path.suffix != '.md' and path.name != 'README.md':
+                continue
+            resolved = path.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            yield resolved
+
+
+def _match_doc_class(path: Path, classes: Iterable[_DocClass], root: Path) -> Optional[_DocClass]:
+    posix_path = path.relative_to(root).as_posix()
+    for doc_class in classes:
+        for pattern in doc_class.patterns:
+            if fnmatch.fnmatch(posix_path, pattern):
+                return doc_class
+    return None
+
+
+def _read_metadata(path: Path, field: str) -> Optional[date]:
+    marker = '- **{0}**:'.format(field)
+    content = read_text(path, encoding='utf-8')
+    for line in content.splitlines():
+        if not line.startswith(marker):
+            continue
+        value = line.split(marker, 1)[1].strip()
+        if not value:
+            return None
+        return _parse_date(value)
+    return None
+
+
+def _parse_date(value: str) -> Optional[date]:
+    token = value.strip()
+    if len(token) >= DATE_PREFIX_LEN:
+        token = token[:DATE_PREFIX_LEN]
+    try:
+        return datetime.fromisoformat(token).date()
+    except ValueError:
+        return None
 
 
 # ============================================================================

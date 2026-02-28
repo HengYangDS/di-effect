@@ -1,8 +1,8 @@
 # Core Documents Index
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-02-28
 - **Scope**: current core design documents
-- **Status**: Complete
+- **Status**: Active
 - **Reference map**:
   [../guides/data-platform/00_INTRO/02_OVERVIEW.md](../guides/data-platform/00_INTRO/02_OVERVIEW.md)
   (Dao -> Fa -> Shu -> Yong)
@@ -12,6 +12,7 @@
 ## Onboarding
 
 - [00/00_STATUS.md](00/00_STATUS.md) - current status and milestones
+- [00/00_DOC_AUDIT.md](00/00_DOC_AUDIT.md) - doc freshness audit and governance status
 - [00/01_QUICK_START.md](00/01_QUICK_START.md) - quick start walkthrough
 - [00/02_EXAMPLES_FAQ.md](00/02_EXAMPLES_FAQ.md) - examples and FAQ
 

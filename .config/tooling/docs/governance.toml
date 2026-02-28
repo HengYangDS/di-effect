@@ -58,3 +58,7 @@ paths = [
 [auto_blocks.status_metrics]
 doc_path = "docs/ssot/core/00/00_STATUS.md"
 block_id = "status_metrics"
+
+[auto_blocks.doc_freshness_audit]
+doc_path = "docs/ssot/core/00/00_DOC_AUDIT.md"
+block_id = "doc_freshness_audit"

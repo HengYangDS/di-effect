@@ -96,6 +96,7 @@ Rules:
 | DOC-CORE-001 | core/00/01_QUICK_START.md                        | Spec     | Complete |                                       |
 | DOC-CORE-002 | core/00/02_EXAMPLES_FAQ.md                       | Spec     | Complete |                                       |
 | DOC-CORE-003 | core/00/00_STATUS.md                             | Spec     | Complete |                                       |
+| DOC-CORE-025 | core/00/00_DOC_AUDIT.md                          | Audit    | Active   | Doc freshness report                  |
 | DOC-CORE-004 | core/01/01_LAYERS_DSL.md                         | Spec     | Complete |                                       |
 | DOC-CORE-005 | core/01/02_CONCURRENCY_GRAPH.md                  | Spec     | Complete |                                       |
 | DOC-CORE-006 | core/02/01_CORE_TYPES_SPEC.md                    | Spec     | Complete |                                       |
